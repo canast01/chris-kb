@@ -9117,6 +9117,11 @@ Procedures reference covering Change Readiness, Maintenance Window, Post-Change 
 *Applies to: PowerPath*
 </div>
 
+<div class="admonition danger">
+<p class="admonition-title">Don't run <code>powermt restore</code> based on this page</p>
+<p>This page still needs a full review. Dell's <em>PowerPath 8.x CLI and System Messages Reference</em> says that <code>powermt restore</code> <strong>tests paths and can change them</strong>. If a working path fails its test, the command <strong>marks it dead</strong>. Other paths on the same HBA and port may be marked dead too. It also tries to bring back dead storage devices. Some may be dead because of write errors that could damage data, and more writes could make that worse. On Unity, VNX and CLARiiON, it also moves LUNs to their default storage processor. It <strong>doesn't reload saved settings</strong>: the guide lists <code>powermt load</code> for that.</p>
+<p><strong>Don't run <code>restore</code>, <code>load</code>, <code>config</code> or <code>save</code> from this page, or run <code>restore</code> automatically at startup.</strong> Find the cause first, and check every path and device without changing anything. Then contact the storage team and Dell support, and use Dell's guide for your version. Other versions weren't checked.</p>
+</div>
 <p><img alt="PowerPath — Procedures diagram: Change Readiness, Maintenance Window, Post-Change Validation, Verify All Paths Are Active, Restore Dead Paths" src="kroki-generated-2c733b90-1804-33fc-9777-259e12b4d749.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
@@ -9390,73 +9395,43 @@ Procedures reference covering Change Readiness, Maintenance Window, Post-Change 
 </div>
 <p>Run <code>powermt save</code> after any path change, policy change, or new LUN discovery to ensure the configuration persists across reboots. The saved configuration is written to <code>/etc/powermt.custom</code> (Linux) and is automatically loaded at boot by <code>powermt restore</code>.</p>
 <h2 id="remove-a-dead-device-entry">Remove a Dead Device Entry<a class="headerlink" href="#remove-a-dead-device-entry" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Remove a stale PowerPath device entry (use after LUN has been unmapped at the array)</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>powermt<span class="w"> </span>remove<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>&lt;device-id&gt;
+<div class="admonition danger">
+<p class="admonition-title">Commands that can remove paths were taken out</p>
+<p>Dell's <em>PowerPath 8.x CLI and System Messages Reference</em> says that <code>powermt check</code> <strong>offers to remove dead paths</strong>, so it isn't a read-only check. Where apps can use native paths, it can cause <strong>data loss or make data unavailable</strong>. The guide also says not to use its <code>force</code> option in production. <code>powermt remove</code> removes paths, and removing a device's last path interrupts access to its data. <code>powermt remove dead</code> isn't in the guide's syntax.</p>
+<p>Don't remove or change any paths. Use PowerPath's display commands and the switch and array tools to find the cause. Then contact the storage team and Dell support, and use Dell's guide for your version. The safety advice is general guidance, not a Dell procedure. Other versions weren't checked.</p>
+</div>
+<p><strong>Don't remove any paths. Find out what still uses the device, then get help from the storage team and Dell support.</strong> Removing a path that's still needed can interrupt access to data.</p>
+<h2 id="update-powerpath-after-adding-new-luns">Update PowerPath After Adding New LUNs<a class="headerlink" href="#update-powerpath-after-adding-new-luns" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Discover newly zoned or mapped LUNs</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>powermt<span class="w"> </span>config
 <a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Verify the device no longer appears in the device list</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Verify new devices appear in the device list with all expected paths</span>
 <a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>all
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Logical device removed successfully.
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>Device Name            Symmetrix ID     State    Avail  Ckd  Unckd
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>dev-001                000123456789ABC  OK       Yes    Yes  No
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>dev-002                000123456789ABC  OK       Yes    Yes  No
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>dev-004                000123456789ABC  OK       Yes    Yes  No
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>dev-005                000123456789DEF  OK       Yes    Yes  No
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>dev-006                000123456789DEF  OK       Yes    Yes  No
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Device dev-003 is in use by an active I/O path</code></td>
-<td>Ensure all applications and mount points using the device are stopped before removal.</td>
-</tr>
-<tr>
-<td><code>powermt: Command not found</code></td>
-<td>Install EMC PowerPath or add its bin directory to your PATH environment variable.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Only run <code>powermt remove</code> after the LUN has been unmapped from the host at the array side. Removing an active device will cause I/O failures. After removal, run <code>powermt save</code> to persist the updated device list.</p>
-<h2 id="update-powerpath-after-adding-new-luns">Update PowerPath After Adding New LUNs<a class="headerlink" href="#update-powerpath-after-adding-new-luns" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Discover newly zoned or mapped LUNs</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>powermt<span class="w"> </span>config
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># Verify new devices appear in the device list with all expected paths</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>all
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Discovering devices on all adapters...
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>Adapter: 0  Path(s): 4
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>Adapter: 1  Path(s): 4
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>Adapter: 2  Path(s): 4
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>Adapter: 3  Path(s): 4
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>Device Name: emcpowerb
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>Symmetrix ID: 000297900001
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>LUN: 0042
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>Logical Device Name: /dev/mapper/emcpowerb
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>state: alive; policy: SymmOpt; priority: 0
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>==============================================================================
-<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>Device Name: emcpowerc
-<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>Symmetrix ID: 000297900001
-<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a>LUN: 0043
-<a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a>Logical Device Name: /dev/mapper/emcpowerc
-<a id="__codelineno-11-17" name="__codelineno-11-17" href="#__codelineno-11-17"></a>state: alive; policy: SymmOpt; priority: 0
-<a id="__codelineno-11-18" name="__codelineno-11-18" href="#__codelineno-11-18"></a>==============================================================================
-<a id="__codelineno-11-19" name="__codelineno-11-19" href="#__codelineno-11-19"></a>Device Name: emcpowerd
-<a id="__codelineno-11-20" name="__codelineno-11-20" href="#__codelineno-11-20"></a>Symmetrix ID: 000297900001
-<a id="__codelineno-11-21" name="__codelineno-11-21" href="#__codelineno-11-21"></a>LUN: 0044
-<a id="__codelineno-11-22" name="__codelineno-11-22" href="#__codelineno-11-22"></a>Logical Device Name: /dev/mapper/emcpowerd
-<a id="__codelineno-11-23" name="__codelineno-11-23" href="#__codelineno-11-23"></a>state: alive; policy: SymmOpt; priority: 0
-<a id="__codelineno-11-24" name="__codelineno-11-24" href="#__codelineno-11-24"></a>...
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Discovering devices on all adapters...
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>Adapter: 0  Path(s): 4
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>Adapter: 1  Path(s): 4
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>Adapter: 2  Path(s): 4
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>Adapter: 3  Path(s): 4
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>Device Name: emcpowerb
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>Symmetrix ID: 000297900001
+<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>LUN: 0042
+<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>Logical Device Name: /dev/mapper/emcpowerb
+<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>state: alive; policy: SymmOpt; priority: 0
+<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>==============================================================================
+<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>Device Name: emcpowerc
+<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>Symmetrix ID: 000297900001
+<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>LUN: 0043
+<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a>Logical Device Name: /dev/mapper/emcpowerc
+<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a>state: alive; policy: SymmOpt; priority: 0
+<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a>==============================================================================
+<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a>Device Name: emcpowerd
+<a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a>Symmetrix ID: 000297900001
+<a id="__codelineno-9-21" name="__codelineno-9-21" href="#__codelineno-9-21"></a>LUN: 0044
+<a id="__codelineno-9-22" name="__codelineno-9-22" href="#__codelineno-9-22"></a>Logical Device Name: /dev/mapper/emcpowerd
+<a id="__codelineno-9-23" name="__codelineno-9-23" href="#__codelineno-9-23"></a>state: alive; policy: SymmOpt; priority: 0
+<a id="__codelineno-9-24" name="__codelineno-9-24" href="#__codelineno-9-24"></a>...
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9470,7 +9445,7 @@ Procedures reference covering Change Readiness, Maintenance Window, Post-Change 
 <tbody>
 <tr>
 <td><code>powermt: Command not found</code></td>
-<td>Install EMC PowerPath package (e.g., <code>rpm -ivh PowerPath*.rpm</code>) and ensure the daemon is running with <code>systemctl start powerpath</code>.</td>
+<td><strong>Stop. Don't start, stop, restart or reload PowerPath or <code>multipathd</code>, or load drivers, to clear this error.</strong> Hosts could lose access to their storage. Keep the logs, check the paths without changing anything, and contact Dell support.</td>
 </tr>
 <tr>
 <td><code>powermt: error: Cannot open /etc/powermt.custom</code></td>
@@ -9509,7 +9484,7 @@ Procedures reference covering Change Readiness, Maintenance Window, Post-Change 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 07:02:54 UTC"><span class="timeago" datetime="2026-12-01T07:02:54+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 07:02:54 UTC">2026-12-01</span>
   </span>
 
     

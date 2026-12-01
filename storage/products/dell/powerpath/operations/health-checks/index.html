@@ -9211,6 +9211,11 @@ Health Checks reference covering Daily Health Check, Pre-Maintenance Health Chec
 *Applies to: PowerPath*
 </div>
 
+<div class="admonition danger">
+<p class="admonition-title">Don't run <code>powermt restore</code> based on this page</p>
+<p>This page still needs a full review. Dell's <em>PowerPath 8.x CLI and System Messages Reference</em> says that <code>powermt restore</code> <strong>tests paths and can change them</strong>. If a working path fails its test, the command <strong>marks it dead</strong>. Other paths on the same HBA and port may be marked dead too. It also tries to bring back dead storage devices. Some may be dead because of write errors that could damage data, and more writes could make that worse. On Unity, VNX and CLARiiON, it also moves LUNs to their default storage processor. It <strong>doesn't reload saved settings</strong>: the guide lists <code>powermt load</code> for that.</p>
+<p><strong>Don't run <code>restore</code>, <code>load</code>, <code>config</code> or <code>save</code> from this page, or run <code>restore</code> automatically at startup.</strong> Find the cause first, and check every path and device without changing anything. Then contact the storage team and Dell support, and use Dell's guide for your version. Other versions weren't checked.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
@@ -9224,7 +9229,7 @@ Health Checks reference covering Daily Health Check, Pre-Maintenance Health Chec
 <li><strong>Path status:</strong> <code>powermt display dev=all</code> — all paths should show alive</li>
 <li><strong>Dead paths:</strong> <code>powermt display dev=all | grep -i dead</code> — should return empty</li>
 <li><strong>Load balancing:</strong> <code>powermt display dev=all | grep -i policy</code> — verify expected policy (ServiceTime, CLARiiON, etc.)</li>
-<li><strong>Path count per device:</strong> <code>powermt display dev=all | grep -c "=sd"</code> — verify expected path count</li>
+<li><strong>Paths for each device:</strong> use <code>powermt display dev=all</code> and check every device and path by hand. A blank result <strong>isn't</strong> a pass</li>
 <li><strong>PowerPath version:</strong> <code>powermt version</code></li>
 <li><strong>HBA status:</strong> <code>powermt display hba_info</code> — all HBAs Connected</li>
 <li><strong>Save path configuration:</strong> <code>powermt save</code> — ensure current config is saved</li>
@@ -9327,7 +9332,7 @@ Health Checks reference covering Daily Health Check, Pre-Maintenance Health Chec
 </tr>
 <tr>
 <td><code>powermt display: ERROR: No devices found</code></td>
-<td>Ensure PowerPath daemon is running with <code>systemctl start PowerPath</code> and devices are properly zoned in SAN.</td>
+<td><strong>Stop. Don't start, stop, restart or reload PowerPath or <code>multipathd</code>, or load drivers, to clear this error.</strong> Hosts could lose access to their storage. Keep the logs, check the paths without changing anything, and contact Dell support.</td>
 </tr>
 <tr>
 <td><code>powermt display: Permission denied</code></td>
@@ -9534,19 +9539,10 @@ Health Checks reference covering Daily Health Check, Pre-Maintenance Health Chec
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Show HBA port status</span>
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>powermt<span class="w"> </span>display<span class="w"> </span>ports
 <a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># Show path counts per HBA</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>all<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span>alive
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># Check every device and path by hand. Don't count lines: a failed check also counts as zero</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>all
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>Logical device name=emcpowerb
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>Physical device name=sda
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>Node wwn=50:00:09:73:48:2f:a1:b2 Logical device ID=600009730000a1b200000000deadbeef
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>Symmetrix ID=000123456789
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>Director=FA-1D Port=0 (active)
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>Director=FA-2D Port=1 (active)
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>Director=FA-3D Port=2 (standby)
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>Director=FA-4D Port=3 (standby)
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>4
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>Output varies by version. A blank result isn't a pass.
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9564,7 +9560,7 @@ Health Checks reference covering Daily Health Check, Pre-Maintenance Health Chec
 </tr>
 <tr>
 <td><code>powermt display: No such device</code></td>
-<td>Ensure PowerPath is running with <code>systemctl start powerpath</code> and devices are properly initialized.</td>
+<td><strong>Stop. Don't start, stop, restart or reload PowerPath or <code>multipathd</code>, or load drivers, to clear this error.</strong> Hosts could lose access to their storage. Keep the logs, check the paths without changing anything, and contact Dell support.</td>
 </tr>
 </tbody>
 </table>
@@ -9681,7 +9677,7 @@ Health Checks reference covering Daily Health Check, Pre-Maintenance Health Chec
 </tr>
 <tr>
 <td><code>powermt: error opening /dev/emcpower: No such file or directory</code></td>
-<td>Reload the PowerPath kernel module with <code>sudo powermt load</code> or restart the PowerPath daemon with <code>sudo systemctl restart powerpath</code>.</td>
+<td><strong>Stop. Don't restart PowerPath or reload anything.</strong> Hosts could lose access to their storage. Keep the logs and contact Dell support.</td>
 </tr>
 </tbody>
 </table>
@@ -9938,7 +9934,7 @@ Health Checks reference covering Daily Health Check, Pre-Maintenance Health Chec
 </tr>
 <tr>
 <td><code>● multipathd.service - Device-Mapper Multipath Device Controller Active: active (running)</code></td>
-<td>Disable multipathd with <code>systemctl disable multipathd &amp;&amp; systemctl stop multipathd</code> to prevent conflicts with PowerPath.</td>
+<td><strong>Stop. Don't start, stop, restart or reload PowerPath or <code>multipathd</code>, or load drivers, to clear this error.</strong> Hosts could lose access to their storage. Keep the logs, check the paths without changing anything, and contact Dell support.</td>
 </tr>
 </tbody>
 </table>
@@ -10017,7 +10013,7 @@ Health Checks reference covering Daily Health Check, Pre-Maintenance Health Chec
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 07:02:54 UTC"><span class="timeago" datetime="2026-12-01T07:02:54+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 07:02:54 UTC">2026-12-01</span>
   </span>
 
     

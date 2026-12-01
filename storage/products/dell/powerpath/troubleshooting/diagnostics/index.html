@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerPath — Diagnostics", "url": "https://chrisanastasiadis.com/storage/products/dell/powerpath/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "PowerPath diagnostic commands: check path state and count with powermt display dev=all to identify dead or alive paths, verify license with powermt...", "dateModified": "2026-11-30", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerPath — Diagnostics", "url": "https://chrisanastasiadis.com/storage/products/dell/powerpath/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "PowerPath diagnostic commands: check path state and count with powermt display dev=all to identify dead or alive paths, verify license with powermt...", "dateModified": "2026-12-01", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -9121,6 +9121,12 @@ PowerPath diagnostic commands: check path state and count with <code>powermt dis
 
 *Applies to: PowerPath*
 </div>
+
+<div class="admonition danger">
+<p class="admonition-title">Don't run <code>powermt restore</code> based on this page</p>
+<p>This page still needs a full review. Dell's <em>PowerPath 8.x CLI and System Messages Reference</em> says that <code>powermt restore</code> <strong>tests paths and can change them</strong>. If a working path fails its test, the command <strong>marks it dead</strong>. Other paths on the same HBA and port may be marked dead too. It also tries to bring back dead storage devices. Some may be dead because of write errors that could damage data, and more writes could make that worse. On Unity, VNX and CLARiiON, it also moves LUNs to their default storage processor. It <strong>doesn't reload saved settings</strong>: the guide lists <code>powermt load</code> for that.</p>
+<p><strong>Don't run <code>restore</code>, <code>load</code>, <code>config</code> or <code>save</code> from this page, or run <code>restore</code> automatically at startup.</strong> Find the cause first, and check every path and device without changing anything. Then contact the storage team and Dell support, and use Dell's guide for your version. Other versions weren't checked.</p>
+</div>
 <p><img alt="PowerPath — Diagnostics" src="../../../../../../assets/storage-dell-powerpath-troubleshooting-diagnostics.svg" /></p>
 <div class="admonition danger">
 <p class="admonition-title">Flowchart removed: don't use old copies</p>
@@ -9151,48 +9157,10 @@ PowerPath diagnostic commands: check path state and count with <code>powermt dis
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># 5. PowerPath version</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>powermt<span class="w"> </span>version
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># 6. Count dead paths — quick summary</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>all<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span>dead
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>all<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span>alive
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># 6. Check every device and path by hand. Don't count lines: a failed check also counts as zero</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>all
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>PowerPath Release: EMC PowerPath 6.1 for Linux
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Copyright (c) 1999-2023 EMC Corporation. All rights reserved.
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Symmetrix ID: 000297900001
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>Logical Device ID: 0001
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>state=alive; policy=SymmOpt; priority=0; owner=node-prod-01; array_priority=0
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>------------ Host ---------------  - Stor -  -- I/O Path --  *** Paths ***
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a> # HBA SP  Node  Symm Logical Dead Queued  (dead)  vs  (alive)
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a> 0  fa.0a  SP A  000297900001  0001   0      0      alive      alive
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a> 1  fa.0b  SP B  000297900001  0001   0      0      alive      alive
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a> 2  fa.1a  SP A  000297900001  0001   0      0      alive      alive
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a> 3  fa.1b  SP B  000297900001  0001   0      0      alive      alive
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>HBA Port Information:
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>Port 0 (qla2xxx): ONLINE - Speed: 16Gb/s - WWPN: 50:00:14:40:5a:2b:c1:01
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>Port 1 (qla2xxx): ONLINE - Speed: 16Gb/s - WWPN: 50:00:14:40:5a:2b:c1:02
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>Port 2 (qla2xxx): ONLINE - Speed: 16Gb/s - WWPN: 50:00:14:40:5a:2b:c1:03
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>Port 3 (qla2xxx): ONLINE - Speed: 16Gb/s - WWPN: 50:00:14:40:5a:2b:c1:04
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>PowerPath Options:
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>  Load Balancing Policy: SymmOpt
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>  Failover Mode: Enabled
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>  Auto-failback: Disabled
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>  Inquiry Timeout: 30 seconds
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>  Path Verification: Enabled
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>License Registration Status:
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>  License Key: VALID
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>  Expiration Date: 2025-12-31
-<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>  Licensed Paths: 16
-<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>  Current Paths: 4
-<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>
-<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>PowerPath Version: 6.1.0 Build 1234
-<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>Kernel Module: powerpath (loaded)
-<a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>Daemon: powerpathmgr (running)
-<a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a>
-<a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a>2
-<a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a>4
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by version. A blank result isn't a pass.
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9282,7 +9250,7 @@ PowerPath diagnostic commands: check path state and count with <code>powermt dis
 </tr>
 <tr>
 <td><code>powermt: error: unable to connect to the PowerPath daemon</code></td>
-<td>Restart the PowerPath daemon with <code>sudo systemctl restart powerpath</code> or verify it is running with <code>sudo systemctl status powerpath</code>.</td>
+<td><strong>Stop. Don't start, stop, restart or reload PowerPath or <code>multipathd</code>, or load drivers, to clear this error.</strong> Hosts could lose access to their storage. Keep the logs, check the paths without changing anything, and contact Dell support.</td>
 </tr>
 </tbody>
 </table>
@@ -9334,7 +9302,7 @@ PowerPath diagnostic commands: check path state and count with <code>powermt dis
 </tr>
 <tr>
 <td><code>modinfo: ERROR: Module alias emcp not found.</code></td>
-<td>The module is not loaded; run <code>modprobe emcp</code> to load it, or check that PowerPath is installed with <code>rpm -qa | grep PowerPath</code>.</td>
+<td><strong>Stop. Don't start, stop, restart or reload PowerPath or <code>multipathd</code>, or load drivers, to clear this error.</strong> Hosts could lose access to their storage. Keep the logs, check the paths without changing anything, and contact Dell support.</td>
 </tr>
 <tr>
 <td><code>find: '/lib/modules/5.15.0-91-generic': No such file or directory</code></td>
@@ -9390,7 +9358,7 @@ PowerPath diagnostic commands: check path state and count with <code>powermt dis
 </tr>
 <tr>
 <td><code>Failed to get properties: Unit PowerPath.service is not loaded.</code></td>
-<td>Enable and start the service with <code>systemctl enable PowerPath &amp;&amp; systemctl start PowerPath</code>.</td>
+<td><strong>Stop. Don't start, stop, restart or reload PowerPath or <code>multipathd</code>, or load drivers, to clear this error.</strong> Hosts could lose access to their storage. Keep the logs, check the paths without changing anything, and contact Dell support.</td>
 </tr>
 <tr>
 <td><code>Permission denied</code></td>
@@ -10011,7 +9979,7 @@ PowerPath diagnostic commands: check path state and count with <code>powermt dis
 <h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>powermt display dev=all</code> shows no dead paths — all paths show <code>alive</code> for the affected LUNs</li>
-<li><code>powermt display dev=all | grep -c dead</code> returns 0</li>
+<li>Every expected device and path is listed and <code>alive</code>. A blank result or a count of zero <strong>isn't</strong> proof</li>
 <li><code>powermt check_registration</code> shows the license is valid and not expired</li>
 <li>The host application can successfully read from and write to the affected LUN without I/O errors</li>
 <li><code>dmesg | grep -i "emcpower\|SCSI error" | tail -10</code> shows no new error events after the fix was applied</li>
@@ -10038,7 +10006,7 @@ PowerPath diagnostic commands: check path state and count with <code>powermt dis
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 20:46:48 UTC"><span class="timeago" datetime="2026-11-30T20:46:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 20:46:48 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 07:02:54 UTC"><span class="timeago" datetime="2026-12-01T07:02:54+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 07:02:54 UTC">2026-12-01</span>
   </span>
 
     

@@ -9138,6 +9138,12 @@ Known Issues reference covering Incident Triage, Dead Paths After Reboot, Paths 
 
 *Applies to: PowerPath*
 </div>
+
+<div class="admonition danger">
+<p class="admonition-title">Don't run <code>powermt restore</code> based on this page</p>
+<p>This page still needs a full review. Dell's <em>PowerPath 8.x CLI and System Messages Reference</em> says that <code>powermt restore</code> <strong>tests paths and can change them</strong>. If a working path fails its test, the command <strong>marks it dead</strong>. Other paths on the same HBA and port may be marked dead too. It also tries to bring back dead storage devices. Some may be dead because of write errors that could damage data, and more writes could make that worse. On Unity, VNX and CLARiiON, it also moves LUNs to their default storage processor. It <strong>doesn't reload saved settings</strong>: the guide lists <code>powermt load</code> for that.</p>
+<p><strong>Don't run <code>restore</code>, <code>load</code>, <code>config</code> or <code>save</code> from this page, or run <code>restore</code> automatically at startup.</strong> Find the cause first, and check every path and device without changing anything. Then contact the storage team and Dell support, and use Dell's guide for your version. Other versions weren't checked.</p>
+</div>
 <p><img alt="PowerPath — Known Issues" src="../../../../../../assets/storage-dell-powerpath-operations-common-issues.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
@@ -9198,14 +9204,14 @@ Known Issues reference covering Incident Triage, Dead Paths After Reboot, Paths 
 <p><strong>Symptom:</strong> One or more paths show <code>dead</code> immediately after a host reboots, even though the SAN fabric was not changed.</p>
 <p><strong>Cause:</strong> On some Linux kernels and HBA driver combinations, the HBA ports finish logging into the fabric after the PowerPath daemon has already performed its initial path check. PowerPath marks paths dead if the LIP (Loop Initialization Protocol) or PLOGI has not yet completed at scan time.</p>
 <p><strong>Resolution:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># 1. Confirm how many dead paths exist</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>all<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span>dead
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># 1. Check every device and path by hand. Don't count lines: a failed check also counts as zero</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>all
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># 2. Attempt path restore — usually resolves this immediately</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>powermt<span class="w"> </span>restore
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># 3. Verify dead path count drops to zero</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>all<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span>dead
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># 3. Check every device and path by hand. Don't count lines: a failed check also counts as zero</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>all
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># 4. If paths remain dead, check HBA port login state</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>systool<span class="w"> </span>-c<span class="w"> </span>fc_host<span class="w"> </span>-v<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"port_name|port_state|speed"</span>
@@ -9217,24 +9223,7 @@ Known Issues reference covering Incident Triage, Dead Paths After Reboot, Paths 
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="c1"># 6. Once resolved, save to persist state</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>powermt<span class="w"> </span>save
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>2
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>(no output — command completes silently)
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>0
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Class = "fc_host"
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>  Class Device = "host0"
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    port_name                      = "0x500143800000001a"
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    port_state                     = "Online"
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    speed                          = "16 Gbit"
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>  Class Device = "host1"
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    port_name                      = "0x500143800000001b"
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    port_state                     = "Online"
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>    speed                          = "16 Gbit"
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>switchName: "SAN-FABRIC-01"
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>switchType: 0x11d
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>switchState:    OK
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>FC_Switch_State:    Online
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>zoneName:   "PROD-ZONE-001"
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>memberIndex:    0x00000001
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by version. A blank result isn't a pass.
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9261,7 +9250,7 @@ Known Issues reference covering Incident Triage, Dead Paths After Reboot, Paths 
 </tbody>
 </table>
 </div>
-<p><strong>Prevention:</strong> Add a post-boot <code>powermt restore</code> to the startup sequence via a systemd oneshot service or rc.local equivalent, executed after the PowerPath service is confirmed running.</p>
+<p><strong>Prevention:</strong> Don't run <code>powermt restore</code> automatically at startup. If a script already does this, <strong>don't restart the host</strong>. Get help from the storage team and Dell support to turn it off safely. If paths are often missing after a restart, find the cause with them.</p>
 <hr />
 <h2 id="paths-not-recovering-after-san-maintenance">Paths Not Recovering After SAN Maintenance<a class="headerlink" href="#paths-not-recovering-after-san-maintenance" title="Permanent link">&para;</a></h2>
 <p><strong>Symptom:</strong> SAN maintenance (switch port replacement, cable swap, or array port maintenance) is complete but paths remain in <code>dead</code> state on affected hosts.</p>
@@ -9686,61 +9675,9 @@ guide</a>, and the guide for your version.</p>
 <h2 id="powerpath-service-not-starting-after-reboot">PowerPath Service Not Starting After Reboot<a class="headerlink" href="#powerpath-service-not-starting-after-reboot" title="Permanent link">&para;</a></h2>
 <p><strong>Symptom:</strong> After a host reboot, <code>powermt display dev=all</code> returns an error or shows no devices. The PowerPath pseudo devices (<code>/dev/emcpower*</code>) are not present.</p>
 <p><strong>Resolution:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># 1. Check if the PowerPath service is running</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>systemctl<span class="w"> </span>status<span class="w"> </span>PowerPath
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># 2. Check if the kernel module is loaded</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>lsmod<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>emcp
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="c1"># If no output, the module is not loaded</span>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a><span class="c1"># 3. Attempt to load the module manually</span>
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>modprobe<span class="w"> </span>emcp
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a>
-<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a><span class="c1"># 4. Start the PowerPath service</span>
-<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a>systemctl<span class="w"> </span>start<span class="w"> </span>PowerPath
-<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a>
-<a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a><span class="c1"># 5. Check service logs for startup errors</span>
-<a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a>journalctl<span class="w"> </span>-u<span class="w"> </span>PowerPath<span class="w"> </span>--since<span class="w"> </span><span class="s2">"1 hour ago"</span>
-<a id="__codelineno-12-16" name="__codelineno-12-16" href="#__codelineno-12-16"></a>
-<a id="__codelineno-12-17" name="__codelineno-12-17" href="#__codelineno-12-17"></a><span class="c1"># 6. Verify kernel module version matches installed PowerPath</span>
-<a id="__codelineno-12-18" name="__codelineno-12-18" href="#__codelineno-12-18"></a>modinfo<span class="w"> </span>emcp<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"version|filename"</span>
-<a id="__codelineno-12-19" name="__codelineno-12-19" href="#__codelineno-12-19"></a>powermt<span class="w"> </span>version
-<a id="__codelineno-12-20" name="__codelineno-12-20" href="#__codelineno-12-20"></a>
-<a id="__codelineno-12-21" name="__codelineno-12-21" href="#__codelineno-12-21"></a><span class="c1"># If versions do not match, a kernel update may have invalidated the module</span>
-<a id="__codelineno-12-22" name="__codelineno-12-22" href="#__codelineno-12-22"></a><span class="c1"># Run the PowerPath installer again (--repair or reinstall) to rebuild the module</span>
-<a id="__codelineno-12-23" name="__codelineno-12-23" href="#__codelineno-12-23"></a><span class="c1"># for the current kernel</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>● PowerPath.service - Dell EMC PowerPath
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>     Loaded: loaded (/usr/lib/systemd/system/PowerPath.service; enabled; vendor preset: enabled)
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>     Active: inactive (dead) since Wed 2024-01-10 14:32:18 UTC; 2min 45s ago
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>emcp                  245760  0
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>Dec 10 14:35:22 host-db-01 kernel: emcp: loading out-of-tree module taints kernel.
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>Dec 10 14:35:22 host-db-01 systemd[1]: Started Dell EMC PowerPath.
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>Dec 10 14:35:23 host-db-01 PowerPath[2847]: PowerPath daemon started successfully
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>filename:   /lib/modules/5.15.0-91-generic/kernel/drivers/emcp.ko
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>version:    6.1.0.0
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>PowerPath Version: 6.1.0 Build 0247
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>modprobe: FATAL: Module emcp not found in directory /lib/modules/5.15.0-91-generic/kernel</code></td>
-<td>Reinstall PowerPath with <code>powermt install</code> or run the PowerPath installer with the <code>--repair</code> flag to rebuild the kernel module for the current kernel version.</td>
-</tr>
-<tr>
-<td><code>Job for PowerPath.service failed because the control process exited with error code.</code></td>
-<td>Check <code>journalctl -u PowerPath -n 20</code> for the specific startup error; common causes are missing dependencies or incompatible kernel module versions.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Commands to start PowerPath, restart it or load its driver removed</p>
+<p>They could interrupt access to storage. Don't start, stop, restart or reload PowerPath or <code>multipathd</code>, or load drivers, from this page. <strong>If the host can't reach some of its storage, don't restart the host either.</strong> Keep the logs, check the host, switch and array without changing anything, and contact the storage team and Dell support. This is a general safety rule, not a Dell procedure.</p>
 </div>
 <p><strong>Common cause after OS/kernel update:</strong> A kernel update replaces the running kernel but does not rebuild the PowerPath kernel module for the new kernel. The PowerPath DKMS package should rebuild automatically, but if DKMS is not configured or fails, the module will be missing after reboot. Check <code>dmesg</code> for module load errors.</p>
 <hr />
@@ -9761,8 +9698,8 @@ guide</a>, and the guide for your version.</p>
 </tr>
 <tr>
 <td>Paths not recovering after SAN maintenance</td>
-<td>Dead paths not retried</td>
-<td><code>powermt restore</code>; trigger HBA LIP if needed</td>
+<td>The cause isn't known yet</td>
+<td><strong>Don't trigger a LIP</strong>, because it can disrupt other paths. Check the host, switch and array, then contact the storage team and Dell support</td>
 </tr>
 <tr>
 <td>New LUN not visible</td>
@@ -9792,7 +9729,7 @@ guide</a>, and the guide for your version.</p>
 <tr>
 <td>PowerPath service not starting</td>
 <td>Module not loaded; kernel update</td>
-<td><code>modprobe emcp</code>; rebuild DKMS module</td>
+<td><strong>Stop. Don't start, stop, restart or reload PowerPath or <code>multipathd</code>, or load drivers, to clear this error.</strong> Hosts could lose access to their storage. Keep the logs, check the paths without changing anything, and contact Dell support.</td>
 </tr>
 <tr>
 <td>Configuration not persisted after reboot</td>
@@ -9845,7 +9782,7 @@ guide</a>, and the guide for your version.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 07:02:54 UTC"><span class="timeago" datetime="2026-12-01T07:02:54+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 07:02:54 UTC">2026-12-01</span>
   </span>
 
     

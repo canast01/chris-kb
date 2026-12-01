@@ -9211,6 +9211,12 @@ Backup & Restore reference covering Overview, Configuration File Location, Confi
 
 *Applies to: PowerPath*
 </div>
+
+<div class="admonition danger">
+<p class="admonition-title">Don't run <code>powermt restore</code> based on this page</p>
+<p>This page still needs a full review. Dell's <em>PowerPath 8.x CLI and System Messages Reference</em> says that <code>powermt restore</code> <strong>tests paths and can change them</strong>. If a working path fails its test, the command <strong>marks it dead</strong>. Other paths on the same HBA and port may be marked dead too. It also tries to bring back dead storage devices. Some may be dead because of write errors that could damage data, and more writes could make that worse. On Unity, VNX and CLARiiON, it also moves LUNs to their default storage processor. It <strong>doesn't reload saved settings</strong>: the guide lists <code>powermt load</code> for that.</p>
+<p><strong>Don't run <code>restore</code>, <code>load</code>, <code>config</code> or <code>save</code> from this page, or run <code>restore</code> automatically at startup.</strong> Find the cause first, and check every path and device without changing anything. Then contact the storage team and Dell support, and use Dell's guide for your version. Other versions weren't checked.</p>
+</div>
 <p><img alt="PowerPath — Backup &amp; Restore" src="../../../../../../assets/storage-dell-powerpath-operations-backup-restore.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
@@ -9268,15 +9274,8 @@ Backup & Restore reference covering Overview, Configuration File Location, Confi
 <h3 id="save-live-configuration-to-disk">Save Live Configuration to Disk<a class="headerlink" href="#save-live-configuration-to-disk" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Save current PowerPath configuration to the powermt.custom file</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>powermt<span class="w"> </span>save
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Force overwrite if prompted (some versions prompt for confirmation)</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>powermt<span class="w"> </span>save<span class="w"> </span>force
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>PowerPath configuration saved successfully to /etc/powerpath/powermt.custom
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Saved 12 device entries and 4 path group configurations.
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>PowerPath configuration saved successfully to /etc/powerpath/powermt.custom
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>Saved 12 device entries and 4 path group configurations.
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by version.
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9306,7 +9305,7 @@ Backup & Restore reference covering Overview, Configuration File Location, Confi
 <p>Run <code>powermt save</code> after every configuration change. This includes:
 - After changing the load balancing policy (<code>powermt set policy=...</code>)
 - After running <code>powermt config</code> to discover new devices
-- After running <code>powermt remove</code> to clean up stale devices
+- After an approved change by the storage team, once every path has been checked
 - Before any OS upgrade, kernel update, or PowerPath upgrade
 - Before any SAN fabric maintenance that will change path count</p>
 <h3 id="capture-a-dated-baseline-snapshot">Capture a Dated Baseline Snapshot<a class="headerlink" href="#capture-a-dated-baseline-snapshot" title="Permanent link">&para;</a></h3>
@@ -9454,34 +9453,10 @@ Backup & Restore reference covering Overview, Configuration File Location, Confi
 <a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># Verify all paths are alive after restore</span>
 <a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>all
 <a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1"># Confirm no dead paths remain</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>all<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span>dead
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1"># Check every device and path by hand. Don't count lines: a failed check also counts as zero</span>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>all
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Restore operation completed successfully.
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>Number of devices restored: 24
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>Symmetrix ID: 000296701234
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>Logical Device Name: emcpowera
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>Symmetrix Device ID: 001234
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>Number of Paths: 4
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>Path Selection Policy: Optimized
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>Failover Mode: Enabled
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>Load Balancing: Round Robin
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>Symmetrix ID: 000296701234
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>Logical Device Name: emcpowera
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>Dev #: 0 (c4t0d0s2)
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a> Mfg: EMC Symmetrix VRAID
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a> Logical device ID: 001234
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a> state: alive
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a> Logical device ID: 001235
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a> state: alive
-<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a> Logical device ID: 001236
-<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a> state: alive
-<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a> Logical device ID: 001237
-<a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a> state: alive
-<a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a>
-<a id="__codelineno-7-25" name="__codelineno-7-25" href="#__codelineno-7-25"></a>0
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies by version. A blank result isn't a pass.
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9541,109 +9516,33 @@ Backup & Restore reference covering Overview, Configuration File Location, Confi
 </table>
 <h3 id="manually-restore-from-a-configuration-file-backup">Manually Restore from a Configuration File Backup<a class="headerlink" href="#manually-restore-from-a-configuration-file-backup" title="Permanent link">&para;</a></h3>
 <p>If <code>powermt.custom</code> was corrupted or accidentally deleted, restore from the backup:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Linux — restore from a dated backup of powermt.custom</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>cp<span class="w"> </span>/etc/powermt.custom.bak-2025-01-15<span class="w"> </span>/etc/powermt.custom
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Restart the PowerPath service to pick up the restored file</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>systemctl<span class="w"> </span>restart<span class="w"> </span>PowerPath
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># Verify the configuration loaded correctly</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>powermt<span class="w"> </span>display<span class="w"> </span>options
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>all
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>(no output — command completes silently)
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>PowerPath Service restarted.
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>SYMMETRIX ID: 000297900001
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>Logical device count=12
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>Array failover mode: Enabled
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>Optimization: Symmetrix
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>Paths per LUN: 4
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>Path Selection Policy: Optimized
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>Redundancy (10 mins): Enabled
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>Displayed (half) second(s): 5
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>Symmetrix ID: 000297900001
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>Physical Device Name    Logical Device Name     State   Flags
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>c3t0d0s2                emcpowerb               UP      A,0,1
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>c3t0d0s2                emcpowerc               UP      A,0,1
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a>c3t1d0s2                emcpowerd               UP      A,0,1
-<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a>c3t2d0s2                emcpowere               UP      A,0,1
-<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a>c3t3d0s2                emcpowerf               UP      A,0,1
-<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a>c3t4d0s2                emcpowerg               UP      A,0,1
-<a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a>...
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>cp: cannot stat '/etc/powermt.custom.bak-2025-01-15': No such file or directory</code></td>
-<td>Verify the backup file exists with <code>ls -la /etc/powermt.custom.bak-*</code> and use the correct dated filename.</td>
-</tr>
-<tr>
-<td><code>Failed to restart PowerPath: Unit PowerPath.service not found.</code></td>
-<td>Check the correct service name with <code>systemctl list-units --type=service | grep -i power</code> and use the exact service name.</td>
-</tr>
-<tr>
-<td><code>powermt: command not found</code></td>
-<td>Ensure PowerPath is installed and its bin directory is in PATH; run <code>/opt/PowerPath/bin/powermt display options</code> with the full path.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Commands to start PowerPath, restart it or load its driver removed</p>
+<p>They could interrupt access to storage. Don't start, stop, restart or reload PowerPath or <code>multipathd</code>, or load drivers, from this page. <strong>If the host can't reach some of its storage, don't restart the host either.</strong> Keep the logs, check the host, switch and array without changing anything, and contact the storage team and Dell support. This is a general safety rule, not a Dell procedure.</p>
 </div>
 <hr />
 <h2 id="post-restore-validation">Post-Restore Validation<a class="headerlink" href="#post-restore-validation" title="Permanent link">&para;</a></h2>
 <p>After any restore operation, verify the following:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># 1. Confirm policy is correct (CLAROpt for Dell/EMC arrays)</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>powermt<span class="w"> </span>display<span class="w"> </span>options
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="c1"># Expected: Policy=CLAROpt(co) or similar for all device classes</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="c1"># 2. Confirm all paths are alive</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>all<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"^Pseudo|alive|dead"</span>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="c1"># 3. Count dead paths — should be zero after a successful restore</span>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>all<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span>dead
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="c1"># 4. Check HBA port states</span>
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>powermt<span class="w"> </span>display<span class="w"> </span>ports<span class="w"> </span><span class="nv">class</span><span class="o">=</span>all
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>
-<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a><span class="c1"># 5. Confirm license is still valid</span>
-<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a>powermt<span class="w"> </span>check_registration
-<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a>
-<a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a><span class="c1"># 6. Compare path count per device against the baseline snapshot</span>
-<a id="__codelineno-10-18" name="__codelineno-10-18" href="#__codelineno-10-18"></a><span class="c1"># Open the baseline file and compare device-by-device</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># 1. Confirm policy is correct (CLAROpt for Dell/EMC arrays)</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>powermt<span class="w"> </span>display<span class="w"> </span>options
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># Expected: Policy=CLAROpt(co) or similar for all device classes</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="c1"># 2. Confirm all paths are alive</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>all<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"^Pseudo|alive|dead"</span>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="c1"># 3. Check every device and path by hand. Don't count lines: a failed check also counts as zero</span>
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>all
+<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>
+<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="c1"># 4. Check HBA port states</span>
+<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>powermt<span class="w"> </span>display<span class="w"> </span>ports<span class="w"> </span><span class="nv">class</span><span class="o">=</span>all
+<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>
+<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="c1"># 5. Confirm license is still valid</span>
+<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>powermt<span class="w"> </span>check_registration
+<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>
+<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a><span class="c1"># 6. Compare path count per device against the baseline snapshot</span>
+<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a><span class="c1"># Open the baseline file and compare device-by-device</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Pseudo name=emcpowera
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>Pseudo name=emcpowerb
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>Pseudo name=emcpowerc
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>Policy=CLAROpt(co)
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>Pseudo name=emcpowera
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>alive
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>alive
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>alive
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>dead
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>Pseudo name=emcpowerb
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>alive
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>alive
-<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>alive
-<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>alive
-<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a>Pseudo name=emcpowerc
-<a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a>alive
-<a id="__codelineno-11-17" name="__codelineno-11-17" href="#__codelineno-11-17"></a>alive
-<a id="__codelineno-11-18" name="__codelineno-11-18" href="#__codelineno-11-18"></a>alive
-<a id="__codelineno-11-19" name="__codelineno-11-19" href="#__codelineno-11-19"></a>1
-<a id="__codelineno-11-20" name="__codelineno-11-20" href="#__codelineno-11-20"></a>Port ID: fpd0  State: ONLINE  Speed: 8Gb
-<a id="__codelineno-11-21" name="__codelineno-11-21" href="#__codelineno-11-21"></a>Port ID: fpd1  State: ONLINE  Speed: 8Gb
-<a id="__codelineno-11-22" name="__codelineno-11-22" href="#__codelineno-11-22"></a>Port ID: fpd2  State: ONLINE  Speed: 8Gb
-<a id="__codelineno-11-23" name="__codelineno-11-23" href="#__codelineno-11-23"></a>Port ID: fpd3  State: ONLINE  Speed: 8Gb
-<a id="__codelineno-11-24" name="__codelineno-11-24" href="#__codelineno-11-24"></a>Registration Status: VALID
-<a id="__codelineno-11-25" name="__codelineno-11-25" href="#__codelineno-11-25"></a>License Expiration: 2026-03-15
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Output varies by version. A blank result isn't a pass.
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9674,7 +9573,7 @@ Backup & Restore reference covering Overview, Configuration File Location, Confi
 <ul>
 <li>[ ] <code>powermt display options</code> — policy matches pre-change baseline (CLAROpt for Dell/EMC arrays)</li>
 <li>[ ] <code>powermt display dev=all</code> — all pseudo devices visible; no unexpected additions or removals</li>
-<li>[ ] Dead path count is zero — run <code>powermt display dev=all | grep -c dead</code> and confirm output is <code>0</code></li>
+<li>[ ] Every expected device and path is listed and <code>alive</code>. A blank result or a count of zero <strong>isn't</strong> proof</li>
 <li>[ ] <code>powermt display ports class=all</code> — all HBA ports are in <code>alive</code> state</li>
 <li>[ ] <code>powermt check_registration</code> — license valid, not expired</li>
 <li>[ ] Path count per device matches the baseline snapshot — compare device-by-device</li>
@@ -9724,7 +9623,7 @@ Backup & Restore reference covering Overview, Configuration File Location, Confi
 <li>Run <code>powermt restore</code> to apply saved policy and attempt path recovery</li>
 <li>Validate with <code>powermt display dev=all</code> — confirm all expected devices and paths are present</li>
 </ol>
-<p>If the restored <code>powermt.custom</code> references devices or paths that no longer exist (e.g., after storage migration), PowerPath will show stale pseudo devices. Run <code>powermt remove dead</code> followed by <code>powermt config</code> and <code>powermt save</code> to reconcile.</p>
+<p>If the restored <code>powermt.custom</code> refers to devices or paths that no longer exist, <strong>stop, and don't remove anything or save the configuration</strong>. Keep the backup, check which devices and paths should be there, and contact Dell support.</p>
 <hr />
 <h2 id="backup-checklist">Backup Checklist<a class="headerlink" href="#backup-checklist" title="Permanent link">&para;</a></h2>
 <ul>
@@ -9771,7 +9670,7 @@ Backup & Restore reference covering Overview, Configuration File Location, Confi
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 07:02:54 UTC"><span class="timeago" datetime="2026-12-01T07:02:54+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 07:02:54 UTC">2026-12-01</span>
   </span>
 
     
