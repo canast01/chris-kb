@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — Deploy", "url": "https://chrisanastasiadis.com/storage/products/ceph/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Ceph deployment with cephadm: bootstrap on first node, add MONs and OSDs, create initial pools, configure network, and validate cluster health before...", "dateModified": "2026-11-29", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — Deploy", "url": "https://chrisanastasiadis.com/storage/products/ceph/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Ceph deployment with cephadm: bootstrap on first node, add MONs and OSDs, create initial pools, configure network, and validate cluster health before...", "dateModified": "2026-12-01", "datePublished": "2026-06-07"}</script>
   
 
   
@@ -7981,11 +7981,8 @@ Ceph deployment with cephadm: bootstrap on first node, add MONs and OSDs, create
 <a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a>ceph<span class="w"> </span>osd<span class="w"> </span>lspools<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>default
 <a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a><span class="c1"># default.rgw.buckets.index  default.rgw.buckets.data  etc.</span>
 <a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a>
-<a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a><span class="c1"># Quick S3 connectivity test (requires s3cmd or awscli configured)</span>
-<a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a>radosgw-admin<span class="w"> </span>user<span class="w"> </span>create<span class="w"> </span>--uid<span class="o">=</span><span class="nb">test</span><span class="w"> </span>--display-name<span class="o">=</span><span class="s2">"Test User"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-18" name="__codelineno-14-18" href="#__codelineno-14-18"></a><span class="w">  </span>--access-key<span class="o">=</span>TESTKEY<span class="w"> </span>--secret<span class="o">=</span>TESTSECRET
-<a id="__codelineno-14-19" name="__codelineno-14-19" href="#__codelineno-14-19"></a>s3cmd<span class="w"> </span>--access_key<span class="o">=</span>TESTKEY<span class="w"> </span>--secret_key<span class="o">=</span>TESTSECRET<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-20" name="__codelineno-14-20" href="#__codelineno-14-20"></a><span class="w">  </span>--host<span class="o">=</span><span class="m">10</span>.0.1.10:8080<span class="w"> </span>--no-ssl<span class="w"> </span>ls
+<a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a><span class="c1"># The old S3 test was removed. It put sample secrets in commands and didn't use SSL.</span>
+<a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a><span class="c1"># If it was used, ask the security and app teams to check the user "test".</span>
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>service rgw.default.default
 <a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>placement: count=2 (ceph-node1,ceph-node2)
@@ -8000,23 +7997,6 @@ Ceph deployment with cephadm: bootstrap on first node, add MONs and OSDs, create
 <a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a>5    default.rgw.log
 <a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a>6    default.rgw.meta.user
 <a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a>7    default.rgw.otp
-<a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a>
-<a id="__codelineno-15-15" name="__codelineno-15-15" href="#__codelineno-15-15"></a>{
-<a id="__codelineno-15-16" name="__codelineno-15-16" href="#__codelineno-15-16"></a>    "user_id": "test",
-<a id="__codelineno-15-17" name="__codelineno-15-17" href="#__codelineno-15-17"></a>    "display_name": "Test User",
-<a id="__codelineno-15-18" name="__codelineno-15-18" href="#__codelineno-15-18"></a>    "email": "",
-<a id="__codelineno-15-19" name="__codelineno-15-19" href="#__codelineno-15-19"></a>    "suspended": 0,
-<a id="__codelineno-15-20" name="__codelineno-15-20" href="#__codelineno-15-20"></a>    "max_buckets": 1000,
-<a id="__codelineno-15-21" name="__codelineno-15-21" href="#__codelineno-15-21"></a>    "auid": 0,
-<a id="__codelineno-15-22" name="__codelineno-15-22" href="#__codelineno-15-22"></a>    "subusers": [],
-<a id="__codelineno-15-23" name="__codelineno-15-23" href="#__codelineno-15-23"></a>    "keys": [
-<a id="__codelineno-15-24" name="__codelineno-15-24" href="#__codelineno-15-24"></a>        {
-<a id="__codelineno-15-25" name="__codelineno-15-25" href="#__codelineno-15-25"></a>            "user": "test",
-<a id="__codelineno-15-26" name="__codelineno-15-26" href="#__codelineno-15-26"></a>            "access_key": "TESTKEY",
-<a id="__codelineno-15-27" name="__codelineno-15-27" href="#__codelineno-15-27"></a>            "secret_key": "TESTSECRET"
-<a id="__codelineno-15-28" name="__codelineno-15-28" href="#__codelineno-15-28"></a>        }
-<a id="__codelineno-15-29" name="__codelineno-15-29" href="#__codelineno-15-29"></a>    ]
-<a id="__codelineno-15-30" name="__codelineno-15-30" href="#__codelineno-15-30"></a>}
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8209,7 +8189,7 @@ Ceph deployment with cephadm: bootstrap on first node, add MONs and OSDs, create
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 11:10:51 UTC"><span class="timeago" datetime="2026-11-29T11:10:51+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 11:10:51 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 12:53:08 UTC"><span class="timeago" datetime="2026-12-01T12:53:08+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 12:53:08 UTC">2026-12-01</span>
   </span>
 
     

@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — Access Control", "url": "https://chrisanastasiadis.com/storage/products/ceph/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "CephX user accounts, capability syntax for granular permissions, per-pool access control, admin key management, and least-privilege design for application...", "dateModified": "2026-11-29", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — Access Control", "url": "https://chrisanastasiadis.com/storage/products/ceph/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "CephX user accounts, capability syntax for granular permissions, per-pool access control, admin key management, and least-privilege design for application...", "dateModified": "2026-12-01", "datePublished": "2026-06-07"}</script>
   
 
   
@@ -7770,85 +7770,9 @@ CephX user accounts, capability syntax for granular permissions, per-pool access
 </ul>
 <hr />
 <h2 id="cephx-user-management">CephX User Management<a class="headerlink" href="#cephx-user-management" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ceph<span class="w"> </span>auth<span class="w"> </span>ls<span class="w">                          </span><span class="c1"># list all keyring entities</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ceph<span class="w"> </span>auth<span class="w"> </span>get<span class="w"> </span>client.&lt;name&gt;<span class="w">           </span><span class="c1"># show caps and key for one entity</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>ceph<span class="w"> </span>auth<span class="w"> </span>get-key<span class="w"> </span>client.&lt;name&gt;<span class="w">       </span><span class="c1"># just the key (for scripting)</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Create a scoped service account</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>ceph<span class="w"> </span>auth<span class="w"> </span>add<span class="w"> </span>client.&lt;name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>mon<span class="w"> </span><span class="s1">'allow r'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span>osd<span class="w"> </span><span class="s1">'allow rw pool=&lt;pool&gt;'</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Update capabilities on existing entity</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>ceph<span class="w"> </span>auth<span class="w"> </span>caps<span class="w"> </span>client.&lt;name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">  </span>osd<span class="w"> </span><span class="s1">'allow rw pool=rbd'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">  </span>mon<span class="w"> </span><span class="s1">'allow r'</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># Delete entity</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>ceph<span class="w"> </span>auth<span class="w"> </span>del<span class="w"> </span>client.&lt;name&gt;
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="c1"># Export for distribution to application nodes</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>ceph<span class="w"> </span>auth<span class="w"> </span><span class="nb">export</span><span class="w"> </span>client.&lt;name&gt;<span class="w"> </span>&gt;<span class="w"> </span>keyring.conf
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="c1"># Create service account (Cinder/Nova example)</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>ceph<span class="w"> </span>auth<span class="w"> </span>get-or-create<span class="w"> </span>client.cinder<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="w">  </span>mon<span class="w"> </span><span class="s1">'profile rbd'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="w">  </span>osd<span class="w"> </span><span class="s1">'profile rbd pool=volumes, profile rbd pool=vms, profile rbd-read-only pool=images'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="w">  </span>-o<span class="w"> </span>/etc/ceph/ceph.client.cinder.keyring
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="c1"># Create read-only monitoring user</span>
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>ceph<span class="w"> </span>auth<span class="w"> </span>get-or-create<span class="w"> </span>client.readonly<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="w">  </span>mon<span class="w"> </span><span class="s1">'allow r'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="w">  </span>osd<span class="w"> </span><span class="s1">'allow r'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a><span class="w">  </span>-o<span class="w"> </span>/etc/ceph/ceph.client.readonly.keyring
-<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>
-<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a><span class="c1"># Create user with access to specific pool only</span>
-<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>ceph<span class="w"> </span>auth<span class="w"> </span>get-or-create<span class="w"> </span>client.myapp<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a><span class="w">  </span>mon<span class="w"> </span><span class="s1">'allow r'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a><span class="w">  </span>osd<span class="w"> </span><span class="s1">'allow rw pool=myapp-pool'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a><span class="w">  </span>-o<span class="w"> </span>/etc/ceph/ceph.client.myapp.keyring
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>client.admin
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    key: AQDvF8Zl7x9kLhAAIxK2p8m9Q3vR5sT6uW7xYz==
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    caps: [mds] allow *, [mgr] allow *, [mon] allow *, [osd] allow *
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>client.cinder
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    key: AQC4G9Zm8y0mNiBAJyL3q9n0R4wS6tU7vX8yZa==
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    caps: [mon] profile rbd, [osd] profile rbd pool=volumes, profile rbd pool=vms, profile rbd-read-only pool=images
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>client.readonly
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    key: AQD5H0an9z1pOjCBKzM4r0o1S5xT7uV8wY9zAb==
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    caps: [mon] allow r, [osd] allow r
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>client.myapp
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    key: AQE6I1bo0a2qPkDCLaN5s1p2T6yU8vW9xZ0aBc==
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>    caps: [mon] allow r, [osd] allow rw pool=myapp-pool
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>exported client.cinder to keyring.conf
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>created client.readonly keyring at /etc/ceph/ceph.client.readonly.keyring
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>created client.myapp keyring at /etc/ceph/ceph.client.myapp.keyring
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error EACCES: permission denied</code></td>
-<td>Ensure the user running ceph commands has sudo privileges or is in the ceph group with <code>sudo usermod -a -G ceph $USER</code>.</td>
-</tr>
-<tr>
-<td><code>Error EINVAL: invalid value for argument</code></td>
-<td>Verify pool names exist with <code>ceph osd pool ls</code> and use correct capability syntax (e.g., <code>allow rw pool=poolname</code> not <code>allow rw poolname</code>).</td>
-</tr>
-<tr>
-<td><code>Error ENOENT: No such file or directory</code></td>
-<td>Create the target keyring directory with <code>sudo mkdir -p /etc/ceph</code> before exporting keyrings with the <code>-o</code> flag.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Commands that showed keys and changed accounts removed</p>
+<p>The old block <strong>showed or saved keys</strong>. It also created accounts, replaced permissions and <strong>deleted</strong> an account. If anyone used it, ask the security team whether a key was shown or saved. If one may have been exposed, <strong>let them lead straight away</strong>. Don't recreate accounts or guess at permissions to undo it. See <a href="../authentication/">Ceph keys and permissions</a>. This is general safety guidance. Use the guide for your exact Ceph version.</p>
 </div>
 <h2 id="capability-syntax-reference">Capability Syntax Reference<a class="headerlink" href="#capability-syntax-reference" title="Permanent link">&para;</a></h2>
 <table>
@@ -7907,21 +7831,21 @@ CephX user accounts, capability syntax for granular permissions, per-pool access
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># MON capabilities</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>mon<span class="w"> </span><span class="s1">'allow r'</span><span class="w">         </span><span class="c1"># read-only (status, maps)</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>mon<span class="w"> </span><span class="s1">'profile rbd'</span><span class="w">     </span><span class="c1"># preset for RBD clients</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>mon<span class="w"> </span><span class="s1">'allow *'</span><span class="w">         </span><span class="c1"># full admin (use only for client.admin)</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># OSD capabilities — combined multi-pool</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>osd<span class="w"> </span><span class="s1">'allow rw pool=volumes, allow r pool=images, allow rw pool=vms'</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># Namespace-scoped (RBD namespaces within a pool)</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>osd<span class="w"> </span><span class="s1">'allow rw pool=rbd namespace=tenant1'</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="c1"># MDS capabilities (CephFS)</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>mds<span class="w"> </span><span class="s1">'allow rw path=/exports/tenant1'</span><span class="w">  </span><span class="c1"># directory-level restriction</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># MON capabilities</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>mon<span class="w"> </span><span class="s1">'allow r'</span><span class="w">         </span><span class="c1"># read-only (status, maps)</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>mon<span class="w"> </span><span class="s1">'profile rbd'</span><span class="w">     </span><span class="c1"># preset for RBD clients</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>mon<span class="w"> </span><span class="s1">'allow *'</span><span class="w">         </span><span class="c1"># full admin (use only for client.admin)</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># OSD capabilities — combined multi-pool</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>osd<span class="w"> </span><span class="s1">'allow rw pool=volumes, allow r pool=images, allow rw pool=vms'</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Namespace-scoped (RBD namespaces within a pool)</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>osd<span class="w"> </span><span class="s1">'allow rw pool=rbd namespace=tenant1'</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># MDS capabilities (CephFS)</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>mds<span class="w"> </span><span class="s1">'allow rw path=/exports/tenant1'</span><span class="w">  </span><span class="c1"># directory-level restriction</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>(no output — command completes silently)
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>(no output — command completes silently)
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7946,112 +7870,15 @@ CephX user accounts, capability syntax for granular permissions, per-pool access
 </div>
 <h2 id="service-account-patterns">Service Account Patterns<a class="headerlink" href="#service-account-patterns" title="Permanent link">&para;</a></h2>
 <p>Never use <code>client.admin</code> in application configuration files. Create a dedicated keyring per application with the minimum required pool access.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Recommended pattern: one keyring per application workload</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># App A: read-write on app-a-pool only</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>ceph<span class="w"> </span>auth<span class="w"> </span>get-or-create<span class="w"> </span>client.app-a<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>mon<span class="w"> </span><span class="s1">'allow r'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span>osd<span class="w"> </span><span class="s1">'allow rw pool=app-a-pool'</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># App B: read-only on shared dataset</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>ceph<span class="w"> </span>auth<span class="w"> </span>get-or-create<span class="w"> </span>client.app-b<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">  </span>mon<span class="w"> </span><span class="s1">'allow r'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">  </span>osd<span class="w"> </span><span class="s1">'allow r pool=shared-data'</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="c1"># Backup agent: needs read from all data pools, write to backup pool</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>ceph<span class="w"> </span>auth<span class="w"> </span>get-or-create<span class="w"> </span>client.backup<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="w">  </span>mon<span class="w"> </span><span class="s1">'allow r'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="w">  </span>osd<span class="w"> </span><span class="s1">'allow r pool=volumes, allow r pool=vms, allow rw pool=backups'</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>[client.app-a]
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>    key = AQC7vZdnK3p+ExAAZ8mK9vL2pQ4rT5sW6xYzAg==
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>    caps mon = "allow r"
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    caps osd = "allow rw pool=app-a-pool"
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>[client.app-b]
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>    key = AQDmwZdnL4q/FxBBa9nL0wM3qR5sU6tX7yZaBh==
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>    caps mon = "allow r"
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>    caps osd = "allow r pool=shared-data"
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>[client.backup]
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>    key = AQEnxadnM5r+GyCCb0oM1xN4rS6tV7uY8zaBci==
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>    caps mon = "allow r"
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>    caps osd = "allow r pool=volumes, allow r pool=vms, allow rw pool=backups"
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error EACCES: permission denied</code></td>
-<td>Ensure the user running the command has sudo privileges or is part of the ceph group; run <code>sudo ceph auth get-or-create</code> if needed.</td>
-</tr>
-<tr>
-<td><code>Error: pool 'app-a-pool' does not exist</code></td>
-<td>Create the pool first with <code>ceph osd pool create app-a-pool &lt;pg_num&gt;</code> before assigning capabilities to it.</td>
-</tr>
-<tr>
-<td><code>Error EINVAL: invalid caps</code></td>
-<td>Verify the OSD capability syntax uses commas without spaces between pool rules (e.g., <code>allow r pool=volumes, allow r pool=vms</code> is correct).</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Commands that created app accounts removed</p>
+<p>They returned each new account's <strong>key</strong>, so it could be saved in logs or recordings. If anyone used it, ask the security team whether a key was shown or saved. If one may have been exposed, <strong>let them lead straight away</strong>. Give each app its own account with only the access it needs. Check its permissions with the app and security teams, and store the key securely. See <a href="../authentication/">Ceph keys and permissions</a>. This is general safety guidance. Use the guide for your exact Ceph version.</p>
 </div>
-<p>Quarterly rotation procedure: create new entity with <code>-new</code> suffix, distribute, verify, then delete old.</p>
+<p><strong>Don't delete an old account just because it's time to replace its key.</strong> Follow the <a href="../authentication/#replace-a-key-safely">safe key replacement steps</a>.</p>
 <h2 id="keyring-file-management">Keyring File Management<a class="headerlink" href="#keyring-file-management" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Keyring files must be owned by root, mode 600</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>ls<span class="w"> </span>-la<span class="w"> </span>/etc/ceph/*.keyring
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>chmod<span class="w"> </span><span class="m">600</span><span class="w"> </span>/etc/ceph/ceph.client.*.keyring
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>chown<span class="w"> </span>root:root<span class="w"> </span>/etc/ceph/ceph.client.*.keyring
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="c1"># Export keyring for distribution to application nodes</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>ceph<span class="w"> </span>auth<span class="w"> </span><span class="nb">export</span><span class="w"> </span>client.cinder<span class="w"> </span>&gt;<span class="w"> </span>/tmp/ceph.client.cinder.keyring
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>scp<span class="w"> </span>/tmp/ceph.client.cinder.keyring<span class="w"> </span>app-node:/etc/ceph/
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1"># Verify key on application node</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>ceph<span class="w"> </span>--keyring<span class="w"> </span>/etc/ceph/ceph.client.cinder.keyring<span class="w"> </span>--id<span class="w"> </span>cinder<span class="w"> </span>status
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>-rw------- 1 root root 129 Nov 14 10:23 /etc/ceph/ceph.client.admin.keyring
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>-rw------- 1 root root 115 Nov 14 10:23 /etc/ceph/ceph.client.cinder.keyring
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>-rw------- 1 root root 108 Nov 14 10:23 /etc/ceph/ceph.client.glance.keyring
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>ceph.client.cinder.keyring                                    100%  115     45.2KB/s   00:00
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>  cluster:
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>    mon: allow profile rbd
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>    osd: allow class-read object_prefix rbd_children, allow rwx pool=cinder-volumes
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>  mds: allow rw
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>  fsid: a1b2c3d4-e5f6-7890-abcd-ef1234567890
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>  released: squid
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>  status: HEALTH_OK
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>  monmap e3: 3 mons at {mon-01=10.0.1.10:6789/0,mon-02=10.0.1.11:6789/0,mon-03=10.0.1.12:6789/0}
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>  election epoch 24, quorum 0,1,2
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>  fsid a1b2c3d4-e5f6-7890-abcd-ef1234567890
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>  health HEALTH_OK
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>scp: /etc/ceph/ceph.client.cinder.keyring: Permission denied</code></td>
-<td>Ensure the destination directory exists and the app-node user has write permissions, or use <code>sudo scp</code> with passwordless SSH key authentication configured.</td>
-</tr>
-<tr>
-<td><code>Error connecting to the cluster: (13) Permission denied</code></td>
-<td>Verify the keyring file exists at the specified path and is readable by the cinder user; check that the key has appropriate Ceph capabilities assigned via <code>ceph auth get client.cinder</code>.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Commands that copied and changed key files removed</p>
+<p>The old block saved a key in <code>/tmp</code>, copied it to another server, and didn't delete the copy in <code>/tmp</code>. It also made every matching key file readable only by <code>root</code>, <strong>which could stop services that don't run as <code>root</code></strong>. If anyone used it, ask the security team whether a key was shown or saved. If one may have been exposed, <strong>let them lead straight away</strong>. Ask the storage and app teams to check the files and services. <strong>Don't delete files or change permissions until they've checked</strong>, unless the security team needs to act straight away. See <a href="../authentication/">Ceph keys and permissions</a>. This is general safety guidance. Use the guide for your exact Ceph version.</p>
 </div>
 <h2 id="rgw-user-layers">RGW User Layers<a class="headerlink" href="#rgw-user-layers" title="Permanent link">&para;</a></h2>
 <p>RGW authentication operates at two independent layers. Confusion between them is a common misconfiguration.</p>
@@ -8079,118 +7906,44 @@ CephX user accounts, capability syntax for granular permissions, per-pool access
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># CephX entity for the RGW daemon itself (created by cephadm automatically)</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>ceph<span class="w"> </span>auth<span class="w"> </span>get<span class="w"> </span>client.rgw.myorg
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># RGW S3/Swift user management — completely separate from cephx</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>radosgw-admin<span class="w"> </span>user<span class="w"> </span>create<span class="w"> </span>--uid<span class="o">=</span>app-user<span class="w"> </span>--display-name<span class="o">=</span><span class="s2">"App Service Account"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">  </span>--access-key<span class="o">=</span>AKID1234<span class="w"> </span>--secret<span class="o">=</span>secretkey
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>radosgw-admin<span class="w"> </span>user<span class="w"> </span>info<span class="w"> </span>--uid<span class="o">=</span>app-user
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>radosgw-admin<span class="w"> </span>caps<span class="w"> </span>add<span class="w"> </span>--uid<span class="o">=</span>app-user<span class="w"> </span>--caps<span class="o">=</span><span class="s2">"buckets=read"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>[client.rgw.myorg]
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>    key = AQDvZ8Zl9xK3FRAAp7vQ8m2K9L0pQ1R2S3T4U5==
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>    caps mon = "allow rwx"
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>    caps osd = "allow rwx pool=default.rgw.buckets.data,default.rgw.buckets.index"
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>{
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>    "user_id": "app-user",
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>    "display_name": "App Service Account",
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>    "email": "",
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>    "suspended": 0,
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>    "max_buckets": 1000,
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>    "auid": 0,
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>    "subusers": [],
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>    "keys": [
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>        {
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a>            "user": "app-user",
-<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a>            "access_key": "AKID1234",
-<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a>            "secret_key": "secretkey"
-<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a>        }
-<a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a>    ],
-<a id="__codelineno-9-21" name="__codelineno-9-21" href="#__codelineno-9-21"></a>    "swift_keys": [],
-<a id="__codelineno-9-22" name="__codelineno-9-22" href="#__codelineno-9-22"></a>    "caps": [
-<a id="__codelineno-9-23" name="__codelineno-9-23" href="#__codelineno-9-23"></a>        {
-<a id="__codelineno-9-24" name="__codelineno-9-24" href="#__codelineno-9-24"></a>            "type": "buckets",
-<a id="__codelineno-9-25" name="__codelineno-9-25" href="#__codelineno-9-25"></a>            "perm": "read"
-<a id="__codelineno-9-26" name="__codelineno-9-26" href="#__codelineno-9-26"></a>        }
-<a id="__codelineno-9-27" name="__codelineno-9-27" href="#__codelineno-9-27"></a>    ],
-<a id="__codelineno-9-28" name="__codelineno-9-28" href="#__codelineno-9-28"></a>    "op_mask": "read",
-<a id="__codelineno-9-29" name="__codelineno-9-29" href="#__codelineno-9-29"></a>    "default_placement": "",
-<a id="__codelineno-9-30" name="__codelineno-9-30" href="#__codelineno-9-30"></a>    "placement_tags": [],
-<a id="__codelineno-9-31" name="__codelineno-9-31" href="#__codelineno-9-31"></a>    "bucket_quota": {
-<a id="__codelineno-9-32" name="__codelineno-9-32" href="#__codelineno-9-32"></a>        "enabled": false,
-<a id="__codelineno-9-33" name="__codelineno-9-33" href="#__codelineno-9-33"></a>        "check_on_list": false,
-<a id="__codelineno-9-34" name="__codelineno-9-34" href="#__codelineno-9-34"></a>        "max_size": -1,
-<a id="__codelineno-9-35" name="__codelineno-9-35" href="#__codelineno-9-35"></a>        "max_objects": -1
-<a id="__codelineno-9-36" name="__codelineno-9-36" href="#__codelineno-9-36"></a>    },
-<a id="__codelineno-9-37" name="__codelineno-9-37" href="#__codelineno-9-37"></a>    "user_quota": {
-<a id="__codelineno-9-38" name="__codelineno-9-38" href="#__codelineno-9-38"></a>        "enabled": false,
-<a id="__codelineno-9-39" name="__codelineno-9-39" href="#__codelineno-9-39"></a>        "check_on_list": false,
-<a id="__codelineno-9-40" name="__codelineno-9-40" href="#__codelineno-9-40"></a>        "max_size": -1,
-<a id="__codelineno-9-41" name="__codelineno-9-41" href="#__codelineno-9-41"></a>        "max_objects": -1
-<a id="__codelineno-9-42" name="__codelineno-9-42" href="#__codelineno-9-42"></a>    },
-<a id="__codelineno-9-43" name="__codelineno-9-43" href="#__codelineno-9-43"></a>    "temp_url_keys": [],
-<a id="__codelineno-9-44" name="__codelineno-9-44" href="#__codelineno-9-44"></a>    "type": "rgw",
-<a id="__codelineno-9-45" name="__codelineno-9-45" href="#__codelineno-9-45"></a>    "mfa_ids": []
-<a id="__codelineno-9-46" name="__codelineno-9-46" href="#__codelineno-9-46"></a>}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>error: ENOENT: couldn't find user app-user</code></td>
-<td>Run <code>radosgw-admin user create</code> before attempting <code>radosgw-admin user info</code> or <code>radosgw-admin caps add</code>.</td>
-</tr>
-<tr>
-<td><code>error: invalid access key format</code></td>
-<td>Use a valid AWS-style access key (20+ alphanumeric characters) or omit <code>--access-key</code> to auto-generate one.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Commands that showed or created keys removed</p>
+<p>The old block showed the RGW service's <strong>key</strong> and created an S3 user with a sample secret. It also gave that user more access. <code>radosgw-admin user info</code>, <code>user create</code> and <code>key create</code> can <strong>show S3 secret keys</strong>, even when you only want to check an account. If anyone used it, ask the security team whether a key was shown or saved. If one may have been exposed, <strong>let them lead straight away</strong>. Check that user and its access, and <strong>never use the sample secret</strong>. See <a href="../authentication/">Ceph keys and permissions</a>. This is general safety guidance. Use the guide for your exact Ceph version.</p>
 </div>
 <h2 id="rook-kubernetes-keyring-access">Rook / Kubernetes Keyring Access<a class="headerlink" href="#rook-kubernetes-keyring-access" title="Permanent link">&para;</a></h2>
 <p>Rook stores all cephx keyrings as Kubernetes Secrets in the <code>rook-ceph</code> namespace. Never copy them manually; retrieve via <code>oc get secret</code>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># List cephx-related secrets</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>oc<span class="w"> </span>get<span class="w"> </span>secret<span class="w"> </span>-n<span class="w"> </span>rook-ceph<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>keyring
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># Retrieve admin keyring (base64-encoded)</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>oc<span class="w"> </span>get<span class="w"> </span>secret<span class="w"> </span>-n<span class="w"> </span>rook-ceph<span class="w"> </span>rook-ceph-admin-keyring<span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.data.keyring}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>base64<span class="w"> </span>-d
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="c1"># Retrieve OSD keyring for a specific OSD</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>oc<span class="w"> </span>get<span class="w"> </span>secret<span class="w"> </span>-n<span class="w"> </span>rook-ceph<span class="w"> </span>rook-ceph-osd-&lt;id&gt;-keyring<span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.data.keyring}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>base64<span class="w"> </span>-d
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="c1"># Create a custom keyring secret for an application</span>
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>oc<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>generic<span class="w"> </span>ceph-app-keyring<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="w">  </span>--from-file<span class="o">=</span><span class="nv">keyring</span><span class="o">=</span>/etc/ceph/ceph.client.myapp.keyring<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a><span class="w">  </span>-n<span class="w"> </span>rook-ceph
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># List cephx-related secrets</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>oc<span class="w"> </span>get<span class="w"> </span>secret<span class="w"> </span>-n<span class="w"> </span>rook-ceph<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>keyring
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Retrieve admin keyring (base64-encoded)</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>oc<span class="w"> </span>get<span class="w"> </span>secret<span class="w"> </span>-n<span class="w"> </span>rook-ceph<span class="w"> </span>rook-ceph-admin-keyring<span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.data.keyring}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>base64<span class="w"> </span>-d
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Retrieve OSD keyring for a specific OSD</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>oc<span class="w"> </span>get<span class="w"> </span>secret<span class="w"> </span>-n<span class="w"> </span>rook-ceph<span class="w"> </span>rook-ceph-osd-&lt;id&gt;-keyring<span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.data.keyring}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>base64<span class="w"> </span>-d
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># Create a custom keyring secret for an application</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>oc<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>generic<span class="w"> </span>ceph-app-keyring<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">  </span>--from-file<span class="o">=</span><span class="nv">keyring</span><span class="o">=</span>/etc/ceph/ceph.client.myapp.keyring<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">  </span>-n<span class="w"> </span>rook-ceph
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>rook-ceph-admin-keyring                          Opaque                                1      45d
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>rook-ceph-mon-keyring                            Opaque                                1      45d
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>rook-ceph-osd-0-keyring                          Opaque                                1      45d
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>rook-ceph-osd-1-keyring                          Opaque                                1      45d
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>rook-ceph-rgw-keyring                            Opaque                                1      45d
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>[client.admin]
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>    key = AQC7vOdlK3+PHRAAj8Z1Z2K5vZ8K9mL3Z5K8Zg==
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>    caps mon = "allow *"
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>    caps osd = "allow *"
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>    caps mds = "allow *"
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>
-<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>[client.osd.0]
-<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>    key = AQDvwOdlL4+QIRAAk9a2a3L6wa9L0nM4a6L9ah==
-<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a>    caps mon = "allow profile osd"
-<a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a>    caps osd = "allow *"
-<a id="__codelineno-11-17" name="__codelineno-11-17" href="#__codelineno-11-17"></a>
-<a id="__codelineno-11-18" name="__codelineno-11-18" href="#__codelineno-11-18"></a>secret/ceph-app-keyring created
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>rook-ceph-admin-keyring                          Opaque                                1      45d
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>rook-ceph-mon-keyring                            Opaque                                1      45d
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>rook-ceph-osd-0-keyring                          Opaque                                1      45d
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>rook-ceph-osd-1-keyring                          Opaque                                1      45d
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>rook-ceph-rgw-keyring                            Opaque                                1      45d
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>[client.admin]
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>    key = AQC7vOdlK3+PHRAAj8Z1Z2K5vZ8K9mL3Z5K8Zg==
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>    caps mon = "allow *"
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>    caps osd = "allow *"
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>    caps mds = "allow *"
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>[client.osd.0]
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>    key = AQDvwOdlL4+QIRAAk9a2a3L6wa9L0nM4a6L9ah==
+<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>    caps mon = "allow profile osd"
+<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>    caps osd = "allow *"
+<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>
+<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>secret/ceph-app-keyring created
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8219,45 +7972,9 @@ CephX user accounts, capability syntax for granular permissions, per-pool access
 </div>
 <h2 id="capability-audit">Capability Audit<a class="headerlink" href="#capability-audit" title="Permanent link">&para;</a></h2>
 <p>Regularly audit which entities exist and what capabilities they hold. Remove unused entities; tighten capabilities that are wider than needed.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Show all entities with capabilities (review for over-privileged accounts)</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>ceph<span class="w"> </span>auth<span class="w"> </span>ls
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># Find any entity with allow * (should only be client.admin and bootstrap keys)</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>ceph<span class="w"> </span>auth<span class="w"> </span>ls<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-B1<span class="w"> </span><span class="s2">"allow \*"</span>
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="c1"># Export full auth state for offline review</span>
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a><span class="c1"># Don't save this in /tmp: it contains EVERY login key. To review permissions, use</span>
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a><span class="c1"># "ceph auth ls" on a secure admin host. It shows keys too, so don't save or share it.</span>
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a>
-<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a><span class="c1"># Check for entities with rw on all pools (should be pool-scoped)</span>
-<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a>ceph<span class="w"> </span>auth<span class="w"> </span>ls<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"allow rw</span>$<span class="s2">"</span><span class="w">   </span><span class="c1"># flag: no pool restriction</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Output varies. See: https://docs.ceph.com/en/latest/rados/operations/user-management/
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error connecting to cluster: [Errno 2] No such file or directory</code></td>
-<td>Ensure the Ceph cluster is running and <code>/etc/ceph/ceph.conf</code> exists on the local system.</td>
-</tr>
-<tr>
-<td><code>permission denied: user does not have caps: mon ['allow r']</code></td>
-<td>Run these commands as root or with sudo, or use a client key with sufficient mon and auth capabilities.</td>
-</tr>
-<tr>
-<td><code>grep: (standard input): No such file or directory</code></td>
-<td>Verify the Ceph cluster is healthy with <code>ceph status</code> before running auth queries.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Permission check that showed keys removed</p>
+<p>It used <code>ceph auth ls</code>, which <strong>can show every account's key</strong>. Its filters could also miss accounts that have too much access, so <strong>a blank result didn't prove that permissions were safe</strong>. If anyone used it, ask the security team whether a key was shown or saved. If one may have been exposed, <strong>let them lead straight away</strong>. Have an approved Ceph administrator review permissions on a secure admin computer. Keep a record <strong>without keys</strong>. <strong>Don't delete an account because it looks unused.</strong> Find out what uses it first. See <a href="../authentication/">Ceph keys and permissions</a>. This is general safety guidance. Use the guide for your exact Ceph version.</p>
 </div>
 <h2 id="access-control-checklist">Access Control Checklist<a class="headerlink" href="#access-control-checklist" title="Permanent link">&para;</a></h2>
 <table>
@@ -8281,18 +7998,18 @@ CephX user accounts, capability syntax for granular permissions, per-pool access
 </tr>
 <tr>
 <td>Per-pool scoping</td>
-<td>All app accounts have <code>pool=</code> in osd caps</td>
-<td><code>ceph auth ls \| grep osd</code></td>
+<td>Each app can only use the pools it needs</td>
+<td>Approved review. <code>ceph auth ls</code> can show keys</td>
 </tr>
 <tr>
-<td>Unused entities removed</td>
-<td>No orphaned service accounts</td>
-<td><code>ceph auth ls</code></td>
+<td>Unused accounts reviewed</td>
+<td>Every account has an owner and a known use</td>
+<td>Approved review. Don't delete an account just because it looks unused</td>
 </tr>
 <tr>
-<td>Bootstrap keys restricted</td>
-<td>No bootstrap key with <code>allow *</code></td>
-<td><code>ceph auth get client.bootstrap-osd</code></td>
+<td>Bootstrap accounts reviewed</td>
+<td>They only have the access they need</td>
+<td>Approved review. <code>ceph auth get</code> can show keys</td>
 </tr>
 <tr>
 <td>Keyring rotation log</td>
@@ -8339,36 +8056,9 @@ CephX user accounts, capability syntax for granular permissions, per-pool access
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Use profile rbd for OpenStack Cinder/Nova/Glance</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>ceph<span class="w"> </span>auth<span class="w"> </span>get-or-create<span class="w"> </span>client.cinder<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="w">  </span>mon<span class="w"> </span><span class="s1">'profile rbd'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="w">  </span>osd<span class="w"> </span><span class="s1">'profile rbd pool=volumes, profile rbd pool=vms, profile rbd-read-only pool=images'</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>[client.cinder]
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>    key = AQC7vZdnF8K3ExAA7vK9mZ4pQ2R8sT9uV0wXyZ==
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>    caps mon = "profile rbd"
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>    caps osd = "profile rbd pool=volumes, profile rbd pool=vms, profile rbd-read-only pool=images"
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error EINVAL: invalid command</code></td>
-<td>Verify the mon and osd capability strings are enclosed in single quotes and contain valid pool names that exist in your cluster.</td>
-</tr>
-<tr>
-<td><code>Error EACCES: permission denied</code></td>
-<td>Run the command with appropriate Ceph cluster permissions (typically as root or with <code>sudo ceph</code> on a monitor node).</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Command that returned a key removed</p>
+<p>Creating the account also returned its <strong>key</strong>. If anyone used it, ask the security team whether a key was shown or saved. If one may have been exposed, <strong>let them lead straight away</strong>. Check the permissions your apps need in the guides for your exact Ceph and OpenStack versions. See <a href="../authentication/">Ceph keys and permissions</a>. This is general safety guidance. Use the guide for your exact Ceph version.</p>
 </div>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -8397,7 +8087,7 @@ CephX user accounts, capability syntax for granular permissions, per-pool access
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 11:10:51 UTC"><span class="timeago" datetime="2026-11-29T11:10:51+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 11:10:51 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 12:53:08 UTC"><span class="timeago" datetime="2026-12-01T12:53:08+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 12:53:08 UTC">2026-12-01</span>
   </span>
 
     
