@@ -121,10 +121,8 @@ Get-VM | Get-Snapshot | Where-Object {
 
 Before removing a snapshot, confirm with the application or backup team that it is safe to do so (the snapshot may be held by a backup job).
 
-```powershell
-# Consolidate snapshots for a specific VM (removes all snapshots cleanly)
-Get-VM -Name "vm-name" | Get-Snapshot | Remove-Snapshot -RunAsync -Confirm:$false
-```
+!!! danger "Command removed: it deleted every snapshot on the VM"
+    Don't delete snapshots in bulk, or just because of their age or name. Check each one with the app and backup teams, make sure no backup or other job needs it, and check free space. Combining a snapshot needs free space, so deleting one on a full datastore can make things worse. If space is low, get help from the storage and VMware teams first. Then use [the safe steps for one snapshot](../../products/powercli/operations/procedures.md#remove-one-snapshot). This is a general safety rule, not a vendor procedure.
 
 After snapshot removal, monitor the virtual objects view — delta disks should shrink within minutes and the capacity alarm should clear once usage drops below the threshold.
 

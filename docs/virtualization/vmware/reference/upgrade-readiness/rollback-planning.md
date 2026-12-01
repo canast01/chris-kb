@@ -171,11 +171,12 @@ foreach ($vm in $ariaVMs) {
     New-Snapshot -VM $vm -Name "pre-upgrade-$(Get-Date -Format 'yyyyMMdd')" -Memory $false -Quiesce $false
 }
 
-# After upgrade validation — delete snapshots (performance impact)
-foreach ($vm in $ariaVMs) {
-    Get-VM $vm | Get-Snapshot | Where-Object { $_.Name -match "pre-upgrade" } | Remove-Snapshot -Confirm:$false
-}
+# Command removed. Read the warning below.
 ```
+
+!!! danger "Snapshot delete command removed"
+    Don't delete snapshots in bulk, or just because of their age or name. Check each one with the app and backup teams, make sure no backup or other job needs it, and check free space. Combining a snapshot needs free space, so deleting one on a full datastore can make things worse. If space is low, get help from the storage and VMware teams first. Then use [the safe steps for one snapshot](../../products/powercli/operations/procedures.md#remove-one-snapshot). This is a general safety rule, not a vendor procedure.
+
 
 ## Go / No-Go Decision Framework
 

@@ -121,12 +121,8 @@ Get-VM -Datastore $ds | Get-Snapshot | Select-Object VM, Name, Created, SizeGB |
   Sort-Object SizeGB -Descending
 ```
 
-Remove oversized snapshots immediately (async):
-
-```powershell
-Get-VM -Datastore $ds | Get-Snapshot | Where-Object {$_.Created -lt (Get-Date).AddDays(-7)} |
-  Remove-Snapshot -RunAsync -Confirm:$false
-```
+!!! danger "Bulk delete removed: it chose snapshots by age, not size"
+    Don't delete snapshots in bulk, or just because of their age or name. Check each one with the app and backup teams, make sure no backup or other job needs it, and check free space. Combining a snapshot needs free space, so deleting one on a full datastore can make things worse. If space is low, get help from the storage and VMware teams first. Then use [the safe steps for one snapshot](../../virtualization/vmware/products/powercli/operations/procedures.md#remove-one-snapshot). This is a general safety rule, not a vendor procedure.
 
 ### Find large files on VMFS
 

@@ -307,10 +307,11 @@ prod_svm:prod_vol_03 prod_svm:prod_vol_03_dr SnapMirrored 3m 8s
     | `psql: could not translate host name "localhost" to address` | Specify the correct PostgreSQL host with `-h <hostname>` and verify the database is running and accessible on that host. |
 ## 7. Post-Upgrade Cleanup
 
-```bash
-# Remove pre-upgrade snapshot (after 24h stability confirmation)
-Get-VM -Name "HOSTNAME" | Get-Snapshot -Name "pre-upgrade-*" | Remove-Snapshot -Confirm:$false
 
+!!! danger "Snapshot delete command removed"
+    Don't delete snapshots in bulk, or just because of their age or name. Check each one with the app and backup teams, make sure no backup or other job needs it, and check free space. Combining a snapshot needs free space, so deleting one on a full datastore can make things worse. If space is low, get help from the storage and VMware teams first. Then use [the safe steps for one snapshot](../../../../virtualization/vmware/products/powercli/operations/procedures.md#remove-one-snapshot). This is a general safety rule, not a vendor procedure.
+
+```bash
 # Remove temp files
 rm -f /tmp/upgrade-*.log /tmp/pre-upgrade-backup-*.tar.gz
 

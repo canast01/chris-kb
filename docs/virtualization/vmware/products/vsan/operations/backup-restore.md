@@ -27,7 +27,8 @@ $spec.changeTrackingEnabled = $false
 $vm.ExtensionData.ReconfigVM($spec)
 
 $snap = New-Snapshot -VM $vm -Name "CBT-Reset"
-Remove-Snapshot -Snapshot $snap -Confirm:$false
+# Check that this is the CBT-Reset snapshot, then read the confirmation
+Remove-Snapshot -Snapshot $snap
 
 $spec.changeTrackingEnabled = $true
 $vm.ExtensionData.ReconfigVM($spec)

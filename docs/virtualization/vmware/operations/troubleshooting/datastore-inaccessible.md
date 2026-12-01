@@ -165,9 +165,12 @@ Get-VM | Get-Snapshot | Where-Object {$_.ExtensionData.Config.Files.SnapshotDire
 Get-VM | Get-Snapshot | Where-Object {$_.Created -lt (Get-Date).AddDays(-3)} |
   Select VM, Name, Created, SizeGB | Sort-Object SizeGB -Descending
 
-# Remove a specific snapshot (verify with VM owner first)
-Get-VM "VMName" | Get-Snapshot -Name "SnapshotName" | Remove-Snapshot -RunAsync
+# Command removed. Read the warning below.
 ```
+
+!!! danger "Snapshot delete command removed"
+    Don't delete snapshots in bulk, or just because of their age or name. Check each one with the app and backup teams, make sure no backup or other job needs it, and check free space. Combining a snapshot needs free space, so deleting one on a full datastore can make things worse. If space is low, get help from the storage and VMware teams first. Then use [the safe steps for one snapshot](../../products/powercli/operations/procedures.md#remove-one-snapshot). This is a general safety rule, not a vendor procedure.
+
 
 **Step 3 — Check for delta VMDKs not visible in Snapshot Manager:**
 

@@ -180,10 +180,11 @@ Job ID: 00000000-0000-0000-0000-000000000001
     | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip certificate verification, or import the destination's CA certificate into your trust store. |
     | `curl: (7) Failed to connect to prometheus:9090: Name or service not known` | Verify Prometheus is running and accessible at the correct hostname/IP; check DNS resolution with `nslookup prometheus` or use the IP address directly. |
     | `Start-VBRJob : The term 'Start-VBRJob' is not recognized` | Ensure you are running this command in a PowerShell session on the Veeam backup server with the Veeam PowerShell module loaded (`Add-PSSnapin VeeamPSSnapin`). |
-```bash
-# Remove pre-migration snapshot (after 48h stability)
-Get-VM -Name "HOSTNAME" | Get-Snapshot -Name "pre-migration-*" | Remove-Snapshot -Confirm:$false
 
+!!! danger "Snapshot delete command removed"
+    Don't delete snapshots in bulk, or just because of their age or name. Check each one with the app and backup teams, make sure no backup or other job needs it, and check free space. Combining a snapshot needs free space, so deleting one on a full datastore can make things worse. If space is low, get help from the storage and VMware teams first. Then use [the safe steps for one snapshot](../../../../virtualization/vmware/products/powercli/operations/procedures.md#remove-one-snapshot). This is a general safety rule, not a vendor procedure.
+
+```bash
 # Remove old DNS entry
 nsupdate <<EOF
 server dns.example.com

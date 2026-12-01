@@ -172,11 +172,12 @@ Get-VM "GoldenImage-Win11" | Get-Snapshot | Select-Object Name, Created, Descrip
 # Verify snapshot is in "PUBLISHED" state (by naming convention)
 Get-VM "GoldenImage-Win11" | Get-Snapshot | Where-Object { $_.Name -like "*PUBLISHED*" }
 
-# Remove deprecated snapshots older than 90 days
-Get-VM "GoldenImage-Win11" | Get-Snapshot | Where-Object {
-  $_.Name -like "*DEPRECATED*" -and $_.Created -lt (Get-Date).AddDays(-90)
-} | Remove-Snapshot -Confirm:$false
+# Command removed. Read the warning below.
 ```
+
+!!! danger "Bulk delete removed: first check that no desktop pool uses the snapshot"
+    Don't delete snapshots in bulk, or just because of their age or name. Check each one with the app and backup teams, make sure no backup or other job needs it, and check free space. Combining a snapshot needs free space, so deleting one on a full datastore can make things worse. If space is low, get help from the storage and VMware teams first. Then use [the safe steps for one snapshot](../../powercli/operations/procedures.md#remove-one-snapshot). This is a general safety rule, not a vendor procedure.
+
 
 ---
 

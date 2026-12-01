@@ -57,17 +57,20 @@ Name: "Pre-LCM-<bundle-version>-<date>"
 Description: "Pre-upgrade snapshot before LCM to <version>"
 ```
 
-**Critical:** Delete this snapshot within 24 hours of a successful upgrade. Active snapshots on VMs backed by vSAN degrade vSAN performance and can cause rebuild storms if left active.
+**Don't delete this snapshot just because 24 hours have passed.** It isn't a backup, and it can grow, so watch free space. Keep it until the owners and Dell support agree that it can be removed. This is a general safety rule, not a vendor procedure.
 
 ```powershell
 # PowerCLI — take a pre-LCM snapshot
 $vm = Get-VM "VxRail-Manager"
 New-Snapshot -VM $vm -Name "Pre-LCM-7.0.401-$(Get-Date -Format 'yyyyMMdd')" `
-  -Description "Pre-upgrade snapshot — delete within 24h" -Quiesce $false -Memory $false
+  -Description "Pre-upgrade snapshot" -Quiesce $false -Memory $false
 
-# Delete the snapshot after confirming upgrade success
-Get-Snapshot -VM $vm | Where-Object {$_.Name -like "Pre-LCM-*"} | Remove-Snapshot -Confirm:$false
+# Command removed. Read the warning below.
 ```
+
+!!! danger "Snapshot delete command removed"
+    Don't delete snapshots in bulk, or just because of their age or name. Check each one with the app and backup teams, make sure no backup or other job needs it, and check free space. Combining a snapshot needs free space, so deleting one on a full datastore can make things worse. If space is low, get help from the storage and VMware teams first. Then use [the safe steps for one snapshot](../../powercli/operations/procedures.md#remove-one-snapshot). This is a general safety rule, not a vendor procedure.
+
 
 ---
 

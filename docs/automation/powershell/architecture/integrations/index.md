@@ -58,15 +58,15 @@ Get-Snapshot -VM web01
 Get-VM | Get-Snapshot | Select-Object VM, Name, Created, SizeMB |
     Sort-Object Created | Format-Table -AutoSize
 
-# Revert to a snapshot
-Set-VM -VM web01 -Snapshot (Get-Snapshot -VM web01 -Name 'Pre-patch-*') -Confirm:$false
-
-# Remove a specific snapshot
-Remove-Snapshot -Snapshot (Get-Snapshot -VM web01 -Name 'Pre-patch-*') -Confirm:$false
-
-# Remove all snapshots for a VM
-Get-Snapshot -VM web01 | Remove-Snapshot -RemoveChildren -Confirm:$false
+# Revert and delete commands removed. Read the warnings below.
 ```
+
+!!! danger "Going back to a snapshot loses newer changes"
+    It discards the VM's changes since then, so the command was removed. Protect the current data first, check the exact VM and snapshot with a second person, and get the app owner's approval. If you aren't sure, stop and get help. This is a general safety rule, not a vendor procedure.
+
+!!! danger "Snapshot delete command removed"
+    Don't delete snapshots in bulk, or just because of their age or name. Check each one with the app and backup teams, make sure no backup or other job needs it, and check free space. Combining a snapshot needs free space, so deleting one on a full datastore can make things worse. If space is low, get help from the storage and VMware teams first. Then use [the safe steps for one snapshot](../../../../virtualization/vmware/products/powercli/operations/procedures.md#remove-one-snapshot). This is a general safety rule, not a vendor procedure.
+
 
 ### Datastores and Storage
 

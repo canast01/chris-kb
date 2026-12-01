@@ -267,11 +267,8 @@ foreach ($vmName in $mgmtVMs) {
 }
 ```
 
-Delete snapshots after the upgrade is confirmed successful (snapshots consume vSAN space):
-
-```powershell
-Get-VM | Get-Snapshot | Where-Object { $_.Name -like "pre-upgrade-*" } | Remove-Snapshot -Confirm:$false
-```
+!!! danger "Bulk delete removed: it checked every VM, not just the five above"
+    Don't delete snapshots in bulk, or just because of their age or name. Check each one with the app and backup teams, make sure no backup or other job needs it, and check free space. Combining a snapshot needs free space, so deleting one on a full datastore can make things worse. If space is low, get help from the storage and VMware teams first. Then use [the safe steps for one snapshot](../../../../virtualization/vmware/products/powercli/operations/procedures.md#remove-one-snapshot). This is a general safety rule, not a vendor procedure.
 
 **What can be rolled back:**
 

@@ -50,8 +50,12 @@ Get-Datastore                                                                 # 
 Get-Datastore | Select Name,FreeSpaceGB,CapacityGB | Sort FreeSpaceGB        # sort by free space
 Get-VM | Get-Snapshot                                                         # all snapshots
 Get-VM | Get-Snapshot | Where { $_.Created -lt (Get-Date).AddDays(-7) }     # snapshots >7 days
-Get-VM | Get-Snapshot | Remove-Snapshot -Confirm:$false                      # delete all snapshots
+# Command removed. Read the warning below.
 ```
+
+!!! danger "Command removed: it could delete every snapshot on every VM"
+    Don't delete snapshots in bulk, or just because of their age or name. Check each one with the app and backup teams, make sure no backup or other job needs it, and check free space. Combining a snapshot needs free space, so deleting one on a full datastore can make things worse. If space is low, get help from the storage and VMware teams first. Then use [the safe steps for one snapshot](../../virtualization/vmware/products/powercli/operations/procedures.md#remove-one-snapshot). This is a general safety rule, not a vendor procedure.
+
 
 ## Networks
 

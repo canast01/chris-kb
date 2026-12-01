@@ -116,10 +116,7 @@ symptom -> 6_esxi_host_psod_purple_screen_of_de: investigate
 
 ### Fix Steps
 
-1. **Immediate:** Delete stale VM snapshots that are consuming hidden capacity:
-   ```powershell
-   Get-VM | Get-Snapshot | Where-Object { $_.Created -lt (Get-Date).AddDays(-3) } | Remove-Snapshot -Confirm:$false
-   ```
+1. **Don't use the old command here, or any saved copy.** It deleted snapshots more than 3 days old on every VM it could see, without asking for confirmation. Don't delete snapshots in bulk, or just because of their age or name. Check each one with the app and backup teams, make sure no backup or other job needs it, and check free space. Combining a snapshot needs free space, so deleting one on a full datastore can make things worse. If space is low, get help from the storage and VMware teams first. Then use [the safe steps for one snapshot](../../products/powercli/operations/procedures.md#remove-one-snapshot). This is a general safety rule, not a vendor procedure.
 2. If a large resync is in progress, wait for it to complete before taking action — do not add hosts or make policy changes mid-resync:
    ```bash
    watch -n 10 'esxcli vsan debug resync list'

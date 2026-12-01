@@ -95,14 +95,10 @@ Get-VM | Get-Snapshot | Where-Object {$_.Created -lt (Get-Date).AddDays(-7)} | `
   Select-Object VM, Name, SizeMB, Created | Sort-Object Created
 ```
 
-```powershell
-# Remove a specific VM's stale snapshots (confirm with owner first)
-Get-VM "vm-name" | Get-Snapshot | `
-  Where-Object {$_.Created -lt (Get-Date).AddDays(-7)} | `
-  Remove-Snapshot -Confirm:$false
-```
+!!! danger "Snapshot delete command removed"
+    Don't delete snapshots in bulk, or just because of their age or name. Check each one with the app and backup teams, make sure no backup or other job needs it, and check free space. Combining a snapshot needs free space, so deleting one on a full datastore can make things worse. If space is low, get help from the storage and VMware teams first. Then use [the safe steps for one snapshot](../../products/powercli/operations/procedures.md#remove-one-snapshot). This is a general safety rule, not a vendor procedure.
 
-Look for: snapshots older than 7 days or with SizeMB > 10,000 as priority targets.
+Use these lists only to decide which snapshots to **check** first. Age and size don't show that one is safe to delete.
 
 Note: consolidation needs free space equal to the delta size — if the datastore is completely full, svMotion one VM off first, then consolidate.
 
