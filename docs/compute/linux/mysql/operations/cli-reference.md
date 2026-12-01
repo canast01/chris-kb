@@ -127,6 +127,9 @@ mysqld is alive
     | `mysqladmin: unknown command 'extended-status'` | Use `extended-status` without the hyphen or upgrade to a supported MySQL version; check `mysqladmin --help` for available commands. |
 ## mysqldump
 
+!!! danger "Restore command removed: it wrote over the live database"
+    It was in the same block as the backup commands, so pasting it all loaded the new backup over the live database. Protect the current database and check the whole backup first. Restore to a **new** database, and stop at the first error. Have the data owner check it, and get approval before you switch to it. This is a general safety rule, not a vendor procedure.
+
 ```bash
 # Full DB dump (InnoDB consistent snapshot)
 mysqldump -u root -p --single-transaction --routines --triggers --all-databases > full.sql
@@ -137,8 +140,6 @@ mysqldump -u root -p --single-transaction mydb > mydb.sql
 # Compressed
 mysqldump -u root -p --single-transaction mydb | gzip > mydb_$(date +%F).sql.gz
 
-# Restore
-mysql -u root -p mydb < mydb.sql
 ```
 
 
@@ -161,7 +162,7 @@ $ ls -lh *.sql*
     | Error | Fix |
     |---|---|
     | `mysqldump: Got error: 1045: Access denied for user 'root'@'localhost' (using password: YES)` | Verify the root password is correct and the MySQL service is running with `mysql -u root -p -e "SELECT 1;"`. |
-    | `ERROR 1064 (42000) at line 156: You have an error in your SQL syntax` | The dump file may be corrupted or from an incompatible MySQL version; try restoring with `--force` flag or verify the dump with `head -50 mydb.sql`. |
+    | `ERROR 1064 (42000) at line 156: You have an error in your SQL syntax` | **Stop. Don't force past errors.** That can leave the database only partly restored. Keep the current data, check the backup and both MySQL versions, then try again in a **new** database. |
     | `ERROR 1273 (HY000): Unknown collation: 'utf8mb4_0900_ai_ci'` | The dump was created on MySQL 8.0+ but you're restoring to an older version; add `--compatible=mysql57` to the mysqldump command. |
 ## mysqlcheck
 

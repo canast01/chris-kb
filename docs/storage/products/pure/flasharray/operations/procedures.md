@@ -424,28 +424,9 @@ prod-db-01.monthly-202312
 
 ![Restore from Snapshot](../../../../../assets/flasharray-proc-restore-from-snapshot.svg)
 
-```bash
-# Overwrite volume with snapshot content
-purevol copy <volume_name>.<snap_suffix> --overwrite <volume_name>
-```
+!!! danger "Overwrite command removed: it could lose newer data"
+    It replaced the live volume without first protecting its current data. **Don't use saved copies, and don't disconnect clients or hosts to clear an error.** Protect the current data, copy the snapshot to a **new** volume, and have the data owner check it. Don't delete snapshots to free space. Before anything replaces live data, get approval and use Pure's guide for your version, or contact Pure support. This is a general safety rule, not a vendor procedure.
 
-
-```text title="Expected output"
-Volume copy started
-Source: volume_prod.snap_20240115_1430
-Destination: volume_prod
-Overwrite: enabled
-Copy progress: 100%
-Copy completed successfully
-Snapshot content restored to volume_prod
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Volume <volume_name> not found` | Verify the volume exists with `purevol list` and use the correct volume name. |
-    | `Error: Snapshot <volume_name>.<snap_suffix> not found` | Confirm the snapshot exists with `purevol snap --volume <volume_name>` before attempting the copy. |
-    | `Error: Volume <volume_name> is in use or locked` | Ensure no hosts have the volume mounted or in active I/O before overwriting. |
 ### Create a Clone
 
 ![Create a Clone](../../../../../assets/flasharray-proc-create-a-clone.svg)

@@ -52,7 +52,7 @@ A: Check Pure1 → Performance → per-volume latency. Review host QoS policies.
 A: Pure1 automatically backs up array configuration. Additionally: `puresupport bundle --transfer` weekly for an offline backup bundle. Back up before any Purity upgrade.
 
 **Q: Can I restore a single volume from a FlashArray snapshot?**
-A: Yes — copy from snapshot: `purevol copy <snapshot>.<vol> <new-vol>`. Or overwrite in-place: `purevol copy --overwrite <snapshot>.<vol> <existing-vol>`. Connect the restored volume to the host and mount.
+A: Yes — copy from snapshot: `purevol copy <snapshot>.<vol> <new-vol>`. Use a **new** volume name, and have the data owner check the copy. **Don't overwrite the live volume**, because that can lose newer data. If it must be replaced, read [the warning](backup-restore.md#restore-a-volume-from-a-protection-group-snapshot) first.
 
 ## See Also
 

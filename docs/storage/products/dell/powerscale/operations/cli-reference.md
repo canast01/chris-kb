@@ -1000,20 +1000,9 @@ Export 1 modified successfully.
     | `Error: Client <ip> is not in the export's client list` | Confirm the client IP is currently assigned to this export before attempting removal. |
 ### Delete an Export
 
-```bash
-isi nfs exports delete <export_id>
-```
+!!! danger "Delete command removed: it could cut off NFS clients"
+    Check the exact export with a second person, and find out who uses it. **Don't disconnect clients just to delete it.** Save its settings so you can put it back, then get approval from its owner and use an approved change window. This is a general safety rule, not a vendor procedure.
 
-
-```text title="Expected output"
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Export <export_id> not found` | Verify the export ID exists by running `isi nfs exports list` and confirm the correct ID before deletion. |
-    | `Error: Export is in use by active clients` | Disconnect all NFS clients mounting this export or wait for active sessions to close before attempting deletion. |
 ### Reload / Verify
 
 ```bash

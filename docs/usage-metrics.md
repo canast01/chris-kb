@@ -4,7 +4,7 @@
 Knowledge base statistics: page counts, section distribution, and content type coverage.
 </div>
 
-Generated: 2026-11-30
+Generated: 2026-12-01
 
 ```d2
 direction: down

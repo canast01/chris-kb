@@ -92,9 +92,6 @@ isi nfs exports create /ifs/data/myshare \
 isi nfs exports modify <export_id> --addread-write-clients 10.0.2.0/24
 isi nfs exports modify <export_id> --description "Updated description"
 
-# Delete an export
-isi nfs exports delete <export_id>
-
 # Validate all exports for errors
 isi nfs exports check
 ```
@@ -150,7 +147,7 @@ All exports validated successfully. No errors found.
     |---|---|
     | `Error: Export path /ifs/data/myshare does not exist` | Verify the path exists on the cluster with `isi fs ls /ifs/data/myshare` and create it if needed. |
     | `Error: Invalid client specification '10.0.0.0/33'` | Use a valid CIDR notation with subnet mask between /1 and /32, or specify individual IP addresses. |
-    | `Error: Export <export_id> is currently mounted by 5 clients` | Unmount all active NFS clients before deleting the export, or use `--force` flag if available. |
+    | `Error: Export <export_id> is currently mounted by 5 clients` | **Stop. Don't force a delete or disconnect clients to clear this error.** Find out who's using the export, and get approval from its owner first. |
 ### Export Client Access Levels
 
 ![Export Client Access Levels](../../../../../assets/powerscale-proc-export-client-access-levels.svg)

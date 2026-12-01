@@ -337,6 +337,9 @@ Per-zone SMB Settings for zone 'System':
 
 ## NFS Encryption (Kerberos krb5p)
 
+!!! danger "These changes can cut off NFS clients"
+    The first two commands in this block are **alternatives**, so don't paste the whole block. Record the current settings and check that every client supports the new ones. Test with one client on a test export, use an approved change window, and have a way to undo the change. This is a general safety rule, not a vendor procedure.
+
 NFSv4 with the `krb5p` security flavor provides NFS packet-level encryption. All NFS data in transit is encrypted using the Kerberos session key.
 
 ```bash
@@ -375,7 +378,7 @@ Security Flavors: krb5
     |---|---|
     | `Error: Invalid export ID` | Verify the export ID exists by running `isi nfs exports list` and use the correct numeric or path identifier. |
     | `Error: Security flavor 'krb5p' is not supported on this cluster` | Ensure Kerberos is configured on the cluster with `isi auth krb5 view` and that the KDC is reachable. |
-    | `Error: Cannot modify export while clients are actively connected` | Disconnect all NFS clients from the export or use the `--force` flag to apply changes immediately. |
+    | `Error: Cannot modify export while clients are actively connected` | **Stop. Don't force the change or disconnect clients to clear this error.** Plan it with the owners, and use an approved change window. |
 `krb5p` requires a Kerberos infrastructure (Active Directory or MIT Kerberos KDC). Clients must have valid Kerberos tickets and system time within 5 minutes of the cluster and KDC. See [Authentication](authentication.md) for Kerberos setup.
 
 ---

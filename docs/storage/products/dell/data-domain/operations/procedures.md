@@ -199,54 +199,9 @@ Quota Summary
 
 ![Decommissioning an MTree](../../../../../assets/data-domain-proc-decommissioning-an-mtree.svg)
 
-```bash
-# Step 1 — confirm backup data has been expired in the backup application
-# Step 2 — remove the NFS export or DDBoost storage unit
-nfs del export /data/col1/<mtree_name>
-# OR
-ddboost storage-unit delete <storage_unit_name>
+!!! danger "Decommissioning steps removed: they could destroy backups for good"
+    They deleted the storage and the MTree, then started cleaning straight away. Cleaning reclaims the deleted data's space, so it can make recovery harder or impossible. **Don't delete anything or start cleaning from this page.** Check the exact MTree and storage unit with a second person. Check what uses them, including replication, plus retention and any legal hold. Protect the backups, test a restore, and get approval from the backup and data owners. Then contact Dell support. If something was deleted by mistake, contact Dell support **right away** and ask whether cleaning should be paused. This is a general safety rule, not a vendor procedure.
 
-# Step 3 — delete the MTree
-mtree delete /data/col1/<mtree_name>
-
-# Step 4 — run cleaning to reclaim space
-filesys clean start
-filesys clean status
-```
-
-
-```text title="Expected output"
-# Step 1 — confirm backup data has been expired in the backup application
-(no output — command completes silently)
-
-# Step 2 — remove the NFS export or DDBoost storage unit
-nfs del export /data/col1/prod_backup_mtree
-Export /data/col1/prod_backup_mtree deleted successfully.
-
-# Step 3 — delete the MTree
-mtree delete /data/col1/prod_backup_mtree
-MTree /data/col1/prod_backup_mtree deleted successfully.
-Reclaiming space from deleted MTree...
-
-# Step 4 — run cleaning to reclaim space
-filesys clean start
-Cleaning job started. Job ID: 847293
-Estimated completion time: 2 hours 15 minutes
-
-filesys clean status
-Job ID: 847293
-Status: Running
-Progress: 34%
-Space reclaimed so far: 2.3 TB
-Estimated total reclaim: 6.8 TB
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: MTree /data/col1/prod_backup_mtree is still mounted` | Unmount the MTree with `nfs unmount /data/col1/prod_backup_mtree` before deletion. |
-    | `Error: NFS export /data/col1/prod_backup_mtree in use by 3 clients` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-    | `Error: filesys clean already in progress (Job ID: 847291)` | Wait for the current cleaning job to complete or cancel it with `filesys clean stop 847291` before starting a new one. |
 ### MTree Health Summary
 
 ![MTree Health Summary](../../../../../assets/data-domain-proc-mtree-health-summary.svg)

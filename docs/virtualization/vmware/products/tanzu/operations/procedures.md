@@ -711,7 +711,7 @@ INFO: New node worker-node-03-replacement provisioned with UUID: 550e8400-e29b-4
     |---|---|
     | `error: unable to drain node "worker-node-03", aborting command [DaemonSet-managed Pods (use --ignore-daemonsets to ignore)` | Add the `--ignore-daemonsets` flag to the drain command to skip system pods. |
     | `error: node "worker-node-03" not found` | Verify the exact node name with `kubectl get nodes` before attempting deletion. |
-    | `error: timed out waiting for pod eviction after 5m0s` | Increase the timeout with `--timeout=10m` or use `--force` to forcefully terminate stubborn pods. |
+    | `error: timed out waiting for pod eviction after 5m0s` | **Don't force it.** Find out which pods are stuck and why. Check their disruption budgets and data, and get help from the app owner. |
 ## Configure Persistent Storage (vSAN CNS/CSI)
 
 TKG uses the vSphere CSI driver to provision persistent volumes backed by vSAN datastores.

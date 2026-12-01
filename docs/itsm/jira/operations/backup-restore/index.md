@@ -65,7 +65,7 @@ Filesystem backup complete: /backup/jira/filesystem/20240315-143022
     |---|---|
     | `rsync: change_dir "/var/atlassian/application-data/jira/shared" failed: Permission denied (13)` | Run the script with sudo or ensure the user has read permissions on SHARED_HOME. |
     | `tar: /backup/jira/filesystem/20240315-143022: Cannot open: No such file or directory` | Verify that rsync completed successfully and the timestamp directory exists before tar attempts to compress it. |
-    | `ln: failed to create symbolic link '/backup/jira/filesystem/latest': File exists` | The `-n` flag in `ln -snf` should force removal; if this persists, manually remove the existing symlink with `rm -f "${BACKUP_DIR}/latest"` before running the script. |
+    | `ln: failed to create symbolic link '/backup/jira/filesystem/latest': File exists` | Check what `latest` is before you change it. It could be a real folder with backups in it. If so, **don't remove it**. |
 ![Jira — Backup and Restore — Diagram](../../../../assets/itsm-jira-operations-backup-restore-diagram.svg)
 ```bash
 #!/bin/bash
@@ -213,7 +213,7 @@ Output varies. The last line shows where the old files are.
     |---|---|
     | `tar: /backup/jira/fs/jira_fs_20260101.tar.gz: Cannot open: No such file or directory` | Verify the backup file path exists and the filename matches exactly with `ls -lh /backup/jira/fs/`. |
     | `chown: changing ownership of '/var/atlassian/application-data/jira/shared/': Operation not permitted` | Run the script with `sudo` or as root, since chown requires elevated privileges. |
-    | `rm: remove write-protected regular file in '/var/atlassian/application-data/jira/shared/'?` | Add the `-f` flag to `rm -rf` to force removal without prompts, or stop the JIRA service before clearing the directory. |
+    | `rm: remove write-protected regular file in '/var/atlassian/application-data/jira/shared/'?` | **Stop. Don't force a delete.** The restore steps above don't delete the shared folder. Keep all the files and find out which command showed this message. |
 ```bash
 # Start first node only
 systemctl start jira

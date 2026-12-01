@@ -183,29 +183,8 @@ Users can browse and copy files directly from the `.snapshot` path without admin
 
 ![Restore a File System from Snapshot](../../../../../assets/flashblade-proc-restore-a-file-system-from-snapshot.svg)
 
-```bash
-# Overwrite the live file system with snapshot content
-purefb fs-snapshot restore <fs_name>.<snap_name> --overwrite-fs
-```
-
-
-```text title="Expected output"
-Restoring snapshot 'data.snap-20240115-prod' to filesystem 'data'...
-Snapshot restore initiated. This operation will overwrite the live filesystem.
-WARNING: All current data in filesystem 'data' will be replaced.
-Restore job ID: 2a4f8c91-3e2a-4b7d-9c1f-5e8d2b3a9f1c
-Status: In Progress
-Estimated time remaining: 2m 34s
-Current progress: 34%
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Filesystem 'data' is in use by 1 active NFS client(s). Cannot restore with --overwrite-fs flag.` | Unmount or disconnect all clients from the filesystem before attempting the restore operation. |
-    | `Error: Snapshot 'data.snap-20240115-prod' not found on array.` | Verify the snapshot name exists using `purefb fs-snapshot list <fs_name>` and use the correct snapshot identifier. |
-    | `Error: Insufficient space available. Snapshot size (2.5 TiB) exceeds available capacity (1.8 TiB).` | Free up space on the array or expand the filesystem capacity before retrying the restore. |
-> This replaces all current data on the file system — ensure this is intentional.
+!!! danger "Overwrite command removed: it could lose newer data"
+    It replaced the live file system without first protecting its current data. **Don't use saved copies, and don't disconnect clients or hosts to clear an error.** Protect the current data, copy the snapshot to a **new** file system, and have the data owner check it. Don't delete snapshots to free space. Before anything replaces live data, get approval and use Pure's guide for your version, or contact Pure support. This is a general safety rule, not a vendor procedure.
 
 ### Copy a Snapshot to a New File System
 

@@ -141,7 +141,7 @@ All services started successfully.
     | Error | Fix |
     |---|---|
     | `service-control: command not found` | Ensure you are running this command on a vCenter Server appliance with root privileges, as `service-control` is only available on VCSA. |
-    | `Error: Unable to stop service 'vpxd': Service dependency violation` | Wait 30–60 seconds between the stop and start commands to allow dependent services to fully shut down, or run `service-control --stop --all` with the `--force` flag. |
+    | `Error: Unable to stop service 'vpxd': Service dependency violation` | **Don't force services to stop.** Keep the logs, check the service status and disk space, and contact Broadcom support. |
 ---
 
 ## 3. Check Disk Space — the Most Common Cause

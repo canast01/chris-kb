@@ -319,7 +319,8 @@ group enable-image-access --gname <cg_name> --copy DR_Copy \
 group status --gname <cg_name>
 
 # Step 4 — Mount volumes at DR site and validate application (host-level step)
-# Step 5 — After validation: disable image access to resume replication
+# Step 5 — STOP: this can discard changes made to the test copy.
+# Protect anything you need, and get approval before you continue
 group disable-image-access --gname <cg_name>
 
 # Step 6 — Confirm CG returns to ACTIVE
@@ -364,123 +365,22 @@ HR_Systems                 ACTIVE         CONSISTENT     2024-01-15 06:13:45 UTC
     | Error | Fix |
     |---|---|
     | `Error: CG 'Production_DB' not found or invalid copy name 'DR_Copy'` | Verify the consistency group name and copy name match exactly using `group list_bookmarks --gname <cg_name>` and check for typos. |
-    | `Error: Image access already active on CG 'Production_DB'. Disable current access before enabling new access.` | Run `group disable-image-access --gname Production_DB` first, then retry the enable command. |
+    | `Error: Image access already active on CG 'Production_DB'. Disable current access before enabling new access.` | **Stop. Don't turn off image access to clear this error.** Someone may be using that copy, and its changes could be lost. Find out who's using it, protect their data and get help from the storage team. |
     | `Error: Bookmark 'prod_db_hourly_2024_01_15_0600' is older than RPO window and unavailable` | Select a more recent bookmark from the list or wait for newer snapshots to be created. |
 ### Full Failover — Production Site Down
 
 ![Full Failover — Production Site Down](../../../../../assets/recoverpoint-proc-full-failover-production-site-down.svg)
 
-```bash
-# Step 1 — Confirm production site is unreachable (not a false alarm)
-# Step 2 — Enable image access on DR copy (logged mode — allows writes)
-group enable-image-access --gname <cg_name> --copy DR_Copy \
-  --image latest --access-mode logged
-
-# Step 3 — Confirm image access is active and volumes are accessible
-group status --gname <cg_name>
-
-# Step 4 — Mount and start applications at DR site
-# Step 5 — Recover production (promote DR copy to production role)
-group recover-production --gname <cg_name>
-
-# Step 6 — Confirm DR copy is now in production role
-groups status detail
-```
-
-
-```text title="Expected output"
-Enabling image access on copy DR_Copy for consistency group prod_db_01...
-Image access enabled successfully in logged mode.
-Access mode: logged (read-write)
-Image timestamp: 2024-01-15T09:47:33Z
-
-Consistency Group: prod_db_01
-Status: image_access_enabled
-Copy: DR_Copy
-Access Mode: logged
-Volumes Accessible: yes
-Volume Count: 4
-Last Sync: 2024-01-15T09:47:12Z
-
-Promoting DR_Copy to production role...
-Production recovery initiated for consistency group prod_db_01
-Previous production copy: PROD_Copy (disabled)
-New production copy: DR_Copy (active)
-Recovery completed successfully
-
-Consistency Group Status Detail:
-  Name: prod_db_01
-  Production Copy: DR_Copy
-  Production Status: active
-  DR Copy: PROD_Copy
-  DR Status: paused
-  Replication Direction: PROD_Copy <- DR_Copy
-  Last Update: 2024-01-15T09:48:51Z
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Production copy still reachable. Disable before recovery.` | Verify production site is truly offline before attempting recovery, or use `--force-recovery` flag if confirmed unreachable. |
-    | `Error: Image access mode 'logged' requires sufficient journal capacity. Current: 87%.` | Expand the journal volume or wait for synchronization to reduce journal usage before enabling logged access. |
-    | `Error: Consistency group prod_db_01 has pending writes. Cannot promote to production.` | Flush all pending writes with `group flush --gname prod_db_01` before initiating recovery. |
-| Step | Command | Verification |
-|---|---|---|
-| Enable image access | `group enable-image-access` | State: ImageAccess |
-| Validate application | Host-level validation | App responds correctly |
-| Recover production | `group recover-production` | DR copy = Production |
-| Check CG state | `groups status detail` | ACTIVE with correct roles |
+!!! danger "Failover steps removed: both copies could run at once"
+    They only had a comment to check that production was unreachable. That **doesn't prove it's off**. Never force a recovery because production still responds. Make sure production is stopped, or fully cut off from users and storage. Protect both copies, and get written approval for any data that will be lost. Then use Dell's guide for your exact version, or contact Dell support. If you aren't sure, **don't switch copies**. This is a general safety rule, not a vendor procedure.
 
 ### Point-in-Time Recovery
 
 ![Point-in-Time Recovery](../../../../../assets/recoverpoint-proc-point-in-time-recovery.svg)
 
-Recover to a specific point in time — for example, before a ransomware event or a bad database transaction.
+!!! danger "Point-in-time recovery steps removed: changes could be lost"
+    They made the copy writable, then turned off access without protecting its changes. A copy from before an attack **isn't proof that it's clean**. Protect both copies and the evidence. Test on an isolated system, and have security and the data owner check the copy. Don't turn off image access until any changes are protected. Use Dell's guide for your exact version, or contact Dell support. This is a general safety rule, not a vendor procedure.
 
-```bash
-# Step 1 — List journals and bookmarks to identify the target time
-group list_bookmarks --gname <cg_name>
-journals list
-
-# Step 2 — Enable image access at the target timestamp (virtual mode)
-group enable-image-access --gname <cg_name> --copy DR_Copy \
-  --image "2026-05-06 14:30:00" --access-mode virtual
-
-# Step 3 — Mount volumes in read-only mode and copy/validate data
-# Step 4 — If recovered data is good, switch to logged access to allow writes
-group enable-image-access --gname <cg_name> --copy DR_Copy \
-  --image "2026-05-06 14:30:00" --access-mode logged
-
-# Step 5 — When done: disable image access
-group disable-image-access --gname <cg_name>
-```
-
-
-```text title="Expected output"
-Bookmarks for consistency group 'prod-db-cg':
-  Bookmark ID: BM-2026-05-06-143000 | Timestamp: 2026-05-06 14:30:00 | Size: 847.3 GB
-  Bookmark ID: BM-2026-05-06-120000 | Timestamp: 2026-05-06 12:00:00 | Size: 847.1 GB
-  Bookmark ID: BM-2026-05-05-180000 | Timestamp: 2026-05-05 18:00:00 | Size: 846.8 GB
-
-Journal information:
-  Journal ID: JNL-DR_Copy-001 | State: Active | Used: 92% | Capacity: 2.1 TB
-  Journal ID: JNL-DR_Copy-002 | State: Active | Used: 87% | Capacity: 2.1 TB
-
-Image access enabled for copy 'DR_Copy' at 2026-05-06 14:30:00 (virtual mode)
-Access Mode: Virtual | State: Enabled | Mount Point: /dev/rpdx-virt-001
-
-Image access mode switched to logged for copy 'DR_Copy'
-Access Mode: Logged | State: Enabled | Writes Permitted: Yes
-
-Image access disabled for consistency group 'prod-db-cg'
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: consistency group '<cg_name>' not found` | Replace `<cg_name>` with the actual consistency group name from the `group list_bookmarks` output. |
-    | `Error: image timestamp '2026-05-06 14:30:00' does not exist for copy 'DR_Copy'` | Verify the timestamp matches exactly one of the available bookmarks listed by `journals list` and use the correct date-time format. |
-    | `Error: cannot enable image access — copy 'DR_Copy' is already in use` | Wait for any ongoing recovery operations to complete or disable access on the copy first with `group disable-image-access`. |
 ### Post-Recovery Validation
 
 ![Post-Recovery Validation](../../../../../assets/recoverpoint-proc-post-recovery-validation.svg)

@@ -123,11 +123,7 @@ secpolicyadd "SCC_POLICY", "<switch-wwn>"
 # Show all defined security policies
 secpolicyshow
 
-# Activate the security policy database
-secpolicyactivate
-
-# Save the security policy database
-secpolicysave
+# STOP: don't activate it yet. Read the warning under DCC Policy
 ```
 
 
@@ -146,22 +142,18 @@ Security Policies Defined:
   2. DEFAULT_POLICY (Default) - 12 members - Active
   3. FABRIC_SECURE (Custom) - 2 members - Inactive
 
-Activating security policy database...
-Security policy database activated successfully.
-Timestamp: 2024-01-15 14:33:42
-
-Saving security policy database...
-Configuration saved to persistent storage.
-Save completed at 2024-01-15 14:33:45
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `secpolicyadd: Invalid WWN format` | Verify the switch WWN is in the correct format (50:00:xx:xx:xx:xx:xx:xx) and enclose it in quotes. |
-    | `secpolicyactivate: Policy database is locked by another session` | Wait a few seconds and retry, or use `secpolicyunlock` if the lock is stale. |
+    | `secpolicyactivate: Policy database is locked by another session` | **Don't clear the lock.** Find out who's making the change, and wait until they've finished. |
     | `secpolicysave: Permission denied` | Ensure you have admin-level credentials and are not in read-only mode; use `userconfig` to verify your role. |
 ### DCC Policy (Device Connection Control)
+
+!!! danger "Policy activation commands removed: they can block switches or devices"
+    Activating a policy can block any switch or device that it leaves out. **Don't force it, or clear a lock that may be in use.** Review every pending change on every switch, and save the current settings. Check other paths, and use an approved change window with a tested way to undo it. The two DCC examples below are alternatives, so don't paste both. Use Brocade's guide for your exact version. This is a general safety rule, not a vendor procedure.
 
 DCC restricts which device WWPNs are permitted to log into specific switch ports. This prevents unauthorised devices from connecting to the SAN fabric even if they have physical access to a switch port.
 
@@ -174,8 +166,7 @@ secpolicyshow "DCC_POLICY"
 secpolicyadd "DCC_POLICY", "<device-wwpn>;*"    # Allow on any port
 secpolicyadd "DCC_POLICY", "<device-wwpn>;<domain-id>,<port>"   # Allow on specific port only
 
-# Activate changes
-secpolicyactivate
+# STOP: don't activate it yet. Read the warning above
 ```
 
 
@@ -192,8 +183,6 @@ Current Entries:
 50:00:09:73:00:1a:2b:4d;1,3
 50:00:09:73:00:1a:2b:4e;2,5-6
 
-Policy activation completed successfully.
-Effective immediately on all switches in fabric.
 ```
 
 !!! warning "Common errors"
@@ -201,7 +190,7 @@ Effective immediately on all switches in fabric.
     |---|---|
     | `secpolicyadd: Policy DCC_POLICY not found` | Verify the policy name with `secpolicyshow` and ensure it exists before adding entries. |
     | `secpolicyadd: Invalid WWPN format '<device-wwpn>'` | Use the correct 16-character hexadecimal format (e.g., `50:00:09:73:00:1a:2b:4c`) without angle brackets. |
-    | `secpolicyactivate: Changes pending on other switches in fabric` | Run `secpolicyactivate` on all switches in the fabric or use `--force` flag to override. |
+    | `secpolicyactivate: Changes pending on other switches in fabric` | **Stop. Don't force it.** Find out who made each pending change, then review them all with the SAN team. |
 DCC is most valuable in high-security environments where physical port access cannot be fully controlled. For most enterprise SANs, zoning provides sufficient fabric-plane access control without the overhead of DCC management.
 
 ---

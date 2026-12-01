@@ -443,14 +443,7 @@ vplexcli -q -e "storage-view add-initiator-ports \
   --storage-view /clusters/cluster-1/exports/storage-views/sv_esxi_host_01 \
   --initiator-ports /clusters/cluster-1/exports/initiator-ports/esxi_host_01_hba1"
 
-# Remove a virtual volume from a storage view (before deleting the volume)
-vplexcli -q -e "storage-view remove-virtual-volumes \
-  --storage-view /clusters/cluster-1/exports/storage-views/sv_esxi_host_01 \
-  --virtual-volumes /virtual-volumes/app_vol_metro_1"
-
-# Delete a storage view
-vplexcli -q -e "storage-view destroy \
-  --storage-view /clusters/cluster-1/exports/storage-views/sv_esxi_host_01 --force"
+# Removal commands removed. Read the warning below.
 ```
 
 
@@ -486,15 +479,17 @@ Initiator port registered: 10:00:00:00:c9:ab:cd:ef (esxi_host_01_hba0)
 (no output — command completes silently)
 (no output — command completes silently)
 (no output — command completes silently)
-Storage view sv_esxi_host_01 destroyed successfully
 ```
+
+!!! danger "Removal commands removed: they could cut a host off from storage"
+    They were in the same block that creates the storage view, and one used `--force`. Check the exact host, volume and storage view with a second person, and confirm that nothing uses them. Protect the data, get approval, then use Dell's guide or contact Dell support. This is a general safety rule, not a vendor procedure.
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `Error: Storage view /clusters/cluster-1/exports/storage-views/sv_esxi_host_01 not found` | Verify the storage view name and cluster path are correct using `ls /clusters/cluster-1/exports/storage-views`. |
     | `Error: Initiator port 10:00:00:00:c9:ab:cd:ef already registered` | Use a different WWN or query existing initiator ports with `ls /clusters/cluster-1/exports/initiator-ports` to avoid duplicates. |
-    | `Error: Cannot destroy storage view with virtual volumes still assigned` | Remove all virtual volumes from the storage view before deletion using the `remove-virtual-volumes` command. |
+    | `Error: Cannot destroy storage view with virtual volumes still assigned` | **Stop. Don't remove volumes to clear this error.** A host may still be using them. Find out what uses them and get help from the storage team. |
 ---
 
 ## Data Migration

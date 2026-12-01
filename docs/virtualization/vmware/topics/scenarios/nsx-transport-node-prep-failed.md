@@ -243,7 +243,7 @@ Removal Result
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: Unknown option: --maintenance-mode` | Use `--force` instead, or ensure the host is already in maintenance mode before running the command. |
+    | `Error: Unknown option: --maintenance-mode` | **Stop. Don't use a force option.** Make sure the host is in maintenance mode and has no running VMs. Check the guide for your exact version, or contact Broadcom support. |
     | `Error: VIB esx-vsip not found` | Verify the exact VIB name with `esxcli software vib list` and use the correct identifier. |
 ### Remove Stale NSX-T VIBs (Partial Install)
 
@@ -274,7 +274,7 @@ Removal Result
     | Error | Fix |
     |---|---|
     | `Error: The host is not in maintenance mode. Please enter maintenance mode before removing VIBs.` | Run `esxcli system maintenanceMode set --enable true` before executing the removal command. |
-    | `Error: VIB nsx-aggservice could not be removed. VIB is in use by running processes.` | Stop all NSX services with `systemctl stop nsxd` and ensure no VMs are actively using NSX networking before retrying. |
+    | `Error: VIB nsx-aggservice could not be removed. VIB is in use by running processes.` | **Stop. Don't stop NSX services to clear this error.** VMs could lose their network. Check that the host has no running VMs, then contact Broadcom support. |
     | `Error: Insufficient space in /scratch partition. Required: 512MB, Available: 128MB.` | Free up space on the ESXi host's /scratch partition or use `esxcli software vib remove --dry-run` to verify requirements before removal. |
 After removal, reboot the host to clear any loaded kernel modules:
 

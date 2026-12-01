@@ -181,6 +181,9 @@ View State           Active
 
 ### Storage View Audit and Cleanup
 
+!!! danger "Removal commands removed: they could cut hosts off from storage"
+    They were in one block with the listing commands, and one used `--force`. Never force a change past an active I/O warning. Check the exact host, volume and storage view with a second person, and confirm that nothing uses them. Protect the data, get approval, then use Dell's guide or contact Dell support. This is a general safety rule, not a vendor procedure.
+
 ```bash
 # List all storage views on all clusters
 vplexcli -q -e "ll /clusters/*/exports/storage-views/"
@@ -189,19 +192,6 @@ vplexcli -q -e "ll /clusters/*/exports/storage-views/"
 vplexcli -q -e "ls /clusters/cluster-1/exports/initiator-ports"
 vplexcli -q -e "ll /clusters/cluster-1/exports/initiator-ports/<initiator_name>/"
 
-# Unregister an orphaned initiator port
-vplexcli -q -e "initiator-port unregister \
-  --cluster /clusters/cluster-1 \
-  --initiator-port /clusters/cluster-1/exports/initiator-ports/<initiator_name>"
-
-# Remove a virtual volume from a storage view (before decommissioning the volume)
-vplexcli -q -e "storage-view remove-virtual-volumes \
-  --storage-view /clusters/cluster-1/exports/storage-views/sv_db_prod_01 \
-  --virtual-volumes /virtual-volumes/vv_oracle_prod_01"
-
-# Destroy a storage view when a host is decommissioned
-vplexcli -q -e "storage-view destroy \
-  --storage-view /clusters/cluster-1/exports/storage-views/sv_db_prod_01 --force"
 ```
 
 
@@ -223,18 +213,16 @@ Initiator Port: wwn.500143800000a1b2:500143800000a1b3
   Status: Registered
   Storage Views: sv_db_prod_01
 
-Virtual volume vv_oracle_prod_01 removed from storage view sv_db_prod_01
 
-Storage view sv_db_prod_01 destroyed successfully
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `Error: Storage view /clusters/cluster-1/exports/storage-views/sv_db_prod_01 not found` | Verify the storage view path exists using `vplexcli -q -e "ll /clusters/cluster-1/exports/storage-views/"` and correct the name. |
-    | `Error: Virtual volume /virtual-volumes/vv_oracle_prod_01 is still mapped to initiators` | Remove all initiator mappings from the virtual volume before removal using `storage-view remove-virtual-volumes` or unregister initiators first. |
-    | `Error: Cannot destroy storage view: active I/O detected` | Ensure all host I/O is quiesced and the storage view has no active connections before retrying with `--force`. |
-**Quarterly review task**: list all storage views and cross-reference initiator WWNs against the CMDB. Remove any views for decommissioned hosts and unregister their initiators.
+    | `Error: Virtual volume /virtual-volumes/vv_oracle_prod_01 is still mapped to initiators` | **Stop. Don't remove mappings or unregister a host port to clear this error.** A host may still be using the volume. Find out what uses it and get help from the storage team. |
+    | `Error: Cannot destroy storage view: active I/O detected` | **Stop. Don't use a force option.** A host is still using this storage. Find out which one, and get help from the storage team. |
+**Quarterly review task**: list all storage views and cross-reference initiator WWNs against the CMDB. Report anything that doesn't match. Don't remove it until its owner confirms that it isn't used.
 
 ## SAN Fabric Zoning
 

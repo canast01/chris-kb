@@ -1335,30 +1335,17 @@ Name                          Status    Capacity      Used          Available   
     | `Error: MTree /data/col1/<mtree_name> does not exist` | Verify the exact MTree path using `mtree list` first, as the name may differ from your expected value. |
     | `Permission denied` | Confirm your user account has administrative privileges on the Data Domain system; contact your DD administrator if needed. |
 ```bash
-# Create an MTree
+# Check that this name isn't already in use
 mtree create /data/col1/<mtree_name>
-
-# Delete an MTree (must be empty or use force)
-mtree delete /data/col1/<mtree_name>
 ```
 
 ```text title="Expected output"
-mtree create /data/col1/backup_prod
-MTree /data/col1/backup_prod created successfully
-Capacity: 100.0 TB
-Replication factor: 2
-Status: Active
-
-mtree delete /data/col1/backup_prod
-MTree /data/col1/backup_prod deleted successfully
-Reclaimed space: 100.0 TB
+Output varies by DDOS version.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: MTree /data/col1/backup_prod is not empty` | Add the `--force` flag to delete a non-empty MTree, or manually purge contents first with `mtree purge`. |
-    | `Error: Permission denied for operation on /data/col1/backup_prod` | Ensure your user account has sysadmin or mtree-admin privileges on the Data Domain system. |
+!!! danger "MTree delete steps removed: they could destroy backups"
+    A mistake could delete every backup in an MTree. If it isn't empty, **stop. Don't force a delete or clear it.** Check the exact name with a second person, what uses it, its retention and any legal hold. Protect the backups and test a restore first. Get approval from the backup and data owners, then contact Dell support. If one was deleted by mistake, contact Dell support **right away** and ask whether cleaning should be paused. This is a general safety rule, not a vendor procedure.
+
 ```bash
 # View current quotas
 mtree quota show
@@ -2052,46 +2039,9 @@ NTP server 203.0.113.42 added successfully.
     | `ntp add: error - invalid IP address format` | Verify the NTP server IP is in valid dotted-decimal notation (e.g., 192.0.2.1) and rerun the command. |
     | `ntp add: error - NTP server already configured` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
     | `ntp: command not found` | Ensure you are logged in with administrative privileges and the Data Domain system is running the latest firmware version. |
-```bash
-# Safe shutdown (completes in-progress operations)
-system shutdown
+!!! danger "Shutdown, restart and reboot commands removed"
+    They were in one block, so pasting it could stop backups and restores. **Don't stop processes or disconnect every user to clear an error.** Check for running backups, restores, replication and cleaning. Use an approved change window, and get help from the backup team and Dell support. This is a general safety rule, not a vendor procedure.
 
-# Restart the DDOS software (not a full reboot)
-system restart
-
-# Full reboot
-system reboot
-```
-
-```text title="Expected output"
-system shutdown
-Initiating safe shutdown sequence...
-Waiting for in-progress operations to complete...
-All active jobs completed successfully.
-System will halt in 30 seconds. Press Ctrl+C to cancel.
-Shutdown initiated at 2024-01-15 14:32:18 UTC
-
-system restart
-Restarting DDOS software...
-Stopping DDOS services: [OK]
-Clearing cache and temporary files...
-Restarting DDOS daemon: [OK]
-DDOS software restart completed in 12 seconds.
-
-system reboot
-Initiating full system reboot...
-Syncing filesystems...
-All filesystems synced.
-System will reboot in 60 seconds. Press Ctrl+C to cancel.
-Rebooting at 2024-01-15 14:33:45 UTC
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Cannot shutdown while replication is in progress` | Wait for active replication jobs to complete using `job status` before attempting shutdown. |
-    | `Error: DDOS restart failed - port 3009 already in use` | Kill the existing DDOS process with `pkill -f ddos` or wait 30 seconds for the port to release, then retry. |
-    | `Error: Reboot denied - active user sessions detected` | Force disconnect users with `system session kill all` or wait for sessions to end naturally before rebooting. |
 ```bash
 # Create a support bundle (for TAC cases)
 support bundle create
