@@ -207,56 +207,10 @@ PVC provisioning creates an RBD image (for block) or CephFS subvolume (for files
 
 Ceph provides block, image, and object backends for OpenStack.
 
-```bash
-# --- Cinder block storage (VM disks) ---
-# /etc/cinder/cinder.conf
-# [DEFAULT]
-# enabled_backends = ceph
-# [ceph]
-# volume_driver = cinder.volume.drivers.rbd.RBDDriver
-# rbd_pool = volumes
-# rbd_ceph_conf = /etc/ceph/ceph.conf
-# rbd_user = cinder
-# rbd_secret_uuid = <libvirt secret UUID>
 
-# Create Ceph user for Cinder
-ceph auth get-or-create client.cinder \
-  mon 'profile rbd' \
-  osd 'profile rbd pool=volumes, profile rbd pool=vms, profile rbd-read-only pool=images'
+!!! danger "OpenStack setup commands removed"
+    They created Cinder and Glance accounts, and returned their **keys**. If anyone used it, ask the security team whether a key was shown or saved. If one may have been exposed, **let them lead straight away**. Use the guides for your exact Ceph and OpenStack versions. Give each service its own account, and test its access. See [Ceph keys and permissions](../../security/authentication/). This is general safety guidance. Use the guide for your exact Ceph version.
 
-# --- Glance image store ---
-# /etc/glance/glance-api.conf
-# [glance_store]
-# stores = rbd
-# default_store = rbd
-# rbd_store_pool = images
-# rbd_store_user = glance
-# rbd_store_ceph_conf = /etc/ceph/ceph.conf
-
-ceph auth get-or-create client.glance \
-  mon 'profile rbd' \
-  osd 'profile rbd pool=images'
-```
-
-
-```text title="Expected output"
-[client.cinder]
-	key = AQC7vZdnK3J+ExAAZ8vK9Z4m8K3vZ9K8K3vZ9A==
-	caps mon = "profile rbd"
-	caps osd = "profile rbd pool=volumes, profile rbd pool=vms, profile rbd-read-only pool=images"
-
-[client.glance]
-	key = AQD8wZdnL4K+FxBBa9wL0a5n9L4wA0L9L4wA0B==
-	caps mon = "profile rbd"
-	caps osd = "profile rbd pool=images"
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error EINVAL: invalid command` | Verify the Ceph cluster is running with `ceph status` and check syntax matches your Ceph version. |
-    | `Error EACCES: permission denied` | Run the commands with `sudo` or as a user with Ceph admin keyring access. |
-    | `Error ENOENT: pool does not exist` | Create the required pools (`ceph osd pool create volumes`, `ceph osd pool create images`, `ceph osd pool create vms`) before creating the user capabilities. |
 | Service | Ceph Backend | Pool | Benefit |
 |---|---|---|---|
 | Cinder | RBD | `volumes` | Thin provisioning, snapshots, live resize |
@@ -349,80 +303,10 @@ scrape_configs:
 
 ## RGW (S3-Compatible Object Storage)
 
-```bash
-# Deploy RGW with cephadm
-ceph orch apply rgw myorg --realm=default --zone=default --placement="2 host1 host2"
 
-# Create S3 user
-radosgw-admin user create --uid=s3user --display-name="S3 User" --access-key=AKID --secret=SECRET
+!!! danger "S3 setup commands removed"
+    The old block set up an S3 service. It also created a user with a **sample secret in the command**, then changed its storage limits. Its test used plain HTTP. `radosgw-admin user info`, `user create` and `key create` can **show S3 secret keys**, even when you only want to check an account. If anyone used it, ask the security team whether a key was shown or saved. If one may have been exposed, **let them lead straight away**. Never use the sample secret. Use HTTPS, a secure way to enter secrets, and the guide for your version. This is general safety guidance. Use the guide for your exact Ceph version.
 
-# List buckets for a user
-radosgw-admin bucket list --uid=s3user
-
-# S3 endpoint: http://rgw.ceph.local:7480 (HTTP) or HTTPS with TLS
-
-# Test with AWS CLI
-aws s3 ls --endpoint-url http://rgw.ceph.local:7480 \
-  --aws-access-key-id AKID --aws-secret-access-key SECRET
-
-# Set bucket quota
-radosgw-admin quota set --uid=s3user --quota-scope=bucket --max-size=10G
-radosgw-admin quota enable --uid=s3user --quota-scope=bucket
-```
-
-
-```text title="Expected output"
-Scheduled rgw update for service rgw.myorg
-{
-  "user_id": "s3user",
-  "display_name": "S3 User",
-  "email": "",
-  "suspended": 0,
-  "max_buckets": 1000,
-  "auid": 0,
-  "subusers": [],
-  "keys": [
-    {
-      "user": "s3user",
-      "access_key": "AKID",
-      "secret_key": "SECRET"
-    }
-  ],
-  "swift_keys": [],
-  "caps": [],
-  "op_mask": "read, write, delete",
-  "default_placement": "",
-  "default_storage_class": "",
-  "placement_tags": [],
-  "bucket_quota": {
-    "enabled": false,
-    "check_on_raw": false,
-    "max_size": -1,
-    "max_size_kb": 0,
-    "max_objects": -1
-  },
-  "user_quota": {
-    "enabled": false,
-    "check_on_raw": false,
-    "max_size": -1,
-    "max_size_kb": 0,
-    "max_objects": -1
-  },
-  "temp_url_keys": [],
-  "type": "rgw",
-  "mfa_ids": []
-}
-[]
-2024-01-15T09:42:33.521Z 7f8c2a1b9e4d INFO: Bucket quota set for user s3user
-2024-01-15T09:42:34.102Z 7f8c2a1b9e4d INFO: Bucket quota enabled for user s3user
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `error: unable to connect to http://rgw.ceph.local:7480` | Verify RGW service is running with `ceph orch ps | grep rgw` and check DNS resolution for rgw.ceph.local. |
-    | `error: invalid access key format` | Use a valid AWS access key ID (typically 20 alphanumeric characters) instead of the placeholder AKID. |
-    | `error: user 's3user' does not exist` | Create the user first with `radosgw-admin user create` before attempting quota operations. |
 ## CephFS (Shared Filesystem)
 
 ```bash

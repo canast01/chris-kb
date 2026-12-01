@@ -20,7 +20,7 @@ direction: down
 
 network_isolation: "Network Isolation" {shape: rectangle}
 firewall_rules: "Firewall Rules" {shape: rectangle}
-disable_insecure_msgr1: "Disable Insecure msgr1" {shape: rectangle}
+disable_insecure_msgr1: "Plan msgr2 changes" {shape: rectangle}
 dashboard_security: "Dashboard Security" {shape: rectangle}
 disable_unnecessary_mgr_modules: "Disable Unnecessary MGR Modules" {shape: rectangle}
 audit_logging: "Audit Logging" {shape: rectangle}
@@ -115,35 +115,22 @@ FirewallD is reloading...
     | `Error: INVALID_ZONE: public` | Verify the zone exists with `firewall-cmd --get-zones` and create it if needed with `firewall-cmd --permanent --new-zone=public`. |
     | `Error: INVALID_ADDR: '10.0.1.0/24' not usable` | Ensure the CIDR notation is valid and the source network matches your actual cluster network topology. |
     | `Error: COMMAND_FAILED: 'firewall-cmd --reload' failed with exit code 1` | Check syntax of all previous rules with `firewall-cmd --permanent --list-all` and fix any malformed entries before reloading. |
-## Disable Insecure msgr1
+## Plan msgr2 changes
+
+
+!!! danger "Commands that turned off msgr1 first removed"
+    The old block **turned off the older connection method (msgr1) before changing the secure connection settings**. Older apps and services could lose access straight away. If anyone used it, check cluster health, **every app and service**, and all the connection settings. **Don't keep switching the settings, or restart monitors or storage services.** Keep the logs, and contact your Ceph support provider. Before any change, find everything that connects to the cluster, and check each one using the guide for its version. Test one change at a time, and agree how to undo it. **Don't turn off msgr1 until you've confirmed that nothing uses it.** Follow the [safe steps](../authentication/#change-encryption-and-connection-settings-safely). This is general safety guidance. Use the guide for your exact Ceph version.
 
 ```bash
-# Force all connections to use msgr2 (prevents protocol downgrade attacks)
-ceph config set global ms_bind_msgr1 false
-
-# Enable encrypted mode on all connection types
-ceph config set global ms_cluster_mode secure    # OSD-to-OSD
-ceph config set global ms_service_mode secure    # client-to-OSD / MON
-ceph config set global ms_client_mode secure     # outgoing client connections
-
-# Verify
-ceph config get mon ms_cluster_mode   # expected: secure
+# Show some connection settings (these don't prove that every connection is secure)
+ceph config get mon ms_cluster_mode
+ceph config get osd ms_service_mode
 ```
-
 
 ```text title="Expected output"
-(no output — command completes silently)
-(no output — command completes silently)
-(no output — command completes silently)
-(no output — command completes silently)
-secure
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error EINVAL: ms_bind_msgr1 = false not supported by this Ceph version` | Upgrade to Ceph Nautilus or later, as msgr2 enforcement requires a recent cluster version. |
-    | `Error: set config failed: unknown option 'ms_cluster_mode'` | Verify the config option name matches your Ceph version (some versions use `ms_mode` instead); check `ceph config help` for available options. |
 ## Dashboard Security
 
 ```bash
@@ -279,43 +266,17 @@ ceph config rm global auth_debug
     | `tail: cannot open '/var/log/ceph/ceph.log' for reading: Permission denied` | Change log file permissions with `sudo chmod 644 /var/log/ceph/ceph.log` or run tail with sudo. |
 ## Least Privilege: Key Hygiene
 
-```bash
-# Never use client.admin in application configuration
-# Create a pool-scoped service account per application
-ceph auth get-or-create client.myapp \
-  mon 'allow r' \
-  osd 'allow rw pool=myapp-pool'
 
-# Check which hosts have the admin keyring (should be admin workstations only)
-for host in $(ceph orch host ls -f json | python3 -c \
-  "import sys,json; [print(h['hostname']) for h in json.load(sys.stdin)]"); do
-  echo -n "$host: "
-  ssh "$host" "ls /etc/ceph/ceph.client.admin.keyring 2>/dev/null && echo PRESENT || echo absent"
-done
+!!! danger "Commands that returned keys and gave false results removed"
+    The old block created accounts, which returned their **keys**. Its check could say **"absent" when it failed**, so an admin key could still be there. If anyone used it, ask the security team whether a key was shown or saved. If one may have been exposed, **let them lead straight away**. Check each server again. If a check fails, record **UNKNOWN**. **Don't delete a key file until the Ceph and security teams confirm it isn't needed.** See [Ceph keys and permissions](../authentication/). This is general safety guidance. Use the guide for your exact Ceph version.
 
-# To replace a key safely, create a NEW user first. Move every app to it and test them.
-# Delete the old user only when nothing uses it: deleting a live one can cause an outage.
-ceph auth get-or-create client.myapp-v2 mon 'allow r' osd 'allow rw pool=myapp-pool'
-```
-
-
-```text title="Expected output"
-Output varies. See: https://docs.ceph.com/en/latest/rados/operations/user-management/
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error EACCES: permission denied` | Ensure the user running `ceph auth` commands has sudo access or is part of the ceph group on the admin host. |
-    | `ssh: Could not resolve hostname <hostname>: Name or service not known` | Verify all hostnames from `ceph orch host ls` are resolvable via DNS or add entries to `/etc/hosts` on the admin workstation. |
-    | `entity client.myapp does not exist` | Run `ceph auth get-or-create` before attempting `ceph auth del`, or use `ceph auth rm` if the entity was already removed. |
 ## CIS Hardening Controls
 
 | Control | Implementation | Command |
 |---|---|---|
 | Network separation | Dedicated cluster network, firewall OSD ports | `ceph config set global cluster_network 10.0.1.0/24` |
-| In-transit encryption | msgr2 secure mode, disable msgr1 | `ceph config set global ms_cluster_mode secure` |
-| Authentication | CephX enabled (default); pool-scoped keys | `ceph auth get-or-create client.app ...` |
+| In-transit encryption | Plan and test msgr2 secure mode. **Don't turn off msgr1 until you've confirmed that nothing uses it** | [Safe steps](../authentication/#change-encryption-and-connection-settings-safely) |
+| Authentication | CephX enabled (default). Each app has its own account, with only the access it needs | Approved review. [Some commands show keys](../authentication/#commands-that-show-keys) |
 | At-rest encryption | OSD dm-crypt enabled at creation | `ceph orch apply osd ... --data-encrypt` |
 | Dashboard access | HTTPS only, non-admin roles for monitoring | `ceph config set mgr mgr/dashboard/ssl true` |
 | Audit logging | Ceph audit log + OS audit (auditd) | `ceph config set global log_to_file true` |
@@ -398,7 +359,6 @@ Run these after applying hardening controls to confirm the state matches intent.
 # Verify msgr2 secure mode
 ceph config get mon ms_cluster_mode    # expect: secure
 ceph config get osd ms_service_mode    # expect: secure
-ceph config get global ms_bind_msgr1   # expect: false
 
 # Verify network config
 ceph config get osd public_network
@@ -409,9 +369,6 @@ ceph mgr services | grep dashboard     # URL must be https://
 
 # Verify OSD encryption in spec
 ceph orch ls --service-type osd -f yaml | grep -i encrypt
-
-# Verify no over-privileged entities
-ceph auth ls | grep "allow \*"         # should show only client.admin and bootstrap keys
 
 # Verify NTP on all nodes
 for host in $(ceph orch host ls -f json | python3 -c \
@@ -446,7 +403,7 @@ ceph-osd-02: System time offset: 0.000045678 seconds
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `error: entity name 'client.admin' does not have caps` | Ensure the admin keyring exists by running `ceph auth get client.admin` or reinitialize with `ceph-authtool`. |
+    | `error: entity name 'client.admin' does not have caps` | **Stop. Don't create a new admin key or guess at permissions.** Keep the logs, and contact your Ceph support provider. |
     | `ssh: Could not resolve hostname ceph-osd-01: Name or service not known` | Verify hostname resolution by checking `/etc/hosts` or DNS, or use IP addresses directly in the `ceph orch host ls` output. |
     | `ModuleNotFoundError: No module named 'json'` | Install Python3 json module or simplify the hostname extraction using `ceph orch host ls | awk '{print $1}'` instead. |
 ## See also

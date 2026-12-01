@@ -383,11 +383,8 @@ ceph orch ps | grep rgw
 ceph osd lspools | grep default
 # default.rgw.buckets.index  default.rgw.buckets.data  etc.
 
-# Quick S3 connectivity test (requires s3cmd or awscli configured)
-radosgw-admin user create --uid=test --display-name="Test User" \
-  --access-key=TESTKEY --secret=TESTSECRET
-s3cmd --access_key=TESTKEY --secret_key=TESTSECRET \
-  --host=10.0.1.10:8080 --no-ssl ls
+# The old S3 test was removed. It put sample secrets in commands and didn't use SSL.
+# If it was used, ask the security and app teams to check the user "test".
 ```
 
 
@@ -405,23 +402,6 @@ rgw.default.default.ceph-node2       ceph-node2   8080    running     2m ago    
 5    default.rgw.log
 6    default.rgw.meta.user
 7    default.rgw.otp
-
-{
-    "user_id": "test",
-    "display_name": "Test User",
-    "email": "",
-    "suspended": 0,
-    "max_buckets": 1000,
-    "auid": 0,
-    "subusers": [],
-    "keys": [
-        {
-            "user": "test",
-            "access_key": "TESTKEY",
-            "secret_key": "TESTSECRET"
-        }
-    ]
-}
 ```
 
 !!! warning "Common errors"

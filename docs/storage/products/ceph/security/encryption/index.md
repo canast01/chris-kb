@@ -115,7 +115,7 @@ Output varies. See: https://docs.ceph.com/en/latest/cephadm/services/osd/
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `error: permission denied` | Ensure your Ceph client has admin capabilities by checking your keyring and using `ceph auth list` to verify permissions. |
+    | `error: permission denied` | Ask the Ceph team to check the account and its approved access. **Don't give it more access just to clear the error.** |
     | `error: No such file or directory` | Verify the OSD ID exists and the device mapper path is correct by running `ls /dev/mapper/ceph-*` to list active encrypted volumes. |
 > **Critical**: if all MONs are lost, encrypted OSD data is unrecoverable. Always maintain MON quorum and back up MON keyrings separately from the cluster.
 
@@ -288,36 +288,20 @@ upload: ./myfile.dat to s3://mybucket/myfile.dat
 
 ## Messenger v2 (In-Transit Encryption)
 
+
+!!! danger "Commands that changed cluster connections removed"
+    The old block changed four settings across the cluster, then **turned off the older connection method (msgr1)** before checking anything. Its only check covered **one setting on one part of Ceph**, so older apps and services could lose access. If anyone used it, check cluster health, **every app and service**, and all the connection settings. **Don't keep switching the settings, or restart monitors or storage services.** Keep the logs, and contact your Ceph support provider. Before any change, find everything that connects to the cluster, and check each one using the guide for its version. Test one change at a time, and agree how to undo it. **Don't turn off msgr1 until you've confirmed that nothing uses it.** Follow the [safe steps](../authentication/#change-encryption-and-connection-settings-safely). This is general safety guidance. Use the guide for your exact Ceph version.
+
 ```bash
-# Enable encryption for all connections
-ceph config set global ms_cluster_mode secure    # OSD-to-OSD (cluster network)
-ceph config set global ms_service_mode secure    # client-to-OSD
-ceph config set global ms_client_mode secure     # client connections
-ceph config set global ms_mon_cluster_mode secure  # MON-to-MON
-
-# Disable legacy msgr1 to prevent downgrade attacks
-ceph config set global ms_bind_msgr1 false
-
-# Verify connections use secure mode
+# Show some connection settings (these don't prove that every connection is secure)
 ceph config get mon ms_cluster_mode
-# Expected: secure
+ceph config get osd ms_service_mode
 ```
-
 
 ```text title="Expected output"
-(no output — command completes silently)
-(no output — command completes silently)
-(no output — command completes silently)
-(no output — command completes silently)
-(no output — command completes silently)
-secure
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error EINVAL: ms_cluster_mode is not a valid setting` | Use `ceph config help global` to verify the correct parameter name; the setting may be `ms_cluster_mode` only on specific Ceph versions (14.2.0+). |
-    | `Error: unable to get config value: (2) No such file or directory` | Ensure the monitor daemon is running with `ceph -s` and that you have proper authentication credentials in `/etc/ceph/ceph.conf`. |
 ## Encryption Deployment Checklist
 
 | Step | Check | Command |
@@ -325,8 +309,8 @@ secure
 | OSD encryption enabled at creation | `--data-encrypt` flag in OSD spec | `ceph orch ls --service-type osd -f yaml \| grep encrypted` |
 | LUKS key backup exists | dm-crypt keys exported to escrow | Test a saved key on a test system (don't show it) |
 | LUKS headers present on devices | `isLuks` check on OSD disks | `cryptsetup isLuks /dev/sdb` |
-| msgr2 secure mode active | All modes set to secure | `ceph config get mon ms_cluster_mode` |
-| msgr1 disabled | No legacy port binding | `ceph config get global ms_bind_msgr1` |
+| msgr2 secure mode reviewed | Every connection and app has been checked | Approved review. One setting doesn't prove that every connection is secure |
+| msgr1 reviewed | Everything that still uses msgr1 is known | Approved review. **Don't turn it off until you've confirmed that nothing uses it** |
 | RGW HTTPS enforced | `rgw_crypt_require_ssl true` | `ceph config get client.rgw rgw_crypt_require_ssl` |
 | RGW SSE configured | Backend set for object encryption | `ceph config get client.rgw rgw_crypt_s3_kms_backend` |
 

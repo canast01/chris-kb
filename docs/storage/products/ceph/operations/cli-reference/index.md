@@ -261,7 +261,7 @@ Output varies. See: https://docs.ceph.com/en/latest/man/8/ceph/
     |---|---|
     | `Error: pool <pool> does not exist` | Verify the pool name with `ceph osd pool ls` and ensure the pool has been created. |
     | `Error: object not found` | Confirm the object exists in the pool using `rados ls -p <pool>` before attempting stat or get operations. |
-    | `Error: permission denied` | Ensure your user has read/write permissions to the pool by checking `ceph auth list` and applying appropriate capabilities. |
+    | `Error: permission denied` | Ask the Ceph team to check the account and its approved access. **Don't give it more access just to clear the error.** |
 ## RBD (Block Storage)
 
 ```bash
@@ -307,107 +307,21 @@ Output varies. See: https://docs.ceph.com/en/latest/man/8/ceph/
     | `rbd: error: image still has 2 snapshots` | Don't delete them just to clear the error. Find out who needs the image and its snapshots first. |
 ## radosgw-admin (Object Gateway)
 
-```bash
-radosgw-admin user list
-radosgw-admin user info --uid=<user>
-radosgw-admin user create --uid=<user> --display-name="<name>"
-radosgw-admin key create --uid=<user> --key-type=s3   # generate S3 access/secret key pair
 
+!!! danger "Commands that could show or change S3 keys removed"
+    `radosgw-admin user info`, `user create` and `key create` can **show S3 secret keys**, even when you only want to check an account. The old block also changed storage limits. If anyone used it, ask the security team whether a key was shown or saved. If one may have been exposed, **let them lead straight away**. Check any accounts and limits that were changed with their owners. Only run these commands on a secure admin computer, and don't save or share the output. This is general safety guidance. Use the guide for your exact Ceph version.
+
+```bash
+# List S3 users, then one user's buckets
+radosgw-admin user list
 radosgw-admin bucket list --uid=<user>
 radosgw-admin bucket stats --bucket=<name>
-radosgw-admin quota set --uid=<user> --quota-type=user --max-size=50G
-radosgw-admin quota enable --uid=<user> --quota-type=user
-radosgw-admin usage show --uid=<user> --start-date=2026-01-01
 ```
-
 
 ```text title="Expected output"
-[
-  "testuser",
-  "admin",
-  "s3-app-user"
-]
-{
-  "user_id": "testuser",
-  "display_name": "Test User",
-  "email": "",
-  "suspended": 0,
-  "max_buckets": 1000,
-  "auid": 0,
-  "subusers": [],
-  "keys": [
-    {
-      "user": "testuser",
-      "access_key": "AKIAIOSFODNN7EXAMPLE",
-      "secret_key": "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
-    }
-  ],
-  "swift_keys": [],
-  "caps": [],
-  "op_mask": "read, write, delete",
-  "default_placement": "",
-  "default_storage_class": "",
-  "placement_tags": [],
-  "bucket_quota": {
-    "enabled": false,
-    "check_on_raw": false,
-    "max_size": -1,
-    "max_size_kb": 0,
-    "max_objects": -1
-  },
-  "user_quota": {
-    "enabled": false,
-    "check_on_raw": false,
-    "max_size": 53687091200,
-    "max_size_kb": 52428800,
-    "max_objects": -1
-  },
-  "temp_url_keys": [],
-  "type": "rgw"
-}
-{
-  "user_id": "newapp",
-  "display_name": "New Application",
-  "email": "",
-  "suspended": 0,
-  "max_buckets": 1000,
-  "auid": 0,
-  "subusers": [],
-  "keys": [
-    {
-      "user": "newapp",
-      "access_key": "AKIAJ5XAMPLE2ABCDEF",
-      "secret_key": "bKzlrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
-    }
-  ],
-  "swift_keys": [],
-  "caps": [],
-  "op_mask": "read, write, delete",
-  "default_placement": "",
-  "default_storage_class": "",
-  "placement_tags": [],
-  "bucket_quota": {
-    "enabled": false,
-    "check_on_raw": false,
-    "max_size": -1,
-    "max_size_kb": 0,
-    "max_objects": -1
-  },
-  "user_quota": {
-    "enabled": false,
-    "check_on_raw": false,
-    "max_size": -1,
-    "max_size_kb": 0,
-    "max_objects": -1
-  },
-  "temp_url_keys": [],
-  "type": "rgw"
-}
-{
-  "user": "newapp",
-  "access_key": "AKIA7XAMPLE3GHIJKL",
-  "secret_key": "cKzlrXUtnFEMI/K7MDENG/bPxRfi
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
+
 !!! danger "bucket rm --purge-objects deletes all objects — irreversible"
     `radosgw-admin bucket rm --purge-objects` permanently deletes every object in the bucket before removing it. There is no recycle bin or soft-delete. Confirm the bucket name and ensure no application is actively writing to it. Verify an offsite backup or snapshot exists before running.
 
@@ -466,27 +380,10 @@ Output varies. See: https://docs.ceph.com/en/latest/cephadm/upgrade/
     | `Error EBUSY: host 'ceph-node-02' still has running daemons` | Run `ceph orch host drain <hostname>` before removing the host to gracefully migrate its daemons, then wait for `ceph orch ps <hostname>` to show none. |
 ## Auth Management
 
-```bash
-ceph auth ls                                         # list all CephX users and capabilities
-ceph auth get client.admin                           # show key and caps for a user
-ceph auth get-or-create client.rbd mon 'allow r' osd 'allow rwx pool=rbd'
-ceph auth caps client.rbd mon 'allow r' osd 'allow rw pool=rbd'   # update caps
-ceph auth del client.rbd                             # remove user
-# The admin key gives full access. Keep it in a password vault, not a shared folder.
-# Importing an old keyring can replace current keys, so don't use it as a routine restore.
-```
 
+!!! danger "Commands that showed keys and changed accounts removed"
+    The old block **showed every key, including the main admin key**. It also created, changed and **deleted** accounts. If anyone used it, ask the security team whether a key was shown or saved. If one may have been exposed, **let them lead straight away**. Don't recreate accounts or guess at permissions to undo it. See [Ceph keys and permissions](../../security/authentication/). This is general safety guidance. Use the guide for your exact Ceph version.
 
-```text title="Expected output"
-Output varies. See: https://docs.ceph.com/en/latest/man/8/ceph/
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error EACCES: permission denied` | Ensure you have admin privileges (run with `sudo` or as the ceph user) and the Ceph cluster is accessible. |
-    | `Error EINVAL: invalid value` | Verify the pool name exists and the capability syntax is correct (e.g., `'allow rwx pool=poolname'` with proper quoting). |
-    | `Error ENOENT: No such file or directory` | Check that the keyring file path is correct and readable before importing with `ceph auth import`. |
 ---
 
 ## See also
