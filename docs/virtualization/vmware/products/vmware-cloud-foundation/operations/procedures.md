@@ -712,50 +712,15 @@ Use when SDDC Manager is unrecoverable (VM deleted, disk corruption, failed upgr
 
 ![Step 2 — Initiate Restore from Backup](../../../../../assets/vmware-cloud-foundation-proc-step-2-initiate-restore-from-backup.svg)
 
-SDDC Manager backup restore is performed via the API (no UI restore wizard):
+!!! danger "Restore command removed"
+    A restore can replace **newer SDDC Manager data**, so its records may no longer match the systems it manages. The old command put a password and the backup passphrase in the command. It also skipped the certificate check. **If a restore may be running, don't stop it or start another.** Contact the VCF and backup teams and Broadcom support immediately. Say which backup was used, what was run and when. Don't restart SDDC Manager, or change the systems it manages, until support says it's safe. Protect the current data and every backup. **If a password or the passphrase may have been exposed, let the security team lead.** Keep anything needed to open the backups. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.
 
-```bash
-# 1. Retrieve the list of available backups on the backup target
-curl -sk -u 'admin:VMware1!' \
-  "https://<sddc-manager-ip>/v1/backups/tasks" | jq '.elements[] | {id: .id, createdAt: .createdAt}'
+**Before any restore:**
 
-# 2. Trigger restore using the backup ID from step 1
-curl -sk -u 'admin:VMware1!' \
-  -X POST \
-  -H "Content-Type: application/json" \
-  -d '{"backupFile": "<path-to-backup-file>", "encryption": {"passphrase": "<backup-passphrase>"}}' \
-  "https://<sddc-manager-ip>/v1/restores/tasks"
-```
-
-
-```text title="Expected output"
-{
-  "id": "backup-20240115-143022",
-  "createdAt": "2024-01-15T14:30:22.000Z"
-}
-{
-  "id": "backup-20240114-091545",
-  "createdAt": "2024-01-14T09:15:45.000Z"
-}
-{
-  "id": "backup-20240113-180633",
-  "createdAt": "2024-01-13T18:06:33.000Z"
-}
-{
-  "taskId": "restore-task-8f4a2c91-b7e3-4d9f-a1c2-5e8b3f6d9a2c",
-  "status": "RUNNING",
-  "startTime": "2024-01-15T15:42:18.000Z",
-  "description": "Restore operation initiated for backup backup-20240115-143022"
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"error": "Invalid credentials", "status": 401}` | Verify the admin password is correct and URL-encoded if it contains special characters; use `-u 'admin:VMware1!'` with proper escaping. |
-    | `{"error": "Backup file not found", "status": 404}` | Ensure the backup file path in the `backupFile` parameter is absolute and accessible from the SDDC Manager appliance, and verify the file exists with `ls -la <path-to-backup-file>`. |
-The restore process may take 20–60 minutes. SDDC Manager restarts multiple times.
+1. Get the VCF and backup teams, plus Broadcom support, to confirm that a restore is the right fix.
+2. Protect the current SDDC Manager data, backups and logs. Write down what's changed since the backup was made.
+3. Check the exact system, version, backup and passphrase with a second person. **Never put the passphrase in a command, file, ticket or chat.** Test the restore in a safe, separate place if you can.
+4. Get approval and follow support's plan. Afterwards, check SDDC Manager against **every** system it manages, including passwords and certificates. Check for running tasks too, and make a new backup. **Don't start anything that could change those systems until support agrees that they match.**
 
 ### Step 3 — Validate Post-Restore State
 

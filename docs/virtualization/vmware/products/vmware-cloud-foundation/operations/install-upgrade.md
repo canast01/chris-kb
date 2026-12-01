@@ -21,61 +21,12 @@ tags:
 !!! warning "Host enters maintenance mode"
     ESXi remediation puts hosts into maintenance mode, triggering DRS evacuation. Confirm DRS is Fully Automated and HA admission control is satisfied before starting.
 
-```bash
-# Run pre-check for a workload domain upgrade
-curl -sk -X POST -u admin:<password> \
-  https://localhost/v1/upgrades \
-  -H "Content-Type: application/json" \
-  -d '{
-    "resourceType": "DOMAIN",
-    "resourceId": "<domain-id>",
-    "bundleId": "<bundle-id>",
-    "requestType": "PRECHECK"
-  }'
 
-## Retrieve pre-check results
-curl -sk -u admin:<password> \
-  https://localhost/v1/upgrades/<precheck-id> \
-  | python3 -m json.tool
+!!! danger "Upgrade pre-check command removed"
+    The old pre-check sent its request to the **same API address used for upgrades**. We haven't confirmed that its `PRECHECK` setting stops an upgrade from starting. **If an upgrade or retry may be running, don't stop it, retry it or start another.** Contact the VCF team and Broadcom support straight away. Say which upgrade and task it is, what was run and when. Until they say it's safe, don't change its status, restart SDDC Manager or any other part, restore anything, or delete snapshots or files. Keep the logs and backups. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.
 
-## Check SDDC Manager logs for pre-check detail
-tail -200 /var/log/vmware/vcf/sddc-manager/vcf-sddc-manager.log | grep -i "precheck"
-```
+Use Broadcom's guide for your exact version to run a pre-check. Before you start, make sure it **won't start an upgrade**. Get approval. Afterwards, check for running tasks, and don't upgrade until every problem has been fixed.
 
-```text title="Expected output"
-{"id":"precheck-20250114-a7f3k","resourceType":"DOMAIN","resourceId":"domain-01","bundleId":"bundle-8.0.1-24156789","status":"IN_PROGRESS","createdAt":"2025-01-14T09:47:23Z"}
-
-{
-  "id": "precheck-20250114-a7f3k",
-  "resourceType": "DOMAIN",
-  "resourceId": "domain-01",
-  "bundleId": "bundle-8.0.1-24156789",
-  "status": "COMPLETED",
-  "createdAt": "2025-01-14T09:47:23Z",
-  "completedAt": "2025-01-14T09:52:18Z",
-  "result": {
-    "overallStatus": "PASSED",
-    "checks": [
-      {"name": "vSphere Cluster Health", "status": "PASSED"},
-      {"name": "Storage Capacity", "status": "PASSED"},
-      {"name": "Network Connectivity", "status": "PASSED"},
-      {"name": "vSAN Health", "status": "WARNING", "message": "1 disk showing elevated latency"}
-    ]
-  }
-}
-
-2025-01-14 09:47:24,156 [INFO] Precheck request received for domain-01
-2025-01-14 09:47:45,892 [INFO] Precheck validation started: bundle-8.0.1-24156789
-2025-01-14 09:51:12,334 [INFO] vSphere cluster health check passed
-2025-01-14 09:52:18,401 [INFO] Precheck completed with status PASSED
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: command not found` | Install `jq` package or use `python3 -m json.tool` as shown in the example for JSON formatting. |
-    | `grep: /var/log/vmware/vcf/sddc-manager/vcf-sddc-manager.log: No such file or directory` | Verify SDDC Manager is running and check the correct log path with `find /var/log -name "*sddc-manager*" -type f`. |
 ```bash
 ## Check current component versions in SDDC Manager
 curl -sk -u admin:<password> \

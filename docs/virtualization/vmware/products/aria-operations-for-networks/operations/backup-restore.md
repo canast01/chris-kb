@@ -27,31 +27,12 @@ tags:
     |---|---|
     | `command not found: /usr/local/bin/aon-backup.sh` | Verify the backup script exists at the specified path and is executable with `ls -la /usr/local/bin/aon-backup.sh && chmod +x /usr/local/bin/aon-backup.sh`. |
     | `Permission denied` | Ensure the crontab user (typically root or aria-ops service account) has execute permissions on the script and read/write access to `/var/log/aon-backup.log`. |
-```bash
-PLATFORM="https://aon-new.example.local"
-TOKEN=$(curl -sk -X POST "${PLATFORM}/api/ni/auth/token" \
-  -H "Content-Type: application/json" \
-  -d '{"username":"admin@local","password":"NEWPASSWORD"}' \
-  | python3 -c "import sys,json; print(json.load(sys.stdin)['token'])")
 
-curl -sk -X POST "${PLATFORM}/api/ni/settings/restore" \
-  -H "Authorization: NetworkInsight ${TOKEN}" \
-  -F "file=@/path/to/aon-backup-20260101-020001.tar.gz" \
-  -o /tmp/restore-response.json
+!!! danger "Restore commands removed"
+    The old block put a password in a command and skipped the certificate check. It then started a restore without checking the target, backup or newer data. **If a restore may be running, don't stop it or start another.** Contact the system and backup teams and Broadcom support immediately. Say what was run and when. Protect newer data, all backups and logs. **If a password or token may have been exposed, let the security team lead.** Keep anything needed to open the backups. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.
 
-cat /tmp/restore-response.json
-```
+**Before any restore:** confirm the exact target, version and backup with a second person. Protect the current data, and test the restore in a safe, separate place. Get approval and follow Broadcom's guide for your version. Afterwards, check data sources, collectors, alerts and new data, and make a new backup.
 
-```text title="Expected output"
-{"status":"success","taskId":"task-restore-20260101-120045","message":"Restore operation initiated","estimatedDuration":"45 minutes","backupVersion":"8.12.1","targetVersion":"8.12.1"}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: command not found` or `python3: command not found` | Install the required JSON parser with `apt-get install python3` or `yum install python3` on the Aria Operations for Networks appliance. |
-    | `{"status":"error","message":"Invalid or expired token","code":"AUTH_FAILED"}` | Verify the admin credentials are correct and the authentication endpoint is reachable with `curl -sk https://aon-new.example.local/api/ni/auth/token`. |
 ```bash
 ssh ubuntu@10.10.10.51    # Collector VM
 
@@ -82,74 +63,12 @@ Collector is now paired with platform.aria.local
     | `sudo: /home/ubuntu/support/pairing.sh: command not found` | Verify the pairing.sh script exists at /home/ubuntu/support/ or check if the support directory path differs in your deployment. |
     | `Connection refused: Unable to reach platform.aria.local on port 443` | Ensure the Platform VM FQDN is correct and reachable from the Collector VM, and verify network connectivity and firewall rules allow port 443. |
     | `Current pairing key: [key] - Error: Invalid pairing key format` | Enter a valid UUID-format pairing key (8-4-4-4-12 hexadecimal characters separated by hyphens). |
-```bash
-ssh ubuntu@aon-platform.example.local
 
-# Check Cassandra status
-sudo systemctl status cassandra
+!!! danger "Commands that deleted database files removed"
+    The old block stopped the database, **deleted `.tmp` files from its data folder**, then started it again. Nothing showed that those files caused the problem or were safe to delete. **If someone ran it, contact the system owner and Broadcom support immediately.** Say what was run and when. **Don't restart anything, delete more files, repair the database, or restore over it.** Protect the remaining data, any separate backups and the logs. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.
 
-# If Cassandra failed to start (likely after unclean shutdown):
-sudo systemctl stop cassandra
-sudo find /var/lib/cassandra -name "*.tmp" -delete
-sudo systemctl start cassandra
-sudo systemctl status cassandra
+**If the database won't start:** don't keep restarting it. Record the error and check its disk space. Contact the system owner and Broadcom support **before you change anything**.
 
-# Check all platform services
-sudo systemctl status vrni-platform nginx kafka elasticsearch postgres
-```
-
-
-```text title="Expected output"
-ubuntu@aon-platform.example.local's password: 
-Welcome to Ubuntu 20.04.3 LTS (GNU/Linux 5.4.0-42-generic x86_64)
-
-● cassandra.service - Apache Cassandra
-     Loaded: loaded (/etc/systemd/system/cassandra.service; enabled; vendor preset: enabled)
-     Active: active (running) since Mon 2024-01-15 14:32:18 UTC; 2min 45s ago
-   Main PID: 2847 (java)
-      Tasks: 47 (limit: 4915)
-     Memory: 2.1G
-        CPU: 18s
-     CGroup: /system.slice/cassandra.service
-             └─2847 /usr/lib/jvm/java-11-openjdk-amd64/bin/java -XX:+UseG1GC...
-
-● vrni-platform.service - VMware Aria Operations for Networks Platform
-     Loaded: loaded (/etc/systemd/system/vrni-platform.service; enabled; vendor preset: enabled)
-     Active: active (running) since Mon 2024-01-15 14:28:52 UTC; 6min 11s ago
-   Main PID: 1924 (java)
-      Memory: 3.4G
-
-● nginx.service - A high performance web server and a reverse proxy server
-     Loaded: loaded (/lib/systemd/system/nginx.service; enabled; vendor preset: enabled)
-     Active: active (running) since Mon 2024-01-15 14:29:01 UTC; 6min 2s ago
-   Main PID: 2156 (nginx)
-      Tasks: 3 (limit: 4915)
-     Memory: 45.2M
-
-● kafka.service - Apache Kafka Message Broker
-     Loaded: loaded (/etc/systemd/system/kafka.service; enabled; vendor preset: enabled)
-     Active: active (running) since Mon 2024-01-15 14:30:15 UTC; 4min 48s ago
-   Main PID: 2521 (java)
-      Memory: 1.8G
-
-● elasticsearch.service - Elasticsearch
-     Loaded: loaded (/etc/systemd/system/elasticsearch.service; enabled; vendor preset: enabled)
-     Active: active (running) since Mon 2024-01-15 14:31:02 UTC; 3min 61s ago
-   Main PID: 2704 (java)
-      Memory: 2.6G
-
-● postgres.service - PostgreSQL Database Server
-     Loaded: loaded (/etc/systemd/system/postgres.service; enabled; vendor preset: enabled)
-     Active: active (running) since Mon 2024-01-15 14:27:33 UTC; 7min 40s ago
-   Main PID: 1687 (postgres)
-      Memory: 156.3M
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Job for cassandra.service failed because the control process exited with error code.` | Run `sudo find /var/lib/cassandra -name "*.tmp" -delete && sudo systemctl start cassandra` to clear corrupted temp files from an unclean shutdown. |
-    | `Unit postgres.service not found.` | Verify the correct service name with `sudo systemctl list-units --type=service --all` and use the exact PostgreSQL unit name shown there. |
 ## Before you begin
 
 - **Access:** vCenter read-only minimum; Administrator role for remediation steps

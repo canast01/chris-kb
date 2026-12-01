@@ -378,8 +378,8 @@ pg_basebackup: base backup completed
     | Error | Fix |
     |---|---|
     | `pg_basebackup: could not connect to server: FATAL: Ident authentication failed for user "replication"` | Verify the replication user exists on the primary and pg_hba.conf allows replication connections from the replica's IP address. |
-    | `pg_basebackup: directory "/var/lib/postgresql/data-new" exists but is not empty` | Remove or rename the existing directory with `rm -rf /var/lib/postgresql/data-new` before running pg_basebackup. |
-    | `pg_basebackup: could not create directory "/var/lib/postgresql/data-new": Permission denied` | Ensure the postgresql system user owns the parent directory and has write permissions: `chown -R postgres:postgres /var/lib/postgresql`. |
+    | `pg_basebackup: directory "/var/lib/postgresql/data-new" exists but is not empty` | **Don't delete or rename it to clear this error.** It may hold a live database or the only good copy. Check what it is, what uses it and who owns it. If you aren't sure, **leave it alone**. Ask the database team to choose a new, empty folder. |
+    | `pg_basebackup: could not create directory "/var/lib/postgresql/data-new": Permission denied` | **Don't change ownership of the whole database folder.** Check the exact path and the account running the command. Ask the database and system teams to create a new, empty folder with the right owner. |
 ---
 
 ## Verify

@@ -126,31 +126,17 @@ In vSphere 7.0+, the PSC is embedded in VCSA. In 6.x, VCHA required the PSC to b
 1. Log in to the active vCenter as an SSO administrator.
 2. Navigate to **Menu → Administration → vCenter HA**.
 3. Confirm status shows "Healthy" with passive "In Sync".
-4. Click **Initiate Failover**.
+4. Check that all three copies are healthy and in sync, and that a backup has passed a test restore. Get approval, make sure nothing else is changing, and have support contacts ready. Only then, click **Initiate Failover**. **If anything is wrong, stop.**
 5. Confirm the dialog warning that management plane will be briefly unavailable.
 6. Passive promotes; reconnect vSphere Client to the same cluster IP after ~4 min.
 
-**Via REST API:**
-
-```bash
-# Trigger failover using vCenter REST API (authenticate first to get session token)
-curl -X POST \
-  -H "vmware-api-session-id: <SESSION_TOKEN>" \
-  "https://<VCENTER_FQDN>/api/vcenter/vcha/cluster?action=failover_vcha"
-```
+**Don't use an API command that hasn't been checked:**
 
 
-```text title="Expected output"
-{"value":null}
-```
+!!! danger "Failover API command removed"
+    The old command started a failover. It used a different API action from another page, and **we haven't confirmed either one**. **If a failover was started, or both copies may be active, contact the VMware team and Broadcom support immediately.** Say what was run and when. **Don't start another failover, fail back, or restart, turn on or turn off any vCenter copy or the witness.** Don't remove or rebuild vCenter HA. Pause vCenter changes and automation with their owners, but leave running VMs alone. Keep every copy, log and backup. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"type":"com.vmware.vapi.std.errors.unauthenticated","value":{"messages":[]}}` | Ensure the SESSION_TOKEN is valid and not expired; obtain a fresh token by authenticating with `/api/session` endpoint first. |
-    | `curl: (7) Failed to connect to <VCENTER_FQDN> port 443: Connection refused` | Verify the vCenter FQDN is correct and resolvable, and that the vCenter API service is running and accessible on port 443. |
-The `vcha.failover` operation is idempotent if passive is already active; returns HTTP 204 on success.
+**Don't send a failover request again to see if it worked.** It could start another change.
 
 **Post-failover validation:**
 

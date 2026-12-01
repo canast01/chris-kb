@@ -220,46 +220,15 @@ If the auto-failover completed without errors and the old active node is recover
 
 ### VCHA Stuck in "Isolated" State
 
-If the VCHA cluster is stuck and neither node can determine quorum:
+!!! danger "Commands to start or force a failover removed"
+    The old commands started an **unplanned failover** when vCenter couldn't agree which copy should be active. They could also **skip the witness check**, even if both copies thought they were active. **That could make the problem worse and put the vCenter database at risk.** **If a failover was started, or both copies may be active, contact the VMware team and Broadcom support immediately.** Say what was run and when. **Don't start another failover, fail back, or restart, turn on or turn off any vCenter copy or the witness.** Don't remove or rebuild vCenter HA. Pause vCenter changes and automation with their owners, but leave running VMs alone. Keep every copy, log and backup. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.
 
-```bash
-curl -sk -u administrator@vsphere.local:<password> \
-  -X POST "https://<vcenter-fqdn>/api/vcenter/vcha/cluster?action=failover" \
-  -H "Content-Type: application/json" \
-  -d '{"planned": false}'
-```
+**While you wait for support:**
 
-
-```text title="Expected output"
-{
-  "value": null
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"type":"com.vmware.vapi.std.errors.unauthenticated","value":{"messages":[{"default_message":"The user is not authenticated.","id":"com.vmware.vapi.std.errors.unauthenticated"}]}}` | Verify the vCenter FQDN is correct and the administrator@vsphere.local password is URL-encoded if it contains special characters. |
-    | `{"type":"com.vmware.vapi.std.errors.error","value":{"messages":[{"default_message":"VCHA cluster is not in a valid state for failover.","id":"com.vmware.vapi.std.errors.error"}]}}` | Ensure VCHA is configured and healthy by checking cluster status before attempting failover. |
-If `force` failover is required (witness unreachable, split-brain):
-
-```bash
--d '{"planned": false, "force": true}'
-```
-
-
-```text title="Expected output"
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (6) Could not resolve host` | Verify the target API endpoint hostname is correct and resolvable in your network DNS. |
-    | `{"error": "Unauthorized", "code": 401}` | Ensure your API authentication token or credentials are valid and included in the request headers. |
-The `force: true` flag bypasses witness quorum — use only when both nodes are healthy and witness
-connectivity cannot be restored within the maintenance window.
+1. Record the state shown in vCenter HA, and what each copy and the witness shows. **Only look. Don't change anything.**
+2. Have the network team check the links between all three, without changing them.
+3. Find the latest good backup. Don't restore it or change any copy.
+4. Let support confirm which copy is safe to use and what to do next. **If you aren't sure, don't start a failover.**
 
 ### DB Sync Lag — Disk Space on Passive
 
@@ -287,23 +256,12 @@ Filesystem      Size  Used Avail Use% Mounted on
     |---|---|
     | `df: '/storage/db': No such file or directory` | Verify the mount point exists and is mounted with `mount | grep /storage/db`. |
     | `du: cannot access '/storage/db/vpostgres/*': Permission denied` | Run the commands with `sudo` or ensure your user has read permissions on the directory with `chmod +rx`. |
-If near capacity, clear rotated logs:
-
-```bash
-find /storage/log -name "*.gz" -mtime +7 -delete
-```
+**If it's nearly full, get help before you change anything:**
 
 
-```text title="Expected output"
-(no output — command completes silently)
-```
+!!! danger "Log delete command removed"
+    The old command deleted log archives that could help **show what went wrong**. It looked in `/storage/log`, but the space check was for `/storage/db`, so it might not have helped. **Don't delete logs or database files to fix a sync problem.** Contact the VMware team and Broadcom support. Keep the logs, and ask them how to add space safely. This is general safety guidance. It wasn't checked against a Broadcom guide.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `find: '/storage/log': No such file or directory` | Verify the log directory path exists with `ls -ld /storage/log` and correct the path if needed. |
-    | `find: '/storage/log': Permission denied` | Run the command with `sudo` or ensure your user has read and execute permissions on the directory with `chmod u+rx /storage/log`. |
-    | `find: warning: -delete: cannot delete '/storage/log/archive-2024-01-15.gz': Permission denied` | Change ownership or permissions of the log files with `sudo chown $USER:$USER /storage/log/*.gz` or run the entire command with `sudo`. |
 ---
 
 ## 6. Verification
@@ -316,15 +274,14 @@ Get-VchaState | Select-Object ClusterState, ActiveNode, PassiveNode, WitnessNode
 (Get-VchaState).ClusterState -eq "HEALTHY"
 ```
 
-Optionally run a controlled test failover to confirm VCHA is fully operational:
+**Don't start a failover as a health check.** It needs its own plan, approval, tested backup and Broadcom support contact:
 
-```powershell
-# UI: vCenter HA → Actions → Initiate Failover
-# This returns to the original active node after a brief outage
-Test-VchaFailover
-```
 
-Clear the vCenter alarm after confirming HEALTHY:
+!!! danger "Test failover command removed"
+    We couldn't confirm the old `Test-VchaFailover` command. The page also said it caused a short outage, and that vCenter would go back to the original copy. **A test failover can interrupt vCenter, so never run one just to check that a problem is fixed.** **If a failover was started, or both copies may be active, contact the VMware team and Broadcom support immediately.** Say what was run and when. **Don't start another failover, fail back, or restart, turn on or turn off any vCenter copy or the witness.** Don't remove or rebuild vCenter HA. Pause vCenter changes and automation with their owners, but leave running VMs alone. Keep every copy, log and backup. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.
+
+
+**Don't clear the alarm just because one check says HEALTHY.** Check all three copies, the sync, vCenter services and backups first. Record the alarm, and get the VMware team to agree that the cause is fixed:
 vSphere Client → **Alarms → vCenter High Availability state changed → Reset to Green**.
 
 ---

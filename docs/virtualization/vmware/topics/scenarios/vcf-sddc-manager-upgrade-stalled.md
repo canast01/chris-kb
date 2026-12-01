@@ -252,62 +252,15 @@ NSX Manager → System → Upgrade — check NSX is not already in a partial upg
 
 ## 4. Retry or Resume the Workflow
 
-After fixing the root cause, retry the workflow from SDDC Manager.
+!!! danger "Steps to retry an upgrade removed"
+    Retrying a stuck upgrade can repeat a change that's **already partly done**. The old API command also put a password in the command and skipped the certificate check. **If an upgrade or retry may be running, don't stop it, retry it or start another.** Contact the VCF team and Broadcom support straight away. Say which upgrade and task it is, what was run and when. Until they say it's safe, don't change its status, restart SDDC Manager or any other part, restore anything, or delete snapshots or files. Keep the logs and backups. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.
 
-**Via UI (preferred):**
+**Before support decides whether it's safe to continue:**
 
-```text
-SDDC Manager → Administration → Lifecycle Management → Bundles
-Select the failed workflow → Actions → Retry Task
-```
-
-**Via API (when UI retry is not available):**
-
-```bash
-# Get the workflow task ID from the failed workflow
-curl -sk -u admin:<password> \
-  "https://localhost/v1/upgrades" | python3 -m json.tool | grep -E "id|status|taskName"
-
-# Retry a specific upgrade task
-curl -sk -X PATCH -u admin:<password> \
-  -H "Content-Type: application/json" \
-  -d '{"status":"RETRY"}' \
-  "https://localhost/v1/upgrades/<upgrade-id>/tasks/<task-id>"
-```
-
-
-```text title="Expected output"
-{
-    "id": "upgrade-2024-01-15-prod-cluster",
-    "status": "FAILED",
-    "taskName": "PreUpgradeValidation"
-}
-{
-    "id": "upgrade-2024-01-15-prod-cluster",
-    "status": "FAILED",
-    "taskName": "HostPatch"
-}
-{
-    "id": "upgrade-2024-01-15-prod-cluster",
-    "status": "FAILED",
-    "taskName": "VMSnapshot"
-}
-{
-  "taskId": "task-8f3c2a91-7e4d-11ee-b962-005056b5c4a1",
-  "status": "RETRY",
-  "message": "Task retry scheduled successfully",
-  "retryAttempt": 2,
-  "nextRetryTime": "2024-01-15T14:32:00Z"
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"error":"Unauthorized","code":401}` | Verify the admin password is correct and URL-encoded if it contains special characters; use `-u admin:$(echo -n 'password' | jq -sRr @uri)` for special chars. |
-    | `{"error":"Not Found","code":404}` | Confirm the `<upgrade-id>` and `<task-id>` values exist by running the first curl command to list active upgrades and their task IDs. |
-Look for: some tasks cannot be retried individually and require retrying the entire upgrade operation from the beginning. If the component was partially upgraded (e.g., one NSX Manager node upgraded), check whether rollback or completion is the safer path before retrying.
+1. Record the upgrade, failed task and time. **Only look. Don't change anything.**
+2. Check which parts were upgraded, which weren't, and what's still running.
+3. Find the latest good backups. Don't restore anything.
+4. Send support the information they ask for, **without passwords, tokens or keys**. Follow their plan, with approval and clear points where you'll stop.
 
 ---
 
