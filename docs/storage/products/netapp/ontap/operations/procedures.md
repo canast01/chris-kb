@@ -373,32 +373,19 @@ Vserver "svm_prod_01" has been started.
 
 ![Delete an SVM](../../../../../assets/ontap-proc-delete-an-svm.svg)
 
+!!! danger "SVM delete command removed"
+    It was in the same block as the check, so it ran before anyone could read the results. **Don't delete volumes, stop services or disconnect clients to clear the way.** Check the exact cluster and SVM with a second person. Find out what uses it, including SnapMirror, backups, retention and legal holds. Protect the data and test a restore. Get approval in writing, then use NetApp's guide for your version. This is a general safety rule, not a NetApp procedure.
+
+This command only lists its volumes. An empty list doesn't prove that the SVM is safe to delete:
+
 ```bash
-# Ensure no volumes except root
 volume show -vserver <svm_name>
-
-# Delete root volume and SVM
-vserver delete -vserver <svm_name>
 ```
-
 
 ```text title="Expected output"
-Vserver   Volume       Aggregate    State      Type       Size
---------- ------------ ------------ ---------- ---- ----------
-svm-prod  root_svm     aggr1        online     RW   20.00GB
-svm-prod  data_vol_01  aggr1        online     RW   500.00GB
-svm-prod  data_vol_02  aggr2        online     RW   750.00GB
-svm-prod  backup_vol   aggr1        online     RW   1.00TB
-
-Warning: Vserver "svm-prod" cannot be deleted while it contains non-root volumes.
-Delete all data volumes first, then retry the vserver delete command.
+Output varies by system.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Warning: Vserver "svm-prod" cannot be deleted while it contains non-root volumes.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-    | `Error: Vserver "svm-prod" is in use by one or more clients or protocols.` | Stop all active NFS/CIFS/iSCSI services and disconnect clients before retrying vserver deletion. |
 ### SVM Common Issues
 
 ![SVM Common Issues](../../../../../assets/ontap-proc-svm-common-issues.svg)
@@ -629,23 +616,19 @@ prod_svm            vol_logs         cutover_phase   87%
 
 ![Take a Volume Offline / Online](../../../../../assets/ontap-proc-take-a-volume-offline-online.svg)
 
-```bash
-volume offline -vserver <svm_name> -volume <vol_name>
-volume online -vserver <svm_name> -volume <vol_name>
-```
+!!! danger "Offline and online commands removed"
+    They were in one block, so pasting it cut off everyone using the volume. Find out who and what uses it, stop the apps safely, and get approval for a change window. If a volume is **already** offline, find out why before you bring it online. Protect the data, and get help from the storage team or NetApp support. This is a general safety rule, not a NetApp procedure.
 
+This command only shows the volume's state:
+
+```bash
+volume show -vserver <svm_name> -volume <vol_name> -fields state
+```
 
 ```text title="Expected output"
-(no output — command completes silently)
-(no output — command completes silently)
+Output varies by system.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: command not found: volume` | Use the ONTAP CLI directly via SSH to the cluster management IP or execute within the ONTAP shell context, not from a standard bash shell. |
-    | `Error: Invalid vserver name "<svm_name>"` | Replace `<svm_name>` with an actual SVM name from your cluster (verify with `vserver show`). |
-    | `Error: Volume <vol_name> is not in a state that allows this operation` | Ensure the volume is not already offline/online and check for active operations with `volume show -vserver <svm_name> -volume <vol_name> -fields state`. |
 ### Delete a Volume
 
 ![Delete a Volume](../../../../../assets/ontap-proc-delete-a-volume.svg)

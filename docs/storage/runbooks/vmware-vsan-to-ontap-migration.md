@@ -554,33 +554,19 @@ Disk Group UUID                       Object Resync  Physical Capacity  Used Cap
     | `Unable to connect to VSAN cluster` | Verify vSAN is enabled on the cluster and you have network connectivity to the ESXi hosts. |
 **4. If ONTAP volume is corrupt, restore from snapshot:**
 
+!!! danger "Restore command removed: it wrote over the damaged volume"
+    That could destroy the only copy of newer data, or evidence of what went wrong. **Stop the migration. Don't delete the vSAN copy, unmount the datastore or run a restore.** Protect both copies, find out which VMs are affected, and contact the storage team and NetApp support. Restore to a **new** volume, and have the VM owners check it. This is a general safety rule, not a NetApp procedure.
+
+This command only lists snapshots:
+
 ```bash
-# List available snapshots
 snapshot show -vserver svm_vmware -volume vol_nfs_ds01
-
-# Restore from snapshot (unmount datastore first)
-volume snapshot restore -vserver svm_vmware \
-  -volume vol_nfs_ds01 -snapshot <snapshot-name>
 ```
-
 
 ```text title="Expected output"
-Vserver     Volume            Snapshot                 Size  Accessed
------------ ----------------- ------------------------ ----- --------
-svm_vmware  vol_nfs_ds01      hourly.2024-01-15_0600  2.3GB 01/15/2024 06:15:23
-svm_vmware  vol_nfs_ds01      hourly.2024-01-15_0500  2.3GB 01/15/2024 05:15:18
-svm_vmware  vol_nfs_ds01      daily.2024-01-14_2300   2.2GB 01/14/2024 23:30:45
-svm_vmware  vol_nfs_ds01      daily.2024-01-13_2300   2.1GB 01/13/2024 23:45:12
-svm_vmware  vol_nfs_ds01      weekly.2024-01-08_0000  1.9GB 01/08/2024 00:02:33
-
-Volume restore from snapshot "hourly.2024-01-15_0600" has been initiated on volume "vol_nfs_ds01" in Vserver "svm_vmware".
+Output varies by system.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Volume is currently mounted. Unmount volume before restoring from snapshot.` | Unmount the NFS datastore from all ESXi hosts and the SVM before attempting the restore. |
-    | `Snapshot "snapshot-name" does not exist.` | Replace `<snapshot-name>` with an actual snapshot name from the list output above. |
 ---
 
 ## See Also

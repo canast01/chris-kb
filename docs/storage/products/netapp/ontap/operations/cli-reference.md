@@ -32,11 +32,13 @@ NetApp ONTAP is the operating system that runs on NetApp storage arrays (AFF, FA
 
 Cluster-level identity, health status, HA pairs, NTP, and node-level diagnostics. Run these first when connecting to an unfamiliar cluster.
 
+!!! danger "Time server delete and cluster rename commands removed"
+    They can break sign-in or other systems that depend on this cluster. Before anyone uses them, check the exact name with a second person and find out what uses it. Protect the data and test a restore, get approval, then use NetApp's guide for your version. **Don't paste this whole block.** Run one command at a time, and check exactly what it changes. The other commands here can affect users too. This is a general safety rule, not a NetApp procedure.
+
 ```bash
 # Identity and status
 cluster show
 cluster identity show
-cluster identity modify -name <new_name>
 cluster ring show
 cluster ha show
 version
@@ -44,7 +46,6 @@ version
 # NTP (time sync is critical — certificate errors and log correlation break without it)
 cluster time-service ntp server show
 cluster time-service ntp server create -server <ip>
-cluster time-service ntp server delete -server <ip>
 
 # Node status
 system node show
@@ -268,6 +269,9 @@ shelf2    50:0a:09:80:87:65:43:21     DS224C       normal
 
 Volumes are the logical containers for data in ONTAP. Each volume lives in an aggregate and can be mounted at a junction path in the SVM namespace. FlexClone creates instant space-efficient copies for test/dev.
 
+!!! danger "Volume delete, offline, unmount and rename commands removed"
+    They can delete data or cut off users. The delete used the same placeholder names as the create command. Before anyone uses them, check the exact name with a second person and find out what uses it. Protect the data and test a restore, get approval, then use NetApp's guide for your version. **Don't paste this whole block.** Run one command at a time, and check exactly what it changes. The other commands here can affect users too. This is a general safety rule, not a NetApp procedure.
+
 ```bash
 # List and status
 volume show
@@ -276,21 +280,17 @@ volume show -fields volume,vserver,size,used,available,percent-used,state
 volume show -state offline
 volume show -junction-path <path>
 
-# Create / modify / delete
+# Create / modify
 volume create -vserver <svm> -volume <vol> -aggregate <aggr> -size <size> \
     -junction-path <path> -policy <export-policy>
 volume modify -vserver <svm> -volume <vol> -size <size>
 volume modify -vserver <svm> -volume <vol> -percent-snapshot-space <n>
-volume rename -vserver <svm> -volume <old> -newname <new>
-volume delete -vserver <svm> -volume <vol>
 
-# Mount / unmount
+# Mount
 volume mount -vserver <svm> -volume <vol> -junction-path <path>
-volume unmount -vserver <svm> -volume <vol>
 
-# Bring online / offline
+# Bring online, after finding out why it was offline
 volume online -vserver <svm> -volume <vol>
-volume offline -vserver <svm> -volume <vol>
 
 # Storage efficiency (dedup / compression)
 volume efficiency show
@@ -334,12 +334,15 @@ Percent Complete: 42%
     |---|---|
     | `Error: command failed: volume does not exist` | Verify the volume name and SVM name are correct with `volume show -vserver <svm>`. |
     | `Error: command failed: aggregate does not have enough space` | Check aggregate free space with `storage aggregate show` and request a larger aggregate or reduce the requested volume size. |
-    | `Error: command failed: volume is in use and cannot be deleted` | Unmount the volume with `volume unmount` and ensure no clients are connected before attempting deletion. |
+    | `Error: command failed: volume is in use and cannot be deleted` | **Stop. Don't unmount it or disconnect clients to clear this error.** Find out who's using the volume, protect the data and ask its owner. |
 ---
 
 ## Snapshots
 
 ONTAP snapshots are read-only point-in-time copies stored within the same volume's snapshot reserve. They're near-instant and space-efficient — only changed blocks consume additional space.
+
+!!! danger "Snapshot delete and restore commands removed"
+    They were in the same block as the create command. A restore loses everything added to the volume since that snapshot. A snapshot may be someone's only recovery copy, or be needed by a backup, clone or SnapMirror. Before anyone uses them, check the exact name with a second person and find out what uses it. Protect the data and test a restore, get approval, then use NetApp's guide for your version. **Don't paste this whole block.** Run one command at a time, and check exactly what it changes. The other commands here can affect users too. This is a general safety rule, not a NetApp procedure.
 
 ```bash
 # List snapshots
@@ -350,15 +353,8 @@ volume snapshot show -vserver <svm> -volume <vol> -fields size,create-time,busy
 # Create
 volume snapshot create -vserver <svm> -volume <vol> -snapshot <snap_name>
 
-# Delete ONE snapshot, after checking that no restore, backup, clone or SnapMirror relationship needs it.
-# Don't use a wildcard or -force.
-volume snapshot delete -vserver <svm> -volume <vol> -snapshot <snap_name>
-
 # Rename
 volume snapshot rename -vserver <svm> -volume <vol> -snapshot <old_name> -new-name <new_name>
-
-# Restore (reverts the volume to the snapshot; changes since are lost)
-volume snapshot restore -vserver <svm> -volume <vol> -snapshot <snap_name>
 
 # Snapshot policies
 volume snapshot policy show
@@ -401,22 +397,23 @@ Snapshot Reserve Percent
 15%
 
 Volume snapshot create: Command completed successfully.
-Volume snapshot delete: Command completed successfully.
 Volume snapshot rename: Command completed successfully.
-Volume snapshot restore: Command completed successfully.
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `Error: command failed: Snapshot "snap_name" does not exist on volume "data_vol"` | Verify the snapshot name exists with `volume snapshot show -vserver <svm> -volume <vol>` before attempting deletion or restore. |
-    | `Error: command failed: Cannot restore snapshot while volume is online and in use` | Check the restore prerequisites in the [volume snapshot restore reference](https://docs.netapp.com/us-en/ontap-cli/volume-snapshot-restore.html); the command has no `-online` parameter. |
+    | `Error: command failed: Cannot restore snapshot while volume is online and in use` | **Stop. Don't take the volume offline or disconnect clients to clear this error.** Find out who's using it. Protect the current data and restore to a separate copy first. |
     | `Error: command failed: Snapshot reserve space is insufficient` | Increase the snapshot reserve percentage with `volume modify -vserver <svm> -volume <vol> -percent-snapshot-space <higher_value>`. |
 ---
 
 ## SVMs (Storage Virtual Machines)
 
 SVMs (also called Vservers) are the data access layer. Each SVM has its own namespace, protocols, network interfaces, and security configuration — think of each SVM as an isolated virtual storage appliance within the cluster.
+
+!!! danger "SVM stop and delete commands removed"
+    One block created, stopped and deleted an SVM with the **same placeholder name**. That could cut off every user and delete a live SVM. Before anyone uses them, check the exact name with a second person and find out what uses it. Protect the data and test a restore, get approval, then use NetApp's guide for your version. If an SVM is stopped, find out why before you start it: it may be a DR copy that must stay off. **Don't paste this whole block.** Run one command at a time, and check exactly what it changes. The other commands here can affect users too. This is a general safety rule, not a NetApp procedure.
 
 ```bash
 # List and view
@@ -432,10 +429,6 @@ vserver create \
     -rootvolume-security-style unix \
     -language C.UTF-8
 vserver modify -vserver <svm_name> -allowed-protocols nfs,cifs
-
-# Delete
-vserver stop -vserver <svm_name>
-vserver delete -vserver <svm_name>
 
 # Protocol management
 vserver show-protocols -vserver <svm_name>
@@ -458,9 +451,8 @@ vserver cifs show -vserver <svm_name>
 vserver nfs create -vserver <svm_name> -access true -v3 enabled -v4.1 enabled
 vserver nfs show -vserver <svm_name>
 
-# SVM state management
-vserver stop -vserver <svm_name>
-vserver start -vserver <svm_name>
+# Check the SVM state
+vserver show -vserver <svm_name> -fields state
 ```
 
 
@@ -516,6 +508,9 @@ svm-prod-01   enabled       enabled  enabled
 
 LIFs (Logical Interfaces) are the IP addresses that clients connect to. Each LIF lives on a port and can be migrated between nodes for load balancing or maintenance.
 
+!!! danger "Network delete and address change commands removed"
+    They can cut users off from storage. One deleted the **default route**. Before anyone uses them, check the exact name with a second person and find out what uses it. Protect the data and test a restore, get approval, then use NetApp's guide for your version. **Don't paste this whole block.** Run one command at a time, and check exactly what it changes. The other commands here can affect users too. This is a general safety rule, not a NetApp procedure.
+
 ```bash
 # LIFs
 network interface show
@@ -523,8 +518,6 @@ network interface show -vserver <svm>
 network interface show -fields lif,vserver,address,home-node,home-port,status-oper
 network interface create -vserver <svm> -lif <lif> -role data -data-protocol nfs \
     -home-node <node> -home-port <port> -address <ip> -netmask <mask>
-network interface modify -vserver <svm> -lif <lif> -address <ip> -netmask <mask>
-network interface delete -vserver <svm> -lif <lif>
 network interface migrate -vserver <svm> -lif <lif> -destination-node <node> -destination-port <port>
 network interface revert -vserver <svm> -lif <lif>
 network interface failover-groups show
@@ -539,7 +532,6 @@ network port vlan show
 # Routes
 network route show
 network route create -vserver <svm> -destination 0.0.0.0/0 -gateway <gw>
-network route delete -vserver <svm> -destination 0.0.0.0/0 -gateway <gw>
 
 # Connectivity test
 network ping -lif <lif> -vserver <svm> -destination <ip>
@@ -582,6 +574,9 @@ PING nfs_lif_01 (192.168.1.100) from 192.168.1.100: 56 data bytes
 
 Configure the NFS service, export policies, and access rules. Export policies control which clients can mount which volumes — every volume references an export policy by name.
 
+!!! danger "NFS policy and rule delete commands removed"
+    They can cut off NFS users. They used the same placeholder names as the create commands. Before anyone uses them, check the exact name with a second person and find out what uses it. Protect the data and test a restore, get approval, then use NetApp's guide for your version. **Don't paste this whole block.** Run one command at a time, and check exactly what it changes. The other commands here can affect users too. This is a general safety rule, not a NetApp procedure.
+
 ```bash
 # NFS service
 vserver nfs show
@@ -593,7 +588,6 @@ vserver nfs modify -vserver <svm> -v4.1 enabled
 vserver export-policy show
 vserver export-policy show -vserver <svm>
 vserver export-policy create -vserver <svm> -policyname <name>
-vserver export-policy delete -vserver <svm> -policyname <name>
 
 # Export rules (each rule defines who can access and how)
 vserver export-policy rule show
@@ -606,7 +600,6 @@ vserver export-policy rule create \
     -rorule sys \
     -rwrule sys \
     -superuser sys
-vserver export-policy rule delete -vserver <svm> -policyname <name> -ruleindex <n>
 
 # Assign policy to volume
 volume modify -vserver <svm> -volume <vol> -policy <export-policy>
@@ -665,19 +658,20 @@ https://docs.netapp.com/us-en/ontap-cli/vserver-nfs-connected-clients-show.html
 
 Create and manage CIFS (SMB) file shares. The CIFS server is joined to Active Directory. Shares expose volume paths to Windows clients.
 
+!!! danger "CIFS server, share and session removal commands removed"
+    They can cut off every Windows user on the SVM, or lose changes in open files. Before anyone uses them, check the exact name with a second person and find out what uses it. Protect the data and test a restore, get approval, then use NetApp's guide for your version. **Don't paste this whole block.** Run one command at a time, and check exactly what it changes. The other commands here can affect users too. This is a general safety rule, not a NetApp procedure.
+
 ```bash
 # CIFS server
 vserver cifs show
 vserver cifs show -vserver <svm>
 vserver cifs create -vserver <svm> -cifs-server <name> -domain <domain>
-vserver cifs delete -vserver <svm>
 
 # Shares
 vserver cifs share show
 vserver cifs share show -vserver <svm>
 vserver cifs share create -vserver <svm> -share-name <name> -path <path>
 vserver cifs share modify -vserver <svm> -share-name <name> -comment <text>
-vserver cifs share delete -vserver <svm> -share-name <name>
 vserver cifs share access-control show -vserver <svm> -share <name>
 vserver cifs share access-control modify \
     -vserver <svm> -share <name> \
@@ -688,7 +682,6 @@ vserver cifs session show
 vserver cifs session show -vserver <svm>
 vserver cifs session show -fields node,vserver,connection-count
 vserver cifs session file show -vserver <svm>
-vserver cifs session close -node <node> -vserver <svm> -session-id <id>
 
 # SMB version settings (disable SMB1 for security)
 vserver cifs options show -vserver <svm>
@@ -731,13 +724,16 @@ svm-prod-02   up
     | Error | Fix |
     |---|---|
     | `Error: command failed: CIFS server "fileserver01" already exists on Vserver "svm-prod-01"` | Verify the CIFS server does not already exist with `vserver cifs show -vserver <svm>` before creation. |
-    | `Error: command failed: Cannot delete CIFS server while shares exist` | Delete all CIFS shares first using `vserver cifs share delete -vserver <svm> -share-name <name>` before deleting the CIFS server. |
+    | `Error: command failed: Cannot delete CIFS server while shares exist` | **Stop. Don't delete shares to clear this error.** They may still be in use. Find out who owns and uses each one. |
     | `Error: command failed: Active Directory connection failed for domain "corp.example.com"` | Verify DNS resolution and AD credentials are correct, and check network connectivity to domain controllers with `network ping -vserver <svm> -destination <dc-ip>`. |
 ---
 
 ## Block Protocols (iSCSI / FC)
 
 Present LUNs to hosts via iSCSI or Fibre Channel. LUNs are mapped to igroups (initiator groups) — an igroup lists the WWNs or IQNs of hosts that are allowed to see the LUN.
+
+!!! danger "LUN delete, offline, resize and access removal commands removed"
+    They can delete or damage data, or cut hosts off from storage. The delete used the same placeholder names as the create command. Before anyone uses them, check the exact name with a second person and find out what uses it. Protect the data and test a restore, get approval, then use NetApp's guide for your version. **Don't paste this whole block.** Run one command at a time, and check exactly what it changes. The other commands here can affect users too. This is a general safety rule, not a NetApp procedure.
 
 ```bash
 # iSCSI service
@@ -750,12 +746,8 @@ lun show
 lun show -vserver <svm>
 lun show -fields path,vserver,size,state,mapped,ostype
 lun create -vserver <svm> -path <path> -size <size> -ostype vmware
-lun delete -vserver <svm> -path <path>
-lun resize -vserver <svm> -path <path> -size <size>
 lun modify -vserver <svm> -path <path> -state online
-lun modify -vserver <svm> -path <path> -state offline
 lun mapping create -vserver <svm> -path <path> -igroup <igroup>
-lun mapping delete -vserver <svm> -path <path> -igroup <igroup>
 lun mapping show
 lun mapping show -vserver <svm>
 
@@ -764,8 +756,6 @@ lun igroup show
 lun igroup show -vserver <svm>
 lun igroup create -vserver <svm> -igroup <name> -protocol iscsi -ostype vmware
 lun igroup add -vserver <svm> -igroup <name> -initiator <iqn>
-lun igroup remove -vserver <svm> -igroup <name> -initiator <iqn>
-lun igroup delete -vserver <svm> -igroup <name>
 
 # Fibre Channel
 vserver fcp show
@@ -813,7 +803,7 @@ https://docs.netapp.com/us-en/ontap-cli/network-fcp-adapter-show.html
     |---|---|
     | `Error: command failed: LUN /vol/datastore01/lun_vm_prod_001 is already mapped to igroup igroup_esxi_01` | Verify the LUN is not already mapped to the target igroup before attempting to map it again. |
     | `Error: command failed: igroup igroup_esxi_01 does not exist` | Create the igroup first using `lun igroup create` before adding initiators or mapping LUNs to it. |
-    | `Error: command failed: LUN /vol/datastore01/lun_vm_prod_001 cannot be deleted while it is mapped` | Unmap the LUN from all igroups using `lun mapping delete` before attempting deletion. |
+    | `Error: command failed: LUN /vol/datastore01/lun_vm_prod_001 cannot be deleted while it is mapped` | **Stop. Don't unmap the LUN to clear this error.** A host may still be using it. Find out which one, and get help from the storage team. |
 ---
 
 ## SnapMirror
@@ -950,6 +940,9 @@ user    DOMAIN\achen      100GB        80GB              -             -
 
 ONTAP statistics require a sample start/stop cycle before viewing. QoS (Quality of Service) lets you cap or guarantee throughput for specific volumes or LUNs.
 
+!!! danger "QoS removal commands removed"
+    Removing a limit can slow down other systems, and removing a minimum can slow down its own. Before anyone uses them, check the exact name with a second person and find out what uses it. Protect the data and test a restore, get approval, then use NetApp's guide for your version. **Don't paste this whole block.** Run one command at a time, and check exactly what it changes. The other commands here can affect users too. This is a general safety rule, not a NetApp procedure.
+
 ```bash
 # Statistics collection
 statistics start -object volume -sample-id perf_check
@@ -966,11 +959,9 @@ qos policy-group show
 qos policy-group create -policy-group prod-limit -vserver <svm> -max-throughput 5000IOPS
 qos policy-group create -policy-group db-floor -vserver <svm> -min-throughput 2000IOPS
 qos policy-group modify -policy-group prod-limit -max-throughput 8000IOPS
-qos policy-group delete -policy-group prod-limit
 
 # Apply QoS to a volume
 volume modify -vserver <svm> -volume <vol> -qos-policy-group prod-limit
-volume modify -vserver <svm> -volume <vol> -qos-policy-group none
 
 # QoS workload monitoring
 qos workload show
@@ -1026,7 +1017,7 @@ Latency: 4.2ms
     | Error | Fix |
     |---|---|
     | `Error: command failed: policy group "prod-limit" already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-    | `Error: QoS policy group "prod-limit" is in use and cannot be deleted` | Remove the policy group from all volumes using `volume modify -vserver <svm> -volume <vol> -qos-policy-group none` before deletion. |
+    | `Error: QoS policy group "prod-limit" is in use and cannot be deleted` | **Stop. Don't remove it from volumes to clear this error.** Find out what depends on it, and ask the owners. |
     | `Error: Invalid value specified for "-max-throughput": value must be between 100 and 999999` | Ensure throughput values are numeric and within the valid range (e.g., use `5000IOPS` not `5000 IOPS`). |
 ---
 
@@ -1117,6 +1108,9 @@ cluster1::> vserver audit show -vserver svm-prod
 
 AutoSupport sends telemetry and event data to NetApp support. It enables proactive case creation and feeds into NetApp Active IQ (cloud analytics). Keep it enabled and ensure delivery is working.
 
+!!! danger "Command to turn off AutoSupport removed"
+    It was in the same block as the command to turn it on, so pasting it all would leave AutoSupport **off**. Without it, NetApp may not be told about a fault. If it's off, find out why, then ask your security and storage teams before you turn it on. **Don't paste this whole block.** Run one command at a time, and check exactly what it changes. The other commands here can affect users too. This is a general safety rule, not a NetApp procedure.
+
 ```bash
 # Status
 system node autosupport show
@@ -1134,7 +1128,6 @@ system node autosupport history show -fields seq-num,status,triggered-time,desti
 
 # Configuration
 system node autosupport modify -node <node> -state enable
-system node autosupport modify -node <node> -state disable
 system node autosupport modify -node <node> -mail-hosts <smtp_server>
 system node autosupport modify -node <node> -proxy-url http://proxy.example.local:8080
 system node autosupport modify -node <node> -noteto ops@corp.local

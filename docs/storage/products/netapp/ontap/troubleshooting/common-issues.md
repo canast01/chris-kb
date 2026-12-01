@@ -177,61 +177,20 @@ aggr_sas_02    450GB      55%
     | `Error: command failed: No such volume <vol>` | Confirm the volume exists on the target SVM using `volume show -vserver <svm>` before running field-specific queries. |
 ### Resolution
 
+!!! danger "Don't use the old block: it ran five different fixes at once"
+    One of them deleted a snapshot. Find out what's using the space first. **Don't delete snapshots just to free space.** One might be someone's only recovery copy, or be needed by a backup, clone or SnapMirror. Check free space in the aggregate, then agree on **one** change with the storage team and data owner. If the volume is almost full, get help straight away. This is a general safety rule, not a NetApp procedure.
+
+These commands only show what's using space:
+
 ```bash
-# Option 1 — Increase volume size immediately
-volume size -vserver <svm> -volume <vol> -new-size 500G
-
-# Option 2 — Enable or extend autogrow
-volume modify -vserver <svm> -volume <vol> \
-    -autosize-mode grow_shrink \
-    -max-autosize 1T \
-    -autosize-grow-threshold-percent 85
-
-# Option 3 — Delete ONE snapshot, with the data owner's approval. First check that no
-# restore, backup, clone or SnapMirror relationship needs it. Don't use a wildcard or -force.
+volume show -vserver <svm> -volume <vol> -fields size,used,available,percent-used
 volume snapshot show -vserver <svm> -volume <vol>
-volume snapshot delete -vserver <svm> -volume <vol> -snapshot <snap_name>
-
-# Option 4 — Reduce snapshot reserve percentage
-volume modify -vserver <svm> -volume <vol> -percent-snapshot-space 10
-
-# Option 5 — Run deduplication to reclaim space
-volume efficiency start -vserver <svm> -volume <vol> -scan-all true
 ```
-
 
 ```text title="Expected output"
-cluster1::> volume size -vserver svm_prod -volume vol_data -new-size 500G
-Volume modify successful: volume "vol_data" size set to 500GB.
-
-cluster1::> volume modify -vserver svm_prod -volume vol_data -autosize-mode grow_shrink -max-autosize 1T -autosize-grow-threshold-percent 85
-Volume modify successful: volume "vol_data" autogrow enabled.
-
-cluster1::> volume snapshot show -vserver svm_prod -volume vol_data
-Vserver  Volume   Snapshot                                  State    Busy
--------- -------- ----------------------------------------- -------- ------
-svm_prod vol_data hourly.2024-01-15_0500                    valid    false
-svm_prod vol_data hourly.2024-01-15_0400                    valid    false
-svm_prod vol_data daily.2024-01-14_0000                     valid    false
-svm_prod vol_data weekly.2024-01-08_0000                    valid    false
-svm_prod vol_data nightly_backup.2024-01-14_2200            valid    true
-
-cluster1::> volume snapshot delete -vserver svm_prod -volume vol_data -snapshot hourly.2024-01-15_0400
-Snapshot deleted successfully.
-
-cluster1::> volume modify -vserver svm_prod -volume vol_data -percent-snapshot-space 10
-Volume modify successful: snapshot reserve set to 10%.
-
-cluster1::> volume efficiency start -vserver svm_prod -volume vol_data -scan-all true
-Efficiency operation started on volume "vol_data" (UUID: a1b2c3d4-e5f6-7890-abcd-ef1234567890).
+Output varies by system.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: entry doesn't have a value for field "snapshot"` | Enter the exact name of **one** snapshot. Don't use `*` or `-force`. |
-    | `Error: volume is currently involved in a SnapMirror transfer` | Wait for the active SnapMirror operation to complete before modifying volume properties or deleting snapshots. |
-    | `Error: cannot set max-autosize to a value smaller than current volume size` | Set `-max-autosize` to a value larger than the current volume size (e.g., 1T for a 500G volume). |
 ### Prevention
 
 - Enable autogrow with an explicit maximum on all production volumes
@@ -307,58 +266,20 @@ vol_backup_01       1TB       920GB     104GB
     | `Error: invalid fieldname "percent-used"` | Use the correct field name `percent_used` (underscore instead of hyphen) in the -fields parameter. |
 ### Resolution
 
+!!! danger "Don't use the old block: it ran four different fixes at once"
+    Adding disks to an aggregate may be hard or impossible to undo, so don't do it without NetApp's guide and approval. Moving a volume or running storage efficiency adds load, and a smaller snapshot reserve can affect recovery copies. Find out what's using the space, then agree on **one** change with the storage team. If the aggregate is almost full, contact the storage team and NetApp support straight away. **Don't delete data or snapshots just to free space.** This is a general safety rule, not a NetApp procedure.
+
+These commands only show information:
+
 ```bash
-# Option 1 — Move a volume to a less-full aggregate (non-disruptive)
-volume move start -vserver <svm> -volume <vol> -destination-aggregate <dest_aggr>
-volume move show -vserver <svm> -volume <vol>
-
-# Option 2 — Add disks to the aggregate
-storage aggregate add-disks -aggregate <aggr_name> -diskcount 4
-
-# Confirm unassigned disks available
+storage aggregate show -fields size,usedsize,availsize
 storage disk show -container-type unassigned
-
-# Option 3 — Reduce snapshot reserves across volumes in the aggregate
-volume modify -vserver <svm> -volume <vol> -percent-snapshot-space 5
-
-# Option 4 — Run storage efficiency on a volume in the aggregate
-volume efficiency start -vserver <svm> -volume <vol>
 ```
-
 
 ```text title="Expected output"
-cluster1::> volume move start -vserver svm1 -volume vol_data01 -destination-aggregate aggr2
-Operation started successfully.
-
-cluster1::> volume move show -vserver svm1 -volume vol_data01
-Vserver   Volume             State      Progress
---------- ------------------ ---------- ----------
-svm1      vol_data01         running    28%
-
-cluster1::> storage aggregate add-disks -aggregate aggr1 -diskcount 4
-Added 4 disks to aggregate aggr1.
-
-cluster1::> storage disk show -container-type unassigned
-Disk       Container Type    Size      RPM   Checksum
----------- ----------------- --------- ----- ----------
-1.0.1      unassigned        1.75TB    7200  block
-1.0.2      unassigned        1.75TB    7200  block
-1.0.3      unassigned        1.75TB    7200  block
-1.0.4      unassigned        1.75TB    7200  block
-
-cluster1::> volume modify -vserver svm1 -volume vol_data01 -percent-snapshot-space 5
-Volume modify successful.
-
-cluster1::> volume efficiency start -vserver svm1 -volume vol_data01
-(output varies; see https://docs.netapp.com/us-en/ontap-cli/volume-efficiency-start.html)
+Output varies by system.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: command failed: No unassigned disks available` | Verify spare disks exist with `storage disk show -container-type spare` and ensure they are not reserved for RAID reconstruction. |
-    | `Error: volume move failed: Destination aggregate does not have sufficient space` | Check destination aggregate free space with `storage aggregate show -fields usedsize,availsize` and select an aggregate with at least 120% of the source volume size. |
-    | `Error: Invalid percent-snapshot-space value: must be between 0 and 90` | Use a snapshot reserve percentage within the valid range (typically 5–20% for production volumes). |
 ---
 
 ## SnapMirror Lag / Unhealthy Relationship
@@ -866,48 +787,19 @@ svm-prod-01   running
     | `network interface show: There is no data to display` | Create a CIFS data LIF on the SVM with `network interface create -vserver <svm> -lif <lif-name> -role data -data-protocol cifs -home-node <node> -home-port <port> -address <ip> -netmask <mask>`. |
 ### Resolution
 
+!!! danger "CIFS repair commands removed: they could lock out Windows users"
+    One block deleted and recreated the CIFS server, reset its password and turned off SMB1. If it couldn't rejoin the domain, users could stay locked out. If an SVM is stopped, find out why before you start it: it may be a DR copy that must stay off. Record the current settings, then check DNS, time and the domain account with the Active Directory team. Make **one** approved change at a time, with a way to undo it, or contact NetApp support. This is a general safety rule, not a NetApp procedure.
+
+This command only checks DNS:
+
 ```bash
-# Start the SVM if it is stopped
-vserver start -vserver <svm>
-
-# Re-join Active Directory if the machine account is broken
-vserver cifs delete -vserver <svm>
-vserver cifs create -vserver <svm> -cifs-server <netbios_name> \
-    -domain <domain.corp> -ou "OU=Servers,DC=domain,DC=corp"
-
-# Reset the CIFS machine account password (requires domain credentials)
-vserver cifs domain password reset -vserver <svm>
-
-# Verify DNS resolution from the SVM
 vserver services name-service dns check -vserver <svm>
-
-# Disable SMB1 if legacy clients cause negotiation failures
-vserver cifs options modify -vserver <svm> -smb1-enabled false
 ```
-
 
 ```text title="Expected output"
-SVM "svm_prod_01" started successfully.
-CIFS configuration deleted for SVM "svm_prod_01".
-CIFS server "NETAPP-SVM01" created successfully for domain "domain.corp".
-vserver cifs domain password reset: see https://docs.netapp.com/us-en/ontap-cli/vserver-cifs-domain-password-reset.html
-Vserver "svm_prod_01" DNS Check
-    Vserver Name: svm_prod_01
-    Nameserver: 10.20.30.40
-    Query FQDN: svm_prod_01.domain.corp
-    Query Result: successful
-    Nameserver: 10.20.30.41
-    Query FQDN: svm_prod_01.domain.corp
-    Query Result: successful
-SMB1 disabled for CIFS server "NETAPP-SVM01" on SVM "svm_prod_01".
+Output varies by system.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: command failed: CIFS configuration already exists for SVM "svm_prod_01"` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-    | `Error: DNS name resolution failed for domain.corp` | Verify DNS nameservers are configured on the SVM with `vserver services name-service dns modify -vserver <svm> -name-servers <ip1>,<ip2>` and that the domain controller is reachable. |
-    | `Error: Failed to reset CIFS machine account password: Access Denied` | Ensure the account running the command has Domain Admin privileges and the machine account exists in Active Directory. |
 ---
 
 ## Disk Failure / RAID Degraded

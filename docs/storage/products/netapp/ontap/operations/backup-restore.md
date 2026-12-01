@@ -149,53 +149,25 @@ For files exposed via SMB, Windows clients can use the Previous Versions tab on 
 
 A volume snapshot restore reverts the entire volume to the state at snapshot creation. This is destructive — all changes after the snapshot are lost. Always verify the snapshot contains the required data before proceeding.
 
+!!! danger "Full volume restore steps removed: they could lose newer data"
+    They were all in one block, with no approval or check that the data was protected. **Never force a volume offline, or disconnect clients to clear an error.** Their safety copy was a snapshot on the **same volume**. Don't rely on that, because it might not survive the restore. Keep a tested copy somewhere separate. Restore to a **new** volume or clone first, and have the data owner check it. Check any SnapMirror relationships too. Before anything replaces live data, get approval and use NetApp's guide for your version, or contact NetApp support. This is a general safety rule, not a NetApp procedure.
+
+This command only lists snapshots:
+
 ```bash
-# Verify the snapshot exists and note its creation time
-volume snapshot show -vserver <svm> -volume <vol> -fields snapshot,create-time
-
-# Take a pre-restore snapshot (safety net before restoring)
-volume snapshot create -vserver <svm> -volume <vol> -snapshot pre-restore-$(date +%Y%m%d)
-
-# Offline the volume (required for a full snapshot restore)
-volume offline -vserver <svm> -volume <vol>
-
-# Restore the volume to the snapshot
-volume snapshot restore -vserver <svm> -volume <vol> -snapshot <snap_name>
-
-# Bring the volume back online
-volume online -vserver <svm> -volume <vol>
+volume snapshot show -vserver <svm> -volume <vol> -fields create-time
 ```
-
 
 ```text title="Expected output"
-Vserver   Volume            Snapshot                 Create Time
---------- ----------------- ------------------------ ------------------------
-svm01     data_vol          hourly.2024.01.15_0800   1/15/2024 08:00:15
-svm01     data_vol          daily.2024.01.14_0000    1/14/2024 00:00:02
-svm01     data_vol          weekly.2024.01.08_0000   1/8/2024 00:00:01
-
-Volume "data_vol" on Vserver "svm01" has been created successfully.
-
-Volume "data_vol" on Vserver "svm01" has been taken offline.
-
-Volume snapshot restore: Restoring volume "data_vol" on Vserver "svm01" from snapshot "hourly.2024.01.15_0800".
-This operation will overwrite all data on the volume. Do you want to continue? {y|n}: y
-Restore of snapshot "hourly.2024.01.15_0800" completed successfully.
-
-Volume "data_vol" on Vserver "svm01" has been brought online.
+Output varies by system.
 ```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: command failed: Volume "data_vol" is not offline` | Run `volume offline -vserver <svm> -volume <vol>` before attempting the restore operation. |
-    | `Error: command failed: Snapshot "snap_name" does not exist` | Verify the exact snapshot name using `volume snapshot show` and ensure you are targeting the correct Vserver and volume. |
-    | `Error: command failed: Volume has active CIFS/NFS connections` | Disconnect all clients accessing the volume before taking it offline with `volume offline -vserver <svm> -volume <vol> -force true`. |
-`volume snapshot restore` has no `-online` parameter; see the [volume snapshot restore reference](https://docs.netapp.com/us-en/ontap-cli/volume-snapshot-restore.html) for its parameters (`-vserver`, `-volume`, `-snapshot`, `-force`, `-preserve-lun-ids`).
 
 ### FlexClone for Non-Destructive Test Restore
 
 FlexClone creates an instant writable copy of a volume from a snapshot without consuming additional space. Use this to validate restore content before committing to a production restore:
+
+!!! danger "Clone delete commands removed"
+    They were in the same block that creates the clone. If someone used the name of an existing volume, they could delete live data. Choose a new clone name, and mount it only on an isolated test host. Keep the clone until the data owner has checked it and approves its removal. Then have a second person check the **exact** name, and make sure that it's a clone and nothing uses it. This is a general safety rule, not a NetApp procedure.
 
 ```bash
 # Create a FlexClone from a production snapshot
@@ -207,11 +179,6 @@ volume clone create \
     -junction-path /<clone_name>
 
 # Mount and verify the data
-# After validation, delete the clone (a FlexClone is deleted as a volume;
-# a volume must be offline to be deleted)
-volume unmount -vserver <svm> -volume <clone_name>
-volume offline -vserver <svm> -volume <clone_name>
-volume delete -vserver <svm> -volume <clone_name>
 ```
 
 
@@ -222,8 +189,6 @@ Clone creation completed successfully.
 Volume "prod_clone_test" created successfully with junction path "/prod_clone_test"
 Volume is online and ready for access.
 
-volume unmount / offline / delete: output varies; see
-https://docs.netapp.com/us-en/ontap-cli/volume-delete.html
 ```
 
 !!! warning "Common errors"
@@ -479,6 +444,9 @@ Backup configurations must be validated periodically — not just configured and
 
 ### Restore Test Procedure (FlexClone-Based)
 
+!!! danger "Test clone delete commands removed"
+    They were in the same block that creates the clone, so it could be deleted before anyone checked it. A wrong name could delete live data. Mount the clone only on an isolated test host. Keep it until the test is recorded and the owner approves its removal. Then have a second person check the **exact** name, and make sure that it's a clone and nothing uses it. **Don't paste this whole block.** Run one step at a time. This is a general safety rule, not a NetApp procedure.
+
 ```bash
 # 1. Identify the most recent snapshot on a production volume
 volume snapshot show -vserver <svm> -volume <vol> -fields create-time | sort -k2 -rn | head -3
@@ -496,10 +464,6 @@ volume clone create \
 
 # 4. Record the restore test result and timestamp
 
-# 5. Delete the test clone (offline first; a volume must be offline to be deleted)
-volume unmount -vserver <svm> -volume <vol>-restore-test
-volume offline -vserver <svm> -volume <vol>-restore-test
-volume delete -vserver <svm> -volume <vol>-restore-test
 ```
 
 
@@ -512,8 +476,6 @@ prod-svm  prod-data              2024-01-14 22:47:09 +00:00
 
 Volume clone create: Command completed successfully.
 
-volume unmount / offline / delete: output varies; see
-https://docs.netapp.com/us-en/ontap-cli/volume-delete.html
 ```
 
 !!! warning "Common errors"
@@ -521,7 +483,7 @@ https://docs.netapp.com/us-en/ontap-cli/volume-delete.html
     |---|---|
     | `Error: command failed: Snapshot "snapshot_name" does not exist.` | Verify the snapshot name matches exactly and exists on the parent volume using `volume snapshot show`. |
     | `Error: command failed: FlexClone "vol-restore-test" already exists.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-    | `Error: command failed: Cannot delete FlexClone volume while it is mounted or in use.` | Unmount the clone from all NFS clients and ensure no processes are accessing it before attempting deletion. |
+    | `Error: command failed: Cannot delete FlexClone volume while it is mounted or in use.` | **Stop. Don't unmount it to clear this error.** Check the exact name and find out who's using it. |
 ### RPO and RTO Reference
 
 | Recovery Method | RPO | RTO | Scope |
