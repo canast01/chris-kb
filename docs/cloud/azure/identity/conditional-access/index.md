@@ -14,26 +14,38 @@ Conditional Access (CA) policies are the enforcement engine of Zero Trust in Mic
 ## Conditional Access Evaluation Flow
 
 ```d2
-direction: right
+direction: down
 
-signIn: "Sign-in Attempt" {shape: rectangle}
-signals: "Signals Evaluated\nuser · location · device · app · risk" {shape: rectangle}
-policiesEval: "All matching CA policies evaluated" {shape: rectangle}
-block: "block" {shape: rectangle}
-blocked: "Access BLOCKED" {shape: rectangle}
-granted: "Access GRANTED\ntoken issued" {shape: rectangle}
-mfaReq: "mfaReq" {shape: rectangle}
-mfaComplete: "mfaComplete" {shape: rectangle}
-compliantReq: "compliantReq" {shape: rectangle}
+signin: "Sign-in starts" {shape: rectangle}
+collect: "Phase 1: collect session details\nsuch as network location and device identity" {shape: rectangle}
+enforce: "Phase 2: check every enabled policy that applies" {shape: rectangle}
+block: "Does any of them block access?" {shape: diamond}
+blocked: "Access is blocked" {shape: rectangle}
+met: "Are all required grant controls met?" {shape: diamond}
+prompt: "Ask for what's missing\nsuch as MFA or a compliant device" {shape: rectangle}
+done: "Are they all met now?" {shape: diamond}
+refused: "Access isn't granted" {shape: rectangle}
+session: "Apply session controls\nand grant access" {shape: rectangle}
 
-signIn -> signals
-signals -> policiesEval
-policiesEval -> block
+signin -> collect -> enforce -> block
+block -> blocked: "Yes"
+block -> met: "No"
+met -> session: "Yes"
+met -> prompt: "No"
+prompt -> done
+done -> session: "Yes"
+done -> refused: "No"
 ```
+
+*Simplified. Report-only policies are checked in phase 1 but aren't enforced. Every policy that applies must be satisfied. Source: [Microsoft: build a Conditional Access policy](https://learn.microsoft.com/entra/identity/conditional-access/concept-conditional-access-policies).*
+
 
 ## CA Policy Creation
 
 Conditional Access policies are primarily managed through the Entra ID portal or Microsoft Graph API. The `az` CLI covers some operations via the `az ad` extension and `az rest`.
+
+!!! danger "These policies can lock everyone out"
+    The example below applies to **all users**, and the command after it turns a policy on. Before you turn one on, exclude your emergency access accounts and test that they can sign in. Check the report-only results, test with a small group, and have an approved way to undo the change. This is a general safety rule.
 
 ```bash
 # List all Conditional Access policies via Microsoft Graph

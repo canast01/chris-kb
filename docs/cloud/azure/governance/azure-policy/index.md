@@ -253,23 +253,29 @@ Policy                                                    NonCompliant
 ## Azure Policy Evaluation Flow
 
 ```d2
-direction: right
+direction: down
 
-resourceOp: "Resource create / update / read" {shape: rectangle}
-exempt: "exempt" {shape: rectangle}
-policyEval: "Evaluate against\nall assigned policies" {shape: rectangle}
-deny: "deny" {shape: rectangle}
-remediation: "Remediation Task\nauto-remediate" {shape: rectangle}
-compliant: "Compliant\noperation proceeds" {shape: rectangle}
-blocked: "Operation BLOCKED\n403 response" {shape: rectangle}
-nonCompliant: "Mark NonCompliant\nallow operation" {shape: rectangle}
-audit: "audit" {shape: rectangle}
-deployIfNot: "deployIfNot" {shape: rectangle}
+req: "Request to create or update a resource" {shape: rectangle}
+scope: "Find the assignments that apply\nExcluded and exempt resources aren't evaluated" {shape: rectangle}
+change: "append and modify are evaluated\nThey can change the request" {shape: rectangle}
+deny: "Does a deny policy match?" {shape: diamond}
+blocked: "The request is blocked" {shape: rectangle}
+audit: "audit is evaluated\nA match is logged, not blocked" {shape: rectangle}
+provider: "The resource provider handles the request" {shape: rectangle}
+ok: "Did it return a success code?" {shape: diamond}
+stop: "The checks below don't run" {shape: rectangle}
+related: "auditIfNotExists and deployIfNotExists are evaluated" {shape: rectangle}
 
-resourceOp -> exempt
-policyEval -> deny
-remediation -> compliant
+req -> scope -> change -> deny
+deny -> blocked: "Yes"
+deny -> audit: "No"
+audit -> provider -> ok
+ok -> related: "Yes"
+ok -> stop: "No"
 ```
+
+*Simplified for Azure Resource Manager modes. It leaves out `disabled`, `manual` and `denyAction`. `deployIfNotExists` runs after a delay that can be set. Existing resources that don't comply aren't fixed automatically; they need a remediation task. Sources: [Microsoft: effects and evaluation order](https://learn.microsoft.com/azure/governance/policy/concepts/effect-basics#order-of-evaluation), [compliance states](https://learn.microsoft.com/azure/governance/policy/concepts/compliance-states) and [deployIfNotExists](https://learn.microsoft.com/azure/governance/policy/concepts/effect-deploy-if-not-exists).*
+
 
 ## Policy Lifecycle Management
 

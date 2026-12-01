@@ -23,21 +23,27 @@ This policy defines mandatory retention periods, storage tier assignments, and d
 ## Data Lifecycle Overview
 
 ```d2
-direction: right
+direction: down
 
-A: "Data Created" {shape: rectangle}
-B: "Active Use\nHot Storage" {shape: rectangle}
-F: "Legal Hold\nStorage — no deletion" {shape: rectangle}
-G: "G" {shape: rectangle}
-J: "Cold / Archive Storage\nTape / Object Storage" {shape: rectangle}
-D: "Warm Storage\nNear-line / slower tier" {shape: rectangle}
-H: "Deletion Approved?" {shape: rectangle}
-I: "Secure Deletion\nNIST 800-88" {shape: rectangle}
+review: "Data is due for a retention review" {shape: rectangle}
+hold: "Could a legal hold or investigation apply?" {shape: diamond}
+keep: "Don't delete it\nAsk the legal team and record their answer" {shape: rectangle}
+period: "Has every required retention period ended?" {shape: diamond}
+retain: "Keep it and set the next review date" {shape: rectangle}
+approve: "Have the data owner and records team\napproved deletion in writing?" {shape: diamond}
+plan: "Follow your organization's approved deletion process" {shape: rectangle}
 
-A -> B
-F -> G
-J -> G
+review -> hold
+hold -> keep: "Yes or not sure"
+hold -> period: "No"
+period -> retain: "No or not sure"
+period -> approve: "Yes"
+approve -> retain: "No"
+approve -> plan: "Yes"
 ```
+
+*This is a general safety rule. Follow your legal and records teams' requirements. **If you aren't sure, don't delete the data.** Remember that backups, copies and archives can be covered by a legal hold too.*
+
 
 ---
 

@@ -26,24 +26,27 @@ Day-to-day operational tasks across compute, storage, and networking.
 ## Azure Operations Change Flow
 
 ```d2
-direction: right
+direction: down
 
-changeReq: "Change Request\napproved in ITSM" {shape: rectangle}
-preCheck: "Pre-change Checks\nResource health · backups · snapshots" {shape: rectangle}
-mainWindow: "Maintenance Window\nnotify stakeholders" {shape: rectangle}
-change: "Execute Change\nCLI / Portal / IaC" {shape: rectangle}
-validate: "Post-change Validation\nhealth · connectivity · metrics" {shape: rectangle}
-outcome: "outcome" {shape: rectangle}
-rollback: "Rollback\nrestore snapshot · redeploy" {shape: rectangle}
-closeChange: "Close Change Record\ndocument outcomes" {shape: rectangle}
+problem: "A change, upgrade or system has failed" {shape: rectangle}
+stop: "Stop making changes\nRecord the errors and what's affected" {shape: rectangle}
+protect: "Protect the current data, including anything\nnewer than the last backup or snapshot" {shape: rectangle}
+sure: "Is the current data protected,\nand is the copy tested?" {shape: diamond}
+help: "Don't roll back, restore or fail over\nGet help from the data owner and vendor" {shape: rectangle}
+agree: "Have the incident lead, data owner and vendor\napproved a plan and a way to undo it?" {shape: diamond}
+follow: "Follow the approved plan" {shape: rectangle}
+check: "Check the app and its data with their owners\nKeep all copies until they agree" {shape: rectangle}
 
-changeReq -> preCheck
-preCheck -> mainWindow
-mainWindow -> change
-change -> validate
-validate -> outcome
-rollback -> closeChange
+problem -> stop -> protect -> sure
+sure -> help: "No or not sure"
+help -> protect: "With their help"
+sure -> agree: "Yes"
+agree -> help: "No"
+agree -> follow: "Yes"
+follow -> check
 ```
+
+*This is a general safety rule, not a vendor procedure. Use this flow if a change fails. The old diagram led straight to restoring a snapshot, which can erase newer data.*
 
 ## Runbook Templates
 

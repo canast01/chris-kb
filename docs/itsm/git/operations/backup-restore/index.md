@@ -250,6 +250,10 @@ Resolving deltas: 100% (1644/1644), done.
     |---|---|
     | `fatal: 'https://github.com/org/new-repo.git' does not appear to be a 'git' repository` | Verify the target repository URL is correct and the repository exists on GitHub with proper access permissions. |
     | `fatal: destination path '/root/restored-repo' already exists and is not an empty directory` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
+
+!!! danger "Restoring can overwrite the target server"
+    A restore or rollback can erase everything added since the backup or snapshot was taken. Before any restore below, protect the target's current data and settings, then get approval from the data owner. Check the server name with a second person. If you can, restore to a separate, isolated server first. This is a general safety rule, not a vendor procedure.
+
 ```bash
 # 1. Ensure GitLab version matches the backup version
 sudo gitlab-rake gitlab:env:info | grep "GitLab information"

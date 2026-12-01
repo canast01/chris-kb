@@ -93,25 +93,27 @@ systemctl start jira
 # Complete setup wizard via browser: http://<node-ip>:8080
 ```
 ```d2
-direction: right
+direction: down
 
-BACKUP: "Take Backup" {shape: rectangle}
-DRAIN: "Drain Node 1\nfrom LB" {shape: rectangle}
-STOP1: "Stop Jira\nNode 1" {shape: rectangle}
-UPGRADE1: "Upgrade\nNode 1" {shape: rectangle}
-START1: "Start\nNode 1" {shape: rectangle}
-POOL1: "Return Node 1\nto LB" {shape: rectangle}
-NEXT: "Repeat for\nNodes 2, 3..." {shape: rectangle}
-DONE: "All Nodes\nUpgraded" {shape: rectangle}
-ROLLBACK: "Rollback\nNode 1" {shape: rectangle}
+problem: "A change, upgrade or system has failed" {shape: rectangle}
+stop: "Stop making changes\nRecord the errors and what's affected" {shape: rectangle}
+protect: "Protect the current data, including anything\nnewer than the last backup or snapshot" {shape: rectangle}
+sure: "Is the current data protected,\nand is the copy tested?" {shape: diamond}
+help: "Don't roll back, restore or fail over\nGet help from the data owner and vendor" {shape: rectangle}
+agree: "Have the incident lead, data owner and vendor\napproved a plan and a way to undo it?" {shape: diamond}
+follow: "Follow the approved plan" {shape: rectangle}
+check: "Check the app and its data with their owners\nKeep all copies until they agree" {shape: rectangle}
 
-BACKUP -> DRAIN
-DRAIN -> STOP1
-STOP1 -> UPGRADE1
-UPGRADE1 -> START1
-POOL1 -> NEXT
-NEXT -> DONE
+problem -> stop -> protect -> sure
+sure -> help: "No or not sure"
+help -> protect: "With their help"
+sure -> agree: "Yes"
+agree -> help: "No"
+agree -> follow: "Yes"
+follow -> check
 ```
+
+*This is a general safety rule, not a vendor procedure. Use this flow if an upgrade fails, not as upgrade steps. The old diagram rolled back one node without covering database changes. Follow Atlassian's guide for your exact version.*
 ```bash
 # Database backup
 PGPASSWORD="${JIRA_DB_PASSWORD}" pg_dump \

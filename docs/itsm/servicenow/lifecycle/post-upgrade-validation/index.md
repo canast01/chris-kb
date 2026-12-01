@@ -14,26 +14,20 @@ Structured validation procedure to confirm system health and application functio
 ## Validation Flow
 
 ```d2
-direction: right
+direction: down
 
-A: "Upgrade Complete" {shape: rectangle}
-B: "Platform Health\nOS / hypervisor / firmware" {shape: rectangle}
-C: "Service Health\nAll services started?" {shape: rectangle}
-D: "Application Health\nApp responds correctly?" {shape: rectangle}
-E: "Monitoring\nAlerts cleared?" {shape: rectangle}
-F: "Performance\nMetrics normal?" {shape: rectangle}
-G: "G" {shape: rectangle}
-H: "Declare success\nRemove snapshot\nClose change ticket" {shape: rectangle}
-I: "Rollback decision\nor targeted fix" {shape: rectangle}
+done: "Upgrade finished" {shape: rectangle}
+checks: "Check the platform, services, application,\nmonitoring and performance" {shape: rectangle}
+pass: "Did every check pass?" {shape: diamond}
+keep: "Record the results\nKeep snapshots until their owners approve removal" {shape: rectangle}
+stop: "Stop making changes\nProtect the current data and get help" {shape: rectangle}
 
-A -> B
-B -> C
-C -> D
-D -> E
-E -> F
-G -> H
-G -> I
+done -> checks -> pass
+pass -> keep: "Yes"
+pass -> stop: "No or not sure"
 ```
+
+*This is a general safety rule, not a vendor procedure. Passing checks isn't a reason to remove a snapshot straight away.*
 
 ### VMware ESXi
 

@@ -16,24 +16,27 @@ Azure Site Recovery supports three types of failover: test failover (non-disrupt
 ## Failover Decision Flow
 
 ```d2
-direction: right
+direction: down
 
-failoverNeeded: "Failover Required" {shape: rectangle}
-drDrill: "drDrill" {shape: rectangle}
-testFailover: "Test Failover\nIsolated test VNet\nNo production impact" {shape: rectangle}
-cleanup: "Cleanup\ntest VMs deleted" {shape: rectangle}
-plannedFailover: "Planned Failover\nClean VM shutdown\nZero RPO" {shape: rectangle}
-drVMRunning: "DR VM Running\nin Recovery Region" {shape: rectangle}
-commit: "Commit Failover\ncut primary VM" {shape: rectangle}
-unplannedFailover: "Unplanned Failover\nImmediate cutover\nPossible data loss" {shape: rectangle}
-planned: "planned" {shape: rectangle}
+problem: "A change, upgrade or system has failed" {shape: rectangle}
+stop: "Stop making changes\nRecord the errors and what's affected" {shape: rectangle}
+protect: "Protect the current data, including anything\nnewer than the last backup or snapshot" {shape: rectangle}
+sure: "Is the current data protected,\nand is the copy tested?" {shape: diamond}
+help: "Don't roll back, restore or fail over\nGet help from the data owner and vendor" {shape: rectangle}
+agree: "Have the incident lead, data owner and vendor\napproved a plan and a way to undo it?" {shape: diamond}
+follow: "Follow the approved plan" {shape: rectangle}
+check: "Check the app and its data with their owners\nKeep all copies until they agree" {shape: rectangle}
 
-failoverNeeded -> drDrill
-testFailover -> cleanup
-plannedFailover -> drVMRunning
-drVMRunning -> commit
-unplannedFailover -> drVMRunning
+problem -> stop -> protect -> sure
+sure -> help: "No or not sure"
+help -> protect: "With their help"
+sure -> agree: "Yes"
+agree -> help: "No"
+agree -> follow: "Yes"
+follow -> check
 ```
+
+*This is a general safety rule, not a vendor procedure. It doesn't show Azure's failover steps. The old diagram didn't check the recovery point or the recovered VM before committing the failover. Use Microsoft's guide for your exact setup.*
 
 ## Failover Types Compared
 

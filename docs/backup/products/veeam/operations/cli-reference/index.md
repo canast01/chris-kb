@@ -65,18 +65,12 @@ Get-VBRBackup -Name "prod-vm-daily" | Get-VBRRestorePoint
 
 ## VM Restore
 
+!!! danger "Restore commands removed: never use them as a test"
+    One restore labelled "DR test" could overwrite the live VM. The Instant Recovery example didn't use an isolated network. **Don't use saved copies.** See [Backup and Restore](../backup-restore/#restore-type-decision-tree), then use Veeam's guide for your exact version. The command below only finds the newest restore point. It doesn't prove that it's the right one. This is a general safety rule, not a vendor procedure.
+
 ```powershell
 $rp = Get-VBRRestorePoint -Name "vm01" | Sort-Object CreationTime -Descending | Select -First 1
 
-# Instant VM Recovery to an ESXi host (-Server is mandatory)
-$esxi = Get-VBRServer -Name "<esxi-host>"
-Start-VBRInstantRecovery -RestorePoint $rp -Server $esxi -Reason "DR test"
-
-# Full VM restore to the original location
-Start-VBRRestoreVM -RestorePoint $rp -ToOriginalLocation -Reason "DR test"
-
-# File-level restore (Windows)
-Start-VBRWindowsFileRestore -RestorePoint $rp
 ```
 
 ---

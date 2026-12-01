@@ -14,23 +14,31 @@ Policy exemptions allow specific resources, resource groups, or subscriptions to
 ## Exemption Decision Flow
 
 ```d2
-direction: right
+direction: down
 
-nonCompliant: "Non-compliant Resource\nidentified by policy" {shape: rectangle}
-review: "review" {shape: rectangle}
-remediate: "Remediate\nfix resource config" {shape: rectangle}
-compliant: "Compliant\n✓" {shape: oval}
-waiver: "Waiver Category\nknown non-compliance" {shape: rectangle}
-mitigated: "Mitigated Category\nalternative control in place" {shape: rectangle}
-exempt: "Create Exemption\ntime-bound · documented" {shape: rectangle}
-noAction: "Accept Risk\ndocument decision" {shape: rectangle}
-justification: "justification" {shape: rectangle}
+found: "Resource doesn't comply with a policy" {shape: rectangle}
+fix: "Can it be fixed safely?" {shape: diamond}
+remediate: "Fix it, then check that it complies" {shape: rectangle}
+other: "Is the policy's goal met another way?" {shape: diamond}
+mitigated: "Request a Mitigated exemption" {shape: rectangle}
+accept: "Can the owner accept this temporarily?" {shape: diamond}
+waiver: "Request a Waiver exemption" {shape: rectangle}
+escalate: "Don't create an exemption\nEscalate to the policy owner" {shape: rectangle}
+record: "Record who approved it and why\nSet an end date and review it regularly" {shape: rectangle}
 
-nonCompliant -> review
-remediate -> compliant
-waiver -> mitigated
-mitigated -> exempt
+found -> fix
+fix -> remediate: "Yes"
+fix -> other: "No"
+other -> mitigated: "Yes"
+other -> accept: "No"
+accept -> waiver: "Yes"
+accept -> escalate: "No"
+mitigated -> record
+waiver -> record
 ```
+
+*The order of these questions is general guidance. **Mitigated** and **Waiver** are separate categories. An end date is optional in Azure, but we recommend setting one. After that date, Azure stops honoring the exemption but keeps its record. Source: [Microsoft: exemption structure](https://learn.microsoft.com/azure/governance/policy/concepts/exemption-structure).*
+
 
 ## Creating Exemptions
 
@@ -50,8 +58,8 @@ az policy exemption create \
   --name "sandbox-rg-exemption" \
   --policy-assignment "/subscriptions/<sub-id>/providers/Microsoft.Authorization/policyAssignments/require-cost-centre-tag" \
   --scope "/subscriptions/<sub-id>/resourceGroups/rg-sandbox" \
-  --exemption-category Mitigated \
-  --display-name "Sandbox RG - tagging not required" \
+  --exemption-category "<Mitigated-or-Waiver>" \
+  --display-name "<approved reason for the exemption>" \
   --expires-on 2026-12-31T00:00:00Z
 
 # List all exemptions on a subscription
@@ -86,15 +94,15 @@ az policy exemption delete \
   "id": "/subscriptions/a1b2c3d4-e5f6-4789-a012-b3c4d5e6f7a8/resourceGroups/rg-sandbox/providers/Microsoft.Authorization/policyExemptions/sandbox-rg-exemption",
   "name": "sandbox-rg-exemption",
   "type": "Microsoft.Authorization/policyExemptions",
-  "displayName": "Sandbox RG - tagging not required",
-  "exemptionCategory": "Mitigated",
+  "displayName": "<approved reason for the exemption>",
+  "exemptionCategory": "<Mitigated-or-Waiver>",
   "expiresOn": "2026-12-31T00:00:00Z",
   "policyAssignmentId": "/subscriptions/a1b2c3d4-e5f6-4789-a012-b3c4d5e6f7a8/providers/Microsoft.Authorization/policyAssignments/require-cost-centre-tag"
 }
 Name                                  DisplayName                                    ExemptionCategory    ExpiresOn
 ------------------------------------  -----------------------------------------------  -------------------  ----------
 legacy-vm-public-ip-exemption         Legacy VM - public IP required until migration  Waiver               2026-09-30
-sandbox-rg-exemption                  Sandbox RG - tagging not required               Mitigated            2026-12-31
+sandbox-rg-exemption                  <approved reason for the exemption>             <Mitigated-or-Waiver>  2026-12-31
 {
   "id": "/subscriptions/a1b2c3d4-e5f6-4789-a012-b3c4d5e6f7a8/resourceGroups/rg-legacy/providers/Microsoft.Compute/virtualMachines/vm-legacy-01/providers/Microsoft.Authorization/policyExemptions/legacy-vm-public-ip-exemption",
   "name": "legacy-vm-public-ip-exemption",
@@ -209,7 +217,7 @@ Time                          Operation                                    Calle
 | Practice | Rationale |
 |---|---|
 | Always set an expiry date | Prevents exemptions from becoming permanent by default |
-| Use `Mitigated` where possible | Shows compensating control exists; easier to justify in audit |
+| Choose the category that's true | Use `Mitigated` only if another control really meets the policy's goal; record what it is and how you checked it |
 | Include ticket/Jira reference in description | Links exemption to an approved work item |
 | Review all exemptions quarterly | Catch expired justifications and unnecessary exemptions |
 | Scope as narrowly as possible | Resource-level is preferable to resource-group-level |

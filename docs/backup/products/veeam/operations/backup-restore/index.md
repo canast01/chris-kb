@@ -62,33 +62,8 @@ ENG --> SRC: Done
 
 ## Restore Type Decision Tree
 
-```d2
-direction: right
-
-B: "B" {shape: rectangle}
-G: "File-Level Recovery" {shape: rectangle}
-H: "Application-Item Recovery" {shape: rectangle}
-I: "VM Config Restore" {shape: rectangle}
-C: "C" {shape: rectangle}
-D: "Full VM Restore\nto original/new location" {shape: rectangle}
-E: "Instant VM Recovery\nrun from backup" {shape: rectangle}
-F: "Storage vMotion\nto production after stabilised" {shape: rectangle}
-J: "J" {shape: rectangle}
-A: "Recovery Required" {shape: rectangle}
-
-B -> G
-B -> H
-B -> I
-C -> D
-C -> E
-E -> F
-F -> J
-G -> J
-H -> J
-I -> J
-```
-
-This performs a Storage vMotion in the background. The VM remains live throughout.
+!!! danger "A restore can overwrite live data"
+    A restore or rollback can erase everything added since the backup or snapshot was taken. Don't restore to the original location until the current VM or data is protected, and the data owner, backup team and incident lead have approved the plan. If you're testing, use an isolated network that can't reach live systems. Check Veeam's guide for your exact version. This is a general safety rule, not a vendor procedure.
 
 ---
 
@@ -98,13 +73,8 @@ Full VM Restore copies the backup to a production datastore. Use for planned rec
 
 ![Veeam — Backup & Restore — Diagram](../../../../../assets/backup-veeam-operations-backup-restore-diagram.svg)
 
-```powershell
-$backup = Get-VBRBackup -Name "PRODVM01 - Backup"
-$rp     = Get-VBRRestorePoint -Backup $backup -Name "PRODVM01" | Sort-Object CreationTime | Select-Object -Last 1
-
-# Restore to the original location and power on the VM afterwards
-Start-VBRRestoreVM -RestorePoint $rp -ToOriginalLocation -PowerUp $true -Reason "Full VM restore"
-```
+!!! danger "Command removed: it restored over the original VM"
+    It used the newest restore point without checking that it was the right one or protecting newer data. Use Veeam's guide for your exact version, and read the warning under [Restore Type Decision Tree](#restore-type-decision-tree) first. This is a general safety rule, not a vendor procedure.
 
 ---
 
@@ -147,16 +117,8 @@ Veeam Console → Home → Restore → Microsoft SQL Server Items →
   Restore to original location / Restore to another server
 ```
 
-```powershell
-# SQL restore via PowerShell (pattern from the Veeam cmdlet reference)
-# Application restore points come from jobs with application-aware processing
-$restorepoint = Get-VBRApplicationRestorePoint -SQL -Name "SQLSERVER01"
-$database     = Get-VBRSQLDatabase -ApplicationRestorePoint $restorepoint[0] -Name "ProductionDB"
-$guestcreds   = Get-VBRCredentials -Name "<domain>\<admin>"
-
-# Restore to the original location (add -ServerName/-InstanceName/-DatabaseName for another location)
-Start-VBRSQLDatabaseRestore -Database $database -GuestCredentials $guestcreds
-```
+!!! danger "Command removed: it restored over the original database"
+    Protect the current database first. If you can, restore to a **different** server and database name, then have the database owner check the data. Use Veeam's guide for your exact version. This is a general safety rule, not a vendor procedure.
 
 ### Active Directory Object Recovery
 

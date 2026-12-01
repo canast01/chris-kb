@@ -370,104 +370,29 @@ Replication Status:
     | `ghe-upgrade: command not found` | Verify the upgrade package path is correct and the file exists on the target appliance with `ssh -p 122 admin@github-replica.example.com "ls -la /home/admin/ghes-3.13.0.pkg"`. |
     | `Replication failed: Connection refused on github-replica.example.com:122` | Ensure network connectivity between appliances and that SSH port 122 is open; test with `ssh -p 122 admin@github-replica.example.com "echo ok"`. |
     | `ghe-repl-status: Replication Status: UNHEALTHY` | Run `ghe-repl-start` on the primary and check logs with `ghe-support-bundle` to diagnose sync failures. |
-```bash
-# 1. Stop GitLab
-sudo gitlab-ctl stop
 
-# 2. Install previous package version
-sudo apt-get install -y gitlab-ee=<previous-version>
+!!! danger "Downgrade and restore commands removed"
+    A restore or rollback can erase everything added since the backup or snapshot was taken. The GitLab steps installed an older version and restored over the live data. The GitHub Enterprise Server downgrade command wasn't verified. **Don't use saved copies.** Use the guide for your exact product and version, and contact the vendor first. This is a general safety rule, not a vendor procedure.
 
-# 3. Restore database from backup
-sudo gitlab-backup restore BACKUP=<timestamp_label>
-
-# 4. Restore configuration
-sudo cp /secure/gitlab-secrets.json /etc/gitlab/
-sudo cp /secure/gitlab.rb /etc/gitlab/
-
-# 5. Reconfigure and restart
-sudo gitlab-ctl reconfigure
-sudo gitlab-ctl restart
-
-# 6. Verify
-sudo gitlab-rake gitlab:check SANITIZE=true
-```
-
-```text title="Expected output"
-ok: run: alertmanager: (pid 12847) 0s
-ok: run: gitaly: (pid 12851) 1s
-ok: run: gitlab-workhorse: (pid 12849) 0s
-ok: run: logrotate: (pid 12853) 1s
-ok: run: nginx: (pid 12850) 0s
-ok: run: postgres: (pid 12848) 0s
-ok: run: redis: (pid 12852) 0s
-ok: run: sidekiq: (pid 12854) 2s
-Setting up gitlab-ee (14.10.5-ee.0) ...
-Restoring database from backup 1687432891_2023_06_21_14.10.5-ee_gitlab_backup.tar...
-Unpacking backup...
-Restoring database...
-[DONE]
-Restoring uploads...
-[DONE]
-Restoring repositories...
-[DONE]
-gitlab-secrets.json restored to /etc/gitlab/
-gitlab.rb restored to /etc/gitlab/
-Running reconfigure...
-gitlab Reconfigured!
-ok: run: alertmanager: (pid 12901) 0s
-ok: run: gitaly: (pid 12905) 1s
-ok: run: gitlab-workhorse: (pid 12903) 0s
-ok: run: nginx: (pid 12904) 0s
-ok: run: postgres: (pid 12902) 0s
-ok: run: redis: (pid 12906) 0s
-ok: run: sidekiq: (pid 12907) 2s
-Checking GitLab Shell ... ok
-Checking Gitaly ... ok
-Checking Postgres ... ok
-Checking Redis ... ok
-Checking RabbitMQ ... ok
-Checking Elasticsearch ... ok
-Checking GitLab API ... ok
-Checking GitLab includes API ... ok
-Checking GitLab Shell API ... ok
-System information
-System uptime ... 45 days
-Active users ... 287
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `BACKUP=<timestamp_label> does not exist` | Verify the backup filename exists in /var/opt/gitlab/backups/ using `ls -la /var/opt/gitlab/backups/` and use the correct timestamp. |
-    | `FATAL: permission denied for database "gitlabhq_production"` | Ensure the postgres user has proper permissions by running `sudo gitlab-ctl reconfigure` before restore, or check that the backup was created from the same GitLab version. |
-    | `ERROR: pg_restore: [archiver] unsupported version number in file header` | Confirm the backup file is not corrupted and matches the target GitLab version; download a fresh backup if necessary. |
-```bash
-# GHES supports rollback to previous upgrade package if within the same minor version
-ssh -p 122 admin@github.example.com "ghe-upgrade --allow-downgrade /home/admin/ghes-3.12.5.pkg"
-
-# For major version rollback — restore from backup-utils snapshot
-/opt/github-backup-utils/bin/ghe-restore -s /backup/ghes/<snapshot-dir> github-restored.example.com
-```
 ```d2
-direction: right
+direction: down
 
-ASSESS: "ASSESS" {shape: rectangle}
-TUNE: "Tune config\nAdjust resources" {shape: rectangle}
-ROLLBACK: "ROLLBACK" {shape: rectangle}
-PKG: "Reinstall previous\npackage version" {shape: rectangle}
-RESTORE: "Full restore\nfrom pre-upgrade backup" {shape: rectangle}
-VERIFY: "Run gitlab:check\nVerify endpoints" {shape: rectangle}
-DONE: "Service Restored" {shape: rectangle}
-ESCALATE: "Escalate to Vendor Support" {shape: rectangle}
-START: "Post-Upgrade Failure Detected" {shape: rectangle}
+problem: "A change, upgrade or system has failed" {shape: rectangle}
+stop: "Stop making changes\nRecord the errors and what's affected" {shape: rectangle}
+protect: "Protect the current data, including anything\nnewer than the last backup or snapshot" {shape: rectangle}
+sure: "Is the current data protected,\nand is the copy tested?" {shape: diamond}
+help: "Don't roll back, restore or fail over\nGet help from the data owner and vendor" {shape: rectangle}
+agree: "Have the incident lead, data owner and vendor\napproved a plan and a way to undo it?" {shape: diamond}
+follow: "Follow the approved plan" {shape: rectangle}
+check: "Check the app and its data with their owners\nKeep all copies until they agree" {shape: rectangle}
 
-ASSESS -> TUNE
-ROLLBACK -> PKG
-ROLLBACK -> RESTORE
-PKG -> VERIFY
-RESTORE -> VERIFY
-VERIFY -> DONE
-VERIFY -> ESCALATE
+problem -> stop -> protect -> sure
+sure -> help: "No or not sure"
+help -> protect: "With their help"
+sure -> agree: "Yes"
+agree -> help: "No"
+agree -> follow: "Yes"
+follow -> check
 ```
 
 ## Before you begin

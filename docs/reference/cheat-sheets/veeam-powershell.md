@@ -46,7 +46,7 @@ Essential Veeam Backup &amp; Replication PowerShell cmdlets for server connectio
 | Command | Description | Example |
 |---|---|---|
 | `Get-VBRRestorePoint` | List available restore points | `Get-VBRRestorePoint -Name "vm01"` |
-| `Start-VBRRestoreVM` | Start a full VM restore | `Start-VBRRestoreVM -RestorePoint $rp -ToOriginalLocation` |
+| `Start-VBRRestoreVM` | Start a full VM restore. **It can overwrite the live VM.** | No example: protect current data, get approval and use Veeam's guide |
 | `Stop-VBRRestoreVM` | Stop an in-progress VM restore | `Stop-VBRRestoreVM -Session $session` |
 | `Get-VBRViInstantRecovery` | List active Instant Recovery sessions | `Get-VBRViInstantRecovery` |
 
