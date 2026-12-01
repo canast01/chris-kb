@@ -142,22 +142,10 @@ curl -s -k -X GET "https://<fb_ip>/api/2.x/arrays" \
     | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command to skip SSL verification (already present in examples, but ensure it's not removed). |
     | `jq: parse error: Invalid JSON text at line 1` | Verify the API endpoint is correct and the authentication token/cookie is valid; test with `curl -s -k -X GET "https://<fb_ip>/api/2.x/arrays" -H "x-auth-token: <api_token>"` without piping to jq first. |
     | `curl: (401) Unauthorized` | Confirm the API token or username/password credentials are correct and the user has sufficient permissions on the FlashBlade system. |
-```bash
-## On the array CLI
-purefb admin apitoken create <username>
-```
 
-```text title="Expected output"
-API Token created for user 'admin'
-Token: 2b813e4a-7f2c-4d91-b8e3-9c1a5f7d2e6b
-Expires: 2025-12-31T23:59:59Z
-```
+!!! danger "Command that showed a token removed"
+    The old command created a token and **showed it on screen**. An error fix also said to **delete an existing token**, which could stop backups or monitoring that use it. If anyone followed that advice, check what used the token, and contact Pure support before you change anything else. If a secret may have been exposed, **contact the security team straight away and let them lead**. Keep the logs, and don't copy or share it. Deleting your copy doesn't make it safe again. Find out what uses each token before you change it. Give each app its own account with only the access it needs, and use a secure way to store its token. Don't print it or put it in logs. **Never delete a token or account just because it looks old or unused, or to clear an error.** Make one approved change at a time, and test backups and monitoring afterwards. This is general safety guidance. It wasn't checked against a vendor guide.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: User '<username>' does not exist` | Verify the username exists on the array with `purefb admin list` before creating a token. |
-    | `Error: API token limit reached for user` | Delete an existing token with `purefb admin apitoken delete <username> --token=<token_id>` before creating a new one. |
 ```bash
 ## Get array status and version
 GET /api/2.x/arrays

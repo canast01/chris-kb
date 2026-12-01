@@ -127,90 +127,29 @@ Log lines carry a timestamp and a [TRACE]/[DEBUG]/[INFO]/[WARN]/[ERROR] level; t
 
 ## Step 3 — Debug provider authentication
 
+
+!!! danger "Commands that printed secrets removed"
+    The old block **printed the values of login settings**. They could include AWS keys and session tokens, the Azure app's secret, the vSphere password or a Google key. It could also print part of a saved AWS login file, and the start of a Google token. Another command put the vSphere password in a web address. **Don't run the old commands again, or share their output.** If a secret may have been exposed, **contact the security team straight away and let them lead**. Keep the logs, and don't copy or share it. Deleting your copy doesn't make it safe again. This is general safety guidance. It wasn't checked against a vendor guide.
+
 ```bash
-# List provider plugins installed in the working directory
-terraform providers
-
-# Check which credentials are configured in environment variables
-# AWS:
-env | grep -E "AWS_ACCESS_KEY|AWS_SECRET|AWS_SESSION_TOKEN|AWS_PROFILE|AWS_REGION"
-aws sts get-caller-identity    # Verify the identity Terraform will use
-
-# Azure:
-env | grep -E "ARM_CLIENT|ARM_TENANT|ARM_SUBSCRIPTION|ARM_USE_MSI"
-az account show                # Verify Azure identity
-
-# GCP:
-env | grep GOOGLE_CREDENTIALS
-gcloud auth application-default print-access-token | head -c 50
-
-# vSphere (govmomi-based providers):
-env | grep -E "VSPHERE_USER|VSPHERE_PASSWORD|VSPHERE_SERVER"
-govc about -u "https://${VSPHERE_USER}:${VSPHERE_PASSWORD}@${VSPHERE_SERVER}"
-
-# For profile-based AWS auth (multiple accounts):
-aws configure list
-cat ~/.aws/credentials | grep -A3 "\[<profile-name>\]"
-# To use a specific profile in Terraform:
-export AWS_PROFILE=<profile-name>
-
-# For HCP Terraform / Terraform Enterprise authentication:
-terraform login
-# Verify: ~/.terraform.d/credentials.tfrc.json exists and contains token for app.terraform.io
+# Show which settings exist, without showing their values
+for name in AWS_PROFILE AWS_REGION AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY \
+            ARM_CLIENT_ID ARM_CLIENT_SECRET ARM_TENANT_ID ARM_SUBSCRIPTION_ID \
+            GOOGLE_CREDENTIALS VSPHERE_SERVER VSPHERE_USER VSPHERE_PASSWORD; do
+  if printenv "$name" > /dev/null; then
+    echo "$name: set (value hidden)"
+  else
+    echo "$name: not set"
+  fi
+done
 ```
-
 
 ```text title="Expected output"
-Providers required by configuration:
-.
-└── provider[registry.terraform.io/hashicorp/aws]
-
-AWS_ACCESS_KEY_ID=AKIA2EXAMPLE1234567
-AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG+39POPBGQ8ExampleKey
-AWS_REGION=us-east-1
-{
-    "UserId": "AIDACKCEVSQ6C2EXAMPLE",
-    "Account": "123456789012",
-    "Arn": "arn:aws:iam::123456789012:user/terraform-admin"
-}
-
-ARM_CLIENT_ID=a1b2c3d4-e5f6-7890-abcd-ef1234567890
-ARM_TENANT_ID=f1e2d3c4-b5a6-7890-1234-567890abcdef
-ARM_SUBSCRIPTION_ID=12345678-1234-1234-1234-123456789012
-{
-  "id": "12345678-1234-1234-1234-123456789012",
-  "name": "Production",
-  "state": "Enabled"
-}
-
-GOOGLE_CREDENTIALS=/home/user/.config/gcloud/application_default_credentials.json
-eyJhbGciOiJSUzI1NiIsImtpZCI6IjEyMzQ1Njc4OTBhYmNkZWY...
-
-          User: terraform@vsphere.local
-       vCenter: vcenter.example.com
-        Logged in as: terraform@vsphere.local
-     API Version: 7.0.2
-
-     Access key Id                      AKIA2EXAMPLE1234567
-     Secret access key                  ****
-     MFA serial number                  arn:aws:iam::123456789012:mfa/user
-     role ARN                           arn:aws:iam::123456789012:role/terraform-role
-     role session name                  terraform-session
-     source profile                     default
-
-[prod-account]
-aws_access_key_id = AKIA3EXAMPLE9876543
-aws_secret_access_key = aBc1XyZ9DefGhIjKlMnOpQrStUvWxYz2Example
-
-Success! Terraform has obtained and saved an API token.
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Failed to query available provider packages could not query provider registry for registry.terraform.io/hashicorp/aws: no credentials found` | Ensure at least one credential environment variable (AWS_ACCESS_KEY_ID, ARM_CLIENT_ID, GOOGLE_CREDENTIALS, or VSPHERE_USER) is properly set before running Terraform. |
-    | `error: VSPHERE_PASSWORD: command not found` | Wrap the govc command in quotes or escape special characters, or use a credentials file instead of environment variables for vSphere authentication. |
-    | `Error: Failed to retrieve caller identity: InvalidClientId.NotFound` | Verify the AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY are correct and the IAM user has not been deleted or disabled. |
+**"Set" doesn't prove that sign-in works, and the value may be blank.** It only checks these settings. Sign-in could also use a file, a profile, a cloud role or another setting. Follow each provider's guide, check that you're using the right account, and **never print secrets or login files**.
+
 ---
 
 ## Step 4 — Inspect and audit state

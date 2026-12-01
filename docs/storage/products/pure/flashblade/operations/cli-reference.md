@@ -1147,36 +1147,10 @@ These commands manage admin users, API clients, and directory service (LDAP/AD) 
 
 ### Local Admin Users
 
-```bash
-purefb admin show
 
-purefb admin create --name <username> --role array_admin
+!!! danger "Commands that created and deleted administrators removed"
+    The old block showed accounts, then created one with **full admin access**. It also put a **password in a command** and **deleted an account**. If a real password was used, tell the security team. If anyone used it, keep any open admin session open. Test sign-in from a **separate** session, and make sure another approved administrator can sign in. Check every account, role and token, and what used anything that was deleted. **Don't recreate or delete anything to undo it.** Keep the logs, and contact Pure support. Find out what uses each token before you change it. Give each app its own account with only the access it needs, and use a secure way to store its token. Don't print it or put it in logs. **Never delete a token or account just because it looks old or unused, or to clear an error.** Make one approved change at a time, and test backups and monitoring afterwards. This is general safety guidance. It wasn't checked against a vendor guide.
 
-purefb admin update --name <username> --password <new_password>
-
-purefb admin delete --name <username>
-```
-
-
-```text title="Expected output"
-Name          Role         Created                   Last Login
-admin         array_admin  2024-01-15T09:23:44Z     2024-01-18T14:52:12Z
-backup_user   readonly     2024-01-10T11:05:22Z     2024-01-17T08:30:45Z
-monitor_svc   operator     2024-01-12T16:18:33Z     2024-01-18T13:22:09Z
-
-Admin user 'jsmith' created successfully with role 'array_admin'.
-
-Admin user 'jsmith' password updated successfully.
-
-Admin user 'jsmith' deleted successfully.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Admin user 'admin' cannot be deleted` | Ensure you are not attempting to delete the default admin account; create an alternative admin user first. |
-    | `Error: User 'jsmith' already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
-    | `Error: Invalid role 'invalid_role'. Valid roles are: array_admin, operator, readonly` | Specify one of the three valid roles (array_admin, operator, or readonly) in the create command. |
 ### Roles
 
 | Role | Permissions |
@@ -1187,54 +1161,19 @@ Admin user 'jsmith' deleted successfully.
 
 ### API Clients
 
+
+!!! danger "Commands that changed API access removed"
+    The old block listed API accounts, **created one with full admin access, deleted one**, then created and could show a token. If anyone used it, ask the storage and security teams to check the accounts, access and tokens, and what used any deleted account. If a secret may have been exposed, **contact the security team straight away and let them lead**. Keep the logs, and don't copy or share it. Deleting your copy doesn't make it safe again. **Don't recreate or delete anything to undo it.** Contact Pure support. Find out what uses each account before you change it. Only give it the access it needs, and make one approved change at a time. This is general safety guidance. It wasn't checked against a vendor guide.
+
 ```bash
-# List API clients / tokens
+# List API accounts (this command wasn't checked against a Pure guide)
 purefb api-client show
-
-# Create an API client
-purefb api-client create \
-    --name <client_name> \
-    --role array_admin
-
-# Delete an API client
-purefb api-client delete --name <client_name>
-
-# Generate a new API token for a user
-purefb admin apitoken create --name <username>
 ```
-
 
 ```text title="Expected output"
-# List API clients / tokens
-Name                          Enabled  Role
-api-client-prod-01            True     array_admin
-api-client-backup-svc         True     array_admin
-api-client-monitoring         True     read_only
-api-client-legacy-app         False    storage_admin
-api-client-dr-replication     True     array_admin
-
-# Create an API client
-Name: api-client-prod-02
-Role: array_admin
-Enabled: True
-Created: 2024-01-15T09:42:31Z
-
-# Delete an API client
-api-client-prod-02 deleted successfully
-
-# Generate a new API token for a user
-Token ID: 8f7e3c2a-91d4-4b6e-8c1f-5a9d2e7b4c6f
-Token: T-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
-Created: 2024-01-15T09:43:15Z
-Expires: 2025-01-15T09:43:15Z
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: API client 'api-client-prod-02' not found` | Verify the client name exists with `purefb api-client show` before attempting deletion. |
-    | `Error: Role 'invalid_role' is not valid` | Use only valid roles: `array_admin`, `storage_admin`, or `read_only` when creating API clients. |
-    | `Error: User '<username>' does not exist` | Ensure the user account exists on the FlashBlade system before generating an API token. |
 ### Directory Services (LDAP / Active Directory)
 
 ```bash

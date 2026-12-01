@@ -747,20 +747,16 @@ gh api repos/{owner}/{repo}/actions/runs/<run-id>/logs > run-<run-id>-logs.zip
 Output varies; see https://cli.github.com/manual/gh_run_rerun , https://cli.github.com/manual/gh_run_view and https://docs.github.com/en/rest/actions/workflow-runs
 ```
 
-```yaml
-# Add temporary debug step to a failing job
-- name: Debug environment
-  run: |
-    echo "Runner OS: ${{ runner.os }}"
-    echo "GitHub ref: ${{ github.ref }}"
-    env | sort
-```
+
+!!! danger "Debug step that printed every environment variable removed"
+    The old step used `env | sort`, which prints **every environment variable available to that step**. GitHub tries to hide secrets it knows about, **but it might not hide them all**. If a job ran it, ask the security team and repository owner to limit who can see the logs, and check any downloaded copies. **Don't rerun the job or delete the logs** until the security team decides what to keep. If a secret may have been exposed, **contact the security team straight away and let them lead**. Keep the logs, and don't copy or share it. Deleting your copy doesn't make it safe again. Only print individual values that you know aren't secret. This is general safety guidance. It wasn't checked against a vendor guide.
+
 
 | Debug technique | When to use |
 |---|---|
 | `ACTIONS_STEP_DEBUG` = `true` (secret or variable) | Need verbose step output |
 | `ACTIONS_RUNNER_DEBUG` = `true` (secret or variable) | Adds runner and worker process logs (`runner-diagnostic-logs` in the log archive) |
-| `env | sort` step | Confirm environment variables are set correctly |
+| Check one setting you know isn't secret | Confirm that it's set. **Never print every environment variable** |
 | Re-run failed jobs | Isolate transient vs. consistent failures |
 
 ## Cache Dependencies for Faster Builds

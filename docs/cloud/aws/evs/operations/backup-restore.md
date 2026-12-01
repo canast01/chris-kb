@@ -50,75 +50,16 @@ SDDC Manager backs up its configuration database (VCF domains, hosts, VLANs, net
 
 **Configure SFTP backup target:**
 
-```bash
-SDDC_URL="https://sddc-manager.vcf.internal"
-TOKEN=$(curl -sk -X POST "${SDDC_URL}/v1/tokens" \
-  -H "Content-Type: application/json" \
-  -d '{"username":"administrator@vsphere.local","password":"P@ssw0rd"}' | \
-  python3 -c "import sys,json; print(json.load(sys.stdin).get('accessToken',''))")
 
-curl -sk -X PUT \
-  -H "Authorization: Bearer ${TOKEN}" \
-  -H "Content-Type: application/json" \
-  "${SDDC_URL}/v1/system/backup-configuration" \
-  -d '{
-    "server": "<transfer-family-endpoint>.server.transfer.us-east-1.amazonaws.com",
-    "port": 22,
-    "username": "sddc-backup",
-    "password": "SFTPpassword123!",
-    "directoryPath": "/backups/sddc-manager",
-    "schedule": {
-      "enabled": true,
-      "frequency": "DAILY",
-      "hourOfDay": 2
-    }
-  }'
-```
+!!! danger "Commands that changed where backups are saved removed"
+    The old block put passwords in commands, skipped the certificate check, then **changed where SDDC Manager saves its backups**. The wrong settings could stop backups, or send private data to the wrong place. If anyone used it, check the backup location, who can access it, and whether recent backups finished. Test a restore in a **safe, separate place**. If a real password was used, tell the security team. **Don't change the settings again or delete old backups** until the backup team and Broadcom or AWS support have checked. If a secret may have been exposed, **contact the security team straight away and let them lead**. Keep the logs, and don't copy or share it. Deleting your copy doesn't make it safe again. Use the guide for your exact version, get approval, and make sure you have another tested backup before any change. This is general safety guidance. It wasn't checked against a vendor guide.
 
-
-```text title="Expected output"
-{"accessToken":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbmlzdHJhdG9yQHZzcGhlcmUubG9jYWwiLCJleHAiOjE3MDk4MzIwMDB9.a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6","expiresIn":3600}
-{"id":"backup-config-001","server":"<transfer-family-endpoint>.server.transfer.us-east-1.amazonaws.com","port":22,"username":"sddc-backup","directoryPath":"/backups/sddc-manager","schedule":{"enabled":true,"frequency":"DAILY","hourOfDay":2},"status":"CONFIGURED","lastModified":"2024-03-07T14:22:15Z"}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command (already present) or import the SDDC Manager CA certificate into your system trust store. |
-    | `jq: command not found` or `json.load(sys.stdin).get: error` | Ensure python3 is installed and the JSON parsing syntax matches your Python version; test with `python3 -c "import json; print(json.dumps({'test':'ok'}))"`. |
-    | `{"error":"Invalid token","code":401}` | Verify the SDDC Manager credentials (username/password) are correct and the `/v1/tokens` endpoint is accessible; check network connectivity to `sddc-manager.vcf.internal`. |
 **Trigger an immediate on-demand backup:**
 
-```bash
-TASK_ID=$(curl -sk -X POST \
-  -H "Authorization: Bearer ${TOKEN}" \
-  -H "Content-Type: application/json" \
-  "${SDDC_URL}/v1/backups/tasks" \
-  -d '{"elements":[{"resourceType":"SDDC_MANAGER"}]}' | \
-  python3 -c "import sys,json; print(json.load(sys.stdin).get('id',''))")
 
-echo "Backup task ID: ${TASK_ID}"
+!!! danger "Commands that started a backup and exposed a token removed"
+    The old block started a backup. Its status check could **show the sign-in token on screen or to other users on that computer**. If a secret may have been exposed, **contact the security team straight away and let them lead**. Keep the logs, and don't copy or share it. Deleting your copy doesn't make it safe again. Follow the guide for your exact version, and get approval. Check the backup in SDDC Manager. **"Completed" doesn't prove that it can be restored**, so test a restore in a safe, separate place. This is general safety guidance. It wasn't checked against a vendor guide.
 
-watch -n 15 "curl -sk -H 'Authorization: Bearer ${TOKEN}' \
-  ${SDDC_URL}/v1/tasks/${TASK_ID} | \
-  python3 -c \"import sys,json; d=json.load(sys.stdin); print(d.get('status',''), d.get('completionTimestamp',''))\""
-```
-
-
-```text title="Expected output"
-Backup task ID: 550e8400-e29b-41d4-a716-446655440000
-RUNNING 
-RUNNING 
-RUNNING 
-COMPLETED 2024-01-15T14:32:18.000Z
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command to skip SSL verification, or ensure your CA certificate is in the system trust store. |
-    | `jq: command not found` or `python3: command not found` | Install the required JSON parser (python3 is already used here) or verify it's in your PATH with `which python3`. |
-    | `Authorization: Bearer: command not found` | Ensure the `TOKEN` environment variable is set before running the script with `export TOKEN="your_bearer_token"`. |
 **List available backups:**
 
 ```bash

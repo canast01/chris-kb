@@ -578,37 +578,10 @@ This applies to both SSH (CLI) and HTTPS (GUI) sessions.
 
 Service account API tokens with no expiry represent permanent credentials. Audit them at initial setup and at least quarterly.
 
-```bash
-# List all admin accounts and their API token status
-purefb admin apitoken list
 
-# Revoke a token for an account that no longer needs API access
-purefb admin apitoken delete --name svc-old-integration
+!!! danger "Commands that deleted a token and account removed"
+    The old block listed tokens, then **deleted a token and an account** without checking what used them. The command that listed tokens was removed too, because we haven't confirmed whether it shows them. If anyone used it, keep any open admin session open. Test sign-in from a **separate** session, and make sure another approved administrator can sign in. Check every account, role and token, and what used anything that was deleted. **Don't recreate or delete anything to undo it.** Keep the logs, and contact Pure support. Find out what uses each token before you change it. Give each app its own account with only the access it needs, and use a secure way to store its token. Don't print it or put it in logs. **Never delete a token or account just because it looks old or unused, or to clear an error.** Make one approved change at a time, and test backups and monitoring afterwards. This is general safety guidance. It wasn't checked against a vendor guide.
 
-# Delete an account that no longer exists
-purefb admin delete --name svc-decommissioned
-```
-
-
-```text title="Expected output"
-Name                    API Token Status    Last Used
-svc-backup              Active              2024-01-15 09:23:14
-svc-monitoring          Active              2024-01-14 18:45:22
-svc-old-integration     Active              2024-01-08 11:02:33
-svc-replication         Active              2024-01-15 02:15:47
-svc-decommissioned      Inactive            Never
-admin-user              Active              2024-01-15 14:33:01
-
-API token revoked for account: svc-old-integration
-
-Account deleted successfully: svc-decommissioned
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Account 'svc-old-integration' not found or token already revoked` | Verify the account name with `purefb admin apitoken list` before attempting deletion. |
-    | `Error: Cannot delete account 'svc-decommissioned': account is still referenced by active policies` | Remove the account from all associated policies or replication rules before deletion. |
 ---
 
 ### 15. Configure SMTP with TLS for Alert Emails

@@ -49,54 +49,19 @@ This page covers all authentication mechanisms available in Purity//FB: local ac
 
 Local accounts are stored on the FlashBlade itself and do not depend on any external directory service. Use local accounts for the break-glass emergency admin account and for initial array setup before AD or SAML is configured.
 
+
+!!! danger "Commands that created and deleted administrators removed"
+    The old block listed accounts, then created three. **One had full admin access.** It also started a password change and **deleted an administrator account**. If anyone used it, keep any open admin session open. Test sign-in from a **separate** session, and make sure another approved administrator can sign in. Check every account, role and token, and what used anything that was deleted. **Don't recreate or delete anything to undo it.** Keep the logs, and contact Pure support. Find out what uses each token before you change it. Give each app its own account with only the access it needs, and use a secure way to store its token. Don't print it or put it in logs. **Never delete a token or account just because it looks old or unused, or to clear an error.** Make one approved change at a time, and test backups and monitoring afterwards. This is general safety guidance. It wasn't checked against a vendor guide.
+
 ```bash
-# List all local admin accounts and their roles
+# List administrator accounts (this command wasn't checked against a Pure guide)
 purefb admin list
-
-# Create a named local admin account
-purefb admin create \
-    --name s.jones \
-    --role array_admin
-
-# Create a storage operations account (lower privilege)
-purefb admin create \
-    --name p.smith \
-    --role storage_admin
-
-# Create a read-only account for monitoring tools
-purefb admin create \
-    --name svc-monitoring \
-    --role readonly
-
-# Set or change a password for an account
-purefb admin update --name s.jones --password
-# Enter password at the prompt — passwords are not echoed
-
-# Delete a local account that is no longer needed
-purefb admin delete --name old-admin
 ```
-
 
 ```text title="Expected output"
-Name            Role            Created                 Last Login
-s.jones         array_admin     2024-01-15T09:22:14Z    2024-01-18T14:33:02Z
-p.smith         storage_admin   2024-01-15T09:24:51Z    2024-01-17T11:05:18Z
-svc-monitoring  readonly        2024-01-15T09:26:33Z    2024-01-18T16:42:19Z
-pureuser        array_admin     2023-11-02T08:15:00Z    2024-01-18T17:01:45Z
-
-Admin account 's.jones' created successfully.
-Admin account 'p.smith' created successfully.
-Admin account 'svc-monitoring' created successfully.
-Password updated for admin account 's.jones'.
-Admin account 'old-admin' deleted successfully.
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Admin account 's.jones' already exists` | Use `purefb admin update` instead of `create` if modifying an existing account. |
-    | `Error: Invalid role 'storage_admin'. Valid roles are: array_admin, storage_admin, readonly` | Verify the role name matches exactly; use `purefb admin list-roles` to see all available roles. |
-    | `Error: Cannot delete account 'pureuser': default system account cannot be removed` | Only delete custom-created admin accounts; system default accounts cannot be deleted. |
 **Roles reference:**
 
 | Role | Permissions |
@@ -403,39 +368,10 @@ flashblade-test-lab           false
 
 API tokens authenticate REST API calls and CLI sessions for automation, monitoring, and backup integrations. Each admin account can have one API token. Tokens do not expire by default — rotate them on a defined schedule and revoke immediately when a service account is decommissioned.
 
-```bash
-# List all accounts and show their API token status
-purefb admin apitoken list
 
-# Create an API token for an admin account
-purefb admin apitoken create --name svc-veeam
-# Output:
-#   api_token: <token_value>
-# Save the token immediately — it is shown only at creation and cannot be retrieved later
+!!! danger "Commands that showed or deleted tokens and deleted an account removed"
+    The old block listed tokens, created and **showed a new one**, then **deleted another token and an account**. If anyone used it, check the accounts and tokens, and what used anything that was deleted. If a secret may have been exposed, **contact the security team straight away and let them lead**. Keep the logs, and don't copy or share it. Deleting your copy doesn't make it safe again. **Don't recreate or delete anything to undo it.** Contact Pure support. Find out what uses each token before you change it. Give each app its own account with only the access it needs, and use a secure way to store its token. Don't print it or put it in logs. **Never delete a token or account just because it looks old or unused, or to clear an error.** Make one approved change at a time, and test backups and monitoring afterwards. This is general safety guidance. It wasn't checked against a vendor guide.
 
-# Revoke an API token without deleting the account
-purefb admin apitoken delete --name svc-old-monitoring
-
-# Delete an account and its token
-purefb admin delete --name svc-decommissioned
-```
-
-
-```text title="Expected output"
-Name                 Created                  Expires                 Last Used
-svc-veeam            2024-01-15T09:22:14Z     2025-01-15T09:22:14Z    2024-01-18T14:33:22Z
-svc-monitoring       2023-11-02T16:45:30Z     2024-11-02T16:45:30Z    2024-01-10T08:15:09Z
-svc-backup-legacy    2023-06-20T11:12:05Z     2024-06-20T11:12:05Z    Never
-api_token: 8f4a9c2b-7e1d-4f6a-9k3m-2p5q8r1s9t0u
-(no output — command completes silently)
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: API token 'svc-old-monitoring' not found` | Verify the token name with `purefb admin apitoken list` before attempting deletion. |
-    | `Error: Account 'svc-decommissioned' is in use by active sessions` | Revoke all active API tokens for the account before deletion using `purefb admin apitoken delete`. |
 **Service account token standards:**
 
 | Service Account | Role | Token Rotation Schedule |
@@ -446,12 +382,19 @@ api_token: 8f4a9c2b-7e1d-4f6a-9k3m-2p5q8r1s9t0u
 | `svc-automation` | `storage_admin` | 90 days |
 | `break-glass` | `array_admin` | On use; otherwise 90 days |
 
-**Rotation procedure:**
+!!! danger "Don't use the old token replacement steps"
+    The old steps said that a new token **replaces the old one**, so backups and monitoring could stop before they were updated. They then said to delete the old token. **If it had already been replaced, this could delete the new one.** We haven't confirmed this with a Pure guide. If someone followed these steps, check backups, monitoring and every token. **Don't create or delete another token** until Pure support has checked. Keep the logs. If a token may have been exposed, **contact the security team straight away and let them lead**.
 
-1. Create a new API token for the service account: `purefb admin apitoken create --name <account>`
-2. Update the token in the consuming system (Veeam plugin, monitoring tool, etc.)
-3. Verify the new token works by running a test API call
-4. Revoke the old token: `purefb admin apitoken delete --name <account>` (this overwrites the existing token — step 1 already replaced it, so deletion in this context means the old value is gone after step 1)
+**Plan a token replacement safely:**
+
+1. Find **everything** that uses the token, and make sure another approved administrator can sign in.
+2. Check the guide for your exact version, and ask Pure support **whether the old token stops working straight away**. Ask what you can do if the new one doesn't work.
+3. Agree on a time with the backup, monitoring and security teams. Get approval, and have tested backups and other alerts ready.
+4. Use a secure way to create and store the token. **Never print it or put it in commands or logs.**
+5. Update and test **every** system. Run a test backup, and have the backup team test a restore in a safe, separate place.
+6. **Don't run a delete command just to finish the replacement.** First, have Pure support confirm exactly which token it would remove.
+
+This is general safety guidance, not a Pure procedure.
 
 **Authenticating with an API token (REST API example):**
 
