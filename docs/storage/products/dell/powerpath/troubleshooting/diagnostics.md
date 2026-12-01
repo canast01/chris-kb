@@ -13,6 +13,12 @@ PowerPath diagnostic commands: check path state and count with <code>powermt dis
 
 *Applies to: PowerPath*
 </div>
+
+!!! danger "Don't run `powermt restore` based on this page"
+    This page still needs a full review. Dell's *PowerPath 8.x CLI and System Messages Reference* says that `powermt restore` **tests paths and can change them**. If a working path fails its test, the command **marks it dead**. Other paths on the same HBA and port may be marked dead too. It also tries to bring back dead storage devices. Some may be dead because of write errors that could damage data, and more writes could make that worse. On Unity, VNX and CLARiiON, it also moves LUNs to their default storage processor. It **doesn't reload saved settings**: the guide lists `powermt load` for that.
+
+    **Don't run `restore`, `load`, `config` or `save` from this page, or run `restore` automatically at startup.** Find the cause first, and check every path and device without changing anything. Then contact the storage team and Dell support, and use Dell's guide for your version. Other versions weren't checked.
+
 ![PowerPath — Diagnostics](../../../../../assets/storage-dell-powerpath-troubleshooting-diagnostics.svg)
 
 !!! danger "Flowchart removed: don't use old copies"
@@ -72,51 +78,13 @@ powermt check_registration
 # 5. PowerPath version
 powermt version
 
-# 6. Count dead paths — quick summary
-powermt display dev=all | grep -c dead
-powermt display dev=all | grep -c alive
+# 6. Check every device and path by hand. Don't count lines: a failed check also counts as zero
+powermt display dev=all
 ```
 
 
 ```text title="Expected output"
-PowerPath Release: EMC PowerPath 6.1 for Linux
-Copyright (c) 1999-2023 EMC Corporation. All rights reserved.
-
-Symmetrix ID: 000297900001
-Logical Device ID: 0001
-state=alive; policy=SymmOpt; priority=0; owner=node-prod-01; array_priority=0
------------- Host ---------------  - Stor -  -- I/O Path --  *** Paths ***
- # HBA SP  Node  Symm Logical Dead Queued  (dead)  vs  (alive)
- 0  fa.0a  SP A  000297900001  0001   0      0      alive      alive
- 1  fa.0b  SP B  000297900001  0001   0      0      alive      alive
- 2  fa.1a  SP A  000297900001  0001   0      0      alive      alive
- 3  fa.1b  SP B  000297900001  0001   0      0      alive      alive
-
-HBA Port Information:
-Port 0 (qla2xxx): ONLINE - Speed: 16Gb/s - WWPN: 50:00:14:40:5a:2b:c1:01
-Port 1 (qla2xxx): ONLINE - Speed: 16Gb/s - WWPN: 50:00:14:40:5a:2b:c1:02
-Port 2 (qla2xxx): ONLINE - Speed: 16Gb/s - WWPN: 50:00:14:40:5a:2b:c1:03
-Port 3 (qla2xxx): ONLINE - Speed: 16Gb/s - WWPN: 50:00:14:40:5a:2b:c1:04
-
-PowerPath Options:
-  Load Balancing Policy: SymmOpt
-  Failover Mode: Enabled
-  Auto-failback: Disabled
-  Inquiry Timeout: 30 seconds
-  Path Verification: Enabled
-
-License Registration Status:
-  License Key: VALID
-  Expiration Date: 2025-12-31
-  Licensed Paths: 16
-  Current Paths: 4
-
-PowerPath Version: 6.1.0 Build 1234
-Kernel Module: powerpath (loaded)
-Daemon: powerpathmgr (running)
-
-2
-4
+Output varies by version. A blank result isn't a pass.
 ```
 
 !!! warning "Common errors"
@@ -179,7 +147,7 @@ Diagnostic saved to: storage-dell-01_powerpath_diag_20241114_102347.txt
     |---|---|
     | `powermt: command not found` | Install PowerPath EMC client package or verify the binary is in $PATH with `which powermt`. |
     | `Permission denied` | Run the diagnostic script with sudo or as root user since powermt requires elevated privileges. |
-    | `powermt: error: unable to connect to the PowerPath daemon` | Restart the PowerPath daemon with `sudo systemctl restart powerpath` or verify it is running with `sudo systemctl status powerpath`. |
+    | `powermt: error: unable to connect to the PowerPath daemon` | **Stop. Don't start, stop, restart or reload PowerPath or `multipathd`, or load drivers, to clear this error.** Hosts could lose access to their storage. Keep the logs, check the paths without changing anything, and contact Dell support. |
 ---
 
 ## Step 2 — Linux-specific diagnostics
@@ -223,7 +191,7 @@ description: EMC PowerPath Driver
     | Error | Fix |
     |---|---|
     | `emcp: module verification failed: signature and/or required key missing` | This is a warning on secure boot systems; verify the module is from Dell/EMC and proceed if trusted, or disable secure boot if required by your environment. |
-    | `modinfo: ERROR: Module alias emcp not found.` | The module is not loaded; run `modprobe emcp` to load it, or check that PowerPath is installed with `rpm -qa | grep PowerPath`. |
+    | `modinfo: ERROR: Module alias emcp not found.` | **Stop. Don't start, stop, restart or reload PowerPath or `multipathd`, or load drivers, to clear this error.** Hosts could lose access to their storage. Keep the logs, check the paths without changing anything, and contact Dell support. |
     | `find: '/lib/modules/5.15.0-91-generic': No such file or directory` | The kernel version in `uname -r` does not match installed kernel modules; rebuild the module for the current kernel with `powerpath-build` or reboot to the correct kernel. |
 ### PowerPath service
 
@@ -266,7 +234,7 @@ ActiveEnterTimestamp=Wed 2024-01-17 14:32:18 UTC
     | Error | Fix |
     |---|---|
     | `Unit PowerPath.service could not be found.` | Install the PowerPath package with `apt-get install powerpath` or `yum install powerpath` depending on your distribution. |
-    | `Failed to get properties: Unit PowerPath.service is not loaded.` | Enable and start the service with `systemctl enable PowerPath && systemctl start PowerPath`. |
+    | `Failed to get properties: Unit PowerPath.service is not loaded.` | **Stop. Don't start, stop, restart or reload PowerPath or `multipathd`, or load drivers, to clear this error.** Hosts could lose access to their storage. Keep the logs, check the paths without changing anything, and contact Dell support. |
     | `Permission denied` | Run the commands with `sudo` or as the root user. |
 ### HBA port state
 
@@ -772,7 +740,7 @@ Attach this file to your Dell support case.
 ## Verify resolution
 
 - `powermt display dev=all` shows no dead paths — all paths show `alive` for the affected LUNs
-- `powermt display dev=all | grep -c dead` returns 0
+- Every expected device and path is listed and `alive`. A blank result or a count of zero **isn't** proof
 - `powermt check_registration` shows the license is valid and not expired
 - The host application can successfully read from and write to the affected LUN without I/O errors
 - `dmesg | grep -i "emcpower\|SCSI error" | tail -10` shows no new error events after the fix was applied

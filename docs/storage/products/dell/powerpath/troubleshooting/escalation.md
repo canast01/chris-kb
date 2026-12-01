@@ -382,6 +382,6 @@ c4    qla2xxx_4-0    ON     No      1834756    512000
 - Run `powermt display dev=all | grep -i dead` and confirm empty output (no dead paths)
 - Run `powermt display ports class=all` and confirm all HBA ports are alive
 - Confirm application I/O has resumed: check application logs and confirm no SCSI errors in `dmesg`
-- Run `powermt check` to refresh the device table and confirm path count is correct
+- Use PowerPath's display commands to check that every device has all its expected paths. Don't use `powermt check`, because it can remove paths
 - Run `powermt save` to persist the current verified configuration
 - Monitor `dmesg | grep -i emcp` for 15 minutes to confirm no new I/O errors appear

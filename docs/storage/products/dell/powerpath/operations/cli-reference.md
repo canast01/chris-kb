@@ -11,6 +11,12 @@ Commonly used `powermt` commands for managing Dell PowerPath multipathing on Lin
 
 *Applies to: PowerPath*
 </div>
+
+!!! danger "Don't run `powermt restore` based on this page"
+    This page still needs a full review. Dell's *PowerPath 8.x CLI and System Messages Reference* says that `powermt restore` **tests paths and can change them**. If a working path fails its test, the command **marks it dead**. Other paths on the same HBA and port may be marked dead too. It also tries to bring back dead storage devices. Some may be dead because of write errors that could damage data, and more writes could make that worse. On Unity, VNX and CLARiiON, it also moves LUNs to their default storage processor. It **doesn't reload saved settings**: the guide lists `powermt load` for that.
+
+    **Don't run `restore`, `load`, `config` or `save` from this page, or run `restore` automatically at startup.** Find the cause first, and check every path and device without changing anything. Then contact the storage team and Dell support, and use Dell's guide for your version. Other versions weren't checked.
+
 ![PowerPath — CLI Reference](../../../../../assets/storage-dell-powerpath-operations-cli-reference.svg)
 
 ---
@@ -122,11 +128,11 @@ A path is one physical route from the server's HBA port to a storage array port.
 # All devices with all path states
 powermt display dev=all
 
-# Count alive paths (healthy multipath state)
-powermt display dev=all | grep -c "alive"
+# Check every device and path by hand. Don't count lines: a failed check also counts as zero
+powermt display dev=all
 
-# Count dead paths (should be zero)
-powermt display dev=all | grep -c "dead"
+# Check every device and path by hand. Don't count lines: a failed check also counts as zero
+powermt display dev=all
 
 # Show only dead paths
 powermt display dead
@@ -134,16 +140,7 @@ powermt display dead
 
 
 ```text title="Expected output"
-Logical device name=/dev/emcpowera
-Physical devices=4
---------PG---Dist------Sts------/Hy/Hlth/Att Capac-----Algo----Lun WWN
-c4t5d0s2   SP A   5%   alive   E/S/O   -   -   -   -   -   -   -   -
-c5t5d0s2   SP B   5%   alive   E/S/O   -   -   -   -   -   -   -   -
-c6t6d0s2   SP A   45%  alive   E/S/O   -   -   -   -   -   -   -   -
-c7t6d0s2   SP B   45%  alive   E/S/O   -   -   -   -   -   -   -   -
-4
-0
-(no output — no dead paths to display)
+Output varies by version. A blank result isn't a pass.
 ```
 
 !!! warning "Common errors"
@@ -163,60 +160,12 @@ c7t6d0s2   SP B   45%  alive   E/S/O   -   -   -   -   -   -   -   -
 
 ### Restore and Recover Paths
 
-```bash
-# Attempt to restore all dead paths
-powermt restore
 
-# Rescan for new devices or newly presented LUNs
-powermt config
+!!! danger "Commands that can remove paths were taken out"
+    Dell's *PowerPath 8.x CLI and System Messages Reference* says that `powermt check` **offers to remove dead paths**, so it isn't a read-only check. Where apps can use native paths, it can cause **data loss or make data unavailable**. The guide also says not to use its `force` option in production. `powermt remove` removes paths, and removing a device's last path interrupts access to its data. `powermt remove dead` isn't in the guide's syntax.
 
-# Remove dead path records
-powermt remove dead
+    Don't remove or change any paths. Use PowerPath's display commands and the switch and array tools to find the cause. Then contact the storage team and Dell support, and use Dell's guide for your version. The safety advice is general guidance, not a Dell procedure. Other versions weren't checked.
 
-# After SAN maintenance — full recovery sequence
-powermt config
-powermt restore
-powermt display dead   # confirm zero dead paths
-powermt save
-```
-
-
-```text title="Expected output"
-Logical device count=12
-Physical device count=24
-Symmetrix ID=000123456789
-Fibre Channel disk count=24
-VRAID disk count=0
-Disk group count=12
-Hot Spare count=2
-
-Reconfiguring the Symmetrix driver...
-Symmetrix driver reconfigured successfully.
-
-Restoring all dead paths...
-12 paths restored
-0 paths failed to restore
-
-Removing dead path records...
-0 dead paths removed
-
-Symmetrix ID=000123456789
-Logical device count=12
-Physical device count=24
-Fibre Channel disk count=24
-VRAID disk count=0
-Disk group count=12
-Hot Spare count=2
-
-Configuration saved to /etc/powerpath/powerpath.conf
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `powermt: Command not found` | Verify PowerPath is installed with `rpm -qa | grep EMCpower` and ensure `/opt/EMC/PowerPath/bin` is in your PATH. |
-    | `powermt: Permission denied` | Run the command with `sudo` or as root, as PowerPath operations require elevated privileges. |
-    | `Symmetrix driver not loaded` | Load the PowerPath driver with `modprobe powerpath` or restart the PowerPath daemon with `systemctl restart PowerPath`. |
 ### Manual Path Failover and Unblock
 
 ```bash
@@ -472,44 +421,12 @@ HBA Attributes for 50:00:09:4b:1a:2c:3d:e1:
 
 ### Troubleshooting Dead Paths
 
-```bash
-# Identify dead paths
-powermt display dev=all | grep -B 2 dead
 
-# Manually attempt path recovery
-powermt check dev=<device_id>
+!!! danger "Commands that can remove paths were taken out"
+    Dell's *PowerPath 8.x CLI and System Messages Reference* says that `powermt check` **offers to remove dead paths**, so it isn't a read-only check. Where apps can use native paths, it can cause **data loss or make data unavailable**. The guide also says not to use its `force` option in production. `powermt remove` removes paths, and removing a device's last path interrupts access to its data. `powermt remove dead` isn't in the guide's syntax.
 
-# Restore all paths
-powermt restore dev=<device_id>
-```
+    Don't remove or change any paths. Use PowerPath's display commands and the switch and array tools to find the cause. Then contact the storage team and Dell support, and use Dell's guide for your version. The safety advice is general guidance, not a Dell procedure. Other versions weren't checked.
 
-
-```text title="Expected output"
-Logical device name=emcpowera
-Symmetrix ID=000123456789ABC
-Fibre Channel director port: 4g FA-7E port 0
- STL I/O [000123456789ABC-004e-000000] (dead)
- STL I/O [000123456789ABC-004f-000000] (dead)
-
-Logical device name=emcpowerb
-Symmetrix ID=000123456789ABC
-Fibre Channel director port: 4g FA-8E port 1
- STL I/O [000123456789ABC-0050-000000] (dead)
-
-Checking paths for device emcpowera...
-Path check completed. 2 paths recovered, 1 path still unavailable.
-
-Restoring all paths for device emcpowera...
-Path restoration initiated. Waiting for fabric stabilization...
-All available paths restored successfully.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `powermt: Command not found` | Install EMC PowerPath package using `yum install PowerPath` or equivalent for your distribution. |
-    | `powermt check dev=emcpowera: Permission denied` | Run the command with `sudo` or as root user since PowerPath operations require elevated privileges. |
-    | `No such device: emcpowera` | Verify the device name exists by running `powermt display dev=all` first to list valid device identifiers. |
 ---
 
 ## Load Balancing & Policies
@@ -548,7 +465,7 @@ Policy: SymmOpt
     | Error | Fix |
     |---|---|
     | `powermt: command not found` | Install EMC PowerPath software or ensure the PowerPath bin directory is in your PATH environment variable. |
-    | `grep: (standard input) is empty` | Verify the device name is correct with `powermt display dev=all` and confirm PowerPath is running with `powermt check`. |
+    | `grep: (standard input) is empty` | **Stop. A blank result isn't a pass.** Check the device name with PowerPath's display commands. If any are missing, contact the storage team. |
 ### Set Policy
 
 ```bash
@@ -661,122 +578,24 @@ Configuration saved successfully.
 
 These commands manage the PowerPath configuration file, validate the current setup, and let you add or remove devices after SAN changes. Always save after making changes so they persist across reboots.
 
-```bash
-# Check all paths
-powermt check
 
-# Check specific device
-powermt check dev=emcpower<n>
+!!! danger "Commands that can remove paths were taken out"
+    Dell's *PowerPath 8.x CLI and System Messages Reference* says that `powermt check` **offers to remove dead paths**, so it isn't a read-only check. Where apps can use native paths, it can cause **data loss or make data unavailable**. The guide also says not to use its `force` option in production. `powermt remove` removes paths, and removing a device's last path interrupts access to its data. `powermt remove dead` isn't in the guide's syntax.
 
-# Verify consistency
-powermt display options
+    Don't remove or change any paths. Use PowerPath's display commands and the switch and array tools to find the cause. Then contact the storage team and Dell support, and use Dell's guide for your version. The safety advice is general guidance, not a Dell procedure. Other versions weren't checked.
 
-# Show configuration file
-cat /etc/powermt.custom
-
-# Save current configuration
-powermt save
-powermt save force
-
-# Load / restore config
-powermt restore
-
-# Reconfig (after new device attachment)
-powermt config
-
-# Remove stale devices
-powermt remove dev=emcpower<n>
-powermt remove dead
-```
-
-
-```text title="Expected output"
-Symmetrix ID: 000123456789ABC
-Logical Device: emcpower0
-Symmetrix Device: 000123
-Director Port: 4e
-Aport: SP A, Port 4
-Bport: SP B, Port 4
-Path 0: ENABLED
-Path 1: ENABLED
-Path 2: ENABLED
-Path 3: ENABLED
-
-Symmetrix ID: 000123456789ABC
-Logical Device: emcpower1
-Symmetrix Device: 000124
-Director Port: 5e
-Aport: SP A, Port 5
-Bport: SP B, Port 5
-Path 0: ENABLED
-Path 1: ENABLED
-
-Saved configuration to /etc/powermt.custom
-Configuration restored successfully
-Reconfiguring devices...
-Device emcpower5 removed
-Dead paths cleaned up
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `powermt: Command not found` | Install PowerPath package with `rpm -ivh PowerPath*.rpm` or verify `/opt/emc/powerpath/bin` is in your PATH. |
-    | `powermt: Unable to open /etc/powermt.custom: Permission denied` | Run the command with `sudo` or as root user. |
-    | `powermt check: No devices found` | Verify EMC storage arrays are zoned and visible to the host with `powermt display dev=all`. |
 ---
 
 ## Windows PowerPath
 
 On Windows, `powermt` runs from PowerShell or CMD after the PowerPath service and driver are installed. The commands are largely the same as Linux with some Windows-specific additions.
 
-```powershell
-# Display all PowerPath devices and paths
-powermt display
 
-# Display all devices with path detail
-powermt display dev=all
+!!! danger "Commands that can remove paths were taken out"
+    Dell's *PowerPath 8.x CLI and System Messages Reference* says that `powermt check` **offers to remove dead paths**, so it isn't a read-only check. Where apps can use native paths, it can cause **data loss or make data unavailable**. The guide also says not to use its `force` option in production. `powermt remove` removes paths, and removing a device's last path interrupts access to its data. `powermt remove dead` isn't in the guide's syntax.
 
-# Filter by storage class
-powermt display class=symmetrix
+    Don't remove or change any paths. Use PowerPath's display commands and the switch and array tools to find the cause. Then contact the storage team and Dell support, and use Dell's guide for your version. The safety advice is general guidance, not a Dell procedure. Other versions weren't checked.
 
-# Count alive paths
-powermt display dev=all | Select-String "alive" | Measure-Object | Select-Object Count
-
-# PowerPath self-check
-powermt check
-
-# Restore dead paths
-powermt restore
-
-# Dead paths
-powermt display dead
-
-# Save configuration
-powermt save
-
-# PowerPath service status
-Get-Service -Name "EMCPower*"
-Get-Service -Name "PowerPath*"
-
-# Restart PowerPath (use only during maintenance)
-Restart-Service -Name "EMCPowerPath" -Force
-
-# Check if PowerPath driver is loaded
-Get-WmiObject Win32_SystemDriver | Where-Object { $_.Name -match "emcpower" }
-
-# View current policy per device
-powermt display dev=all | Select-String "policy"
-
-# Set policy (CLARiiON Optimized for Dell EMC arrays)
-powermt set policy=co dev=all class=clariion
-
-# PowerPath logs in Windows Event Log
-Get-WinEvent -LogName "Application" -MaxEvents 50 | Where-Object { $_.ProviderName -match "PowerPath" }
-
-# PowerPath devices — list disks via WMI
-Get-Disk | Where-Object { $_.FriendlyName -match "DGC\|EMC" } | Select-Object Number, FriendlyName, OperationalStatus, Size
-```
 
 ---
 
@@ -786,46 +605,12 @@ Runbooks for the most common PowerPath tasks. Use these as a checklist during tr
 
 ### Quick Health Check
 
-```bash
-# 1. Count alive paths
-powermt display dev=all | grep -c "alive"
 
-# 2. Count dead paths (should be zero)
-powermt display dev=all | grep -c "dead"
+!!! danger "Commands that can remove paths were taken out"
+    Dell's *PowerPath 8.x CLI and System Messages Reference* says that `powermt check` **offers to remove dead paths**, so it isn't a read-only check. Where apps can use native paths, it can cause **data loss or make data unavailable**. The guide also says not to use its `force` option in production. `powermt remove` removes paths, and removing a device's last path interrupts access to its data. `powermt remove dead` isn't in the guide's syntax.
 
-# 3. Show dead paths directly
-powermt display dead
+    Don't remove or change any paths. Use PowerPath's display commands and the switch and array tools to find the cause. Then contact the storage team and Dell support, and use Dell's guide for your version. The safety advice is general guidance, not a Dell procedure. Other versions weren't checked.
 
-# 4. PowerPath self-check
-powermt check
-
-# 5. Attempt to restore dead paths
-powermt restore
-```
-
-
-```text title="Expected output"
-42
-0
-No dead paths found.
-PowerPath driver version 6.2.1 (build 247)
-Logical device count: 18
-Physical device count: 24
-All paths operational
-Symmetrix ID: 000297900123
-Host: storage-prod-01
-PowerPath check completed successfully — no errors detected
-Attempting to restore paths...
-No dead paths to restore.
-Restore operation completed.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `powermt: command not found` | Install PowerPath EMC software or add `/opt/emc/powerpath/bin` to your PATH environment variable. |
-    | `powermt display: insufficient privileges` | Run the command with `sudo` or as root user; PowerPath requires elevated permissions. |
-    | `powermt check: No Symmetrix devices detected` | Verify SAN connectivity and zoning; confirm Fibre Channel HBAs are properly configured and visible with `powermt display dev=all`. |
 ### Path Count Per Device
 
 ```bash
@@ -891,7 +676,7 @@ version_date:   2023-12-15
     | Error | Fix |
     |---|---|
     | `Unit PowerPath.service could not be found.` | Install PowerPath package or verify the service file exists at `/etc/systemd/system/PowerPath.service`. |
-    | `modinfo: ERROR: Module emcpower not found in directory /lib/modules/5.15.0-84-generic/kernel` | Load the kernel module with `modprobe emcpower` or verify the driver is installed with `rpm -qa | grep PowerPath`. |
+    | `modinfo: ERROR: Module emcpower not found in directory /lib/modules/5.15.0-84-generic/kernel` | **Stop. Don't start, stop, restart or reload PowerPath or `multipathd`, or load drivers, to clear this error.** Hosts could lose access to their storage. Keep the logs, check the paths without changing anything, and contact Dell support. |
 ### Post-Maintenance Validation
 
 After any SAN maintenance (zoning changes, LUN remapping, path reconfiguration):

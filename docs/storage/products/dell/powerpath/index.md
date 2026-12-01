@@ -11,6 +11,11 @@ Host-based multipath I/O software — automatic path failover, dynamic load bala
 *Applies to: PowerPath*
 </div>
 
+!!! danger "Don't run `powermt restore` based on this page"
+    This page still needs a full review. Dell's *PowerPath 8.x CLI and System Messages Reference* says that `powermt restore` **tests paths and can change them**. If a working path fails its test, the command **marks it dead**. Other paths on the same HBA and port may be marked dead too. It also tries to bring back dead storage devices. Some may be dead because of write errors that could damage data, and more writes could make that worse. On Unity, VNX and CLARiiON, it also moves LUNs to their default storage processor. It **doesn't reload saved settings**: the guide lists `powermt load` for that.
+
+    **Don't run `restore`, `load`, `config` or `save` from this page, or run `restore` automatically at startup.** Find the cause first, and check every path and device without changing anything. Then contact the storage team and Dell support, and use Dell's guide for your version. Other versions weren't checked.
+
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="architecture/">
@@ -145,7 +150,7 @@ All paths restored. 0 paths marked for retry.
 | Verify path counts per device against site baseline documentation after any SAN |  |
 | Check registration and license validity with `powermt check_registration` after |  |
 | Use `powermt display dev=<device>` to investigate a specific pseudo device in de |  |
-| Decommission a device cleanly by removing LUN masking at the array, then running | `powermt remove dev=<device>` |
+| Retire a device | Don't remove any paths. Find out what still uses the device, then get help from the storage team and Dell support. |
 
 ## Upgrade Notes
 

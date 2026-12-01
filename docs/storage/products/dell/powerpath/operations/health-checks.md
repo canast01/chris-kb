@@ -12,6 +12,11 @@ Health Checks reference covering Daily Health Check, Pre-Maintenance Health Chec
 *Applies to: PowerPath*
 </div>
 
+!!! danger "Don't run `powermt restore` based on this page"
+    This page still needs a full review. Dell's *PowerPath 8.x CLI and System Messages Reference* says that `powermt restore` **tests paths and can change them**. If a working path fails its test, the command **marks it dead**. Other paths on the same HBA and port may be marked dead too. It also tries to bring back dead storage devices. Some may be dead because of write errors that could damage data, and more writes could make that worse. On Unity, VNX and CLARiiON, it also moves LUNs to their default storage processor. It **doesn't reload saved settings**: the guide lists `powermt load` for that.
+
+    **Don't run `restore`, `load`, `config` or `save` from this page, or run `restore` automatically at startup.** Find the cause first, and check every path and device without changing anything. Then contact the storage team and Dell support, and use Dell's guide for your version. Other versions weren't checked.
+
 ## Before you begin
 
 - **Access:** Storage admin credentials (cluster admin or equivalent)
@@ -26,7 +31,7 @@ Health Checks reference covering Daily Health Check, Pre-Maintenance Health Chec
 1. **Path status:** `powermt display dev=all` — all paths should show alive
 2. **Dead paths:** `powermt display dev=all | grep -i dead` — should return empty
 3. **Load balancing:** `powermt display dev=all | grep -i policy` — verify expected policy (ServiceTime, CLARiiON, etc.)
-4. **Path count per device:** `powermt display dev=all | grep -c "=sd"` — verify expected path count
+4. **Paths for each device:** use `powermt display dev=all` and check every device and path by hand. A blank result **isn't** a pass
 5. **PowerPath version:** `powermt version`
 6. **HBA status:** `powermt display hba_info` — all HBAs Connected
 7. **Save path configuration:** `powermt save` — ensure current config is saved
@@ -92,7 +97,7 @@ alive paths: 16
     | Error | Fix |
     |---|---|
     | `powermt: Command not found` | Install EMC PowerPath package (e.g., `rpm -ivh PowerPath*.rpm`) or verify the installation path is in $PATH. |
-    | `powermt display: ERROR: No devices found` | Ensure PowerPath daemon is running with `systemctl start PowerPath` and devices are properly zoned in SAN. |
+    | `powermt display: ERROR: No devices found` | **Stop. Don't start, stop, restart or reload PowerPath or `multipathd`, or load drivers, to clear this error.** Hosts could lose access to their storage. Keep the logs, check the paths without changing anything, and contact Dell support. |
     | `powermt display: Permission denied` | Run the command with `sudo` or ensure your user is in the appropriate group (typically `disk` or `powerpath`). |
 ## Pre-Maintenance Health Check
 
@@ -253,29 +258,20 @@ state=alive; policy=CLAROpt; priority=1; HBA id=fcs0
 # Show HBA port status
 powermt display ports
 
-# Show path counts per HBA
-powermt display dev=all | grep -c alive
+# Check every device and path by hand. Don't count lines: a failed check also counts as zero
+powermt display dev=all
 ```
 
 
 ```text title="Expected output"
-Logical device name=emcpowerb
-Physical device name=sda
-Node wwn=50:00:09:73:48:2f:a1:b2 Logical device ID=600009730000a1b200000000deadbeef
-Symmetrix ID=000123456789
-Director=FA-1D Port=0 (active)
-Director=FA-2D Port=1 (active)
-Director=FA-3D Port=2 (standby)
-Director=FA-4D Port=3 (standby)
-
-4
+Output varies by version. A blank result isn't a pass.
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `powermt: Command not found` | Install EMC PowerPath package or verify the installation path is in $PATH. |
-    | `powermt display: No such device` | Ensure PowerPath is running with `systemctl start powerpath` and devices are properly initialized. |
+    | `powermt display: No such device` | **Stop. Don't start, stop, restart or reload PowerPath or `multipathd`, or load drivers, to clear this error.** Hosts could lose access to their storage. Keep the logs, check the paths without changing anything, and contact Dell support. |
 ## Policy Verification
 
 ![Policy Verification](../../../../../assets/storage-dell-powerpath-hc-policy-verification.svg)
@@ -355,7 +351,7 @@ License Status: Valid (expires 2025-12-31)
     |---|---|
     | `powermt: command not found` | Install PowerPath EMC client package or add `/opt/powerpath/bin` to your PATH environment variable. |
     | `powermt: Permission denied` | Run the command with `sudo` or ensure your user is in the powerpath group with `sudo usermod -aG powerpath $USER`. |
-    | `powermt: error opening /dev/emcpower: No such file or directory` | Reload the PowerPath kernel module with `sudo powermt load` or restart the PowerPath daemon with `sudo systemctl restart powerpath`. |
+    | `powermt: error opening /dev/emcpower: No such file or directory` | **Stop. Don't restart PowerPath or reload anything.** Hosts could lose access to their storage. Keep the logs and contact Dell support. |
 ### Verify PowerPath is Running
 
 ![Verify PowerPath is Running](../../../../../assets/storage-dell-powerpath-hc-verify-powerpath-is-running.svg)
@@ -560,7 +556,7 @@ systemctl status multipathd
     | Error | Fix |
     |---|---|
     | `Unit multipathd.service could not be found.` | Install the device-mapper-multipath package with `yum install device-mapper-multipath` or `apt-get install multipath-tools`. |
-    | `● multipathd.service - Device-Mapper Multipath Device Controller Active: active (running)` | Disable multipathd with `systemctl disable multipathd && systemctl stop multipathd` to prevent conflicts with PowerPath. |
+    | `● multipathd.service - Device-Mapper Multipath Device Controller Active: active (running)` | **Stop. Don't start, stop, restart or reload PowerPath or `multipathd`, or load drivers, to clear this error.** Hosts could lose access to their storage. Keep the logs, check the paths without changing anything, and contact Dell support. |
 ### Validation Checklist
 
 ![Validation Checklist](../../../../../assets/storage-dell-powerpath-hc-validation-checklist.svg)

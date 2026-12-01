@@ -11,6 +11,12 @@ Backup & Restore reference covering Overview, Configuration File Location, Confi
 
 *Applies to: PowerPath*
 </div>
+
+!!! danger "Don't run `powermt restore` based on this page"
+    This page still needs a full review. Dell's *PowerPath 8.x CLI and System Messages Reference* says that `powermt restore` **tests paths and can change them**. If a working path fails its test, the command **marks it dead**. Other paths on the same HBA and port may be marked dead too. It also tries to bring back dead storage devices. Some may be dead because of write errors that could damage data, and more writes could make that worse. On Unity, VNX and CLARiiON, it also moves LUNs to their default storage processor. It **doesn't reload saved settings**: the guide lists `powermt load` for that.
+
+    **Don't run `restore`, `load`, `config` or `save` from this page, or run `restore` automatically at startup.** Find the cause first, and check every path and device without changing anything. Then contact the storage team and Dell support, and use Dell's guide for your version. Other versions weren't checked.
+
 ![PowerPath — Backup & Restore](../../../../../assets/storage-dell-powerpath-operations-backup-restore.svg)
 
 ## Before you begin
@@ -59,18 +65,11 @@ This file is written by `powermt save` and read by the PowerPath daemon on start
 ```bash
 # Save current PowerPath configuration to the powermt.custom file
 powermt save
-
-# Force overwrite if prompted (some versions prompt for confirmation)
-powermt save force
 ```
 
 
 ```text title="Expected output"
-PowerPath configuration saved successfully to /etc/powerpath/powermt.custom
-Saved 12 device entries and 4 path group configurations.
-
-PowerPath configuration saved successfully to /etc/powerpath/powermt.custom
-Saved 12 device entries and 4 path group configurations.
+Output varies by version.
 ```
 
 !!! warning "Common errors"
@@ -82,7 +81,7 @@ Saved 12 device entries and 4 path group configurations.
 Run `powermt save` after every configuration change. This includes:
 - After changing the load balancing policy (`powermt set policy=...`)
 - After running `powermt config` to discover new devices
-- After running `powermt remove` to clean up stale devices
+- After an approved change by the storage team, once every path has been checked
 - Before any OS upgrade, kernel update, or PowerPath upgrade
 - Before any SAN fabric maintenance that will change path count
 
@@ -216,37 +215,13 @@ powermt display options
 # Verify all paths are alive after restore
 powermt display dev=all
 
-# Confirm no dead paths remain
-powermt display dev=all | grep -c dead
+# Check every device and path by hand. Don't count lines: a failed check also counts as zero
+powermt display dev=all
 ```
 
 
 ```text title="Expected output"
-Restore operation completed successfully.
-Number of devices restored: 24
-
-Symmetrix ID: 000296701234
-Logical Device Name: emcpowera
-Symmetrix Device ID: 001234
-Number of Paths: 4
-Path Selection Policy: Optimized
-Failover Mode: Enabled
-Load Balancing: Round Robin
-
-Symmetrix ID: 000296701234
-Logical Device Name: emcpowera
-Dev #: 0 (c4t0d0s2)
- Mfg: EMC Symmetrix VRAID
- Logical device ID: 001234
- state: alive
- Logical device ID: 001235
- state: alive
- Logical device ID: 001236
- state: alive
- Logical device ID: 001237
- state: alive
-
-0
+Output varies by version. A blank result isn't a pass.
 ```
 
 !!! warning "Common errors"
@@ -269,48 +244,10 @@ Dev #: 0 (c4t0d0s2)
 
 If `powermt.custom` was corrupted or accidentally deleted, restore from the backup:
 
-```bash
-# Linux — restore from a dated backup of powermt.custom
-cp /etc/powermt.custom.bak-2025-01-15 /etc/powermt.custom
 
-# Restart the PowerPath service to pick up the restored file
-systemctl restart PowerPath
+!!! danger "Commands to start PowerPath, restart it or load its driver removed"
+    They could interrupt access to storage. Don't start, stop, restart or reload PowerPath or `multipathd`, or load drivers, from this page. **If the host can't reach some of its storage, don't restart the host either.** Keep the logs, check the host, switch and array without changing anything, and contact the storage team and Dell support. This is a general safety rule, not a Dell procedure.
 
-# Verify the configuration loaded correctly
-powermt display options
-powermt display dev=all
-```
-
-
-```text title="Expected output"
-(no output — command completes silently)
-PowerPath Service restarted.
-SYMMETRIX ID: 000297900001
-Logical device count=12
-Array failover mode: Enabled
-Optimization: Symmetrix
-Paths per LUN: 4
-Path Selection Policy: Optimized
-Redundancy (10 mins): Enabled
-Displayed (half) second(s): 5
-
-Symmetrix ID: 000297900001
-Physical Device Name    Logical Device Name     State   Flags
-c3t0d0s2                emcpowerb               UP      A,0,1
-c3t0d0s2                emcpowerc               UP      A,0,1
-c3t1d0s2                emcpowerd               UP      A,0,1
-c3t2d0s2                emcpowere               UP      A,0,1
-c3t3d0s2                emcpowerf               UP      A,0,1
-c3t4d0s2                emcpowerg               UP      A,0,1
-...
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `cp: cannot stat '/etc/powermt.custom.bak-2025-01-15': No such file or directory` | Verify the backup file exists with `ls -la /etc/powermt.custom.bak-*` and use the correct dated filename. |
-    | `Failed to restart PowerPath: Unit PowerPath.service not found.` | Check the correct service name with `systemctl list-units --type=service | grep -i power` and use the exact service name. |
-    | `powermt: command not found` | Ensure PowerPath is installed and its bin directory is in PATH; run `/opt/PowerPath/bin/powermt display options` with the full path. |
 ---
 
 ## Post-Restore Validation
@@ -325,8 +262,8 @@ powermt display options
 # 2. Confirm all paths are alive
 powermt display dev=all | grep -E "^Pseudo|alive|dead"
 
-# 3. Count dead paths — should be zero after a successful restore
-powermt display dev=all | grep -c dead
+# 3. Check every device and path by hand. Don't count lines: a failed check also counts as zero
+powermt display dev=all
 
 # 4. Check HBA port states
 powermt display ports class=all
@@ -340,31 +277,7 @@ powermt check_registration
 
 
 ```text title="Expected output"
-Pseudo name=emcpowera
-Pseudo name=emcpowerb
-Pseudo name=emcpowerc
-Policy=CLAROpt(co)
-Pseudo name=emcpowera
-alive
-alive
-alive
-dead
-Pseudo name=emcpowerb
-alive
-alive
-alive
-alive
-Pseudo name=emcpowerc
-alive
-alive
-alive
-1
-Port ID: fpd0  State: ONLINE  Speed: 8Gb
-Port ID: fpd1  State: ONLINE  Speed: 8Gb
-Port ID: fpd2  State: ONLINE  Speed: 8Gb
-Port ID: fpd3  State: ONLINE  Speed: 8Gb
-Registration Status: VALID
-License Expiration: 2026-03-15
+Output varies by version. A blank result isn't a pass.
 ```
 
 !!! warning "Common errors"
@@ -377,7 +290,7 @@ License Expiration: 2026-03-15
 
 - [ ] `powermt display options` — policy matches pre-change baseline (CLAROpt for Dell/EMC arrays)
 - [ ] `powermt display dev=all` — all pseudo devices visible; no unexpected additions or removals
-- [ ] Dead path count is zero — run `powermt display dev=all | grep -c dead` and confirm output is `0`
+- [ ] Every expected device and path is listed and `alive`. A blank result or a count of zero **isn't** proof
 - [ ] `powermt display ports class=all` — all HBA ports are in `alive` state
 - [ ] `powermt check_registration` — license valid, not expired
 - [ ] Path count per device matches the baseline snapshot — compare device-by-device
@@ -410,7 +323,7 @@ PowerPath configuration is host-bound — the `powermt.custom` file is not repli
 5. Run `powermt restore` to apply saved policy and attempt path recovery
 6. Validate with `powermt display dev=all` — confirm all expected devices and paths are present
 
-If the restored `powermt.custom` references devices or paths that no longer exist (e.g., after storage migration), PowerPath will show stale pseudo devices. Run `powermt remove dead` followed by `powermt config` and `powermt save` to reconcile.
+If the restored `powermt.custom` refers to devices or paths that no longer exist, **stop, and don't remove anything or save the configuration**. Keep the backup, check which devices and paths should be there, and contact Dell support.
 
 ---
 

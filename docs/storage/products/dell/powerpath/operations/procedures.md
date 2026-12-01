@@ -12,6 +12,11 @@ Procedures reference covering Change Readiness, Maintenance Window, Post-Change 
 *Applies to: PowerPath*
 </div>
 
+!!! danger "Don't run `powermt restore` based on this page"
+    This page still needs a full review. Dell's *PowerPath 8.x CLI and System Messages Reference* says that `powermt restore` **tests paths and can change them**. If a working path fails its test, the command **marks it dead**. Other paths on the same HBA and port may be marked dead too. It also tries to bring back dead storage devices. Some may be dead because of write errors that could damage data, and more writes could make that worse. On Unity, VNX and CLARiiON, it also moves LUNs to their default storage processor. It **doesn't reload saved settings**: the guide lists `powermt load` for that.
+
+    **Don't run `restore`, `load`, `config` or `save` from this page, or run `restore` automatically at startup.** Find the cause first, and check every path and device without changing anything. Then contact the storage team and Dell support, and use Dell's guide for your version. Other versions weren't checked.
+
 ```d2
 direction: right
 
@@ -231,31 +236,13 @@ Run `powermt save` after any path change, policy change, or new LUN discovery to
 
 ## Remove a Dead Device Entry
 
-```bash
-# Remove a stale PowerPath device entry (use after LUN has been unmapped at the array)
-powermt remove dev=<device-id>
 
-# Verify the device no longer appears in the device list
-powermt display dev=all
-```
+!!! danger "Commands that can remove paths were taken out"
+    Dell's *PowerPath 8.x CLI and System Messages Reference* says that `powermt check` **offers to remove dead paths**, so it isn't a read-only check. Where apps can use native paths, it can cause **data loss or make data unavailable**. The guide also says not to use its `force` option in production. `powermt remove` removes paths, and removing a device's last path interrupts access to its data. `powermt remove dead` isn't in the guide's syntax.
 
+    Don't remove or change any paths. Use PowerPath's display commands and the switch and array tools to find the cause. Then contact the storage team and Dell support, and use Dell's guide for your version. The safety advice is general guidance, not a Dell procedure. Other versions weren't checked.
 
-```text title="Expected output"
-Logical device removed successfully.
-Device Name            Symmetrix ID     State    Avail  Ckd  Unckd
-dev-001                000123456789ABC  OK       Yes    Yes  No
-dev-002                000123456789ABC  OK       Yes    Yes  No
-dev-004                000123456789ABC  OK       Yes    Yes  No
-dev-005                000123456789DEF  OK       Yes    Yes  No
-dev-006                000123456789DEF  OK       Yes    Yes  No
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Device dev-003 is in use by an active I/O path` | Ensure all applications and mount points using the device are stopped before removal. |
-    | `powermt: Command not found` | Install EMC PowerPath or add its bin directory to your PATH environment variable. |
-Only run `powermt remove` after the LUN has been unmapped from the host at the array side. Removing an active device will cause I/O failures. After removal, run `powermt save` to persist the updated device list.
+**Don't remove any paths. Find out what still uses the device, then get help from the storage team and Dell support.** Removing a path that's still needed can interrupt access to data.
 
 ## Update PowerPath After Adding New LUNs
 
@@ -298,7 +285,7 @@ state: alive; policy: SymmOpt; priority: 0
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `powermt: Command not found` | Install EMC PowerPath package (e.g., `rpm -ivh PowerPath*.rpm`) and ensure the daemon is running with `systemctl start powerpath`. |
+    | `powermt: Command not found` | **Stop. Don't start, stop, restart or reload PowerPath or `multipathd`, or load drivers, to clear this error.** Hosts could lose access to their storage. Keep the logs, check the paths without changing anything, and contact Dell support. |
     | `powermt: error: Cannot open /etc/powermt.custom` | Verify PowerPath daemon is running with `systemctl status powerpath` and check file permissions on `/etc/powermt.custom`. |
 Run `powermt config` after new LUNs have been zoned and masked to the host at the array. New devices will appear in `powermt display dev=all` output with the configured load-balancing policy applied automatically. Run `powermt save` after discovery to persist the updated configuration.
 

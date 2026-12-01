@@ -11,6 +11,12 @@ Known Issues reference covering Incident Triage, Dead Paths After Reboot, Paths 
 
 *Applies to: PowerPath*
 </div>
+
+!!! danger "Don't run `powermt restore` based on this page"
+    This page still needs a full review. Dell's *PowerPath 8.x CLI and System Messages Reference* says that `powermt restore` **tests paths and can change them**. If a working path fails its test, the command **marks it dead**. Other paths on the same HBA and port may be marked dead too. It also tries to bring back dead storage devices. Some may be dead because of write errors that could damage data, and more writes could make that worse. On Unity, VNX and CLARiiON, it also moves LUNs to their default storage processor. It **doesn't reload saved settings**: the guide lists `powermt load` for that.
+
+    **Don't run `restore`, `load`, `config` or `save` from this page, or run `restore` automatically at startup.** Find the cause first, and check every path and device without changing anything. Then contact the storage team and Dell support, and use Dell's guide for your version. Other versions weren't checked.
+
 ![PowerPath — Known Issues](../../../../../assets/storage-dell-powerpath-operations-common-issues.svg)
 
 ## Before you begin
@@ -57,14 +63,14 @@ When a host reports I/O errors, elevated latency, or a block device is inaccessi
 **Resolution:**
 
 ```bash
-# 1. Confirm how many dead paths exist
-powermt display dev=all | grep -c dead
+# 1. Check every device and path by hand. Don't count lines: a failed check also counts as zero
+powermt display dev=all
 
 # 2. Attempt path restore — usually resolves this immediately
 powermt restore
 
-# 3. Verify dead path count drops to zero
-powermt display dev=all | grep -c dead
+# 3. Check every device and path by hand. Don't count lines: a failed check also counts as zero
+powermt display dev=all
 
 # 4. If paths remain dead, check HBA port login state
 systool -c fc_host -v | grep -E "port_name|port_state|speed"
@@ -79,24 +85,7 @@ powermt save
 
 
 ```text title="Expected output"
-2
-(no output — command completes silently)
-0
-Class = "fc_host"
-  Class Device = "host0"
-    port_name                      = "0x500143800000001a"
-    port_state                     = "Online"
-    speed                          = "16 Gbit"
-  Class Device = "host1"
-    port_name                      = "0x500143800000001b"
-    port_state                     = "Online"
-    speed                          = "16 Gbit"
-switchName:	"SAN-FABRIC-01"
-switchType:	0x11d
-switchState:	OK
-FC_Switch_State:	Online
-zoneName:	"PROD-ZONE-001"
-memberIndex:	0x00000001
+Output varies by version. A blank result isn't a pass.
 ```
 
 !!! warning "Common errors"
@@ -105,7 +94,7 @@ memberIndex:	0x00000001
     | `powermt: Command not found` | Verify EMC PowerPath is installed with `rpm -qa | grep PowerPath` and install from Dell support portal if missing. |
     | `systool: command not found` | Install sysfsutils package with `yum install sysfsutils` or `apt-get install sysfsutils` depending on your distribution. |
     | `switchshow: command not found` | Run this command directly on the Brocade switch via SSH or console, not from the host; alternatively verify Brocade CLI tools are installed locally with `rpm -qa | grep brocade`. |
-**Prevention:** Add a post-boot `powermt restore` to the startup sequence via a systemd oneshot service or rc.local equivalent, executed after the PowerPath service is confirmed running.
+**Prevention:** Don't run `powermt restore` automatically at startup. If a script already does this, **don't restart the host**. Get help from the storage team and Dell support to turn it off safely. If paths are often missing after a restart, find the cause with them.
 
 ---
 
@@ -498,51 +487,10 @@ Logical device name(s): dev_000, dev_001, dev_002
 
 **Resolution:**
 
-```bash
-# 1. Check if the PowerPath service is running
-systemctl status PowerPath
 
-# 2. Check if the kernel module is loaded
-lsmod | grep emcp
-# If no output, the module is not loaded
+!!! danger "Commands to start PowerPath, restart it or load its driver removed"
+    They could interrupt access to storage. Don't start, stop, restart or reload PowerPath or `multipathd`, or load drivers, from this page. **If the host can't reach some of its storage, don't restart the host either.** Keep the logs, check the host, switch and array without changing anything, and contact the storage team and Dell support. This is a general safety rule, not a Dell procedure.
 
-# 3. Attempt to load the module manually
-modprobe emcp
-
-# 4. Start the PowerPath service
-systemctl start PowerPath
-
-# 5. Check service logs for startup errors
-journalctl -u PowerPath --since "1 hour ago"
-
-# 6. Verify kernel module version matches installed PowerPath
-modinfo emcp | grep -E "version|filename"
-powermt version
-
-# If versions do not match, a kernel update may have invalidated the module
-# Run the PowerPath installer again (--repair or reinstall) to rebuild the module
-# for the current kernel
-```
-
-
-```text title="Expected output"
-● PowerPath.service - Dell EMC PowerPath
-     Loaded: loaded (/usr/lib/systemd/system/PowerPath.service; enabled; vendor preset: enabled)
-     Active: inactive (dead) since Wed 2024-01-10 14:32:18 UTC; 2min 45s ago
-emcp                  245760  0
-Dec 10 14:35:22 host-db-01 kernel: emcp: loading out-of-tree module taints kernel.
-Dec 10 14:35:22 host-db-01 systemd[1]: Started Dell EMC PowerPath.
-Dec 10 14:35:23 host-db-01 PowerPath[2847]: PowerPath daemon started successfully
-filename:   /lib/modules/5.15.0-91-generic/kernel/drivers/emcp.ko
-version:    6.1.0.0
-PowerPath Version: 6.1.0 Build 0247
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `modprobe: FATAL: Module emcp not found in directory /lib/modules/5.15.0-91-generic/kernel` | Reinstall PowerPath with `powermt install` or run the PowerPath installer with the `--repair` flag to rebuild the kernel module for the current kernel version. |
-    | `Job for PowerPath.service failed because the control process exited with error code.` | Check `journalctl -u PowerPath -n 20` for the specific startup error; common causes are missing dependencies or incompatible kernel module versions. |
 **Common cause after OS/kernel update:** A kernel update replaces the running kernel but does not rebuild the PowerPath kernel module for the new kernel. The PowerPath DKMS package should rebuild automatically, but if DKMS is not configured or fails, the module will be missing after reboot. Check `dmesg` for module load errors.
 
 ---
@@ -552,13 +500,13 @@ PowerPath Version: 6.1.0 Build 0247
 | Symptom | Likely Cause | Action |
 |---|---|---|
 | Dead paths after reboot | HBA login timing; module not rebuilt | `powermt restore`; check HBA port state |
-| Paths not recovering after SAN maintenance | Dead paths not retried | `powermt restore`; trigger HBA LIP if needed |
+| Paths not recovering after SAN maintenance | The cause isn't known yet | **Don't trigger a LIP**, because it can disrupt other paths. Check the host, switch and array, then contact the storage team and Dell support |
 | New LUN not visible | HBA not rescanned | Rescan SCSI bus; `powermt config` |
 | `unlic` paths | License expired or not applied | `powermt check_registration`; re-register |
 | Wrong policy (RoundRobin, BasicFailover) | Not set or not persisted | `powermt set policy=CLAROpt class=all`; `powermt save` |
 | Path flapping | Marginal SFP, cable, or switch port | Check switch port error counters; replace hardware |
 | DM-Multipath conflict | `multipathd` claiming PowerPath devices | Blacklist Dell/EMC devices in `multipath.conf` |
-| PowerPath service not starting | Module not loaded; kernel update | `modprobe emcp`; rebuild DKMS module |
+| PowerPath service not starting | Module not loaded; kernel update | **Stop. Don't start, stop, restart or reload PowerPath or `multipathd`, or load drivers, to clear this error.** Hosts could lose access to their storage. Keep the logs, check the paths without changing anything, and contact Dell support. |
 | Configuration not persisted after reboot | `powermt save` not run | Run `powermt save` after every change |
 | All paths dead to a device | Array-side masking change; fabric failure | Verify LUN masking at array; check fabric |
 
