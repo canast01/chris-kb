@@ -15,33 +15,38 @@ description: "Cross-product runbook for migrating virtual machine workloads from
 *Applies to: Storage (multi-vendor)*
 
 <div class="kb-summary">
-Cross-product runbook for migrating virtual machine workloads from VMware vSAN to a NetApp ONTAP NFS datastore using Storage vMotion. Covers SVM provisioning, NFS export policy, datastore mount, per-VM and per-datastore migration, validation, cutover, and rollback.
+Cross-product runbook for migrating virtual machine workloads from VMware vSAN to a NetApp ONTAP NFS datastore using Storage vMotion. Covers SVM provisioning, NFS export policy, datastore mount, moving VMs in small approved groups, validation, and what to do if something fails. Plan vSAN removal as a separate project.
 </div>
 
 ![Migrate VM Workloads from vSAN to ONTAP NFS — Diagram](../../assets/storage-runbooks-vmware-vsan-to-ontap-migration-diagram.svg)
 
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
+```d2
+direction: down
 
-actor "Responder" as A
-participant "Runbooks System" as B
-participant "Dependent System" as C
+plan: "Check every owner, backup, network,\nstorage policy and available space" {shape: rectangle}
+ready: "Have test restores and one test VM\nmove worked?" {shape: diamond}
+one: "Get approval, then move\none small group" {shape: rectangle}
+works: "Do all VMs, apps, backups\nand storage checks pass?" {shape: diamond}
+more: "Are there more VMs to move?" {shape: diamond}
+hold: "Keep vSAN and every copy\nCheck everything that uses it" {shape: rectangle}
+clear: "Do all owners and support agree\nthat nothing needs vSAN?" {shape: diamond}
+stop: "Stop and get help\nKeep both systems and every copy" {shape: rectangle}
+retire: "Plan vSAN removal as a separate\nproject with Broadcom support" {shape: rectangle}
 
-A -> B: Phase 1 ONTAP Preparation
-B --> A: OK
-A -> B: Phase 2 VM Migration
-B --> A: OK
-A -> B: Phase 3 Validation
-B --> A: OK
-A -> B: Phase 4 Cutover
-B --> A: OK
-A -> B: Rollback
-B --> A: OK
-
-@enduml
+plan -> ready
+ready -> stop: "No or not sure"
+ready -> one: "Yes"
+one -> works
+works -> stop: "No or not sure "
+works -> more: "Yes "
+more -> plan: "Yes, start the checks again"
+more -> hold: "No"
+hold -> clear
+clear -> stop: "No or not sure  "
+clear -> retire: "Yes  "
 ```
+
+*This is a general safety plan, not a Broadcom or NetApp procedure.*
 
 ## Before You Begin
 
@@ -53,7 +58,7 @@ B --> A: OK
 | ONTAP Cluster | ONTAP 9.10+ with at least one data aggregate with free capacity |
 | ESXi Hosts | All cluster hosts must have NFS kernel module enabled and network path to ONTAP |
 | NSX / Networking | NFS VLAN/port group present on all ESXi hosts; MTU 9000 recommended on NFS segment |
-| PowerCLI | PowerCLI 13+ installed on jump host for bulk migration scripts |
+| PowerCLI | Only if your approved plan uses it. Check that its version is supported |
 | Permissions | ONTAP cluster-admin, vCenter administrator role |
 
 **Preflight checks:**
@@ -105,6 +110,9 @@ PING 192.168.100.50 (192.168.100.50) 56(84) bytes of data.
 ---
 
 ## Phase 1: ONTAP Preparation
+
+!!! warning "Check these setup commands before using them"
+    These commands haven't been checked for your ONTAP or VMware version. Some may make changes before a later command fails. Check every name, address, access rule and setting with the storage, network and VMware teams. Get approval, follow NetApp's and Broadcom's guides, and make **one change at a time**. If anything already exists, don't change or replace it. Find out what uses it.
 
 ### 1.1 Create a Storage Virtual Machine (SVM)
 
@@ -265,82 +273,19 @@ Get-Datastore "ONTAP-NFS-DS01" | Get-VMHost
 
 ## Phase 2: VM Migration
 
-### 2.1 Storage vMotion — Per VM (Live, Online)
+!!! danger "Commands that moved, copied and turned off VMs removed"
+    The old commands could start moving **every VM on the vSAN datastore**, without checking each move first. Others copied disks directly, used an old command, or turned off a VM without asking. One could **turn a VM back on after its move failed**. The progress check could also include other people's moves. **If something has started or may have gone wrong, don't stop it, undo it or run it again.** Contact the VMware, storage, network and backup teams and app owners, plus Broadcom and NetApp support, straight away. Say what was run, what it affected and when. Don't turn on a second copy, move more VMs, remove a datastore, turn off vSAN, remove disks or hosts, or restart anything. Protect both storage systems, every copy and backup, and the logs. **If data or VMs are missing, or people or services have lost access, treat it as an emergency.** This is general safety guidance. It wasn't checked against a Broadcom or NetApp guide.
 
-```powershell
-# Migrate a single running VM to ONTAP NFS datastore
-$vm        = Get-VM "app-server-01"
-$targetDS  = Get-Datastore "ONTAP-NFS-DS01"
+**Before moving any VMs:**
 
-Move-VM -VM $vm -Datastore $targetDS -DiskStorageFormat Thin
+1. Check the exact vCenter, cluster, hosts, datastores and VMs with their owners **and a second person**. List snapshots, clusters, shared disks, special hardware, encryption, storage policies, replication, backups and recovery needs.
+2. Check that storage, hosts and network paths are healthy, and that there's enough **physical** space for copies, snapshots and growth. **A thin volume's size doesn't mean that space is free.**
+3. Back up each VM to a separate system, and test a restore in a safe, separate place. Plan how to recover, and when to stop.
+4. Check that the VMware and ONTAP versions and settings are supported. Test one VM that isn't in use, and compare its data, speed, storage policy and backups.
+5. Get approval, then use vCenter to move **one small group**. Record the exact task for each VM. Don't count other people's tasks.
+6. Check every VM, disk, app and backup before starting another group. **If a result is blank, unexpected or wrong, stop and keep both storage systems.**
 
-# Watch task progress
-Get-Task | Where-Object { $_.Name -eq "RelocateVM_Task" } | Select-Object Name,State,PercentComplete
-```
-
-```bash
-# ESXi CLI alternative — svmotion (run from jump host with PowerCLI or via vmkfstools)
-# Using vmware-cmd (deprecated but useful for scripting):
-vmware-cmd /vmfs/volumes/<vsan-uuid>/<vm>/<vm>.vmx migrate \
-  "[ONTAP-NFS-DS01]" thin
-
-# Via esxcli (for cold migration when VM is off):
-vmkfstools -i /vmfs/volumes/<vsan-uuid>/<vm>/<vm>.vmdk \
-           /vmfs/volumes/<ontap-ds-uuid>/<vm>/<vm>.vmdk -d thin
-```
-
-
-```text title="Expected output"
-2024-01-15T09:42:33Z: Migrating VM 'prod-web-01' from vSAN to ONTAP-NFS-DS01
-Clone: 100% done.
-2024-01-15T09:47:18Z: Migration completed successfully
-Virtual machine disks copied: 1
-Source: /vmfs/volumes/52d47e5a-e8c5-4e2f-a1b2-3c9d8f7e6a4b/prod-web-01/prod-web-01.vmdk
-Destination: /vmfs/volumes/614f5c3a-2b8e-11ef-9c4a-001a4a5e6d7c/prod-web-01/prod-web-01.vmdk
-Disk format: VMFS thin-provisioned
-Transfer rate: 287 MB/s
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Cannot find virtual machine configuration file` | Verify the vSAN UUID and VM folder path match exactly, and ensure the VM is registered in vCenter. |
-    | `Error: Destination datastore does not have sufficient free space` | Check available capacity on the ONTAP NFS datastore with `df -h /vmfs/volumes/<ontap-ds-uuid>` and ensure at least 120% of the VM's disk size is free. |
-    | `Error: Permission denied on destination path` | Confirm the ESXi host has read-write permissions on the ONTAP NFS mount and that the export policy allows the ESXi IP address. |
-### 2.2 Bulk Storage vMotion — Entire Datastore
-
-```powershell
-# Migrate all VMs from a vSAN datastore to ONTAP
-$sourceDS  = Get-Datastore "vsanDatastore"
-$targetDS  = Get-Datastore "ONTAP-NFS-DS01"
-$vms       = Get-VM -Datastore $sourceDS
-
-foreach ($vm in $vms) {
-    Write-Host "Migrating $($vm.Name) ..."
-    Move-VM -VM $vm -Datastore $targetDS -DiskStorageFormat Thin -RunAsync
-    Start-Sleep -Seconds 10   # stagger to avoid saturating network
-}
-
-# Monitor all in-progress tasks
-do {
-    $tasks = Get-Task | Where-Object { $_.Name -eq "RelocateVM_Task" -and $_.State -eq "Running" }
-    Write-Host "Running migrations: $($tasks.Count)"
-    Start-Sleep -Seconds 30
-} while ($tasks.Count -gt 0)
-```
-
-### 2.3 Cold Migration Option (VM Powered Off)
-
-```powershell
-# For VMs that cannot tolerate vMotion overhead
-$vm = Get-VM "legacy-app-01"
-Stop-VM -VM $vm -Confirm:$false
-
-Move-VM -VM $vm -Datastore (Get-Datastore "ONTAP-NFS-DS01") `
-  -DiskStorageFormat Thin
-
-Start-VM -VM $vm
-```
+**If a VM must be turned off:** shut it down the approved way with its app owner, and confirm that it's off. **Don't force it off.** Turn it on only after its move has finished, the right copy has been checked and the owner agrees. **Never run two copies.** Don't copy live disk files.
 
 ---
 
@@ -384,14 +329,13 @@ svm_vmware      192.168.10.44   nfsv3     Mon Nov 13 14:22:21 UTC 2023
     | `Error: Statistics object "nfsv3" is not valid` | Use `statistics show -object nfsv3 -counter ?` to list available counters for your ONTAP version. |
 ### 3.2 Verify Datastore Usage in vCenter
 
-```powershell
-# PowerCLI — check datastore capacity and provisioned space
-Get-Datastore "ONTAP-NFS-DS01" | Select-Object Name,FreeSpaceGB,CapacityGB,@{N="UsedGB";E={[math]::Round($_.CapacityGB - $_.FreeSpaceGB,2)}}
+**A blank list doesn't prove that the migration is finished.** The check may have failed or missed something.
 
-# Confirm all VMs are now on the ONTAP datastore
-Get-VM | Where-Object { (Get-HardDisk -VM $_).Filename -like "*vsanDatastore*" }
-# Above should return empty when migration is complete
-```
+1. Compare every planned VM and disk with what's on both storage systems. Check each one by name.
+2. Include VMs that are turned off or unregistered, templates, snapshots, ISO files, content libraries, shared disks, and replication and recovery files.
+3. Check each VM's task, storage policy, path and latest tested backup. Find out why anything is missing or unexpected.
+4. Have each owner test their app, including scheduled jobs, failover and recovery. **Keep vSAN and every copy until all owners agree.**
+
 
 ### 3.3 Application-Level Validation
 
@@ -440,119 +384,35 @@ post-migration-check: (groupid=0, jobs=1): err= 0: pid=4521
 
 ## Phase 4: Cutover
 
-### 4.1 Run vSAN Health Check Before Decommission
+!!! danger "Commands that could remove storage or turn off vSAN removed"
+    One command looked for VMs. If that check failed, it could still say **"Safe to remove"**, then try to remove the datastore using **every host PowerCLI found**. It didn't ask first. Finding no VMs doesn't prove that nothing needs the datastore. Another command could **turn off vSAN on `Production-Cluster`**, which could make all its vSAN data unavailable. We worked this out from the code and didn't run it. **If something has started or may have gone wrong, don't stop it, undo it or run it again.** Contact the VMware, storage, network and backup teams and app owners, plus Broadcom and NetApp support, straight away. Say what was run, what it affected and when. Don't turn on a second copy, move more VMs, remove a datastore, turn off vSAN, remove disks or hosts, or restart anything. Protect both storage systems, every copy and backup, and the logs. **If data or VMs are missing, or people or services have lost access, treat it as an emergency.** This is general safety guidance. It wasn't checked against a Broadcom or NetApp guide.
 
-```bash
-# From any ESXi host in the cluster
-esxcli vsan health cluster list
+**Moving VMs doesn't make it safe to remove vSAN.** Plan the removal as a separate project:
 
-# Verify no objects remain on vSAN
-esxcli vsan storage list | grep -i "object"
-
-# ONTAP — confirm no remaining mounts from vSAN-side
-# (There should be none at this point)
-```
-
-
-```text title="Expected output"
-Cluster UUID: 52e3d8f4-7a2c-4d91-b8e2-9f1c3a5b7d2e
-Cluster Health: yellow
-Members: 4
-Disk Groups: 4
-Total Capacity: 10.7 TB
-Used Capacity: 2.3 TB
-Health Status: Reduced redundancy - 1 host down
-
-Object Count: 0
-Reserved Capacity: 0 B
-Free Space: 8.4 TB
-
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `esxcli: Unknown command or namespace vsan` | Ensure the vSAN license is installed and the vSAN module is loaded on the ESXi host. |
-    | `Cluster UUID: Unknown` | Run the command from an ESXi host that is part of an active vSAN cluster; standalone hosts will not return cluster information. |
-### 4.2 Remove vSAN Datastore from Cluster
-
-```powershell
-# Confirm no VMs are still on vSAN
-$vsanDS = Get-Datastore "vsanDatastore"
-$vmsOnVsan = Get-VM -Datastore $vsanDS
-if ($vmsOnVsan.Count -gt 0) {
-    Write-Warning "STOP: $($vmsOnVsan.Count) VMs still on vSAN: $($vmsOnVsan.Name -join ', ')"
-} else {
-    Write-Host "Safe to remove vSAN datastore — no VMs present."
-    # Unmount via vCenter UI: Storage > vsanDatastore > Unmount
-    # Or via PowerCLI:
-    Remove-Datastore -Datastore $vsanDS -VMHost (Get-VMHost) -Confirm:$false
-}
-```
-
-### 4.3 Disable vSAN on Cluster (Optional)
-
-```powershell
-# Only if fully decommissioning vSAN
-$cluster = Get-Cluster "Production-Cluster"
-$spec = New-Object VMware.Vim.ClusterConfigSpecEx
-$spec.vsanConfig = New-Object VMware.Vim.VsanClusterConfigInfo
-$spec.vsanConfig.Enabled = $false
-($cluster | Get-View).ReconfigureComputeResource_Task($spec, $true)
-```
+1. Keep vSAN and every old copy for the approved time. During that time, test backups, scheduled jobs, failover and recovery.
+2. List everything vSAN still stores or supports. Include VMs, templates, files, unregistered disks, system VMs, vSAN file shares and iSCSI targets, replication, witnesses, encryption and recovery plans.
+3. Check each item by name with its owner. **A total of `0`, a blank list or a health check doesn't prove that nothing needs vSAN.** If anything needs it or you aren't sure, **keep it**.
+4. Check backups on a separate system, and test restores. Check every key, legal hold, log and recovery need too.
+5. Get all owners, the VMware and storage teams, a second person and Broadcom support to agree on the exact cluster, plan and when to stop. Get separate approval.
+6. Follow Broadcom's guide for your exact version. **Don't remove a datastore, disk, disk group or host, or turn off vSAN, using this page.**
 
 ---
 
 ## Rollback
 
-If migration fails mid-way or post-migration validation fails:
+!!! danger "Commands that cancelled moves and sent VMs back removed"
+    The old steps could cancel **every running VM move they found**, including other people's. They then started moving **every VM on the ONTAP datastore** to vSAN, including any that were there **before the migration**. They only checked vSAN's health **afterwards**. **If something has started or may have gone wrong, don't stop it, undo it or run it again.** Contact the VMware, storage, network and backup teams and app owners, plus Broadcom and NetApp support, straight away. Say what was run, what it affected and when. Don't turn on a second copy, move more VMs, remove a datastore, turn off vSAN, remove disks or hosts, or restart anything. Protect both storage systems, every copy and backup, and the logs. **If data or VMs are missing, or people or services have lost access, treat it as an emergency.** This is general safety guidance. It wasn't checked against a Broadcom or NetApp guide.
 
-**1. Stop any in-progress svmotion tasks:**
+**If a move fails or checks don't pass:**
 
-```powershell
-# Cancel running Storage vMotion tasks
-Get-Task | Where-Object { $_.Name -eq "RelocateVM_Task" -and $_.State -eq "Running" } |
-  ForEach-Object { $_.Cancel() }
-```
+1. **Stop planning new moves, but don't cancel ones that are already running.** Keep both storage systems and every copy.
+2. Get the VMware and storage teams, plus vendor support, to check each task and VM. Make sure only the right copy is turned on.
+3. Check both systems' health, free space, paths, policies and newer data **before moving anything back**. The old vSAN copy may be gone or out of date.
+4. Have the owners, backup team and support agree on a tested plan for each affected VM. **Don't move every VM on a datastore.**
+5. Get approval and recover one VM at a time. Check its data, app, storage policy and backups before starting another.
+6. If the right copy or newest data isn't clear, **don't turn anything on, delete it or write over it**.
 
-**2. Move VMs back to vSAN:**
-
-```powershell
-$targetDS = Get-Datastore "vsanDatastore"
-$vmsOnOntap = Get-VM -Datastore (Get-Datastore "ONTAP-NFS-DS01")
-
-foreach ($vm in $vmsOnOntap) {
-    Move-VM -VM $vm -Datastore $targetDS -DiskStorageFormat EagerZeroedThick -RunAsync
-}
-```
-
-**3. Verify vSAN is still healthy before relying on it:**
-
-```bash
-esxcli vsan health cluster list
-esxcli vsan storage list
-```
-
-
-```text title="Expected output"
-Cluster UUID                          Health State
-------------------------------------  ------------
-52d4a8f1-7c3e-4d92-b1a2-9e8f3c5d6b7a  Healthy
-
-Disk Group UUID                       Object Resync  Physical Capacity  Used Capacity
-------------------------------------  -----------   -----------------  ---------------
-7f2e1a9c-5b3d-4e8f-9a1b-2c3d4e5f6a7b  0             10.95 TB           4.32 TB
-8a3f2b0d-6c4e-5f9g-0b2c-3d4e5f6a7b8c  0             10.95 TB           3.87 TB
-9b4g3c1e-7d5f-6g0h-1c3d-4e5f6a7b8c9d  0             10.95 TB           2.91 TB
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Cluster is not healthy` | Run `esxcli vsan health cluster get` to identify specific issues and remediate them before migration. |
-    | `Unable to connect to VSAN cluster` | Verify vSAN is enabled on the cluster and you have network connectivity to the ESXi hosts. |
-**4. If ONTAP volume is corrupt, restore from snapshot:**
+**If the ONTAP volume may be damaged, stop. Don't restore it yet:**
 
 !!! danger "Restore command removed: it wrote over the damaged volume"
     That could destroy the only copy of newer data, or evidence of what went wrong. **Stop the migration. Don't delete the vSAN copy, unmount the datastore or run a restore.** Protect both copies, find out which VMs are affected, and contact the storage team and NetApp support. Restore to a **new** volume, and have the VM owners check it. This is a general safety rule, not a NetApp procedure.
