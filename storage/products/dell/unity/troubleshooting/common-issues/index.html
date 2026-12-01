@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Unity — Common Issues", "url": "https://chrisanastasiadis.com/storage/products/dell/unity/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common Issues reference covering Common Issues Reference, Incident Triage Sequence, Known Behaviours (Not Bugs).", "dateModified": "2026-11-30", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Unity — Common Issues", "url": "https://chrisanastasiadis.com/storage/products/dell/unity/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common Issues reference covering Common Issues Reference, Incident Triage Sequence, Known Behaviours (Not Bugs).", "dateModified": "2026-12-01", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -9107,6 +9107,11 @@ Common Issues reference covering Common Issues Reference, Incident Triage Sequen
 
 *Applies to: Unity XT*
 </div>
+
+<div class="admonition danger">
+<p class="admonition-title">Don't rely on the Unity commands on this page</p>
+<p>Some of the commands use paths that <strong>aren't in Dell's <em>Unity Unisphere CLI User Guide</em> (version 5.5.5, Rev. A19, September 2026)</strong>. Other versions weren't checked. Even when a path is in the guide, the options and sample output here may be wrong. If a health check or script ignores an error, a problem can look healthy. <strong>Don't copy commands or scripts from this page.</strong> Use Unisphere or Dell's guide for your version.</p>
+</div>
 <p><img alt="Unity — Common Issues" src="../../../../../../assets/storage-dell-unity-troubleshooting-common-issues.svg" /></p>
 <p><img alt="Unity — Common Issues diagram: Diagnostic Flow, Common Issues Reference, Incident Triage Sequence, Known Behaviours (Not Bugs), Verify resolution" src="kroki-generated-b1ba1e4d-d65b-398b-a2ac-0ec8c29d24be.svg" /></p>
 <h2 id="diagnostic-flow">Diagnostic Flow<a class="headerlink" href="#diagnostic-flow" title="Permanent link">&para;</a></h2>
@@ -9164,13 +9169,13 @@ Common Issues reference covering Common Issues Reference, Incident Triage Sequen
 <td>Cannot expand LUN</td>
 <td>Pool does not have sufficient free space</td>
 <td><code>uemcli /stor/config/pool show -detail | grep -E "Size|Free"</code></td>
-<td>Expand the pool by adding disk groups; delete unneeded LUNs or snapshots to reclaim space</td>
+<td>Find out what's using the space, and plan more space with the storage team. Don't delete LUNs or snapshots just to free space.</td>
 </tr>
 <tr>
 <td>LUN delete fails</td>
 <td>LUN is still mapped to a host or has dependent snapshots</td>
 <td><code>uemcli /stor/config/lunacl show</code>; <code>uemcli /prot/snap show -res &lt;lun_id&gt;</code></td>
-<td>Remove all host access entries; delete all snapshots; then delete the LUN</td>
+<td><strong>Stop. Don't remove host access or delete snapshots to clear the way.</strong> Find out who uses the LUN and what depends on it, then ask its owner.</td>
 </tr>
 </tbody>
 </table>
@@ -9213,7 +9218,7 @@ Common Issues reference covering Common Issues Reference, Incident Triage Sequen
 <td>File system full — cannot write</td>
 <td>File system has hit its provisioned size limit</td>
 <td><code>uemcli /stor/config/fs show -detail | grep -E "Size|Used"</code></td>
-<td>Expand the file system: <code>uemcli /stor/config/fs -id &lt;fs_id&gt; set -size &lt;new_size&gt;</code></td>
+<td>Find out what's using the space. Check free space in the pool, then get approval to expand the file system in Unisphere.</td>
 </tr>
 <tr>
 <td>NAS server not responding after SP failover</td>
@@ -9244,13 +9249,13 @@ Common Issues reference covering Common Issues Reference, Incident Triage Sequen
 <td>Replication session in Error state</td>
 <td>Network interruption between source and destination; destination array unreachable</td>
 <td><code>uemcli /prot/rep/session -id &lt;id&gt; show -detail</code>; ping destination array management IP from source; check Unisphere alerts</td>
-<td>Resolve network connectivity issue; resume session: <code>uemcli /prot/rep/session -id &lt;id&gt; resume</code></td>
+<td><strong>Stop. Don't resume, sync, fail over or fail back yet.</strong> Protect both copies, find the cause and check which copy is correct. If the source is damaged, replication could copy that damage. Then contact the storage team and Dell support.</td>
 </tr>
 <tr>
 <td>Replication session in Paused state</td>
 <td>Manual pause by operator, or destination pool full</td>
 <td><code>uemcli /prot/rep/session show -detail</code></td>
-<td>Resume if pause was unintended: <code>uemcli /prot/rep/session -id &lt;id&gt; resume</code>; or resolve pool capacity at destination before resuming</td>
+<td><strong>Stop. Don't resume, sync, fail over or fail back yet.</strong> Protect both copies, find the cause and check which copy is correct. If the source is damaged, replication could copy that damage. Then contact the storage team and Dell support.</td>
 </tr>
 <tr>
 <td>Replication lag growing</td>
@@ -9268,7 +9273,7 @@ Common Issues reference covering Common Issues Reference, Incident Triage Sequen
 <td>Destination LUN is not accessible after failover</td>
 <td>LUN is in replica (read-only) state until failover is complete</td>
 <td><code>uemcli /prot/rep/session show -detail</code> — check failover state</td>
-<td>Complete the failover operation: <code>uemcli /prot/rep/session -id &lt;id&gt; failover</code></td>
+<td><strong>Stop. Don't run another failover.</strong> Check that the source is stopped, or fully cut off from users and storage. Losing contact with it doesn't prove this. Protect both copies and contact Dell support.</td>
 </tr>
 </tbody>
 </table>
@@ -9293,19 +9298,19 @@ Common Issues reference covering Common Issues Reference, Incident Triage Sequen
 <td>Pool over-subscribed warning</td>
 <td>Sum of thin LUN allocated sizes exceeds physical pool capacity</td>
 <td><code>uemcli /stor/config/pool show -detail | grep -E "Subscribed|Total"</code></td>
-<td>Reclaim space by deleting unneeded LUNs/snapshots; expand pool; enforce allocation controls on new LUN requests</td>
+<td><strong>Don't delete LUNs, data or snapshots just to free space.</strong> Find out what's using it, and plan more space. Get help from the storage team and Dell support. If the pool is almost full, say it's urgent.</td>
 </tr>
 <tr>
 <td>Pool capacity alert at 80%</td>
 <td>Snapshot accumulation or LUN growth consuming space faster than expected</td>
 <td><code>uemcli /prot/snap show -detail | grep Size</code>; check LUN consumption vs. provisioned size</td>
-<td>Delete expired snapshots; expand pool; add disk groups</td>
+<td><strong>Don't delete LUNs, data or snapshots just to free space.</strong> Find out what's using it, and plan more space. Get help from the storage team and Dell support. If the pool is almost full, say it's urgent.</td>
 </tr>
 <tr>
 <td>Unity auto-deleted snapshots</td>
 <td>Pool free space fell below 5%; Unity protection mechanism triggered</td>
 <td>Check Unisphere alerts for snapshot auto-deletion events</td>
-<td>Immediate: add capacity or delete large LUNs; preventive: set alerts at 70% and 80% to catch this before Unity intervenes</td>
+<td><strong>Don't delete LUNs, data or snapshots just to free space.</strong> Find out what's using it, and plan more space. Get help from the storage team and Dell support. If the pool is almost full, say it's urgent.</td>
 </tr>
 <tr>
 <td>FAST Cache health degraded</td>
@@ -9373,7 +9378,7 @@ Common Issues reference covering Common Issues Reference, Incident Triage Sequen
 <td>Unisphere GUI unreachable</td>
 <td>SP management NIC fault, management service crash, or network change</td>
 <td>Try the peer SP's management IP; ping the management IP; check management VLAN</td>
-<td>Restart Unisphere service: <code>uemcli /sys/service start -svc unisphere</code>; if unreachable via CLI, check management port connectivity physically</td>
+<td>Try the other approved management address, and check the network. Don't restart services or storage processors. Check that hosts can still reach their storage, then contact Dell support.</td>
 </tr>
 <tr>
 <td>uemcli connection refused</td>
@@ -9425,7 +9430,7 @@ Common Issues reference covering Common Issues Reference, Incident Triage Sequen
 <a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/prot/rep/session<span class="w"> </span>show
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Step 1 — Health check (no unhealthy components):
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>(no output — all components report OK status)
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>(a blank result isn't a pass: check system health in Unisphere)
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Step 2 — Storage Processor status:
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>SP Name              Health  Needs Attention  Needs Replacement
@@ -9604,7 +9609,7 @@ Common Issues reference covering Common Issues Reference, Incident Triage Sequen
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 20:46:48 UTC"><span class="timeago" datetime="2026-11-30T20:46:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 20:46:48 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 06:13:04 UTC"><span class="timeago" datetime="2026-12-01T06:13:04+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 06:13:04 UTC">2026-12-01</span>
   </span>
 
     
