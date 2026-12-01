@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Nutanix — Hardening", "url": "https://chrisanastasiadis.com/virtualization/nutanix/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "CVM OS hardening, AHV hypervisor hardening, Prism Element/Central security configuration, port lockdown, SSL/TLS settings, and Nutanix Security...", "dateModified": "2026-11-29", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Nutanix — Hardening", "url": "https://chrisanastasiadis.com/virtualization/nutanix/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "CVM OS hardening, AHV hypervisor hardening, Prism Element/Central security configuration, port lockdown, SSL/TLS settings, and Nutanix Security...", "dateModified": "2026-12-01", "datePublished": "2026-06-13"}</script>
   
 
   
@@ -7646,69 +7646,46 @@ CVM OS hardening, AHV hypervisor hardening, Prism Element/Central security confi
 </div>
 <h3 id="ssh-server-config-ahv-hypervisor">SSH Server Config (AHV Hypervisor)<a class="headerlink" href="#ssh-server-config-ahv-hypervisor" title="Permanent link">&para;</a></h3>
 <p>Apply on each AHV host (requires root access — only via Prism Element → Hardware → host console):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># /etc/ssh/sshd_config recommended settings:</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>PermitRootLogin<span class="w"> </span>no
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>PasswordAuthentication<span class="w"> </span>no
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>Protocol<span class="w"> </span><span class="m">2</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>MaxAuthTries<span class="w"> </span><span class="m">4</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>ClientAliveInterval<span class="w"> </span><span class="m">300</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>ClientAliveCountMax<span class="w"> </span><span class="m">2</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>AllowUsers<span class="w"> </span>nutanix
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>sshd[12345]: error: /etc/ssh/sshd_config line 1: unsupported option "PermitRootLogin no"</code></td>
-<td>Ensure you are editing the actual sshd_config file with a text editor (e.g., <code>sudo nano /etc/ssh/sshd_config</code>) rather than pasting into the shell directly.</td>
-</tr>
-<tr>
-<td><code>sshd: no hostkeys available -- exiting.</code></td>
-<td>Verify SSH host keys exist in <code>/etc/ssh/</code> with <code>ls -la /etc/ssh/ssh_host_*</code> and regenerate them if missing using <code>ssh-keygen -A</code>.</td>
-</tr>
-<tr>
-<td><code>Permission denied (publickey).</code></td>
-<td>Confirm the nutanix user has a valid public key in <code>~nutanix/.ssh/authorized_keys</code> and restart sshd with <code>sudo systemctl restart sshd</code> after making config changes.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">SSH settings and restart steps removed</p>
+<p>The old settings turned off root sign-ins on every AHV host and only allowed one account. <strong>If the cluster uses root sign-ins to manage its hosts, they could stop working properly.</strong> We haven't confirmed whether it does. <strong>If someone used it, keep every working session open, even if sign-ins still work.</strong> Contact the Nutanix and security teams, and check approved console access. From a <strong>separate</strong> session, test an allowed account, emergency access and important services. <strong>Don't restart SSH or the system, turn off the firewall, or keep changing settings.</strong> Keep the logs. If people or services have lost access, treat it as an outage. <strong>Contact vendor support before changing anything else.</strong> <strong>Don't change another host, restart anything, or put a host into maintenance mode until Nutanix support has checked the cluster.</strong> This is general safety guidance. It wasn't checked against a vendor guide.</p>
 </div>
+<p><strong>Use the vendor's current guide for your exact version.</strong> Standard Linux changes may be unsupported, replaced by an update, or stop the product from working.</p>
+<ol>
+<li>Get the product owner and vendor support to confirm which sign-in settings you can change.</li>
+<li>List every account and system that connects, including management, backup, monitoring, cluster and support access.</li>
+<li>Back up the settings and test the recovery plan. Keep a session open and check approved console access.</li>
+<li>Test allowed keys or accounts from a <strong>separate</strong> session. Make sure blocked accounts can't sign in.</li>
+<li>Get approval and follow the vendor's plan for <strong>one system at a time</strong>. Check all services and connections before changing another.</li>
+<li>If anything fails, stop and contact support. <strong>Don't rebuild keys, create accounts, restart services or weaken security to clear an error.</strong></li>
+</ol>
 <hr />
 <h2 id="tls-ssl-configuration">TLS / SSL Configuration<a class="headerlink" href="#tls-ssl-configuration" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Check current cipher suite policy</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>ncli<span class="w"> </span>cluster<span class="w"> </span>get-ssl-key-config
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c1"># Enforce TLS 1.2+ (disable TLS 1.0/1.1)</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>ncli<span class="w"> </span>cluster<span class="w"> </span>edit-ssl-key-config<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="w">  </span>key-type<span class="o">=</span>RSA_2048<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="w">  </span>cluster-certification-chain-key<span class="o">=</span><span class="s2">""</span><span class="w">  </span><span class="c1"># leave blank to use Nutanix self-signed</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="c1"># For custom SSL cert (recommended — avoids browser warnings):</span>
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="c1"># Prism Element → Settings → SSL Certificate → Import Certificate</span>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="c1"># Upload your PEM-encoded cert, intermediate chain, and private key</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Check current cipher suite policy</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>ncli<span class="w"> </span>cluster<span class="w"> </span>get-ssl-key-config
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># Enforce TLS 1.2+ (disable TLS 1.0/1.1)</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>ncli<span class="w"> </span>cluster<span class="w"> </span>edit-ssl-key-config<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">  </span>key-type<span class="o">=</span>RSA_2048<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="w">  </span>cluster-certification-chain-key<span class="o">=</span><span class="s2">""</span><span class="w">  </span><span class="c1"># leave blank to use Nutanix self-signed</span>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="c1"># For custom SSL cert (recommended — avoids browser warnings):</span>
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="c1"># Prism Element → Settings → SSL Certificate → Import Certificate</span>
+<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="c1"># Upload your PEM-encoded cert, intermediate chain, and private key</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>SSL Key Configuration
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>=====================
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>Key Type: RSA_2048
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>Certificate Chain Length: 1
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>TLS Version Support: TLS 1.0, TLS 1.1, TLS 1.2, TLS 1.3
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>Cipher Suite: DEFAULT
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>Certificate Expiry: 2025-03-15 14:22:18
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>Issuer: Nutanix, Inc.
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>Request ID: 00057d8a-0001-0000-0000-000000003a98
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>Status: SUCCEEDED
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>(no output — command completes silently)
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>SSL Key Configuration
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>=====================
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>Key Type: RSA_2048
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>Certificate Chain Length: 1
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>TLS Version Support: TLS 1.0, TLS 1.1, TLS 1.2, TLS 1.3
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>Cipher Suite: DEFAULT
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>Certificate Expiry: 2025-03-15 14:22:18
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>Issuer: Nutanix, Inc.
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>
+<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>Request ID: 00057d8a-0001-0000-0000-000000003a98
+<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>Status: SUCCEEDED
+<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>
+<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>(no output — command completes silently)
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7785,32 +7762,32 @@ CVM OS hardening, AHV hypervisor hardening, Prism Element/Central security confi
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Review iptables rules on a CVM</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>sudo<span class="w"> </span>iptables<span class="w"> </span>-L<span class="w"> </span>-n
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="c1"># Verify AHV firewall</span>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>allssh<span class="w"> </span><span class="s2">"sudo iptables -L -n -v | grep -E 'DROP|REJECT' | head -20"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Review iptables rules on a CVM</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>sudo<span class="w"> </span>iptables<span class="w"> </span>-L<span class="w"> </span>-n
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c1"># Verify AHV firewall</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>allssh<span class="w"> </span><span class="s2">"sudo iptables -L -n -v | grep -E 'DROP|REJECT' | head -20"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>Chain INPUT (policy ACCEPT 0 packets, 0 bytes)
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>target     prot opt source               destination         
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>ACCEPT     tcp  --  0.0.0.0/0            0.0.0.0/0           tcp dpt:22
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>ACCEPT     tcp  --  0.0.0.0/0            0.0.0.0/0           tcp dpt:2009
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>ACCEPT     tcp  --  0.0.0.0/0            0.0.0.0/0           tcp dpt:2010
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>DROP       tcp  --  0.0.0.0/0            0.0.0.0/0           tcp dpt:23
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>DROP       tcp  --  0.0.0.0/0            0.0.0.0/0           tcp dpt:25
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>REJECT     tcp  --  192.168.1.50/32      0.0.0.0/0           tcp dpt:3389
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a>Chain FORWARD (policy DROP 0 packets, 0 bytes)
-<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>target     prot opt source               destination         
-<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a>
-<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a>Chain OUTPUT (policy ACCEPT 0 packets, 0 bytes)
-<a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a>target     prot opt source               destination         
-<a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a>
-<a id="__codelineno-12-16" name="__codelineno-12-16" href="#__codelineno-12-16"></a>10.20.30.40: DROP       tcp  --  0.0.0.0/0            0.0.0.0/0           tcp dpt:23
-<a id="__codelineno-12-17" name="__codelineno-12-17" href="#__codelineno-12-17"></a>10.20.30.40: DROP       tcp  --  0.0.0.0/0            0.0.0.0/0           tcp dpt:25
-<a id="__codelineno-12-18" name="__codelineno-12-18" href="#__codelineno-12-18"></a>10.20.30.41: DROP       tcp  --  0.0.0.0/0            0.0.0.0/0           tcp dpt:23
-<a id="__codelineno-12-19" name="__codelineno-12-19" href="#__codelineno-12-19"></a>10.20.30.41: REJECT     tcp  --  172.16.0.0/16       0.0.0.0/0           tcp dpt:3389
-<a id="__codelineno-12-20" name="__codelineno-12-20" href="#__codelineno-12-20"></a>10.20.30.42: DROP       tcp  --  0.0.0.0/0            0.0.0.0/0           tcp dpt:25
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>Chain INPUT (policy ACCEPT 0 packets, 0 bytes)
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>target     prot opt source               destination         
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>ACCEPT     tcp  --  0.0.0.0/0            0.0.0.0/0           tcp dpt:22
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>ACCEPT     tcp  --  0.0.0.0/0            0.0.0.0/0           tcp dpt:2009
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>ACCEPT     tcp  --  0.0.0.0/0            0.0.0.0/0           tcp dpt:2010
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>DROP       tcp  --  0.0.0.0/0            0.0.0.0/0           tcp dpt:23
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>DROP       tcp  --  0.0.0.0/0            0.0.0.0/0           tcp dpt:25
+<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>REJECT     tcp  --  192.168.1.50/32      0.0.0.0/0           tcp dpt:3389
+<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>
+<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>Chain FORWARD (policy DROP 0 packets, 0 bytes)
+<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>target     prot opt source               destination         
+<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>
+<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>Chain OUTPUT (policy ACCEPT 0 packets, 0 bytes)
+<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a>target     prot opt source               destination         
+<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a>
+<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a>10.20.30.40: DROP       tcp  --  0.0.0.0/0            0.0.0.0/0           tcp dpt:23
+<a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a>10.20.30.40: DROP       tcp  --  0.0.0.0/0            0.0.0.0/0           tcp dpt:25
+<a id="__codelineno-10-18" name="__codelineno-10-18" href="#__codelineno-10-18"></a>10.20.30.41: DROP       tcp  --  0.0.0.0/0            0.0.0.0/0           tcp dpt:23
+<a id="__codelineno-10-19" name="__codelineno-10-19" href="#__codelineno-10-19"></a>10.20.30.41: REJECT     tcp  --  172.16.0.0/16       0.0.0.0/0           tcp dpt:3389
+<a id="__codelineno-10-20" name="__codelineno-10-20" href="#__codelineno-10-20"></a>10.20.30.42: DROP       tcp  --  0.0.0.0/0            0.0.0.0/0           tcp dpt:25
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7835,18 +7812,18 @@ CVM OS hardening, AHV hypervisor hardening, Prism Element/Central security confi
 </div>
 <hr />
 <h2 id="prism-element-security-settings">Prism Element Security Settings<a class="headerlink" href="#prism-element-security-settings" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Prism Element → Settings → Security:
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>1. HTTP Strict Transport Security (HSTS)
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>   Enable HSTS for Prism Web Console
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>2. Cluster Lockdown (SSH management — see above)
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>3. Data-at-Rest Encryption
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>   Enable per-container or cluster-wide (see Encryption page)
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>4. Authentication
-<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>   Configure LDAP/AD (see Authentication page)
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Prism Element → Settings → Security:
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>1. HTTP Strict Transport Security (HSTS)
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>   Enable HSTS for Prism Web Console
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>2. Cluster Lockdown (SSH management — see above)
+<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>
+<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>3. Data-at-Rest Encryption
+<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>   Enable per-container or cluster-wide (see Encryption page)
+<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>
+<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>4. Authentication
+<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>   Configure LDAP/AD (see Authentication page)
 </code></pre></div>
 <hr />
 <h2 id="network-segmentation">Network Segmentation<a class="headerlink" href="#network-segmentation" title="Permanent link">&para;</a></h2>
@@ -7858,23 +7835,23 @@ CVM OS hardening, AHV hypervisor hardening, Prism Element/Central security confi
 </ul>
 <hr />
 <h2 id="nutanix-security-dashboard">Nutanix Security Dashboard<a class="headerlink" href="#nutanix-security-dashboard" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>Prism Central → Security → Security Planning
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>  Shows STIG/CIS compliance status per cluster
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>  Identifies deviations from the Security Configuration Guide
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>  Generates compliance reports
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>Prism Central → Alerts → Security Alerts
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>  Monitors for brute force, unusual API access, failed auth, etc.
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>Prism Central → Security → Security Planning
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>  Shows STIG/CIS compliance status per cluster
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>  Identifies deviations from the Security Configuration Guide
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>  Generates compliance reports
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>Prism Central → Alerts → Security Alerts
+<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>  Monitors for brute force, unusual API access, failed auth, etc.
 </code></pre></div>
 <hr />
 <h2 id="nutanix-insights-call-home">Nutanix Insights (Call-Home)<a class="headerlink" href="#nutanix-insights-call-home" title="Permanent link">&para;</a></h2>
 <p>Nutanix Insights sends cluster health telemetry to Nutanix for proactive support. Review what data is sent before disabling:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>Prism Element → Settings → Pulse → Disable Pulse
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Prism Element → Settings → Pulse → Disable Pulse
 </code></pre></div>
 <p>For air-gapped clusters, disable Pulse and LCM dark site mode:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># Configure LCM dark site (local LCM repository)</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="c1"># Prism Central → LCM → Settings → Use Dark Site</span>
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="c1"># Point to your internal LCM mirror URL</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Configure LCM dark site (local LCM repository)</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="c1"># Prism Central → LCM → Settings → Use Dark Site</span>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="c1"># Point to your internal LCM mirror URL</span>
 </code></pre></div>
 <hr />
 <h2 id="hardening-verification-checklist">Hardening Verification Checklist<a class="headerlink" href="#hardening-verification-checklist" title="Permanent link">&para;</a></h2>
@@ -7949,7 +7926,7 @@ CVM OS hardening, AHV hypervisor hardening, Prism Element/Central security confi
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 10:08:10 UTC"><span class="timeago" datetime="2026-11-29T10:08:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 10:08:10 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 22:13:51 UTC"><span class="timeago" datetime="2026-12-01T22:13:51+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 22:13:51 UTC">2026-12-01</span>
   </span>
 
     

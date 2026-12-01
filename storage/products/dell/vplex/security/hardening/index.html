@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell VPLEX — Hardening", "url": "https://chrisanastasiadis.com/storage/products/dell/vplex/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Security baseline for VPLEX deployments. Apply all items before production go-live and validate against this checklist after any significant configuration...", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell VPLEX — Hardening", "url": "https://chrisanastasiadis.com/storage/products/dell/vplex/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Security baseline for VPLEX deployments. Apply all items before production go-live and validate against this checklist after any significant configuration...", "dateModified": "2026-12-01", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -9115,8 +9115,8 @@ Security baseline for VPLEX deployments. Apply all items before production go-li
 <h3 id="identity-and-authentication">Identity and Authentication<a class="headerlink" href="#identity-and-authentication" title="Permanent link">&para;</a></h3>
 <ul>
 <li>[ ] Change all default VMS local account passwords immediately after deployment; store in a PAM vault</li>
-<li>[ ] Configure SSH key authentication for the <code>service</code> account; disable password-based SSH (<code>PasswordAuthentication no</code> in <code>/etc/ssh/sshd_config</code>)</li>
-<li>[ ] Disable root SSH login (<code>PermitRootLogin no</code>)</li>
+<li>[ ] Use SSH keys where Dell supports them. Before turning off password sign-ins, get Dell support to confirm any change, and follow their plan. Test every needed sign-in from a separate session before blocking the old one.</li>
+<li>[ ] Plan how to restrict root sign-ins without affecting VPLEX or support access. Get Dell support to confirm any change, and follow their plan. Test every needed sign-in from a separate session before blocking the old one.</li>
 <li>[ ] Create named service accounts for automation and monitoring; do not use the shared <code>service</code> account for scripted operations</li>
 <li>[ ] Map LDAP/AD groups to VPLEX management roles in Unisphere; maintain at least one local admin account as break-glass</li>
 <li>[ ] Enable Unisphere session timeout (15–30 minutes)</li>
@@ -9124,7 +9124,7 @@ Security baseline for VPLEX deployments. Apply all items before production go-li
 <h3 id="network-and-management-access">Network and Management Access<a class="headerlink" href="#network-and-management-access" title="Permanent link">&para;</a></h3>
 <ul>
 <li>[ ] Restrict VMS management access to the dedicated management VLAN; block all traffic from production or guest VLANs to the VMS management IP</li>
-<li>[ ] Restrict SSH access to VMS to specific management jump hosts or subnets (<code>AllowUsers service@&lt;MGMT_SUBNET&gt;</code> in sshd_config)</li>
+<li>[ ] Limit SSH to approved management systems, using a method Dell supports. Get Dell support to confirm any change, and follow their plan. Test every needed sign-in from a separate session before blocking the old one.</li>
 <li>[ ] Block direct internet access to the VMS; all outbound access for CloudIQ telemetry must route through an authenticated proxy</li>
 <li>[ ] Ensure the Witness VM is on a management network segment isolated from both VPLEX cluster sites; the Witness must be reachable from both clusters but must not share a failure domain with either</li>
 </ul>
@@ -9164,104 +9164,26 @@ Security baseline for VPLEX deployments. Apply all items before production go-li
 </ul>
 <hr />
 <h2 id="ssh-hardening-reference-configuration">SSH Hardening — Reference Configuration<a class="headerlink" href="#ssh-hardening-reference-configuration" title="Permanent link">&para;</a></h2>
-<p>Apply the following to <code>/etc/ssh/sshd_config</code> on the VMS:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Disable password and empty-password authentication</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>PasswordAuthentication<span class="w"> </span>no
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>ChallengeResponseAuthentication<span class="w"> </span>no
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>PermitEmptyPasswords<span class="w"> </span>no
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># Disable root login</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>PermitRootLogin<span class="w"> </span>no
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Restrict to management hosts</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>AllowUsers<span class="w"> </span>service@&lt;MGMT_JUMP_HOST_IP&gt;
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># Use strong algorithms only</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>KexAlgorithms<span class="w"> </span>curve25519-sha256,diffie-hellman-group-exchange-sha256
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>Ciphers<span class="w"> </span>aes256-gcm@openssh.com,chacha20-poly1305@openssh.com,aes128-gcm@openssh.com
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>MACs<span class="w"> </span>hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="c1"># Idle session timeout (5 minutes × 3 intervals = 15 minutes)</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>ClientAliveInterval<span class="w"> </span><span class="m">300</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>ClientAliveCountMax<span class="w"> </span><span class="m">3</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="c1"># Disable X11 forwarding and agent forwarding (unnecessary on VMS)</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>X11Forwarding<span class="w"> </span>no
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>AllowAgentForwarding<span class="w"> </span>no
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>sshd[12847]: Invalid user service from 192.168.1.50 port 54321</code></td>
-<td>Ensure the service account exists on the VPLEX system with <code>useradd service</code> before applying these settings.</td>
-</tr>
-<tr>
-<td><code>sshd: no hostkeys available -- exiting.</code></td>
-<td>Verify SSH host keys exist in <code>/etc/ssh/</code> (ssh_host_rsa_key, ssh_host_ed25519_key) and regenerate with <code>ssh-keygen -A</code> if missing.</td>
-</tr>
-<tr>
-<td><code>sshd[12847]: fatal: kex_exchange_identification: Connection closed by remote host</code></td>
-<td>Replace <code>&lt;MGMT_JUMP_HOST_IP&gt;</code> with the actual management host IP address (e.g., <code>AllowUsers service@10.20.30.40</code>) before restarting sshd.</td>
-</tr>
-</tbody>
-</table>
+<p><strong>Don't edit the VMS SSH settings using this page.</strong> Follow the steps below:</p>
+<div class="admonition danger">
+<p class="admonition-title">SSH settings and restart steps removed</p>
+<p>The old settings turned off password sign-ins and only allowed one account from one address. <strong>We haven't checked with Dell whether these settings are safe for VPLEX.</strong> <strong>If someone used it, keep every working session open, even if sign-ins still work.</strong> Contact the storage and security teams, and check approved console access. From a <strong>separate</strong> session, test an allowed account, emergency access and important services. <strong>Don't restart SSH or the system, turn off the firewall, or keep changing settings.</strong> Keep the logs. If people or services have lost access, treat it as an outage. <strong>Contact vendor support before changing anything else.</strong> This is general safety guidance. It wasn't checked against a vendor guide.</p>
 </div>
-<p>After editing, test the configuration and restart:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Test sshd config for syntax errors</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>sshd<span class="w"> </span>-t
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Restart sshd (keep existing session open until confirmed)</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>systemctl<span class="w"> </span>restart<span class="w"> </span>sshd
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Verify new session can authenticate with key before closing existing session</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>ssh<span class="w"> </span>-i<span class="w"> </span>~/.ssh/vplex_ed25519<span class="w"> </span>service@&lt;VMS_IP&gt;<span class="w"> </span><span class="s2">"vplexcli -q -e 'health-check'"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>(no output — command completes silently)
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>(no output — command completes silently)
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>VPLEX CLI Version 6.2.1.0.0 (Build 6.2.1.0.0-20231015)
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>Connected to VPLEX cluster: vplex-prod-01
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>Health Status: HEALTHY
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>  Storage Array: HEALTHY
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>  Engines: HEALTHY (2/2 online)
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>  Directors: HEALTHY (4/4 online)
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>  Witness: HEALTHY
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>  Network: HEALTHY
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>sshd: no hostkeys available -- exiting.</code></td>
-<td>Regenerate SSH host keys with <code>ssh-keygen -A</code> or restore from backup before restarting sshd.</td>
-</tr>
-<tr>
-<td><code>Permission denied (publickey).</code></td>
-<td>Verify the vplex_ed25519 private key has 600 permissions and the public key is in service@<VMS_IP>'s ~/.ssh/authorized_keys file.</td>
-</tr>
-<tr>
-<td><code>Connection refused</code></td>
-<td>Confirm sshd restarted successfully with <code>systemctl status sshd</code> and that <VMS_IP> is reachable before attempting the key authentication test.</td>
-</tr>
-</tbody>
-</table>
+<p><strong>Use the vendor's current guide for your exact version.</strong> Standard Linux changes may be unsupported, replaced by an update, or stop the product from working.</p>
+<ol>
+<li>Get the product owner and vendor support to confirm which sign-in settings you can change.</li>
+<li>List every account and system that connects, including management, backup, monitoring, cluster and support access.</li>
+<li>Back up the settings and test the recovery plan. Keep a session open and check approved console access.</li>
+<li>Test allowed keys or accounts from a <strong>separate</strong> session. Make sure blocked accounts can't sign in.</li>
+<li>Get approval and follow the vendor's plan for <strong>one system at a time</strong>. Check all services and connections before changing another.</li>
+<li>If anything fails, stop and contact support. <strong>Don't rebuild keys, create accounts, restart services or weaken security to clear an error.</strong></li>
+</ol>
+<p><strong>Before any restart, get a plan from Dell support:</strong></p>
+<div class="admonition danger">
+<p class="admonition-title">SSH restart steps removed</p>
+<p>The old steps checked the settings and kept a session open, which was right. But they <strong>restarted SSH before testing a new sign-in</strong>. <strong>If someone used it, keep every working session open, even if sign-ins still work.</strong> Contact the storage and security teams, and check approved console access. From a <strong>separate</strong> session, test an allowed account, emergency access and important services. <strong>Don't restart SSH or the system, turn off the firewall, or keep changing settings.</strong> Keep the logs. If people or services have lost access, treat it as an outage. <strong>Contact Dell support before changing anything else.</strong> This is general safety guidance. It wasn't checked against a vendor guide.</p>
 </div>
+<p><strong>Don't restart SSH from this page.</strong> Follow the steps above and Dell's plan for your version. Test every allowed sign-in from a separate session <strong>before and after</strong> the change. Check VPLEX health another approved way too. <strong>A successful sign-in doesn't prove that everything is healthy.</strong></p>
 <hr />
 <h2 id="network-segmentation">Network Segmentation<a class="headerlink" href="#network-segmentation" title="Permanent link">&para;</a></h2>
 <table>
@@ -9342,53 +9264,53 @@ Security baseline for VPLEX deployments. Apply all items before production go-li
 <hr />
 <h2 id="validation-checks-after-hardening">Validation Checks After Hardening<a class="headerlink" href="#validation-checks-after-hardening" title="Permanent link">&para;</a></h2>
 <p>Run these after applying the hardening configuration to confirm nothing has broken:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Confirm SSH key authentication works (from management jump host)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>ssh<span class="w"> </span>-i<span class="w"> </span>~/.ssh/vplex_ed25519<span class="w"> </span>service@&lt;VMS_IP&gt;<span class="w"> </span><span class="s2">"vplexcli -q -e 'health-check'"</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Confirm Unisphere HTTPS is using the corporate CA certificate</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="nb">echo</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;VMS_IP&gt;:443<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-subject<span class="w"> </span>-issuer<span class="w"> </span>-enddate
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># Confirm all directors healthy post-hardening</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /engines/*/directors/*/hardware/"</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c1"># Confirm Witness connectivity intact</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /clusters/cluster-1/cluster-witness/"</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /clusters/cluster-2/cluster-witness/"</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="c1"># Confirm storage views and initiator memberships unchanged</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /clusters/*/exports/storage-views/"</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="c1"># Run full health check</span>
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"health-check --full"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Confirm SSH key authentication works (from management jump host)</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ssh<span class="w"> </span>-i<span class="w"> </span>~/.ssh/vplex_ed25519<span class="w"> </span>service@&lt;VMS_IP&gt;<span class="w"> </span><span class="s2">"vplexcli -q -e 'health-check'"</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Confirm Unisphere HTTPS is using the corporate CA certificate</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">echo</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;VMS_IP&gt;:443<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-subject<span class="w"> </span>-issuer<span class="w"> </span>-enddate
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># Confirm all directors healthy post-hardening</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /engines/*/directors/*/hardware/"</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># Confirm Witness connectivity intact</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /clusters/cluster-1/cluster-witness/"</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /clusters/cluster-2/cluster-witness/"</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># Confirm storage views and initiator memberships unchanged</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /clusters/*/exports/storage-views/"</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="c1"># Run full health check</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"health-check --full"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>service@10.48.12.15's password:
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>health-check: PASSED
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>subject=CN=vplex-vms-01.corp.local,O=Acme Corp,C=US
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>issuer=CN=Acme Corporate CA,O=Acme Corp,C=US
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>notAfter=Mar 15 12:34:56 2026 GMT
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>/engines/engine-1/directors/director-1/hardware/
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>  operational-status: OK
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>  temperature-sensors: OK
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>  power-supplies: OK
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>/engines/engine-2/directors/director-1/hardware/
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>  operational-status: OK
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>  temperature-sensors: OK
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>  power-supplies: OK
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>/clusters/cluster-1/cluster-witness/
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>  connectivity-status: CONNECTED
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>  witness-ip: 10.48.10.88
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>  last-heartbeat: 2024-01-15T09:23:41Z
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>/clusters/cluster-2/cluster-witness/
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>  connectivity-status: CONNECTED
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>  witness-ip: 10.48.10.88
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>  last-heartbeat: 2024-01-15T09:23:42Z
-<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a>/clusters/cluster-1/exports/storage-views/
-<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a>  sv-prod-esx-01: 6 initiators
-<a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a>  sv-prod-esx-02: 6 initiators
-<a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a>/clusters/cluster-2/exports/storage-views/
-<a id="__codelineno-5-26" name="__codelineno-5-26" href="#__codelineno-5-26"></a>  sv-prod-esx-03: 6 initiators
-<a id="__codelineno-5-27" name="__codelineno-5-27" href="#__codelineno-5-27"></a>health-check --full: PASSED (completed in 47 seconds)
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>service@10.48.12.15's password:
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>health-check: PASSED
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>subject=CN=vplex-vms-01.corp.local,O=Acme Corp,C=US
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>issuer=CN=Acme Corporate CA,O=Acme Corp,C=US
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>notAfter=Mar 15 12:34:56 2026 GMT
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>/engines/engine-1/directors/director-1/hardware/
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>  operational-status: OK
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>  temperature-sensors: OK
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>  power-supplies: OK
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>/engines/engine-2/directors/director-1/hardware/
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>  operational-status: OK
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>  temperature-sensors: OK
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>  power-supplies: OK
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>/clusters/cluster-1/cluster-witness/
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>  connectivity-status: CONNECTED
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>  witness-ip: 10.48.10.88
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>  last-heartbeat: 2024-01-15T09:23:41Z
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>/clusters/cluster-2/cluster-witness/
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>  connectivity-status: CONNECTED
+<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>  witness-ip: 10.48.10.88
+<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>  last-heartbeat: 2024-01-15T09:23:42Z
+<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>/clusters/cluster-1/exports/storage-views/
+<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>  sv-prod-esx-01: 6 initiators
+<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>  sv-prod-esx-02: 6 initiators
+<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>/clusters/cluster-2/exports/storage-views/
+<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>  sv-prod-esx-03: 6 initiators
+<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>health-check --full: PASSED (completed in 47 seconds)
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9444,7 +9366,7 @@ Security baseline for VPLEX deployments. Apply all items before production go-li
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 22:13:51 UTC"><span class="timeago" datetime="2026-12-01T22:13:51+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 22:13:51 UTC">2026-12-01</span>
   </span>
 
     
