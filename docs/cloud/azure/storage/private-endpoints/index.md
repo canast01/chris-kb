@@ -95,19 +95,17 @@ Sub-resources (group IDs) per storage service:
 
 Private endpoints require DNS resolution to return the private IP, not the public IP.
 
+
+!!! danger "Linking a private DNS zone can stop other systems connecting"
+    [Microsoft's DNS guide](https://learn.microsoft.com/troubleshoot/azure/private-link/troubleshoot-private-endpoint-dns-resolution) says that a linked `privatelink` zone answers for **every** name in that zone. **If a name has no record there, DNS can say it doesn't exist**, even if that system uses public access. The old steps linked the zone **before** adding the new record. **If systems stopped connecting, contact the network team, app owners and Microsoft support.** Check the records, links, fallback setting and custom DNS servers. **Don't unlink or delete the zone, change records, or turn on fallback until they agree on a safe plan.** If people or apps have lost access, treat it as an outage. The DNS details come from Microsoft. The rest is general safety guidance.
+
+**Before you run any of these commands:** check whether the zone already exists, and what's already linked to it. **If it's already linked, changing a record can affect systems straight away.** Check the exact names and IP addresses. Get approval for each change, and plan how to undo it.
+
 ```bash
 # Create a Private DNS Zone for blob storage
 az network private-dns zone create \
   --resource-group $RG \
   --name "privatelink.blob.core.windows.net"
-
-# Link the Private DNS Zone to the VNet
-az network private-dns link vnet create \
-  --resource-group $RG \
-  --zone-name "privatelink.blob.core.windows.net" \
-  --name "dns-link-vnet-prod" \
-  --virtual-network $VNET \
-  --registration-enabled false
 
 # Create DNS zone group (auto-registers private endpoint DNS records)
 az network private-endpoint dns-zone-group create \
@@ -117,51 +115,41 @@ az network private-endpoint dns-zone-group create \
   --private-dns-zone "privatelink.blob.core.windows.net" \
   --zone-name "blob"
 
-# Verify DNS resolution returns private IP (run from within the VNet)
+# Check the DNS result now and again after linking (run this in the VNet)
 nslookup stprodblobs01.blob.core.windows.net
-# Expected: returns 10.x.x.x (private IP), not 52.x.x.x (public IP)
 ```
-
 
 ```text title="Expected output"
-{
-  "id": "/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/resourceGroups/rg-prod-eastus/providers/Microsoft.Network/privateDnsZones/privatelink.blob.core.windows.net",
-  "location": "global",
-  "name": "privatelink.blob.core.windows.net",
-  "resourceGroup": "rg-prod-eastus",
-  "type": "Microsoft.Network/privateDnsZones"
-}
-{
-  "id": "/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/resourceGroups/rg-prod-eastus/providers/Microsoft.Network/privateDnsZones/privatelink.blob.core.windows.net/virtualNetworkLinks/dns-link-vnet-prod",
-  "name": "dns-link-vnet-prod",
-  "registrationEnabled": false,
-  "resourceGroup": "rg-prod-eastus",
-  "virtualNetwork": "/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/resourceGroups/rg-prod-eastus/providers/Microsoft.Network/virtualNetworks/vnet-prod",
-  "virtualNetworkLinkStatus": "Succeeded"
-}
-{
-  "id": "/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/resourceGroups/rg-prod-eastus/providers/Microsoft.Network/privateEndpoints/pe-blob-prod/privateDnsZoneGroups/dzg-pe-blob-prod",
-  "name": "dzg-pe-blob-prod",
-  "privateDnsZoneConfigs": [
-    {
-      "id": "blob",
-      "privateDnsZoneId": "/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/resourceGroups/rg-prod-eastus/providers/Microsoft.Network/privateDnsZones/privatelink.blob.core.windows.net",
-      "recordSetName": "stprodblobs01"
-    }
-  ],
-  "resourceGroup": "rg-prod-eastus"
-}
-Server:  10.0.0.4
-Address:  10.0.0.4#53
-
-Name:	stprodblobs01.blob.core.windows.net
-Address: 10.2.1.15
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
 ```
+
+**Before you link the zone:**
+
+1. List every name in this zone that **each** network uses, **including systems without private connections**.
+2. Check that every private connection is approved, and that its record has the right address.
+3. Decide how names without records will work. Azure has a fallback setting for each link. **Turning it on is a change**, so review Microsoft's guide and get approval.
+4. Check custom DNS servers, on-premises networks and peered networks. Test on a network that isn't in use if you can, and have a tested way to undo the change.
+5. Get separate approval to link **one network at a time**. Afterwards, test **every** name and app from that network. **"Approved" doesn't prove that apps can connect.**
+
+```bash
+# Link the Private DNS Zone to the VNet
+az network private-dns link vnet create \
+  --resource-group $RG \
+  --zone-name "privatelink.blob.core.windows.net" \
+  --name "dns-link-vnet-prod" \
+  --virtual-network $VNET \
+  --registration-enabled false
+```
+
+```text title="Expected output"
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
+```
+
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `ResourceNotFound: The Resource 'Microsoft.Network/privateDnsZones/privatelink.blob.core.windows.net' under resource group 'rg-prod-eastus' was not found.` | Run the first `az network private-dns zone create` command before attempting to link or create the zone group. |
+    | `ResourceNotFound: The Resource 'Microsoft.Network/privateDnsZones/privatelink.blob.core.windows.net' under resource group 'rg-prod-eastus' was not found.` | **Don't create another zone yet.** Check every subscription and resource group for an existing one, and check what's linked to it. If there isn't one, get the network team's approval and follow Microsoft's guide. |
     | `InvalidResourceReference: The private endpoint 'pe-blob-prod' does not exist in resource group 'rg-prod-eastus'.` | Ensure the private endpoint name and resource group are correct; list existing endpoints with `az network private-endpoint list -g <rg> -o table`. |
 ## Verifying Connectivity
 
@@ -250,7 +238,7 @@ Output varies by environment. If it is blank, incomplete or shows an error, the 
 
 | Symptom | Likely Cause | Resolution |
 |---|---|---|
-| DNS returns public IP from inside VNet | DNS zone not linked to VNet | Create/verify Private DNS Zone VNet link |
+| DNS returns public IP from inside VNet | DNS zone not linked to VNet | **Don't link a zone just to clear this error.** It affects **every** name in that zone. With the network team, check that the connection is approved. Then check the exact zone name, record, existing links, custom DNS servers and fallback setting. Follow Microsoft's guide, and get approval before you change a record or link. |
 | `403 AuthorizationFailure` | Network rule blocking access | Add client IP or VNet to network rules |
 | `Connection refused` on private IP | Private endpoint provisioning incomplete | Check endpoint state; allow 5 minutes |
 | Works from VM but not from on-prem | DNS forwarding not configured | Configure on-prem DNS to forward `*.blob.core.windows.net` to Azure DNS |

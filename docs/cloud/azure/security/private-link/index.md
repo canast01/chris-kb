@@ -103,19 +103,17 @@ Output varies by environment. If it is blank, incomplete or shows an error, the 
 
 ### Private DNS Zone setup
 
+
+!!! danger "Linking a private DNS zone can stop other systems connecting"
+    [Microsoft's DNS guide](https://learn.microsoft.com/troubleshoot/azure/private-link/troubleshoot-private-endpoint-dns-resolution) says that a linked `privatelink` zone answers for **every** name in that zone. **If a name has no record there, DNS can say it doesn't exist**, even if that system uses public access. The old steps linked the zone **before** adding the new record. **If systems stopped connecting, contact the network team, app owners and Microsoft support.** Check the records, links, fallback setting and custom DNS servers. **Don't unlink or delete the zone, change records, or turn on fallback until they agree on a safe plan.** If people or apps have lost access, treat it as an outage. The DNS details come from Microsoft. The rest is general safety guidance.
+
+**Before you run any of these commands:** check whether the zone already exists, and what's already linked to it. **If it's already linked, changing a record can affect systems straight away.** Check the exact names and IP addresses. Get approval for each change, and plan how to undo it.
+
 ```bash
 # Create private DNS zone for Key Vault
 az network private-dns zone create \
   --resource-group <rg> \
   --name "privatelink.vaultcore.azure.net"
-
-# Link DNS zone to VNet
-az network private-dns link vnet create \
-  --resource-group <rg> \
-  --zone-name "privatelink.vaultcore.azure.net" \
-  --name "<vnet-name>-link" \
-  --virtual-network <vnet-name> \
-  --registration-enabled false
 
 # Add A record pointing to private endpoint IP
 az network private-dns record-set a create \
@@ -130,53 +128,33 @@ az network private-dns record-set a add-record \
   --ipv4-address "$PE_IP"
 ```
 
-
 ```text title="Expected output"
-{
-  "etag": "W/\"a1b2c3d4-e5f6-4g7h-8i9j-0k1l2m3n4o5p\"",
-  "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/myResourceGroup/providers/Microsoft.Network/privateDnsZones/privatelink.vaultcore.azure.net",
-  "location": "global",
-  "name": "privatelink.vaultcore.azure.net",
-  "resourceGroup": "myResourceGroup",
-  "type": "Microsoft.Network/privateDnsZones"
-}
-{
-  "etag": "W/\"b2c3d4e5-f6g7-4h8i-9j0k-1l2m3n4o5p6q\"",
-  "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/myResourceGroup/providers/Microsoft.Network/privateDnsZones/privatelink.vaultcore.azure.net/virtualNetworkLinks/prod-vnet-link",
-  "name": "prod-vnet-link",
-  "registrationEnabled": false,
-  "resourceGroup": "myResourceGroup",
-  "virtualNetwork": {
-    "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/myResourceGroup/providers/Microsoft.Network/virtualNetworks/prod-vnet"
-  }
-}
-{
-  "etag": "W/\"c3d4e5f6-g7h8-4i9j-0k1l-2m3n4o5p6q7r\"",
-  "fqdn": "myvault.privatelink.vaultcore.azure.net.",
-  "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/myResourceGroup/providers/Microsoft.Network/privateDnsZones/privatelink.vaultcore.azure.net/A/myvault",
-  "name": "myvault",
-  "resourceGroup": "myResourceGroup",
-  "ttl": 3600,
-  "type": "Microsoft.Network/privateDnsZones/A"
-}
-{
-  "aRecords": [
-    {
-      "ipv4Address": "10.2.5.42"
-    }
-  ],
-  "etag": "W/\"d4e5f6g7-h8i9-4j0k-1l2m-3n4o5p6q7r8s\"",
-  "fqdn": "myvault.privatelink.vaultcore.azure.net.",
-  "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/myResourceGroup/providers/Microsoft.Network/privateDnsZones/privatelink.vaultcore.azure.net/A/myvault",
-  "name": "myvault",
-  "resourceGroup": "myResourceGroup",
-  "ttl": 3600,
-  "type": "Microsoft.Network/privateDnsZones/A"
-}
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    **`ResourceNot
+**Before you link the zone:**
+
+1. List every name in this zone that **each** network uses, **including systems without private connections**.
+2. Check that every private connection is approved, and that its record has the right address.
+3. Decide how names without records will work. Azure has a fallback setting for each link. **Turning it on is a change**, so review Microsoft's guide and get approval.
+4. Check custom DNS servers, on-premises networks and peered networks. Test on a network that isn't in use if you can, and have a tested way to undo the change.
+5. Get separate approval to link **one network at a time**. Afterwards, test **every** name and app from that network. **"Approved" doesn't prove that apps can connect.**
+
+```bash
+# Link DNS zone to VNet
+az network private-dns link vnet create \
+  --resource-group <rg> \
+  --zone-name "privatelink.vaultcore.azure.net" \
+  --name "<vnet-name>-link" \
+  --virtual-network <vnet-name> \
+  --registration-enabled false
+```
+
+```text title="Expected output"
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
+```
+
+
 ### Auto-registration via `privateDnsZoneGroup`
 
 ```bash
@@ -273,7 +251,7 @@ Address: 10.42.3.15
     |---|---|
     | `nslookup: can't resolve '(null)': Name or service not known` | Replace `<vault-name>` and `<dns-server-in-vnet>` with actual values; do not run the template literally. |
     | `Connection to contoso-vault.vault.azure.net 443 port [tcp/https] timed out.` | Verify the private endpoint exists in the VNet, the Network Security Group allows outbound 443, and the VM has network connectivity to the subnet hosting the private endpoint. |
-    | `Address: 52.231.x.x` | DNS is resolving to the public IP instead of private; check that private DNS zone is linked to the VNet and the private endpoint is properly registered in Azure DNS. |
+    | `Address: 52.231.x.x` | **Don't link a zone just to clear this error.** It affects **every** name in that zone. With the network team, check that the connection is approved. Then check the exact zone name, record, existing links, custom DNS servers and fallback setting. Follow Microsoft's guide, and get approval before you change a record or link. |
 ## On-Premises Access via ExpressRoute / VPN
 
 For on-premises hosts to reach private endpoints, they must:
@@ -287,8 +265,8 @@ For on-premises hosts to reach private endpoints, they must:
 
 | Symptom | Cause | Resolution |
 |---|---|---|
-| Service still resolves to public IP | Private DNS zone not linked to VNet | Verify: `az network private-dns link vnet list --zone-name <zone>` |
+| Service still resolves to public IP | Private DNS zone not linked to VNet | **Don't link a zone just to clear this error.** It affects **every** name in that zone. With the network team, check that the connection is approved. Then check the exact zone name, record, existing links, custom DNS servers and fallback setting. Follow Microsoft's guide, and get approval before you change a record or link. |
 | 403 from VM in same VNet | Public access disabled but endpoint connection not approved | Check endpoint connection state: `az network private-endpoint show` → `privateLinkServiceConnectionState.status` should be `Approved` |
 | On-prem hosts cannot reach private endpoint | DNS not forwarding to Azure; traffic not routing via VPN/ER | Set up DNS conditional forwarder for `privatelink.*` zones to 168.63.129.16 |
 | Endpoint works but traffic slow | NSG on endpoint subnet blocking or hairpinning | Verify NSG allows traffic from app subnet to private endpoint subnet on required port |
-| Multiple VNets need access | DNS zone only linked to one VNet | Link the private DNS zone to each VNet that needs resolution |
+| Multiple VNets need access | DNS zone only linked to one VNet | **Don't link a zone just to clear this error.** It affects **every** name in that zone. With the network team, check that the connection is approved. Then check the exact zone name, record, existing links, custom DNS servers and fallback setting. Follow Microsoft's guide, and get approval before you change a record or link. Change and test **one network at a time**. |

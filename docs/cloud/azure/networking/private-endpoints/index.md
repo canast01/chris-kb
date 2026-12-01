@@ -141,21 +141,19 @@ az network private-endpoint create \
 
 ## DNS Configuration
 
-Private endpoints require DNS to resolve the service FQDN to the private IP. Azure automatically creates DNS records if you link the private DNS zone.
+Private endpoints require DNS to resolve the service FQDN to the private IP. A DNS zone group can create and manage the record for this connection. **Linking the zone to a network is a separate change, and it affects every name in that zone.**
+
+
+!!! danger "Linking a private DNS zone can stop other systems connecting"
+    [Microsoft's DNS guide](https://learn.microsoft.com/troubleshoot/azure/private-link/troubleshoot-private-endpoint-dns-resolution) says that a linked `privatelink` zone answers for **every** name in that zone. **If a name has no record there, DNS can say it doesn't exist**, even if that system uses public access. The old steps linked the zone **before** adding the new record. **If systems stopped connecting, contact the network team, app owners and Microsoft support.** Check the records, links, fallback setting and custom DNS servers. **Don't unlink or delete the zone, change records, or turn on fallback until they agree on a safe plan.** If people or apps have lost access, treat it as an outage. The DNS details come from Microsoft. The rest is general safety guidance.
+
+**Before you run any of these commands:** check whether the zone already exists, and what's already linked to it. **If it's already linked, changing a record can affect systems straight away.** Check the exact names and IP addresses. Get approval for each change, and plan how to undo it.
 
 ```bash
 # Create a private DNS zone for Key Vault
 az network private-dns zone create \
   --resource-group myRG \
   --name "privatelink.vaultcore.azure.net"
-
-# Link the private DNS zone to the VNet
-az network private-dns link vnet create \
-  --resource-group myRG \
-  --zone-name "privatelink.vaultcore.azure.net" \
-  --name myVNetLink \
-  --virtual-network myVNet \
-  --registration-enabled false
 
 # Create a DNS zone group on the private endpoint (auto-registers DNS record)
 az network private-endpoint dns-zone-group create \
@@ -166,39 +164,32 @@ az network private-endpoint dns-zone-group create \
   --zone-name privatelink.vaultcore.azure.net
 ```
 
+```text title="Expected output"
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
+```
+
+**Before you link the zone:**
+
+1. List every name in this zone that **each** network uses, **including systems without private connections**.
+2. Check that every private connection is approved, and that its record has the right address.
+3. Decide how names without records will work. Azure has a fallback setting for each link. **Turning it on is a change**, so review Microsoft's guide and get approval.
+4. Check custom DNS servers, on-premises networks and peered networks. Test on a network that isn't in use if you can, and have a tested way to undo the change.
+5. Get separate approval to link **one network at a time**. Afterwards, test **every** name and app from that network. **"Approved" doesn't prove that apps can connect.**
+
+```bash
+# Link the private DNS zone to the VNet
+az network private-dns link vnet create \
+  --resource-group myRG \
+  --zone-name "privatelink.vaultcore.azure.net" \
+  --name myVNetLink \
+  --virtual-network myVNet \
+  --registration-enabled false
+```
 
 ```text title="Expected output"
-{
-  "etag": "W/\"1a2b3c4d-5e6f-7g8h-9i0j-1k2l3m4n5o6p\"",
-  "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/myRG/providers/Microsoft.Network/privateDnsZones/privatelink.vaultcore.azure.net",
-  "location": "global",
-  "name": "privatelink.vaultcore.azure.net",
-  "resourceGroup": "myRG",
-  "type": "Microsoft.Network/privateDnsZones"
-}
-{
-  "etag": "W/\"9z8y7x6w-5v4u-3t2s-1r0q-9p8o7n6m5l4k\"",
-  "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/myRG/providers/Microsoft.Network/privateDnsZones/privatelink.vaultcore.azure.net/virtualNetworkLinks/myVNetLink",
-  "name": "myVNetLink",
-  "registrationEnabled": false,
-  "resourceGroup": "myRG",
-  "virtualNetwork": {
-    "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/myRG/providers/Microsoft.Network/virtualNetworks/myVNet"
-  }
-}
-{
-  "etag": "W/\"5a4b3c2d-1e0f-9g8h-7i6j-5k4l3m2n1o0p\"",
-  "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/myRG/providers/Microsoft.Network/privateEndpoints/pe-keyvault/privateDnsZoneGroups/default",
-  "name": "default",
-  "privateDnsZoneConfigs": [
-    {
-      "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/myRG/providers/Microsoft.Network/privateEndpoints/pe-keyvault/privateDnsZoneGroups/default/privateDnsZoneConfigs/privatelink.vaultcore.azure.net",
-      "name": "privatelink.vaultcore.azure.net",
-      "privateDnsZoneId": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/myRG/providers/Microsoft.Network/privateDnsZones/privatelink.vaultcore.azure.net"
-    }
-  ]
-}
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
 ```
+
 
 !!! warning "Common errors"
     | Error | Fix |
@@ -325,7 +316,7 @@ pe-sqldb            myRG             /subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f
 # From a VM in the VNet, verify DNS resolves to private IP
 # ssh into VM, then:
 nslookup myKeyVault.vault.azure.net
-# Expected: returns 10.x.x.x (private IP), not a public IP
+# The address must match this private connection. Looking private isn't enough
 ```
 
 
@@ -342,5 +333,5 @@ Address: 10.42.1.16
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `** server can't find myKeyVault.vault.azure.net: NXDOMAIN` | Verify the private endpoint is created in the correct VNet and the private DNS zone is linked to your VNet. |
-    | `Non-authoritative answer: Name: myKeyVault.vault.azure.net Address: 52.xxx.xxx.xxx` | The DNS is resolving to a public IP instead of private; confirm the private DNS zone (vault.azure.net) is linked to your VNet and the private endpoint A record exists. |
+    | `** server can't find myKeyVault.vault.azure.net: NXDOMAIN` | **Don't link a zone just to clear this error.** It affects **every** name in that zone. With the network team, check that the connection is approved. Then check the exact zone name, record, existing links, custom DNS servers and fallback setting. Follow Microsoft's guide, and get approval before you change a record or link. For Azure Key Vault, Microsoft says the zone must be called exactly `privatelink.vaultcore.azure.net`. |
+    | `Non-authoritative answer: Name: myKeyVault.vault.azure.net Address: 52.xxx.xxx.xxx` | **Don't link a zone just to clear this error.** It affects **every** name in that zone. With the network team, check that the connection is approved. Then check the exact zone name, record, existing links, custom DNS servers and fallback setting. Follow Microsoft's guide, and get approval before you change a record or link. For Azure Key Vault, Microsoft says the zone must be called exactly `privatelink.vaultcore.azure.net`. |

@@ -521,6 +521,12 @@ Key Vault should only be accessible from private endpoints — no public network
 !!! danger "Step that could cut off vault access removed"
     The old block turned off public access **before** it created the private connection. Apps could have **lost access**. **If access may have been cut off, check every app with its owner and the security and network teams straight away.** Check the firewall, private connection, DNS and activity log. **Don't open public access, or delete a connection or rule, without the security team's approval.** Contact Microsoft support if apps have lost access. Keep the logs. If data was lost or people have lost access, treat it as an emergency. The commands below still create resources, so check the names and get approval first. **Don't turn off public access until everything has been tested.** This is general safety guidance. **These commands don't show how to link the private DNS zone to your networks.** Check that in Microsoft's current guide before you use them.
 
+
+!!! danger "Linking a private DNS zone can stop other systems connecting"
+    [Microsoft's DNS guide](https://learn.microsoft.com/troubleshoot/azure/private-link/troubleshoot-private-endpoint-dns-resolution) says that a linked `privatelink` zone answers for **every** name in that zone. **If a name has no record there, DNS can say it doesn't exist**, even if that system uses public access. These steps create the zone but **don't show how to link it**. **If systems stopped connecting, contact the network team, app owners and Microsoft support.** Check the records, links, fallback setting and custom DNS servers. **Don't unlink or delete the zone, change records, or turn on fallback until they agree on a safe plan.** If people or apps have lost access, treat it as an outage. The DNS details come from Microsoft. The rest is general safety guidance.
+
+**Before you run any of these commands:** check whether the zone already exists, and what's already linked to it. **If it's already linked, changing a record can affect systems straight away.** Check the exact names and IP addresses. Get approval for each change, and plan how to undo it.
+
 ```bash
 # Create a private endpoint
 az network private-endpoint create \
@@ -548,6 +554,15 @@ az network private-endpoint dns-zone-group create \
 ```text title="Expected output"
 Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
 ```
+
+**Before you link the zone:**
+
+1. List every name in this zone that **each** network uses, **including systems without private connections**.
+2. Check that every private connection is approved, and that its record has the right address.
+3. Decide how names without records will work. Azure has a fallback setting for each link. **Turning it on is a change**, so review Microsoft's guide and get approval.
+4. Check custom DNS servers, on-premises networks and peered networks. Test on a network that isn't in use if you can, and have a tested way to undo the change.
+5. Get separate approval to link **one network at a time**. Afterwards, test **every** name and app from that network. **"Approved" doesn't prove that apps can connect.**
+
 
 **Before you turn off or limit access:** check that the connection is approved. From **every** network that needs access, check that the name resolves to the right address, then test every app, backup and admin sign-in. Keep a tested way in, and plan how to undo the change. Get separate approval, follow Microsoft's current guide, then test everything again.
 

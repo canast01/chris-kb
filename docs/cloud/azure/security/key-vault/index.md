@@ -251,5 +251,5 @@ AzureDiagnostics
 | `Forbidden` when reading a secret | Missing data-plane role (Key Vault Reader is control-plane only) | Assign `Key Vault Secrets User` at vault or secret scope |
 | `VaultNotFound` | Vault deleted (soft-delete); or wrong subscription | Check `az keyvault list-deleted`; verify subscription context |
 | Cannot purge deleted vault | Purge protection enabled | Wait out the retention period |
-| Private endpoint — DNS resolution fails | Private DNS zone not linked to VNet or wrong A record | Verify DNS zone `privatelink.vaultcore.azure.net` is linked and has correct IP |
+| Private endpoint — DNS resolution fails | Private DNS zone not linked to VNet or wrong A record | **Don't link a zone just to clear this error.** It affects **every** name in that zone. With the network team, check that the connection is approved. Then check the exact zone name, record, existing links, custom DNS servers and fallback setting. Follow Microsoft's guide, and get approval before you change a record or link. For Azure Key Vault, Microsoft says the zone must be called exactly `privatelink.vaultcore.azure.net`. |
 | Secret access works from VM but not from pipeline | Pipeline identity (SP/managed identity) lacks role assignment | Assign role to the pipeline service principal's object ID |

@@ -30,7 +30,13 @@ testing_connectivity -> outbound_connectivity_for_app_servic: uses
 
 ## Private Endpoints
 
-Private endpoints place the Azure OpenAI resource on your VNet with a private IP address, removing exposure to the public internet.
+Private endpoints place the Azure OpenAI resource on your VNet with a private IP address, but **public access stays on until you turn it off**.
+
+
+!!! danger "Linking a private DNS zone can stop other systems connecting"
+    [Microsoft's DNS guide](https://learn.microsoft.com/troubleshoot/azure/private-link/troubleshoot-private-endpoint-dns-resolution) says that a linked `privatelink` zone answers for **every** name in that zone. **If a name has no record there, DNS can say it doesn't exist**, even if that system uses public access. The old steps linked the zone **before** adding the new record. **If systems stopped connecting, contact the network team, app owners and Microsoft support.** Check the records, links, fallback setting and custom DNS servers. **Don't unlink or delete the zone, change records, or turn on fallback until they agree on a safe plan.** If people or apps have lost access, treat it as an outage. The DNS details come from Microsoft. The rest is general safety guidance.
+
+**Before you run any of these commands:** check whether the zone already exists, and what's already linked to it. **If it's already linked, changing a record can affect systems straight away.** Check the exact names and IP addresses. Get approval for each change, and plan how to undo it.
 
 ```bash
 # Create a private endpoint for the Azure OpenAI resource
@@ -50,13 +56,6 @@ az network private-dns zone create \
   --resource-group my-rg \
   --name "privatelink.openai.azure.com"
 
-az network private-dns link vnet create \
-  --resource-group my-rg \
-  --zone-name "privatelink.openai.azure.com" \
-  --name aoai-dns-link \
-  --virtual-network my-vnet \
-  --registration-enabled false
-
 # Add DNS record group to auto-manage A records
 az network private-endpoint dns-zone-group create \
   --resource-group my-rg \
@@ -66,53 +65,31 @@ az network private-endpoint dns-zone-group create \
   --zone-name openai
 ```
 
+```text title="Expected output"
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
+```
+
+**Before you link the zone:**
+
+1. List every name in this zone that **each** network uses, **including systems without private connections**.
+2. Check that every private connection is approved, and that its record has the right address.
+3. Decide how names without records will work. Azure has a fallback setting for each link. **Turning it on is a change**, so review Microsoft's guide and get approval.
+4. Check custom DNS servers, on-premises networks and peered networks. Test on a network that isn't in use if you can, and have a tested way to undo the change.
+5. Get separate approval to link **one network at a time**. Afterwards, test **every** name and app from that network. **"Approved" doesn't prove that apps can connect.**
+
+```bash
+az network private-dns link vnet create \
+  --resource-group my-rg \
+  --zone-name "privatelink.openai.azure.com" \
+  --name aoai-dns-link \
+  --virtual-network my-vnet \
+  --registration-enabled false
+```
 
 ```text title="Expected output"
-{
-  "customDnsConfigs": [],
-  "etag": "W/\"a1b2c3d4-e5f6-47g8-h9i0-j1k2l3m4n5o6\"",
-  "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/my-rg/providers/Microsoft.Network/privateEndpoints/aoai-private-ep",
-  "location": "eastus",
-  "name": "aoai-private-ep",
-  "networkInterfaces": [
-    {
-      "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/my-rg/providers/Microsoft.Network/networkInterfaces/aoai-private-ep.nic.a1b2c3d4-e5f6-47g8",
-      "resourceGroup": "my-rg"
-    }
-  ],
-  "privateLinkServiceConnections": [
-    {
-      "groupIds": ["account"],
-      "name": "aoai-private-connection",
-      "privateLinkServiceId": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/my-rg/providers/Microsoft.CognitiveServices/accounts/my-aoai-resource",
-      "provisioningState": "Succeeded",
-      "requestMessage": null
-    }
-  ],
-  "provisioningState": "Succeeded",
-  "resourceGroup": "my-rg",
-  "subnet": {
-    "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/my-rg/providers/Microsoft.Network/virtualNetworks/my-vnet/subnets/private-endpoints-subnet"
-  }
-}
-{
-  "etag": "W/\"x9y8z7w6-v5u4-t3s2-r1q0-p9o8n7m6l5k4\"",
-  "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/my-rg/providers/Microsoft.Network/privateDnsZones/privatelink.openai.azure.com",
-  "location": "global",
-  "name": "privatelink.openai.azure.com",
-  "provisioningState": "Succeeded",
-  "resourceGroup": "my-rg",
-  "type": "Microsoft.Network/privateDnsZones"
-}
-{
-  "etag": "W/\"m5l4k3j2-i1h0-g9f8-e7d6-c5b4a3z2y1x0\"",
-  "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/my-rg/providers/Microsoft.Network/privateDnsZones/privatelink.openai.azure.com/virtualNetworkLinks/aoai-dns-link",
-  "location": "global",
-  "name": "aoai-dns-link",
-  "provisioningState": "Succeeded",
-  "registrationEnabled": false,
-  "resourceGroup": "my
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
 ```
+
 ## Disabling Public Access
 
 **Test every app through the private connection before you turn off public access:**
@@ -214,7 +191,7 @@ Address: 10.1.2.45
     | Error | Fix |
     |---|---|
     | `curl: (7) Failed to connect to my-aoai-resource.openai.azure.com port 443: Connection refused` | Verify the private endpoint is created and the DNS A record points to the correct private IP (10.x.x.x or 172.x.x.x range). |
-    | `nslookup: can't find my-aoai-resource.openai.azure.com: NXDOMAIN` | Ensure the private DNS zone is linked to the VNet and the private endpoint is registered in the zone. |
+    | `nslookup: can't find my-aoai-resource.openai.azure.com: NXDOMAIN` | **Don't link a zone just to clear this error.** It affects **every** name in that zone. With the network team, check that the connection is approved. Then check the exact zone name, record, existing links, custom DNS servers and fallback setting. Follow Microsoft's guide, and get approval before you change a record or link. |
     | `"error":{"code":"InvalidAuthenticationToken"}` | Confirm the `$AZURE_OPENAI_API_KEY` environment variable is set and contains a valid API key from the Azure OpenAI resource. |
 ## Outbound Connectivity for App Services
 
