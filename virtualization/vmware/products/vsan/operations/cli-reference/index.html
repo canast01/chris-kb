@@ -2684,17 +2684,6 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#remove-a-disk-group" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Remove a Disk Group
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#disk-group-health" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -9626,7 +9615,7 @@ Commonly used ESXi shell and PowerCLI commands for managing and troubleshooting 
 </tr>
 <tr>
 <td>Remove disk group</td>
-<td><code>esxcli vsan storage remove -s &lt;ssd_naa&gt;</code></td>
+<td>No command shown. Read <a href="#evacuate-before-removal">this warning</a> first</td>
 </tr>
 <tr>
 <td>Performance service status</td>
@@ -9887,102 +9876,27 @@ Cluster → Monitor → vSAN → Skyline Health</p>
 </table>
 </div>
 <h3 id="evacuate-before-removal">Evacuate Before Removal<a class="headerlink" href="#evacuate-before-removal" title="Permanent link">&para;</a></h3>
-<p>Always evacuate data before removing a disk — otherwise object components go absent. <code>esxcli</code> has no standalone evacuate command: check the impact with the evacuation pre-check, then evacuate as part of the removal with <code>-m evacuateAllData</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Pre-check: what it takes to evacuate this disk, disk group or host</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>evacuation<span class="w"> </span>precheck<span class="w"> </span>-e<span class="w"> </span>&lt;device_naa&gt;
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># Remove the disk and evacuate all of its data first</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>storage<span class="w"> </span>remove<span class="w"> </span>-d<span class="w"> </span>&lt;device_naa&gt;<span class="w"> </span>-m<span class="w"> </span>evacuateAllData
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="c1"># Check resync progress during evacuation</span>
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>list
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="c1"># Confirm no remaining data on disk</span>
-<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>storage<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>&lt;device_naa&gt;
+<div class="admonition danger">
+<p class="admonition-title">Removing a disk doesn't move its data first by default</p>
+<p>In Broadcom's esxcli 9.0 reference, <code>esxcli vsan storage remove</code> uses <strong><code>noAction</code></strong> unless you set <code>-m</code>. That means vSAN data <strong>isn't moved off</strong> before the disk is removed. With <code>-s</code>, it removes the cache SSD and <strong>every capacity disk</strong> behind it. We haven't checked other versions. Source: <a href="https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html">Broadcom esxcli reference</a>.</p>
+<p>This page used to say that vSAN moved the data first. <strong>That was wrong, so don't use saved copies of the removal commands.</strong> Don't remove a disk if any object is degraded, absent or inaccessible, or if you aren't sure. Protect the current data first, then contact Broadcom support. Use the guide for your exact version, and check whether the cluster uses vSAN OSA or ESA. Have a second person check the host and disk ID, and get approval from the data owner. This is a general safety rule, not a vendor procedure.</p>
+</div>
+<p>This command only shows what moving the data would involve. It doesn't move any data, and its result doesn't prove that it's safe to remove a disk:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>evacuation<span class="w"> </span>precheck<span class="w"> </span>-e<span class="w"> </span>&lt;device_naa&gt;
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Device naa.5001405a1b2c3d4e is not a vSAN disk</code></td>
-<td>Verify the device NAA identifier is correct by running <code>esxcli vsan storage list</code> and matching the exact device name.</td>
-</tr>
-<tr>
-<td><code>Error: Evacuation failed — insufficient free space on cluster</code></td>
-<td>Ensure the cluster has at least 30% free capacity before evacuating; add hosts or expand existing disks if needed.</td>
-</tr>
-<tr>
-<td><code>Error: Device is in use by another operation</code></td>
-<td>Wait for any ongoing rebalancing or maintenance operations to complete, or check <code>esxcli vsan debug resync list</code> for blocking tasks.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="admonition danger">
-<p class="admonition-title">Removes entire disk group — triggers rebuild</p>
-<p><code>esxcli vsan storage remove -s</code> removes the cache SSD and all associated capacity disks as a unit. All vSAN objects on that disk group are evacuated to other nodes before removal. Do not run if the cluster has degraded objects or insufficient free space (&lt; 25%). Always verify with <code>esxcli vsan health cluster list</code> before proceeding.</p>
-</div>
-<h3 id="remove-a-disk-group">Remove a Disk Group<a class="headerlink" href="#remove-a-disk-group" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Remove a cache SSD (removes entire disk group — evacuate first)</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>storage<span class="w"> </span>remove<span class="w"> </span>-s<span class="w"> </span>&lt;ssd_naa&gt;
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c1"># Remove a single capacity disk from a group</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>storage<span class="w"> </span>remove<span class="w"> </span>-d<span class="w"> </span>&lt;capacity_naa&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>Removing disk group with cache SSD naa.5001b1c58d2e4f9a...
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>Evacuation in progress: 45% complete
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>Disk group removal initiated successfully
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>VSAN cluster rebalancing started
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>Removing capacity disk naa.5001b1c58d2e4f9b from disk group...
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>Capacity disk removal initiated successfully
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>Resyncing remaining disks in group
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Disk group is not empty. Please evacuate data before removal.</code></td>
-<td>Run <code>esxcli vsan debug evacuation precheck -e &lt;ssd_naa&gt;</code>, then remove with <code>esxcli vsan storage remove -s &lt;ssd_naa&gt; -m evacuateAllData</code>.</td>
-</tr>
-<tr>
-<td><code>Error: Invalid NAA identifier &lt;ssd_naa&gt;. Disk not found.</code></td>
-<td>Verify the correct NAA ID using <code>esxcli vsan storage list</code> and ensure you're using the full naa.* format.</td>
-</tr>
-<tr>
-<td><code>Error: Cannot remove capacity disk while rebalancing is in progress.</code></td>
-<td>Wait for the current rebalancing operation to complete using <code>esxcli vsan cluster get</code> before attempting removal.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h3 id="disk-group-health">Disk Group Health<a class="headerlink" href="#disk-group-health" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># Check for degraded or absent components</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span>healthy
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="c1"># vSAN health check — disk layer</span>
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>health<span class="w"> </span>cluster<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>disk
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>
-<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a><span class="c1"># Object health summary</span>
-<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>health<span class="w"> </span>summary<span class="w"> </span>get
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Check for degraded or absent components</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span>healthy
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c1"># vSAN health check — disk layer</span>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>health<span class="w"> </span>cluster<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>disk
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>
+<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="c1"># Object health summary</span>
+<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>health<span class="w"> </span>summary<span class="w"> </span>get
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -10040,13 +9954,13 @@ Cluster → Monitor → vSAN → Skyline Health</p>
 <h2 id="networking-vsan-vmkernel">Networking (vSAN VMkernel)<a class="headerlink" href="#networking-vsan-vmkernel" title="Permanent link">&para;</a></h2>
 <p>vSAN requires a dedicated VMkernel adapter tagged for vSAN traffic. All hosts in the cluster communicate via this interface using unicast (since vSAN 6.6). MTU should be 9000 (jumbo frames) end-to-end for best performance.</p>
 <h3 id="vsan-vmkernel-adapters">vSAN VMkernel Adapters<a class="headerlink" href="#vsan-vmkernel-adapters" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># List VMkernel adapters tagged for vSAN traffic</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>network<span class="w"> </span>list
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="c1"># Unicast agent list — shows the peer IPs this host sends vSAN traffic to</span>
-<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>cluster<span class="w"> </span>unicastagent<span class="w"> </span>list
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># List VMkernel adapters tagged for vSAN traffic</span>
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>network<span class="w"> </span>list
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="c1"># Unicast agent list — shows the peer IPs this host sends vSAN traffic to</span>
+<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>cluster<span class="w"> </span>unicastagent<span class="w"> </span>list
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -10071,10 +9985,10 @@ Cluster → Monitor → vSAN → Skyline Health</p>
 </div>
 <h3 id="connectivity-test">Connectivity Test<a class="headerlink" href="#connectivity-test" title="Permanent link">&para;</a></h3>
 <p><code>esxcli vsan</code> has no network test command. Use the vSAN network performance test from PowerCLI (or the vSAN health network checks), and <code>vmkping</code> for per-peer checks:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="c"># vSAN network performance test across the cluster (PowerCLI, VMware.VimAutomation.Storage)</span>
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a><span class="nb">Test-VsanNetworkPerformance</span> <span class="n">-Cluster</span> <span class="p">&lt;</span><span class="n">cluster</span><span class="p">&gt;</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c"># vSAN network performance test across the cluster (PowerCLI, VMware.VimAutomation.Storage)</span>
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="nb">Test-VsanNetworkPerformance</span> <span class="n">-Cluster</span> <span class="p">&lt;</span><span class="n">cluster</span><span class="p">&gt;</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>Output varies; see the cmdlet help in VMware.VimAutomation.Storage: https://www.powershellgallery.com/packages/VMware.VimAutomation.Storage/13.5.2.25952617
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>Output varies; see the cmdlet help in VMware.VimAutomation.Storage: https://www.powershellgallery.com/packages/VMware.VimAutomation.Storage/13.5.2.25952617
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -10102,25 +10016,25 @@ Cluster → Monitor → vSAN → Skyline Health</p>
 </table>
 </div>
 <h3 id="verifying-vmkernel-tagging">Verifying VMkernel Tagging<a class="headerlink" href="#verifying-vmkernel-tagging" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="c1"># Confirm vmk is tagged for vSAN</span>
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>tag<span class="w"> </span>get<span class="w"> </span>-i<span class="w"> </span>vmk2
-<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>
-<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a><span class="c1"># Expected output includes: VSAN</span>
-<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a>
-<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a><span class="c1"># Add vSAN tag to a VMkernel (if missing)</span>
-<a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>tag<span class="w"> </span>add<span class="w"> </span>-i<span class="w"> </span>vmk2<span class="w"> </span>-t<span class="w"> </span>VSAN
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="c1"># Confirm vmk is tagged for vSAN</span>
+<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>tag<span class="w"> </span>get<span class="w"> </span>-i<span class="w"> </span>vmk2
+<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>
+<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a><span class="c1"># Expected output includes: VSAN</span>
+<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a>
+<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a><span class="c1"># Add vSAN tag to a VMkernel (if missing)</span>
+<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>tag<span class="w"> </span>add<span class="w"> </span>-i<span class="w"> </span>vmk2<span class="w"> </span>-t<span class="w"> </span>VSAN
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>Name: vmk2
-<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>  IPv4 Address: 192.168.100.45
-<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>  IPv6 Address: ::1
-<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a>  Netstack Instance: vsan
-<a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a>  MAC Address: 00:50:56:c0:00:02
-<a id="__codelineno-23-6" name="__codelineno-23-6" href="#__codelineno-23-6"></a>  MTU: 1500
-<a id="__codelineno-23-7" name="__codelineno-23-7" href="#__codelineno-23-7"></a>  TSO MSS: 65535
-<a id="__codelineno-23-8" name="__codelineno-23-8" href="#__codelineno-23-8"></a>  Enabled: true
-<a id="__codelineno-23-9" name="__codelineno-23-9" href="#__codelineno-23-9"></a>  Broadcast: true
-<a id="__codelineno-23-10" name="__codelineno-23-10" href="#__codelineno-23-10"></a>  Tags: VSAN
-<a id="__codelineno-23-11" name="__codelineno-23-11" href="#__codelineno-23-11"></a>(no output — command completes silently)
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>Name: vmk2
+<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>  IPv4 Address: 192.168.100.45
+<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>  IPv6 Address: ::1
+<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a>  Netstack Instance: vsan
+<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a>  MAC Address: 00:50:56:c0:00:02
+<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a>  MTU: 1500
+<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a>  TSO MSS: 65535
+<a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a>  Enabled: true
+<a id="__codelineno-21-9" name="__codelineno-21-9" href="#__codelineno-21-9"></a>  Broadcast: true
+<a id="__codelineno-21-10" name="__codelineno-21-10" href="#__codelineno-21-10"></a>  Tags: VSAN
+<a id="__codelineno-21-11" name="__codelineno-21-11" href="#__codelineno-21-11"></a>(no output — command completes silently)
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -10149,33 +10063,33 @@ Cluster → Monitor → vSAN → Skyline Health</p>
 </div>
 <h3 id="mtu-verification">MTU Verification<a class="headerlink" href="#mtu-verification" title="Permanent link">&para;</a></h3>
 <p>vSAN performs best with jumbo frames (MTU 9000) end-to-end:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="c1"># Check VMkernel MTU</span>
-<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A5<span class="w"> </span>vmk2
-<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>
-<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a><span class="c1"># Test large packet through physical switches (ping with don't-fragment)</span>
-<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk2<span class="w"> </span>-d<span class="w"> </span>-s<span class="w"> </span><span class="m">8972</span><span class="w"> </span>&lt;peer_vmk_ip&gt;
-<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a><span class="c1"># Expected: no packet loss. If loss occurs — switch or NIC MTU mismatch</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="c1"># Check VMkernel MTU</span>
+<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A5<span class="w"> </span>vmk2
+<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>
+<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a><span class="c1"># Test large packet through physical switches (ping with don't-fragment)</span>
+<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk2<span class="w"> </span>-d<span class="w"> </span>-s<span class="w"> </span><span class="m">8972</span><span class="w"> </span>&lt;peer_vmk_ip&gt;
+<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a><span class="c1"># Expected: no packet loss. If loss occurs — switch or NIC MTU mismatch</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>Name: vmk2
-<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>Enabled: true
-<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a>Connected: true
-<a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a>Portset: vSAN
-<a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a>MAC Address: 00:50:56:a1:2c:f4
-<a id="__codelineno-25-6" name="__codelineno-25-6" href="#__codelineno-25-6"></a>IPv4 Address: 192.168.100.42
-<a id="__codelineno-25-7" name="__codelineno-25-7" href="#__codelineno-25-7"></a>IPv4 Netmask: 255.255.255.0
-<a id="__codelineno-25-8" name="__codelineno-25-8" href="#__codelineno-25-8"></a>IPv6 Address: fe80::250:56ff:fea1:2cf4
-<a id="__codelineno-25-9" name="__codelineno-25-9" href="#__codelineno-25-9"></a>MTU: 9000
-<a id="__codelineno-25-10" name="__codelineno-25-10" href="#__codelineno-25-10"></a>TSO MSS: 65535
-<a id="__codelineno-25-11" name="__codelineno-25-11" href="#__codelineno-25-11"></a>NetStack Instance: vsan
-<a id="__codelineno-25-12" name="__codelineno-25-12" href="#__codelineno-25-12"></a>
-<a id="__codelineno-25-13" name="__codelineno-25-13" href="#__codelineno-25-13"></a>PING 192.168.100.43 (192.168.100.43): 8972 data bytes
-<a id="__codelineno-25-14" name="__codelineno-25-14" href="#__codelineno-25-14"></a>8980 bytes from 192.168.100.43: icmp_seq=0 time=1.234 ms
-<a id="__codelineno-25-15" name="__codelineno-25-15" href="#__codelineno-25-15"></a>8980 bytes from 192.168.100.43: icmp_seq=1 time=1.156 ms
-<a id="__codelineno-25-16" name="__codelineno-25-16" href="#__codelineno-25-16"></a>8980 bytes from 192.168.100.43: icmp_seq=2 time=1.289 ms
-<a id="__codelineno-25-17" name="__codelineno-25-17" href="#__codelineno-25-17"></a>8980 bytes from 192.168.100.43: icmp_seq=3 time=1.201 ms
-<a id="__codelineno-25-18" name="__codelineno-25-18" href="#__codelineno-25-18"></a>--- 192.168.100.43 statistics ---
-<a id="__codelineno-25-19" name="__codelineno-25-19" href="#__codelineno-25-19"></a>4 packets transmitted, 4 packets received, 0% packet loss
-<a id="__codelineno-25-20" name="__codelineno-25-20" href="#__codelineno-25-20"></a>round-trip min/avg/max = 1.156/1.220/1.289 ms
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>Name: vmk2
+<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>Enabled: true
+<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>Connected: true
+<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a>Portset: vSAN
+<a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a>MAC Address: 00:50:56:a1:2c:f4
+<a id="__codelineno-23-6" name="__codelineno-23-6" href="#__codelineno-23-6"></a>IPv4 Address: 192.168.100.42
+<a id="__codelineno-23-7" name="__codelineno-23-7" href="#__codelineno-23-7"></a>IPv4 Netmask: 255.255.255.0
+<a id="__codelineno-23-8" name="__codelineno-23-8" href="#__codelineno-23-8"></a>IPv6 Address: fe80::250:56ff:fea1:2cf4
+<a id="__codelineno-23-9" name="__codelineno-23-9" href="#__codelineno-23-9"></a>MTU: 9000
+<a id="__codelineno-23-10" name="__codelineno-23-10" href="#__codelineno-23-10"></a>TSO MSS: 65535
+<a id="__codelineno-23-11" name="__codelineno-23-11" href="#__codelineno-23-11"></a>NetStack Instance: vsan
+<a id="__codelineno-23-12" name="__codelineno-23-12" href="#__codelineno-23-12"></a>
+<a id="__codelineno-23-13" name="__codelineno-23-13" href="#__codelineno-23-13"></a>PING 192.168.100.43 (192.168.100.43): 8972 data bytes
+<a id="__codelineno-23-14" name="__codelineno-23-14" href="#__codelineno-23-14"></a>8980 bytes from 192.168.100.43: icmp_seq=0 time=1.234 ms
+<a id="__codelineno-23-15" name="__codelineno-23-15" href="#__codelineno-23-15"></a>8980 bytes from 192.168.100.43: icmp_seq=1 time=1.156 ms
+<a id="__codelineno-23-16" name="__codelineno-23-16" href="#__codelineno-23-16"></a>8980 bytes from 192.168.100.43: icmp_seq=2 time=1.289 ms
+<a id="__codelineno-23-17" name="__codelineno-23-17" href="#__codelineno-23-17"></a>8980 bytes from 192.168.100.43: icmp_seq=3 time=1.201 ms
+<a id="__codelineno-23-18" name="__codelineno-23-18" href="#__codelineno-23-18"></a>--- 192.168.100.43 statistics ---
+<a id="__codelineno-23-19" name="__codelineno-23-19" href="#__codelineno-23-19"></a>4 packets transmitted, 4 packets received, 0% packet loss
+<a id="__codelineno-23-20" name="__codelineno-23-20" href="#__codelineno-23-20"></a>round-trip min/avg/max = 1.156/1.220/1.289 ms
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -10203,14 +10117,14 @@ Cluster → Monitor → vSAN → Skyline Health</p>
 </table>
 </div>
 <h3 id="network-configuration-commands">Network Configuration Commands<a class="headerlink" href="#network-configuration-commands" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="c1"># Add a vSAN VMkernel</span>
-<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>add<span class="w"> </span>-i<span class="w"> </span>vmk2
-<a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a>
-<a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a><span class="c1"># Remove a VMkernel from vSAN network config</span>
-<a id="__codelineno-26-5" name="__codelineno-26-5" href="#__codelineno-26-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>remove<span class="w"> </span>-i<span class="w"> </span>vmk2
+<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="c1"># Add a vSAN VMkernel</span>
+<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>add<span class="w"> </span>-i<span class="w"> </span>vmk2
+<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>
+<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a><span class="c1"># Remove a VMkernel from vSAN network config</span>
+<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>remove<span class="w"> </span>-i<span class="w"> </span>vmk2
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>(no output — command completes silently)
-<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>(no output — command completes silently)
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>(no output — command completes silently)
+<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>(no output — command completes silently)
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -10263,37 +10177,37 @@ Cluster → Monitor → vSAN → Skyline Health</p>
 <hr />
 <h2 id="powercli-vsan">PowerCLI — vSAN<a class="headerlink" href="#powercli-vsan" title="Permanent link">&para;</a></h2>
 <p>PowerCLI provides a scripting interface to vSAN via vCenter. Use this for automation, scheduled health checks, and capacity reporting across multiple clusters.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="c"># Connect to vCenter</span>
-<a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a><span class="nb">Connect-VIServer</span> <span class="p">&lt;</span><span class="n">vcenter</span><span class="p">&gt;</span>
-<a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a>
-<a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a><span class="c"># Cluster configuration</span>
-<a id="__codelineno-28-5" name="__codelineno-28-5" href="#__codelineno-28-5"></a><span class="nb">Get-VsanClusterConfiguration</span> <span class="n">-Cluster</span> <span class="p">&lt;</span><span class="n">cluster</span><span class="p">&gt;</span>
-<a id="__codelineno-28-6" name="__codelineno-28-6" href="#__codelineno-28-6"></a>
-<a id="__codelineno-28-7" name="__codelineno-28-7" href="#__codelineno-28-7"></a><span class="c"># Health check (equivalent of Skyline Health UI)</span>
-<a id="__codelineno-28-8" name="__codelineno-28-8" href="#__codelineno-28-8"></a><span class="nb">Test-VsanClusterHealth</span> <span class="n">-Cluster</span> <span class="p">&lt;</span><span class="n">cluster</span><span class="p">&gt;</span>
-<a id="__codelineno-28-9" name="__codelineno-28-9" href="#__codelineno-28-9"></a>
-<a id="__codelineno-28-10" name="__codelineno-28-10" href="#__codelineno-28-10"></a><span class="c"># Disk groups for a specific host</span>
-<a id="__codelineno-28-11" name="__codelineno-28-11" href="#__codelineno-28-11"></a><span class="nb">Get-VsanDiskGroup</span> <span class="n">-VMHost</span> <span class="p">&lt;</span><span class="n">host</span><span class="p">&gt;</span>
-<a id="__codelineno-28-12" name="__codelineno-28-12" href="#__codelineno-28-12"></a>
-<a id="__codelineno-28-13" name="__codelineno-28-13" href="#__codelineno-28-13"></a><span class="c"># Disk inventory for a host</span>
-<a id="__codelineno-28-14" name="__codelineno-28-14" href="#__codelineno-28-14"></a><span class="nb">Get-VsanDisk</span> <span class="n">-VMHost</span> <span class="p">&lt;</span><span class="n">host</span><span class="p">&gt;</span>
-<a id="__codelineno-28-15" name="__codelineno-28-15" href="#__codelineno-28-15"></a>
-<a id="__codelineno-28-16" name="__codelineno-28-16" href="#__codelineno-28-16"></a><span class="c"># Resync status — active rebuilds and rebalances</span>
-<a id="__codelineno-28-17" name="__codelineno-28-17" href="#__codelineno-28-17"></a><span class="nb">Get-VsanResyncingOverview</span> <span class="n">-Cluster</span> <span class="p">&lt;</span><span class="n">cluster</span><span class="p">&gt;</span>
-<a id="__codelineno-28-18" name="__codelineno-28-18" href="#__codelineno-28-18"></a><span class="nb">Get-VsanResyncingComponent</span> <span class="n">-Cluster</span> <span class="p">&lt;</span><span class="n">cluster</span><span class="p">&gt;</span>
-<a id="__codelineno-28-19" name="__codelineno-28-19" href="#__codelineno-28-19"></a>
-<a id="__codelineno-28-20" name="__codelineno-28-20" href="#__codelineno-28-20"></a><span class="c"># Capacity usage</span>
-<a id="__codelineno-28-21" name="__codelineno-28-21" href="#__codelineno-28-21"></a><span class="nb">Get-VsanSpaceUsage</span> <span class="n">-Cluster</span> <span class="p">&lt;</span><span class="n">cluster</span><span class="p">&gt;</span>
-<a id="__codelineno-28-22" name="__codelineno-28-22" href="#__codelineno-28-22"></a>
-<a id="__codelineno-28-23" name="__codelineno-28-23" href="#__codelineno-28-23"></a><span class="c"># Fault domains</span>
-<a id="__codelineno-28-24" name="__codelineno-28-24" href="#__codelineno-28-24"></a><span class="nb">Get-VsanFaultDomain</span> <span class="n">-Cluster</span> <span class="p">&lt;</span><span class="n">cluster</span><span class="p">&gt;</span>
-<a id="__codelineno-28-25" name="__codelineno-28-25" href="#__codelineno-28-25"></a>
-<a id="__codelineno-28-26" name="__codelineno-28-26" href="#__codelineno-28-26"></a><span class="c"># Full vSAN health check via API (detailed)</span>
-<a id="__codelineno-28-27" name="__codelineno-28-27" href="#__codelineno-28-27"></a><span class="nv">$vhs</span> <span class="p">=</span> <span class="nb">Get-VsanView</span> <span class="n">-Id</span> <span class="n">VsanVcClusterHealthSystem-vsan-cluster-health-system</span>
-<a id="__codelineno-28-28" name="__codelineno-28-28" href="#__codelineno-28-28"></a><span class="nv">$vhs</span><span class="p">.</span><span class="n">VsanQueryVcClusterHealthSummary</span><span class="p">(</span>
-<a id="__codelineno-28-29" name="__codelineno-28-29" href="#__codelineno-28-29"></a>    <span class="p">(</span><span class="nb">Get-Cluster</span> <span class="p">&lt;</span><span class="n">cluster</span><span class="p">&gt;).</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">MoRef</span><span class="p">,</span>
-<a id="__codelineno-28-30" name="__codelineno-28-30" href="#__codelineno-28-30"></a>    <span class="nv">$null</span><span class="p">,</span> <span class="nv">$null</span><span class="p">,</span> <span class="nv">$true</span><span class="p">,</span> <span class="nv">$null</span><span class="p">,</span> <span class="nv">$null</span><span class="p">,</span> <span class="s1">'defaultView'</span>
-<a id="__codelineno-28-31" name="__codelineno-28-31" href="#__codelineno-28-31"></a><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="c"># Connect to vCenter</span>
+<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a><span class="nb">Connect-VIServer</span> <span class="p">&lt;</span><span class="n">vcenter</span><span class="p">&gt;</span>
+<a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a>
+<a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a><span class="c"># Cluster configuration</span>
+<a id="__codelineno-26-5" name="__codelineno-26-5" href="#__codelineno-26-5"></a><span class="nb">Get-VsanClusterConfiguration</span> <span class="n">-Cluster</span> <span class="p">&lt;</span><span class="n">cluster</span><span class="p">&gt;</span>
+<a id="__codelineno-26-6" name="__codelineno-26-6" href="#__codelineno-26-6"></a>
+<a id="__codelineno-26-7" name="__codelineno-26-7" href="#__codelineno-26-7"></a><span class="c"># Health check (equivalent of Skyline Health UI)</span>
+<a id="__codelineno-26-8" name="__codelineno-26-8" href="#__codelineno-26-8"></a><span class="nb">Test-VsanClusterHealth</span> <span class="n">-Cluster</span> <span class="p">&lt;</span><span class="n">cluster</span><span class="p">&gt;</span>
+<a id="__codelineno-26-9" name="__codelineno-26-9" href="#__codelineno-26-9"></a>
+<a id="__codelineno-26-10" name="__codelineno-26-10" href="#__codelineno-26-10"></a><span class="c"># Disk groups for a specific host</span>
+<a id="__codelineno-26-11" name="__codelineno-26-11" href="#__codelineno-26-11"></a><span class="nb">Get-VsanDiskGroup</span> <span class="n">-VMHost</span> <span class="p">&lt;</span><span class="n">host</span><span class="p">&gt;</span>
+<a id="__codelineno-26-12" name="__codelineno-26-12" href="#__codelineno-26-12"></a>
+<a id="__codelineno-26-13" name="__codelineno-26-13" href="#__codelineno-26-13"></a><span class="c"># Disk inventory for a host</span>
+<a id="__codelineno-26-14" name="__codelineno-26-14" href="#__codelineno-26-14"></a><span class="nb">Get-VsanDisk</span> <span class="n">-VMHost</span> <span class="p">&lt;</span><span class="n">host</span><span class="p">&gt;</span>
+<a id="__codelineno-26-15" name="__codelineno-26-15" href="#__codelineno-26-15"></a>
+<a id="__codelineno-26-16" name="__codelineno-26-16" href="#__codelineno-26-16"></a><span class="c"># Resync status — active rebuilds and rebalances</span>
+<a id="__codelineno-26-17" name="__codelineno-26-17" href="#__codelineno-26-17"></a><span class="nb">Get-VsanResyncingOverview</span> <span class="n">-Cluster</span> <span class="p">&lt;</span><span class="n">cluster</span><span class="p">&gt;</span>
+<a id="__codelineno-26-18" name="__codelineno-26-18" href="#__codelineno-26-18"></a><span class="nb">Get-VsanResyncingComponent</span> <span class="n">-Cluster</span> <span class="p">&lt;</span><span class="n">cluster</span><span class="p">&gt;</span>
+<a id="__codelineno-26-19" name="__codelineno-26-19" href="#__codelineno-26-19"></a>
+<a id="__codelineno-26-20" name="__codelineno-26-20" href="#__codelineno-26-20"></a><span class="c"># Capacity usage</span>
+<a id="__codelineno-26-21" name="__codelineno-26-21" href="#__codelineno-26-21"></a><span class="nb">Get-VsanSpaceUsage</span> <span class="n">-Cluster</span> <span class="p">&lt;</span><span class="n">cluster</span><span class="p">&gt;</span>
+<a id="__codelineno-26-22" name="__codelineno-26-22" href="#__codelineno-26-22"></a>
+<a id="__codelineno-26-23" name="__codelineno-26-23" href="#__codelineno-26-23"></a><span class="c"># Fault domains</span>
+<a id="__codelineno-26-24" name="__codelineno-26-24" href="#__codelineno-26-24"></a><span class="nb">Get-VsanFaultDomain</span> <span class="n">-Cluster</span> <span class="p">&lt;</span><span class="n">cluster</span><span class="p">&gt;</span>
+<a id="__codelineno-26-25" name="__codelineno-26-25" href="#__codelineno-26-25"></a>
+<a id="__codelineno-26-26" name="__codelineno-26-26" href="#__codelineno-26-26"></a><span class="c"># Full vSAN health check via API (detailed)</span>
+<a id="__codelineno-26-27" name="__codelineno-26-27" href="#__codelineno-26-27"></a><span class="nv">$vhs</span> <span class="p">=</span> <span class="nb">Get-VsanView</span> <span class="n">-Id</span> <span class="n">VsanVcClusterHealthSystem-vsan-cluster-health-system</span>
+<a id="__codelineno-26-28" name="__codelineno-26-28" href="#__codelineno-26-28"></a><span class="nv">$vhs</span><span class="p">.</span><span class="n">VsanQueryVcClusterHealthSummary</span><span class="p">(</span>
+<a id="__codelineno-26-29" name="__codelineno-26-29" href="#__codelineno-26-29"></a>    <span class="p">(</span><span class="nb">Get-Cluster</span> <span class="p">&lt;</span><span class="n">cluster</span><span class="p">&gt;).</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">MoRef</span><span class="p">,</span>
+<a id="__codelineno-26-30" name="__codelineno-26-30" href="#__codelineno-26-30"></a>    <span class="nv">$null</span><span class="p">,</span> <span class="nv">$null</span><span class="p">,</span> <span class="nv">$true</span><span class="p">,</span> <span class="nv">$null</span><span class="p">,</span> <span class="nv">$null</span><span class="p">,</span> <span class="s1">'defaultView'</span>
+<a id="__codelineno-26-31" name="__codelineno-26-31" href="#__codelineno-26-31"></a><span class="p">)</span>
 </code></pre></div>
 <hr />
 <h2 id="rvc-commands-legacy">RVC Commands (Legacy)<a class="headerlink" href="#rvc-commands-legacy" title="Permanent link">&para;</a></h2>
@@ -10303,52 +10217,52 @@ Cluster → Monitor → vSAN → Skyline Health</p>
 </div>
 <p>RVC (Ruby vSphere Console) was the primary vSAN diagnostic tool before vSAN 6.7. Most workflows have moved to <code>esxcli vsan</code>, PowerCLI and the Skyline Health UI.</p>
 <h3 id="connecting-to-rvc">Connecting to RVC<a class="headerlink" href="#connecting-to-rvc" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a><span class="c1"># SSH to vCenter appliance, then launch RVC</span>
-<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>rvc<span class="w"> </span>&lt;user&gt;@&lt;vcenter_fqdn&gt;
-<a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a>
-<a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a><span class="c1"># Navigate the object tree</span>
-<a id="__codelineno-29-5" name="__codelineno-29-5" href="#__codelineno-29-5"></a>ls
-<a id="__codelineno-29-6" name="__codelineno-29-6" href="#__codelineno-29-6"></a><span class="nb">cd</span><span class="w"> </span>localhost/
-<a id="__codelineno-29-7" name="__codelineno-29-7" href="#__codelineno-29-7"></a><span class="nb">cd</span><span class="w"> </span>localhost/&lt;datacenter&gt;/computers/&lt;cluster&gt;/
+<div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a><span class="c1"># SSH to vCenter appliance, then launch RVC</span>
+<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>rvc<span class="w"> </span>&lt;user&gt;@&lt;vcenter_fqdn&gt;
+<a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a>
+<a id="__codelineno-27-4" name="__codelineno-27-4" href="#__codelineno-27-4"></a><span class="c1"># Navigate the object tree</span>
+<a id="__codelineno-27-5" name="__codelineno-27-5" href="#__codelineno-27-5"></a>ls
+<a id="__codelineno-27-6" name="__codelineno-27-6" href="#__codelineno-27-6"></a><span class="nb">cd</span><span class="w"> </span>localhost/
+<a id="__codelineno-27-7" name="__codelineno-27-7" href="#__codelineno-27-7"></a><span class="nb">cd</span><span class="w"> </span>localhost/&lt;datacenter&gt;/computers/&lt;cluster&gt;/
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a>Connecting to vCenter at vcenter.example.com...
-<a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a>Connected to vCenter Server 7.0.3 Build 19480866
-<a id="__codelineno-30-3" name="__codelineno-30-3" href="#__codelineno-30-3"></a>Authenticating user: administrator@vsphere.local
-<a id="__codelineno-30-4" name="__codelineno-30-4" href="#__codelineno-30-4"></a>RVC 1.11.3 -- vSphere Ruby Console
-<a id="__codelineno-30-5" name="__codelineno-30-5" href="#__codelineno-30-5"></a>Type 'help' for command reference.
-<a id="__codelineno-30-6" name="__codelineno-30-6" href="#__codelineno-30-6"></a>
-<a id="__codelineno-30-7" name="__codelineno-30-7" href="#__codelineno-30-7"></a>&gt; ls
-<a id="__codelineno-30-8" name="__codelineno-30-8" href="#__codelineno-30-8"></a>.
-<a id="__codelineno-30-9" name="__codelineno-30-9" href="#__codelineno-30-9"></a>..
-<a id="__codelineno-30-10" name="__codelineno-30-10" href="#__codelineno-30-10"></a>localhost
-<a id="__codelineno-30-11" name="__codelineno-30-11" href="#__codelineno-30-11"></a>
-<a id="__codelineno-30-12" name="__codelineno-30-12" href="#__codelineno-30-12"></a>&gt; cd localhost/
-<a id="__codelineno-30-13" name="__codelineno-30-13" href="#__codelineno-30-13"></a>/localhost
-<a id="__codelineno-30-14" name="__codelineno-30-14" href="#__codelineno-30-14"></a>
-<a id="__codelineno-30-15" name="__codelineno-30-15" href="#__codelineno-30-15"></a>&gt; cd localhost/
-<a id="__codelineno-30-16" name="__codelineno-30-16" href="#__codelineno-30-16"></a>/localhost
-<a id="__codelineno-30-17" name="__codelineno-30-17" href="#__codelineno-30-17"></a>
-<a id="__codelineno-30-18" name="__codelineno-30-18" href="#__codelineno-30-18"></a>&gt; cd Datacenters/
-<a id="__codelineno-30-19" name="__codelineno-30-19" href="#__codelineno-30-19"></a>/localhost/Datacenters
-<a id="__codelineno-30-20" name="__codelineno-30-20" href="#__codelineno-30-20"></a>
-<a id="__codelineno-30-21" name="__codelineno-30-21" href="#__codelineno-30-21"></a>&gt; ls
-<a id="__codelineno-30-22" name="__codelineno-30-22" href="#__codelineno-30-22"></a>.
-<a id="__codelineno-30-23" name="__codelineno-30-23" href="#__codelineno-30-23"></a>..
-<a id="__codelineno-30-24" name="__codelineno-30-24" href="#__codelineno-30-24"></a>Datacenter-1
-<a id="__codelineno-30-25" name="__codelineno-30-25" href="#__codelineno-30-25"></a>Datacenter-2
-<a id="__codelineno-30-26" name="__codelineno-30-26" href="#__codelineno-30-26"></a>
-<a id="__codelineno-30-27" name="__codelineno-30-27" href="#__codelineno-30-27"></a>&gt; cd Datacenter-1/computers/
-<a id="__codelineno-30-28" name="__codelineno-30-28" href="#__codelineno-30-28"></a>/localhost/Datacenters/Datacenter-1/computers
-<a id="__codelineno-30-29" name="__codelineno-30-29" href="#__codelineno-30-29"></a>
-<a id="__codelineno-30-30" name="__codelineno-30-30" href="#__codelineno-30-30"></a>&gt; ls
-<a id="__codelineno-30-31" name="__codelineno-30-31" href="#__codelineno-30-31"></a>.
-<a id="__codelineno-30-32" name="__codelineno-30-32" href="#__codelineno-30-32"></a>..
-<a id="__codelineno-30-33" name="__codelineno-30-33" href="#__codelineno-30-33"></a>cluster-prod-01
-<a id="__codelineno-30-34" name="__codelineno-30-34" href="#__codelineno-30-34"></a>cluster-prod-02
-<a id="__codelineno-30-35" name="__codelineno-30-35" href="#__codelineno-30-35"></a>cluster-test-01
-<a id="__codelineno-30-36" name="__codelineno-30-36" href="#__codelineno-30-36"></a>
-<a id="__codelineno-30-37" name="__codelineno-30-37" href="#__codelineno-30-37"></a>&gt; cd cluster-prod-01/
-<a id="__codelineno-30-38" name="__codelineno-30-38" href="#__codelineno-30-38"></a>/localhost/Datacenters/Datacenter-1/computers/cluster-prod-01
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a>Connecting to vCenter at vcenter.example.com...
+<a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a>Connected to vCenter Server 7.0.3 Build 19480866
+<a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a>Authenticating user: administrator@vsphere.local
+<a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a>RVC 1.11.3 -- vSphere Ruby Console
+<a id="__codelineno-28-5" name="__codelineno-28-5" href="#__codelineno-28-5"></a>Type 'help' for command reference.
+<a id="__codelineno-28-6" name="__codelineno-28-6" href="#__codelineno-28-6"></a>
+<a id="__codelineno-28-7" name="__codelineno-28-7" href="#__codelineno-28-7"></a>&gt; ls
+<a id="__codelineno-28-8" name="__codelineno-28-8" href="#__codelineno-28-8"></a>.
+<a id="__codelineno-28-9" name="__codelineno-28-9" href="#__codelineno-28-9"></a>..
+<a id="__codelineno-28-10" name="__codelineno-28-10" href="#__codelineno-28-10"></a>localhost
+<a id="__codelineno-28-11" name="__codelineno-28-11" href="#__codelineno-28-11"></a>
+<a id="__codelineno-28-12" name="__codelineno-28-12" href="#__codelineno-28-12"></a>&gt; cd localhost/
+<a id="__codelineno-28-13" name="__codelineno-28-13" href="#__codelineno-28-13"></a>/localhost
+<a id="__codelineno-28-14" name="__codelineno-28-14" href="#__codelineno-28-14"></a>
+<a id="__codelineno-28-15" name="__codelineno-28-15" href="#__codelineno-28-15"></a>&gt; cd localhost/
+<a id="__codelineno-28-16" name="__codelineno-28-16" href="#__codelineno-28-16"></a>/localhost
+<a id="__codelineno-28-17" name="__codelineno-28-17" href="#__codelineno-28-17"></a>
+<a id="__codelineno-28-18" name="__codelineno-28-18" href="#__codelineno-28-18"></a>&gt; cd Datacenters/
+<a id="__codelineno-28-19" name="__codelineno-28-19" href="#__codelineno-28-19"></a>/localhost/Datacenters
+<a id="__codelineno-28-20" name="__codelineno-28-20" href="#__codelineno-28-20"></a>
+<a id="__codelineno-28-21" name="__codelineno-28-21" href="#__codelineno-28-21"></a>&gt; ls
+<a id="__codelineno-28-22" name="__codelineno-28-22" href="#__codelineno-28-22"></a>.
+<a id="__codelineno-28-23" name="__codelineno-28-23" href="#__codelineno-28-23"></a>..
+<a id="__codelineno-28-24" name="__codelineno-28-24" href="#__codelineno-28-24"></a>Datacenter-1
+<a id="__codelineno-28-25" name="__codelineno-28-25" href="#__codelineno-28-25"></a>Datacenter-2
+<a id="__codelineno-28-26" name="__codelineno-28-26" href="#__codelineno-28-26"></a>
+<a id="__codelineno-28-27" name="__codelineno-28-27" href="#__codelineno-28-27"></a>&gt; cd Datacenter-1/computers/
+<a id="__codelineno-28-28" name="__codelineno-28-28" href="#__codelineno-28-28"></a>/localhost/Datacenters/Datacenter-1/computers
+<a id="__codelineno-28-29" name="__codelineno-28-29" href="#__codelineno-28-29"></a>
+<a id="__codelineno-28-30" name="__codelineno-28-30" href="#__codelineno-28-30"></a>&gt; ls
+<a id="__codelineno-28-31" name="__codelineno-28-31" href="#__codelineno-28-31"></a>.
+<a id="__codelineno-28-32" name="__codelineno-28-32" href="#__codelineno-28-32"></a>..
+<a id="__codelineno-28-33" name="__codelineno-28-33" href="#__codelineno-28-33"></a>cluster-prod-01
+<a id="__codelineno-28-34" name="__codelineno-28-34" href="#__codelineno-28-34"></a>cluster-prod-02
+<a id="__codelineno-28-35" name="__codelineno-28-35" href="#__codelineno-28-35"></a>cluster-test-01
+<a id="__codelineno-28-36" name="__codelineno-28-36" href="#__codelineno-28-36"></a>
+<a id="__codelineno-28-37" name="__codelineno-28-37" href="#__codelineno-28-37"></a>&gt; cd cluster-prod-01/
+<a id="__codelineno-28-38" name="__codelineno-28-38" href="#__codelineno-28-38"></a>/localhost/Datacenters/Datacenter-1/computers/cluster-prod-01
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -10372,10 +10286,10 @@ Cluster → Monitor → vSAN → Skyline Health</p>
 </table>
 </div>
 <h3 id="cluster-information">Cluster Information<a class="headerlink" href="#cluster-information" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a><span class="c1"># Cluster summary per host (legacy 8.x)</span>
-<a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a>vsan.cluster_info<span class="w"> </span>&lt;cluster_path&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a><span class="c1"># Cluster summary per host (legacy 8.x)</span>
+<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>vsan.cluster_info<span class="w"> </span>&lt;cluster_path&gt;
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a>Output varies; see Broadcom KB 326527: https://knowledge.broadcom.com/external/article/326527
+<div class="highlight"><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a>Output varies; see Broadcom KB 326527: https://knowledge.broadcom.com/external/article/326527
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -10403,13 +10317,13 @@ Cluster → Monitor → vSAN → Skyline Health</p>
 </table>
 </div>
 <h3 id="disk-and-object-status">Disk and Object Status<a class="headerlink" href="#disk-and-object-status" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a><span class="c1"># Disk stats per host in the cluster</span>
-<a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a>vsan.disks_stats<span class="w"> </span>&lt;cluster_path&gt;
-<a id="__codelineno-33-3" name="__codelineno-33-3" href="#__codelineno-33-3"></a>
-<a id="__codelineno-33-4" name="__codelineno-33-4" href="#__codelineno-33-4"></a><span class="c1"># Detail for a specific object UUID</span>
-<a id="__codelineno-33-5" name="__codelineno-33-5" href="#__codelineno-33-5"></a>vsan.object_info<span class="w"> </span>&lt;cluster_path&gt;<span class="w"> </span>&lt;object_uuid&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a><span class="c1"># Disk stats per host in the cluster</span>
+<a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a>vsan.disks_stats<span class="w"> </span>&lt;cluster_path&gt;
+<a id="__codelineno-31-3" name="__codelineno-31-3" href="#__codelineno-31-3"></a>
+<a id="__codelineno-31-4" name="__codelineno-31-4" href="#__codelineno-31-4"></a><span class="c1"># Detail for a specific object UUID</span>
+<a id="__codelineno-31-5" name="__codelineno-31-5" href="#__codelineno-31-5"></a>vsan.object_info<span class="w"> </span>&lt;cluster_path&gt;<span class="w"> </span>&lt;object_uuid&gt;
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a>Output varies; see Broadcom KB 326527: https://knowledge.broadcom.com/external/article/326527
+<div class="highlight"><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a>Output varies; see Broadcom KB 326527: https://knowledge.broadcom.com/external/article/326527
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -10433,10 +10347,10 @@ Cluster → Monitor → vSAN → Skyline Health</p>
 </table>
 </div>
 <h3 id="resync-dashboard">Resync Dashboard<a class="headerlink" href="#resync-dashboard" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a><span class="c1"># Active resync operations (rebuilds, migrations)</span>
-<a id="__codelineno-35-2" name="__codelineno-35-2" href="#__codelineno-35-2"></a>vsan.resync_dashboard<span class="w"> </span>&lt;cluster_path&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a><span class="c1"># Active resync operations (rebuilds, migrations)</span>
+<a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a>vsan.resync_dashboard<span class="w"> </span>&lt;cluster_path&gt;
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a>Output varies; see Broadcom KB 326527: https://knowledge.broadcom.com/external/article/326527
+<div class="highlight"><pre><span></span><code><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a>Output varies; see Broadcom KB 326527: https://knowledge.broadcom.com/external/article/326527
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -10495,21 +10409,21 @@ Cluster → Monitor → vSAN → Skyline Health</p>
 <h2 id="performance-commands">Performance Commands<a class="headerlink" href="#performance-commands" title="Permanent link">&para;</a></h2>
 <p>Use these when investigating latency, IOPS, or throughput issues. Run from the ESXi host shell.</p>
 <h3 id="performance-service-status">Performance Service Status<a class="headerlink" href="#performance-service-status" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a><span class="c1"># Confirm performance service is collecting data</span>
-<a id="__codelineno-37-2" name="__codelineno-37-2" href="#__codelineno-37-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>perf<span class="w"> </span>get
+<div class="highlight"><pre><span></span><code><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a><span class="c1"># Confirm performance service is collecting data</span>
+<a id="__codelineno-35-2" name="__codelineno-35-2" href="#__codelineno-35-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>perf<span class="w"> </span>get
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-38-1" name="__codelineno-38-1" href="#__codelineno-38-1"></a>Performance Service Status
-<a id="__codelineno-38-2" name="__codelineno-38-2" href="#__codelineno-38-2"></a>==========================
-<a id="__codelineno-38-3" name="__codelineno-38-3" href="#__codelineno-38-3"></a>Performance Service Enabled: true
-<a id="__codelineno-38-4" name="__codelineno-38-4" href="#__codelineno-38-4"></a>Performance Service Running: true
-<a id="__codelineno-38-5" name="__codelineno-38-5" href="#__codelineno-38-5"></a>Performance Service Version: 7.0.3.45678-standard
-<a id="__codelineno-38-6" name="__codelineno-38-6" href="#__codelineno-38-6"></a>Data Collection Interval: 20 seconds
-<a id="__codelineno-38-7" name="__codelineno-38-7" href="#__codelineno-38-7"></a>Last Data Collection: 2024-01-15 14:32:18 UTC
-<a id="__codelineno-38-8" name="__codelineno-38-8" href="#__codelineno-38-8"></a>Metrics Collected: 847
-<a id="__codelineno-38-9" name="__codelineno-38-9" href="#__codelineno-38-9"></a>Storage Policy Compliance: Compliant
-<a id="__codelineno-38-10" name="__codelineno-38-10" href="#__codelineno-38-10"></a>vSAN Cluster UUID: 550e8400-e29b-41d4-a716-446655440000
-<a id="__codelineno-38-11" name="__codelineno-38-11" href="#__codelineno-38-11"></a>Performance DB Size: 2.3 GB
-<a id="__codelineno-38-12" name="__codelineno-38-12" href="#__codelineno-38-12"></a>Data Retention Period: 7 days
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a>Performance Service Status
+<a id="__codelineno-36-2" name="__codelineno-36-2" href="#__codelineno-36-2"></a>==========================
+<a id="__codelineno-36-3" name="__codelineno-36-3" href="#__codelineno-36-3"></a>Performance Service Enabled: true
+<a id="__codelineno-36-4" name="__codelineno-36-4" href="#__codelineno-36-4"></a>Performance Service Running: true
+<a id="__codelineno-36-5" name="__codelineno-36-5" href="#__codelineno-36-5"></a>Performance Service Version: 7.0.3.45678-standard
+<a id="__codelineno-36-6" name="__codelineno-36-6" href="#__codelineno-36-6"></a>Data Collection Interval: 20 seconds
+<a id="__codelineno-36-7" name="__codelineno-36-7" href="#__codelineno-36-7"></a>Last Data Collection: 2024-01-15 14:32:18 UTC
+<a id="__codelineno-36-8" name="__codelineno-36-8" href="#__codelineno-36-8"></a>Metrics Collected: 847
+<a id="__codelineno-36-9" name="__codelineno-36-9" href="#__codelineno-36-9"></a>Storage Policy Compliance: Compliant
+<a id="__codelineno-36-10" name="__codelineno-36-10" href="#__codelineno-36-10"></a>vSAN Cluster UUID: 550e8400-e29b-41d4-a716-446655440000
+<a id="__codelineno-36-11" name="__codelineno-36-11" href="#__codelineno-36-11"></a>Performance DB Size: 2.3 GB
+<a id="__codelineno-36-12" name="__codelineno-36-12" href="#__codelineno-36-12"></a>Data Retention Period: 7 days
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -10537,17 +10451,17 @@ Cluster → Monitor → vSAN → Skyline Health</p>
 </table>
 </div>
 <h3 id="per-vmdk-stats">Per-VMDK Stats<a class="headerlink" href="#per-vmdk-stats" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-39-1" name="__codelineno-39-1" href="#__codelineno-39-1"></a><span class="c1"># IOPS, latency, and throughput per virtual disk</span>
-<a id="__codelineno-39-2" name="__codelineno-39-2" href="#__codelineno-39-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>vmdk<span class="w"> </span>list
+<div class="highlight"><pre><span></span><code><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a><span class="c1"># IOPS, latency, and throughput per virtual disk</span>
+<a id="__codelineno-37-2" name="__codelineno-37-2" href="#__codelineno-37-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>vmdk<span class="w"> </span>list
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-40-1" name="__codelineno-40-1" href="#__codelineno-40-1"></a>Virtual Disk Name                          IOPS      Latency(ms)  Throughput(MB/s)
-<a id="__codelineno-40-2" name="__codelineno-40-2" href="#__codelineno-40-2"></a>vm-prod-db-01_1                            4521      2.3          156.8
-<a id="__codelineno-40-3" name="__codelineno-40-3" href="#__codelineno-40-3"></a>vm-web-app-02_1                            1203      1.8          42.1
-<a id="__codelineno-40-4" name="__codelineno-40-4" href="#__codelineno-40-4"></a>vm-backup-srv_1                            892       5.6          31.4
-<a id="__codelineno-40-5" name="__codelineno-40-5" href="#__codelineno-40-5"></a>vm-dev-test_1                              234       0.9          8.2
-<a id="__codelineno-40-6" name="__codelineno-40-6" href="#__codelineno-40-6"></a>vm-analytics_1                             3456      3.1          124.5
-<a id="__codelineno-40-7" name="__codelineno-40-7" href="#__codelineno-40-7"></a>...
-<a id="__codelineno-40-8" name="__codelineno-40-8" href="#__codelineno-40-8"></a>Total Virtual Disks: 47
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-38-1" name="__codelineno-38-1" href="#__codelineno-38-1"></a>Virtual Disk Name                          IOPS      Latency(ms)  Throughput(MB/s)
+<a id="__codelineno-38-2" name="__codelineno-38-2" href="#__codelineno-38-2"></a>vm-prod-db-01_1                            4521      2.3          156.8
+<a id="__codelineno-38-3" name="__codelineno-38-3" href="#__codelineno-38-3"></a>vm-web-app-02_1                            1203      1.8          42.1
+<a id="__codelineno-38-4" name="__codelineno-38-4" href="#__codelineno-38-4"></a>vm-backup-srv_1                            892       5.6          31.4
+<a id="__codelineno-38-5" name="__codelineno-38-5" href="#__codelineno-38-5"></a>vm-dev-test_1                              234       0.9          8.2
+<a id="__codelineno-38-6" name="__codelineno-38-6" href="#__codelineno-38-6"></a>vm-analytics_1                             3456      3.1          124.5
+<a id="__codelineno-38-7" name="__codelineno-38-7" href="#__codelineno-38-7"></a>...
+<a id="__codelineno-38-8" name="__codelineno-38-8" href="#__codelineno-38-8"></a>Total Virtual Disks: 47
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -10573,10 +10487,10 @@ Cluster → Monitor → vSAN → Skyline Health</p>
 <p>Look for high <code>ReadLatency</code> or <code>WriteLatency</code> values (milliseconds). Sustained values above 10 ms read / 20 ms write indicate a problem.</p>
 <h3 id="disk-level-stats">Disk-Level Stats<a class="headerlink" href="#disk-level-stats" title="Permanent link">&para;</a></h3>
 <p><code>esxcli vsan</code> has no per-disk I/O statistics command. Per-disk IOPS and latency come from the vSAN performance service (vSAN performance views in the vSphere Client, or PowerCLI <code>Get-VsanStat</code>). For per-disk vSAN state from the host shell:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-41-1" name="__codelineno-41-1" href="#__codelineno-41-1"></a><span class="c1"># Per-disk vSAN detail (health, capacity, congestion)</span>
-<a id="__codelineno-41-2" name="__codelineno-41-2" href="#__codelineno-41-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>disk<span class="w"> </span>list
+<div class="highlight"><pre><span></span><code><a id="__codelineno-39-1" name="__codelineno-39-1" href="#__codelineno-39-1"></a><span class="c1"># Per-disk vSAN detail (health, capacity, congestion)</span>
+<a id="__codelineno-39-2" name="__codelineno-39-2" href="#__codelineno-39-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>disk<span class="w"> </span>list
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-42-1" name="__codelineno-42-1" href="#__codelineno-42-1"></a>Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
+<div class="highlight"><pre><span></span><code><a id="__codelineno-40-1" name="__codelineno-40-1" href="#__codelineno-40-1"></a>Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -10600,16 +10514,16 @@ Cluster → Monitor → vSAN → Skyline Health</p>
 </table>
 </div>
 <h3 id="cache-buffer-utilisation-osa-only">Cache Buffer Utilisation (OSA only)<a class="headerlink" href="#cache-buffer-utilisation-osa-only" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-43-1" name="__codelineno-43-1" href="#__codelineno-43-1"></a><span class="c1"># Write buffer usage per disk group — high value = cache SSD bottleneck</span>
-<a id="__codelineno-43-2" name="__codelineno-43-2" href="#__codelineno-43-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>disk<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"cache\|write buffer\|congestion"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-41-1" name="__codelineno-41-1" href="#__codelineno-41-1"></a><span class="c1"># Write buffer usage per disk group — high value = cache SSD bottleneck</span>
+<a id="__codelineno-41-2" name="__codelineno-41-2" href="#__codelineno-41-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>disk<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"cache\|write buffer\|congestion"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-44-1" name="__codelineno-44-1" href="#__codelineno-44-1"></a>Write Buffer Usage: 87%
-<a id="__codelineno-44-2" name="__codelineno-44-2" href="#__codelineno-44-2"></a>Write Buffer Congestion Events: 1247
-<a id="__codelineno-44-3" name="__codelineno-44-3" href="#__codelineno-44-3"></a>Cache Tier Disk Group 1: SSD-NVME-001 (Usage: 92%)
-<a id="__codelineno-44-4" name="__codelineno-44-4" href="#__codelineno-44-4"></a>Cache Tier Disk Group 2: SSD-NVME-002 (Usage: 78%)
-<a id="__codelineno-44-5" name="__codelineno-44-5" href="#__codelineno-44-5"></a>Write Buffer Peak: 94%
-<a id="__codelineno-44-6" name="__codelineno-44-6" href="#__codelineno-44-6"></a>Congestion Level: High
-<a id="__codelineno-44-7" name="__codelineno-44-7" href="#__codelineno-44-7"></a>Last Congestion Event: 2024-01-15 14:32:18 UTC
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-42-1" name="__codelineno-42-1" href="#__codelineno-42-1"></a>Write Buffer Usage: 87%
+<a id="__codelineno-42-2" name="__codelineno-42-2" href="#__codelineno-42-2"></a>Write Buffer Congestion Events: 1247
+<a id="__codelineno-42-3" name="__codelineno-42-3" href="#__codelineno-42-3"></a>Cache Tier Disk Group 1: SSD-NVME-001 (Usage: 92%)
+<a id="__codelineno-42-4" name="__codelineno-42-4" href="#__codelineno-42-4"></a>Cache Tier Disk Group 2: SSD-NVME-002 (Usage: 78%)
+<a id="__codelineno-42-5" name="__codelineno-42-5" href="#__codelineno-42-5"></a>Write Buffer Peak: 94%
+<a id="__codelineno-42-6" name="__codelineno-42-6" href="#__codelineno-42-6"></a>Congestion Level: High
+<a id="__codelineno-42-7" name="__codelineno-42-7" href="#__codelineno-42-7"></a>Last Congestion Event: 2024-01-15 14:32:18 UTC
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -10634,13 +10548,13 @@ Cluster → Monitor → vSAN → Skyline Health</p>
 </div>
 <p>Cache write buffer &gt; 95% sustained = cache SSD is a bottleneck. Options: reduce write IOPS, add capacity disks to the group, or upgrade the cache SSD.</p>
 <h3 id="congestion">Congestion<a class="headerlink" href="#congestion" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-45-1" name="__codelineno-45-1" href="#__codelineno-45-1"></a><span class="c1"># Congestion count per disk group — must be 0 in healthy operation</span>
-<a id="__codelineno-45-2" name="__codelineno-45-2" href="#__codelineno-45-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>disk<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>congestion
+<div class="highlight"><pre><span></span><code><a id="__codelineno-43-1" name="__codelineno-43-1" href="#__codelineno-43-1"></a><span class="c1"># Congestion count per disk group — must be 0 in healthy operation</span>
+<a id="__codelineno-43-2" name="__codelineno-43-2" href="#__codelineno-43-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>disk<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>congestion
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-46-1" name="__codelineno-46-1" href="#__codelineno-46-1"></a>Congestion Count: 0
-<a id="__codelineno-46-2" name="__codelineno-46-2" href="#__codelineno-46-2"></a>Congestion Count: 0
-<a id="__codelineno-46-3" name="__codelineno-46-3" href="#__codelineno-46-3"></a>Congestion Count: 0
-<a id="__codelineno-46-4" name="__codelineno-46-4" href="#__codelineno-46-4"></a>Congestion Count: 0
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-44-1" name="__codelineno-44-1" href="#__codelineno-44-1"></a>Congestion Count: 0
+<a id="__codelineno-44-2" name="__codelineno-44-2" href="#__codelineno-44-2"></a>Congestion Count: 0
+<a id="__codelineno-44-3" name="__codelineno-44-3" href="#__codelineno-44-3"></a>Congestion Count: 0
+<a id="__codelineno-44-4" name="__codelineno-44-4" href="#__codelineno-44-4"></a>Congestion Count: 0
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -10664,22 +10578,22 @@ Cluster → Monitor → vSAN → Skyline Health</p>
 </table>
 </div>
 <h3 id="historical-performance-powercli">Historical Performance (PowerCLI)<a class="headerlink" href="#historical-performance-powercli" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-47-1" name="__codelineno-47-1" href="#__codelineno-47-1"></a><span class="c"># Query cluster-level performance data (requires Performance Service enabled)</span>
-<a id="__codelineno-47-2" name="__codelineno-47-2" href="#__codelineno-47-2"></a><span class="nv">$cluster</span> <span class="p">=</span> <span class="nb">Get-Cluster</span> <span class="s2">"VSAN-LON-01"</span>
-<a id="__codelineno-47-3" name="__codelineno-47-3" href="#__codelineno-47-3"></a><span class="nv">$end</span> <span class="p">=</span> <span class="nb">Get-Date</span>
-<a id="__codelineno-47-4" name="__codelineno-47-4" href="#__codelineno-47-4"></a><span class="nv">$start</span> <span class="p">=</span> <span class="nv">$end</span><span class="p">.</span><span class="n">AddHours</span><span class="p">(-</span><span class="n">1</span><span class="p">)</span>
-<a id="__codelineno-47-5" name="__codelineno-47-5" href="#__codelineno-47-5"></a>
-<a id="__codelineno-47-6" name="__codelineno-47-6" href="#__codelineno-47-6"></a><span class="nb">Get-VM</span> <span class="n">-Location</span> <span class="nv">$cluster</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
-<a id="__codelineno-47-7" name="__codelineno-47-7" href="#__codelineno-47-7"></a>    <span class="nv">$stats</span> <span class="p">=</span> <span class="nb">Get-Stat</span> <span class="n">-Entity</span> <span class="nv">$_</span> <span class="n">-Stat</span> <span class="s2">"disk.read.latency.average"</span><span class="p">,</span><span class="s2">"disk.write.latency.average"</span> <span class="p">`</span>
-<a id="__codelineno-47-8" name="__codelineno-47-8" href="#__codelineno-47-8"></a>        <span class="n">-Start</span> <span class="nv">$start</span> <span class="n">-Finish</span> <span class="nv">$end</span> <span class="n">-IntervalMins</span> <span class="n">5</span> <span class="n">-ErrorAction</span> <span class="n">SilentlyContinue</span>
-<a id="__codelineno-47-9" name="__codelineno-47-9" href="#__codelineno-47-9"></a>    <span class="k">if</span> <span class="p">(</span><span class="nv">$stats</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-47-10" name="__codelineno-47-10" href="#__codelineno-47-10"></a>        <span class="no">[PSCustomObject]</span><span class="p">@{</span>
-<a id="__codelineno-47-11" name="__codelineno-47-11" href="#__codelineno-47-11"></a>            <span class="n">VM</span>         <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Name</span>
-<a id="__codelineno-47-12" name="__codelineno-47-12" href="#__codelineno-47-12"></a>            <span class="n">AvgReadMs</span>  <span class="p">=</span> <span class="no">[Math]</span><span class="p">::</span><span class="n">Round</span><span class="p">((</span><span class="nv">$stats</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">Stat</span> <span class="o">-eq</span> <span class="s2">"disk.read.latency.average"</span>  <span class="p">|</span> <span class="nb">Measure-Object</span> <span class="n">Value</span> <span class="n">-Average</span><span class="p">).</span><span class="n">Average</span><span class="p">,</span> <span class="n">2</span><span class="p">)</span>
-<a id="__codelineno-47-13" name="__codelineno-47-13" href="#__codelineno-47-13"></a>            <span class="n">AvgWriteMs</span> <span class="p">=</span> <span class="no">[Math]</span><span class="p">::</span><span class="n">Round</span><span class="p">((</span><span class="nv">$stats</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">Stat</span> <span class="o">-eq</span> <span class="s2">"disk.write.latency.average"</span> <span class="p">|</span> <span class="nb">Measure-Object</span> <span class="n">Value</span> <span class="n">-Average</span><span class="p">).</span><span class="n">Average</span><span class="p">,</span> <span class="n">2</span><span class="p">)</span>
-<a id="__codelineno-47-14" name="__codelineno-47-14" href="#__codelineno-47-14"></a>        <span class="p">}</span>
-<a id="__codelineno-47-15" name="__codelineno-47-15" href="#__codelineno-47-15"></a>    <span class="p">}</span>
-<a id="__codelineno-47-16" name="__codelineno-47-16" href="#__codelineno-47-16"></a><span class="p">}</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">AvgWriteMs</span> <span class="n">-Descending</span> <span class="p">|</span> <span class="nb">Select </span><span class="n">-First</span> <span class="n">20</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-45-1" name="__codelineno-45-1" href="#__codelineno-45-1"></a><span class="c"># Query cluster-level performance data (requires Performance Service enabled)</span>
+<a id="__codelineno-45-2" name="__codelineno-45-2" href="#__codelineno-45-2"></a><span class="nv">$cluster</span> <span class="p">=</span> <span class="nb">Get-Cluster</span> <span class="s2">"VSAN-LON-01"</span>
+<a id="__codelineno-45-3" name="__codelineno-45-3" href="#__codelineno-45-3"></a><span class="nv">$end</span> <span class="p">=</span> <span class="nb">Get-Date</span>
+<a id="__codelineno-45-4" name="__codelineno-45-4" href="#__codelineno-45-4"></a><span class="nv">$start</span> <span class="p">=</span> <span class="nv">$end</span><span class="p">.</span><span class="n">AddHours</span><span class="p">(-</span><span class="n">1</span><span class="p">)</span>
+<a id="__codelineno-45-5" name="__codelineno-45-5" href="#__codelineno-45-5"></a>
+<a id="__codelineno-45-6" name="__codelineno-45-6" href="#__codelineno-45-6"></a><span class="nb">Get-VM</span> <span class="n">-Location</span> <span class="nv">$cluster</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
+<a id="__codelineno-45-7" name="__codelineno-45-7" href="#__codelineno-45-7"></a>    <span class="nv">$stats</span> <span class="p">=</span> <span class="nb">Get-Stat</span> <span class="n">-Entity</span> <span class="nv">$_</span> <span class="n">-Stat</span> <span class="s2">"disk.read.latency.average"</span><span class="p">,</span><span class="s2">"disk.write.latency.average"</span> <span class="p">`</span>
+<a id="__codelineno-45-8" name="__codelineno-45-8" href="#__codelineno-45-8"></a>        <span class="n">-Start</span> <span class="nv">$start</span> <span class="n">-Finish</span> <span class="nv">$end</span> <span class="n">-IntervalMins</span> <span class="n">5</span> <span class="n">-ErrorAction</span> <span class="n">SilentlyContinue</span>
+<a id="__codelineno-45-9" name="__codelineno-45-9" href="#__codelineno-45-9"></a>    <span class="k">if</span> <span class="p">(</span><span class="nv">$stats</span><span class="p">)</span> <span class="p">{</span>
+<a id="__codelineno-45-10" name="__codelineno-45-10" href="#__codelineno-45-10"></a>        <span class="no">[PSCustomObject]</span><span class="p">@{</span>
+<a id="__codelineno-45-11" name="__codelineno-45-11" href="#__codelineno-45-11"></a>            <span class="n">VM</span>         <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Name</span>
+<a id="__codelineno-45-12" name="__codelineno-45-12" href="#__codelineno-45-12"></a>            <span class="n">AvgReadMs</span>  <span class="p">=</span> <span class="no">[Math]</span><span class="p">::</span><span class="n">Round</span><span class="p">((</span><span class="nv">$stats</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">Stat</span> <span class="o">-eq</span> <span class="s2">"disk.read.latency.average"</span>  <span class="p">|</span> <span class="nb">Measure-Object</span> <span class="n">Value</span> <span class="n">-Average</span><span class="p">).</span><span class="n">Average</span><span class="p">,</span> <span class="n">2</span><span class="p">)</span>
+<a id="__codelineno-45-13" name="__codelineno-45-13" href="#__codelineno-45-13"></a>            <span class="n">AvgWriteMs</span> <span class="p">=</span> <span class="no">[Math]</span><span class="p">::</span><span class="n">Round</span><span class="p">((</span><span class="nv">$stats</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">Stat</span> <span class="o">-eq</span> <span class="s2">"disk.write.latency.average"</span> <span class="p">|</span> <span class="nb">Measure-Object</span> <span class="n">Value</span> <span class="n">-Average</span><span class="p">).</span><span class="n">Average</span><span class="p">,</span> <span class="n">2</span><span class="p">)</span>
+<a id="__codelineno-45-14" name="__codelineno-45-14" href="#__codelineno-45-14"></a>        <span class="p">}</span>
+<a id="__codelineno-45-15" name="__codelineno-45-15" href="#__codelineno-45-15"></a>    <span class="p">}</span>
+<a id="__codelineno-45-16" name="__codelineno-45-16" href="#__codelineno-45-16"></a><span class="p">}</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">AvgWriteMs</span> <span class="n">-Descending</span> <span class="p">|</span> <span class="nb">Select </span><span class="n">-First</span> <span class="n">20</span>
 </code></pre></div>
 <h3 id="latency-alert-thresholds">Latency Alert Thresholds<a class="headerlink" href="#latency-alert-thresholds" title="Permanent link">&para;</a></h3>
 <table>
@@ -10759,7 +10673,7 @@ Cluster → Monitor → vSAN → Skyline Health</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:56:39 UTC"><span class="timeago" datetime="2026-12-01T02:56:39+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:56:39 UTC">2026-12-01</span>
   </span>
 
     
