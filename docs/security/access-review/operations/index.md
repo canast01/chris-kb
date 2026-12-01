@@ -105,7 +105,7 @@ Validate that membership in high-privilege AD groups (Domain Admins, Schema Admi
    }
    ```
 2. Compare current membership against the approved privileged access register.
-3. For any member not on the register, immediately remove them: `Remove-ADGroupMember -Identity "Domain Admins" -Members <SamAccountName> -Confirm:$false`.
+3. If anyone isn't on the register, **don't remove them yet**. The register could be wrong, the account could be an emergency or service account, or this could be an attack. Tell the Active Directory and security teams **straight away**, and keep the logs. If it could be an attack, the security team leads the response. For any other change, get approval first. Make sure another administrator **and** the emergency account can sign in.
 4. Confirm that all remaining members have an active PAM justification ticket.
 5. Ensure each privileged account is a dedicated admin account (not the user's daily-use account).
 6. Document the final approved membership list and obtain sign-off from the Security Manager.

@@ -47,10 +47,6 @@ migrateDS -> disconnect
 ### Snapshots
 
 ```powershell
-# Create a snapshot before patching
-New-Snapshot -VM web01 -Name 'Pre-patch-$(Get-Date -Format yyyyMMdd)' `
-    -Description 'Snapshot before OS patching' -Memory:$false -Quiesce:$false
-
 # List all snapshots for a VM
 Get-Snapshot -VM web01
 
@@ -77,10 +73,11 @@ Get-Datastore | Select-Object Name,
     @{N='FreeGB';E={[math]::Round($_.FreeSpaceGB,0)}},
     @{N='UsedPct';E={[math]::Round((1-$_.FreeSpaceGB/$_.CapacityGB)*100,1)}} |
     Sort-Object UsedPct -Descending | Format-Table
-
-# Move a VM to a different datastore
-Move-VM -VM web01 -Datastore (Get-Datastore 'SSD-01') -Confirm:$false
 ```
+
+!!! danger "Commands that created a snapshot and moved a VM removed"
+    They were in the same blocks as commands that only show information. The move didn't ask first. A snapshot or move can slow down a VM or fill a datastore, and **a snapshot isn't a backup**. Before either one, check the exact VM, free space, backups and running work. Then get approval from the VMware, storage and app teams. This is general safety guidance.
+
 
 ### PowerCLI Command Reference
 
@@ -99,74 +96,58 @@ Move-VM -VM web01 -Datastore (Get-Datastore 'SSD-01') -Confirm:$false
 
 The `ActiveDirectory` module ships with RSAT or Windows Server.
 
+!!! danger "Commands that changed accounts and Domain Admins removed"
+    The old block looked up users, then **reset `jdoe`'s password to one published on this page**, unlocked the account and **added it to Domain Admins**. It also created `jdoe2`, with another published password. If anyone used it, contact the Active Directory and security teams **straight away**. Let the security team lead, and keep the logs. **Don't delete, reset or change accounts yourself.** Treat both published passwords as unsafe, and never use them.
+
+    Never give someone domain administrator access with a copied command. Use your organization's approved process, with a named owner, a time limit and a second person to check it. Never put passwords in commands. This is general safety guidance.
+
 ```powershell
-# Install RSAT AD tools (Windows 10/11)
-Add-WindowsCapability -Online -Name Rsat.ActiveDirectory.DS-LDS.Tools~~~~0.0.1.0
+Import-Module ActiveDirectory -ErrorAction Stop
 
-Import-Module ActiveDirectory
+# Search for a user (this only shows information)
+Get-ADUser -Identity '<username>' -ErrorAction Stop
 
-# Search for a user
-Get-ADUser -Filter { SamAccountName -eq 'jdoe' } -Properties *
-
-# Find all disabled accounts
-Get-ADUser -Filter { Enabled -eq $false } -Properties LastLogonDate |
+# Find all disabled accounts (this only shows information)
+Get-ADUser -Filter { Enabled -eq $false } -Properties LastLogonDate -ErrorAction Stop |
     Select-Object SamAccountName, Name, LastLogonDate
 
-# Reset a password
-Set-ADAccountPassword -Identity jdoe -Reset `
-    -NewPassword (ConvertTo-SecureString 'NewP@ss1' -AsPlainText -Force)
-
-# Unlock a locked account
-Unlock-ADAccount -Identity jdoe
-
-# Create a new user
-New-ADUser -Name "Jane Doe" -SamAccountName jdoe2 -UserPrincipalName jdoe2@example.com `
-    -AccountPassword (ConvertTo-SecureString 'TempP@ss1' -AsPlainText -Force) `
-    -Enabled $true -Path "OU=Staff,DC=example,DC=com"
-
-# Add user to a group
-Add-ADGroupMember -Identity "Domain Admins" -Members jdoe
+# Show Domain Admins members, including people in nested groups
+Get-ADGroupMember -Identity 'Domain Admins' -Recursive -ErrorAction Stop |
+    Select-Object Name, SamAccountName, objectClass
 ```
+
+**If a command shows an error, its check failed. Blank output doesn't prove that there are no accounts.** Install the Active Directory tools using Microsoft's guide for your Windows version.
 
 ### Disk Management
 
+!!! danger "Disk setup and formatting commands removed"
+    The old block listed the disks, then set up **disk 1** and **formatted D: without asking first**. **Disk numbers and drive letters can be different on every computer**, so this could affect the wrong disk. If anyone used it, **stop using the affected disk**. Don't format, repair or write anything to it. Keep a record of what happened, then contact the storage and backup teams.
+
+    Before any disk change, check that you're on the right computer. Check the disk's serial number and size with the storage team, and test a restore to a safe, separate place. Get the change approved, and have a second person check it. This is general safety guidance.
+
 ```powershell
-# List all disks
-Get-Disk | Select-Object Number, FriendlyName, Size, PartitionStyle, OperationalStatus
+# List all disks, including their serial numbers (this only shows information)
+Get-Disk -ErrorAction Stop |
+    Select-Object Number, FriendlyName, SerialNumber, OperationalStatus, Size, PartitionStyle
 
-# List partitions and volumes
-Get-Partition | Select-Object DiskNumber, PartitionNumber, DriveLetter, Size, Type
-Get-Volume | Select-Object DriveLetter, FileSystem, Size, SizeRemaining, HealthStatus
-
-# Initialize and format a new disk
-Initialize-Disk -Number 1 -PartitionStyle GPT
-New-Partition -DiskNumber 1 -UseMaximumSize -DriveLetter D
-Format-Volume -DriveLetter D -FileSystem NTFS -NewFileSystemLabel 'Data' -Confirm:$false
-
-# Resize a partition (extend to fill available space)
-$maxSize = (Get-PartitionSupportedSize -DriveLetter C).SizeMax
-Resize-Partition -DriveLetter C -Size $maxSize
+# List partitions and volumes (this only shows information)
+Get-Partition -ErrorAction Stop | Select-Object DiskNumber, PartitionNumber, DriveLetter, Size, Type
+Get-Volume -ErrorAction Stop | Select-Object DriveLetter, FileSystem, Size, SizeRemaining, HealthStatus
 ```
 
 ### Services
 
+!!! danger "Commands that changed services removed"
+    The old block listed services, then started Windows Update and restarted the time service. It also **stopped the print service and turned it off**, and created a new service. If anyone used it, check those services with the server team before you change anything. Before you stop or restart a service, find out what depends on it and get the change approved. This is general safety guidance.
+
 ```powershell
-# List services with status
-Get-Service | Where-Object { $_.Status -eq 'Stopped' -and $_.StartType -eq 'Automatic' } |
+# List automatic services that are stopped (this only shows information)
+Get-Service -ErrorAction Stop |
+    Where-Object { $_.Status -eq 'Stopped' -and $_.StartType -eq 'Automatic' } |
     Select-Object Name, DisplayName, StartType | Format-Table
-
-# Start, stop, restart
-Start-Service -Name wuauserv
-Stop-Service -Name Spooler -Force
-Restart-Service -Name W32Time
-
-# Change start type
-Set-Service -Name Spooler -StartupType Disabled
-
-# Create a new service
-New-Service -Name MyService -BinaryPathName 'C:\Services\myapp.exe' `
-    -DisplayName 'My Application Service' -StartupType Automatic -Description 'Runs myapp'
 ```
+
+A stopped service isn't always a fault. Find out why it stopped before you start it.
 
 ### Event Logs
 
