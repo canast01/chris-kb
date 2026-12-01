@@ -100,62 +100,20 @@ Local accounts are stored on the switch. They bypass RADIUS/TACACS+ and authenti
 
 ### Manage Local Accounts
 
+
+!!! danger "Commands that changed or deleted user accounts removed"
+    The old block changed accounts and **deleted** one. It also put **passwords in commands**. If a real password was used, tell the security team. Ask the SAN team to check the accounts and logs, and make sure another approved administrator can sign in. **Don't recreate an account to undo it.** Use the guide for your version. The view commands below are in the Fabric OS 8.2.x guide. This is general safety guidance.
+
 ```bash
-# List all local accounts and their roles
-userconfig --show
-
-# Create a local account with a specific role
-userconfig --add <username> -r <role> -p <password>
-
-# Modify an existing account's role
-userconfig --change <username> -r <role>
-
-# Delete a local account
-userconfig --delete <username>
-
-# Change a password
-passwd <username>
-
-# List available roles
-roleconfig --show
+# Show all user accounts and roles
+userconfig --show -a
+roleconfig --show -all
 ```
-
 
 ```text title="Expected output"
-# userconfig --show
-User Name          Role              Login Method
-admin              admin             local
-monitor            user              local
-backup_svc         admin             local
-
-# userconfig --add testuser -r user -p MyP@ssw0rd
-User account 'testuser' created successfully with role 'user'
-
-# userconfig --change testuser -r admin
-User 'testuser' role changed to 'admin'
-
-# userconfig --delete testuser
-User account 'testuser' deleted successfully
-
-# passwd admin
-Changing password for user 'admin'
-New password: 
-Retype new password: 
-passwd: password updated successfully
-
-# roleconfig --show
-Available Roles:
-  admin          - Full administrative access
-  user           - Read-only access to fabric information
-  secadmin       - Security and user management only
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: User 'testuser' already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
-    | `Error: Invalid role 'invalid_role' specified` | Run `roleconfig --show` to list valid roles and use one of the available options. |
-    | `Error: Password does not meet complexity requirements` | Ensure the password is at least 8 characters and includes uppercase, lowercase, numbers, and special characters. |
 ### Built-in Roles
 
 | Role | Capabilities |

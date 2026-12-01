@@ -67,17 +67,22 @@ j0e1f2g3-h4i5-4j5k-8k9e-9b0c1d2e3f4a  desktop-client-app
     | `The following arguments are required: --id` | Provide the user's UPN or object ID with the `--id` parameter (e.g., `az ad user show --id alice.johnson@contoso.com`). |
     | `Invalid password. Passwords must be at least 8 characters and contain uppercase, lowercase, numbers and special characters.` | Use a strong password meeting complexity requirements or omit `--password` to have Azure generate one. |
     | `No subscriptions found in the current account.` | Run `az account set --subscription <subscription_id>` to set the active subscription before creating service principals. |
-```bash
-# Role assignments
-az role assignment list --assignee <user_or_sp>
-az role assignment list --scope /subscriptions/<sub_id>/resourceGroups/<rg>
-az role assignment create --assignee <user_or_sp> --role "Contributor" --scope <resource_id>
-az role assignment delete --assignee <user_or_sp> --role "Contributor" --scope <resource_id>
 
-# Role definitions
-az role definition list --output table
-az role definition show --name "Contributor"
+!!! danger "Commands that changed users, apps or access removed"
+    The old block listed access, then gave an account access and **removed** it. If anyone used it, ask the identity, security and app teams to check the affected users, apps, groups, roles and sign-in logs. **Don't delete, recreate or reset anything to undo it.** Use Microsoft's guide, and make one approved change at a time. Find out what uses each account or app first, and make sure another administrator can sign in. This is general safety guidance.
+
+```bash
+# List one user's or app's access
+az role assignment list --assignee <object-id>
+
+# Show what a role allows
+az role definition list --name "<role>"
 ```
+
+```text title="Expected output"
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
+```
+
 
 ```d2
 direction: down

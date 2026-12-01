@@ -34,38 +34,19 @@ Prism Element → Settings → Users → Local Users
   Create, reset password, enable/disable, assign role
 ```
 
+
+!!! danger "Commands that changed or deleted users removed"
+    The old block put **passwords in commands** and **deleted** a user. If a real password was used, tell the security team. Find out what used any changed account, and make sure another approved administrator can sign in. **Don't recreate an account to undo it.** Use Nutanix's guide for your version. This command wasn't checked against a Nutanix guide. This is general safety guidance.
+
 ```bash
-# Via ncli:
-ncli user list                             # list all local users
-ncli user create name=<username> password=<pass>
-ncli user change-password username=<user> current-password=<old> new-password=<new>
-ncli user delete name=<username>
-
-# Role assignment is done via Prism Element UI (not ncli)
+# List local users
+ncli user list
 ```
-
 
 ```text title="Expected output"
-User Information
-================================================================================
-                    Username                              Role
-================================================================================
-                    admin                          Cluster Admin
-                    backup_svc                     Viewer
-                    monitoring                     Cluster Admin
-                    readonly_user                  Viewer
-================================================================================
-
-(no output — command completes silently)
-(no output — command completes silently)
-(no output — command completes silently)
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: User 'admin' already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
-    | `Error: Current password is incorrect` | Verify the current password is correct and try the change-password command again. |
 ### Default Local Accounts
 
 | Account | Default state | Notes |

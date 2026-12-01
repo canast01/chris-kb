@@ -107,93 +107,33 @@ delete: s3://my-bucket/path/file.txt
 
 ## IAM
 
+
+!!! danger "Commands that created or deleted access keys removed"
+    The old block checked users and roles. It then created a key and **deleted one straight away**. If anyone used it, check that the app works, what uses each key, and whether a secret was shown or saved. **If a key may have been exposed, contact the security team straight away and let them lead.** Don't copy or share the secret.
+
+    **AWS's steps for replacing a key without interrupting apps:**
+
+    1. Create a second key while the first one still works. **The secret is only available when you create the key**, so store it securely. Don't print it or save it in command history or logs.
+    2. Update **every** app and tool.
+    3. Check when the old key was last used. AWS suggests waiting several days as one approach.
+    4. **Turn the old key off. Don't delete it yet, even if it looks unused.**
+    5. Make sure everything works with **only** the new key. If something breaks, AWS says you can turn the old key back on, then update that app. **If the old key may have been exposed, ask the security team first.**
+    6. Wait until you're sure everything has been updated, then delete the old key.
+
+    **Source:** AWS IAM User Guide, *Update access keys*. The advice on exposed keys, secure storage and checking for damage is general safety guidance.
+
 ```bash
-# List users
-aws iam list-users --query 'Users[*].[UserName,CreateDate,PasswordLastUsed]' --output table
+# Show a user's access keys (this doesn't show the secrets)
+aws iam list-access-keys --user-name <user>
 
-# List roles
-aws iam list-roles --query 'Roles[*].[RoleName,RoleId,CreateDate]' --output table
-
-# Get effective policies for a user
-aws iam list-attached-user-policies --user-name myuser
-aws iam list-user-policies --user-name myuser  # inline policies
-
-# Simulate policy evaluation
-aws iam simulate-principal-policy \
-  --policy-source-arn arn:aws:iam::<account>:user/myuser \
-  --action-names s3:GetObject ec2:DescribeInstances \
-  --query 'EvaluationResults[*].[EvalActionName,EvalDecision]' \
-  --output table
-
-# Rotate access key
-aws iam create-access-key --user-name myuser
-aws iam delete-access-key --user-name myuser --access-key-id AKIA...
+# Show when a key was last used
+aws iam get-access-key-last-used --access-key-id <access-key-id>
 ```
-
 
 ```text title="Expected output"
-# List users
----------------------------------------------------------------------------
-|                             ListUsers                                  |
-+-----------+---------------------------+---------------------------+
-| UserName  |       CreateDate           |    PasswordLastUsed       |
-+-----------+---------------------------+---------------------------+
-| alice     | 2023-01-15T10:22:33+00:00 | 2024-11-20T14:05:12+00:00 |
-| bob       | 2023-03-22T08:15:47+00:00 | 2024-11-18T09:33:44+00:00 |
-| myuser    | 2023-06-10T16:44:21+00:00 | None                      |
-| svc-app   | 2024-02-01T12:00:00+00:00 | None                      |
-+-----------+---------------------------+---------------------------+
-
-# List roles
----------------------------------------------------------------------------
-|                           ListRoles                                    |
-+------------------+------------------+---------------------------+
-|    RoleName      |      RoleId      |       CreateDate          |
-+------------------+------------------+---------------------------+
-| EC2-Admin        | AIDA2K7X9M2Q5P8R | 2023-02-14T11:30:22+00:00 |
-| Lambda-Exec      | AIDA3N8Y0L4S6T9V | 2023-05-20T13:45:10+00:00 |
-| CrossAccount     | AIDA1J2K3L4M5N6O | 2024-01-08T09:12:55+00:00 |
-+------------------+------------------+---------------------------+
-
-{
-    "AttachedPolicies": [
-        {
-            "PolicyName": "AmazonS3ReadOnlyAccess",
-            "PolicyArn": "arn:aws:iam::aws:policy/AmazonS3ReadOnlyAccess"
-        },
-        {
-            "PolicyName": "CloudWatchLogsFullAccess",
-            "PolicyArn": "arn:aws:iam::aws:policy/CloudWatchLogsFullAccess"
-        }
-    ]
-}
-{
-    "UserPolicyList": []
-}
-
----------------------------------------------------------------------------
-|                      SimulatePrincipalPolicy                           |
-+---------------------+---------------+
-|   EvalActionName    |  EvalDecision |
-+---------------------+---------------+
-| s3:GetObject        | allowed       |
-| ec2:DescribeInstances | denied      |
-+---------------------+---------------+
-
-{
-    "AccessKey": {
-        "UserName": "myuser",
-        "AccessKeyId": "AKIAIOSFODNN7EXAMPLE",
-        "Status": "Active",
-        "SecretAccessKey": "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
-        "CreateDate": "2024-11-21T10:15:33+00:00"
-    }
-}
-(no output — command completes silently)
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    **`An error occurred (NoSuchEntity) when calling the ListAttachedUserPolicies operation: The user with name myuser cannot
 ---
 
 ## RDS

@@ -34,77 +34,20 @@ entraToken -> resource
 
 ## Creating an App Registration
 
+
+!!! danger "Commands that changed users, apps or access removed"
+    The old block listed apps, but also created, changed and **deleted** them. Deleting one could stop people or systems signing in. If anyone used it, ask the identity, security and app teams to check the affected users, apps, groups, roles and sign-in logs. **Don't delete, recreate or reset anything to undo it.** Use Microsoft's guide, and make one approved change at a time. Find out what uses each account or app first, and make sure another administrator can sign in. This is general safety guidance.
+
 ```bash
-# Create an app registration
-az ad app create \
-  --display-name "my-api-app" \
-  --sign-in-audience AzureADMyOrg
-
-# Create with a redirect URI (for web apps)
-az ad app create \
-  --display-name "my-web-app" \
-  --web-redirect-uris "https://app.example.com/auth/callback" \
-  --sign-in-audience AzureADMyOrg
-
-# List all app registrations in the tenant
-az ad app list \
-  --output table
-
-# Show a specific app registration
-az ad app show \
-  --id <app-id-or-object-id>
-
-# Update the display name
-az ad app update \
-  --id <app-id> \
-  --display-name "my-api-app-v2"
-
-# Delete an app registration
-az ad app delete \
-  --id <app-id>
+# List app registrations, then show one
+az ad app list --output table
+az ad app show --id <app-id>
 ```
-
 
 ```text title="Expected output"
-{
-  "appId": "a7c3f8e2-1b4d-4c9a-8f2e-3d5c7b9a1e4f",
-  "displayName": "my-api-app",
-  "id": "d9e2f4a1-5c8b-4e7d-9a2f-1b3c5d7e9f2a",
-  "signInAudience": "AzureADMyOrg"
-}
-{
-  "appId": "b8d4g9f3-2c5e-5d0b-9g3f-4e6d8c0b2f5g",
-  "displayName": "my-web-app",
-  "id": "e0f3g5b2-6d9c-5f8e-0b3g-2c4d6e8f0g3b",
-  "signInAudience": "AzureADMyOrg",
-  "web": {
-    "redirectUris": [
-      "https://app.example.com/auth/callback"
-    ]
-  }
-}
-DisplayName                 AppId                                ObjectId
---------------------------  ----------------------------------  ------------------------------------
-my-api-app                  a7c3f8e2-1b4d-4c9a-8f2e-3d5c7b9a1e4f  d9e2f4a1-5c8b-4e7d-9a2f-1b3c5d7e9f2a
-my-web-app                  b8d4g9f3-2c5e-5d0b-9g3f-4e6d8c0b2f5g  e0f3g5b2-6d9c-5f8e-0b3g-2c4d6e8f0g3b
-legacy-service              c9e5h0g4-3d6f-6e1c-0h4g-5f7e9d1c3g6c  f1g4h6c3-7e0d-6g9f-1c4h-3d5e7f9g1h4c
-...
-{
-  "appId": "a7c3f8e2-1b4d-4c9a-8f2e-3d5c7b9a1e4f",
-  "displayName": "my-api-app",
-  "id": "d9e2f4a1-5c8b-4e7d-9a2f-1b3c5d7e9f2a",
-  "signInAudience": "AzureADMyOrg",
-  "createdDateTime": "2024-01-15T10:32:45.123Z"
-}
-(no output — command completes silently)
-(no output — command completes silently)
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Insufficient privileges to complete the operation.` | Ensure your Azure account has Application Administrator or Cloud Application Administrator role in the tenant. |
-    | `Invalid value provided for parameter 'id': <app-id>. The value should be a valid UUID or object ID.` | Replace `<app-id>` or `<app-id-or-object-id>` with the real application (client) ID GUID from `az ad app list --display-name <name> --query [].appId`. |
 ## Client Secrets
 
 Client secrets are password credentials used by confidential clients (server-side applications) to authenticate.

@@ -34,23 +34,10 @@ Output varies. See: https://techdocs.broadcom.com/us/en/fibre-channel-networking
     |---|---|
     | `ssh: connect to host <sannav-ip> port 22: Connection refused` | Wait 2–3 minutes for SSH daemon to start after VM powers on, then retry. |
     | `Permission denied (publickey,password)` | Check the login from your own setup and that the admin account has not been locked; reset via console if needed. |
-```bash
-# On each switch (FOS CLI)
-snmpconfig --set trapdest -index <n> -trapdest 0.0.0.0   # clear trap destination
-userconfig --delete sannav_svc
-```
 
+!!! danger "Commands that removed a switch alert setting and account removed"
+    The old block gave no explanation. It cleared one of the switch's SNMP alert destinations, then **deleted `sannav_svc`**. If anyone used it, ask the SAN team to check the switch alerts, the accounts and the SANnav connection. Send a test alert, and find out what used the account. **Don't recreate it until they've checked.** Before removing a switch from SANnav, set up and test other alerts. Use the guide for your version, and get approval first. This is general safety guidance.
 
-```text title="Expected output"
-Trap destination at index 1 cleared successfully.
-User sannav_svc deleted successfully.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Invalid index <n>` | Replace `<n>` with a valid integer (typically 1–4) matching your switch's trap destination configuration. |
-    | `User sannav_svc does not exist` | Verify the exact username with `userconfig --show` before deletion; the service account name may differ per environment. |
 ## Before you begin
 
 - **Access:** Storage admin credentials (cluster admin or equivalent)

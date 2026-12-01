@@ -211,77 +211,22 @@ prod-lb-eastus    prod-network-rg      eastus      Succeeded
 
 Manage Azure Active Directory users, groups, service principals, and role-based access control. Service principals are non-human identities used by apps and automation.
 
+
+!!! danger "Commands that changed users, apps or access removed"
+    The old block listed accounts and access, but also created a user with a **password in the command**. It created an automation account, which can **show a secret**, then gave access to accounts and **removed** it. If a real password or secret was used or shown, tell the security team. If anyone used it, ask the identity, security and app teams to check the affected users, apps, groups, roles and sign-in logs. **Don't delete, recreate or reset anything to undo it.** Use Microsoft's guide, and make one approved change at a time. Find out what uses each account or app first, and make sure another administrator can sign in. This is general safety guidance.
+
 ```bash
-# Users
+# List users, groups, apps and role assignments
 az ad user list --output table
-az ad user show --id <user_upn>
-az ad user create --display-name "Name" --user-principal-name user@domain.com --password <pass>
-
-# Groups
 az ad group list --output table
-az ad group show --group <group>
-az ad group member list --group <group>
-
-# Service principals (automation identities)
-az ad sp list --output table
-az ad sp show --id <app_id>
-az ad sp create-for-rbac --name <name> --role Contributor --scopes /subscriptions/<sub_id>
-
-# App registrations
 az ad app list --output table
-az ad app show --id <app_id>
-
-# Role assignments (RBAC — who can do what on which resource)
-az role assignment list --assignee <user_or_sp>
-az role assignment list --scope /subscriptions/<sub_id>/resourceGroups/<rg>
-az role assignment create --assignee <user_or_sp> --role "Contributor" --scope <resource_id>
-az role assignment delete --assignee <user_or_sp> --role "Contributor" --scope <resource_id>
-
-# Role definitions
-az role definition list --output table
-az role definition show --name "Contributor"
+az role assignment list --all --output table
 ```
-
 
 ```text title="Expected output"
-# Users
-DisplayName                 UserPrincipalName                    ObjectId
---------------------------  ------------------------------------  ------------------------------------
-Alice Johnson               alice.johnson@contoso.com             a1b2c3d4-e5f6-47a8-9b0c-1d2e3f4a5b6c
-Bob Smith                   bob.smith@contoso.com                 b2c3d4e5-f6a7-48b9-0c1d-2e3f4a5b6c7d
-Charlie Brown               charlie.brown@contoso.com             c3d4e5f6-a7b8-49ca-1d2e-3f4a5b6c7d8e
-
-DisplayName    Description                                ObjectId
------------    -----------                                -----------
-Engineering    Engineering team members                   d4e5f6a7-b8c9-4adb-2e3f-4a5b6c7d8e9f
-Finance        Finance and accounting staff               e5f6a7b8-c9da-4bec-3f4a-5b6c7d8e9f0a
-
-UserPrincipalName
------------------
-alice.johnson@contoso.com
-bob.smith@contoso.com
-
-AppId                                    DisplayName              ObjectId
-------------------------------------     -----------------------  ------------------------------------
-f6a7b8c9-d0e1-4cfd-4a5b-6c7d8e9f0a1b    AutomationSP             f6a7b8c9-d0e1-4cfd-4a5b-6c7d8e9f0a1b
-a7b8c9d0-e1f2-4d0e-5b6c-7d8e9f0a1b2c    DeploymentBot            a7b8c9d0-e1f2-4d0e-5b6c-7d8e9f0a1b2c
-
-AppId                                    DisplayName
-------------------------------------     -----------------------
-b8c9d0e1-f2a3-4e1f-6c7d-8e9f0a1b2c3d    WebAppRegistration
-c9d0e1f2-a3b4-4f20-7d8e-9f0a1b2c3d4e    MobileAppRegistration
-
-RoleAssignmentId                                                   Scope                                                    RoleDefinitionName    PrincipalName
----------------------------------------------------------------    -------------------------------------------------------  --------------------  ----------------------
-/subscriptions/12345678-1234-1234-1234-123456789012/providers/    /subscriptions/12345678-1234-1234-1234-123456789012    Contributor           alice.johnson@contoso.com
-Microsoft.Authorization/roleAssignments/a1b2c3d4-e5f6-47a8-9b0c
-
-RoleDefinitionId                                                   Name                 Type
----------------------------------------------------------------    ----------------     ------
-/subscriptions/12345678-1234-1234-1234-123456789012/providers/    Contributor          BuiltInRole
-Microsoft.Authorization/roleDefinitions/b24988ac-6180-42a0-ab88
-/subscriptions/12345678
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
+
 ---
 
 ## Monitor & Alerts

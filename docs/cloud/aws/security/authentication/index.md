@@ -220,57 +220,37 @@ aws ec2 describe-instances \
     |---|---|
     | `An error occurred (InvalidInstanceID.NotFound) when calling the ModifyInstanceMetadataOptions operation: The instance ID 'i-0abc123' does not exist` | Verify the instance ID exists in the target region using `aws ec2 describe-instances --instance-ids i-0abc123`. |
     | `An error occurred (UnauthorizedOperation) when calling the ModifyInstanceMetadataDefaults operation: You are not authorized to perform: ec2:ModifyInstanceMetadataDefaults` | Add the `ec2:ModifyInstanceMetadataDefaults` permission to your IAM policy. |
+
+!!! danger "Commands that created or deleted access keys removed"
+    The old block created a key and **showed its secret**. It **deleted the old key first**, then tried to turn off the deleted key. If anyone used it, check that the app works, what uses each key, and whether a secret was shown or saved. **If a key may have been exposed, contact the security team straight away and let them lead.** Don't copy or share the secret.
+
+    **AWS's steps for replacing a key without interrupting apps:**
+
+    1. Create a second key while the first one still works. **The secret is only available when you create the key**, so store it securely. Don't print it or save it in command history or logs.
+    2. Update **every** app and tool.
+    3. Check when the old key was last used. AWS suggests waiting several days as one approach.
+    4. **Turn the old key off. Don't delete it yet, even if it looks unused.**
+    5. Make sure everything works with **only** the new key. If something breaks, AWS says you can turn the old key back on, then update that app. **If the old key may have been exposed, ask the security team first.**
+    6. Wait until you're sure everything has been updated, then delete the old key.
+
+    **Source:** AWS IAM User Guide, *Update access keys*. The advice on exposed keys, secure storage and checking for damage is general safety guidance.
+
 ```bash
-# List all access keys across all users (via credential report)
-aws iam get-credential-report --output text | base64 -d | \
-  awk -F',' 'NR==1 || $9=="true" || $14=="true"' | \
-  column -t -s','
-# Shows users with active access keys
+# Show a user's access keys (this doesn't show the secrets)
+aws iam list-access-keys --user-name <user>
 
-# Rotate an access key (create new, update application, delete old)
-NEW_KEY=$(aws iam create-access-key --user-name svc-deploy \
-  --query 'AccessKey.[AccessKeyId,SecretAccessKey]' --output text)
-echo "New key: $NEW_KEY"
-# Update application config with new key, then:
-aws iam delete-access-key --user-name svc-deploy --access-key-id AKIA<old-id>
-
-# Disable old key before deleting (safer)
-aws iam update-access-key \
-  --user-name svc-deploy \
-  --access-key-id AKIA<old-id> \
-  --status Inactive
+# Show when a key was last used
+aws iam get-access-key-last-used --access-key-id <access-key-id>
 ```
 
 ```text title="Expected output"
-user,arn,user_creation_time,password_enabled,password_last_used,password_last_changed,password_next_rotation,mfa_active,access_key_1_active,access_key_1_last_rotated,access_key_2_active,access_key_2_last_rotated,cert_1_active,cert_1_last_rotated
-admin,arn:aws:iam::123456789012:user/admin,2022-01-15T08:22:14+00:00,true,2024-01-10T14:33:22+00:00,2023-11-20T09:15:00+00:00,2024-02-20T09:15:00+00:00,true,true,2024-01-08T10:45:33+00:00,false,,false,
-svc-deploy,arn:aws:iam::123456789012:user/svc-deploy,2023-03-22T11:05:47+00:00,false,,,,false,true,2023-09-14T16:22:11+00:00,false,,false,
-jenkins-ci,arn:aws:iam::123456789012:user/jenkins-ci,2023-06-10T13:18:55+00:00,false,,,,true,true,2024-01-02T07:33:44+00:00,true,2023-08-19T12:10:22+00:00,false,
-
-New key: AKIAIOSFODNN7EXAMPLE	wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `An error occurred (NoSuchEntity) when calling the GetCredentialReport operation: The credential report does not exist. Please call GenerateCredentialReport.` | Run `aws iam generate-credential-report` first, then wait 5–10 seconds before retrying the get-credential-report command. |
-    | `An error occurred (NoSuchEntity) when calling the DeleteAccessKey operation: The Access Key with id AKIA<old-id> cannot be found.` | Verify the correct access key ID using `aws iam list-access-keys --user-name svc-deploy` before attempting deletion. |
-    | `An error occurred (AccessDenied) when calling the CreateAccessKey operation: User: arn:aws:iam::123456789012:user/svc-deploy is not authorized to perform: iam:CreateAccessKey` | Ensure your IAM user has the `iam:CreateAccessKey` permission attached via an inline or managed policy. |
-```bash
-# Create a break-glass user (used only when SSO/IdP is unavailable)
-aws iam create-user --user-name break-glass-admin
 
-# Attach AdministratorAccess
-aws iam attach-user-policy \
-  --user-name break-glass-admin \
-  --policy-arn arn:aws:iam::aws:policy/AdministratorAccess
+!!! danger "Commands that created an emergency administrator removed"
+    The old block gave a new user full administrator access **before MFA was set up**. If anyone used it, ask the security team to check the user, its access, MFA and sign-in logs. Use AWS's guide, *Create an IAM user for emergency access*. It gives access through a **group**. Get approval, protect the password, and set up MFA before you rely on the account. Set up and test alerts, and test sign-in regularly. **Don't change your only working administrator account.** AWS's guide covers the group, but that page doesn't mention MFA. The MFA, approval, alert and testing advice is general safety guidance.
 
-# Enable MFA — configure TOTP device via Console (cannot be done via CLI alone)
-# Store TOTP seed + password in offline vault (not in AWS Secrets Manager)
-
-# CloudTrail alert: break-glass login triggers SNS → PagerDuty
-# Create CloudWatch alarm on metric filter for user: "break-glass-admin"
-```
 
 ```plantuml
 @startuml

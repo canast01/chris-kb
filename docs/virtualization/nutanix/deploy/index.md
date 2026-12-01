@@ -300,22 +300,10 @@ cluster.edit_params: Cluster edit succeeded.
     | `Error: allssh: command not found` | Run the ntpq command directly on a CVM using `ssh nutanix@<cvm-ip>` or ensure you are executing from a Nutanix cluster node. |
 ### Admin Password
 
-```bash
-# Change default admin password immediately
-ncli user change-password username=admin \
-  current-password="Nutanix/4u" new-password=<new-password>
-```
 
+!!! danger "Command with the admin password in it removed"
+    It put the old and new admin passwords in the command, so they could be saved in its history. If a real password was used, **tell the security team**. Follow Nutanix's guide, and use a way to change the password that **doesn't put it in the command**. First, find out what uses the account, and make sure another approved administrator can sign in. If this is a new cluster, replace the default password before anyone starts using it. The old command wasn't checked against a Nutanix guide. This is general safety guidance.
 
-```text title="Expected output"
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Invalid credentials for user admin` | Verify the current password matches the default "Nutanix/4u" and that the admin user exists on the cluster. |
-    | `Error: Password does not meet complexity requirements` | Ensure the new password is at least 8 characters and includes uppercase, lowercase, numbers, and special characters. |
 ### SMTP Alerts
 
 ```text

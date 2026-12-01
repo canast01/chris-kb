@@ -227,39 +227,31 @@ Replication Bytes Remaining: 0 B
     | `Error: Connection refused (10.0.0.1:9440)` | Ensure the Nutanix cluster is reachable and ncli is configured with correct cluster credentials via `ncli -h <cluster-ip>`. |
 ### Failover to Remote Site
 
-```bash
-# Activate PD on remote site (failover)
-# SSH to remote CVM
-ncli pd activate name=<pd-name>
 
-# VMs are restored from the latest replicated snapshot
-# Power on VMs manually after activation:
-acli vm.on <vm-name>
+!!! danger "Failover commands removed"
+    They activated the VMs at the other site, then turned them on. **They never checked that the original VMs were off and couldn't restart.** If both copies run, they could save different changes and lose or damage data. **If you can't reach the original site, that doesn't prove its VMs are off.** Get the app, network and storage teams, and Nutanix support, to help before you switch sites. If both copies might be running, **treat it as an emergency**. Keep the logs, and let the incident lead and Nutanix support decide what to stop. Don't delete, restore or sync anything. These steps weren't checked against a Nutanix guide. Use the guide for your version, and get help from Nutanix support if you aren't sure. This is general safety guidance.
+
+```d2
+direction: down
+
+start: "A switch between sites is needed" {shape: rectangle}
+guide: "Choose the approved guide for your\nreplication tool and exact version" {shape: rectangle}
+protect: "Protect the data at both sites\nDon't delete snapshots or resync" {shape: rectangle}
+off: "Is the copy you're leaving stopped, or fully\ncut off from users and storage?" {shape: diamond}
+data: "Is the final copy confirmed, or has the data owner\naccepted in writing what will be lost?" {shape: diamond}
+help: "Don't switch sites\nGet help from the incident lead and vendor" {shape: rectangle}
+go: "Follow the approved guide\nHave the owners check the data" {shape: rectangle}
+keep: "Don't resync until you know which data it will\nreplace, and the data owner has approved it" {shape: rectangle}
+
+start -> guide -> protect -> off
+off -> help: "No or not sure"
+off -> data: "Yes"
+data -> help: "No or not sure"
+data -> go: "Yes"
+help -> off: "Check again with their help"
+go -> keep
 ```
 
-
-```text title="Expected output"
-ncli pd activate name=prod-pd-01
-Activating Protection Domain prod-pd-01...
-Protection Domain prod-pd-01 activated successfully.
-Latest snapshot: 2024-01-15T14:32:18Z (RPO: 2 minutes)
-Restored VM count: 47
-VM power state: OFF (manual activation required)
-
-acli vm.on web-server-01
-VM web-server-01 powered on successfully.
-acli vm.on app-server-02
-VM app-server-02 powered on successfully.
-acli vm.on db-primary-03
-VM db-primary-03 powered on successfully.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ncli pd activate name=prod-pd-01: Error: Protection Domain not found` | Verify the PD name matches exactly with `ncli pd list` and confirm you are connected to the correct remote cluster. |
-    | `acli vm.on web-server-01: Error: VM not found or not in activated PD` | Ensure the PD activation completed successfully and the VM name is correct; use `acli vm.list` to verify VM presence on the remote site. |
-    | `ncli pd activate name=prod-pd-01: Error: Protection Domain is already active` | The PD is already activated on this site; check if failover was already completed or if you are on the wrong cluster. |
 ---
 
 ## Nutanix DR (Prism Central — Policy-Based)
@@ -415,37 +407,10 @@ VM powered on successfully.
     | `Error: Snapshot daily-2024-01-15 not found for VM prod-web-01.` | Verify the snapshot name exists by running `acli vm.snapshot_list <vm-name>` and use the exact snapshot name from the output. |
 ### Restore a VM from Protection Domain
 
-```bash
-# List snapshots in the PD
-ncli pd ls-snapshots name=<pd-name>
 
-# Restore VM from a specific snapshot
-ncli pd restore-vm name=<pd-name> \
-  vm-names=<vm-name> \
-  snapshot-id=<snapshot-id> \
-  restore-network-configuration=true
-```
+!!! danger "Restore command removed"
+    It also restored the VM's **network settings**. If the original VM is still running, both could use the **same address**, and apps could use the wrong copy. First, check the exact VM and restore point, protect the current data, and get approval from the app, backup and network teams. Restore a **separate copy on an isolated network**, and make sure it can't connect to live systems. Check its data before anyone uses it. **Don't overwrite or delete the original.** These steps weren't checked against a Nutanix guide. Use the guide for your version, and get help from Nutanix support if you aren't sure. This is general safety guidance.
 
-
-```text title="Expected output"
-PD Name                          Snapshot ID                          Created Time            Size (GB)
-prod-cluster-pd                  a1b2c3d4-e5f6-47g8-h9i0-j1k2l3m4n5o6  2024-01-15 14:32:18     245.3
-prod-cluster-pd                  b2c3d4e5-f6g7-48h9-i0j1-k2l3m4n5o6p7  2024-01-14 09:15:42     245.3
-prod-cluster-pd                  c3d4e5f6-g7h8-49i0-j1k2-l3m4n5o6p7q8  2024-01-13 22:47:05     245.3
-
-Task ID: task-12345
-Status: SUCCEEDED
-Restore VM 'web-server-01' from snapshot 'a1b2c3d4-e5f6-47g8-h9i0-j1k2l3m4n5o6'
-Restore completed in 4 minutes 23 seconds
-Network configuration restored: eth0 (192.168.1.45/24), eth1 (10.0.0.12/24)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: PD 'prod-cluster-pd' not found` | Verify the PD name with `ncli pd ls` and ensure you have cluster connectivity. |
-    | `Error: Snapshot ID 'a1b2c3d4-e5f6-47g8-h9i0-j1k2l3m4n5o6' does not exist for PD 'prod-cluster-pd'` | Confirm the snapshot ID matches the output of `ncli pd ls-snapshots` for the correct PD. |
-    | `Error: VM 'web-server-01' already exists in the cluster` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 ---
 
 ## Verify

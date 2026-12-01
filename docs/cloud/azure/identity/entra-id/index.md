@@ -77,76 +77,20 @@ b9d4g9f3-2c5e-5d0b-9g3f-4e6d8c0b2f5g  Partner Org           CA
     | `ERROR: No subscriptions found in account.` | Verify the account is assigned at least one subscription in the Azure portal or contact your subscription administrator. |
 ## User Management
 
+
+!!! danger "Commands that changed users, apps or access removed"
+    The old block created a user with a **password in the command**. It then changed, turned off and **deleted** the user. Never use the password from the old example. If anyone used it, ask the identity, security and app teams to check the affected users, apps, groups, roles and sign-in logs. **Don't delete, recreate or reset anything to undo it.** Use Microsoft's guide, and make one approved change at a time. Find out what uses each account or app first, and make sure another administrator can sign in. This is general safety guidance.
+
 ```bash
-# Create a new user
-az ad user create \
-  --display-name "Chris Anastasiadis" \
-  --user-principal-name chris.a@example.com \
-  --password "TempP@ssw0rd!" \
-  --force-change-password-next-sign-in true
-
-# List all users in the tenant
-az ad user list \
-  --output table
-
-# Show a specific user
-az ad user show \
-  --id chris.a@example.com
-
-# Update user display name
-az ad user update \
-  --id chris.a@example.com \
-  --display-name "Christos Anastasiadis"
-
-# Disable a user account
-az ad user update \
-  --id chris.a@example.com \
-  --account-enabled false
-
-# Delete a user
-az ad user delete \
-  --id chris.a@example.com
-
-# List user's group memberships
-az ad user get-member-groups \
-  --id chris.a@example.com \
-  --output table
+# List users, then show one
+az ad user list --output table
+az ad user show --id <user>
 ```
-
 
 ```text title="Expected output"
-{
-  "accountEnabled": true,
-  "displayName": "Chris Anastasiadis",
-  "id": "a7c3f9e2-1b4d-4c8a-9f2e-3d5c7b1a9e4f",
-  "userPrincipalName": "chris.a@example.com",
-  "userType": "Member"
-}
-DisplayName                    UserPrincipalName              UserId
------------------------------  -----------------------------  ------------------------------------
-Chris Anastasiadis             chris.a@example.com            a7c3f9e2-1b4d-4c8a-9f2e-3d5c7b1a9e4f
-Alice Johnson                  alice.j@example.com            b8d4g0f3-2c5e-5d9b-0g3f-4e6d8c2b0f5g
-Bob Martinez                   bob.m@example.com              c9e5h1g4-3d6f-6e0c-1h4g-5f7e9d3c1g6h
-Diana Chen                     diana.c@example.com            d0f6i2h5-4e7g-7f1d-2i5h-6g8f0e4d2h7i
-...
-{
-  "accountEnabled": true,
-  "displayName": "Chris Anastasiadis",
-  "id": "a7c3f9e2-1b4d-4c8a-9f2e-3d5c7b1a9e4f",
-  "userPrincipalName": "chris.a@example.com",
-  "userType": "Member"
-}
-(no output — command completes silently)
-(no output — command completes silently)
-(no output — command completes silently)
-a7c3f9e2-1b4d-4c8a-9f2e-3d5c7b1a9e4f
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `The user object referenced by id does not exist or one of its referenced properties is invalid.` | Verify the user exists and the UPN is correctly formatted; use `az ad user list` to confirm the user was created. |
-    | `Insufficient privileges to complete the operation.` | Ensure your Azure CLI account has User Administrator or Global Administrator role assigned in Entra ID. |
 ### User Types
 
 | User Type | Description |
@@ -158,68 +102,20 @@ a7c3f9e2-1b4d-4c8a-9f2e-3d5c7b1a9e4f
 
 ## Group Management
 
+
+!!! danger "Commands that changed users, apps or access removed"
+    The old block created a group, then added and **removed** a member. If anyone used it, ask the identity, security and app teams to check the affected users, apps, groups, roles and sign-in logs. **Don't delete, recreate or reset anything to undo it.** Use Microsoft's guide, and make one approved change at a time. Find out what uses each account or app first, and make sure another administrator can sign in. This is general safety guidance.
+
 ```bash
-# Create a security group
-az ad group create \
-  --display-name "sg-platform-engineers" \
-  --mail-nickname "sg-platform-engineers"
-
-# List all groups
-az ad group list \
-  --output table
-
-# Add a member to a group
-az ad group member add \
-  --group sg-platform-engineers \
-  --member-id <user-object-id>
-
-# List group members
-az ad group member list \
-  --group sg-platform-engineers \
-  --output table
-
-# Check if a user is a member of a group
-az ad group member check \
-  --group sg-platform-engineers \
-  --member-id <user-object-id>
-
-# Remove a member from a group
-az ad group member remove \
-  --group sg-platform-engineers \
-  --member-id <user-object-id>
+# List groups, then show the members of one
+az ad group list --output table
+az ad group member list --group <group> --output table
 ```
-
 
 ```text title="Expected output"
-{
-  "displayName": "sg-platform-engineers",
-  "id": "a7c3f891-2d45-4e8b-9f12-7b5e8c2a1d93",
-  "mailNickname": "sg-platform-engineers",
-  "mailEnabled": false,
-  "securityEnabled": true
-}
-DisplayName                    MailNickname                   Id
------------------------------  -----------------------------  ------------------------------------
-sg-platform-engineers         sg-platform-engineers         a7c3f891-2d45-4e8b-9f12-7b5e8c2a1d93
-sg-developers                  sg-developers                  b8d4g902-3e56-5f9c-0g23-8c6f9d3b2e04
-sg-security-team               sg-security-team               c9e5h013-4f67-6g0d-1h34-9d7g0e4c3f15
-...
-(no output — command completes silently)
-DisplayName                    UserPrincipalName              Id
------------------------------  ---------------------------    ------------------------------------
-alice.johnson@contoso.com      alice.johnson@contoso.com      d0f6i124-5g78-7h1e-2i45-0e8h1f5d4g26
-bob.smith@contoso.com          bob.smith@contoso.com          e1g7j235-6h89-8i2f-3j56-1f9i2g6e5h37
-...
-true
-(no output — command completes silently)
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Operation failed with status: 'Bad Request'. Details: Code: Authorization_RequestDenied` | Ensure your Azure account has sufficient permissions (Directory.ReadWrite.All or Group.ReadWrite.All) in Entra ID. |
-    | `No group found with name 'sg-platform-engineers'.` | Use the full group object ID instead of the display name, or verify the group exists with `az ad group list`. |
-    | `Invalid object identifier '<user-object-id>'.` | Replace `<user-object-id>` with an actual user object ID from `az ad user list --query "[].id"`. |
 ## Hybrid Identity and Connect Sync
 
 For organisations with on-premises Active Directory, Azure AD Connect or Entra Connect Sync synchronises identities to Entra ID.

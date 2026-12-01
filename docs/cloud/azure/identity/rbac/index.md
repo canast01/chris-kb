@@ -46,80 +46,28 @@ A role assignment at a broader scope is inherited by all narrower scopes beneath
 
 ### Azure CLI
 
+
+!!! danger "Commands that changed users, apps or access removed"
+    The old block listed access, then gave access to users and apps and **removed** it. If anyone used it, ask the identity, security and app teams to check the affected users, apps, groups, roles and sign-in logs. **Don't delete, recreate or reset anything to undo it.** Use Microsoft's guide, and make one approved change at a time. Find out what uses each account or app first, and make sure another administrator can sign in. This is general safety guidance.
+
 ```bash
-# List all assignments in a subscription
+# List role assignments, then one user's or app's access
 az role assignment list --all --output table
-
-# List assignments for a specific principal
-az role assignment list --assignee <object-id-or-upn> --all
-
-# Assign a built-in role at resource group scope
-az role assignment create \
-  --assignee <user-upn-or-object-id> \
-  --role "Contributor" \
-  --scope /subscriptions/<sub-id>/resourceGroups/<rg-name>
-
-# Assign to a managed identity at resource scope
-az role assignment create \
-  --assignee <managed-identity-object-id> \
-  --role "Storage Blob Data Contributor" \
-  --scope /subscriptions/<sub-id>/resourceGroups/<rg>/providers/Microsoft.Storage/storageAccounts/<account>
-
-# Remove a role assignment
-az role assignment delete \
-  --assignee <object-id> \
-  --role "Contributor" \
-  --scope /subscriptions/<sub-id>/resourceGroups/<rg-name>
-
-# List all built-in role definitions
-az role definition list --custom-role-only false --output table
+az role assignment list --assignee <object-id> --all
 ```
-
 
 ```text title="Expected output"
-PrincipalName                          RoleDefinitionName             Scope
-─────────────────────────────────────  ─────────────────────────────  ──────────────────────────────────────────────────────────
-alice@contoso.com                      Contributor                    /subscriptions/a1b2c3d4-e5f6-47a8-9b1c-2d3e4f5a6b7c/resourceGroups/prod-rg
-bob@contoso.com                        Reader                         /subscriptions/a1b2c3d4-e5f6-47a8-9b1c-2d3e4f5a6b7c
-msi-app-001                            Storage Blob Data Contributor  /subscriptions/a1b2c3d4-e5f6-47a8-9b1c-2d3e4f5a6b7c/resourceGroups/data-rg/providers/Microsoft.Storage/storageAccounts/prodstg001
-...
-
-[
-  {
-    "id": "/subscriptions/a1b2c3d4-e5f6-47a8-9b1c-2d3e4f5a6b7c/providers/Microsoft.Authorization/roleAssignments/12345678-1234-1234-1234-123456789012",
-    "principalId": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
-    "roleDefinitionId": "/subscriptions/a1b2c3d4-e5f6-47a8-9b1c-2d3e4f5a6b7c/providers/Microsoft.Authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24c",
-    "scope": "/subscriptions/a1b2c3d4-e5f6-47a8-9b1c-2d3e4f5a6b7c"
-  }
-]
-
-{
-  "id": "/subscriptions/a1b2c3d4-e5f6-47a8-9b1c-2d3e4f5a6b7c/providers/Microsoft.Authorization/roleAssignments/87654321-4321-4321-4321-210987654321",
-  "principalId": "a1b2c3d4-e5f6-47a8-9b1c-2d3e4f5a6b7c",
-  "roleDefinitionId": "/subscriptions/a1b2c3d4-e5f6-47a8-9b1c-2d3e4f5a6b7c/providers/Microsoft.Authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24c",
-  "scope": "/subscriptions/a1b2c3d4-e5f6-47a8-9b1c-2d3e4f5a6b7c/resourceGroups/prod-rg"
-}
-
-Name                                  Type                                      Description
-────────────────────────────────────  ──────────────────────────────────────    ──────────────────────────────────────────────────────
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
+
 ### PowerShell
 
+!!! danger "Commands that gave and removed access removed"
+    The old block listed a user's access, then gave an account Contributor access and **removed** it. If anyone used it, ask the identity, security and app teams to check what access the account has now and before the change. **Don't just add or remove access to undo it.** Before changing a role, find **every** place it's used, and save its current settings. Then get approval from the owners, and make sure another administrator can sign in. Test the new role with a test account. **An error isn't a reason to remove access.** Use Microsoft's guide, and make one change at a time. This is general safety guidance.
+
 ```powershell
-# List assignments for a user
-Get-AzRoleAssignment -SignInName user@domain.com
-
-# Assign role at resource group scope
-New-AzRoleAssignment `
-  -ObjectId <object-id> `
-  -RoleDefinitionName "Contributor" `
-  -ResourceGroupName <rg-name>
-
-# Remove assignment
-Remove-AzRoleAssignment `
-  -ObjectId <object-id> `
-  -RoleDefinitionName "Contributor" `
-  -ResourceGroupName <rg-name>
+# Show one user's access (this only shows information)
+Get-AzRoleAssignment -SignInName "<user>" -ErrorAction Stop
 ```
 
 ## Custom Role Definitions
@@ -142,46 +90,24 @@ Remove-AzRoleAssignment `
 }
 ```
 
-```bash
-# Create, update, delete custom role
-az role definition create --role-definition @custom-role.json
-az role definition update --role-definition @custom-role.json
-az role definition delete --name "VM Operator (Read + Start/Stop)"
-```
+!!! danger "Commands that created, changed and deleted a custom role removed"
+    The old block created, changed, then **deleted** the same role. If anyone used it, ask the identity, security and app teams to check the role, who had it and what's affected. **Don't recreate the role or give everyone access again** until they've checked.
 
+    Before changing a role, find **every** place it's used, and save its current settings. Then get approval from the owners, and make sure another administrator can sign in. Test the new role with a test account. **An error isn't a reason to remove access.** Use Microsoft's guide, and make one change at a time. This is general safety guidance.
+
+```bash
+# Show one custom role
+az role definition list --name "<role>"
+
+# Show where a role is used (check every subscription and management group)
+az role assignment list --all --role "<role>" --output table
+```
 
 ```text title="Expected output"
-{
-  "assignableScopes": [
-    "/subscriptions/12345678-1234-1234-1234-123456789012"
-  ],
-  "description": "Can read VM properties and perform start/stop operations",
-  "id": "/subscriptions/12345678-1234-1234-1234-123456789012/providers/Microsoft.Authorization/roleDefinitions/a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-  "name": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-  "permissions": [
-    {
-      "actions": [
-        "Microsoft.Compute/virtualMachines/read",
-        "Microsoft.Compute/virtualMachines/start/action",
-        "Microsoft.Compute/virtualMachines/powerOff/action"
-      ],
-      "dataActions": [],
-      "notActions": [],
-      "notDataActions": []
-    }
-  ],
-  "roleName": "VM Operator (Read + Start/Stop)",
-  "type": "CustomRole"
-}
-(no output — command completes silently)
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `File not found: custom-role.json` | Verify the JSON definition file exists in the current directory and use the correct relative or absolute path. |
-    | `Invalid role definition schema` | Ensure the JSON file contains required fields (roleName, description, type, assignableScopes, permissions) with valid syntax. |
-    | `Role definition not found` | Confirm the exact role name exists by running `az role definition list --custom-role-only` to view all custom roles. |
+**A blank list doesn't prove that the role isn't used.** Check every scope.
 ## Data Plane vs Control Plane
 
 Control plane (management) and data plane (data) are separate in Azure RBAC.

@@ -327,78 +327,34 @@ Alert alert-20240115-002 resolved successfully.
     | `Permission denied: User does not have alert management privileges` | Request elevated permissions or use an admin account with alert management role. |
 ### Users and Authentication
 
-```bash
-ncli user list                             # local users
-ncli user change-password username=admin \
-  current-password=<old> new-password=<new>  # change password
-ncli authconfig get-directory-services    # AD/LDAP config status
-```
 
+!!! danger "Command with the admin password in it removed"
+    It put the old and new admin passwords in the command, so they could be saved in its history. If a real password was used, **tell the security team**. Follow Nutanix's guide, and use a way to change the password that **doesn't put it in the command**. First, find out what uses the account, and make sure another approved administrator can sign in. If this is a new cluster, replace the default password before anyone starts using it. The old command wasn't checked against a Nutanix guide. This is general safety guidance.
+
+```bash
+# List local users
+ncli user list
+```
 
 ```text title="Expected output"
-User Information
-================================================================================
-                 Username                          Email Address
-================================================================================
-                    admin                     admin@nutanix.local
-                 nutanix                    nutanix@nutanix.local
-                  operator                  operator@nutanix.local
-================================================================================
-
-(no output — command completes silently)
-
-                          Directory Services Configuration
-================================================================================
-                           Directory Service Status: Disabled
-                    Directory Service Type: Not Configured
-                         Domain Name: None
-                    Search Base DN: None
-================================================================================
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Invalid username or password` | Verify the current password is correct and the admin user exists with `ncli user list`. |
-    | `Error: Password does not meet complexity requirements` | Ensure the new password meets minimum length (8 characters) and includes uppercase, lowercase, numbers, and special characters. |
 ### Protection Domains (Legacy Backup)
 
-```bash
-ncli pd list                               # protection domains
-ncli pd get name=<pd-name>                 # PD details and schedule
-ncli pd activate name=<pd-name>            # activate PD replication
-ncli pd snapshot name=<pd-name>            # take manual snapshot
-```
 
+!!! danger "Failover and snapshot commands removed"
+    This block said `ncli pd activate` turned on replication, but this site's backup page uses the same command for **failover to another site**. **If both sites run the same VMs, they could save different changes and lose or damage data.** If anyone used it, **don't run it again, or turn VMs on or off yet**. Check both sites, replication and the apps, and keep the logs. Contact the Nutanix and app teams and Nutanix support **straight away**. See [what to check before a failover](../backup-restore/#failover-to-remote-site). These steps weren't checked against a Nutanix guide. Use the guide for your version, and get help from Nutanix support if you aren't sure. This is general safety guidance.
+
+```bash
+# List protection domains
+ncli pd list
+```
 
 ```text title="Expected output"
-Name                          Replication State    Snapshot Count    Last Snapshot Time
-prod-db-cluster              Active               12                2024-01-15 14:32:18
-backup-vms                   Syncing              8                 2024-01-15 13:45:02
-dev-environment              Inactive             3                 2024-01-14 09:22:41
-
-Name: prod-db-cluster
-Description: Production database protection domain
-Replication State: Active
-RPO Target (minutes): 60
-Snapshot Schedule: Every 4 hours
-Last Snapshot: 2024-01-15 14:32:18
-Snapshot Count: 12
-Remote Site: dr-site-01 (10.20.50.100)
-
-(no output — command completes silently)
-
-Snapshot created successfully
-Snapshot UUID: 00051234-5678-90ab-cdef-1234567890ab
-Snapshot Time: 2024-01-15 15:08:44
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Protection domain 'prod-db-cluster' not found` | Verify the PD name with `ncli pd list` and use the exact name shown in the output. |
-    | `Error: Cannot activate replication - remote site unreachable` | Check network connectivity to the remote site and confirm the remote Prism Element is accessible. |
-    | `Error: Snapshot creation failed - insufficient free space on cluster` | Free up storage space or reduce snapshot retention policy before attempting another manual snapshot. |
 ---
 
 ## acli — AHV VM Management
@@ -407,54 +363,20 @@ Snapshot Time: 2024-01-15 15:08:44
 
 ### VM Lifecycle
 
-```bash
-acli vm.list                               # list all VMs (name, state, IPs)
-acli vm.get <vm-name>                      # detailed VM config
-acli vm.on <vm-name>                       # power on
-acli vm.off <vm-name>                      # power off (graceful)
-acli vm.reset <vm-name>                    # force reset (hard reboot)
-acli vm.pause <vm-name>                    # pause (freeze) VM
-acli vm.resume <vm-name>                   # resume paused VM
-acli vm.clone <vm-name> clone_vm_name=<new-name>  # clone a VM
-acli vm.delete <vm-name>                   # delete VM (confirm prompt)
-```
 
+!!! danger "Commands that changed or deleted VMs removed"
+    The old block listed VMs, then turned them on and off, **force-restarted**, paused, cloned and **deleted** them. If anyone used it, check the affected VMs, apps and backups before making any changes. **Don't recreate a deleted VM or restore over anything.** Keep the logs, and contact the app and backup teams and Nutanix support. Before any VM change, check the exact VM, its owner and a tested backup on a separate system. Get approval first. These steps weren't checked against a Nutanix guide. Use the guide for your version, and get help from Nutanix support if you aren't sure. This is general safety guidance.
+
+```bash
+# List VMs, then show one
+acli vm.list
+acli vm.get <vm-name>
+```
 
 ```text title="Expected output"
-acli vm.list
-  web-prod-01                                    ON    192.168.1.45
-  db-backup-02                                   ON    192.168.1.67
-  dev-test-03                                    OFF   10.0.2.89
-  monitoring-04                                  ON    192.168.1.102
-  legacy-app-05                                  PAUSED 192.168.1.78
-  ...
-
-acli vm.get web-prod-01
-  UUID: 550e8400-e29b-41d4-a716-446655440000
-  Name: web-prod-01
-  State: ON
-  Memory: 8192 MB
-  vCPUs: 4
-  vDisks: 2
-  Networks: vlan-prod (192.168.1.45/24)
-  Created: 2024-01-15 09:23:15
-
-acli vm.on db-backup-02
-  Task UUID: 7f8a9b2c-1d4e-4f5a-8c3b-9e2d1a4f6c8b
-  Status: Succeeded
-
-acli vm.clone web-prod-01 clone_vm_name=web-prod-01-backup
-  Task UUID: 3c5e7a9f-2b1d-4e6a-9c8f-1a3d5b7e9f2c
-  Status: Succeeded
-  Clone Name: web-prod-01-backup
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: VM <vm-name> not found` | Verify the exact VM name with `acli vm.list` and check for typos or case sensitivity. |
-    | `Error: VM is already in the requested state` | Confirm the current VM state before issuing power/pause commands; use `acli vm.get <vm-name>` to check. |
-    | `Error: Operation timed out after 300 seconds` | Increase timeout or check cluster health; ensure the Nutanix cluster is responsive with `acli cluster info`. |
 ### VM Configuration
 
 ```bash

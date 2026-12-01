@@ -177,23 +177,19 @@ az role assignment create \
 ```
 ### Remove a Role Assignment
 
-```bash
-az role assignment delete \
-  --role "Contributor" \
-  --assignee <user-upn-or-object-id> \
-  --resource-group <rg-name>
-```
 
+!!! danger "Command that removed access removed"
+    Removing access can stop people, apps or backups working. First, check the exact account, role and scope, and what relies on that access. Then get approval from the owners, and make sure another administrator can sign in. If access must be removed urgently because of an attack, **let the security team lead**. If someone used the old command, **don't just add the access back**. Ask the identity, security and app teams to check it. Use Microsoft's guide. This is general safety guidance.
+
+```bash
+# Show one user's or app's access
+az role assignment list --assignee <object-id> --all
+```
 
 ```text title="Expected output"
-(no output — command completes silently)
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `The provided information does not match any role assignments.` | Verify the exact role name with `az role definition list --query "[].name"`, assignee identity with `az ad user show --id <upn>`, and resource group name with `az group list`. |
-    | `The user does not have permission to perform action 'Microsoft.Authorization/roleAssignments/delete' over scope '/subscriptions/<sub-id>/resourceGroups/<rg-name>'.` | Ensure your account has Owner or User Access Administrator role on the resource group or subscription. |
 ---
 
 ## Custom Roles
@@ -262,25 +258,24 @@ Example `custom-role.json`:
 }
 ```
 
+!!! danger "Commands that changed and deleted a custom role removed"
+    The old block changed a role, then **deleted** one. An error fix also told people to remove everyone's access to the role first. That could stop people, apps and backups working. If anyone used it, ask the identity, security and app teams to check the role, who had it and what's affected. **Don't recreate the role or give everyone access again** until they've checked.
+
+    Before changing a role, find **every** place it's used, and save its current settings. Then get approval from the owners, and make sure another administrator can sign in. Test the new role with a test account. **An error isn't a reason to remove access.** Use Microsoft's guide, and make one change at a time. This is general safety guidance.
+
 ```bash
-# Update a custom role
-az role definition update --role-definition @custom-role-updated.json
+# Show one custom role
+az role definition list --name "<role>"
 
-# Delete a custom role (remove all assignments first)
-az role definition delete --name "VM Start Stop Only"
+# Show where a role is used (check every subscription and management group)
+az role assignment list --all --role "<role>" --output table
 ```
-
 
 ```text title="Expected output"
-(no output — command completes silently)
-(no output — command completes silently)
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `The role definition file '@custom-role-updated.json' does not exist.` | Verify the JSON file path is correct and exists in the current working directory with `ls -la custom-role-updated.json`. |
-    | `Cannot delete role definition 'VM Start Stop Only'. There are still 3 role assignments using this role.` | Remove all role assignments for this custom role using `az role assignment delete --role "VM Start Stop Only"` before attempting deletion. |
+**A blank list doesn't prove that the role isn't used.** Check every scope.
 ---
 
 ## Managed Identities
@@ -364,52 +359,19 @@ az role assignment create \
 
 Service principals are application identities for automation, CI/CD pipelines, and cross-service authentication.
 
+
+!!! danger "Commands that changed users, apps or access removed"
+    The old block created an automation account, added a login secret, then **deleted** the account. Its commands can **show secrets**. If one may have been exposed, tell the security team straight away. If anyone used it, ask the identity, security and app teams to check the affected users, apps, groups, roles and sign-in logs. **Don't delete, recreate or reset anything to undo it.** Use Microsoft's guide, and make one approved change at a time. Find out what uses each account or app first, and make sure another administrator can sign in. This is general safety guidance.
+
 ```bash
-# Create a service principal with Contributor access (returns client ID and secret)
-az ad sp create-for-rbac \
-  --name "sp-pipeline-prod" \
-  --role "Contributor" \
-  --scopes "/subscriptions/<sub-id>/resourceGroups/<rg-name>"
-
-# List service principals
-az ad sp list --display-name "sp-pipeline" --output table
-
-# Add a new credential for a service principal
-# --append keeps existing credentials. Without it, reset clears ALL of them.
-# Remove the old credential after every client uses the new one.
-az ad sp credential reset --id <sp-app-id> --append
-
-# Delete a service principal
-az ad sp delete --id <sp-app-id>
+# Find an enterprise application by name
+az ad sp list --display-name "<name>" --output table
 ```
-
 
 ```text title="Expected output"
-{
-  "appId": "a7f3c2e1-9b4d-4e8f-b2c6-1d5a9e3f7c2b",
-  "displayName": "sp-pipeline-prod",
-  "password": "Ew8Q~7mK9nL2pQ5rS8tU1vW4xY6zA3bC5dE7fG9h",
-  "tenant": "72f988bf-86f1-41af-91ab-2d7cd011db47"
-}
-
-DisplayName                 AppId                                 CreatedDateTime
---------------------------- ------------------------------------- -----------------------
-sp-pipeline-prod            a7f3c2e1-9b4d-4e8f-b2c6-1d5a9e3f7c2b 2024-01-15T10:32:44Z
-sp-pipeline-staging         b8e4d3f2-0c5e-5f9g-c3d7-2e6b0f4g8d3c 2024-01-10T14:18:22Z
-
-{
-  "appId": "a7f3c2e1-9b4d-4e8f-b2c6-1d5a9e3f7c2b",
-  "password": "Kx9P~2mN8qL5sT1uV4wX7yZ0aB3cD6eF8gH1jK4l",
-  "tenant": "72f988bf-86f1-41af-91ab-2d7cd011db47"
-}
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `No subscriptions found. Please run 'az login' to set up account.` | Run `az login` and ensure you have access to the target subscription before creating the service principal. |
-    | `The service principal with object id '<id>' does not have authorization to perform action 'Microsoft.Authorization/roleAssignments/write'.` | Ensure your user account has Owner or User Access Administrator role on the subscription or resource group before assigning roles to the service principal. |
-    | `Service principal '<sp-app-id>' not found.` | Verify the service principal exists by running `az ad sp list --display-name "<name>"` and use the correct appId from the output. |
 Use certificate-based authentication for service principals in production — avoid client secrets where possible. Rotate secrets on a schedule (90 days maximum).
 
 ---

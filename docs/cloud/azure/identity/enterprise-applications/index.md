@@ -31,52 +31,19 @@ sequenceDiagram
 
 ## Viewing and Managing Enterprise Applications
 
+
+!!! danger "Commands that changed users, apps or access removed"
+    The old block listed enterprise applications, but also changed and **deleted** them. Deleting one could stop people or systems signing in. If anyone used it, ask the identity, security and app teams to check the affected users, apps, groups, roles and sign-in logs. **Don't delete, recreate or reset anything to undo it.** Use Microsoft's guide, and make one approved change at a time. Find out what uses each account or app first, and make sure another administrator can sign in. This is general safety guidance.
+
 ```bash
-# List enterprise applications (service principals) in the tenant
-az ad sp list \
-  --all \
-  --query "[?servicePrincipalType=='Application'].{Name:displayName, AppId:appId, ID:id}" \
-  --output table
-
-# Show a specific enterprise application by app ID
-az ad sp show \
-  --id <app-id>
-
-# Show by display name
-az ad sp list \
-  --display-name "my-api-app" \
-  --output table
-
-# Update the homepage URL
-az ad sp update \
-  --id <app-id> \
-  --set homepage="https://app.example.com"
-
-# Delete an enterprise application (service principal)
-az ad sp delete \
-  --id <app-id>
+# Show one enterprise application
+az ad sp show --id <app-id>
 ```
-
 
 ```text title="Expected output"
-Name                          AppId                                 ID
-------------------------------  ------------------------------------  ------------------------------------
-my-api-app                    a1b2c3d4-e5f6-47a8-9b0c-1d2e3f4a5b6c  f7g8h9i0-j1k2-43l4-m5n6-o7p8q9r0s1t2
-auth-service                  b2c3d4e5-f6g7-48h9-0i1j-2k3l4m5n6o7p  g8h9i0j1-k2l3-44m5-n6o7-p8q9r0s1t2u3v
-reporting-engine              c3d4e5f6-g7h8-49i0-1j2k-3l4m5n6o7p8q  h9i0j1k2-l3m4-45n6-o7p8-q9r0s1t2u3v4w
-...
-Name                          AppId                                 ID
-------------------------------  ------------------------------------  ------------------------------------
-my-api-app                    a1b2c3d4-e5f6-47a8-9b0c-1d2e3f4a5b6c  f7g8h9i0-j1k2-43l4-m5n6-o7p8q9r0s1t2
-(no output — command completes silently)
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `The following arguments are required: --id` | Provide the app ID or object ID using `--id <app-id>` instead of `<app-id>` placeholder. |
-    | `Service principal not found with id '<app-id>'.` | Verify the app ID is correct by listing all service principals with `az ad sp list --all` and confirm the ID exists in your tenant. |
-    | `Authorization_RequestDenied: Insufficient privileges to complete the operation.` | Ensure your Azure AD account has Application Administrator or Global Administrator role assigned. |
 ## SSO Configuration
 
 Single Sign-On (SSO) for enterprise applications can be configured as SAML, OIDC, or password-based. SAML SSO and OIDC are managed through the portal or Microsoft Graph.

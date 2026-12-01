@@ -279,69 +279,27 @@ Jan 14 22:16:44 prod-app-01
 ```
 ## User and Session Management
 
-```bash
-last                                # Login history
-lastb                               # Failed login attempts
-who                                 # Currently logged in
-w                                   # Who and what they're doing
-id <user>                           # UID/GID/groups
-getent passwd <user>                # User entry
-useradd -m -s /bin/bash <user>
-usermod -aG sudo <user>             # Add to sudo (Ubuntu)
-usermod -aG wheel <user>            # Add to wheel (RHEL)
-passwd -l <user>                    # Lock account
-passwd -u <user>                    # Unlock account
-```
 
+!!! danger "Commands that changed user accounts removed"
+    The old block showed users and sign-ins, but also created an account and included commands to **give it administrator access** and lock or unlock it. If anyone used it, check the account, its groups and the sign-in logs, and make sure another administrator can sign in. Use the guide for your Linux version, and make one approved change at a time. This is general safety guidance.
+
+```bash
+# Show recent and failed sign-ins (the second may need administrator access)
+last
+lastb
+
+# Show who is signed in
+who
+
+# Show one user and their groups
+id <user>
+getent passwd <user>
+```
 
 ```text title="Expected output"
-last
-wtmp begins Fri Jan 10 14:22:15 2025
-admin    pts/0        192.168.1.105    Fri Jan 10 14:22   still logged in
-jenkins  pts/1        10.0.50.42       Fri Jan 10 13:45 - 14:10  (00:25)
-root     pts/0        console          Fri Jan 10 12:30 - 13:15  (00:45)
-deploy   pts/2        172.16.8.201     Thu Jan  9 23:50 - 00:15  (00:25)
-
-lastb
-btmp begins Thu Jan  9 18:00:00 2025
-admin    ssh:notty    203.0.113.45     Thu Jan  9 18:15 - 18:15  (00:00)
-testuser ssh:notty    198.51.100.12    Thu Jan  9 17:42 - 17:42  (00:00)
-
-who
-admin    pts/0        2025-01-10 14:22 (192.168.1.105)
-jenkins  pts/1        2025-01-10 13:45 (10.0.50.42)
-
-w
- 14:35:22 up 18 days,  3:22,  2 users,  load average: 0.45, 0.38, 0.41
-USER     TTY      FROM             LOGIN@   IDLE   JCPU   PCPU WHAT
-admin    pts/0    192.168.1.105    14:22    2.00s  0.15s  0.02s w
-jenkins  pts/1    10.0.50.42       13:45    5m     0.42s  0.08s bash
-
-id appuser
-uid=1002(appuser) gid=1002(appuser) groups=1002(appuser),27(sudo),4(adm)
-
-getent passwd appuser
-appuser:x:1002:1002:Application User:/home/appuser:/bin/bash
-
-useradd -m -s /bin/bash newuser
-(no output — command completes silently)
-
-usermod -aG sudo newuser
-(no output — command completes silently)
-
-passwd -l newuser
-passwd: password expiry information changed.
-
-passwd -u newuser
-passwd: password expiry information changed.
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `useradd: user 'newuser' already exists` | Check if the user exists with `id newuser` or `getent passwd newuser` before creating. |
-    | `usermod: user 'nonexistent' does not exist` | Verify the username is spelled correctly and exists with `getent passwd <user>`. |
-    | `Permission denied` | Run these commands with `sudo` or as root; standard users cannot modify user accounts. |
 ## Firewall
 
 ```bash

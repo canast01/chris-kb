@@ -776,53 +776,20 @@ Flag any `FAIL` or `MARGINAL` result before proceeding. A healthy switch shows a
 
 Create role-based accounts for operators and admins. Brocade FOS supports predefined roles: `user`, `admin`, `securityadmin`, `zoneadmin`, `fabricadmin`.
 
+
+!!! danger "Commands that changed or deleted user accounts removed"
+    The old block changed accounts and **deleted** one. It also put **passwords in commands**. If a real password was used, tell the security team. Ask the SAN team to check the accounts and logs, and make sure another approved administrator can sign in. **Don't recreate an account to undo it.** Use the guide for your version. The view commands below are in the Fabric OS 8.2.x guide. This is general safety guidance.
+
 ```bash
-# Add a read-only operator account
-userconfig --add <username> -r user -p <password>
-
-# Add a full admin account
-userconfig --add <username> -r admin -p <password>
-
-# Add a zone-admin-only account
-userconfig --add zone-admin -r zoneadmin -p <password>
-
-# List all local accounts
+# Show all user accounts and roles
 userconfig --show -a
-
-# Change a user's password
-passwd <username>
-
-# Delete a user account
-userconfig --delete <username>
+roleconfig --show -all
 ```
-
 
 ```text title="Expected output"
-User account admin created successfully.
-User account operator created successfully.
-User account zone-admin created successfully.
-
-Local Accounts:
-Username          Role              Status
-admin             admin             active
-operator          user              active
-zone-admin        zoneadmin         active
-root              admin             active
-
-Changing password for user operator
-New password: 
-Retype new password: 
-passwd: password updated successfully
-
-User account operator deleted successfully.
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `userconfig: user already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
-    | `passwd: user not found` | Verify the username exists by running `userconfig --show -a` and use the exact username from the list. |
-    | `userconfig: insufficient privileges` | Ensure you are logged in as root or an admin-level account to modify user accounts. |
 Verify: `userconfig --show -a` should list the account with the correct role. Use `securityadmin` role for managing certificates and security policies only.
 
 ### Port Diagnostics
