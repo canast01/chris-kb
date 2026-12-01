@@ -128,39 +128,27 @@ Output varies by system. If it is blank, incomplete or shows an error, the check
 
 ### Set Root Password
 
+!!! danger "Command that changed every root password removed"
+    The old command set the **same public example password on every host it found**. If PowerCLI was connected to more than one vCenter by default, that could include hosts in all of them. It didn't ask first or test the new password. If it failed partway through, hosts could have different passwords. **If someone used it, contact the VMware and security teams straight away. Don't include the password.** Say which vCenters and hosts may be affected, and when it was run. The teams should check every host, who could reach it and who signed in. **If someone may have got in without permission, treat it as a security incident.** Keep working vCenter, host and console sessions open, and check approved emergency access. **Don't run it again or change every password at once.** Don't restart or disconnect hosts, or put them in maintenance mode. Have the teams quickly agree on a tested change for one host at a time. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.
+
+**To change a root password safely:**
+
+1. Check the exact vCenter, host and owner with a second person. Find everything that uses the account, including backup, monitoring, automation and support tools.
+2. Get approval. Keep an admin session open, and test approved console and emergency access. Check whether lockdown mode is on, and plan how to recover.
+3. Create a **unique password for each host** in approved secure storage. Never put it in a command, script, file, ticket or chat.
+4. Sign in to one host the approved way. Run the command below and type the password **only when asked**.
+5. Before you close the first session, test the new password from a **separate** session. Check host management, backups, monitoring and emergency access too.
+6. If anything fails, stop. Keep the working session open and contact Broadcom support. **Don't start the next host until every check passes.**
+
 ```bash
-# Interactively
+# Run on one approved host only. Type the password when asked
 passwd root
-
-# Via PowerCLI (across all hosts)
-Get-VMHost | ForEach-Object {
-    $hostObj = $_
-    $spec = New-Object VMware.Vim.HostAccountSpec
-    $spec.id = "root"
-    $spec.password = "NewRootPassword!!"
-    $hostObj.ExtensionData.ConfigManager.AccountManager.UpdateUser($spec)
-    Write-Host "Root password updated: $($hostObj.Name)"
-}
 ```
-
 
 ```text title="Expected output"
-Changing password for user root.
-New password: 
-Retype new password: 
-passwd: password updated successfully
-
-Root password updated: esx-prod-01.lab.local
-Root password updated: esx-prod-02.lab.local
-Root password updated: esx-prod-03.lab.local
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `passwd: Authentication token manipulation error` | Ensure the root account is unlocked with `pam_unix(passwd:chauthtok): authentication token lock busy` and retry after a few seconds. |
-    | `You do not have permission to run this command` | Verify your PowerCLI session has Administrator privileges on the vCenter Server with `Get-VIPrivilege -Role Admin`. |
-    | `Unable to cast object of type 'System.String' to type 'VMware.Vim.HostAccountSpec'` | Ensure you are connected to vCenter with `Connect-VIServer` before running the ForEach-Object loop. |
 ---
 
 ## vCenter Role-Based Access Control

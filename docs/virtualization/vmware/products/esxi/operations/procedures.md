@@ -389,43 +389,36 @@ The ESXi firewall controls which services are reachable on the management vmk. R
 
 ## Change the Root Password
 
-Rotate the root password after any personnel change, as part of a quarterly credential rotation policy, or after a security incident.
+!!! danger "Fixed root password removed"
+    The old PowerCLI command set a **public example password** on one named host. It also put the password in the command. **If someone used it, contact the VMware and security teams straight away. Don't include the password.** Say which vCenters and hosts may be affected, and when it was run. The teams should check every host, who could reach it and who signed in. **If someone may have got in without permission, treat it as a security incident.** Keep working vCenter, host and console sessions open, and check approved emergency access. **Don't run it again or change every password at once.** Don't restart or disconnect hosts, or put them in maintenance mode. Have the teams quickly agree on a tested change for one host at a time. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.
 
-**Via esxcli (SSH session on the host):**
+Change the password when your policy or the security team says to. **If it may have been exposed, let the security team lead.**
+
+**To change a root password safely:**
+
+1. Check the exact vCenter, host and owner with a second person. Find everything that uses the account, including backup, monitoring, automation and support tools.
+2. Get approval. Keep an admin session open, and test approved console and emergency access. Check whether lockdown mode is on, and plan how to recover.
+3. Create a **unique password for each host** in approved secure storage. Never put it in a command, script, file, ticket or chat.
+4. Sign in to one host the approved way. Run the command below and type the password **only when asked**.
+5. Before you close the first session, test the new password from a **separate** session. Check host management, backups, monitoring and emergency access too.
+6. If anything fails, stop. Keep the working session open and contact Broadcom support. **Don't start the next host until every check passes.**
 
 ```bash
+# Run on one approved host only. Type the password when asked
 passwd root
 ```
 
-
 ```text title="Expected output"
-Changing password for user root.
-New password: 
-Retype new password: 
-passwd: password updated successfully
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `passwd: Authentication token manipulation error` | Ensure the ESXi host filesystem is not in read-only mode; reboot if necessary. |
-    | `passwd: Permission denied` | Run the command with appropriate privileges or directly on the ESXi console (SSH as root or via DCUI). |
-Enter the new password twice when prompted. ESXi enforces password complexity — minimum 7 characters with a mix of character classes.
+**If the host is read-only or the command fails, don't restart it.** There may be a storage problem. Keep the session open, check its VMs and storage, and contact the VMware and storage teams and Broadcom support.
 
-**Via PowerCLI (requires existing vCenter session):**
+**After each host:**
 
-```powershell
-$vmhost = Get-VMHost -Name "esxi01.corp.local"
-$esxcli = Get-EsxCli -VMHost $vmhost -V2
-$esxcli.system.account.set.Invoke(@{id="root"; password="NewP@ssw0rd!"; passwordconfirmation="NewP@ssw0rd!"})
-```
-
-**Post-rotation:**
-
-1. Verify login works with the new password before closing the SSH session.
-2. Update the credential vault or password manager entry immediately.
-3. If the host is managed by vCenter with stored credentials (e.g., host profile), update the profile or re-enter the password in the host's credential store.
-4. Log the rotation in the change management system with timestamp and operator.
+1. Check that approved secure storage has the right password for the right host.
+2. Check everything that uses the account, including host profiles and recovery tools.
+3. Record the host, time and test results, **but not the password**.
 
 ---
 

@@ -27,7 +27,7 @@ SQL Server encryption — Transparent Data Encryption (TDE), Always Encrypted, c
 TDE encrypts data and log files at rest. I/O is encrypted/decrypted transparently.
 
 ```sql
--- 1. Create master key in master database
+-- 1. Create a master key only if the database team confirms there isn't one
 USE master;
 CREATE MASTER KEY ENCRYPTION BY PASSWORD = '<strong-password>';
 
@@ -38,7 +38,11 @@ CREATE CERTIFICATE TDE_Cert WITH SUBJECT = 'TDE Certificate';
 -- Copy both files off this server, store the password separately, and test a restore.
 BACKUP CERTIFICATE TDE_Cert TO FILE = 'D:\Cert\TDE_Cert.cer'
   WITH PRIVATE KEY (FILE = 'D:\Cert\TDE_Cert.pvk', ENCRYPTION BY PASSWORD = '<strong-password>');
+```
 
+**Stop here. Don't run the next block yet.** If the backup failed, or you aren't sure it worked, **don't turn on encryption**. Check that both files are there, and that they and the password are stored securely away from this server. Then use copies of the files and a database backup to test a restore on a separate test server. Get separate approval before you continue.
+
+```sql
 -- 4. Create database encryption key
 USE app_prod;
 CREATE DATABASE ENCRYPTION KEY
