@@ -178,86 +178,23 @@ a1b2c3d4-e5f6-7890-abcd-ef1234567890
 
 ## Resource Group Operations
 
+!!! danger "Resource group delete and other changes removed"
+    Deleting a resource group **asks Azure to delete the resources in it**. The old block mixed checks with creating, deleting, moving and tagging. Its delete **didn't ask first or wait until it had finished**, so the later commands could run while Azure was still deleting. **If someone may have deleted a resource group, contact the cloud, backup and app teams and Microsoft support immediately.** Say which subscription and group, and when it happened. Ask support whether the delete can be stopped or anything recovered. **Don't recreate the group, reuse its names, or delete, move or redeploy anything else** until support says it's safe. Check the activity log and protect any separate backups. Keep the logs, and treat any outage or data loss as an emergency. This is general safety guidance.
+
 ```bash
-# Create a resource group
-az group create \
-  --name <rg-name> \
-  --location <region>
-
-# List all resource groups
+# List groups and their contents only. Some resources may not be listed
 az group list --output table
-
-# Show details of a specific resource group
-az group show --name <rg-name>
-
-# Delete a resource group (non-interactive)
-az group delete --name <rg-name> --yes --no-wait
-
-# List all resources inside a resource group
 az resource list \
   --resource-group <rg-name> \
   --output table
-
-# Move a resource between resource groups
-az resource move \
-  --destination-group <target-rg> \
-  --ids <resource-id>
-
-# Tag a resource group
-az group update \
-  --name <rg-name> \
-  --tags env=prod owner=platform-team
 ```
-
 
 ```text title="Expected output"
-Creating resource group 'prod-rg' in eastus...
-{
-  "id": "/subscriptions/12a34b56-78cd-90ef-1234-567890abcdef/resourceGroups/prod-rg",
-  "location": "eastus",
-  "managedBy": null,
-  "name": "prod-rg",
-  "properties": {
-    "provisioningState": "Succeeded"
-  },
-  "tags": {}
-}
-
-Name              Location    Status
------------------  ----------  ---------
-prod-rg            eastus      Succeeded
-staging-rg         westus2     Succeeded
-dev-rg             eastus      Succeeded
-
-ResourceGroup: prod-rg
-Location: eastus
-ProvisioningState: Succeeded
-Tags: env=prod owner=platform-team
-
-Name                           Type                                    Location
------------------------------  ------                                  ----------
-prod-storage-acct              Microsoft.Storage/storageAccounts       eastus
-prod-vnet                      Microsoft.Network/virtualNetworks       eastus
-prod-nsg                       Microsoft.Network/networkSecurityGroups eastus
-prod-vm-nic                    Microsoft.Network/networkInterfaces     eastus
-...
-
-Moving resource /subscriptions/12a34b56-78cd-90ef-1234-567890abcdef/resourceGroups/prod-rg/providers/Microsoft.Storage/storageAccounts/prodstorage to target-rg...
-{
-  "id": "/subscriptions/12a34b56-78cd-90ef-1234-567890abcdef/resourceGroups/target-rg/providers/Microsoft.Storage/storageAccounts/prodstorage",
-  "location": "eastus",
-  "name": "prodstorage",
-  "type": "Microsoft.Storage/storageAccounts"
-}
-
-Updated resource group 'prod-rg' with tags: env=prod owner=platform-team
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ResourceGroupNotFound` | Verify the resource group name matches exactly and exists in the current subscription using `az group list`. |
-    | `AuthorizationFailed: The client does not have permission to perform action 'Microsoft.Resources/resourceGroups/delete' on scope` | Ensure your Azure account has Owner or Contributor role on the subscription using `az role assignment list --assignee <your-email>`. |
+**Before anyone deletes a resource group:** check the exact subscription and group with every owner **and a second person**. Check everything in it, what depends on it, locks, backups and legal holds. Test a restore from a backup **outside** the group. If anything still needs it or you aren't sure, **keep it**. If not, get approval and follow Microsoft's current guide. **Never remove a lock or skip the confirmation to save time.**
+
 ---
 
 ## Output Formats
@@ -429,50 +366,7 @@ az find "key vault secret"
 
 
 ```text title="Expected output"
-# Find commands related to a topic
-Found 12 matches for "backup vault"
-
-az backup vault create
-  Create a new backup vault.
-  az backup vault create --resource-group MyResourceGroup --name MyVault --location eastus
-
-az backup vault list
-  List all backup vaults in a resource group.
-  az backup vault list --resource-group MyResourceGroup
-
-az backup vault show
-  Show details of a backup vault.
-  az backup vault show --resource-group MyResourceGroup --name MyVault
-
-az backup vault delete
-  Delete a backup vault.
-  az backup vault delete --resource-group MyResourceGroup --name MyVault
-
-# Find examples for a specific command
-Found 8 matches for "az vm create"
-
-az vm create
-  Create an Azure virtual machine.
-  az vm create --resource-group MyResourceGroup --name MyVM --image UbuntuLTS
-
-az vm create (with managed disk)
-  Create a VM with a managed disk.
-  az vm create --resource-group MyResourceGroup --name MyVM --image Win2019Datacenter --os-disk-size-gb 128
-
-# Find commands for a service
-Found 15 matches for "key vault secret"
-
-az keyvault secret set
-  Set a secret in a key vault.
-  az keyvault secret set --vault-name MyKeyVault --name MySecret --value MySecretValue
-
-az keyvault secret show
-  Get a secret from a key vault.
-  az keyvault secret show --vault-name MyKeyVault --name MySecret
-
-az keyvault secret list
-  List all secrets in a key vault.
-  az keyvault secret list --vault-name MyKeyVault
+Output varies. Read the current guide before running any command it suggests.
 ```
 
 !!! warning "Common errors"

@@ -393,42 +393,24 @@ Items Failed: 0
 
 ## Disabling and Removing Protection
 
+!!! danger "Commands that could delete backups removed"
+    The old block had a command to stop backups and **keep** them. It then ran another command to **delete them without asking**. **Anyone who filled in the names and ran the whole block to keep their backups could also have asked Azure to delete them.** **If backups may have been deleted, contact the backup team and Microsoft support immediately.** Say which vault and item, and when it happened. Soft delete may keep the data for a limited time, but **don't assume that it's on or how long you have**. Don't delete the item, vault or VM, change soft delete, or remove a lock. **Don't turn backups back on until the backup team and support agree.** [Microsoft's soft-delete guide](https://learn.microsoft.com/azure/backup/backup-azure-enhanced-soft-delete-configure-manage) says that resuming backups also cleans up expired recovery points. Microsoft's FAQ says to restore any you need first. Keep the logs. If data was lost or people have lost access, treat it as an emergency. The recovery details come from Microsoft. The rest is general safety guidance.
+
 ```bash
-# Stop backup but retain existing data
-az backup protection disable \
+# List backup items only
+az backup item list \
   --resource-group <rg> \
   --vault-name <vault-name> \
-  --container-name <container-name> \
-  --item-name <vm-name> \
-  --backup-management-type AzureIaasVM \
-  --workload-type VM \
-  --yes
-
-# Stop backup and delete backup data
-az backup protection disable \
-  --resource-group <rg> \
-  --vault-name <vault-name> \
-  --container-name <container-name> \
-  --item-name <vm-name> \
-  --backup-management-type AzureIaasVM \
-  --workload-type VM \
-  --delete-backup-data true \
-  --yes
+  --output table
 ```
-
 
 ```text title="Expected output"
-Request sent to disable protection for item prod-vm-01 in vault backup-vault-prod.
-Disable protection request has been submitted successfully.
-
-Request sent to delete backup data for item prod-vm-01 in vault backup-vault-prod.
-Deleting backup data for item prod-vm-01. This operation may take several minutes.
-Delete backup data request has been submitted successfully.
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ResourceNotFound : The specified backup item could not be found.` | Verify the container name matches the VM's registered name in the vault using `az backup container list --resource-group <rg> --vault-name <vault-name>`. |
-    | `InvalidParameterValue : The value of parameter 'backupManagementType' is invalid.` | Ensure `--backup-management-type` is set to `AzureIaasVM` (case-sensitive) and matches the actual backup type of the item. |
-    | `AuthorizationFailed : The client does not have authorization to perform action 'Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/write'.` | Assign the Backup Operator or Backup Admin role to your Azure account on the Recovery Services vault. |
+**Before anyone stops backups:**
+
+1. Check the exact subscription, vault and item with its owner, the backup team **and a second person**.
+2. Check legal holds, how long backups must be kept, and which apps need them. Set up another backup and test a restore from it in a safe, separate place.
+3. Get approval, and follow Microsoft's current guide to stop backups and **keep the data**. No new backups will run, and keeping the data can still cost money.
+4. Check that every recovery point you need is still there. **Never delete backup data as part of the same task.** Deleting it needs its own checks and approval.

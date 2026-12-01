@@ -222,7 +222,7 @@ old-secret           2024-01-01T09:22:11Z   2024-04-01T09:22:11Z
     |---|---|
     | `Vault not found. (VaultNotFound)` | Verify the vault name is correct and exists in your subscription with `az keyvault list`. |
     | `The user, group or application does not have the 'get' permission on the object.` | Ensure your user or service principal has Key Vault Secret User or Officer role assigned via `az role assignment create`. |
-    | `Purge is not allowed on this vault because purge protection is enabled.` | Disable purge protection on the vault with `az keyvault update --name <vault-name> --enable-purge-protection false` before purging. |
+    | `Purge is not allowed on this vault because purge protection is enabled.` | **Purge protection is stopping permanent deletion, so don't try to turn it off.** Check with the owner and security team whether anything still needs the vault. |
 ## Soft Delete and Purge Protection
 
 **Soft delete** — deleted objects are retained for the configured period (7–90 days). The vault and all objects cannot be immediately destroyed; this prevents accidental loss.

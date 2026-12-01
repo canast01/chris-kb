@@ -244,5 +244,5 @@ az backup policy delete \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `The policy 'DailyBackupPolicy' cannot be deleted because it is still associated with 1 protected item(s).` | Disassociate or delete all backup items using this policy before attempting deletion. |
+    | `The policy 'DailyBackupPolicy' cannot be deleted because it is still associated with 1 protected item(s).` | **Keep the policy. Don't stop or delete backups just to remove it.** With the backup team, check what uses it. Moving an item to another policy can change how long its backups are kept, so get approval first. |
     | `ResourceNotFound: The resource 'Microsoft.RecoveryServices/vaults/<vault-name>/backupPolicies/<policy-name>' does not exist.` | Verify the policy name is correct and exists in the specified vault using `az backup policy list`. |

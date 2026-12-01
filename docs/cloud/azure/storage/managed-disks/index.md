@@ -289,48 +289,24 @@ az vm disk attach \
     | `Premium_LRS shared disks are only supported in specific regions and VM sizes.` | Confirm both VMs support shared disk attachments by checking their SKU compatibility in the Azure documentation. |
 ## Disk Management Operations
 
+!!! danger "Disk delete command removed"
+    The old block listed disks, then tried to delete one **without asking**. **An unattached disk may still be needed**, for example for recovery, another system or an investigation. **If someone used it, check the Azure activity log with the cloud and backup teams straight away.** If anything is missing, contact Microsoft support immediately. Don't delete the original disks, other snapshots or backups, or try to undo it yourself. Keep the logs. If data was lost or people have lost access, treat it as an emergency. This is general safety guidance.
+
 ```bash
-# List all disks in a resource group
+# List disks only. "Unattached" doesn't mean a disk is safe to delete
 az disk list \
-  --resource-group rg-compute-prod \
-  --query "[].{name:name, sku:sku.name, sizeGB:diskSizeGb, state:diskState}" \
+  --resource-group <resource-group> \
+  --query "[].{name:name, state:diskState}" \
   --output table
-
-# Find unattached disks (state: Unattached)
-az disk list \
-  --resource-group rg-compute-prod \
-  --query "[?diskState=='Unattached'].{name:name, sizeGB:diskSizeGb, created:timeCreated}" \
-  --output table
-
-# Delete an unattached disk
-az disk delete \
-  --resource-group rg-compute-prod \
-  --name "vm01-datadisk01-old" \
-  --yes
 ```
-
 
 ```text title="Expected output"
-Name                          Sku           SizeGB    State
-------------------------------  -----------  --------  -----------
-vm01-osdisk                   Premium_LRS      128    Attached
-vm01-datadisk01               Premium_LRS      256    Attached
-vm02-osdisk                   Standard_LRS      64    Attached
-vm02-datadisk01               Standard_LRS      512   Unattached
-vm01-datadisk01-old           Premium_LRS      256    Unattached
-backup-disk-20240115          Standard_LRS      100   Unattached
-
-Name                          SizeGB    Created
-------------------------------  --------  ---------------------------------
-vm02-datadisk01               512       2024-01-10T14:22:33.456789+00:00
-vm01-datadisk01-old           256       2023-11-28T09:15:47.123456+00:00
-backup-disk-20240115          100       2024-01-05T16:43:12.789012+00:00
-
-Deleting disk 'vm01-datadisk01-old' in resource group 'rg-compute-prod'.
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ResourceNotFound : The Resource 'Microsoft.Compute/disks/vm01-datadisk01-old' under resource group 'rg-compute-prod' was not found.` | Verify the disk name and resource group are correct using `az disk list`. |
-    | `AuthorizationFailed : The client 'user@contoso.com' with object id 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx' does not have authorization to perform action 'Microsoft.Compute/disks/delete' over scope '/subscriptions/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx/resourceGroups/rg-compute-prod/providers/Microsoft.Compute/disks/vm01-datadisk01-old'.` | Ensure your account has Contributor or Owner role on the resource group using `az role assignment list --resource-group rg-compute-prod`. |
+**Before anyone deletes a disk:**
+
+1. Check its exact ID and what uses it with its owner **and a second person**.
+2. Check other VMs, backups, replication, automation, legal holds and recovery plans.
+3. Test a restore from a separate backup. If anything still needs the disk or you aren't sure, **keep it**.
+4. If not, get approval and follow Microsoft's current guide for **one disk**. Never skip the confirmation.

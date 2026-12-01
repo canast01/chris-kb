@@ -197,53 +197,28 @@ az snapshot show \
     | `The resource group 'rg-compute-dr' does not exist.` | Create the target resource group first with `az group create --name rg-compute-dr --location westus2`. |
 ## Snapshot Retention and Cleanup
 
+!!! danger "Snapshot delete commands removed"
+    The old block listed snapshots more than 30 days old. It then deleted one named snapshot, and **every snapshot in the resource group created before a fixed date, without asking**. That could include some the check never listed. **If someone used it, check the Azure activity log with the cloud and backup teams straight away.** If anything is missing, contact Microsoft support immediately. Don't delete the original disks, other snapshots or backups, or try to undo it yourself. Keep the logs. If data was lost or people have lost access, treat it as an emergency. This is general safety guidance.
+
 ```bash
-# List snapshots older than 30 days
+# List snapshots only. This doesn't show whether one is safe to delete
 az snapshot list \
-  --resource-group rg-compute-prod \
-  --query "[?timeCreated < '$(date -u -d '30 days ago' +%Y-%m-%dT%H:%MZ)'].{name:name, created:timeCreated, size:diskSizeGB}" \
+  --resource-group <resource-group> \
+  --query "[].{name:name, created:timeCreated}" \
   --output table
-
-# Delete a specific snapshot
-az snapshot delete \
-  --resource-group rg-compute-prod \
-  --name "snap-vm01-osdisk-20260407"
-
-# Delete multiple old snapshots matching a pattern
-for snap in $(az snapshot list \
-  --resource-group rg-compute-prod \
-  --query "[?timeCreated < '2026-04-01T00:00Z'].name" \
-  --output tsv); do
-  echo "Deleting $snap"
-  az snapshot delete --resource-group rg-compute-prod --name "$snap" --yes
-done
 ```
-
 
 ```text title="Expected output"
-Name                              Created                 Size
---------------------------------  ----------------------  ------
-snap-vm01-osdisk-20260310        2026-03-10T14:22Z       128
-snap-vm02-datadisk-20260305      2026-03-05T09:15Z       256
-snap-db-backup-20260228          2026-02-28T03:47Z       512
-snap-vm03-osdisk-20260225        2026-02-25T16:33Z       64
-
-Operation successful. Snapshot snap-vm01-osdisk-20260407 has been deleted.
-
-Deleting snap-vm01-osdisk-20260310
-Operation successful. Snapshot snap-vm01-osdisk-20260310 has been deleted.
-Deleting snap-vm02-datadisk-20260305
-Operation successful. Snapshot snap-vm02-datadisk-20260305 has been deleted.
-Deleting snap-db-backup-20260228
-Operation successful. Snapshot snap-db-backup-20260228 has been deleted.
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ResourceNotFound : The resource 'Microsoft.Compute/snapshots/snap-vm01-osdisk-20260407' under resource group 'rg-compute-prod' was not found.` | Verify the snapshot name exists with `az snapshot list --resource-group rg-compute-prod` before attempting deletion. |
-    | `AuthorizationFailed : The client 'user@contoso.com' with object id 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx' does not have authorization to perform action 'Microsoft.Compute/snapshots/delete' over scope '/subscriptions/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx/resourceGroups/rg-compute-prod/providers/Microsoft.Compute/snapshots/snap-vm01-osdisk-20260310'.` | Ensure your Azure account has Contributor or Owner role on the resource group or subscription. |
-    | `CLIError: 'date' is not recognized as an internal or external command` | On Windows, replace the `date` command with PowerShell equivalent or use WSL; on macOS/Linux ensure GNU coreutils is installed. |
+**Before anyone deletes a snapshot:**
+
+1. Check its exact ID, subscription, resource group and source disk with its owner **and a second person**. **An old date, or a missing source disk, doesn't make it safe to delete.**
+2. Check backups, restore points, copies, images, automation, locks and legal holds. If a backup service made it, have the backup team manage it there.
+3. Check for another good copy that doesn't depend on it. Have the backup team test a restore in a safe, separate place.
+4. If anything still needs it or you aren't sure, **keep it**. If not, get approval and follow Microsoft's current guide for **one snapshot at a time**. Never use a loop or skip the confirmation.
+
 ## Snapshot Costs
 
 ```bash

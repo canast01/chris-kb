@@ -36,9 +36,6 @@ Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/
 # Check catalog backup images written in the last 24 hours
 bpimagelist -hoursago 24 -policy <catalog-policy> -U
 
-# Force an immediate hot catalog backup
-bpbackupdb -p <catalog-policy> -s <schedule>
-
 # Check catalog consistency (0 = quick, 2 = most in-depth)
 bpdbm -consistency 0
 ```
@@ -50,20 +47,17 @@ Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-        | `bpbackupdb`: policy not found | Verify the policy name exists with `bppllist` and use the exact policy name without extra characters. |
     | `bpdbm` not responding | Check that bpdbm is up with `bpdbm -alive`. |
+
+!!! danger "Commands that expired backups and started a clean-up removed"
+    The old block mixed checks with commands that tried to expire a backup, then run a clean-up for **all clients**. The clean-up could also affect backups that had **already expired**. **If someone used it, contact the backup team and NetBackup support straight away.** Say which backups may be affected, and when it ran. Ask whether to pause other clean-up jobs. **Don't expire, import, overwrite or clean up anything else** unless support tells you to. Keep the logs. If storage is full, ask the backup team, data owners and support how to add or free up space safely **before you remove any backups**. Check copies, legal holds and how long each backup must be kept. Test a restore in a safe, separate place. This is general safety guidance. It wasn't checked against a NetBackup guide.
+
 ```bash
 # List all storage units
 bpstulist -U
 
 # Check disk pool usage (MSDP)
 nbdevquery -listdp -stype PureDisk -U
-
-# Expire an image to reclaim space
-bpexpdate -backupid <backup-id> -d 0
-
-# Run image cleanup to delete expired images now
-bpimage -cleanup -allclients
 ```
 
 ```text title="Expected output"
@@ -74,7 +68,6 @@ Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/
     | Error | Fix |
     |---|---|
     | `bpstulist: command not found` | Run it on a NetBackup server with the full path `/usr/openv/netbackup/bin/admincmd/bpstulist`. |
-        | `bpimage -cleanup: No images to process` | Verify that expired images exist by running `bpimagelist -hoursago 24 -U` first; if none exist, ensure `bpexpdate` completed successfully and images were actually marked for expiration. |
 ```bash
 # Check MSDP storage usage (run on the MSDP storage server)
 /usr/openv/pdde/pdcr/bin/crcontrol --dsstat

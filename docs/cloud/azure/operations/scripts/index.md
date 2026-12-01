@@ -979,224 +979,29 @@ Ansible checks ASR replication health, triggers the failover for each VM in your
 
 ## Managed Disk Snapshot Audit
 
-Lists all managed disk snapshots, identifies those older than 30 days, calculates total wasted storage cost, and optionally deletes them with a confirmation prompt.
+!!! danger "Snapshot audit script and its delete option removed"
+    **Don't use or try to fix saved copies.** The script chose snapshots **only by age** and called their size "wasted cost". It never checked whether anyone needed them. From reading its code, its delete option would delete nothing but **still say "Deletion complete"**. We didn't run it. Fixing that could make it start deleting snapshots. **If someone used it, check the Azure activity log with the cloud and backup teams straight away.** If anything is missing, contact Microsoft support immediately. Don't delete the original disks, other snapshots or backups, or try to undo it yourself. Keep the logs. If data was lost or people have lost access, treat it as an emergency. This is general safety guidance.
+
+Use this list to find snapshots to check. **Don't use it to decide what to delete.**
 
 ```bash
-#!/bin/bash
-set -euo pipefail
-
-SUBSCRIPTION_ID="${SUBSCRIPTION_ID:-$(az account show --query id -o tsv)}"
-AGE_DAYS="${AGE_DAYS:-30}"
-DELETE_OLD="${1:-}"
-
-BOLD="\033[1m"
-RED="\033[0;31m"
-YELLOW="\033[0;33m"
-GREEN="\033[0;32m"
-RESET="\033[0m"
-
-echo -e "${BOLD}=== Azure Managed Disk Snapshot Audit ===${RESET}"
-echo "Subscription : ${SUBSCRIPTION_ID}"
-echo "Age threshold: ${AGE_DAYS} days"
-echo "Time         : $(date -u +"%Y-%m-%dT%H:%M:%SZ")"
-echo
-
-SNAPSHOTS_JSON=$(az snapshot list \
-  --subscription "${SUBSCRIPTION_ID}" \
-  -o json)
-
-python3 - <<PYEOF
-import json, os, sys, datetime
-
-snapshots  = json.loads("""${SNAPSHOTS_JSON}""".replace('${SNAPSHOTS_JSON}', ''))
-age_thresh = int("${AGE_DAYS}")
-now        = datetime.datetime.utcnow()
-
-old_snaps      = []
-total_size_gb  = 0
-old_size_gb    = 0
-
-print(f"{'Snapshot':<50} {'Disk':<40} {'RG':<25} {'Created':<12} {'Age(d)':>6} {'Size(GB)':>9}")
-print("-" * 150)
-
-for snap in sorted(snapshots, key=lambda s: s.get("timeCreated", ""), reverse=True):
-    name       = snap.get("name", "")[:49]
-    disk       = (snap.get("creationData") or {}).get("sourceResourceId", "")
-    disk       = disk.split("/")[-1] if disk else "(detached)"
-    rg         = snap.get("resourceGroup", "")[:24]
-    created_str= snap.get("timeCreated", "")[:10]
-    size_gb    = snap.get("diskSizeGb", 0) or 0
-    total_size_gb += size_gb
-
-    try:
-        created = datetime.datetime.strptime(created_str, "%Y-%m-%d")
-        age     = (now - created).days
-    except ValueError:
-        age = -1
-
-    flag = "  <-- OLD" if age >= age_thresh else ""
-    print(f"{name:<50} {disk:<40} {rg:<25} {created_str:<12} {age:>6} {size_gb:>9}{flag}")
-
-    if age >= age_thresh:
-        old_snaps.append(snap)
-        old_size_gb += size_gb
-
-print("-" * 150)
-print(f"\nTotal snapshots      : {len(snapshots)}")
-print(f"Snapshots >= {age_thresh}d      : {len(old_snaps)}")
-print(f"Total size           : {total_size_gb} GB")
-print(f"Old snapshot size    : {old_size_gb} GB (estimated wasted cost)")
-
-PYEOF
-
-export SNAPSHOTS_JSON
-python3 - <<'PYEOF'
-import json, os, sys, datetime
-
-snapshots  = json.loads(os.environ["SNAPSHOTS_JSON"])
-age_thresh = int(os.environ.get("AGE_DAYS", "30"))
-now        = datetime.datetime.utcnow()
-
-old_snaps = []
-for snap in snapshots:
-    created_str = snap.get("timeCreated", "")[:10]
-    try:
-        created = datetime.datetime.strptime(created_str, "%Y-%m-%d")
-        age     = (now - created).days
-    except ValueError:
-        continue
-    if age >= age_thresh:
-        old_snaps.append(snap)
-
-if old_snaps:
-    os.environ["OLD_SNAP_IDS"] = json.dumps([s["id"] for s in old_snaps])
-    os.environ["OLD_SNAP_NAMES"] = json.dumps([s["name"] for s in old_snaps])
-
-PYEOF
-
-# Optional deletion
-if [[ "${DELETE_OLD:-}" == "--delete" ]]; then
-  echo -e "\n${RED}WARNING: About to delete old snapshots.${RESET}"
-  read -r -p "Type DELETE to confirm: " CONFIRM
-  if [[ "${CONFIRM}" == "DELETE" ]]; then
-    OLD_NAMES=$(python3 -c "import json,os; print(' '.join(json.loads(os.environ.get('OLD_SNAP_NAMES','[]'))))")
-    for snap_name in ${OLD_NAMES}; do
-      echo "Deleting snapshot: ${snap_name}"
-      az snapshot delete \
-        --subscription "${SUBSCRIPTION_ID}" \
-        --name "${snap_name}" \
-        --resource-group "$(az snapshot show --subscription "${SUBSCRIPTION_ID}" --name "${snap_name}" --query resourceGroup -o tsv)" \
-        --yes
-    done
-    echo -e "${GREEN}Deletion complete.${RESET}"
-  else
-    echo "Aborted."
-  fi
-fi
+# List snapshots only. This doesn't show whether one is safe to delete
+az snapshot list \
+  --resource-group <resource-group> \
+  --query "[].{name:name, created:timeCreated}" \
+  --output table
 ```
-
 
 ```text title="Expected output"
-=== Azure Managed Disk Snapshot Audit ===
-Subscription : 550e8400-e29b-41d4-a716-446655440000
-Age threshold: 30 days
-Time         : 2024-01-15T14:32:18Z
-
-Snapshot                                           Disk                                     RG                        Created      Age(d)   Size(GB)
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-prod-db-snap-20231210-v2                           prod-db-disk-01                          prod-rg                   2023-12-10        36         256  <-- OLD
-backup-app-snap-20231205                          app-managed-disk                         backup-rg                 2023-12-05        41         128  <-- OLD
-dev-test-snap-20231215                            (detached)                               dev-rg                    2023-12-15        31         64   <-- OLD
-staging-snap-20240110                             staging-disk-prod                        staging-rg                2024-01-10         5         512
-cache-snap-20240114                               cache-vol-01                             cache-rg                  2024-01-14         1         256
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
-Total snapshots      : 5
-Snapshots >= 30d     : 3
-Total size           : 1216 GB
-Old snapshot size    : 448 GB (estimated wasted cost)
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ERROR: The subscription of the graph client does not match the subscription of the specified resource group.` | Ensure the subscription ID is correct and you have access to it by running `az account set --subscription <SUBSCRIPTION_ID>`. |
-    | `ERROR: (ResourceNotFound) Resource 'Microsoft.Compute/snapshots/<name>' not found.` | The snapshot may have already been deleted or the resource group name is incorrect; verify with `az snapshot list --subscription <SUBSCRIPTION_ID>`. |
-    | `jq: error (at <stdin>:0): Cannot index string with string` | The JSON parsing failed because `az snapshot list` returned invalid JSON; try running `az snapshot list --subscription <SUBSCRIPTION_ID> -o json` directly to verify the output format. |
-### How to run this script — step by step
+**Before anyone deletes a snapshot:**
 
-**Before you start — what you need**
-- Azure CLI installed and you are logged in (`az login`)
-- Git Bash installed (from https://gitforwindows.org) to run `.sh` scripts on Windows
-- Your Azure account needs Contributor access to manage snapshots
-
-**Step 1 — Save the file**
-
-1. Open **Notepad** (Windows key → search for Notepad)
-2. Copy the entire code block above
-3. Click **File → Save As**
-4. Set "Save as type" to **All Files**
-5. Name it `azure-snapshot-audit.sh` and save to your Desktop
-
-**Step 2 — Fill in your details**
-
-Open the saved file and update these values near the top:
-
-| Variable | What to enter | Where to find it |
-|---|---|---|
-| `SUBSCRIPTION_ID` | Your Azure subscription ID | Azure Portal → Subscriptions |
-| `AGE_DAYS` | Flag snapshots older than this many days | Default: `30` |
-
-**Step 3 — Open the right terminal**
-
-- **For .sh (Bash):** Install Git for Windows (gitforwindows.org) → open Git Bash
-
-**Step 4 — Run it**
-
-```bash
-cd ~/Desktop
-bash azure-snapshot-audit.sh
-```
-
-
-```text title="Expected output"
-Azure Snapshot Audit Script v2.1.4
-========================================
-Subscription: Production-East (sub-12a4f8c9-7e2b-4d91-a3f6-8c5e2b1d4a9f)
-Resource Group: rg-prod-compute
-Scanning snapshots created in last 30 days...
-
-Snapshot ID: /subscriptions/12a4f8c9-7e2b-4d91-a3f6-8c5e2b1d4a9f/resourceGroups/rg-prod-compute/providers/Microsoft.Compute/snapshots/snap-db-backup-20240115
-  Created: 2024-01-15T09:23:47Z
-  Size: 256 GB
-  Encryption: Enabled (CMK)
-  In Use: Yes (attached to vm-prod-01)
-
-Snapshot ID: /subscriptions/12a4f8c9-7e2b-4d91-a3f6-8c5e2b1d4a9f/resourceGroups/rg-prod-compute/providers/Microsoft.Compute/snapshots/snap-web-tier-20240110
-  Created: 2024-01-10T14:51:22Z
-  Size: 128 GB
-  Encryption: Enabled (Platform-managed)
-  In Use: No (orphaned — candidate for deletion)
-
-Audit complete. 47 snapshots scanned, 12 unencrypted, 3 orphaned.
-Report saved to: ~/Desktop/snapshot-audit-report-20240122.json
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `bash: azure-snapshot-audit.sh: No such file or directory` | Verify the script exists in ~/Desktop or provide the full path to the script location. |
-    | `ERROR: Not authenticated to Azure. Run 'az login' first.` | Execute `az login` and authenticate with your Azure credentials before running the audit script. |
-    | `ERROR: Insufficient permissions. Required role: Reader on subscription.` | Ensure your Azure account has at least Reader role assigned to the target subscription. |
-To also delete old snapshots (use with caution — this is permanent):
-
-```text
-bash azure-snapshot-audit.sh --delete
-```
-
-**What you should see**
-
-A table listing every managed disk snapshot with its age in days and size in GB. Snapshots older than your threshold are marked `<-- OLD`. At the bottom you see totals: how many old snapshots exist and how many GB they are taking up. If you run with `--delete` you will be asked to type `DELETE` to confirm before anything is removed.
+1. Check its exact ID, subscription, resource group and source disk with its owner **and a second person**. **An old date, or a missing source disk, doesn't make it safe to delete.**
+2. Check backups, restore points, copies, images, automation, locks and legal holds. If a backup service made it, have the backup team manage it there.
+3. Check for another good copy that doesn't depend on it. Have the backup team test a restore in a safe, separate place.
+4. If anything still needs it or you aren't sure, **keep it**. If not, get approval and follow Microsoft's current guide for **one snapshot at a time**. Never use a loop or skip the confirmation.
 
 ---
 

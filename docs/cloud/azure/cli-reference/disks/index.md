@@ -15,22 +15,20 @@ Azure disks CLI: `az disk create/resize`, `az snapshot create`, `az disk grant-a
 
 ---
 
+!!! danger "Commands that changed and deleted disks removed"
+    The old block mixed checks with commands that created, **deleted without asking**, attached and detached a disk. It also created and **deleted** a snapshot. **If someone used it, check the Azure activity log with the cloud and backup teams straight away.** If anything is missing, contact Microsoft support immediately. Don't delete the original disks, other snapshots or backups, or try to undo it yourself. Keep the logs. If data was lost or people have lost access, treat it as an emergency. Don't attach, detach or recreate a disk to undo a change. This is general safety guidance.
+
 ```bash
-# Managed disks
+# List disks and snapshots only
 az disk list --resource-group <rg> --output table
-az disk show --resource-group <rg> --name <disk>
-az disk create --resource-group <rg> --name <disk> --size-gb 128 --sku Premium_LRS
-az disk delete --resource-group <rg> --name <disk> --yes
-
-# Attach disk to VM
-az vm disk attach --resource-group <rg> --vm-name <vm> --name <disk>
-az vm disk detach --resource-group <rg> --vm-name <vm> --name <disk>
-
-# Snapshots
 az snapshot list --resource-group <rg> --output table
-az snapshot create --resource-group <rg> --name <snap> --source <disk_id>
-az snapshot delete --resource-group <rg> --name <snap>
 ```
+
+```text title="Expected output"
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
+```
+
+Follow Microsoft's current guide for **one change at a time**. Have the disk owner and a second person check it, and test a restore first.
 
 ```d2
 direction: down

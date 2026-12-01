@@ -129,7 +129,7 @@ GeoRedundant
     |---|---|
     | `ResourceNotFound : The Resource 'Microsoft.RecoveryServices/vaults/<vault-name>' under resource group '<rg>' was not found.` | Verify the vault name and resource group name are correct and exist in your subscription. |
     | `InvalidApiVersionParameter : The api-version '2021-07-01' is not supported by this operation. Please use api version '2023-01-01' or newer.` | Update your Azure CLI to the latest version with `az upgrade`. |
-    | `BadRequest : Storage model type cannot be changed after vault creation.` | Storage redundancy is immutable after vault creation; delete and recreate the vault with the desired redundancy setting. |
+    | `BadRequest : Storage model type cannot be changed after vault creation.` | **Don't delete the vault to change this.** Ask the backup team and Microsoft support for a safe plan that keeps every recovery point you need. |
 | Redundancy | RTO / RPO | Cross-Region Restore | Cost |
 |---|---|---|---|
 | LocallyRedundant (LRS) | Lowest | No | Lowest |
@@ -140,41 +140,25 @@ GeoRedundant
 
 ## Soft Delete
 
-Soft delete retains deleted backup data for 14 days, protecting against accidental or malicious deletion.
+!!! danger "Command that turned off soft delete removed"
+    Soft delete can help you recover deleted backups. The old block checked it, turned it on, then **tried to turn it off**. **If someone used it, ask the backup and security teams to check the vault straight away.** Check its settings and the activity log, and make sure that nothing was deleted. If it's off, ask Microsoft support how to turn it on safely, and don't delete anything. **If backups may have been deleted, contact the backup team and Microsoft support immediately.** Say which vault and item, and when it happened. Soft delete may keep the data for a limited time, but **don't assume that it's on or how long you have**. Don't delete the item, vault or VM, change soft delete, or remove a lock. **Don't turn backups back on until the backup team and support agree.** [Microsoft's soft-delete guide](https://learn.microsoft.com/azure/backup/backup-azure-enhanced-soft-delete-configure-manage) says that resuming backups also cleans up expired recovery points. Microsoft's FAQ says to restore any you need first. Keep the logs. If data was lost or people have lost access, treat it as an emergency. The recovery details come from Microsoft. The rest is general safety guidance.
+
+Microsoft says soft delete keeps deleted data for 14 days by default, and that this can be set to up to 180 days. It also says Azure public regions enforce soft delete for vaults, backup items and supported recovery points. **Check your own vault's settings. Don't rely on the default.** See [Microsoft's overview](https://learn.microsoft.com/azure/backup/secure-by-default).
+
+**Never turn off soft delete just to delete a vault or backup.**
 
 ```bash
-# Check if soft delete is enabled
+# Check the soft delete setting only
 az backup vault backup-properties show \
   --resource-group <rg> \
   --name <vault-name> \
   --query "properties.softDeleteFeatureState" --output tsv
-
-# Enable soft delete (default: Enabled)
-az backup vault backup-properties set \
-  --resource-group <rg> \
-  --name <vault-name> \
-  --soft-delete-feature-state Enable
-
-# Disable soft delete (requires explicit confirmation — high risk)
-az backup vault backup-properties set \
-  --resource-group <rg> \
-  --name <vault-name> \
-  --soft-delete-feature-state Disable
 ```
-
 
 ```text title="Expected output"
-Enabled
-(no output — command completes silently)
-Are you sure you want to disable soft delete for vault 'prod-vault-eastus'? This cannot be undone. (y/n): y
-(no output — command completes silently)
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ResourceNotFound: The Resource 'Microsoft.RecoveryServices/vaults/<vault-name>' under resource group '<rg>' was not found.` | Verify the resource group name and vault name are correct and exist in the target subscription. |
-    | `AuthorizationFailed: The client '<user-id>' with object id '<object-id>' does not have authorization to perform action 'Microsoft.RecoveryServices/vaults/backupconfig/read' over scope '/subscriptions/<sub-id>/resourceGroups/<rg>/providers/Microsoft.RecoveryServices/vaults/<vault-name>'.` | Ensure your user account has the Backup Operator or higher role assigned on the Recovery Services Vault. |
 ---
 
 ## Cross-Region Restore
@@ -294,38 +278,23 @@ Backup Reader               audit-service@contoso.onmicrosoft.com     ServicePri
 
 ## Vault Deletion
 
+!!! danger "Vault delete command removed"
+    The old block listed backup items, then **tried to delete the vault without asking**, even if the list failed. Its sample showed **protected items** just before it said the vault had been deleted. **An error saying the vault isn't empty may be protecting your backups.** Don't stop backups, turn off soft delete, or delete items just to clear it. **If backups may have been deleted, contact the backup team and Microsoft support immediately.** Say which vault and item, and when it happened. Soft delete may keep the data for a limited time, but **don't assume that it's on or how long you have**. Don't delete the item, vault or VM, change soft delete, or remove a lock. **Don't turn backups back on until the backup team and support agree.** [Microsoft's soft-delete guide](https://learn.microsoft.com/azure/backup/backup-azure-enhanced-soft-delete-configure-manage) says that resuming backups also cleans up expired recovery points. Microsoft's FAQ says to restore any you need first. Keep the logs. If data was lost or people have lost access, treat it as an emergency. The recovery details come from Microsoft. The rest is general safety guidance.
+
 ```bash
-# A vault must have no backup items before deletion
-# List remaining items
+# List backup items only. A blank list doesn't prove that the vault is empty
 az backup item list \
   --resource-group <rg> \
   --vault-name <vault-name> \
   --output table
-
-# Delete the vault once empty
-az backup vault delete \
-  --resource-group <rg> \
-  --name <vault-name> \
-  --yes
 ```
-
 
 ```text title="Expected output"
-Name                          Type                Status
------------------------------  ------------------  --------
-vm-prod-01                     AzureIaaSVMBackupItem  Protected
-sql-db-backup                  SQLDatabaseBackup   Protected
-fileshare-weekly              AzureFileShareBackup  Protected
-
-Operation request received. Deletion in progress...
-Vault 'recovery-vault-prod' in resource group 'rg-backup-dr' has been deleted successfully.
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `BadRequest: The vault 'recovery-vault-prod' cannot be deleted as it still contains backup items.` | Run `az backup item list` to identify remaining items and delete or stop protection on each before retrying vault deletion. |
-    | `ResourceNotFound: The Resource 'Microsoft.RecoveryServices/vaults/recovery-vault-prod' under resource group 'rg-backup-dr' was not found.` | Verify the vault name and resource group are correct using `az backup vault list --resource-group <rg>`. |
+**Before anyone deletes a vault:** have its owner, the backup team **and a second person** check every type of backup, including soft-deleted items. Check servers, replication, legal holds and restore needs too. If anything still needs it or you aren't sure, **keep it**. If not, get approval and follow Microsoft's current guide.
+
 ---
 
 ## Diagnostic Settings

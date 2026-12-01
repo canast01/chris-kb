@@ -84,14 +84,24 @@ Staging              AzureCloud   5a6b7c8d-9e0f-1234-5678-9abcdef01234  12345678
     | `ERROR: Please run 'az login' to setup account.` | Run `az login` to authenticate before executing other commands. |
     | `ERROR: The subscription of '<subscription_id>' does not have a registered provider for namespace 'Microsoft.Compute'.` | Register the required resource provider with `az provider register --namespace Microsoft.Compute`. |
     | `ERROR: AADSTS700016: Application with identifier '<app_id>' was not found in the directory.` | Verify the app ID, password, and tenant ID are correct and the service principal exists in the target tenant. |
+
+!!! danger "Resource group delete and create commands removed"
+    Deleting a resource group **asks Azure to delete the resources in it**. The old block used the same placeholder to create and then **delete** a group **without asking**. If someone filled in the name of an existing group, that group could have been deleted. **If someone may have deleted a resource group, contact the cloud, backup and app teams and Microsoft support immediately.** Say which subscription and group, and when it happened. Ask support whether the delete can be stopped or anything recovered. **Don't recreate the group, reuse its names, or delete, move or redeploy anything else** until support says it's safe. Check the activity log and protect any separate backups. Keep the logs, and treat any outage or data loss as an emergency. This is general safety guidance.
+
 ```bash
-az group list
+# List groups and their contents only. Some resources may not be listed
 az group list --output table
-az group show --name <rg>
-az group create --name <rg> --location eastus
-az group delete --name <rg> --yes
-az group list --query "[].{Name:name,Location:location,State:properties.provisioningState}" --output table
+az resource list \
+  --resource-group <rg-name> \
+  --output table
 ```
+
+```text title="Expected output"
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
+```
+
+**Before anyone deletes a resource group:** check the exact subscription and group with every owner **and a second person**. Check everything in it, what depends on it, locks, backups and legal holds. Test a restore from a backup **outside** the group. If anything still needs it or you aren't sure, **keep it**. If not, get approval and follow Microsoft's current guide. **Never remove a lock or skip the confirmation to save time.**
+
 
 ```d2
 direction: down

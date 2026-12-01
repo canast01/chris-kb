@@ -376,98 +376,22 @@ aws logs filter-log-events --log-group-name <group> --filter-pattern "ERROR"
 
 CloudFormation is AWS's Infrastructure as Code service. You define your infrastructure in a YAML or JSON template, and CloudFormation creates, updates, or deletes the resources. A stack is one deployment of a template.
 
+
+!!! danger "Commands that changed and deleted stacks removed"
+    The old block mixed checks with commands that could create, update and then **delete** a stack. Deleting a stack **can delete its resources and their data**. The delete ran before the checks meant to help find a problem. **If someone may have deleted a stack, contact the cloud, backup and app teams and AWS support immediately.** Say which account, Region and stack, and when it happened. Don't recreate the stack, reuse its names, or change or delete anything else until support says it's safe. Check the stack events and CloudTrail, protect any separate backups, and keep the logs. Treat any outage or data loss as an emergency. This is general safety guidance. It wasn't checked against an AWS guide.
+
 ```bash
-# Stacks (a running deployment of a CloudFormation template)
+# Check stacks only
 aws cloudformation list-stacks
-aws cloudformation describe-stacks --stack-name <name>
-aws cloudformation create-stack \
-  --stack-name <name> \
-  --template-body file://template.yaml \
-  --parameters ParameterKey=Env,ParameterValue=prod
-aws cloudformation update-stack --stack-name <name> --template-body file://template.yaml
-aws cloudformation delete-stack --stack-name <name>
-
-# Stack status and events (useful for debugging failed deployments)
 aws cloudformation describe-stack-events --stack-name <name>
-aws cloudformation wait stack-create-complete --stack-name <name>
-
-# Validate a template before deploying (catches syntax errors)
-aws cloudformation validate-template --template-body file://template.yaml
 ```
-
 
 ```text title="Expected output"
-{
-    "StackSummaries": [
-        {
-            "StackName": "prod-api-stack",
-            "StackId": "arn:aws:cloudformation:us-east-1:123456789012:stack/prod-api-stack/a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-            "StackStatus": "CREATE_COMPLETE",
-            "CreationTime": "2024-01-15T10:32:45.123Z"
-        },
-        {
-            "StackName": "dev-database-stack",
-            "StackId": "arn:aws:cloudformation:us-east-1:123456789012:stack/dev-database-stack/f9e8d7c6-b5a4-3210-fedc-ba9876543210",
-            "StackStatus": "UPDATE_IN_PROGRESS",
-            "CreationTime": "2024-01-10T14:22:10.456Z"
-        }
-    ]
-}
-
-{
-    "Stacks": [
-        {
-            "StackName": "prod-api-stack",
-            "StackStatus": "CREATE_COMPLETE",
-            "Parameters": [
-                {
-                    "ParameterKey": "Env",
-                    "ParameterValue": "prod"
-                }
-            ],
-            "CreationTime": "2024-01-15T10:32:45.123Z"
-        }
-    ]
-}
-
-{
-    "StackId": "arn:aws:cloudformation:us-east-1:123456789012:stack/prod-api-stack/a1b2c3d4-e5f6-7890-abcd-ef1234567890"
-}
-
-{
-    "StackEvents": [
-        {
-            "EventId": "prod-api-stack-CREATE_COMPLETE-2024-01-15T10:35:22.123Z",
-            "StackName": "prod-api-stack",
-            "LogicalResourceId": "prod-api-stack",
-            "ResourceStatus": "CREATE_COMPLETE",
-            "Timestamp": "2024-01-15T10:35:22.123Z"
-        },
-        {
-            "EventId": "ApiGateway-CREATE_COMPLETE-2024-01-15T10:35:10.456Z",
-            "LogicalResourceId": "ApiGateway",
-            "ResourceStatus": "CREATE_COMPLETE",
-            "Timestamp": "2024-01-15T10:35:10.456Z"
-        }
-    ]
-}
-
-{
-    "Parameters": [
-        {
-            "ParameterKey": "Env",
-            "DefaultValue": "dev"
-        }
-    ],
-    "Description": "API deployment stack"
-}
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Template format error: Every Mappings object member must contain a String key and an object value.` | Validate your YAML syntax, especially in the Mappings section, using `aws cloudformation validate-template` before deployment. |
-    | `User: arn:aws:iam::123456789012:user/admin is not authorized to perform: cloudformation:CreateStack` | Ensure your IAM user or role has the `cloudformation:*` permissions (or at least the specific action named in the error) attached via an IAM policy. |
+For changes, follow AWS's current guide for **one stack at a time**. Have its owner and a second person review what will be changed, replaced or deleted. Test a restore from a separate backup, and get approval.
+
 ---
 
 ## RDS

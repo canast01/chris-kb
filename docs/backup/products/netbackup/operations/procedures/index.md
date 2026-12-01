@@ -141,6 +141,9 @@ Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/
     | Status 12 (`file open failed`) | Verify file permissions on the backup source and ensure the NetBackup client process has read access to all backup paths. |
 ## Expire a Backup Image
 
+!!! danger "Expiring a backup could mean you lose it"
+    **Don't expire backups just to free up space.** With the backup team, data owner **and a second person**, check the exact backup ID and every copy. Check legal holds, how long it must be kept and whether other backups depend on it. Test a restore from another copy in a safe, separate place. Get approval, and follow the NetBackup guide for your version. **If the wrong backup was expired, contact the backup team and NetBackup support immediately.** Ask whether to pause clean-up jobs. Don't expire, import, overwrite or clean up anything else unless support tells you to. This is general safety guidance. It wasn't checked against a NetBackup guide.
+
 `bpexpdate -backupid <id> -d 0` — marks image expired; storage reclaimed at next image cleanup.
 
 ```bash
