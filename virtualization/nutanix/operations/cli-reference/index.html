@@ -8255,65 +8255,15 @@ Complete reference for Nutanix CLIs: ncli (cluster management), acli (AHV VM man
 </table>
 </div>
 <h3 id="snapshots">Snapshots<a class="headerlink" href="#snapshots" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="c1"># Create a snapshot</span>
-<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>acli<span class="w"> </span>vm.snapshot_create<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span><span class="nv">snapshot_name</span><span class="o">=</span>&lt;snap-name&gt;
-<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>
-<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a><span class="c1"># List snapshots</span>
-<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a>acli<span class="w"> </span>vm.snapshot_list<span class="w"> </span>&lt;vm-name&gt;
-<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a>
-<a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a><span class="c1"># Revert to snapshot</span>
-<a id="__codelineno-24-8" name="__codelineno-24-8" href="#__codelineno-24-8"></a>acli<span class="w"> </span>vm.snapshot_revert<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span><span class="nv">snapshot_name</span><span class="o">=</span>&lt;snap-name&gt;
-<a id="__codelineno-24-9" name="__codelineno-24-9" href="#__codelineno-24-9"></a>
-<a id="__codelineno-24-10" name="__codelineno-24-10" href="#__codelineno-24-10"></a><span class="c1"># Delete snapshot</span>
-<a id="__codelineno-24-11" name="__codelineno-24-11" href="#__codelineno-24-11"></a>acli<span class="w"> </span>vm.snapshot_delete<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span><span class="nv">snapshot_name</span><span class="o">=</span>&lt;snap-name&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a># Create a snapshot
-<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>acli vm.snapshot_create web-server-01 snapshot_name=pre-patch-2024
-<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a>VM 'web-server-01' snapshot 'pre-patch-2024' created successfully.
-<a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a>UUID: 12a4f8c9-3b2e-47d1-9f6a-8c2d5e1b4a9f
-<a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a>
-<a id="__codelineno-25-6" name="__codelineno-25-6" href="#__codelineno-25-6"></a># List snapshots
-<a id="__codelineno-25-7" name="__codelineno-25-7" href="#__codelineno-25-7"></a>acli vm.snapshot_list web-server-01
-<a id="__codelineno-25-8" name="__codelineno-25-8" href="#__codelineno-25-8"></a>                              UUID                             | Snapshot Name       | Created Time         | Size (GB)
-<a id="__codelineno-25-9" name="__codelineno-25-9" href="#__codelineno-25-9"></a>12a4f8c9-3b2e-47d1-9f6a-8c2d5e1b4a9f | pre-patch-2024      | 2024-01-15 14:32:18 | 45.2
-<a id="__codelineno-25-10" name="__codelineno-25-10" href="#__codelineno-25-10"></a>8f7e2c1a-9d4b-41c5-8a3f-7b6e9c2d1f5a | backup-weekly       | 2024-01-08 02:15:00 | 48.7
-<a id="__codelineno-25-11" name="__codelineno-25-11" href="#__codelineno-25-11"></a>...
-<a id="__codelineno-25-12" name="__codelineno-25-12" href="#__codelineno-25-12"></a>
-<a id="__codelineno-25-13" name="__codelineno-25-13" href="#__codelineno-25-13"></a># Revert to snapshot
-<a id="__codelineno-25-14" name="__codelineno-25-14" href="#__codelineno-25-14"></a>acli vm.snapshot_revert web-server-01 snapshot_name=pre-patch-2024
-<a id="__codelineno-25-15" name="__codelineno-25-15" href="#__codelineno-25-15"></a>Reverting VM 'web-server-01' to snapshot 'pre-patch-2024'...
-<a id="__codelineno-25-16" name="__codelineno-25-16" href="#__codelineno-25-16"></a>Revert completed successfully. VM state restored to 2024-01-15 14:32:18.
-<a id="__codelineno-25-17" name="__codelineno-25-17" href="#__codelineno-25-17"></a>
-<a id="__codelineno-25-18" name="__codelineno-25-18" href="#__codelineno-25-18"></a># Delete snapshot
-<a id="__codelineno-25-19" name="__codelineno-25-19" href="#__codelineno-25-19"></a>acli vm.snapshot_delete web-server-01 snapshot_name=backup-weekly
-<a id="__codelineno-25-20" name="__codelineno-25-20" href="#__codelineno-25-20"></a>Snapshot 'backup-weekly' deleted successfully.
-<a id="__codelineno-25-21" name="__codelineno-25-21" href="#__codelineno-25-21"></a>Freed space: 48.7 GB
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: VM 'web-server-01' not found</code></td>
-<td>Verify the VM name is correct and exists in the cluster using <code>acli vm.list</code>.</td>
-</tr>
-<tr>
-<td><code>Error: Snapshot 'pre-patch-2024' does not exist</code></td>
-<td>Check the exact snapshot name with <code>acli vm.snapshot_list &lt;vm-name&gt;</code> and ensure you're using the correct spelling.</td>
-</tr>
-<tr>
-<td><code>Error: Cannot revert VM while it is powered on</code></td>
-<td>Power off the VM first using <code>acli vm.off &lt;vm-name&gt;</code> before reverting to a snapshot.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Commands that rolled back a VM and deleted a snapshot removed</p>
+<p>The old block created and listed snapshots, <strong>rolled a VM back</strong>, then <strong>deleted a snapshot</strong>. <strong>A rollback loses everything that changed since the snapshot.</strong> If anyone used the old block, don't roll back or delete anything else. Work with the app and backup teams and Nutanix support to protect the current data safely. Before any restore, check the exact VM and snapshot, and have a second person check them too. Restore a <strong>separate copy on an isolated network</strong>, and make sure it can't connect to live systems. Check its data before anyone uses it. <strong>Don't overwrite the original.</strong> Don't delete a snapshot just because it's old. Check with its owner and the backup team first. This is general safety guidance. Neither the old commands nor any view-only commands below were checked against a Nutanix guide. Use the guide for your version.</p>
 </div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="c1"># List one VM's snapshots (this only shows information)</span>
+<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>acli<span class="w"> </span>vm.snapshot_list<span class="w"> </span>&lt;vm-name&gt;
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
+</code></pre></div>
 <h3 id="networks-and-images">Networks and Images<a class="headerlink" href="#networks-and-images" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="c1"># List virtual networks</span>
 <a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>acli<span class="w"> </span>net.list
@@ -8548,7 +8498,7 @@ Complete reference for Nutanix CLIs: ncli (cluster management), acli (AHV VM man
 </tr>
 <tr>
 <td><code>Connection refused on CVM-2 (10.0.0.11)</code></td>
-<td>Verify the CVM is powered on and SSH is running; restart the CVM if necessary.</td>
+<td><strong>Don't restart anything to clear this error.</strong> Check all CVMs, hosts and data protection without changing anything. Keep the logs, and contact Nutanix support.</td>
 </tr>
 <tr>
 <td><code>NTP not synchronized: stratum 16</code></td>
@@ -8559,65 +8509,15 @@ Complete reference for Nutanix CLIs: ncli (cluster management), acli (AHV VM man
 </div>
 <hr />
 <h2 id="genesis-aos-service-manager">genesis — AOS Service Manager<a class="headerlink" href="#genesis-aos-service-manager" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a>genesis<span class="w"> </span>status<span class="w">                             </span><span class="c1"># list all AOS services and state</span>
-<a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a>genesis<span class="w"> </span>restart<span class="w">                            </span><span class="c1"># restart all AOS services on this CVM</span>
-<a id="__codelineno-34-3" name="__codelineno-34-3" href="#__codelineno-34-3"></a><span class="w">                                           </span><span class="c1"># ⚠ use with caution — CVM I/O disrupted briefly</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a>Genesis Status Report
-<a id="__codelineno-35-2" name="__codelineno-35-2" href="#__codelineno-35-2"></a>=====================
-<a id="__codelineno-35-3" name="__codelineno-35-3" href="#__codelineno-35-3"></a>Service Name                    Status      PID       Uptime
-<a id="__codelineno-35-4" name="__codelineno-35-4" href="#__codelineno-35-4"></a>acropolis                       running     4521      45d 12h 23m
-<a id="__codelineno-35-5" name="__codelineno-35-5" href="#__codelineno-35-5"></a>cassandra                       running     3847      45d 12h 18m
-<a id="__codelineno-35-6" name="__codelineno-35-6" href="#__codelineno-35-6"></a>curator                         running     5102      45d 12h 15m
-<a id="__codelineno-35-7" name="__codelineno-35-7" href="#__codelineno-35-7"></a>zookeeper                       running     2934      45d 12h 20m
-<a id="__codelineno-35-8" name="__codelineno-35-8" href="#__codelineno-35-8"></a>cerebro                         running     4156      45d 12h 14m
-<a id="__codelineno-35-9" name="__codelineno-35-9" href="#__codelineno-35-9"></a>prism                           running     5678      45d 12h 10m
-<a id="__codelineno-35-10" name="__codelineno-35-10" href="#__codelineno-35-10"></a>uhura                           running     3421      45d 12h 08m
-<a id="__codelineno-35-11" name="__codelineno-35-11" href="#__codelineno-35-11"></a>stargate                        running     4892      45d 12h 05m
-<a id="__codelineno-35-12" name="__codelineno-35-12" href="#__codelineno-35-12"></a>...
-<a id="__codelineno-35-13" name="__codelineno-35-13" href="#__codelineno-35-13"></a>Total Services: 23 | Running: 23 | Failed: 0
-<a id="__codelineno-35-14" name="__codelineno-35-14" href="#__codelineno-35-14"></a>
-<a id="__codelineno-35-15" name="__codelineno-35-15" href="#__codelineno-35-15"></a>Restarting all AOS services...
-<a id="__codelineno-35-16" name="__codelineno-35-16" href="#__codelineno-35-16"></a>Stopping services in dependency order...
-<a id="__codelineno-35-17" name="__codelineno-35-17" href="#__codelineno-35-17"></a>[OK] acropolis stopped
-<a id="__codelineno-35-18" name="__codelineno-35-18" href="#__codelineno-35-18"></a>[OK] stargate stopped
-<a id="__codelineno-35-19" name="__codelineno-35-19" href="#__codelineno-35-19"></a>[OK] prism stopped
-<a id="__codelineno-35-20" name="__codelineno-35-20" href="#__codelineno-35-20"></a>[OK] cerebro stopped
-<a id="__codelineno-35-21" name="__codelineno-35-21" href="#__codelineno-35-21"></a>[OK] zookeeper stopped
-<a id="__codelineno-35-22" name="__codelineno-35-22" href="#__codelineno-35-22"></a>[OK] cassandra stopped
-<a id="__codelineno-35-23" name="__codelineno-35-23" href="#__codelineno-35-23"></a>[OK] curator stopped
-<a id="__codelineno-35-24" name="__codelineno-35-24" href="#__codelineno-35-24"></a>Starting services in dependency order...
-<a id="__codelineno-35-25" name="__codelineno-35-25" href="#__codelineno-35-25"></a>[OK] cassandra started (PID: 3847)
-<a id="__codelineno-35-26" name="__codelineno-35-26" href="#__codelineno-35-26"></a>[OK] zookeeper started (PID: 2934)
-<a id="__codelineno-35-27" name="__codelineno-35-27" href="#__codelineno-35-27"></a>[OK] curator started (PID: 5102)
-<a id="__codelineno-35-28" name="__codelineno-35-28" href="#__codelineno-35-28"></a>[OK] acropolis started (PID: 4521)
-<a id="__codelineno-35-29" name="__codelineno-35-29" href="#__codelineno-35-29"></a>[OK] cerebro started (PID: 4156)
-<a id="__codelineno-35-30" name="__codelineno-35-30" href="#__codelineno-35-30"></a>[OK] prism started (PID: 5678)
-<a id="__codelineno-35-31" name="__codelineno-35-31" href="#__codelineno-35-31"></a>[OK] stargate started (PID: 4892)
-<a id="__codelineno-35-32" name="__codelineno-35-32" href="#__codelineno-35-32"></a>[OK] uhura started (PID: 3421)
-<a id="__codelineno-35-33" name="__codelineno-35-33" href="#__codelineno-35-33"></a>Genesis restart completed successfully in 87 seconds
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ERROR: Cannot restart genesis — cluster is in rebalancing state</code></td>
-<td>Wait for rebalancing to complete using <code>cluster status</code> before restarting services.</td>
-</tr>
-<tr>
-<td><code>ERROR: genesis restart failed — insufficient disk space on /home/nutanix</code></td>
-<td>Free up disk space on the CVM or check for log file bloat with <code>du -sh /home/nutanix/logs/*</code>.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Command that restarted CVM services removed</p>
+<p>It was in the same block as a status check, so pasting the block to check the status could restart the CVM's services too. <strong>Don't restart services, CVMs or hosts to clear this problem.</strong> A restart could interrupt storage, especially if another CVM or host has a problem, or data is still being rebuilt. Check every CVM and host, data protection, alerts and running work without changing anything. Keep the logs, and contact Nutanix support. If data is unavailable or not fully protected, <strong>treat it as an emergency</strong>. This is general safety guidance. Neither the old commands nor any view-only commands below were checked against a Nutanix guide. Use the guide for your version.</p>
 </div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a><span class="c1"># Show service status on this CVM (this only shows information)</span>
+<a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a>genesis<span class="w"> </span>status
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
+</code></pre></div>
 <hr />
 <h2 id="nodetool-cassandra-ring-management">nodetool — Cassandra Ring Management<a class="headerlink" href="#nodetool-cassandra-ring-management" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a>nodetool<span class="w"> </span>status<span class="w">                            </span><span class="c1"># ring node status (UN = Up/Normal)</span>
@@ -8831,7 +8731,7 @@ Complete reference for Nutanix CLIs: ncli (cluster management), acli (AHV VM man
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 11:45:28 UTC"><span class="timeago" datetime="2026-12-01T11:45:28+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 11:45:28 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 12:18:32 UTC"><span class="timeago" datetime="2026-12-01T12:18:32+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 12:18:32 UTC">2026-12-01</span>
   </span>
 
     

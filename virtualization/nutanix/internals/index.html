@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Nutanix — Internals", "url": "https://chrisanastasiadis.com/virtualization/nutanix/internals/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Deep dive into AOS distributed architecture — the five core services (Stargate, Curator, Cassandra, Zeus/Zookeeper, Medusa), how they interact, and the...", "dateModified": "2026-07-13", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Nutanix — Internals", "url": "https://chrisanastasiadis.com/virtualization/nutanix/internals/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Deep dive into AOS distributed architecture — the five core services (Stargate, Curator, Cassandra, Zeus/Zookeeper, Medusa), how they interact, and the...", "dateModified": "2026-12-01", "datePublished": "2026-06-13"}</script>
   
 
   
@@ -7284,7 +7284,7 @@ Deep dive into AOS distributed architecture — the five core services (Stargate
 </tr>
 <tr>
 <td><code>Connection refused</code></td>
-<td>Verify Cassandra JMX port (default 7199) is listening with <code>netstat -tlnp | grep 7199</code> and restart Cassandra if needed.</td>
+<td><strong>Don't restart anything to clear this error.</strong> Check all CVMs, hosts and data protection without changing anything. Keep the logs, and contact Nutanix support.</td>
 </tr>
 <tr>
 <td><strong><code>DN  192.168.1.102</code></strong> (node showing DOWN status) — Restart the down node with <code>systemctl restart cassandra</code> and wait 30 seconds for it to rejoin the ring.</td>
@@ -7481,74 +7481,19 @@ Deep dive into AOS distributed architecture — the five core services (Stargate
 <hr />
 <h2 id="genesis-service-manager">Genesis — Service Manager<a class="headerlink" href="#genesis-service-manager" title="Permanent link">&para;</a></h2>
 <p><strong>Role:</strong> Genesis is the Nutanix equivalent of systemd for AOS services. It monitors and restarts all AOS services on each CVM.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>genesis<span class="w"> </span>status<span class="w">           </span><span class="c1"># list all services and state (UP/DOWN)</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>genesis<span class="w"> </span>restart<span class="w">          </span><span class="c1"># restart all services on this CVM</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Service Name                          State      PID
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>acropolis                             UP         2847
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>cassandra                             UP         3124
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>chronos                               UP         2956
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>curator                               UP         3201
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>genesis                               UP         1842
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>prism                                 UP         3456
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>uhura                                 UP         2734
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>zookeeper                             UP         2891
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>Restarting all services on this CVM...
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>Stopping services...
-<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>Starting services...
-<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>All services restarted successfully. Elapsed time: 47 seconds
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>genesis: command not found</code></td>
-<td>Ensure you are running this command on a Nutanix Controller VM (CVM), not a hypervisor host; SSH to the CVM first.</td>
-</tr>
-<tr>
-<td><code>Permission denied</code></td>
-<td>Run the command with sudo or as the root user: <code>sudo genesis restart</code>.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Command that restarted CVM services removed</p>
+<p>It was in the same block as a status check, so pasting the block to check the status could restart the CVM's services too. <strong>Don't restart services, CVMs or hosts to clear this problem.</strong> A restart could interrupt storage, especially if another CVM or host has a problem, or data is still being rebuilt. Check every CVM and host, data protection, alerts and running work without changing anything. Keep the logs, and contact Nutanix support. If data is unavailable or not fully protected, <strong>treat it as an emergency</strong>. This is general safety guidance. Neither the old commands nor any view-only commands below were checked against a Nutanix guide. Use the guide for your version.</p>
 </div>
-<p>Genesis itself is started by the OS init system. If genesis is completely crashed, it must be restarted at the OS level:
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>restart<span class="w"> </span>nutanix-genesis
-</code></pre></div></p>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>(no output — command completes silently)
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Show service status on this CVM (this only shows information)</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>genesis<span class="w"> </span>status
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Failed to restart nutanix-genesis.service: Unit nutanix-genesis.service not found.</code></td>
-<td>Verify the Nutanix cluster node is properly initialized and the genesis service is installed with <code>systemctl list-unit-files | grep nutanix</code>.</td>
-</tr>
-<tr>
-<td><code>sudo: systemctl: command not found</code></td>
-<td>Ensure you are running this command on a Nutanix cluster node (CVM or host) where systemd is available, not on an unsupported OS.</td>
-</tr>
-<tr>
-<td><code>Failed to restart nutanix-genesis.service: Access denied</code></td>
-<td>Run the command with proper sudo privileges or as root; verify your user account has passwordless sudo configured for this service.</td>
-</tr>
-</tbody>
-</table>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
+</code></pre></div>
+<p>The operating system starts Genesis. <strong>If Genesis isn't running, don't restart it yourself.</strong> Keep the logs, and contact Nutanix support.</p>
+<div class="admonition danger">
+<p class="admonition-title">Command that restarted a core Nutanix service removed</p>
+<p><strong>Don't restart services, CVMs or hosts to clear this problem.</strong> A restart could interrupt storage, especially if another CVM or host has a problem, or data is still being rebuilt. Check every CVM and host, data protection, alerts and running work without changing anything. Keep the logs, and contact Nutanix support. If data is unavailable or not fully protected, <strong>treat it as an emergency</strong>. This is general safety guidance. Neither the old commands nor any view-only commands below were checked against a Nutanix guide. Use the guide for your version.</p>
 </div>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -7579,7 +7524,7 @@ Deep dive into AOS distributed architecture — the five core services (Stargate
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 12:18:32 UTC"><span class="timeago" datetime="2026-12-01T12:18:32+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 12:18:32 UTC">2026-12-01</span>
   </span>
 
     
