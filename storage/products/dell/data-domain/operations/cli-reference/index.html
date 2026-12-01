@@ -9377,56 +9377,16 @@
 </tbody>
 </table>
 </div>
+<div class="admonition danger">
+<p class="admonition-title">Commands that change users or sign-in settings removed</p>
+<p>The old block mixed view-only commands with changes to users, passwords, roles or sign-in settings. Pasting it could have <strong>added, changed or deleted an account, or given people access</strong>. If someone used it, tell the backup and security teams. <strong>Don't delete or recreate an account to undo it.</strong> Check who has access and whether backups still work. Keep the logs, and ask Dell support what to do next.</p>
+<p>Use Dell's guide for your version, and make <strong>one approved change at a time</strong>. First, find out what uses the account or setting, and make sure another administrator can sign in. Never put passwords in commands. Afterwards, check sign-in, backups and monitoring. This is general safety guidance, not a Dell procedure.</p>
+</div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># List DDBoost users</span>
 <a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>ddboost<span class="w"> </span>user<span class="w"> </span>list
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># Add a user</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>ddboost<span class="w"> </span>user<span class="w"> </span>add<span class="w"> </span>&lt;username&gt;
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="c1"># Change password</span>
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>ddboost<span class="w"> </span>user<span class="w"> </span>change<span class="w"> </span>password<span class="w"> </span>&lt;username&gt;
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="c1"># Assign user to a storage unit</span>
-<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>ddboost<span class="w"> </span>user<span class="w"> </span>assign<span class="w"> </span>&lt;username&gt;<span class="w"> </span>storage-unit<span class="w"> </span>&lt;storage_unit_name&gt;
-<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a>
-<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a><span class="c1"># Remove user</span>
-<a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a>ddboost<span class="w"> </span>user<span class="w"> </span>del<span class="w"> </span>&lt;username&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>User Name                    UID    GID    Home Directory
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>admin                        0      0      /home/admin
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>backup_user                  1001   1001   /home/backup_user
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>replication_svc              1002   1002   /home/replication_svc
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>archive_mgr                  1003   1003   /home/archive_mgr
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>(no output — command completes silently)
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>(no output — command completes silently)
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>User 'backup_user' successfully assigned to storage unit 'prod-tier1'
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>(no output — command completes silently)
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ddboost: command not found</code></td>
-<td>Ensure the DDBoost CLI package is installed and the PATH includes the DDBoost binary directory (typically <code>/opt/ddboost/bin</code>).</td>
-</tr>
-<tr>
-<td><code>Error: User 'backup_user' already exists</code></td>
-<td>Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name.</td>
-</tr>
-<tr>
-<td><code>Error: Storage unit 'prod-tier1' not found</code></td>
-<td>Verify the storage unit name exists by running <code>ddboost storage list</code> and use the correct name.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># DDBoost throughput statistics</span>
 <a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>ddboost<span class="w"> </span>show<span class="w"> </span>stats
 <a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
@@ -11643,175 +11603,42 @@
 </tbody>
 </table>
 </div>
+<div class="admonition danger">
+<p class="admonition-title">Commands that change users or sign-in settings removed</p>
+<p>The old block mixed view-only commands with changes to users, passwords, roles or sign-in settings. Pasting it could have <strong>added, changed or deleted an account, or given people access</strong>. If someone used it, tell the backup and security teams. <strong>Don't delete or recreate an account to undo it.</strong> Check who has access and whether backups still work. Keep the logs, and ask Dell support what to do next.</p>
+<p>Use Dell's guide for your version, and make <strong>one approved change at a time</strong>. First, find out what uses the account or setting, and make sure another administrator can sign in. Never put passwords in commands. Afterwards, check sign-in, backups and monitoring. This is general safety guidance, not a Dell procedure.</p>
+</div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-100-1" name="__codelineno-100-1" href="#__codelineno-100-1"></a><span class="c1"># List all local users</span>
 <a id="__codelineno-100-2" name="__codelineno-100-2" href="#__codelineno-100-2"></a>user<span class="w"> </span>list
 <a id="__codelineno-100-3" name="__codelineno-100-3" href="#__codelineno-100-3"></a>
 <a id="__codelineno-100-4" name="__codelineno-100-4" href="#__codelineno-100-4"></a><span class="c1"># User detail (role, last login)</span>
 <a id="__codelineno-100-5" name="__codelineno-100-5" href="#__codelineno-100-5"></a>user<span class="w"> </span>show<span class="w"> </span>&lt;username&gt;
-<a id="__codelineno-100-6" name="__codelineno-100-6" href="#__codelineno-100-6"></a>
-<a id="__codelineno-100-7" name="__codelineno-100-7" href="#__codelineno-100-7"></a><span class="c1"># Add a local user</span>
-<a id="__codelineno-100-8" name="__codelineno-100-8" href="#__codelineno-100-8"></a>user<span class="w"> </span>add<span class="w"> </span>&lt;username&gt;
-<a id="__codelineno-100-9" name="__codelineno-100-9" href="#__codelineno-100-9"></a>
-<a id="__codelineno-100-10" name="__codelineno-100-10" href="#__codelineno-100-10"></a><span class="c1"># Change a user's password</span>
-<a id="__codelineno-100-11" name="__codelineno-100-11" href="#__codelineno-100-11"></a>user<span class="w"> </span>change<span class="w"> </span>password<span class="w"> </span>&lt;username&gt;
-<a id="__codelineno-100-12" name="__codelineno-100-12" href="#__codelineno-100-12"></a>
-<a id="__codelineno-100-13" name="__codelineno-100-13" href="#__codelineno-100-13"></a><span class="c1"># Delete a user</span>
-<a id="__codelineno-100-14" name="__codelineno-100-14" href="#__codelineno-100-14"></a>user<span class="w"> </span>del<span class="w"> </span>&lt;username&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-101-1" name="__codelineno-101-1" href="#__codelineno-101-1"></a># List all local users
-<a id="__codelineno-101-2" name="__codelineno-101-2" href="#__codelineno-101-2"></a>admin
-<a id="__codelineno-101-3" name="__codelineno-101-3" href="#__codelineno-101-3"></a>sysadmin
-<a id="__codelineno-101-4" name="__codelineno-101-4" href="#__codelineno-101-4"></a>backup_operator
-<a id="__codelineno-101-5" name="__codelineno-101-5" href="#__codelineno-101-5"></a>readonly_user
-<a id="__codelineno-101-6" name="__codelineno-101-6" href="#__codelineno-101-6"></a>support_tech
-<a id="__codelineno-101-7" name="__codelineno-101-7" href="#__codelineno-101-7"></a>
-<a id="__codelineno-101-8" name="__codelineno-101-8" href="#__codelineno-101-8"></a># User detail (role, last login)
-<a id="__codelineno-101-9" name="__codelineno-101-9" href="#__codelineno-101-9"></a>User Name: sysadmin
-<a id="__codelineno-101-10" name="__codelineno-101-10" href="#__codelineno-101-10"></a>Role: sysadmin
-<a id="__codelineno-101-11" name="__codelineno-101-11" href="#__codelineno-101-11"></a>Last Login: 2024-01-15 14:32:18 UTC
-<a id="__codelineno-101-12" name="__codelineno-101-12" href="#__codelineno-101-12"></a>Account Status: Active
-<a id="__codelineno-101-13" name="__codelineno-101-13" href="#__codelineno-101-13"></a>
-<a id="__codelineno-101-14" name="__codelineno-101-14" href="#__codelineno-101-14"></a># Add a local user
-<a id="__codelineno-101-15" name="__codelineno-101-15" href="#__codelineno-101-15"></a>User 'newuser' created successfully.
-<a id="__codelineno-101-16" name="__codelineno-101-16" href="#__codelineno-101-16"></a>
-<a id="__codelineno-101-17" name="__codelineno-101-17" href="#__codelineno-101-17"></a># Change a user's password
-<a id="__codelineno-101-18" name="__codelineno-101-18" href="#__codelineno-101-18"></a>Password for user 'newuser' changed successfully.
-<a id="__codelineno-101-19" name="__codelineno-101-19" href="#__codelineno-101-19"></a>
-<a id="__codelineno-101-20" name="__codelineno-101-20" href="#__codelineno-101-20"></a># Delete a user
-<a id="__codelineno-101-21" name="__codelineno-101-21" href="#__codelineno-101-21"></a>User 'newuser' deleted successfully.
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-101-1" name="__codelineno-101-1" href="#__codelineno-101-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: User 'nonexistent' not found</code></td>
-<td>Verify the username exists with <code>user list</code> before attempting to show, modify, or delete it.</td>
-</tr>
-<tr>
-<td><code>Error: Cannot delete user 'admin': system user cannot be removed</code></td>
-<td>Use a non-system account or contact Dell support if admin account modification is required.</td>
-</tr>
-<tr>
-<td><code>Error: Password does not meet complexity requirements</code></td>
-<td>Ensure the new password meets minimum length (typically 8+ characters) and includes uppercase, lowercase, and numeric characters.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Commands that change users or sign-in settings removed</p>
+<p>The old block mixed view-only commands with changes to users, passwords, roles or sign-in settings. Pasting it could have <strong>added, changed or deleted an account, or given people access</strong>. If someone used it, tell the backup and security teams. <strong>Don't delete or recreate an account to undo it.</strong> Check who has access and whether backups still work. Keep the logs, and ask Dell support what to do next.</p>
+<p>Use Dell's guide for your version, and make <strong>one approved change at a time</strong>. First, find out what uses the account or setting, and make sure another administrator can sign in. Never put passwords in commands. Afterwards, check sign-in, backups and monitoring. This is general safety guidance, not a Dell procedure.</p>
 </div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-102-1" name="__codelineno-102-1" href="#__codelineno-102-1"></a><span class="c1"># Show available roles</span>
 <a id="__codelineno-102-2" name="__codelineno-102-2" href="#__codelineno-102-2"></a>user<span class="w"> </span>role<span class="w"> </span>show
 <a id="__codelineno-102-3" name="__codelineno-102-3" href="#__codelineno-102-3"></a>
 <a id="__codelineno-102-4" name="__codelineno-102-4" href="#__codelineno-102-4"></a><span class="c1"># List all roles</span>
 <a id="__codelineno-102-5" name="__codelineno-102-5" href="#__codelineno-102-5"></a>role<span class="w"> </span>list
-<a id="__codelineno-102-6" name="__codelineno-102-6" href="#__codelineno-102-6"></a>
-<a id="__codelineno-102-7" name="__codelineno-102-7" href="#__codelineno-102-7"></a><span class="c1"># Assign a role to a user</span>
-<a id="__codelineno-102-8" name="__codelineno-102-8" href="#__codelineno-102-8"></a>user<span class="w"> </span>modify<span class="w"> </span>&lt;username&gt;<span class="w"> </span>--role<span class="w"> </span>&lt;role_name&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-103-1" name="__codelineno-103-1" href="#__codelineno-103-1"></a>Available Roles:
-<a id="__codelineno-103-2" name="__codelineno-103-2" href="#__codelineno-103-2"></a>  admin
-<a id="__codelineno-103-3" name="__codelineno-103-3" href="#__codelineno-103-3"></a>  operator
-<a id="__codelineno-103-4" name="__codelineno-103-4" href="#__codelineno-103-4"></a>  backup_admin
-<a id="__codelineno-103-5" name="__codelineno-103-5" href="#__codelineno-103-5"></a>  security_admin
-<a id="__codelineno-103-6" name="__codelineno-103-6" href="#__codelineno-103-6"></a>  readonly
-<a id="__codelineno-103-7" name="__codelineno-103-7" href="#__codelineno-103-7"></a>
-<a id="__codelineno-103-8" name="__codelineno-103-8" href="#__codelineno-103-8"></a>Role List:
-<a id="__codelineno-103-9" name="__codelineno-103-9" href="#__codelineno-103-9"></a>  Role Name          Description                    Permissions
-<a id="__codelineno-103-10" name="__codelineno-103-10" href="#__codelineno-103-10"></a>  admin              Full administrative access     All
-<a id="__codelineno-103-11" name="__codelineno-103-11" href="#__codelineno-103-11"></a>  operator           Standard operations            Read, Write, Execute
-<a id="__codelineno-103-12" name="__codelineno-103-12" href="#__codelineno-103-12"></a>  backup_admin       Backup management              Backup, Restore, Schedule
-<a id="__codelineno-103-13" name="__codelineno-103-13" href="#__codelineno-103-13"></a>  security_admin     Security configuration         Security, Audit, Policy
-<a id="__codelineno-103-14" name="__codelineno-103-14" href="#__codelineno-103-14"></a>  readonly           Read-only access               Read
-<a id="__codelineno-103-15" name="__codelineno-103-15" href="#__codelineno-103-15"></a>
-<a id="__codelineno-103-16" name="__codelineno-103-16" href="#__codelineno-103-16"></a>User 'jsmith' modified successfully.
-<a id="__codelineno-103-17" name="__codelineno-103-17" href="#__codelineno-103-17"></a>  Role assigned: backup_admin
-<a id="__codelineno-103-18" name="__codelineno-103-18" href="#__codelineno-103-18"></a>  Effective immediately
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-103-1" name="__codelineno-103-1" href="#__codelineno-103-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>user role show: command not found</code></td>
-<td>Use the correct command syntax <code>role list</code> or check that you are logged into the Data Domain CLI with proper permissions.</td>
-</tr>
-<tr>
-<td><code>user modify: invalid role 'backup_operator'</code></td>
-<td>Verify the role name exists by running <code>role list</code> and use an exact match from the available roles.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Commands that change users or sign-in settings removed</p>
+<p>The old block mixed view-only commands with changes to users, passwords, roles or sign-in settings. Pasting it could have <strong>added, changed or deleted an account, or given people access</strong>. If someone used it, tell the backup and security teams. <strong>Don't delete or recreate an account to undo it.</strong> Check who has access and whether backups still work. Keep the logs, and ask Dell support what to do next.</p>
+<p>Use Dell's guide for your version, and make <strong>one approved change at a time</strong>. First, find out what uses the account or setting, and make sure another administrator can sign in. Never put passwords in commands. Afterwards, check sign-in, backups and monitoring. This is general safety guidance, not a Dell procedure.</p>
 </div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-104-1" name="__codelineno-104-1" href="#__codelineno-104-1"></a><span class="c1"># Show authentication configuration (local, LDAP, AD)</span>
 <a id="__codelineno-104-2" name="__codelineno-104-2" href="#__codelineno-104-2"></a>auth<span class="w"> </span>show
-<a id="__codelineno-104-3" name="__codelineno-104-3" href="#__codelineno-104-3"></a>
-<a id="__codelineno-104-4" name="__codelineno-104-4" href="#__codelineno-104-4"></a><span class="c1"># Enable LDAP authentication</span>
-<a id="__codelineno-104-5" name="__codelineno-104-5" href="#__codelineno-104-5"></a>auth<span class="w"> </span>add<span class="w"> </span>ldap<span class="w"> </span>server<span class="w"> </span>&lt;ldap_ip&gt;<span class="w"> </span>bind-dn<span class="w"> </span>&lt;dn&gt;<span class="w"> </span>bind-password<span class="w"> </span>&lt;pass&gt;<span class="w"> </span>base-dn<span class="w"> </span>&lt;base_dn&gt;
-<a id="__codelineno-104-6" name="__codelineno-104-6" href="#__codelineno-104-6"></a>
-<a id="__codelineno-104-7" name="__codelineno-104-7" href="#__codelineno-104-7"></a><span class="c1"># Enable Active Directory</span>
-<a id="__codelineno-104-8" name="__codelineno-104-8" href="#__codelineno-104-8"></a>auth<span class="w"> </span>add<span class="w"> </span>active-directory<span class="w"> </span>&lt;domain&gt;
-<a id="__codelineno-104-9" name="__codelineno-104-9" href="#__codelineno-104-9"></a>
-<a id="__codelineno-104-10" name="__codelineno-104-10" href="#__codelineno-104-10"></a><span class="c1"># Test LDAP authentication</span>
-<a id="__codelineno-104-11" name="__codelineno-104-11" href="#__codelineno-104-11"></a>auth<span class="w"> </span><span class="nb">test</span><span class="w"> </span>ldap<span class="w"> </span>server<span class="w"> </span>&lt;ldap_ip&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-105-1" name="__codelineno-105-1" href="#__codelineno-105-1"></a>Authentication Configuration:
-<a id="__codelineno-105-2" name="__codelineno-105-2" href="#__codelineno-105-2"></a>  Local Authentication: enabled
-<a id="__codelineno-105-3" name="__codelineno-105-3" href="#__codelineno-105-3"></a>  LDAP Authentication: disabled
-<a id="__codelineno-105-4" name="__codelineno-105-4" href="#__codelineno-105-4"></a>  Active Directory: disabled
-<a id="__codelineno-105-5" name="__codelineno-105-5" href="#__codelineno-105-5"></a>
-<a id="__codelineno-105-6" name="__codelineno-105-6" href="#__codelineno-105-6"></a>LDAP server added successfully.
-<a id="__codelineno-105-7" name="__codelineno-105-7" href="#__codelineno-105-7"></a>  Server: 10.45.12.8
-<a id="__codelineno-105-8" name="__codelineno-105-8" href="#__codelineno-105-8"></a>  Bind DN: cn=svc-ddboost,ou=service-accounts,dc=corp,dc=local
-<a id="__codelineno-105-9" name="__codelineno-105-9" href="#__codelineno-105-9"></a>  Base DN: ou=users,dc=corp,dc=local
-<a id="__codelineno-105-10" name="__codelineno-105-10" href="#__codelineno-105-10"></a>  Status: configured
-<a id="__codelineno-105-11" name="__codelineno-105-11" href="#__codelineno-105-11"></a>
-<a id="__codelineno-105-12" name="__codelineno-105-12" href="#__codelineno-105-12"></a>Active Directory domain added successfully.
-<a id="__codelineno-105-13" name="__codelineno-105-13" href="#__codelineno-105-13"></a>  Domain: corp.local
-<a id="__codelineno-105-14" name="__codelineno-105-14" href="#__codelineno-105-14"></a>  Status: configured
-<a id="__codelineno-105-15" name="__codelineno-105-15" href="#__codelineno-105-15"></a>
-<a id="__codelineno-105-16" name="__codelineno-105-16" href="#__codelineno-105-16"></a>Testing LDAP authentication...
-<a id="__codelineno-105-17" name="__codelineno-105-17" href="#__codelineno-105-17"></a>  Server: 10.45.12.8
-<a id="__codelineno-105-18" name="__codelineno-105-18" href="#__codelineno-105-18"></a>  Connection: successful
-<a id="__codelineno-105-19" name="__codelineno-105-19" href="#__codelineno-105-19"></a>  Bind test: passed
-<a id="__codelineno-105-20" name="__codelineno-105-20" href="#__codelineno-105-20"></a>  Base DN search: passed
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-105-1" name="__codelineno-105-1" href="#__codelineno-105-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: LDAP server &lt;ldap_ip&gt; is unreachable</code></td>
-<td>Verify network connectivity to the LDAP server IP and confirm firewall rules allow port 389 (or 636 for LDAPS).</td>
-</tr>
-<tr>
-<td><code>Error: Invalid bind credentials for &lt;dn&gt;</code></td>
-<td>Confirm the bind-dn and bind-password are correct by testing them directly against the LDAP server.</td>
-</tr>
-<tr>
-<td><code>Error: Active Directory domain &lt;domain&gt; cannot be resolved</code></td>
-<td>Ensure the domain name is correct and that DNS resolution is working on the Data Domain appliance.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-106-1" name="__codelineno-106-1" href="#__codelineno-106-1"></a><span class="c1"># View password policy</span>
 <a id="__codelineno-106-2" name="__codelineno-106-2" href="#__codelineno-106-2"></a>user<span class="w"> </span>password-policy<span class="w"> </span>show
 <a id="__codelineno-106-3" name="__codelineno-106-3" href="#__codelineno-106-3"></a>
@@ -12026,7 +11853,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 05:27:22 UTC"><span class="timeago" datetime="2026-12-01T05:27:22+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 05:27:22 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 09:19:44 UTC"><span class="timeago" datetime="2026-12-01T09:19:44+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 09:19:44 UTC">2026-12-01</span>
   </span>
 
     
