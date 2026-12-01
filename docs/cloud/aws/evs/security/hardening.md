@@ -63,121 +63,18 @@ Created: 4a6f2c9e-5b3d-41e8-7f1a-8c2e9b5d3f6a
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)` | Verify `$NSX_URL` is correct and NSX API is responding; check credentials with `curl -sk -u "admin:$NSX_PASSWORD" "$NSX_URL/api/v1/ns-groups" | head -20`. |
     | `error: 'NoneType' object is not subscriptable` | Ensure the API response contains an `id` field; the security group creation may have failed due to invalid tag scope/tag values or duplicate display names. |
-```bash
-# Create the explicit-allow firewall section ABOVE the default-deny section
-curl -sk -u "admin:$NSX_PASSWORD" \
-  -X POST "$NSX_URL/api/v1/firewall/sections?operation=insert_top" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "display_name": "Three-Tier App Policy",
-    "section_type": "LAYER3",
-    "stateful": true,
-    "rules": [
-      {
-        "display_name": "Allow internet to web tier (HTTPS)",
-        "action": "ALLOW",
-        "logged": true,
-        "destinations": [{"target_type": "NSGroup", "target_id": "<sg-web-tier-id>"}],
-        "services": [{"target_type": "NSService", "target_display_name": "HTTPS"}],
-        "direction": "IN"
-      },
-      {
-        "display_name": "Allow web tier to app tier",
-        "action": "ALLOW",
-        "logged": false,
-        "sources": [{"target_type": "NSGroup", "target_id": "<sg-web-tier-id>"}],
-        "destinations": [{"target_type": "NSGroup", "target_id": "<sg-app-tier-id>"}],
-        "services": [{"target_type": "NSService", "target_display_name": "HTTP"}],
-        "direction": "IN_OUT"
-      },
-      {
-        "display_name": "Allow app tier to db tier",
-        "action": "ALLOW",
-        "logged": false,
-        "sources": [{"target_type": "NSGroup", "target_id": "<sg-app-tier-id>"}],
-        "destinations": [{"target_type": "NSGroup", "target_id": "<sg-db-tier-id>"}],
-        "services": [{"target_type": "NSService", "target_display_name": "MySQL"}],
-        "direction": "IN_OUT"
-      }
-    ]
-  }' | python3 -m json.tool
 
-# Create default-deny section at bottom of rule list
-curl -sk -u "admin:$NSX_PASSWORD" \
-  -X POST "$NSX_URL/api/v1/firewall/sections?operation=insert_bottom" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "display_name": "Default Deny All",
-    "section_type": "LAYER3",
-    "stateful": true,
-    "rules": [{
-      "display_name": "Deny All",
-      "action": "DROP",
-      "logged": true,
-      "sources_excluded": false,
-      "destinations_excluded": false,
-      "ip_protocol": "IPV4_IPV6",
-      "direction": "IN_OUT"
-    }]
-  }'
-```
+!!! danger "Firewall allow and block commands removed"
+    One block sent a request to add allow rules, then another to **block all other traffic**. The allow rules still had placeholder group IDs, but Bash could send them anyway. **If NSX rejected those rules but accepted the block rule, traffic could have been cut off.** The block rule had no source, destination or test area, so it could have affected more than one app. We worked this out from the commands and didn't test it. The block also put a password in commands and skipped certificate checks. **If someone used it, contact the network and security teams, app owners and Broadcom support straight away.** If people or services have lost access, **treat it as an emergency**. Say what was run and when. Keep any working admin session open, and use only approved emergency access. Don't run another command, guess a rule's name or ID, add an Any-to-Any rule, turn off the firewall, or restart systems. Let the teams use a tested plan. **If protection may have been removed or someone may have got in without permission, let the security team lead.** Don't share or suddenly replace any exposed passwords. Keep the logs. This is general safety guidance. It wasn't checked against a Broadcom guide.
 
+**Before any firewall change:**
 
-```text title="Expected output"
-{
-  "id": "1001",
-  "display_name": "Three-Tier App Policy",
-  "section_type": "LAYER3",
-  "stateful": true,
-  "rules": [
-    {
-      "id": "1001-rule-1",
-      "display_name": "Allow internet to web tier (HTTPS)",
-      "action": "ALLOW",
-      "logged": true,
-      "direction": "IN"
-    },
-    {
-      "id": "1001-rule-2",
-      "display_name": "Allow web tier to app tier",
-      "action": "ALLOW",
-      "logged": false,
-      "direction": "IN_OUT"
-    },
-    {
-      "id": "1001-rule-3",
-      "display_name": "Allow app tier to db tier",
-      "action": "ALLOW",
-      "logged": false,
-      "direction": "IN_OUT"
-    }
-  ],
-  "resource_type": "FirewallSection"
-}
-{
-  "id": "1002",
-  "display_name": "Default Deny All",
-  "section_type": "LAYER3",
-  "stateful": true,
-  "rules": [
-    {
-      "id": "1002-rule-1",
-      "display_name": "Deny All",
-      "action": "DROP",
-      "logged": true,
-      "direction": "IN_OUT"
-    }
-  ],
-  "resource_type": "FirewallSection"
-}
-```
+1. List all needed traffic with every owner. Include VMware on AWS management, DNS, time, sign-ins, backups, storage, monitoring, AWS connections and recovery.
+2. Check the exact groups, VMs, services, scope and order. Find every other rule that could apply first. **Check the built-in default rule on your own system. Don't assume what it does.**
+3. Test emergency access and the plan for undoing the change. Test allowed **and** blocked traffic in a separate test area.
+4. Follow Broadcom's guide for your exact version, and change **one small approved group at a time**. Confirm that the allow rules are active and tested. **Adding a block rule is a separate change that needs its own approval.**
+5. Test every app, plus admin access, backups and recovery. If a result is blank, unexpected or wrong, **stop and get help**. Keep watching traffic after the change.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (7) Failed to connect to nsx.example.com port 443: Connection refused` | Verify NSX_URL environment variable is set correctly and NSX Manager is reachable on the network. |
-    | `{"error_code": 400, "error_message": "Invalid NSGroup target_id: <sg-web-tier-id>"}` | Replace placeholder values like `<sg-web-tier-id>` with actual NSGroup IDs from your NSX inventory. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
 Enable logging on all deny hits. Denied traffic logs are essential for identifying misconfigured applications and for security incident investigation. Store DFW logs in a syslog target (CloudWatch or SIEM) with at least 90 days retention.
 
 ## VPC Security Group Hardening

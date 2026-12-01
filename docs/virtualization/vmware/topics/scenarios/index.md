@@ -194,7 +194,7 @@ Cross-product VMware scenarios: reactive troubleshooting and planned operational
 
 <a class="kb-card" href="nsx-microsegmentation-rollout/">
   <strong>NSX Microsegmentation Rollout</strong>
-  <span>Aria Networks flow analysis, DFW group design, monitor mode, enforce.</span>
+  <span>Watch traffic, check groups, test rules safely, then change one small group at a time.</span>
 </a>
 
 <a class="kb-card" href="enable-vsan-encryption/">

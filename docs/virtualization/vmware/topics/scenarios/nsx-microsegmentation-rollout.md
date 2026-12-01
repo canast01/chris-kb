@@ -11,30 +11,49 @@ description: "Microsegmentation applies DFW firewall rules to east-west VM traff
 <div class="kb-summary">
 Microsegmentation applies DFW firewall rules to east-west VM traffic at the hypervisor level —
 without requiring network re-architecture or physical firewall changes. The rollout follows a
-learn-then-enforce pattern: observe real traffic flows with Aria Networks first, then apply rules
-in monitor mode to catch gaps, then switch to enforce. Skipping the observation phase and going
-straight to enforce is the most common cause of application outages during microsegmentation
-projects.
+safe order: watch real traffic without changing the rules, and ask every owner what's missing.
+Test the rules in a separate test area. Then change one small approved group at a time.
+**Watching traffic doesn't prove that a rule is safe.**
 
 *Applies to: vSphere 7.x / 8.x*
 </div>
 
+!!! danger "Don't rely on the old monitor mode steps"
+    **We couldn't confirm that NSX has a "Monitor" mode for a whole firewall policy.** The old steps relied on it when adding a rule that blocked all other traffic. **If that mode doesn't exist, publishing the rule could block live traffic straight away.** The log check and rollback relied on it too, and **a blank result could look like a pass**. The page also promised to restore access in seconds. That hasn't been confirmed either.
+
+    **If someone used these steps, contact the network and security teams, app owners and Broadcom support straight away.** If people or services have lost access, **treat it as an emergency**. Say what was changed and when. Keep any working admin session open, and use only approved emergency access. Don't make more changes, add an Any-to-Any rule, turn off the firewall, or restart systems. Let the teams use a tested plan. Keep the logs. **If protection was removed or someone may have got in without permission, let the security team lead.** Even if everything seems to work, check the rules and test every app. Include access that should be blocked. This is general safety guidance. It wasn't checked against a Broadcom guide.
+
 ```d2
 direction: down
 
-products_involved: "Products Involved" {shape: rectangle}
-1_enable_ipfix_flow_collection: "1. Enable IPFIX Flow Collection" {shape: rectangle}
-2_observe_traffic_flows_phase_1_24_w: "2. Observe Traffic Flows (Phase 1: 2-4 Weeks)" {shape: rectangle}
-3_create_nsx_security_groups: "3. Create NSX Security Groups" {shape: rectangle}
-4_tag_vms_in_vcenter: "4. Tag VMs in vCenter" {shape: rectangle}
-5_define_dfw_policy_in_monitor_mode: "5. Define DFW Policy in Monitor Mode" {shape: rectangle}
+watch: "Watch traffic without changing rules\nAsk every owner what's missing" {shape: rectangle}
+ready: "Are emergency access and a separate\nway to undo the change tested?" {shape: diamond}
+test: "Test allow and block rules\nin a separate test area" {shape: rectangle}
+pass: "Did every test and owner check pass?" {shape: diamond}
+allow: "Get approval, then add and test\nallow rules for one small group" {shape: rectangle}
+works: "Are the allow rules active,\nand is all needed traffic working?" {shape: diamond}
+block: "Get separate approval before\nadding a limited block rule" {shape: rectangle}
+after: "Test every app, plus traffic\nthat should be blocked" {shape: rectangle}
+stop: "Stop and get help\nUse only the tested plan" {shape: rectangle}
+good: "Did everything work as expected?" {shape: diamond}
+done: "Keep watching\nStart again for the next group" {shape: rectangle}
 
-products_involved -> 1_enable_ipfix_flow_collection: uses
-1_enable_ipfix_flow_collection -> 2_observe_traffic_flows_phase_1_24_w: uses
-2_observe_traffic_flows_phase_1_24_w -> 3_create_nsx_security_groups: uses
-3_create_nsx_security_groups -> 4_tag_vms_in_vcenter: uses
-4_tag_vms_in_vcenter -> 5_define_dfw_policy_in_monitor_mode: uses
+watch -> ready
+ready -> stop: "No or not sure"
+ready -> test: "Yes"
+test -> pass
+pass -> stop: "No or not sure "
+pass -> allow: "Yes "
+allow -> works
+works -> stop: "No or not sure  "
+works -> block: "Yes  "
+block -> after
+after -> good
+good -> stop: "No or not sure   "
+good -> done: "Yes   "
 ```
+
+*This is a general safety plan, not a Broadcom procedure.*
 
 ## Products Involved
 
@@ -59,7 +78,7 @@ Look for: flows appearing in Aria Networks → **Network Map** → VM group → 
 
 ## 2. Observe Traffic Flows (Phase 1: 2-4 Weeks)
 
-Document every observed east-west and north-south flow pattern from Aria Networks before writing any rules.
+Record the traffic you see, but **don't allow it just because you saw it**. It may be unsafe. Check each connection with its owner and the security team, and ask them about connections you didn't see.
 
 Aria Networks → **Network Map** → select the application or VM group being segmented → **Flows**.
 
@@ -72,13 +91,13 @@ Document every observed flow pattern:
 | Monitoring server | All VMs | TCP | 5672 | North-South |
 | All VMs | AD servers | TCP/UDP | 389, 53 | North-South |
 
-The 2–4 week window captures infrequent but legitimate flows: month-end batch jobs, weekly backup agents, quarterly maintenance scripts — rules built from a single day's data will block these when they next run.
+**Even several weeks of data can miss rare traffic**, such as quarterly jobs, failover and recovery. Ask every owner, and include management, DNS, sign-ins, backups, storage and monitoring.
 
 ---
 
 ## 3. Create NSX Security Groups
 
-Create one group per application tier using dynamic membership so new VMs automatically inherit the correct group.
+**Group changes can change live access.** First, find every rule that uses each group. Check its members with the owners, and get approval. If VMs join automatically, plan how to spot mistakes.
 
 NSX → **Security** → **Inventory** → **Groups** → **Add Group**.
 
@@ -100,160 +119,92 @@ Group: DBTier        — Membership: VM Tag = "Tier:DB"
 Group: Monitoring    — Membership: VM Tag = "Role:Monitoring"
 ```
 
-Expected: each group → **Members** shows the correct VMs. A misconfigured group that excludes VMs will produce unexpected DFW blocks when enforce mode is enabled.
+Check each group by name. **Every expected VM must be there, with no unexpected ones.** Missing VMs could be blocked, and unexpected ones could get access they shouldn't have.
 
 ---
 
 ## 4. Tag VMs in vCenter
 
-Apply vCenter tags to VMs so NSX security groups have members before any rules are evaluated.
+**Adding a tag can put a VM in a live firewall group straight away.**
 
-```powershell
-# Create tag categories and tags in vCenter
-New-TagCategory -Name "Tier" -Cardinality Single -EntityType VirtualMachine
-New-Tag -Name "Web" -Category (Get-TagCategory "Tier")
-New-Tag -Name "App" -Category (Get-TagCategory "Tier")
-New-Tag -Name "DB"  -Category (Get-TagCategory "Tier")
-
-# Apply tags to VMs
-Get-VM "web-vm-01", "web-vm-02" | New-TagAssignment -Tag (Get-Tag "Web")
-Get-VM "app-vm-01", "app-vm-02" | New-TagAssignment -Tag (Get-Tag "App")
-Get-VM "db-vm-01"               | New-TagAssignment -Tag (Get-Tag "DB")
-```
-
-Expected: NSX group membership updates in near-real-time — return to NSX and verify the groups show the correct VMs.
+1. Check each VM's exact name, ID, owner, tags and groups with a second person. Find every rule that uses them.
+2. Save the current settings. Plan how to undo each change, and get approval.
+3. Test one VM that isn't in use. Check its exact groups and rules.
+4. **Stop if a VM is missing, unexpected or in more than one group.** Test access that should work **and** access that should be blocked after each change.
 
 ---
 
-## 5. Define DFW Policy in Monitor Mode
+## 5. Test the Rules Safely
 
-Create the DFW policy in monitor mode so rules log violations without blocking traffic — the safety net that prevents outages during rollout.
+**Don't put draft rules on a live system, even if they look like they'll only watch traffic.**
 
-NSX → **Security** → **Distributed Firewall** → **Add Policy** → set mode to **Monitor** before adding any rules.
-
-Add rules based on the flows documented in Phase 1:
-
-```text
-Rule 1: Allow WebTier  → AppTier    TCP 8080   Action: Allow
-Rule 2: Allow AppTier  → DBTier     TCP 3306   Action: Allow
-Rule 3: Allow Monitoring → Any      TCP 5672   Action: Allow
-Rule 4: Allow Any      → AD-servers TCP 389    Action: Allow
-Rule 5: Allow Any      → DNS        UDP 53     Action: Allow
-Rule 6: Default catch-all           Any        Action: Drop (log)
-```
-
-The default Drop rule at the bottom is required — without it the implicit DFW default (allow) applies and the policy has no enforcement effect.
+1. Check which options your exact NSX version supports. **Don't assume that a saved, disabled or new rule can't affect traffic.**
+2. In a separate test area, test the exact groups, services, scope and rule order. Check every other rule that could apply first, and the built-in default rule.
+3. Test every needed connection **and** ones that should be blocked. Include admin access, DNS, sign-ins, backups, storage, monitoring, failover and recovery.
+4. Test emergency access and the plan for undoing the change from a **separate** session.
+5. Get the owners and the security team to approve every result. **Don't use wide rules such as "Any" to every sign-in server.** Use only the exact systems and services that need access.
 
 ---
 
-## 6. Review Monitor Mode Logs (Phase 2: 1-2 Weeks)
+## 6. Check What the Tests Missed
 
-Review the DFW packet log on each host to find traffic that the default Drop rule would block, then add missing allow rules.
+**A blank log or a zero count doesn't prove that nothing is missing.** Logging may be off, the search may be wrong, or the connection may not have happened yet.
 
-```bash
-cat /var/log/dfwpktlogs.log | grep "MONITOR DROP" | head -50
-```
-
-
-```text title="Expected output"
-2024-01-15T09:23:47.123Z [MONITOR DROP] src=192.168.1.45 dst=10.0.0.8 proto=tcp port=443 reason=policy_deny
-2024-01-15T09:24:12.456Z [MONITOR DROP] src=172.16.5.22 dst=10.0.0.9 proto=udp port=53 reason=rate_limit
-2024-01-15T09:25:03.789Z [MONITOR DROP] src=192.168.2.100 dst=10.0.0.10 proto=tcp port=22 reason=blacklist
-2024-01-15T09:26:15.234Z [MONITOR DROP] src=10.1.1.5 dst=10.0.0.11 proto=icmp reason=protocol_blocked
-2024-01-15T09:27:44.567Z [MONITOR DROP] src=203.0.113.77 dst=10.0.0.12 proto=tcp port=3306 reason=policy_deny
-2024-01-15T09:28:22.891Z [MONITOR DROP] src=192.168.3.15 dst=10.0.0.13 proto=tcp port=8080 reason=anomaly_detected
-2024-01-15T09:29:01.345Z [MONITOR DROP] src=172.31.45.88 dst=10.0.0.14 proto=udp port=5353 reason=rate_limit
-2024-01-15T09:30:18.678Z [MONITOR DROP] src=198.51.100.42 dst=10.0.0.15 proto=tcp port=445 reason=malware_signature
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `cat: /var/log/dfwpktlogs.log: No such file or directory` | Verify the DFW (Distributed Firewall) logging is enabled in vSphere and check the correct log path for your ESXi version. |
-    | `grep: (standard input): Permission denied` | Run the command with `sudo` or as root to access protected log files on the ESXi host. |
-Look for: MONITOR DROP entries with legitimate source/destination pairs. For each entry, either add an allow rule or confirm it is traffic that should be blocked. Common legitimate flows frequently missed:
-
-- Windows activation (TCP 1688)
-- SNMP polling from monitoring (UDP 161)
-- Backup agent communication (vendor-specific ports)
-- Kerberos (TCP/UDP 88)
-- RPC dynamic ports (TCP 49152-65535) for Windows services
-
-Also run: Aria Networks → **Security** → **Security Groups** → **Recommended Rules** as a second validation pass against the manually created rules.
+1. Check that the right rules and hosts are logging. Use a **known test connection** to make sure the log records it.
+2. Match each test to the right rule and time on every host that can run the VMs.
+3. Ask every owner about jobs that run rarely, backups, failover and recovery.
+4. **If a result is old, blank, incomplete or unexpected, the test failed.** Find out why before any live change.
+5. Don't add an allow rule just to clear a log entry. Check whether the security team wants that traffic blocked.
 
 ---
 
-## 7. Import Aria Networks Recommended Rules
+## 7. Review Aria Networks Suggestions
 
-Export Aria Networks rule recommendations to NSX and reconcile them against manually created rules before enforcing.
+**Don't export suggested rules straight to a live system.** They're based on traffic that was seen, so they can allow unsafe access or miss rare connections.
 
-Aria Networks → **Security** → select the application → **Recommended Rules** → **Export to NSX**.
-
-Expected: Aria Networks rule set covers all observed IPFIX flows; any gaps versus manually created rules are resolved before switching to enforce mode.
+1. Check the exact source, destination, service, scope and order of each suggestion with its owner and the security team.
+2. Test approved rules in a separate test area. Include access that should be blocked.
+3. Check whether an export publishes rules or changes existing ones. **If you aren't sure, don't export them.**
+4. Get approval for each live change.
 
 ---
 
-## 8. Switch to Enforce Mode
+## 8. Make One Small Change at a Time
 
-Switch to enforce mode only after monitor mode produces zero unexpected MONITOR DROP events for at least 5 business days.
+**Keep allow rules and block rules in separate changes.**
 
-NSX → **Security** → **Distributed Firewall** → select the policy → **Edit** → change mode from **Monitor** to **Enforce** → **Save**.
-
-```bash
-# Immediately after switching — check for unexpected real DFW blocks
-cat /var/log/dfwpktlogs.log | grep "DROP" | grep -v "MONITOR" | head -50
-```
-
-
-```text title="Expected output"
-2024-01-15T09:42:31.245Z [DROP] SRC=192.168.1.105 DST=10.0.0.50 PROTO=TCP DPORT=443 RULE=default-deny-egress
-2024-01-15T09:42:35.612Z [DROP] SRC=172.16.5.20 DST=8.8.8.8 PROTO=UDP DPORT=53 RULE=default-deny-dns
-2024-01-15T09:42:41.089Z [DROP] SRC=192.168.1.110 DST=10.20.0.1 PROTO=TCP DPORT=3306 RULE=db-access-restricted
-2024-01-15T09:42:48.334Z [DROP] SRC=10.0.0.75 DST=203.0.113.45 PROTO=TCP DPORT=22 RULE=ssh-outbound-blocked
-2024-01-15T09:42:52.901Z [DROP] SRC=172.16.8.88 DST=192.0.2.100 PROTO=ICMP RULE=ping-blocked-prod
-2024-01-15T09:43:01.567Z [DROP] SRC=192.168.1.200 DST=10.50.0.10 PROTO=TCP DPORT=5432 RULE=postgres-restricted
-2024-01-15T09:43:15.223Z [DROP] SRC=10.0.0.99 DST=198.51.100.5 PROTO=TCP DPORT=8080 RULE=app-port-blocked
-...
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `cat: /var/log/dfwpktlogs.log: No such file or directory` | Verify the DFW logging path is correct for your vSphere version (check `/etc/vmware/vdfw/` for active config) or enable packet logging in the Distributed Firewall settings. |
-    | `grep: (standard input): Permission denied` | Run the command with `sudo` or as root to access the DFW packet log file. |
-Expected: no application-breaking DROP entries. Have an application owner verify functionality within 15 minutes. If an unexpected break occurs, revert to monitor mode immediately — this restores full connectivity in under 30 seconds.
+1. Get approval for one small group. Have the app, network and security teams ready, with Broadcom support contacts.
+2. Save the exact rules and order. Make sure the team can reach the tested recovery plan if the network fails.
+3. Follow Broadcom's guide for your exact version. Add the allow rules, then confirm that they're active and tested. **Don't add a block rule yet.**
+4. Get separate approval for a limited block rule with an exact scope. **Never use an Any-to-Any rule to test or undo a change.**
+5. Test every app, admin access and needed service, plus access that should be blocked. If anything is blank, unexpected or wrong, **stop and follow only the tested plan**.
+6. **Don't promise how quickly access will return.** Keep watching, and don't start the next group until every owner agrees.
 
 ---
 
 ## Post-Task Validation
 
-| Check | Location | Expected Result |
-|---|---|---|
-| DFW policy mode | NSX → Security → DFW | Enforce |
-| Group membership correct | NSX → Security → Inventory → Groups | All expected VMs present |
-| No unexpected DFW blocks | `/var/log/dfwpktlogs.log` | No application-breaking DROP entries |
-| Application health | Aria Operations | No new critical alerts |
-| Aria Networks security alerts | Aria Networks → Security | No unexpected exposed ports |
-| DFW rule hit counts | NSX → Security → DFW → Rules | Allow rules show traffic; Drop rule count stable |
+| Check | What must be true |
+|---|---|
+| Rules | The exact approved rules, order, groups, services and scope are active on every host |
+| Groups | Every expected VM is included, and no unexpected VMs are |
+| Apps | Each owner has tested the app, including scheduled jobs, backups and failover |
+| Admin access | Normal and emergency access work from a separate session |
+| Security | Access that should be blocked is blocked by the **right rule** |
+| Logs | A recent, known test appears on each host that should log it |
+
+**A total, a hit count, a health score or a blank log isn't enough.** If any check is missing or unclear, get help before making another change.
 
 ---
 
 ## Common Mistakes
 
-- **Skipping monitor mode and going straight to enforce.** Even well-researched rule sets miss
-  edge-case traffic. Monitor mode is the only reliable way to discover missing rules without
-  causing an outage.
-- **Using static group membership.** New VMs spun up for the application do not inherit DFW rules
-  and operate outside the segmentation boundary. Dynamic tag-based membership is the correct
-  approach.
-- **Not reviewing DFW logs during monitor mode.** The monitoring phase is only useful if the logs
-  are reviewed. An unreviewed monitor phase produces false confidence — the same flows that were
-  never looked at will cause blocks when enforce mode is enabled.
-- **Not having a rollback plan.** When switching to enforce, always have the NSX console open and
-  ready to revert the policy to monitor mode. Switching back takes under 30 seconds and restores
-  connectivity immediately.
-
----
+- **Trusting a setting you haven't checked.** Make sure it exists in your version, and test what it does in a separate test area.
+- **Allowing everything you see.** Traffic may be unsafe, and rare connections may be missing.
+- **Letting VMs join groups automatically without checking.** One wrong tag can open or block access. A missing one can leave a VM without the right protection.
+- **Adding allow and block rules together.** If the allow rules fail, a block rule could still cause an outage.
+- **Treating a blank log as a pass.** Use a known test to check that logging works.
+- **Relying on an untested rollback.** Test recovery and emergency access before every change.
 
 ---
 
@@ -265,14 +216,13 @@ Expected: no application-breaking DROP entries. Have an application owner verify
 | Microsegmentation | A security model that applies granular east-west firewall rules between workloads at the hypervisor level, without requiring physical firewall changes or network re-architecture |
 | IPFIX | IP Flow Information Export — the protocol NSX uses to send VDS flow records to Aria Networks; each record describes a traffic flow between two endpoints with protocol, port, and byte count |
 | NSX security group | A logical container for VMs used as DFW rule source or destination; membership can be dynamic (by tag, folder, or IP range) so new VMs inherit rules automatically |
-| Dynamic membership | NSX group membership criteria that evaluates VMs continuously — when a VM receives a matching vCenter tag it is added to the group in near-real-time without manual intervention |
-| Monitor mode vs enforce mode | Monitor mode evaluates DFW rules and logs would-be violations but does not block traffic; enforce mode actively blocks traffic that matches no allow rule |
+| Dynamic membership | Adds or removes VMs from a group when they match, or stop matching, its settings. This can change live access straight away |
 | Policy priority | The order in which DFW policies are evaluated top-to-bottom; a rule in a higher-priority policy overrides matching rules in lower-priority policies |
 | East-west traffic | VM-to-VM traffic flowing within the same data centre, typically between application tiers; DFW intercepts this traffic at the hypervisor before it reaches any physical switch |
 | Aria Networks | VMware Aria Operations for Networks — the network observability product that collects IPFIX flows, maps application dependencies, and generates DFW rule recommendations based on observed traffic |
 | Application discovery | The Aria Networks process of building a traffic-flow map for an application by analysing IPFIX data; used to identify all east-west connections before writing microsegmentation rules |
-| Rule recommendation | An Aria Networks feature that generates DFW allow rules derived directly from observed IPFIX flows; exported to NSX to supplement or validate manually created rules |
-| dfwpktlogs | The DFW packet log file on each ESXi host (`/var/log/dfwpktlogs.log`) that records flows matching logged DFW rules; MONITOR DROP entries identify missing allow rules during the monitor phase |
+| Rule recommendation | A suggestion based on traffic that was seen. It can miss rare traffic or include unsafe access, so it must be reviewed and tested |
+| dfwpktlogs | A firewall log on ESXi hosts. Only use it after a known test shows that the right rule is being logged |
 
 ## Related Scenarios
 

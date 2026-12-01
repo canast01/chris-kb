@@ -216,7 +216,7 @@ The DFW runs as a kernel-level stateful firewall at every VM vNIC on every ESXi 
 | Environment | 4 | Inter-zone segmentation (prod/dev, PCI boundary) |
 | Application | 5 | Application-specific micro-segmentation |
 
-Default rule (65535): **DROP** — do not change.
+**Don't assume the built-in default rule allows or blocks traffic.** Check its action, scope and logs on your own system, and get approval before changing it. A block rule can affect far more than one app, so plan and test it first.
 
 ### DFW Inspection on ESXi Host
 

@@ -104,7 +104,7 @@ Example: Allow-Web-to-App-HTTPS
 
 ### Firewall Design
 
-1. **Default deny**: Every DFW policy ends with a default-deny rule. The NSX built-in default rule (rule 65535) is `any-any-drop` — verify it has not been changed to `allow`.
+1. **Plan what happens to all other traffic:** **Don't assume the built-in default rule allows or blocks traffic.** Check its action, scope and logs on your own system, and get approval before changing it. A block rule can affect far more than one app, so plan and test it first.
 
 2. **Use groups, not IPs**: All DFW rules must reference NSX security groups or segments — not raw IP addresses. IP-based rules break when VMs move to different hosts or subnets.
 

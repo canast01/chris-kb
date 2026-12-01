@@ -60,7 +60,7 @@ phase_6_logical_networking_and_valid -> validate
 ---
 
 !!! warning "DFW enforcement change"
-    Deploying or reconfiguring NSX affects distributed firewall policy across all hosts. Validate in monitor mode before enforcing. A misconfigured rule can block application traffic immediately.
+    Deploying or reconfiguring NSX affects distributed firewall policy across all hosts. Test every change in a separate test area first. **Don't rely on an unconfirmed "monitor mode".** A misconfigured rule can block application traffic immediately.
 
 ## Phase 1 — Prerequisites
 
@@ -626,7 +626,7 @@ Rules:
   1. Allow SSH from mgmt subnet (10.10.0.0/24) → ANY, port 22
   2. Allow monitoring from monitoring subnet → ANY, ICMP + ports 161, 9100
   3. Allow backup traffic → backup subnet, port 22
-  4. Deny ALL (default rule 65535 — do not modify, remains DROP)
+  4. STOP. Don't assume what the default rule does. Test and approve any block rule as a separate change
 ```
 
 ```bash
