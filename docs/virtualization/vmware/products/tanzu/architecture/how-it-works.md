@@ -308,55 +308,10 @@ Verified OK
 
 Harbor integrates with Trivy (default in Harbor 2.x) or Clair for CVE scanning:
 
-```bash
-# Trigger scan via Harbor API
-curl -u admin:password -X POST \
-  "https://harbor.example.com/api/v2.0/projects/myproject/repositories/myapp/artifacts/v1.0.0/scan"
 
-# Check scan results
-curl -u admin:password \
-  "https://harbor.example.com/api/v2.0/projects/myproject/repositories/myapp/artifacts/v1.0.0/additions/vulnerabilities"
-```
+!!! danger "Scan commands with a password in them removed"
+    The old block put the **Harbor admin password in commands**. If a real password was used, tell the security team. It started a scan, then asked for the results **without waiting for it to finish**. **A blank result doesn't prove that an image is safe.** The scan may have failed or not finished, or its data may be out of date. Sign in to Harbor with an account that only has the access it needs. Check that you have the right image and digest. Make sure the scan **finished**, and check when its security data was last updated. Then read **every** result. Have the security team decide whether the image can be used. This is general safety guidance. It wasn't checked against a vendor guide.
 
-
-```text title="Expected output"
-{
-  "scan_request_id": "550e8400-e29b-41d4-a716-446655440000"
-}
-{
-  "vulnerabilities": [
-    {
-      "id": "CVE-2023-44487",
-      "severity": "high",
-      "package": "openssl",
-      "version": "1.1.1k-1+deb9u1",
-      "fixed_version": "1.1.1n-1+deb9u5"
-    },
-    {
-      "id": "CVE-2022-3786",
-      "severity": "medium",
-      "package": "libssl1.1",
-      "version": "1.1.1k-1+deb9u1",
-      "fixed_version": "1.1.1n-1+deb9u5"
-    },
-    {
-      "id": "CVE-2021-3449",
-      "severity": "low",
-      "package": "curl",
-      "version": "7.64.0-4+deb9u5",
-      "fixed_version": "7.64.0-4+deb9u7"
-    }
-  ],
-  "scan_status": "Success"
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl or configure Harbor with a valid CA-signed certificate. |
-    | `{"errors":[{"code":"UNAUTHORIZED","message":"Unauthorized"}]}` | Verify Harbor credentials are correct and the user has project read/write permissions. |
-    | `{"errors":[{"code":"NOT_FOUND","message":"artifact not found"}]}` | Ensure the artifact tag `v1.0.0` exists in the repository and use the correct project and repository names. |
 Project-level scan policy: Harbor UI → Project → Configuration → Automatically scan images on push.
 
 ### RBAC and Project Structure

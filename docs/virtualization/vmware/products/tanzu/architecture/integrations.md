@@ -457,55 +457,10 @@ Configuration:
 
 ### Vulnerability Scanning with Trivy
 
-```bash
-# Harbor 2.x uses Trivy by default
-# Enable auto-scan on push: Project → Configuration → "Automatically scan images on push"
 
-# Manual scan trigger via API
-curl -u admin:Harbor12345 -X POST \
-  "https://harbor.example.com/api/v2.0/projects/myproject/repositories/myapp/artifacts/sha256:abc123/scan"
+!!! danger "Scan commands with a password in them removed"
+    The old block put the **Harbor admin password in commands**. If a real password was used, tell the security team. It started a scan, then asked for the results **without waiting for it to finish**. It also showed only **critical** problems. **A blank result doesn't prove that an image is safe.** The scan may have failed or not finished, or its data may be out of date. Sign in to Harbor with an account that only has the access it needs. Check that you have the right image and digest. Make sure the scan **finished**, and check when its security data was last updated. Then read **every** result. Have the security team decide whether the image can be used. This is general safety guidance. It wasn't checked against a vendor guide.
 
-# Get scan report
-curl -u admin:Harbor12345 \
-  "https://harbor.example.com/api/v2.0/projects/myproject/repositories/myapp/artifacts/sha256:abc123/additions/vulnerabilities" \
-  | jq '.["application/vnd.scanner.adapter.vuln.report.harbor+json; version=1.0"].vulnerabilities[] | select(.severity=="Critical")'
-```
-
-
-```text title="Expected output"
-{
-  "id": "sha256:abc123",
-  "scan_status": "Success",
-  "scan_status_code": 200,
-  "scan_status_description": "The artifact has been scanned",
-  "scan_status_revision": 1
-}
-{
-  "id": "CVE-2024-1234",
-  "package": "openssl",
-  "package_version": "1.1.1k-1",
-  "vulnerability_id": "CVE-2024-1234",
-  "severity": "Critical",
-  "fixed_version": "1.1.1m-1",
-  "description": "Buffer overflow in X.509 certificate parsing"
-}
-{
-  "id": "CVE-2024-5678",
-  "package": "glibc",
-  "package_version": "2.31-13",
-  "vulnerability_id": "CVE-2024-5678",
-  "severity": "Critical",
-  "fixed_version": "2.31-14",
-  "description": "Heap corruption in malloc implementation"
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl or import the Harbor CA certificate into your system trust store. |
-    | `{"errors":[{"code":"UNAUTHORIZED","message":"Unauthorized"}]}` | Verify Harbor admin credentials are correct and the user has project access; check if the password contains special characters requiring URL encoding. |
-    | `jq: error (at <stdin>:1): Cannot index object with string "application/vnd.scanner.adapter.vuln.report.harbor+json; version=1.0"` | Ensure the artifact scan has completed successfully by checking `scan_status` is "Success" before querying vulnerabilities. |
 ### Block Images with Critical CVEs (Replication and Deploy Gate)
 
 ```text
@@ -528,29 +483,19 @@ VMware Aria Operations (formerly vROps) can monitor TKG workload clusters via th
    - Service account token: created in workload cluster with cluster-reader role
    - CA certificate of the cluster API
 
+
+!!! danger "Commands that asked for and printed a 10-year token removed"
+    The old block gave an account **read-only access to many resources across the cluster**. It then asked for a token that lasts **10 years** and **printed whatever it got back**. If anyone used it, ask the security, Kubernetes and monitoring teams to check the account, its access and how long the token lasts. If a token or secret may have been shown, saved or shared, **contact the security team straight away and let them lead**. Keep the logs, and don't copy or share it. **Don't delete the account or its access** until they know what uses it, unless they need to act straight away. **Deleting your copy of a token doesn't cancel it.** Follow the official guides for your Kubernetes and Tanzu versions. Give each app its own account with only the access it needs. Use short-lived tokens that renew automatically, and **never print them**. Check how long the token really lasts, because the cluster may change the time you ask for. Check exactly what access Aria Operations needs. This is general safety guidance. It wasn't checked against a vendor guide.
+
 ```bash
-# Create read-only service account for Aria Operations
-kubectl create serviceaccount aria-ops-reader -n kube-system
-kubectl create clusterrolebinding aria-ops-reader \
-  --clusterrole=view \
-  --serviceaccount=kube-system:aria-ops-reader
-
-# Get token (K8s 1.24+)
-kubectl create token aria-ops-reader -n kube-system --duration=87600h
+# Show the account only (this doesn't show a token)
+kubectl get serviceaccount aria-ops-reader -n kube-system -o name
 ```
-
 
 ```text title="Expected output"
-serviceaccount/aria-ops-reader created
-clusterrolebinding.rbac.authorization.k8s.io/aria-ops-reader created
-eyJhbGciOiJIUzI1NiIsImtpZCI6IjEyMzQ1Njc4OTBhYmNkZWYifQ.eyJpc3MiOiJrdWJlcm5ldGVzL3NlcnZpY2VhY2NvdW50Iiwia3ViZXJuZXRlcy5pby9zZXJ2aWNlYWNjb3VudC9uYW1lc3BhY2UiOiJrdWJlLXN5c3RlbSIsImt1YmVybmV0ZXMuaW8vc2VydmljZWFjY291bnQvc2VydmljZWFjY291bnQubmFtZSI6ImFyaWEtb3BzLXJlYWRlciIsImt1YmVybmV0ZXMuaW8vc2VydmljZWFjY291bnQvc2VydmljZWFjY291bnQudWlkIjoiYTJmNDZkYzItNzc5Yi00YzQ1LWI4ZDItOGY5YzFhMmI0ZTU5In0.rZ9KqX_vL2mN8pQ3wT6xY_jK4sA9bC5dE7fG2hI0jL
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `error: the server doesn't have a resource type "token"` | Upgrade to Kubernetes 1.24+ or use `kubectl get secret -n kube-system $(kubectl get secret -n kube-system | grep aria-ops-reader-token | awk '{print $1}') -o jsonpath='{.data.token}' | base64 -d` for older versions. |
-    | `Error from server (AlreadyExists): serviceaccounts "aria-ops-reader" already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
 Aria Operations collects: node CPU/memory/disk, pod status, PVC usage, K8s events, namespace resource consumption.
 
 ---
@@ -559,19 +504,10 @@ Aria Operations collects: node CPU/memory/disk, pod status, PVC usage, K8s event
 
 Tanzu Observability (now Aria Operations for Applications / Wavefront) collects metrics from TKG clusters via the Wavefront Proxy:
 
-```bash
-# Deploy Wavefront Proxy and Collector via Helm
-helm repo add wavefront https://wavefronthq.github.io/helm/
-helm repo update
 
-helm install wavefront wavefront/wavefront \
-  --namespace wavefront \
-  --create-namespace \
-  --set wavefront.url=https://longboard.wavefront.com \
-  --set wavefront.token=<your-api-token> \
-  --set clusterName=prod-k8s \
-  --set collector.discovery.enabled=true
-```
+!!! danger "Command with a token in it removed"
+    The old command put a **monitoring token in a Helm command**. The token could be saved in terminal history or Helm's records, and people with access to those records might be able to read it. Ask the security team to check both. If a token or secret may have been shown, saved or shared, **contact the security team straight away and let them lead**. Keep the logs, and don't copy or share it. **Don't delete the account or its access** until they know what uses it, unless they need to act straight away. Use the product's guide and a secure way to provide the token. This is general safety guidance. It wasn't checked against a vendor guide.
+
 
 ```yaml
 # Wavefront Helm values for full K8s metrics

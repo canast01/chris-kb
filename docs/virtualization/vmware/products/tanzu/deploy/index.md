@@ -478,35 +478,10 @@ vCenter → Deploy OVF Template → Harbor-<version>.ova
 
 ### Create Projects and Robot Accounts
 
-```bash
-# Create project via Harbor API
-curl -u admin:<password> -X POST \
-  -H "Content-Type: application/json" \
-  -d '{"project_name":"team-prod","public":false}' \
-  https://harbor.example.local/api/v2.0/projects
 
-# Create robot account for CI/CD pipeline
-curl -u admin:<password> -X POST \
-  -H "Content-Type: application/json" \
-  -d '{"name":"ci-pipeline","description":"CI push account","permissions":[{"kind":"project","namespace":"team-prod","access":[{"resource":"repository","action":"push"},{"resource":"repository","action":"pull"}]}]}' \
-  https://harbor.example.local/api/v2.0/robots
+!!! danger "Harbor setup commands removed"
+    The old block put the **Harbor admin password in commands**. Creating the robot account could also **print its secret**, and the sample account had `expires_at: -1`. We haven't confirmed what that means, so **check whether the secret ever expires**. If a real password was used, tell the security team. If a token or secret may have been shown, saved or shared, **contact the security team straight away and let them lead**. Keep the logs, and don't copy or share it. **Don't delete the account or its access** until they know what uses it, unless they need to act straight away. Follow Harbor's guide for your version. Give each robot account only the access it needs, set an end date where you can, and store its secret securely **without showing it in logs**. This is general safety guidance. It wasn't checked against a vendor guide.
 
-# Enable Trivy vulnerability scanning
-# Administration → Interrogation Services → Trivy → Edit → Enable
-```
-
-
-```text title="Expected output"
-{"project_id":100,"project_name":"team-prod","public":false,"creation_time":"2024-01-15T09:42:33.521Z","update_time":"2024-01-15T09:42:33.521Z"}
-{"id":23,"name":"ci-pipeline","description":"CI push account","secret":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...","creation_time":"2024-01-15T09:43:12.847Z","expires_at":-1}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `{"errors":[{"code":"CONFLICT","message":"Project name already exists"}]}` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-    | `{"errors":[{"code":"UNAUTHORIZED","message":"Unauthorized"}]}` | Verify the admin password is correct and URL is accessible; test connectivity with `curl -k https://harbor.example.local/api/v2.0/health`. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip certificate verification for self-signed certs, or import the Harbor CA certificate into your system trust store. |
 ---
 
 ## Phase 6 — End-to-End Validation

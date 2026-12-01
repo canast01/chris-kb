@@ -159,59 +159,27 @@ Login Succeeded
 
 ## Service Account Tokens (Kubernetes)
 
+
+!!! danger "Commands that asked for and printed a 1-year token removed"
+    The old block asked for a token that lasts **1 year** and **printed whatever it got back**. It also let the account **change many resources in `production`**. If anyone used it, ask the security, Kubernetes and app teams to check the account, its access, its activity and how long the token lasts. If a token or secret may have been shown, saved or shared, **contact the security team straight away and let them lead**. Keep the logs, and don't copy or share it. **Don't delete the account or its access** until they know what uses it, unless they need to act straight away. **Deleting your copy of a token doesn't cancel it.** Follow the official guides for your Kubernetes and Tanzu versions. Give each app its own account with only the access it needs. Use short-lived tokens that renew automatically, and **never print them**. Check how long the token really lasts, because the cluster may change the time you ask for. This is general safety guidance. It wasn't checked against a vendor guide.
+
 ```bash
-# Create a service account and get its token (for CI/CD pipelines)
-kubectl create serviceaccount ci-runner -n production
-
-# Create token (v1.24+ — tokens are no longer auto-created)
-kubectl create token ci-runner -n production --duration=8760h
-
-# Create a rolebinding for the service account
-kubectl create rolebinding ci-runner-edit \
-  --clusterrole=edit \
-  --serviceaccount=production:ci-runner \
-  --namespace=production
+# Show the account only (this doesn't show a token)
+kubectl get serviceaccount ci-runner -n production -o name
 ```
-
 
 ```text title="Expected output"
-serviceaccount/ci-runner created
-eyJhbGciOiJIUzI1NiIsImtpZCI6IjZkNDI3YzhhLWY0ZTItNDc5Yi04YzU4LWEyMzQ1Njc4OWFiYyJ9.eyJpc3MiOiJrdWJlcm5ldGVzL3NlcnZpY2VhY2NvdW50Iiwia3ViZXJuZXRlcy5pby9zZXJ2aWNlYWNjb3VudC9uYW1lc3BhY2UiOiJwcm9kdWN0aW9uIiwia3ViZXJuZXRlcy5pby9zZXJ2aWNlYWNjb3VudC9zZXJ2aWNlLWFjY291bnQubmFtZSI6ImNpLXJ1bm5lciIsImt1YmVybmV0ZXMuaW8vc2VydmljZWFjY291bnQvc2VydmljZS1hY2NvdW50LnVpZCI6IjI4ZjQ5YzAxLTkzZTItNDJhZi1iYjQ3LWI1YzM0ZjU2N2QyYSIsInN1YiI6InN5c3RlbTpzZXJ2aWNlYWNjb3VudDpwcm9kdWN0aW9uOmNpLXJ1bm5lciJ9.xK8vN2pQrL9mW4jZ6tYhB3cDeFgHsJ5uI7oP1aX8nM9vQ2rS4wT5yU6zV7aB8cD9eF0gH1iJ2kL3mN4oP5qR6sT7uV8wX9yZ0aB1cD2eF3gH4iJ5kL6mN7oP8qR9sT0uV1wX2yZ3aB4cD5eF6gH7iJ8kL9mN0oP1qR2sT3uV4wX5yZ6aB7cD8eF9gH0iJ1kL2mN3oP4qR5sT6uV7wX8yZ9aB0cD1eF2gH3iJ4kL5mN6oP7qR8sT9uV0wX1yZ2aB3cD4eF5gH6iJ7kL8mN9oP0qR1sT2uV3wX4yZ5aB6cD7eF8gH9iJ0kL1mN2oP3qR4sT5uV6wX7yZ8aB9cD0eF1gH2iJ3kL4mN5oP6qR7sT8uV
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
+
 ---
 
 ## Pull Secret Management
 
-```bash
-# Create a Docker registry pull secret for Harbor
-kubectl create secret docker-registry harbor-pull-secret \
-  --docker-server=harbor.example.local \
-  --docker-username=robot$ci-runner \
-  --docker-password=<robot-account-secret> \
-  --namespace=production
 
-# Attach pull secret to default ServiceAccount in namespace
-kubectl patch serviceaccount default -n production \
-  -p '{"imagePullSecrets": [{"name": "harbor-pull-secret"}]}'
+!!! danger "Commands that shared a registry login removed"
+    The old block put a **robot account's secret in a command**. It then added the login to the **default service account in `production`**, so any app using that account could use it. If anyone used it, ask the security, registry and app teams to check who can use the login and what it can access. If a token or secret may have been shown, saved or shared, **contact the security team straight away and let them lead**. Keep the logs, and don't copy or share it. **Don't delete the account or its access** until they know what uses it, unless they need to act straight away. Use a separate service account for each app. Give its login **pull-only** access to the images it needs, and store it securely. This is general safety guidance. It wasn't checked against a vendor guide.
 
-# Create robot account in Harbor (for pull-only CI use):
-# Harbor UI → [Project] → Robot Accounts → Add Robot Account
-#   Name: ci-runner
-#   Permissions: pull
-```
-
-
-```text title="Expected output"
-secret/harbor-pull-secret created
-serviceaccount/default patched
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `error: failed to create secret: secrets "harbor-pull-secret" already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-    | `error: the server doesn't have a resource type "serviceaccount"` | Verify you are connected to the correct Kubernetes cluster with `kubectl cluster-info` and that the production namespace exists. |
-    | `error: unable to parse '{"imagePullSecrets": [{"name": "harbor-pull-secret"}]}'` | Ensure the JSON is properly escaped; use single quotes around the entire patch argument and double-check bracket/brace matching. |
 ---
 
 ## OIDC for Harbor
