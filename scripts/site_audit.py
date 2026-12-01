@@ -1745,6 +1745,18 @@ for _p in all_md():
         elif _fence and re.match(r'^\s*(?:!!!|\?\?\?\+?) (?:danger|warning|caution|tip|note|info|success|failure|example|abstract)\b', _line):
             warn(issues, f'{os.path.relpath(_p, DOCS)}:{_n}: warning box is inside a code block -> move it out of the block')
 
+# Found 2026-11-30: two pages broke SnapMirror BEFORE stopping the app or VM, so the
+# last writes were never copied. Each command is fine alone; the order loses data.
+# This only sees commands at the start of a line, up to 60 lines apart.
+for _p in all_md():
+    _brk = None
+    for _n, _line in enumerate(open(_p, encoding='utf-8'), 1):
+        if re.match(r'^\s*snapmirror break\b', _line):
+            _brk = _n
+        elif _brk and _n - _brk <= 60 and re.match(r'^\s*(?:ssh \S+ "?)?(?:sudo )?(?:Stop-VM\b|Stop-VMGuest\b|Shutdown-VMGuest\b|systemctl stop\b)', _line):
+            warn(issues, f'{os.path.relpath(_p, DOCS)}:{_n}: app or VM is stopped AFTER snapmirror break (line {_brk}) -> stop it first, then confirm the final update succeeded')
+            _brk = None
+
 
 # ── Check 72: stale public TLS certificate lifetime ──────────────────────────
 # Found 2026-11-25: pages stated the 397/398-day public TLS maximum as current.

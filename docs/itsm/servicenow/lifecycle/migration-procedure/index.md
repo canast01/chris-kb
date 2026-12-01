@@ -38,7 +38,9 @@ Get-Task | Where-Object {$_.Name -eq "RelocateVM_Task"} | Select-Object PercentC
 ```
 ```bash
 # Initial sync (run multiple times to reduce delta)
-rsync -avz --progress --delete \
+# --delete was removed: if the destination is wrong, it can delete unrelated files.
+# Have a second person check both paths first.
+rsync -avz --progress \
   -e "ssh -i ~/.ssh/migration_key" \
   /data/source/ migrationuser@<destination>:/data/destination/
 
@@ -73,76 +75,34 @@ total size is 4,156,234,891  speedup is 1.00
     | `Permission denied (publickey).` | Verify the migration_key file has correct permissions (chmod 600) and the destination SSH user is configured in authorized_keys. |
     | `rsync: change_dir "/data/destination/" failed: No such file or directory (2)` | Create the destination directory on the remote host with `ssh <destination> "mkdir -p /data/destination/"` before running rsync. |
     | `Timeout waiting for SSH connection` | Check network connectivity and firewall rules between source and destination hosts, and confirm the SSH port is open. |
-```bash
-# Quiesce and break SnapMirror relationship for cutover
-snapmirror quiesce -destination-path <svm>:<vol-dest>
-snapmirror break -destination-path <svm>:<vol-dest>
-```
-```mermaid
-sequenceDiagram
-    participant App as Application Team
-    participant Ops as Migration Lead
-    participant Source as Source System
-    participant Dest as Destination
-    participant DNS as DNS
+!!! danger "Cutover steps removed: they could lose or delete data"
+    They broke SnapMirror **before** stopping the app, so its latest changes weren't copied. The final `rsync` also used `--delete` on a different folder from the first copy, so it could delete unrelated files. **Don't use saved copies.** Stop the app, make the final copy and check that it succeeded. Have a second person check the exact source and destination. Compare the data before you start the new copy, make sure the old one can't start, and keep the source data until its owner approves removal. This is a general safety rule, not a vendor procedure.
 
-    App->>Ops: Confirm application quiesced
-    Ops->>Source: Final rsync / snapshot
-    Ops->>Dest: Start services on destination
-    Ops->>Dest: Validate all checks pass
-    Ops->>DNS: Update A record → new IP
-    Ops->>App: Confirm cutover complete
-    App->>Ops: Application confirmed OK
-    Ops->>Source: Power off source
-```
-```bash
-# 1. Quiesce application
-systemctl stop myapp
+```d2
+direction: down
 
-# 2. Final sync
-rsync -avz --checksum --delete /data/source/ user@destination:/data/
+start: "A switch between sites is needed" {shape: rectangle}
+guide: "Choose the approved guide for your\nreplication tool and exact version" {shape: rectangle}
+protect: "Protect the data at both sites\nDon't delete snapshots or resync" {shape: rectangle}
+off: "Is the copy you're leaving stopped, or fully\ncut off from users and storage?" {shape: diamond}
+data: "Is the final copy confirmed, or has the data owner\naccepted in writing what will be lost?" {shape: diamond}
+help: "Don't switch sites\nGet help from the incident lead and vendor" {shape: rectangle}
+go: "Follow the approved guide\nHave the owners check the data" {shape: rectangle}
+keep: "Don't resync until you know which data it will\nreplace, and the data owner has approved it" {shape: rectangle}
 
-# 3. Start services on destination
-ssh destination "systemctl start myapp"
-ssh destination "curl -sk https://localhost/health"
-
-# 4. Update DNS
-nsupdate <<EOF
-server dns.example.com
-update delete <hostname>.example.com A
-update add <hostname>.example.com 60 A <new-ip>
-send
-EOF
-
-# Verify propagation
-dig +short <hostname>.example.com @dns.example.com
+start -> guide -> protect -> off
+off -> help: "No or not sure"
+off -> data: "Yes"
+data -> help: "No or not sure"
+data -> go: "Yes"
+help -> off: "Check again with their help"
+go -> keep
 ```
 
-```text title="Expected output"
-● myapp.service - My Application
-     Loaded: loaded (/etc/systemd/system/myapp.service; enabled; vendor preset: enabled)
-     Active: inactive (dead) since Thu 2024-01-18 14:32:15 UTC; 2s ago
-sending incremental file list
-deleting data/source/temp/cache.db
-data/source/config.yml
-data/source/app.jar
-         1,247,392 100%    8.42MB/s    0:00:00 (xfr#2, to-chk=0/45)
-sent 1,247,521 bytes  received 12,847 bytes  2,260,368 bytes/sec
-total size is 1,247,392  speedup is 1.00
-● myapp.service - My Application
-     Loaded: loaded (/etc/systemd/system/myapp.service; enabled; vendor preset: enabled)
-     Active: active (running) since Thu 2024-01-18 14:32:28 UTC; 1s ago
-{"status":"healthy","uptime":"1.2s","version":"3.4.1"}
-Update failed: NOTAUTH
-192.0.2.47
-```
+*This is a general safety rule, not a vendor procedure.*
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Update failed: NOTAUTH` | Verify nsupdate credentials and TSIG key configuration with `cat /etc/bind/rndc.key` and ensure the DNS server allows dynamic updates from this host. |
-    | `rsync: [Receiver] mkdir failed on "/data/": Permission denied (13)` | Ensure the destination user has write permissions on the target directory with `ssh destination 'chmod 755 /data && ls -ld /data'`. |
-    | `curl: (7) Failed to connect to localhost port 443: Connection refused` | Wait for the application to fully initialize before health checks; add a 5-10 second delay after `systemctl start myapp` or check logs with `ssh destination 'journalctl -u myapp -n 20'`. |
+For SnapMirror, use [the planned failover steps](../../../../storage/products/netapp/snapmirror/operations/procedures.md#failover-procedure). For anything else, use the vendor's guide for your exact version.
+
 ```bash
 # Platform health on destination
 uptime; systemctl --failed

@@ -1,18 +1,50 @@
 ---
 tags:
   - dr
-description: "DR failback procedure: confirm production site healthy, reverse-resync storage replication, redirect hosts back to production, restore daily and weekly..."
+description: "What to check before moving back from the DR site, when to stop, and which steps to follow."
 ---
 # DR Failback Procedure
 
 <div class="kb-summary">
-DR failback procedure: confirm production site healthy, reverse-resync storage replication, redirect hosts back to production, restore daily and weekly backup schedules on production, and validate that retention-compliant backups exist before decommissioning DR workloads.
+What to check before moving back from the DR site, when to stop, and which steps to follow.
 
 *Applies to: all products with DR replication*
 </div>
 
+## Before a Failback
+
+!!! danger "The old steps were removed: they could lose data"
+    They broke replication **before** stopping the DR VM, so its latest changes weren't copied back. They later resynced onto the DR copy without comparing the data, which could erase the only copy of those changes. **Don't use saved or printed copies.** This is a general safety rule, not a vendor procedure.
+
+```d2
+direction: down
+
+start: "A switch between sites is needed" {shape: rectangle}
+guide: "Choose the approved guide for your\nreplication tool and exact version" {shape: rectangle}
+protect: "Protect the data at both sites\nDon't delete snapshots or resync" {shape: rectangle}
+off: "Is the copy you're leaving stopped, or fully\ncut off from users and storage?" {shape: diamond}
+data: "Is the final copy confirmed, or has the data owner\naccepted in writing what will be lost?" {shape: diamond}
+help: "Don't switch sites\nGet help from the incident lead and vendor" {shape: rectangle}
+go: "Follow the approved guide\nHave the owners check the data" {shape: rectangle}
+keep: "Don't resync until you know which data it will\nreplace, and the data owner has approved it" {shape: rectangle}
+
+start -> guide -> protect -> off
+off -> help: "No or not sure"
+off -> data: "Yes"
+data -> help: "No or not sure"
+data -> go: "Yes"
+help -> off: "Check again with their help"
+go -> keep
+```
+
+*This is a general safety rule, not a vendor procedure.*
+
+## Check the Primary Site
+
+These checks **don't prove** that it's safe to move back.
+
 ```bash
-# Confirm primary storage arrays healthy
+# Check the primary storage arrays
 # ONTAP
 system health status show
 storage disk show -broken
@@ -60,115 +92,17 @@ Fabric State: Stable
     | `system health status show: command not found` | Verify you are connected to the ONTAP cluster management IP and have appropriate SSH credentials configured. |
     | `purecli: command not found` | Install the Pure Storage CLI package or ensure the FlashArray management network is reachable and purecli is in your PATH. |
     | `show interface fc brief: command not found` | Confirm you are in the correct CLI context (Cisco MDS switch) and not in a different device shell. |
-```bash
-# ONTAP — confirm lag is zero before breaking
-snapmirror show -destination-path <primary-svm>:<primary-vol> -fields lag-time
-# lag-time should be 00:00:00 or very small
+## Failback Steps
 
-# Break mirror — primary volume becomes writable
-snapmirror break -destination-path <primary-svm>:<primary-vol>
-```
-```powershell
-# Shut down VM at DR
-Stop-VM -VM "<vm-name>" -Confirm:$false
+Stop **all** access to the DR copy before the final update, and keep it stopped. Wait for the update to **succeed**, then follow the rest of the steps for your tool in order:
 
-# Power on at primary (VM should already be registered from original config)
-Start-VM -VM "<vm-name>" -Server <primary-vcenter>
-```
-```bash
-# Storage visible at primary hosts
-multipath -ll
-lsblk
-df -h
+- **SRM:** [planned migration](../../../../virtualization/vmware/products/srm/operations/procedures.md#planned-migration), [disaster recovery](../../../../virtualization/vmware/products/srm/operations/procedures.md#run-a-disaster-recovery-protected-site-down), [reprotect](../../../../virtualization/vmware/products/srm/operations/procedures.md#reprotect), [failback](../../../../virtualization/vmware/products/srm/operations/procedures.md#failback) and [failed steps](../../../../virtualization/vmware/products/srm/operations/procedures.md#resolve-a-failed-recovery-plan-step). If SRM manages the storage, don't run the replication commands yourself unless support tells you to.
+- **SnapMirror:** [failover](../../../../storage/products/netapp/snapmirror/operations/procedures.md#failover-procedure) and [failback](../../../../storage/products/netapp/snapmirror/operations/procedures.md#failback). [SVM disaster recovery](../../../../storage/products/netapp/snapmirror/operations/procedures.md#svm-disaster-recovery) uses a **different order**.
+- **SRDF:** [read the safety steps first](../../../../storage/products/dell/srdf-a/operations/procedures.md#before-any-srdf-change).
+- **Anything else:** use the vendor's guide for your exact version, or contact the vendor.
 
-# Application services
-systemctl start <service>
-systemctl status <service>
-
-# Application health
-curl -vk https://<primary-app-url>/health
-```
-
-```text title="Expected output"
-mpatha (36001405a1b2c3d4e5f6g7h8i9j0k1l2m) dm-0 NETAPP,LUN C-Mode
-size=500G features='3 queue_if_no_path pg_init_retries 50' hwhandler='1 alua' wp=rw
-`-+- policy='service-time 0' prio=50 status=active
-  |- 2:0:0:0 sda 8:0  active ready running
-  `- 3:0:0:0 sdb 8:16 active ready running
-
-NAME   MAJ:MIN RM  SIZE RO TYPE MOUNTPOINT
-sda      8:0    0  500G  0 disk
-├─sda1   8:1    0  512M  0 part /boot
-└─sda2   8:2    0 99.5G  0 part /
-sdb      8:16   0  500G  0 disk /mnt/data
-
-Filesystem     Size  Used Avail Use% Mounted on
-/dev/sda2       100G   45G   55G  45% /
-/dev/sdb       500G  320G  180G  64% /mnt/data
-tmpfs          7.8G     0  7.8G   0% /dev/shm
-
-Created symlink /etc/systemd/system/multi-user.target.wants/app-service.service → /etc/systemd/system/app-service.service.
-● app-service.service - Application Service
-     Loaded: loaded (/etc/systemd/system/app-service.service; enabled; vendor preset: disabled)
-     Active: active (running) since Mon 2024-01-15 14:32:18 UTC; 2s ago
-   Main PID: 8742 (java)
-
-*   Trying 10.42.18.105:443...
-* Connected to primary-app-01.prod.local (10.42.18.105) port 443 (#0)
-> GET /health HTTP/1.1
-< HTTP/1.1 200 OK
-< Content-Type: application/json
-{"status":"UP","timestamp":"2024-01-15T14:32:45Z","version":"8.2.1-build.4521"}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Unit app-service.service not found.` | Verify the service file exists at `/etc/systemd/system/app-service.service` and run `systemctl daemon-reload` before starting. |
-    | `curl: (7) Failed to connect to primary-app-01.prod.local port 443: Connection refused` | Confirm the application service is listening on port 443 and firewall rules allow inbound HTTPS traffic to the primary host. |
-    | `Device or resource busy` | Ensure no other processes are accessing the multipath devices and that the failback operation has fully completed before attempting to remount storage. |
-```bash
-# PostgreSQL
-psql -U <user> -c "SELECT pg_database_size('<db>');"
-
-# MSSQL (PowerShell)
-Invoke-Sqlcmd -Query "DBCC CHECKDB('<db>') WITH NO_INFOMSGS" -ServerInstance <primary-sql>
-```
-
-```text title="Expected output"
-pg_database_size 
-------------------
- 5368709120
-(1 row)
-
-Checking database integrity for database 'production_db'.
-DBCC execution completed. If DBCC printed error messages, review and correct the reported problems.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `psql: error: connection to server at "localhost" (127.0.0.1), port 5432 failed` | Verify the PostgreSQL service is running and the hostname/port in your connection string is correct. |
-    | `Login failed for user '<user>'. Reason: Could not find a login matching the name provided.` | Ensure the SQL Server account exists and has appropriate permissions on the target instance. |
-    | `DBCC CHECKDB statement not recognized` | Confirm you are running the Invoke-Sqlcmd command on a Windows system with SQL Server PowerShell module installed (Install-Module SqlServer). |
-```bash
-# ONTAP — resync back to original direction
-snapmirror resync -source-path <primary-svm>:<primary-vol> -destination-path <dr-svm>:<dr-vol>
-
-# Confirm
-snapmirror show -destination-path <dr-svm>:<dr-vol>
-```
-
-```d2
-direction: down
-
-component_a: "Component A" {shape: rectangle}
-component_b: "Component B" {shape: rectangle}
-component_c: "Component C" {shape: rectangle}
-
-component_a -> component_b: uses
-component_b -> component_c: uses
-```
+!!! danger "If something has already gone wrong, stop"
+    Don't run another break, resync, restore, reprotect or cleanup. Don't cancel a running recovery plan without help from support. Keep the data and snapshots at **both** sites. Record what has switched, then contact the storage team, data owners and vendor. This is a general safety rule, not a vendor procedure.
 
 ## See also
 
