@@ -9334,7 +9334,8 @@ Procedures reference covering Change Readiness, Maintenance Window, Filesystem C
 </tbody>
 </table>
 <h2 id="maintenance-window">Maintenance Window<a class="headerlink" href="#maintenance-window" title="Permanent link">&para;</a></h2>
-<p><img alt="Maintenance Window diagram: Start Maintenance, Confirm window does not overlap backup schedule, replication show Note context states, Any context in Error?" src="kroki-generated-bf139fe9-7c20-3573-980a-62c342d2c183.svg" /></p>
+<p><img alt="Maintenance Window diagram: Don&#x27;t start the change Contact Dell support, Make the approved change, Stop making changes Contact Dell support" src="kroki-generated-f81cf854-3056-38b2-8cda-9ce57868399b.svg" /></p>
+<p><em>This is a general safety rule, not a Dell procedure.</em></p>
 <h3 id="replication-state">Replication State<a class="headerlink" href="#replication-state" title="Permanent link">&para;</a></h3>
 <p><img alt="Replication State" src="../../../../../../assets/data-domain-proc-replication-state.svg" /></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Check which MTrees are replicating and their state</span>
@@ -9534,145 +9535,57 @@ Procedures reference covering Change Readiness, Maintenance Window, Filesystem C
 </ol>
 <h3 id="running-cleaning">Running Cleaning<a class="headerlink" href="#running-cleaning" title="Permanent link">&para;</a></h3>
 <p><img alt="Running Cleaning" src="../../../../../../assets/data-domain-proc-running-cleaning.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Start an immediate cleaning cycle</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>filesys<span class="w"> </span>clean<span class="w"> </span>start
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Check cleaning status</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>filesys<span class="w"> </span>clean<span class="w"> </span>status
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># Stop cleaning in progress</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>filesys<span class="w"> </span>clean<span class="w"> </span>stop
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Starting immediate cleaning cycle...
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>Cleaning cycle initiated. Cycle ID: CC-2024-01-15-0847
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>Estimated duration: 2 hours 15 minutes
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>Cleaning Status Report
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>======================
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>Cycle ID: CC-2024-01-15-0847
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>Status: In Progress
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>Start Time: 2024-01-15 08:47:23 UTC
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>Elapsed Time: 12 minutes 34 seconds
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>Progress: 23%
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>Filesystems being cleaned: /data/vol1, /data/vol2, /data/vol3
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>Estimated completion: 2024-01-15 11:02:57 UTC
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>Stopping cleaning cycle CC-2024-01-15-0847...
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>Cleaning cycle stopped successfully.
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>Final progress: 23% complete
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>Data integrity check: PASSED
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>filesys clean start: ERROR - Another cleaning cycle is already in progress (Cycle ID: CC-2024-01-15-0701)</code></td>
-<td>Wait for the current cycle to complete or use <code>filesys clean stop</code> to terminate it first.</td>
-</tr>
-<tr>
-<td><code>filesys clean status: ERROR - No active cleaning cycle found</code></td>
-<td>Start a cleaning cycle with <code>filesys clean start</code> before checking status.</td>
-</tr>
-<tr>
-<td><code>filesys clean stop: ERROR - Insufficient privileges to stop cleaning cycle</code></td>
-<td>Run the command with appropriate administrative credentials or use the Data Domain management console.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Before you start: cleaning can make recovery impossible</p>
+<p>Cleaning reclaims space from deleted or expired data. <strong>Don't start it if anything was deleted by mistake, might need to be recovered, is under a legal hold, or you aren't sure.</strong> Contact the backup team and Dell support right away. Check that no backups, restores or replication are running that it could slow down, and get approval. If cleaning is already running, don't stop it just to start again. If it might be reclaiming data you need, contact Dell support <strong>right away</strong> about stopping it. If space is low, get help quickly: waiting can fill the system. <strong>Don't delete backups or shorten how long they're kept just to free space.</strong> This is a general safety rule, not a Dell procedure.</p>
 </div>
+<p>Check whether cleaning is already running:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>filesys<span class="w"> </span>clean<span class="w"> </span>status
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies by DDOS version.
+</code></pre></div>
+<p>Start cleaning only after every check above is done and approved:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>filesys<span class="w"> </span>clean<span class="w"> </span>start
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Output varies by DDOS version.
+</code></pre></div>
 <h3 id="automatic-cleaning-schedule">Automatic Cleaning Schedule<a class="headerlink" href="#automatic-cleaning-schedule" title="Permanent link">&para;</a></h3>
 <p><img alt="Automatic Cleaning Schedule" src="../../../../../../assets/data-domain-proc-automatic-cleaning-schedule.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># View scheduled cleaning windows</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>filesys<span class="w"> </span>clean<span class="w"> </span>schedule<span class="w"> </span>show
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Set a cleaning schedule (run Tuesdays at 02:00)</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>filesys<span class="w"> </span>clean<span class="w"> </span>schedule<span class="w"> </span><span class="nb">set</span><span class="w"> </span>day<span class="w"> </span>tue<span class="w"> </span>start-time<span class="w"> </span><span class="m">02</span>:00
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># Enable automatic cleaning</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>filesys<span class="w"> </span>clean<span class="w"> </span>schedule<span class="w"> </span><span class="nb">enable</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="c1"># Disable automatic cleaning (manual-only mode)</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>filesys<span class="w"> </span>clean<span class="w"> </span>schedule<span class="w"> </span>disable
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>filesys<span class="w"> </span>clean<span class="w"> </span>schedule<span class="w"> </span>show
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Cleaning Schedule Configuration
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>================================
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>Current Schedule Status: ENABLED
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>Day of Week: Tuesday
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>Start Time: 02:00 (UTC)
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>Duration: 4 hours
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>Last Run: 2024-01-16 02:00:15
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>Next Run: 2024-01-23 02:00:00
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>Cleaning Mode: Automatic
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>Schedule updated successfully.
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>Day set to: Tuesday
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>Start time set to: 02:00
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>Automatic cleaning enabled.
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a>Next scheduled run: Tuesday 02:00 UTC
-<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a>
-<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a>Automatic cleaning disabled.
-<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a>System is now in manual cleaning mode only.
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Output varies by DDOS version.
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>filesys clean schedule: command not found</code></td>
-<td>Verify you are logged into the Data Domain CLI (use <code>ssh admin@&lt;dd-ip&gt;</code>) and not a standard Linux shell.</td>
-</tr>
-<tr>
-<td><code>Error: Schedule day must be 3-letter abbreviation (mon, tue, wed, etc.)</code></td>
-<td>Use lowercase three-letter day abbreviations (e.g., <code>tue</code> instead of <code>Tuesday</code> or <code>TUE</code>).</td>
-</tr>
-<tr>
-<td><code>Error: Start time must be in HH:MM format (00:00-23:59)</code></td>
-<td>Correct the time format to 24-hour notation, e.g., <code>02:00</code> instead of <code>2:00 AM</code>.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Schedule change commands removed</p>
+<p>They were in one block that ended by turning automatic cleaning <strong>off</strong>, so the system could eventually fill up. If data might need to be recovered, contact Dell support <strong>before the next scheduled run</strong>. Otherwise, agree on any change with the backup team. Record the current schedule first, and use Dell's guide for your version. This is a general safety rule, not a Dell procedure.</p>
 </div>
 <h3 id="monitoring-cleaning-progress">Monitoring Cleaning Progress<a class="headerlink" href="#monitoring-cleaning-progress" title="Permanent link">&para;</a></h3>
 <p><img alt="Monitoring Cleaning Progress" src="../../../../../../assets/data-domain-proc-monitoring-cleaning-progress.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Active cleaning progress</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>filesys<span class="w"> </span>clean<span class="w"> </span>status
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># Space before and after (run filesys show space before and after)</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>filesys<span class="w"> </span>show<span class="w"> </span>space
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="c1"># Cleaning history</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>filesys<span class="w"> </span>clean<span class="w"> </span>show<span class="w"> </span><span class="nb">history</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Active cleaning progress</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>filesys<span class="w"> </span>clean<span class="w"> </span>status
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># Space before and after (run filesys show space before and after)</span>
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>filesys<span class="w"> </span>show<span class="w"> </span>space
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>
+<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="c1"># Cleaning history</span>
+<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>filesys<span class="w"> </span>clean<span class="w"> </span>show<span class="w"> </span><span class="nb">history</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Active cleaning progress
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>Cleaning is not running.
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>Filesystem Space Usage
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>Filesystem                Size      Used      Avail     Use%
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>/data                    50.0TB    42.3TB    7.7TB     84.6%
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>/var                     2.0TB     1.2TB     0.8TB     60.0%
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>/home                    5.0TB     3.1TB     1.9TB     62.0%
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>Cleaning History
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>Date                Time      Status    Space Freed   Duration
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>2024-01-15          14:32:10  Success   2.3TB         45m 22s
-<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>2024-01-14          02:15:45  Success   1.8TB         38m 10s
-<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>2024-01-13          14:20:33  Success   2.1TB         42m 55s
-<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a>2024-01-12          02:10:22  Success   1.9TB         40m 18s
-<a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a>2024-01-11          14:05:11  Success   2.2TB         44m 33s
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Active cleaning progress
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>Cleaning is not running.
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>Filesystem Space Usage
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>Filesystem                Size      Used      Avail     Use%
+<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>/data                    50.0TB    42.3TB    7.7TB     84.6%
+<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>/var                     2.0TB     1.2TB     0.8TB     60.0%
+<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>/home                    5.0TB     3.1TB     1.9TB     62.0%
+<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>
+<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>Cleaning History
+<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>Date                Time      Status    Space Freed   Duration
+<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>2024-01-15          14:32:10  Success   2.3TB         45m 22s
+<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>2024-01-14          02:15:45  Success   1.8TB         38m 10s
+<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a>2024-01-13          14:20:33  Success   2.1TB         42m 55s
+<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a>2024-01-12          02:10:22  Success   1.9TB         40m 18s
+<a id="__codelineno-13-16" name="__codelineno-13-16" href="#__codelineno-13-16"></a>2024-01-11          14:05:11  Success   2.2TB         44m 33s
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9730,30 +9643,30 @@ Procedures reference covering Change Readiness, Maintenance Window, Filesystem C
 </ul>
 <h3 id="cleaning-troubleshooting">Cleaning Troubleshooting<a class="headerlink" href="#cleaning-troubleshooting" title="Permanent link">&para;</a></h3>
 <p><img alt="Cleaning Troubleshooting" src="../../../../../../assets/data-domain-proc-cleaning-troubleshooting.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Cleaning not reclaiming space — confirm data is actually expired</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="c1"># Check in backup application: are expired jobs marked as deleted?</span>
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># Cleaning status shows errors</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>log<span class="w"> </span>view<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>clean
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="c1"># Cleaning taking too long</span>
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>system<span class="w"> </span>show<span class="w"> </span>stats<span class="w">   </span><span class="c1"># check if high I/O is causing slowdown</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Cleaning not reclaiming space — confirm data is actually expired</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="c1"># Check in backup application: are expired jobs marked as deleted?</span>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c1"># Cleaning status shows errors</span>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>log<span class="w"> </span>view<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>clean
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>
+<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="c1"># Cleaning taking too long</span>
+<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>system<span class="w"> </span>show<span class="w"> </span>stats<span class="w">   </span><span class="c1"># check if high I/O is causing slowdown</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>2024-01-15 14:32:18 UTC [INFO] Cleaning job started for tier-1-pool
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>2024-01-15 14:35:42 UTC [INFO] Cleaning phase 1: scanning metadata — 2.3TB processed
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>2024-01-15 14:38:15 UTC [WARN] Cleaning job paused — high I/O detected (read: 85%, write: 92%)
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>2024-01-15 14:40:22 UTC [ERROR] Cleaning job failed: insufficient free space in journal (required: 512MB, available: 128MB)
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>2024-01-15 14:42:01 UTC [INFO] Cleaning resumed after journal flush
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>2024-01-15 14:45:33 UTC [INFO] Cleaning completed — 847GB reclaimed from 12,450 expired objects
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>System Statistics:
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>  CPU Usage: 68%
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>  Memory Usage: 74% (18.2GB / 24GB)
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>  Disk I/O Read:  89%
-<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>  Disk I/O Write: 91%
-<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>  Network: 245Mbps ingress, 1.2Gbps egress
-<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a>  Active Cleaning Jobs: 3
-<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a>  Pending Cleaning: 2.1TB
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>2024-01-15 14:32:18 UTC [INFO] Cleaning job started for tier-1-pool
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>2024-01-15 14:35:42 UTC [INFO] Cleaning phase 1: scanning metadata — 2.3TB processed
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>2024-01-15 14:38:15 UTC [WARN] Cleaning job paused — high I/O detected (read: 85%, write: 92%)
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>2024-01-15 14:40:22 UTC [ERROR] Cleaning job failed: insufficient free space in journal (required: 512MB, available: 128MB)
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>2024-01-15 14:42:01 UTC [INFO] Cleaning resumed after journal flush
+<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>2024-01-15 14:45:33 UTC [INFO] Cleaning completed — 847GB reclaimed from 12,450 expired objects
+<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>
+<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>System Statistics:
+<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>  CPU Usage: 68%
+<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>  Memory Usage: 74% (18.2GB / 24GB)
+<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a>  Disk I/O Read:  89%
+<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a>  Disk I/O Write: 91%
+<a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a>  Network: 245Mbps ingress, 1.2Gbps egress
+<a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a>  Active Cleaning Jobs: 3
+<a id="__codelineno-15-15" name="__codelineno-15-15" href="#__codelineno-15-15"></a>  Pending Cleaning: 2.1TB
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9787,27 +9700,27 @@ Procedures reference covering Change Readiness, Maintenance Window, Filesystem C
 <p>Choosing the wrong source, destination or direction can put existing backups at risk. Before you set up replication, confirm both systems, the direction, that nothing uses the destination, and that there's enough space. Then follow the Dell guide for your exact DD OS version. This is a general safety rule, not a Dell procedure.</p>
 </div>
 <h2 id="configure-nfs-export">Configure NFS Export<a class="headerlink" href="#configure-nfs-export" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Add an NFS export for the specified MTree, restricting access to a single client IP</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>nfs<span class="w"> </span>add<span class="w"> </span>/data/col1/&lt;mtree&gt;<span class="w"> </span>clients<span class="w"> </span>&lt;client-IP&gt;<span class="w"> </span>options<span class="w"> </span>ro,sec<span class="o">=</span>sys
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c1"># To allow read-write access for a subnet</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>nfs<span class="w"> </span>add<span class="w"> </span>/data/col1/&lt;mtree&gt;<span class="w"> </span>clients<span class="w"> </span>&lt;subnet&gt;/&lt;prefix&gt;<span class="w"> </span>options<span class="w"> </span>rw,sec<span class="o">=</span>sys
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="c1"># Enable the NFS service if not already running</span>
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>nfs<span class="w"> </span><span class="nb">enable</span>
-<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a>
-<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a><span class="c1"># Verify the export is listed</span>
-<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a>nfs<span class="w"> </span>show<span class="w"> </span>exports
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># Add an NFS export for the specified MTree, restricting access to a single client IP</span>
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>nfs<span class="w"> </span>add<span class="w"> </span>/data/col1/&lt;mtree&gt;<span class="w"> </span>clients<span class="w"> </span>&lt;client-IP&gt;<span class="w"> </span>options<span class="w"> </span>ro,sec<span class="o">=</span>sys
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="c1"># To allow read-write access for a subnet</span>
+<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>nfs<span class="w"> </span>add<span class="w"> </span>/data/col1/&lt;mtree&gt;<span class="w"> </span>clients<span class="w"> </span>&lt;subnet&gt;/&lt;prefix&gt;<span class="w"> </span>options<span class="w"> </span>rw,sec<span class="o">=</span>sys
+<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>
+<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a><span class="c1"># Enable the NFS service if not already running</span>
+<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>nfs<span class="w"> </span><span class="nb">enable</span>
+<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a>
+<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a><span class="c1"># Verify the export is listed</span>
+<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a>nfs<span class="w"> </span>show<span class="w"> </span>exports
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>NFS export added: /data/col1/archive01
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>NFS export added: /data/col1/archive01
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>NFS service enabled
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>NFS Exports:
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>  Export Path              Clients              Options
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>  /data/col1/archive01     192.168.10.50        ro,sec=sys
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>  /data/col1/archive01     10.20.0.0/24         rw,sec=sys
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>  /data/col1/backup02      10.50.100.0/25       rw,sec=sys
-<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>  /data/col1/restore       192.168.5.25         ro,sec=sys
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>NFS export added: /data/col1/archive01
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>NFS export added: /data/col1/archive01
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>NFS service enabled
+<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>NFS Exports:
+<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>  Export Path              Clients              Options
+<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>  /data/col1/archive01     192.168.10.50        ro,sec=sys
+<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>  /data/col1/archive01     10.20.0.0/24         rw,sec=sys
+<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a>  /data/col1/backup02      10.50.100.0/25       rw,sec=sys
+<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a>  /data/col1/restore       192.168.5.25         ro,sec=sys
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9835,17 +9748,17 @@ Procedures reference covering Change Readiness, Maintenance Window, Filesystem C
 </table>
 </div>
 <p>Test the mount from the client:
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>mount<span class="w"> </span>-t<span class="w"> </span>nfs<span class="w"> </span>&lt;dd-ip&gt;:/data/col1/&lt;mtree&gt;<span class="w"> </span>/mnt/test
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>ls<span class="w"> </span>/mnt/test
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>mount<span class="w"> </span>-t<span class="w"> </span>nfs<span class="w"> </span>&lt;dd-ip&gt;:/data/col1/&lt;mtree&gt;<span class="w"> </span>/mnt/test
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>ls<span class="w"> </span>/mnt/test
 </code></pre></div></p>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>total 48
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>drwxr-xr-x  12 root root  4096 Mar 15 10:23 .
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>drwxr-xr-x   3 root root  4096 Mar 15 09:45 ..
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>drwxr-xr-x   8 4294967294 4294967294 4096 Mar 14 16:52 backups
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>drwxr-xr-x   5 root root  4096 Mar 15 08:31 databases
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>-rw-r--r--   1 root root 2147483648 Mar 15 10:15 archive.tar.gz
-<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>drwxr-xr-x   3 root root  4096 Mar 13 22:41 logs
-<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a>drwxr-xr-x   2 root root  4096 Mar 12 14:09 temp
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>total 48
+<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>drwxr-xr-x  12 root root  4096 Mar 15 10:23 .
+<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>drwxr-xr-x   3 root root  4096 Mar 15 09:45 ..
+<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>drwxr-xr-x   8 4294967294 4294967294 4096 Mar 14 16:52 backups
+<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>drwxr-xr-x   5 root root  4096 Mar 15 08:31 databases
+<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>-rw-r--r--   1 root root 2147483648 Mar 15 10:15 archive.tar.gz
+<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a>drwxr-xr-x   3 root root  4096 Mar 13 22:41 logs
+<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a>drwxr-xr-x   2 root root  4096 Mar 12 14:09 temp
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9873,23 +9786,23 @@ Procedures reference covering Change Readiness, Maintenance Window, Filesystem C
 </table>
 </div>
 <h2 id="configure-cifs-share">Configure CIFS Share<a class="headerlink" href="#configure-cifs-share" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># Create a CIFS share pointing to the MTree</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>cifs<span class="w"> </span>share<span class="w"> </span>create<span class="w"> </span>&lt;share-name&gt;<span class="w"> </span><span class="s2">"&lt;description&gt;"</span><span class="w"> </span>/data/col1/&lt;mtree&gt;
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="c1"># Enable the share</span>
-<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>cifs<span class="w"> </span>share<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>&lt;share-name&gt;
-<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a>
-<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a><span class="c1"># Verify the share is listed</span>
-<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a>cifs<span class="w"> </span>share<span class="w"> </span>show
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="c1"># Create a CIFS share pointing to the MTree</span>
+<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>cifs<span class="w"> </span>share<span class="w"> </span>create<span class="w"> </span>&lt;share-name&gt;<span class="w"> </span><span class="s2">"&lt;description&gt;"</span><span class="w"> </span>/data/col1/&lt;mtree&gt;
+<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>
+<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a><span class="c1"># Enable the share</span>
+<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a>cifs<span class="w"> </span>share<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>&lt;share-name&gt;
+<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a>
+<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a><span class="c1"># Verify the share is listed</span>
+<a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a>cifs<span class="w"> </span>share<span class="w"> </span>show
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>CIFS share '&lt;share-name&gt;' created successfully.
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>(no output — command completes silently)
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>Share Name                    Description                Status    Path
-<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>================================================================================
-<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>&lt;share-name&gt;                  &lt;description&gt;              enabled   /data/col1/&lt;mtree&gt;
-<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>backup_archive                Weekly backup storage      enabled   /data/col1/backup
-<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a>reports_share                 Finance reports            enabled   /data/col1/reports
-<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a>media_vault                    Media library access       enabled   /data/col1/media
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>CIFS share '&lt;share-name&gt;' created successfully.
+<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>(no output — command completes silently)
+<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>Share Name                    Description                Status    Path
+<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a>================================================================================
+<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a>&lt;share-name&gt;                  &lt;description&gt;              enabled   /data/col1/&lt;mtree&gt;
+<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a>backup_archive                Weekly backup storage      enabled   /data/col1/backup
+<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a>reports_share                 Finance reports            enabled   /data/col1/reports
+<a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a>media_vault                    Media library access       enabled   /data/col1/media
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9918,67 +9831,7 @@ Procedures reference covering Change Readiness, Maintenance Window, Filesystem C
 </div>
 <p>Test access from a Windows client by mapping a drive to <code>\\&lt;dd-hostname&gt;\&lt;share-name&gt;</code> using an account with access. Confirm read/write as expected by the share permissions.</p>
 <h2 id="run-filesystem-cleaner">Run Filesystem Cleaner<a class="headerlink" href="#run-filesystem-cleaner" title="Permanent link">&para;</a></h2>
-<p>Run during a low-activity backup window to reclaim space without impacting throughput.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="c1"># Start an immediate cleaning cycle</span>
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>filesys<span class="w"> </span>clean<span class="w"> </span>start
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>
-<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a><span class="c1"># Monitor progress in real time</span>
-<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a>filesys<span class="w"> </span>clean<span class="w"> </span>watch
-<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a>
-<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a><span class="c1"># Check cleaning status at any time</span>
-<a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a>filesys<span class="w"> </span>clean<span class="w"> </span>status
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>Starting immediate cleaning cycle...
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>Cleaning cycle initiated successfully. Cycle ID: CC-2024-01-15-0847
-<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>Cleaning started at: 2024-01-15 08:47:23 UTC
-<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a>
-<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a>Cleaning in progress...
-<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a>Phase: Metadata scan
-<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a>Progress: 45%
-<a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a>Estimated time remaining: 12 minutes
-<a id="__codelineno-21-9" name="__codelineno-21-9" href="#__codelineno-21-9"></a>Data processed: 2.3 TB
-<a id="__codelineno-21-10" name="__codelineno-21-10" href="#__codelineno-21-10"></a>Garbage collected: 156 GB
-<a id="__codelineno-21-11" name="__codelineno-21-11" href="#__codelineno-21-11"></a>
-<a id="__codelineno-21-12" name="__codelineno-21-12" href="#__codelineno-21-12"></a>Phase: Block consolidation
-<a id="__codelineno-21-13" name="__codelineno-21-13" href="#__codelineno-21-13"></a>Progress: 78%
-<a id="__codelineno-21-14" name="__codelineno-21-14" href="#__codelineno-21-14"></a>Estimated time remaining: 4 minutes
-<a id="__codelineno-21-15" name="__codelineno-21-15" href="#__codelineno-21-15"></a>Data processed: 5.1 TB
-<a id="__codelineno-21-16" name="__codelineno-21-16" href="#__codelineno-21-16"></a>Garbage collected: 412 GB
-<a id="__codelineno-21-17" name="__codelineno-21-17" href="#__codelineno-21-17"></a>
-<a id="__codelineno-21-18" name="__codelineno-21-18" href="#__codelineno-21-18"></a>Cleaning cycle status:
-<a id="__codelineno-21-19" name="__codelineno-21-19" href="#__codelineno-21-19"></a>Status: RUNNING
-<a id="__codelineno-21-20" name="__codelineno-21-20" href="#__codelineno-21-20"></a>Cycle ID: CC-2024-01-15-0847
-<a id="__codelineno-21-21" name="__codelineno-21-21" href="#__codelineno-21-21"></a>Start time: 2024-01-15 08:47:23 UTC
-<a id="__codelineno-21-22" name="__codelineno-21-22" href="#__codelineno-21-22"></a>Current phase: Block consolidation
-<a id="__codelineno-21-23" name="__codelineno-21-23" href="#__codelineno-21-23"></a>Progress: 78%
-<a id="__codelineno-21-24" name="__codelineno-21-24" href="#__codelineno-21-24"></a>Estimated completion: 2024-01-15 09:01:15 UTC
-<a id="__codelineno-21-25" name="__codelineno-21-25" href="#__codelineno-21-25"></a>Data freed so far: 412 GB
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>filesys clean: command not found</code></td>
-<td>Verify you are logged into the Data Domain CLI (via SSH or console) and have appropriate administrative privileges.</td>
-</tr>
-<tr>
-<td><code>Error: A cleaning cycle is already in progress. Cycle ID: CC-2024-01-15-0801</code></td>
-<td>Wait for the current cycle to complete or use <code>filesys clean abort</code> to stop it before starting a new one.</td>
-</tr>
-<tr>
-<td><code>Error: Insufficient free space to start cleaning cycle</code></td>
-<td>Ensure at least 5% of total capacity is available before initiating a new cleaning cycle.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<p><strong>Don't start cleaning from this section.</strong> Use <a href="#running-cleaning">the cleaning checks</a> first.</p>
 <p>Cleaning reclaims space from expired or deleted backup data. Run <code>filesys show space</code> before and after to confirm space was recovered. See also the <a href="#filesystem-cleaning">Filesystem Cleaning</a> section for scheduling and troubleshooting.</p>
 <h2 id="change-replication-throttle">Change Replication Throttle<a class="headerlink" href="#change-replication-throttle" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="c1"># Set a bandwidth limit in bytes per second (e.g. 50 MB/s = 52428800 bps)</span>
@@ -10068,7 +9921,7 @@ Procedures reference covering Change Readiness, Maintenance Window, Filesystem C
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 05:03:26 UTC"><span class="timeago" datetime="2026-12-01T05:03:26+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 05:03:26 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 05:27:22 UTC"><span class="timeago" datetime="2026-12-01T05:27:22+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 05:27:22 UTC">2026-12-01</span>
   </span>
 
     
