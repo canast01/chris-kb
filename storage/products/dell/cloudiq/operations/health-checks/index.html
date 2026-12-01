@@ -2256,6 +2256,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#find-missing-systems" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Find Missing Systems
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#verify" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -9254,18 +9265,22 @@ Health Checks reference covering Daily Checks, Health Check Commands, Change Rea
 </ul>
 <hr />
 <h2 id="run-this-routine">Run This Routine<a class="headerlink" href="#run-this-routine" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">Missing or old data isn't a pass</p>
+<p>Compare the systems with <strong>your own list</strong>. Dell says that systems with expired contracts are removed from the other standard views. A gray score with a number means there's a connection problem. If anything is missing, out of date, gray or unclear, <strong>check the storage system itself</strong>. See <a href="../scripts/">why the scripts were removed</a>.</p>
+</div>
 <ol>
 <li><strong>Overall health score:</strong> CloudIQ dashboard → Health Score — note current score and trend</li>
-<li><strong>Active alerts:</strong> CloudIQ → Alerts — review all Critical/High severity items</li>
+<li><strong>Active alerts:</strong> read <strong>every</strong> open alert and health issue, not just the critical ones</li>
 <li><strong>Storage system connectivity:</strong> CloudIQ → Systems — all systems Connected and reporting</li>
 <li><strong>Capacity forecast:</strong> CloudIQ → Capacity → flag any system projected to run out in &lt;90 days</li>
 <li><strong>Performance anomalies:</strong> CloudIQ → Performance → check for detected anomalies</li>
 <li><strong>Proactive recommendations:</strong> CloudIQ → Recommendations — review and action outstanding items</li>
-<li><strong>Sensor data freshness:</strong> verify last data collection timestamp is within 1 hour for all systems</li>
+<li><strong>Data freshness:</strong> check each system's <strong>Last Contact Time</strong>. Some data updates more often than other data. For example, Dell says that Unity XT alerts update every 5 minutes, and capacity updates every hour</li>
 </ol>
 <h2 id="change-readiness">Change Readiness<a class="headerlink" href="#change-readiness" title="Permanent link">&para;</a></h2>
 <ul>
-<li>[ ] No active CRITICAL alerts on the affected system in CloudIQ</li>
+<li>[ ] <strong>Every</strong> open alert and health issue has been read, and the storage system itself has been checked. Dell AIOps can't approve a change</li>
 <li>[ ] SCG connectivity status for the affected system shows CONNECTED</li>
 <li>[ ] Record the current health score as a pre-change baseline</li>
 <li>[ ] Confirm CloudIQ alert notifications are routing to the correct email or webhook destination</li>
@@ -9281,7 +9296,7 @@ Health Checks reference covering Daily Checks, Health Check Commands, Change Rea
 </thead>
 <tbody>
 <tr>
-<td>No active CRITICAL alerts on target system</td>
+<td>All alerts and the storage system itself checked</td>
 <td></td>
 <td></td>
 </tr>
@@ -9360,8 +9375,8 @@ Health Checks reference covering Daily Checks, Health Check Commands, Change Rea
 <h2 id="post-change-validation">Post-Change Validation<a class="headerlink" href="#post-change-validation" title="Permanent link">&para;</a></h2>
 <p><img alt="Post-Change Validation" src="../../../../../../assets/storage-dell-cloudiq-hc-post-change-validation.svg" /></p>
 <ul>
-<li>[ ] System health score has returned to the pre-change baseline (or improved)</li>
-<li>[ ] No new CRITICAL or WARNING alerts have been generated on the affected system</li>
+<li>[ ] The storage system itself has been checked, and any problems from before the change have been looked at again. <strong>The same score as before isn't a pass</strong></li>
+<li>[ ] <strong>Every</strong> alert and health issue has been read, and the Last Contact Time is after the change</li>
 <li>[ ] SCG connectivity for the system shows CONNECTED in CloudIQ</li>
 <li>[ ] Capacity forecast is unchanged or improved (no unexpected capacity consumption)</li>
 <li>[ ] Alert notification routing is confirmed active — no suppression window left open</li>
@@ -9390,7 +9405,7 @@ Health Checks reference covering Daily Checks, Health Check Commands, Change Rea
 <tr>
 <td>Component status stale</td>
 <td>Delayed telemetry</td>
-<td>Last contact &gt; 1 hour indicates connectivity issue</td>
+<td>Check the Last Contact Time and Dell's update times, then check the storage system itself</td>
 </tr>
 <tr>
 <td>Drive predictive failure alert</td>
@@ -9406,50 +9421,48 @@ Health Checks reference covering Daily Checks, Health Check Commands, Change Rea
 </table>
 <hr />
 <h2 id="api-health-check">API Health Check<a class="headerlink" href="#api-health-check" title="Permanent link">&para;</a></h2>
-<p>Query the CloudIQ REST API to confirm connectivity and retrieve system health scores:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Set your CloudIQ API token (generate in CloudIQ → Settings → API Keys)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">export</span><span class="w"> </span><span class="nv">CLOUDIQ_TOKEN</span><span class="o">=</span><span class="s2">"&lt;your-api-token&gt;"</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># List all storage systems and their health scores</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>curl<span class="w"> </span>-s<span class="w"> </span>-X<span class="w"> </span>GET<span class="w"> </span><span class="s2">"https://cloudiq.apis.dell.com/cloudiq/rest/v1/storage-systems"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$CLOUDIQ_TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span>jq<span class="w"> </span><span class="s1">'.results[] | {name, model, health_score, connectivity_status}'</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>{
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>  "name": "PowerStore-01",
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>  "model": "PowerStore 1000T",
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>  "health_score": 97,
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>  "connectivity_status": "connected"
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>}
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>{
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>  "name": "PowerMax-01",
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>  "model": "PowerMax 2500",
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>  "health_score": 100,
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>  "connectivity_status": "connected"
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>401 Unauthorized</code></td>
-<td>Token expired or invalid; regenerate in CloudIQ → Settings → API Keys and update <code>$CLOUDIQ_TOKEN</code>.</td>
-</tr>
-<tr>
-<td><code>curl: (6) Could not resolve host</code></td>
-<td>Verify network access to <code>cloudiq.apis.dell.com</code> and that outbound HTTPS (port 443) is permitted from the management host.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">API health check removed</p>
+<p>It didn't check whether the request had failed, or whether any systems were missing. Its command wasn't checked against a Dell API guide. <strong>Blank results don't mean the systems are healthy.</strong> Use the routine above, and check the storage systems too.</p>
 </div>
+<h2 id="find-missing-systems">Find Missing Systems<a class="headerlink" href="#find-missing-systems" title="Permanent link">&para;</a></h2>
+<p>Save your own list of systems as <code>expected.txt</code>, and the names you can see in Dell AIOps today as <code>found.txt</code>. Put one name on each line, spelled the same way in both files, including capital letters. Run this in Bash from the folder with both files. It doesn't connect to anything, and <strong>it only looks for missing names. It doesn't check health.</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="ch">#!/bin/bash</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># Compare your own list of systems with the names shown in Dell AIOps.</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Both files need one name per line. This doesn't connect to anything.</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># It only looks for missing names. It doesn't check health.</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nv">expected</span><span class="o">=</span><span class="s2">"expected.txt"</span><span class="w">   </span><span class="c1"># your own up-to-date list</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nv">found</span><span class="o">=</span><span class="s2">"found.txt"</span><span class="w">         </span><span class="c1"># the names you can see in Dell AIOps today</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>unknown<span class="o">()</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"UNKNOWN: </span><span class="nv">$1</span><span class="s2">. This isn't a pass."</span><span class="p">;</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">3</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>clean<span class="o">()</span><span class="w"> </span><span class="o">{</span><span class="w"> </span>tr<span class="w"> </span>-d<span class="w"> </span><span class="s1">'\r'</span><span class="w"> </span>&lt;<span class="w"> </span><span class="s2">"</span><span class="nv">$1</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sed<span class="w"> </span><span class="s1">'s/^[[:space:]]*//; s/[[:space:]]*$//'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span><span class="s1">'^$'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-u<span class="p">;</span><span class="w"> </span><span class="o">}</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="k">for</span><span class="w"> </span>file<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="s2">"</span><span class="nv">$expected</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$found</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">  </span><span class="o">[[</span><span class="w"> </span>-f<span class="w"> </span><span class="s2">"</span><span class="nv">$file</span><span class="s2">"</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>-r<span class="w"> </span><span class="s2">"</span><span class="nv">$file</span><span class="s2">"</span><span class="w"> </span><span class="o">]]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span>unknown<span class="w"> </span><span class="s2">"can't read </span><span class="nv">$file</span><span class="s2">"</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="k">done</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="nv">want</span><span class="o">=</span><span class="k">$(</span>clean<span class="w"> </span><span class="s2">"</span><span class="nv">$expected</span><span class="s2">"</span><span class="k">)</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="nv">have</span><span class="o">=</span><span class="k">$(</span>clean<span class="w"> </span><span class="s2">"</span><span class="nv">$found</span><span class="s2">"</span><span class="k">)</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="o">[[</span><span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="nv">$want</span><span class="s2">"</span><span class="w"> </span><span class="o">]]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span>unknown<span class="w"> </span><span class="s2">"</span><span class="nv">$expected</span><span class="s2"> has no names"</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="o">[[</span><span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="nv">$have</span><span class="s2">"</span><span class="w"> </span><span class="o">]]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span>unknown<span class="w"> </span><span class="s2">"</span><span class="nv">$found</span><span class="s2"> has no names"</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="nv">missing</span><span class="o">=</span><span class="m">0</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="k">while</span><span class="w"> </span><span class="nv">IFS</span><span class="o">=</span><span class="w"> </span><span class="nb">read</span><span class="w"> </span>-r<span class="w"> </span>name<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="w">  </span><span class="k">if</span><span class="w"> </span>!<span class="w"> </span>grep<span class="w"> </span>-Fxq<span class="w"> </span>--<span class="w"> </span><span class="s2">"</span><span class="nv">$name</span><span class="s2">"</span><span class="w"> </span><span class="o">&lt;&lt;&lt;</span><span class="w"> </span><span class="s2">"</span><span class="nv">$have</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"MISSING: </span><span class="nv">$name</span><span class="s2">"</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="w">    </span><span class="nv">missing</span><span class="o">=</span><span class="m">1</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="w">  </span><span class="k">fi</span>
+<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="k">done</span><span class="w"> </span><span class="o">&lt;&lt;&lt;</span><span class="w"> </span><span class="s2">"</span><span class="nv">$want</span><span class="s2">"</span>
+<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>
+<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="k">if</span><span class="w"> </span><span class="o">[[</span><span class="w"> </span><span class="s2">"</span><span class="nv">$missing</span><span class="s2">"</span><span class="w"> </span>-eq<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="o">]]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
+<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"Check every missing system directly."</span>
+<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="w">  </span><span class="nb">exit</span><span class="w"> </span><span class="m">2</span>
+<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="k">fi</span>
+<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Every name on your list was found. This doesn't mean the systems are healthy."</span>
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>MISSING: b
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Check every missing system directly.
+</code></pre></div>
+<p>This output came from an offline test with made-up names. If you see <code>UNKNOWN</code> or any other error, <strong>it isn't a pass</strong>. Make both lists again and rerun it. If you still can't get a clear result, check every system by hand.</p>
 <hr />
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
@@ -9486,7 +9499,7 @@ Health Checks reference covering Daily Checks, Health Check Commands, Change Rea
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 08:13:36 UTC"><span class="timeago" datetime="2026-12-01T08:13:36+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 08:13:36 UTC">2026-12-01</span>
   </span>
 
     
