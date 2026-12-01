@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "FlashBlade — How It Works", "url": "https://chrisanastasiadis.com/storage/products/pure/flashblade/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How It Works reference covering Overview, Scale-Out Architecture, HA Topology, Connectivity, File Services and 3 more sections.", "dateModified": "2026-07-13", "datePublished": "2026-05-12"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "FlashBlade — How It Works", "url": "https://chrisanastasiadis.com/storage/products/pure/flashblade/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How It Works reference covering Overview, Scale-Out Architecture, HA Topology, Connectivity, File Services and 3 more sections.", "dateModified": "2026-12-01", "datePublished": "2026-05-12"}</script>
   
 
   
@@ -8419,79 +8419,15 @@ How It Works reference covering Overview, Scale-Out Architecture, HA Topology, C
 <p>Network requirements: data interfaces 10 GbE minimum (25/100 GbE recommended for AI/ML); dedicated replication interface on separate VLAN; management on dedicated 1 GbE; MTU 9000 (jumbo frames) end-to-end for NFS and S3.</p>
 <h2 id="file-services">File Services<a class="headerlink" href="#file-services" title="Permanent link">&para;</a></h2>
 <p>FlashBlade provides NFS and SMB through managed filesystems.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>purefb<span class="w"> </span>fs<span class="w"> </span>list<span class="w">                                     </span><span class="c1"># list all filesystems</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>purefb<span class="w"> </span>fs<span class="w"> </span>list<span class="w"> </span>--all<span class="w">                               </span><span class="c1"># includes destroyed</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Create an NFS filesystem</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>purefb<span class="w"> </span>fs<span class="w"> </span>create<span class="w"> </span>--name<span class="w"> </span>&lt;fs_name&gt;<span class="w"> </span>--size<span class="w"> </span>10T<span class="w"> </span>--nfs-v3-enabled<span class="w"> </span><span class="nb">true</span><span class="w"> </span>--nfs-v4-1-enabled<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Create an SMB filesystem</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>purefb<span class="w"> </span>fs<span class="w"> </span>create<span class="w"> </span>--name<span class="w"> </span>&lt;fs_name&gt;<span class="w"> </span>--size<span class="w"> </span>10T<span class="w"> </span>--smb-enabled<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Set NFS export rules</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>purefb<span class="w"> </span>fs<span class="w"> </span>update<span class="w"> </span>&lt;fs_name&gt;<span class="w"> </span>--nfs-rules<span class="w"> </span><span class="s2">"*(rw,no_root_squash)"</span><span class="w"> </span>--nfs-v4-1-enabled<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># Mount on client</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>mount<span class="w"> </span>-t<span class="w"> </span>nfs<span class="w"> </span>&lt;FlashBlade_VIP&gt;:/&lt;fs_name&gt;<span class="w"> </span>/mnt/&lt;mountpoint&gt;
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>mount<span class="w"> </span>-t<span class="w"> </span>nfs4<span class="w"> </span>-o<span class="w"> </span><span class="nv">minorversion</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>&lt;FlashBlade_VIP&gt;:/&lt;fs_name&gt;<span class="w"> </span>/mnt/&lt;mountpoint&gt;
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="c1"># Resize</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>purefb<span class="w"> </span>fs<span class="w"> </span>update<span class="w"> </span>&lt;fs_name&gt;<span class="w"> </span>--size<span class="w"> </span>20T
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="c1"># Destroy (recoverable 24 hours) / eradicate permanently</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>purefb<span class="w"> </span>fs<span class="w"> </span>destroy<span class="w"> </span>&lt;fs_name&gt;
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>purefb<span class="w"> </span>fs<span class="w"> </span>eradicate<span class="w"> </span>&lt;fs_name&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a># purefb fs list
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Name                    Size      Provisioned   Used       NFS v3    NFS v4.1  SMB
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>data-prod               10.0T     10.0T         2.3T       enabled   enabled   disabled
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>backup-share            5.0T      5.0T          1.8T       enabled   disabled  disabled
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>archive-old             20.0T     20.0T         18.5T      disabled  disabled  enabled
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a># purefb fs create --name nfs-export --size 10T --nfs-v3-enabled true --nfs-v4-1-enabled true
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>Name                    Size      Provisioned   NFS v3    NFS v4.1
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>nfs-export              10.0T     10.0T         enabled   enabled
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a># purefb fs update nfs-export --nfs-rules "*(rw,no_root_squash)" --nfs-v4-1-enabled true
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>Name                    Size      NFS Rules
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>nfs-export              10.0T     *(rw,no_root_squash)
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a># mount -t nfs 192.168.1.50:/nfs-export /mnt/nfs-export
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>(no output — command completes silently)
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a># purefb fs update nfs-export --size 20T
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>Name                    Size      Provisioned
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>nfs-export              20.0T     20.0T
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a># purefb fs destroy nfs-export
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>Name                    Destroyed
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>nfs-export              true
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Invalid filesystem name '&lt;fs_name&gt;'</code></td>
-<td>Replace <code>&lt;fs_name&gt;</code> with an actual filesystem name (e.g., <code>purefb fs create --name my-nfs-fs --size 10T --nfs-v3-enabled true</code>).</td>
-</tr>
-<tr>
-<td><code>mount.nfs: access denied by server while mounting 192.168.1.50:/nfs-export</code></td>
-<td>Verify NFS export rules are correctly set and the client IP is included in the rules (e.g., <code>purefb fs update nfs-export --nfs-rules "192.168.1.0/24(rw)"</code>).</td>
-</tr>
-<tr>
-<td><code>Error: Filesystem nfs-export not found</code></td>
-<td>Confirm the filesystem exists with <code>purefb fs list</code> before attempting to update or destroy it.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Commands that opened access and erased a file system removed</p>
+<p>The old block created a file system and allowed unsafe network access to it. It then <strong>deleted and permanently erased a file system</strong>. Pasting the whole block could <strong>skip any chance to recover the data</strong>. We haven't confirmed how long you'd have, or whether SafeMode would stop this. <strong>Don't rely on either to save your data.</strong> <strong><code>*(rw,no_root_squash)</code> lets any network host that can reach the system read and write files with full admin access.</strong> If anyone used it, ask the storage and security teams to check <strong>straight away</strong> who can connect, who has connected and which files changed. If someone may have got in without permission, <strong>let the security team lead straight away</strong>. Limit access with the app owners, because removing it suddenly could stop apps. <strong>If data was deleted or erased by mistake, contact Pure support and the backup team immediately.</strong> Say what happened and when. Don't delete, erase, overwrite or resync anything else. <strong>Don't reuse the name or try to recover it yourself.</strong> Keep the logs. If data was lost or people have lost access, treat it as an emergency. Follow the <a href="../../operations/procedures/#delete-or-erase-data-safely">delete and erase safety steps</a>. This is general safety guidance. It wasn't checked against a Pure guide.</p>
 </div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># List file systems (this command wasn't checked against a Pure guide)</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>purefb<span class="w"> </span>fs<span class="w"> </span>list
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
+</code></pre></div>
 <h2 id="object-services-s3">Object Services (S3)<a class="headerlink" href="#object-services-s3" title="Permanent link">&para;</a></h2>
 <p>FlashBlade provides S3-compatible object storage through accounts, buckets, and access keys.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>purefb<span class="w"> </span>bucket<span class="w"> </span>list
@@ -8688,7 +8624,7 @@ How It Works reference covering Overview, Scale-Out Architecture, HA Topology, C
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 16:28:12 UTC"><span class="timeago" datetime="2026-12-01T16:28:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 16:28:12 UTC">2026-12-01</span>
   </span>
 
     

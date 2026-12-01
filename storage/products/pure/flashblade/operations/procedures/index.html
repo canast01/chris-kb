@@ -2739,6 +2739,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#delete-or-erase-data-safely" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Delete or erase data safely
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#snapshot-policy-automated-scheduling" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -8956,53 +8967,37 @@ Procedures reference covering Change Readiness, Maintenance Window, Post-Change 
 <p>Creates a new independent file system from the snapshot without affecting the original.</p>
 <h3 id="delete-a-snapshot">Delete a Snapshot<a class="headerlink" href="#delete-a-snapshot" title="Permanent link">&para;</a></h3>
 <p><img alt="Delete a Snapshot" src="../../../../../../assets/flashblade-proc-delete-a-snapshot.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Destroy (recoverable for 24 hours)</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>purefb<span class="w"> </span>fs-snapshot<span class="w"> </span>destroy<span class="w"> </span>&lt;fs_name&gt;.&lt;snap_name&gt;
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># Eradicate permanently</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>purefb<span class="w"> </span>fs-snapshot<span class="w"> </span>eradicate<span class="w"> </span>&lt;fs_name&gt;.&lt;snap_name&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Destroying snapshot 'data.daily-backup-2024-01-15'...
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>Snapshot destroyed successfully. Recovery available for 24 hours.
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>Eradicating snapshot 'data.daily-backup-2024-01-15'...
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>Snapshot eradicated permanently. This action cannot be undone.
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Snapshot '&lt;fs_name&gt;.&lt;snap_name&gt;' not found</code></td>
-<td>Verify the snapshot exists with <code>purefb fs-snapshot list</code> and confirm the exact naming format matches.</td>
-</tr>
-<tr>
-<td><code>Error: Permission denied</code></td>
-<td>Ensure your user account has administrative privileges on the FlashBlade array or request elevated access from your storage administrator.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Commands that deleted and erased a snapshot removed</p>
+<p>The old block deleted, then <strong>permanently erased</strong>, a snapshot. Pasting the whole block could <strong>skip any chance to recover the data</strong>. We haven't confirmed how long you'd have, or whether SafeMode would stop this. <strong>Don't rely on either to save your data.</strong> <strong>If data was deleted or erased by mistake, contact Pure support and the backup team immediately.</strong> Say what happened and when. Don't delete, erase, overwrite or resync anything else. <strong>Don't reuse the name or try to recover it yourself.</strong> Keep the logs. If data was lost or people have lost access, treat it as an emergency. This is general safety guidance. It wasn't checked against a Pure guide.</p>
 </div>
+<h3 id="delete-or-erase-data-safely">Delete or erase data safely<a class="headerlink" href="#delete-or-erase-data-safely" title="Permanent link">&para;</a></h3>
+<p><img alt="Delete or erase data safely diagram: Does someone want to delete or erase data?, Has anything been deleted or erased by mistake?" src="kroki-generated-30c98364-8a50-3c11-af0d-7218da849a2d.svg" /></p>
+<p><em>This is a general safety rule, not a Pure procedure.</em></p>
+<ol>
+<li>Check the exact array, item, owner and date with the owner <strong>and a second person</strong>. Never choose something just because it looks old.</li>
+<li>Check apps, connected systems, backups, replication, clones and legal holds. <strong>If anything still needs it or you aren't sure, keep it.</strong></li>
+<li>Check for another good copy on a <strong>separate</strong> system. Have the backup team test a restore in a safe, separate place.</li>
+<li>Get approval, and follow Pure's guide for your version. Ask Pure support exactly how recovery and SafeMode work on <strong>your</strong> system.</li>
+<li><strong>Never delete and erase data in the same task.</strong> Before you erase anything, check it all again and get <strong>separate approval</strong>.</li>
+<li>If storage is nearly full, contact Pure support and the data owners <strong>before you delete anything</strong>. Deleting something might not free up space straight away.</li>
+</ol>
+<p><strong>If data was deleted or erased by mistake, contact Pure support and the backup team immediately.</strong> Say what happened and when. Don't delete, erase, overwrite or resync anything else. <strong>Don't reuse the name or try to recover it yourself.</strong> Keep the logs. If data was lost or people have lost access, treat it as an emergency.</p>
 <h3 id="snapshot-policy-automated-scheduling">Snapshot Policy (Automated Scheduling)<a class="headerlink" href="#snapshot-policy-automated-scheduling" title="Permanent link">&para;</a></h3>
 <p><img alt="Snapshot Policy (Automated Scheduling)" src="../../../../../../assets/flashblade-proc-snapshot-policy-automated-scheduling.svg" /></p>
 <p>FlashBlade supports policy-based snapshots via the GUI:
 1. Navigate to <strong>Protection → Snapshot Policies</strong>
 2. Create a policy with frequency and retention settings
 3. Assign the policy to file systems</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># View policies via CLI</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>purefb<span class="w"> </span>policies<span class="w"> </span>list
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># View policies via CLI</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>purefb<span class="w"> </span>policies<span class="w"> </span>list
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Name                          Enabled  Created                    Modified
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>snapshot-daily               true     2024-01-15T08:30:22Z       2024-01-15T08:30:22Z
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>snapshot-weekly              true     2024-01-10T14:22:15Z       2024-01-12T09:15:44Z
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>replication-prod-dr          true     2024-01-08T11:45:33Z       2024-01-14T16:20:10Z
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>backup-compliance            false    2023-12-20T10:12:05Z       2024-01-09T13:55:22Z
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>snapshot-hourly              true     2024-01-01T00:00:00Z       2024-01-15T07:33:18Z
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Name                          Enabled  Created                    Modified
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>snapshot-daily               true     2024-01-15T08:30:22Z       2024-01-15T08:30:22Z
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>snapshot-weekly              true     2024-01-10T14:22:15Z       2024-01-12T09:15:44Z
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>replication-prod-dr          true     2024-01-08T11:45:33Z       2024-01-14T16:20:10Z
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>backup-compliance            false    2023-12-20T10:12:05Z       2024-01-09T13:55:22Z
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>snapshot-hourly              true     2024-01-01T00:00:00Z       2024-01-15T07:33:18Z
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9064,39 +9059,39 @@ Procedures reference covering Change Readiness, Maintenance Window, Post-Change 
 </table>
 <h2 id="create-a-file-system">Create a File System<a class="headerlink" href="#create-a-file-system" title="Permanent link">&para;</a></h2>
 <p>FlashBlade file systems are the primary NFS and SMB storage containers. Create the file system, configure an export policy, and mount it from clients.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Step 1 — Create the file system</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>pureds<span class="w"> </span>create<span class="w"> </span>--name<span class="w"> </span>&lt;name&gt;<span class="w"> </span>--size<span class="w"> </span>&lt;size&gt;T
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c1"># Step 2 — Create an export policy for NFS access</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>pureexportpolicy<span class="w"> </span>create<span class="w"> </span>--name<span class="w"> </span>&lt;policy-name&gt;
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="c1"># Step 3 — Add an NFS rule to the export policy</span>
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="c1"># Allow a specific subnet with read/write access</span>
-<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a>pureexportpolicy<span class="w"> </span>rule<span class="w"> </span>add<span class="w"> </span>--policy<span class="w"> </span>&lt;policy-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a><span class="w">    </span>--client<span class="w"> </span>&lt;client-cidr&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a><span class="w">    </span>--access<span class="w"> </span>rw<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a><span class="w">    </span>--root-squash<span class="w"> </span><span class="nb">false</span>
-<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a>
-<a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a><span class="c1"># Step 4 — Apply the export policy to the file system</span>
-<a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a>pureds<span class="w"> </span>update<span class="w"> </span>--name<span class="w"> </span>&lt;name&gt;<span class="w"> </span>--nfs-export-policy<span class="w"> </span>&lt;policy-name&gt;
-<a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a>
-<a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a><span class="c1"># Step 5 — Mount from client</span>
-<a id="__codelineno-14-18" name="__codelineno-14-18" href="#__codelineno-14-18"></a>mount<span class="w"> </span>-t<span class="w"> </span>nfs<span class="w"> </span>&lt;fb-data-vip&gt;:/&lt;name&gt;<span class="w"> </span>/mnt/&lt;name&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Step 1 — Create the file system</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>pureds<span class="w"> </span>create<span class="w"> </span>--name<span class="w"> </span>&lt;name&gt;<span class="w"> </span>--size<span class="w"> </span>&lt;size&gt;T
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># Step 2 — Create an export policy for NFS access</span>
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>pureexportpolicy<span class="w"> </span>create<span class="w"> </span>--name<span class="w"> </span>&lt;policy-name&gt;
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>
+<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="c1"># Step 3 — Add an NFS rule to the export policy</span>
+<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a><span class="c1"># Allow a specific subnet with read/write access</span>
+<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>pureexportpolicy<span class="w"> </span>rule<span class="w"> </span>add<span class="w"> </span>--policy<span class="w"> </span>&lt;policy-name&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="w">    </span>--client<span class="w"> </span>&lt;client-cidr&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a><span class="w">    </span>--access<span class="w"> </span>rw<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a><span class="w">    </span>--root-squash<span class="w"> </span><span class="nb">false</span>
+<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a>
+<a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a><span class="c1"># Step 4 — Apply the export policy to the file system</span>
+<a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a>pureds<span class="w"> </span>update<span class="w"> </span>--name<span class="w"> </span>&lt;name&gt;<span class="w"> </span>--nfs-export-policy<span class="w"> </span>&lt;policy-name&gt;
+<a id="__codelineno-12-16" name="__codelineno-12-16" href="#__codelineno-12-16"></a>
+<a id="__codelineno-12-17" name="__codelineno-12-17" href="#__codelineno-12-17"></a><span class="c1"># Step 5 — Mount from client</span>
+<a id="__codelineno-12-18" name="__codelineno-12-18" href="#__codelineno-12-18"></a>mount<span class="w"> </span>-t<span class="w"> </span>nfs<span class="w"> </span>&lt;fb-data-vip&gt;:/&lt;name&gt;<span class="w"> </span>/mnt/&lt;name&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>Creating file system 'prod-data' with size 10T...
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>File system 'prod-data' created successfully (ID: 12e4567-e89b-12d3-a456-426614174000)
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>Creating export policy 'nfs-policy-prod'...
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>Export policy 'nfs-policy-prod' created successfully
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>Adding NFS rule to policy 'nfs-policy-prod'...
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>Rule added: client=10.20.0.0/16, access=rw, root_squash=false
-<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>
-<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>Applying export policy 'nfs-policy-prod' to file system 'prod-data'...
-<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a>File system 'prod-data' updated successfully
-<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a>
-<a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a>Mounting NFS export from 172.16.50.100:/prod-data to /mnt/prod-data...
-<a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a>mount.nfs: mounting 172.16.50.100:/prod-data
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Creating file system 'prod-data' with size 10T...
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>File system 'prod-data' created successfully (ID: 12e4567-e89b-12d3-a456-426614174000)
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>Creating export policy 'nfs-policy-prod'...
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>Export policy 'nfs-policy-prod' created successfully
+<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>
+<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>Adding NFS rule to policy 'nfs-policy-prod'...
+<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>Rule added: client=10.20.0.0/16, access=rw, root_squash=false
+<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>
+<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>Applying export policy 'nfs-policy-prod' to file system 'prod-data'...
+<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>File system 'prod-data' updated successfully
+<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>
+<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>Mounting NFS export from 172.16.50.100:/prod-data to /mnt/prod-data...
+<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a>mount.nfs: mounting 172.16.50.100:/prod-data
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9126,28 +9121,28 @@ Procedures reference covering Change Readiness, Maintenance Window, Post-Change 
 <p>Verify the mount is accessible and confirm read/write permissions from the client before closing the change.</p>
 <h2 id="create-an-object-store-bucket">Create an Object Store Bucket<a class="headerlink" href="#create-an-object-store-bucket" title="Permanent link">&para;</a></h2>
 <p>FlashBlade S3 buckets provide object storage accessible via the S3 API. Buckets are scoped to an account and require an access policy for external clients.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># Step 1 — Create the S3 bucket under an existing account</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>purebucket<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="w">    </span>--name<span class="w"> </span>&lt;bucket-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="w">    </span>--account<span class="w"> </span>&lt;account-name&gt;
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a><span class="c1"># Step 2 — Configure an access policy (via GUI or API)</span>
-<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a><span class="c1"># Unisphere/Purity//FB GUI: Object Store → Buckets → select bucket → Access Policies</span>
-<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a><span class="c1"># Add bucket policy granting s3:GetObject, s3:PutObject, s3:ListBucket as needed</span>
-<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a>
-<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a><span class="c1"># Step 3 — Test bucket access from an S3 client</span>
-<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a>aws<span class="w"> </span>s3<span class="w"> </span>ls<span class="w"> </span>s3://&lt;bucket-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-16-12" name="__codelineno-16-12" href="#__codelineno-16-12"></a><span class="w">    </span>--endpoint-url<span class="w"> </span>https://&lt;fb-s3-vip&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Step 1 — Create the S3 bucket under an existing account</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>purebucket<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="w">    </span>--name<span class="w"> </span>&lt;bucket-name&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="w">    </span>--account<span class="w"> </span>&lt;account-name&gt;
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="c1"># Step 2 — Configure an access policy (via GUI or API)</span>
+<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="c1"># Unisphere/Purity//FB GUI: Object Store → Buckets → select bucket → Access Policies</span>
+<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="c1"># Add bucket policy granting s3:GetObject, s3:PutObject, s3:ListBucket as needed</span>
+<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a>
+<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a><span class="c1"># Step 3 — Test bucket access from an S3 client</span>
+<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a>aws<span class="w"> </span>s3<span class="w"> </span>ls<span class="w"> </span>s3://&lt;bucket-name&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a><span class="w">    </span>--endpoint-url<span class="w"> </span>https://&lt;fb-s3-vip&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>Creating bucket 'data-archive' under account 'prod-storage'...
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>Bucket 'data-archive' created successfully.
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>Bucket ID: 8f4c92a1-7e3d-4b21-9c6f-2a1d5e8b3f47
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>Account: prod-storage
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>Replication: disabled
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>
-<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>2024-01-15T14:32:18Z [INFO] Access policy applied: s3:GetObject, s3:PutObject, s3:ListBucket
-<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a>
-<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a>An error occurred (InvalidAccessKeyId) when calling the ListBucket operation: The Access Key ID you provided does not exist in our records.
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>Creating bucket 'data-archive' under account 'prod-storage'...
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>Bucket 'data-archive' created successfully.
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>Bucket ID: 8f4c92a1-7e3d-4b21-9c6f-2a1d5e8b3f47
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>Account: prod-storage
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>Replication: disabled
+<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>
+<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>2024-01-15T14:32:18Z [INFO] Access policy applied: s3:GetObject, s3:PutObject, s3:ListBucket
+<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>
+<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>An error occurred (InvalidAccessKeyId) when calling the ListBucket operation: The Access Key ID you provided does not exist in our records.
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9177,34 +9172,34 @@ Procedures reference covering Change Readiness, Maintenance Window, Post-Change 
 <p>Confirm the bucket listing returns without error. For application integration, create an object store user and generate access keys: <strong>Object Store → Users → Create User → Generate Access Key</strong>.</p>
 <h2 id="create-a-snapshot-schedule">Create a Snapshot Schedule<a class="headerlink" href="#create-a-snapshot-schedule" title="Permanent link">&para;</a></h2>
 <p>Automated snapshot schedules protect file systems on a recurring basis. Create the schedule, then attach it to the target file system as a protection policy.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># Step 1 — Create the snapshot schedule</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>puresnapshot<span class="w"> </span>schedule<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="w">    </span>--name<span class="w"> </span>&lt;sched&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="w">    </span>--every<span class="w"> </span>1h<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a><span class="w">    </span>--keep-for<span class="w"> </span>24h
-<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a>
-<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a><span class="c1"># Step 2 — Attach the schedule to a file system as a protection policy</span>
-<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a>pureds<span class="w"> </span>create-protection<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a><span class="w">    </span>--name<span class="w"> </span>&lt;name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a><span class="w">    </span>--schedule<span class="w"> </span>&lt;sched&gt;
-<a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a>
-<a id="__codelineno-18-12" name="__codelineno-18-12" href="#__codelineno-18-12"></a><span class="c1"># Verify snapshots are being created after the first interval</span>
-<a id="__codelineno-18-13" name="__codelineno-18-13" href="#__codelineno-18-13"></a>purefb<span class="w"> </span>fs-snapshot<span class="w"> </span>list<span class="w"> </span>--filter<span class="w"> </span><span class="s2">"source='&lt;name&gt;'"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># Step 1 — Create the snapshot schedule</span>
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>puresnapshot<span class="w"> </span>schedule<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="w">    </span>--name<span class="w"> </span>&lt;sched&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="w">    </span>--every<span class="w"> </span>1h<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="w">    </span>--keep-for<span class="w"> </span>24h
+<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>
+<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a><span class="c1"># Step 2 — Attach the schedule to a file system as a protection policy</span>
+<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>pureds<span class="w"> </span>create-protection<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a><span class="w">    </span>--name<span class="w"> </span>&lt;name&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a><span class="w">    </span>--schedule<span class="w"> </span>&lt;sched&gt;
+<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a>
+<a id="__codelineno-16-12" name="__codelineno-16-12" href="#__codelineno-16-12"></a><span class="c1"># Verify snapshots are being created after the first interval</span>
+<a id="__codelineno-16-13" name="__codelineno-16-13" href="#__codelineno-16-13"></a>purefb<span class="w"> </span>fs-snapshot<span class="w"> </span>list<span class="w"> </span>--filter<span class="w"> </span><span class="s2">"source='&lt;name&gt;'"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>Creating snapshot schedule 'hourly-backup'...
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>Schedule 'hourly-backup' created successfully.
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>Interval: 1h | Retention: 24h | Status: active
-<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>
-<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>Creating protection policy 'fs-prod-backup'...
-<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>Protection policy 'fs-prod-backup' created and attached to filesystem.
-<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a>Policy name: fs-prod-backup | Schedule: hourly-backup | Status: enabled
-<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a>
-<a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a>Name                                    Source              Created                Size      
-<a id="__codelineno-19-10" name="__codelineno-19-10" href="#__codelineno-19-10"></a>prod-data.1704067200                    prod-data           2024-01-01 12:00:00   2.3 GB    
-<a id="__codelineno-19-11" name="__codelineno-19-11" href="#__codelineno-19-11"></a>prod-data.1704070800                    prod-data           2024-01-01 13:00:00   2.3 GB    
-<a id="__codelineno-19-12" name="__codelineno-19-12" href="#__codelineno-19-12"></a>prod-data.1704074400                    prod-data           2024-01-01 14:00:00   2.3 GB    
-<a id="__codelineno-19-13" name="__codelineno-19-13" href="#__codelineno-19-13"></a>prod-data.1704078000                    prod-data           2024-01-01 15:00:00   2.3 GB    
-<a id="__codelineno-19-14" name="__codelineno-19-14" href="#__codelineno-19-14"></a>...
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>Creating snapshot schedule 'hourly-backup'...
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>Schedule 'hourly-backup' created successfully.
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>Interval: 1h | Retention: 24h | Status: active
+<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>
+<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>Creating protection policy 'fs-prod-backup'...
+<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>Protection policy 'fs-prod-backup' created and attached to filesystem.
+<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>Policy name: fs-prod-backup | Schedule: hourly-backup | Status: enabled
+<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a>
+<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a>Name                                    Source              Created                Size      
+<a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a>prod-data.1704067200                    prod-data           2024-01-01 12:00:00   2.3 GB    
+<a id="__codelineno-17-11" name="__codelineno-17-11" href="#__codelineno-17-11"></a>prod-data.1704070800                    prod-data           2024-01-01 13:00:00   2.3 GB    
+<a id="__codelineno-17-12" name="__codelineno-17-12" href="#__codelineno-17-12"></a>prod-data.1704074400                    prod-data           2024-01-01 14:00:00   2.3 GB    
+<a id="__codelineno-17-13" name="__codelineno-17-13" href="#__codelineno-17-13"></a>prod-data.1704078000                    prod-data           2024-01-01 15:00:00   2.3 GB    
+<a id="__codelineno-17-14" name="__codelineno-17-14" href="#__codelineno-17-14"></a>...
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9230,38 +9225,38 @@ Procedures reference covering Change Readiness, Maintenance Window, Post-Change 
 <p>Adjust <code>--every</code> and <code>--keep-for</code> values to match the RPO requirement. Longer retention periods consume more capacity — monitor array free space after enabling the schedule.</p>
 <h2 id="configure-replication-to-a-remote-flashblade">Configure Replication to a Remote FlashBlade<a class="headerlink" href="#configure-replication-to-a-remote-flashblade" title="Permanent link">&para;</a></h2>
 <p>FlashBlade-to-FlashBlade replication (ActiveDR) protects NFS file systems by continuously replicating to a remote FlashBlade. Configure the remote target first, then create the file copy job.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="c1"># Step 1 — Add the remote FlashBlade as a replication target</span>
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>pureremote<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="w">    </span>--name<span class="w"> </span>&lt;target-fb&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a><span class="w">    </span>--address<span class="w"> </span>&lt;ip&gt;
-<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a>
-<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a><span class="c1"># Step 2 — Create the file copy replication job</span>
-<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a>purefilecopy<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a><span class="w">    </span>--source<span class="w"> </span>&lt;fs&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-20-9" name="__codelineno-20-9" href="#__codelineno-20-9"></a><span class="w">    </span>--target<span class="w"> </span>&lt;target-fb&gt;:&lt;fs&gt;
-<a id="__codelineno-20-10" name="__codelineno-20-10" href="#__codelineno-20-10"></a>
-<a id="__codelineno-20-11" name="__codelineno-20-11" href="#__codelineno-20-11"></a><span class="c1"># Step 3 — Monitor replication progress</span>
-<a id="__codelineno-20-12" name="__codelineno-20-12" href="#__codelineno-20-12"></a>purefilecopy<span class="w"> </span>list
-<a id="__codelineno-20-13" name="__codelineno-20-13" href="#__codelineno-20-13"></a><span class="c1"># Check: status, lag, bytes-transferred</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># Step 1 — Add the remote FlashBlade as a replication target</span>
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>pureremote<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="w">    </span>--name<span class="w"> </span>&lt;target-fb&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="w">    </span>--address<span class="w"> </span>&lt;ip&gt;
+<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>
+<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a><span class="c1"># Step 2 — Create the file copy replication job</span>
+<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a>purefilecopy<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a><span class="w">    </span>--source<span class="w"> </span>&lt;fs&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a><span class="w">    </span>--target<span class="w"> </span>&lt;target-fb&gt;:&lt;fs&gt;
+<a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a>
+<a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a><span class="c1"># Step 3 — Monitor replication progress</span>
+<a id="__codelineno-18-12" name="__codelineno-18-12" href="#__codelineno-18-12"></a>purefilecopy<span class="w"> </span>list
+<a id="__codelineno-18-13" name="__codelineno-18-13" href="#__codelineno-18-13"></a><span class="c1"># Check: status, lag, bytes-transferred</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>Creating remote target flashblade-dr...
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>Name: flashblade-dr
-<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>Address: 192.168.45.22
-<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a>Status: connected
-<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a>Created: 2024-01-15T09:23:47Z
-<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a>
-<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a>Creating file copy job for source filesystem...
-<a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a>Job Name: fs-prod-to-dr
-<a id="__codelineno-21-9" name="__codelineno-21-9" href="#__codelineno-21-9"></a>Source: fs-prod
-<a id="__codelineno-21-10" name="__codelineno-21-10" href="#__codelineno-21-10"></a>Target: flashblade-dr:fs-prod
-<a id="__codelineno-21-11" name="__codelineno-21-11" href="#__codelineno-21-11"></a>Schedule: continuous
-<a id="__codelineno-21-12" name="__codelineno-21-12" href="#__codelineno-21-12"></a>Status: initializing
-<a id="__codelineno-21-13" name="__codelineno-21-13" href="#__codelineno-21-13"></a>Created: 2024-01-15T09:24:12Z
-<a id="__codelineno-21-14" name="__codelineno-21-14" href="#__codelineno-21-14"></a>
-<a id="__codelineno-21-15" name="__codelineno-21-15" href="#__codelineno-21-15"></a>Name                Status      Lag         Bytes-Transferred  Progress
-<a id="__codelineno-21-16" name="__codelineno-21-16" href="#__codelineno-21-16"></a>fs-prod-to-dr       syncing     2.3 GB      847.2 GB           94%
-<a id="__codelineno-21-17" name="__codelineno-21-17" href="#__codelineno-21-17"></a>fs-archive-to-dr    idle        0 B         1.2 TB              100%
-<a id="__codelineno-21-18" name="__codelineno-21-18" href="#__codelineno-21-18"></a>fs-logs-to-dr       syncing     156 MB      423.8 GB            87%
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>Creating remote target flashblade-dr...
+<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>Name: flashblade-dr
+<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>Address: 192.168.45.22
+<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>Status: connected
+<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>Created: 2024-01-15T09:23:47Z
+<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>
+<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a>Creating file copy job for source filesystem...
+<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a>Job Name: fs-prod-to-dr
+<a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a>Source: fs-prod
+<a id="__codelineno-19-10" name="__codelineno-19-10" href="#__codelineno-19-10"></a>Target: flashblade-dr:fs-prod
+<a id="__codelineno-19-11" name="__codelineno-19-11" href="#__codelineno-19-11"></a>Schedule: continuous
+<a id="__codelineno-19-12" name="__codelineno-19-12" href="#__codelineno-19-12"></a>Status: initializing
+<a id="__codelineno-19-13" name="__codelineno-19-13" href="#__codelineno-19-13"></a>Created: 2024-01-15T09:24:12Z
+<a id="__codelineno-19-14" name="__codelineno-19-14" href="#__codelineno-19-14"></a>
+<a id="__codelineno-19-15" name="__codelineno-19-15" href="#__codelineno-19-15"></a>Name                Status      Lag         Bytes-Transferred  Progress
+<a id="__codelineno-19-16" name="__codelineno-19-16" href="#__codelineno-19-16"></a>fs-prod-to-dr       syncing     2.3 GB      847.2 GB           94%
+<a id="__codelineno-19-17" name="__codelineno-19-17" href="#__codelineno-19-17"></a>fs-archive-to-dr    idle        0 B         1.2 TB              100%
+<a id="__codelineno-19-18" name="__codelineno-19-18" href="#__codelineno-19-18"></a>fs-logs-to-dr       syncing     156 MB      423.8 GB            87%
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9291,17 +9286,17 @@ Procedures reference covering Change Readiness, Maintenance Window, Post-Change 
 <p>Confirm the replication lag is within the RPO requirement. For Active-Active configurations where both sites serve I/O, use ActiveDR failover procedures rather than a simple file copy.</p>
 <h2 id="expand-a-file-system">Expand a File System<a class="headerlink" href="#expand-a-file-system" title="Permanent link">&para;</a></h2>
 <p>File system expansion on FlashBlade is non-disruptive and online. NFS and SMB clients see the new capacity immediately without remounting.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="c1"># Expand the file system to a larger size</span>
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>pureds<span class="w"> </span>modify<span class="w"> </span>--name<span class="w"> </span>&lt;name&gt;<span class="w"> </span>--size<span class="w"> </span>&lt;new-size&gt;T
-<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>
-<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a><span class="c1"># Verify the new provisioned size</span>
-<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a>pureds<span class="w"> </span>list<span class="w"> </span>--name<span class="w"> </span>&lt;name&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="c1"># Expand the file system to a larger size</span>
+<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>pureds<span class="w"> </span>modify<span class="w"> </span>--name<span class="w"> </span>&lt;name&gt;<span class="w"> </span>--size<span class="w"> </span>&lt;new-size&gt;T
+<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>
+<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a><span class="c1"># Verify the new provisioned size</span>
+<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a>pureds<span class="w"> </span>list<span class="w"> </span>--name<span class="w"> </span>&lt;name&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>Modifying file system 'data-store-01' to 50T...
-<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>File system 'data-store-01' modified successfully.
-<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>
-<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a>Name            Size      Used      Available  Provisioned  Status
-<a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a>data-store-01   50T       12.3T     37.7T      50T          healthy
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>Modifying file system 'data-store-01' to 50T...
+<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>File system 'data-store-01' modified successfully.
+<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>
+<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a>Name            Size      Used      Available  Provisioned  Status
+<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a>data-store-01   50T       12.3T     37.7T      50T          healthy
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9333,15 +9328,15 @@ Procedures reference covering Change Readiness, Maintenance Window, Post-Change 
 <h3 id="create-a-file-system_1">Create a File System<a class="headerlink" href="#create-a-file-system_1" title="Permanent link">&para;</a></h3>
 <p><img alt="Create a File System" src="../../../../../../assets/flashblade-proc-create-a-file-system.svg" /></p>
 <p>Create a new NFS or SMB file system on FlashBlade with a provisioned size limit.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="c1"># Create a file system with NFS enabled and SMB disabled</span>
-<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>purefb<span class="w"> </span>fs<span class="w"> </span>create<span class="w"> </span>&lt;name&gt;<span class="w"> </span>--size<span class="w"> </span>10T<span class="w"> </span>--nfs-enabled<span class="w"> </span><span class="nb">true</span><span class="w"> </span>--smb-enabled<span class="w"> </span><span class="nb">false</span>
-<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>
-<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a><span class="c1"># Verify the file system was created</span>
-<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a>purefb<span class="w"> </span>fs<span class="w"> </span>list<span class="w"> </span>&lt;name&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="c1"># Create a file system with NFS enabled and SMB disabled</span>
+<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>purefb<span class="w"> </span>fs<span class="w"> </span>create<span class="w"> </span>&lt;name&gt;<span class="w"> </span>--size<span class="w"> </span>10T<span class="w"> </span>--nfs-enabled<span class="w"> </span><span class="nb">true</span><span class="w"> </span>--smb-enabled<span class="w"> </span><span class="nb">false</span>
+<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>
+<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a><span class="c1"># Verify the file system was created</span>
+<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a>purefb<span class="w"> </span>fs<span class="w"> </span>list<span class="w"> </span>&lt;name&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>File system &lt;name&gt; created
-<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>Name                    Size        NFS Enabled    SMB Enabled    Data Reduction
-<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a>&lt;name&gt;                  10T         true           false          1.2x
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>File system &lt;name&gt; created
+<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>Name                    Size        NFS Enabled    SMB Enabled    Data Reduction
+<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>&lt;name&gt;                  10T         true           false          1.2x
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9372,30 +9367,30 @@ Procedures reference covering Change Readiness, Maintenance Window, Post-Change 
 <h3 id="configure-an-nfs-export">Configure an NFS Export<a class="headerlink" href="#configure-an-nfs-export" title="Permanent link">&para;</a></h3>
 <p><img alt="Configure an NFS Export" src="../../../../../../assets/flashblade-proc-configure-an-nfs-export.svg" /></p>
 <p>Add export rules to an existing file system so NFS clients can mount it.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="c1"># Apply an export policy to the file system</span>
-<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>purefb<span class="w"> </span>fs<span class="w"> </span>update<span class="w"> </span>&lt;name&gt;<span class="w"> </span>--nfs-export-policy<span class="w"> </span>&lt;policy-name&gt;
-<a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a>
-<a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a><span class="c1"># Add a rule to the export policy granting read-write access to a subnet</span>
-<a id="__codelineno-26-5" name="__codelineno-26-5" href="#__codelineno-26-5"></a>purefb<span class="w"> </span>nfs-export-policy<span class="w"> </span>rule<span class="w"> </span>create<span class="w"> </span>&lt;policy-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-6" name="__codelineno-26-6" href="#__codelineno-26-6"></a><span class="w">    </span>--client<span class="w"> </span><span class="m">10</span>.0.0.0/24<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-7" name="__codelineno-26-7" href="#__codelineno-26-7"></a><span class="w">    </span>--access<span class="w"> </span>read-write<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-8" name="__codelineno-26-8" href="#__codelineno-26-8"></a><span class="w">    </span>--security<span class="w"> </span>sys
-<a id="__codelineno-26-9" name="__codelineno-26-9" href="#__codelineno-26-9"></a>
-<a id="__codelineno-26-10" name="__codelineno-26-10" href="#__codelineno-26-10"></a><span class="c1"># Verify the policy and rules</span>
-<a id="__codelineno-26-11" name="__codelineno-26-11" href="#__codelineno-26-11"></a>purefb<span class="w"> </span>nfs-export-policy<span class="w"> </span>list
-<a id="__codelineno-26-12" name="__codelineno-26-12" href="#__codelineno-26-12"></a>purefb<span class="w"> </span>nfs-export-policy<span class="w"> </span>rule<span class="w"> </span>list<span class="w"> </span>&lt;policy-name&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="c1"># Apply an export policy to the file system</span>
+<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>purefb<span class="w"> </span>fs<span class="w"> </span>update<span class="w"> </span>&lt;name&gt;<span class="w"> </span>--nfs-export-policy<span class="w"> </span>&lt;policy-name&gt;
+<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>
+<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a><span class="c1"># Add a rule to the export policy granting read-write access to a subnet</span>
+<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a>purefb<span class="w"> </span>nfs-export-policy<span class="w"> </span>rule<span class="w"> </span>create<span class="w"> </span>&lt;policy-name&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a><span class="w">    </span>--client<span class="w"> </span><span class="m">10</span>.0.0.0/24<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a><span class="w">    </span>--access<span class="w"> </span>read-write<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-24-8" name="__codelineno-24-8" href="#__codelineno-24-8"></a><span class="w">    </span>--security<span class="w"> </span>sys
+<a id="__codelineno-24-9" name="__codelineno-24-9" href="#__codelineno-24-9"></a>
+<a id="__codelineno-24-10" name="__codelineno-24-10" href="#__codelineno-24-10"></a><span class="c1"># Verify the policy and rules</span>
+<a id="__codelineno-24-11" name="__codelineno-24-11" href="#__codelineno-24-11"></a>purefb<span class="w"> </span>nfs-export-policy<span class="w"> </span>list
+<a id="__codelineno-24-12" name="__codelineno-24-12" href="#__codelineno-24-12"></a>purefb<span class="w"> </span>nfs-export-policy<span class="w"> </span>rule<span class="w"> </span>list<span class="w"> </span>&lt;policy-name&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>File system 'data-vol-01' updated with NFS export policy 'prod-policy'
-<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>Rule created successfully in policy 'prod-policy' for client 10.0.0.0/24
-<a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a>Name                Type      Created
-<a id="__codelineno-27-4" name="__codelineno-27-4" href="#__codelineno-27-4"></a>prod-policy         custom    2024-01-15T09:32:18Z
-<a id="__codelineno-27-5" name="__codelineno-27-5" href="#__codelineno-27-5"></a>default-policy      built-in  2023-06-20T14:22:05Z
-<a id="__codelineno-27-6" name="__codelineno-27-6" href="#__codelineno-27-6"></a>staging-policy      custom    2024-01-10T11:45:22Z
-<a id="__codelineno-27-7" name="__codelineno-27-7" href="#__codelineno-27-7"></a>
-<a id="__codelineno-27-8" name="__codelineno-27-8" href="#__codelineno-27-8"></a>Policy: prod-policy
-<a id="__codelineno-27-9" name="__codelineno-27-9" href="#__codelineno-27-9"></a>Client              Access       Security  Anonymous UID
-<a id="__codelineno-27-10" name="__codelineno-27-10" href="#__codelineno-27-10"></a>10.0.0.0/24         read-write   sys       65534
-<a id="__codelineno-27-11" name="__codelineno-27-11" href="#__codelineno-27-11"></a>192.168.1.0/25      read-only    krb5      65534
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>File system 'data-vol-01' updated with NFS export policy 'prod-policy'
+<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>Rule created successfully in policy 'prod-policy' for client 10.0.0.0/24
+<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a>Name                Type      Created
+<a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a>prod-policy         custom    2024-01-15T09:32:18Z
+<a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a>default-policy      built-in  2023-06-20T14:22:05Z
+<a id="__codelineno-25-6" name="__codelineno-25-6" href="#__codelineno-25-6"></a>staging-policy      custom    2024-01-10T11:45:22Z
+<a id="__codelineno-25-7" name="__codelineno-25-7" href="#__codelineno-25-7"></a>
+<a id="__codelineno-25-8" name="__codelineno-25-8" href="#__codelineno-25-8"></a>Policy: prod-policy
+<a id="__codelineno-25-9" name="__codelineno-25-9" href="#__codelineno-25-9"></a>Client              Access       Security  Anonymous UID
+<a id="__codelineno-25-10" name="__codelineno-25-10" href="#__codelineno-25-10"></a>10.0.0.0/24         read-write   sys       65534
+<a id="__codelineno-25-11" name="__codelineno-25-11" href="#__codelineno-25-11"></a>192.168.1.0/25      read-only    krb5      65534
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9422,25 +9417,25 @@ Procedures reference covering Change Readiness, Maintenance Window, Post-Change 
 <h3 id="configure-an-smb-share">Configure an SMB Share<a class="headerlink" href="#configure-an-smb-share" title="Permanent link">&para;</a></h3>
 <p><img alt="Configure an SMB Share" src="../../../../../../assets/flashblade-proc-configure-an-smb-share.svg" /></p>
 <p>Enable SMB on a file system and create a named share for Windows clients.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="c1"># Enable SMB on the file system</span>
-<a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a>purefb<span class="w"> </span>fs<span class="w"> </span>update<span class="w"> </span>&lt;name&gt;<span class="w"> </span>--smb-enabled<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a>
-<a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a><span class="c1"># Create an SMB share backed by the file system</span>
-<a id="__codelineno-28-5" name="__codelineno-28-5" href="#__codelineno-28-5"></a>purefb<span class="w"> </span>smb-share<span class="w"> </span>create<span class="w"> </span>&lt;share-name&gt;<span class="w"> </span>--file-system<span class="w"> </span>&lt;fs-name&gt;
-<a id="__codelineno-28-6" name="__codelineno-28-6" href="#__codelineno-28-6"></a>
-<a id="__codelineno-28-7" name="__codelineno-28-7" href="#__codelineno-28-7"></a><span class="c1"># Update share-level ACLs (alternative: use Windows MMC)</span>
-<a id="__codelineno-28-8" name="__codelineno-28-8" href="#__codelineno-28-8"></a>purefb<span class="w"> </span>smb-share<span class="w"> </span>acl-update<span class="w"> </span>&lt;share-name&gt;<span class="w"> </span>--permission<span class="w"> </span>full-control<span class="w"> </span>--user<span class="w"> </span>DOMAIN<span class="se">\\</span>AdminGroup
+<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="c1"># Enable SMB on the file system</span>
+<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>purefb<span class="w"> </span>fs<span class="w"> </span>update<span class="w"> </span>&lt;name&gt;<span class="w"> </span>--smb-enabled<span class="w"> </span><span class="nb">true</span>
+<a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a>
+<a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a><span class="c1"># Create an SMB share backed by the file system</span>
+<a id="__codelineno-26-5" name="__codelineno-26-5" href="#__codelineno-26-5"></a>purefb<span class="w"> </span>smb-share<span class="w"> </span>create<span class="w"> </span>&lt;share-name&gt;<span class="w"> </span>--file-system<span class="w"> </span>&lt;fs-name&gt;
+<a id="__codelineno-26-6" name="__codelineno-26-6" href="#__codelineno-26-6"></a>
+<a id="__codelineno-26-7" name="__codelineno-26-7" href="#__codelineno-26-7"></a><span class="c1"># Update share-level ACLs (alternative: use Windows MMC)</span>
+<a id="__codelineno-26-8" name="__codelineno-26-8" href="#__codelineno-26-8"></a>purefb<span class="w"> </span>smb-share<span class="w"> </span>acl-update<span class="w"> </span>&lt;share-name&gt;<span class="w"> </span>--permission<span class="w"> </span>full-control<span class="w"> </span>--user<span class="w"> </span>DOMAIN<span class="se">\\</span>AdminGroup
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>File system &lt;name&gt; updated
-<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>SMB enabled: true
-<a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a>Share &lt;share-name&gt; created
-<a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a>File system: &lt;fs-name&gt;
-<a id="__codelineno-29-5" name="__codelineno-29-5" href="#__codelineno-29-5"></a>Protocol: SMB
-<a id="__codelineno-29-6" name="__codelineno-29-6" href="#__codelineno-29-6"></a>Status: available
-<a id="__codelineno-29-7" name="__codelineno-29-7" href="#__codelineno-29-7"></a>ACL updated for share &lt;share-name&gt;
-<a id="__codelineno-29-8" name="__codelineno-29-8" href="#__codelineno-29-8"></a>Permission: full-control
-<a id="__codelineno-29-9" name="__codelineno-29-9" href="#__codelineno-29-9"></a>User: DOMAIN\AdminGroup
-<a id="__codelineno-29-10" name="__codelineno-29-10" href="#__codelineno-29-10"></a>Applied successfully
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>File system &lt;name&gt; updated
+<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>SMB enabled: true
+<a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a>Share &lt;share-name&gt; created
+<a id="__codelineno-27-4" name="__codelineno-27-4" href="#__codelineno-27-4"></a>File system: &lt;fs-name&gt;
+<a id="__codelineno-27-5" name="__codelineno-27-5" href="#__codelineno-27-5"></a>Protocol: SMB
+<a id="__codelineno-27-6" name="__codelineno-27-6" href="#__codelineno-27-6"></a>Status: available
+<a id="__codelineno-27-7" name="__codelineno-27-7" href="#__codelineno-27-7"></a>ACL updated for share &lt;share-name&gt;
+<a id="__codelineno-27-8" name="__codelineno-27-8" href="#__codelineno-27-8"></a>Permission: full-control
+<a id="__codelineno-27-9" name="__codelineno-27-9" href="#__codelineno-27-9"></a>User: DOMAIN\AdminGroup
+<a id="__codelineno-27-10" name="__codelineno-27-10" href="#__codelineno-27-10"></a>Applied successfully
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9471,20 +9466,20 @@ Procedures reference covering Change Readiness, Maintenance Window, Post-Change 
 <h3 id="create-an-object-store-bucket_1">Create an Object Store Bucket<a class="headerlink" href="#create-an-object-store-bucket_1" title="Permanent link">&para;</a></h3>
 <p><img alt="Create an Object Store Bucket" src="../../../../../../assets/flashblade-proc-create-an-object-store-bucket.svg" /></p>
 <p>Create an S3 bucket scoped to an object store account and verify access with the S3 API.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a><span class="c1"># Create the bucket under an existing object store account</span>
-<a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a>purefb<span class="w"> </span>bucket<span class="w"> </span>create<span class="w"> </span>&lt;bucket-name&gt;<span class="w"> </span>--account<span class="w"> </span>&lt;account-name&gt;
-<a id="__codelineno-30-3" name="__codelineno-30-3" href="#__codelineno-30-3"></a>
-<a id="__codelineno-30-4" name="__codelineno-30-4" href="#__codelineno-30-4"></a><span class="c1"># Create an access key for the account (GUI: Object Store → Users → Generate Access Key)</span>
-<a id="__codelineno-30-5" name="__codelineno-30-5" href="#__codelineno-30-5"></a><span class="c1"># Then test bucket access using the generated credentials</span>
-<a id="__codelineno-30-6" name="__codelineno-30-6" href="#__codelineno-30-6"></a>aws<span class="w"> </span>s3<span class="w"> </span>ls<span class="w"> </span>s3://&lt;bucket-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-30-7" name="__codelineno-30-7" href="#__codelineno-30-7"></a><span class="w">    </span>--endpoint-url<span class="w"> </span>https://&lt;fb-s3-vip&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="c1"># Create the bucket under an existing object store account</span>
+<a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a>purefb<span class="w"> </span>bucket<span class="w"> </span>create<span class="w"> </span>&lt;bucket-name&gt;<span class="w"> </span>--account<span class="w"> </span>&lt;account-name&gt;
+<a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a>
+<a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a><span class="c1"># Create an access key for the account (GUI: Object Store → Users → Generate Access Key)</span>
+<a id="__codelineno-28-5" name="__codelineno-28-5" href="#__codelineno-28-5"></a><span class="c1"># Then test bucket access using the generated credentials</span>
+<a id="__codelineno-28-6" name="__codelineno-28-6" href="#__codelineno-28-6"></a>aws<span class="w"> </span>s3<span class="w"> </span>ls<span class="w"> </span>s3://&lt;bucket-name&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-28-7" name="__codelineno-28-7" href="#__codelineno-28-7"></a><span class="w">    </span>--endpoint-url<span class="w"> </span>https://&lt;fb-s3-vip&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>bucket-name created
-<a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a>Access Key ID: PSFBAK_1a2b3c4d5e6f7g8h
-<a id="__codelineno-31-3" name="__codelineno-31-3" href="#__codelineno-31-3"></a>Secret Access Key: 9i8j7k6l5m4n3o2p1q0r9s8t7u6v5w4x3y2z1a
-<a id="__codelineno-31-4" name="__codelineno-31-4" href="#__codelineno-31-4"></a>Bucket ARN: arn:aws:s3:::bucket-name
-<a id="__codelineno-31-5" name="__codelineno-31-5" href="#__codelineno-31-5"></a>
-<a id="__codelineno-31-6" name="__codelineno-31-6" href="#__codelineno-31-6"></a>An error occurred (InvalidAccessKeyId) when calling the ListBucket operation: The Access Key ID you provided does not exist in our records.
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>bucket-name created
+<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>Access Key ID: PSFBAK_1a2b3c4d5e6f7g8h
+<a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a>Secret Access Key: 9i8j7k6l5m4n3o2p1q0r9s8t7u6v5w4x3y2z1a
+<a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a>Bucket ARN: arn:aws:s3:::bucket-name
+<a id="__codelineno-29-5" name="__codelineno-29-5" href="#__codelineno-29-5"></a>
+<a id="__codelineno-29-6" name="__codelineno-29-6" href="#__codelineno-29-6"></a>An error occurred (InvalidAccessKeyId) when calling the ListBucket operation: The Access Key ID you provided does not exist in our records.
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9515,38 +9510,38 @@ Procedures reference covering Change Readiness, Maintenance Window, Post-Change 
 <h3 id="configure-array-to-array-replication">Configure Array-to-Array Replication<a class="headerlink" href="#configure-array-to-array-replication" title="Permanent link">&para;</a></h3>
 <p><img alt="Configure Array-to-Array Replication" src="../../../../../../assets/flashblade-proc-configure-array-to-array-replication.svg" /></p>
 <p>Set up asynchronous file system replication between two FlashBlade arrays for DR.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a><span class="c1"># Step 1 — Connect the remote FlashBlade array</span>
-<a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a>purefb<span class="w"> </span>array-connection<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-32-3" name="__codelineno-32-3" href="#__codelineno-32-3"></a><span class="w">    </span>--management-address<span class="w"> </span>&lt;remote-fb-mgmt-ip&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-32-4" name="__codelineno-32-4" href="#__codelineno-32-4"></a><span class="w">    </span>--replication-addresses<span class="w"> </span>&lt;remote-repl-ip&gt;
-<a id="__codelineno-32-5" name="__codelineno-32-5" href="#__codelineno-32-5"></a>
-<a id="__codelineno-32-6" name="__codelineno-32-6" href="#__codelineno-32-6"></a><span class="c1"># Step 2 — Create an outbound replica link for the file system</span>
-<a id="__codelineno-32-7" name="__codelineno-32-7" href="#__codelineno-32-7"></a>purefb<span class="w"> </span>fs-replica-link<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-32-8" name="__codelineno-32-8" href="#__codelineno-32-8"></a><span class="w">    </span>--local-fs<span class="w"> </span>&lt;fs-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-32-9" name="__codelineno-32-9" href="#__codelineno-32-9"></a><span class="w">    </span>--remote-fs<span class="w"> </span>&lt;remote-fs-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-32-10" name="__codelineno-32-10" href="#__codelineno-32-10"></a><span class="w">    </span>--remote-array<span class="w"> </span>&lt;remote-array-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-32-11" name="__codelineno-32-11" href="#__codelineno-32-11"></a><span class="w">    </span>--direction<span class="w"> </span>outbound
-<a id="__codelineno-32-12" name="__codelineno-32-12" href="#__codelineno-32-12"></a>
-<a id="__codelineno-32-13" name="__codelineno-32-13" href="#__codelineno-32-13"></a><span class="c1"># Monitor replication status and lag</span>
-<a id="__codelineno-32-14" name="__codelineno-32-14" href="#__codelineno-32-14"></a>purefb<span class="w"> </span>fs-replica-link<span class="w"> </span>list
+<div class="highlight"><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a><span class="c1"># Step 1 — Connect the remote FlashBlade array</span>
+<a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a>purefb<span class="w"> </span>array-connection<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-30-3" name="__codelineno-30-3" href="#__codelineno-30-3"></a><span class="w">    </span>--management-address<span class="w"> </span>&lt;remote-fb-mgmt-ip&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-30-4" name="__codelineno-30-4" href="#__codelineno-30-4"></a><span class="w">    </span>--replication-addresses<span class="w"> </span>&lt;remote-repl-ip&gt;
+<a id="__codelineno-30-5" name="__codelineno-30-5" href="#__codelineno-30-5"></a>
+<a id="__codelineno-30-6" name="__codelineno-30-6" href="#__codelineno-30-6"></a><span class="c1"># Step 2 — Create an outbound replica link for the file system</span>
+<a id="__codelineno-30-7" name="__codelineno-30-7" href="#__codelineno-30-7"></a>purefb<span class="w"> </span>fs-replica-link<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-30-8" name="__codelineno-30-8" href="#__codelineno-30-8"></a><span class="w">    </span>--local-fs<span class="w"> </span>&lt;fs-name&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-30-9" name="__codelineno-30-9" href="#__codelineno-30-9"></a><span class="w">    </span>--remote-fs<span class="w"> </span>&lt;remote-fs-name&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-30-10" name="__codelineno-30-10" href="#__codelineno-30-10"></a><span class="w">    </span>--remote-array<span class="w"> </span>&lt;remote-array-name&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-30-11" name="__codelineno-30-11" href="#__codelineno-30-11"></a><span class="w">    </span>--direction<span class="w"> </span>outbound
+<a id="__codelineno-30-12" name="__codelineno-30-12" href="#__codelineno-30-12"></a>
+<a id="__codelineno-30-13" name="__codelineno-30-13" href="#__codelineno-30-13"></a><span class="c1"># Monitor replication status and lag</span>
+<a id="__codelineno-30-14" name="__codelineno-30-14" href="#__codelineno-30-14"></a>purefb<span class="w"> </span>fs-replica-link<span class="w"> </span>list
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a>Creating array connection to 10.20.50.15...
-<a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a>Array connection created successfully.
-<a id="__codelineno-33-3" name="__codelineno-33-3" href="#__codelineno-33-3"></a>Connection ID: conn-7f3a9c2e
-<a id="__codelineno-33-4" name="__codelineno-33-4" href="#__codelineno-33-4"></a>Replication addresses: 10.20.50.16, 10.20.50.17
-<a id="__codelineno-33-5" name="__codelineno-33-5" href="#__codelineno-33-5"></a>
-<a id="__codelineno-33-6" name="__codelineno-33-6" href="#__codelineno-33-6"></a>Creating outbound replica link for filesystem 'data-vol-01'...
-<a id="__codelineno-33-7" name="__codelineno-33-7" href="#__codelineno-33-7"></a>Replica link created successfully.
-<a id="__codelineno-33-8" name="__codelineno-33-8" href="#__codelineno-33-8"></a>Link ID: link-4b2c1d9f
-<a id="__codelineno-33-9" name="__codelineno-33-9" href="#__codelineno-33-9"></a>Local filesystem: data-vol-01
-<a id="__codelineno-33-10" name="__codelineno-33-10" href="#__codelineno-33-10"></a>Remote filesystem: data-vol-01-replica
-<a id="__codelineno-33-11" name="__codelineno-33-11" href="#__codelineno-33-11"></a>Remote array: flashblade-dr-02
-<a id="__codelineno-33-12" name="__codelineno-33-12" href="#__codelineno-33-12"></a>Direction: outbound
-<a id="__codelineno-33-13" name="__codelineno-33-13" href="#__codelineno-33-13"></a>Status: Syncing
-<a id="__codelineno-33-14" name="__codelineno-33-14" href="#__codelineno-33-14"></a>
-<a id="__codelineno-33-15" name="__codelineno-33-15" href="#__codelineno-33-15"></a>Name                Local FS        Remote FS           Remote Array      Direction  Status    Lag (bytes)
-<a id="__codelineno-33-16" name="__codelineno-33-16" href="#__codelineno-33-16"></a>data-vol-01-link    data-vol-01     data-vol-01-replica flashblade-dr-02  outbound   Syncing   2147483648
-<a id="__codelineno-33-17" name="__codelineno-33-17" href="#__codelineno-33-17"></a>backup-vol-link     backup-vol      backup-replica      flashblade-dr-02  outbound   Idle      0
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>Creating array connection to 10.20.50.15...
+<a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a>Array connection created successfully.
+<a id="__codelineno-31-3" name="__codelineno-31-3" href="#__codelineno-31-3"></a>Connection ID: conn-7f3a9c2e
+<a id="__codelineno-31-4" name="__codelineno-31-4" href="#__codelineno-31-4"></a>Replication addresses: 10.20.50.16, 10.20.50.17
+<a id="__codelineno-31-5" name="__codelineno-31-5" href="#__codelineno-31-5"></a>
+<a id="__codelineno-31-6" name="__codelineno-31-6" href="#__codelineno-31-6"></a>Creating outbound replica link for filesystem 'data-vol-01'...
+<a id="__codelineno-31-7" name="__codelineno-31-7" href="#__codelineno-31-7"></a>Replica link created successfully.
+<a id="__codelineno-31-8" name="__codelineno-31-8" href="#__codelineno-31-8"></a>Link ID: link-4b2c1d9f
+<a id="__codelineno-31-9" name="__codelineno-31-9" href="#__codelineno-31-9"></a>Local filesystem: data-vol-01
+<a id="__codelineno-31-10" name="__codelineno-31-10" href="#__codelineno-31-10"></a>Remote filesystem: data-vol-01-replica
+<a id="__codelineno-31-11" name="__codelineno-31-11" href="#__codelineno-31-11"></a>Remote array: flashblade-dr-02
+<a id="__codelineno-31-12" name="__codelineno-31-12" href="#__codelineno-31-12"></a>Direction: outbound
+<a id="__codelineno-31-13" name="__codelineno-31-13" href="#__codelineno-31-13"></a>Status: Syncing
+<a id="__codelineno-31-14" name="__codelineno-31-14" href="#__codelineno-31-14"></a>
+<a id="__codelineno-31-15" name="__codelineno-31-15" href="#__codelineno-31-15"></a>Name                Local FS        Remote FS           Remote Array      Direction  Status    Lag (bytes)
+<a id="__codelineno-31-16" name="__codelineno-31-16" href="#__codelineno-31-16"></a>data-vol-01-link    data-vol-01     data-vol-01-replica flashblade-dr-02  outbound   Syncing   2147483648
+<a id="__codelineno-31-17" name="__codelineno-31-17" href="#__codelineno-31-17"></a>backup-vol-link     backup-vol      backup-replica      flashblade-dr-02  outbound   Idle      0
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9577,15 +9572,15 @@ Procedures reference covering Change Readiness, Maintenance Window, Post-Change 
 <h3 id="expand-a-file-system_1">Expand a File System<a class="headerlink" href="#expand-a-file-system_1" title="Permanent link">&para;</a></h3>
 <p><img alt="Expand a File System" src="../../../../../../assets/flashblade-proc-expand-a-file-system.svg" /></p>
 <p>Increase the provisioned size limit of an existing file system. Expansion is non-disruptive.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a><span class="c1"># Expand the file system to the new size</span>
-<a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a>purefb<span class="w"> </span>fs<span class="w"> </span>update<span class="w"> </span>&lt;name&gt;<span class="w"> </span>--size<span class="w"> </span>20T
-<a id="__codelineno-34-3" name="__codelineno-34-3" href="#__codelineno-34-3"></a>
-<a id="__codelineno-34-4" name="__codelineno-34-4" href="#__codelineno-34-4"></a><span class="c1"># Verify the updated provisioned size</span>
-<a id="__codelineno-34-5" name="__codelineno-34-5" href="#__codelineno-34-5"></a>purefb<span class="w"> </span>fs<span class="w"> </span>list<span class="w"> </span>&lt;name&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a><span class="c1"># Expand the file system to the new size</span>
+<a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a>purefb<span class="w"> </span>fs<span class="w"> </span>update<span class="w"> </span>&lt;name&gt;<span class="w"> </span>--size<span class="w"> </span>20T
+<a id="__codelineno-32-3" name="__codelineno-32-3" href="#__codelineno-32-3"></a>
+<a id="__codelineno-32-4" name="__codelineno-32-4" href="#__codelineno-32-4"></a><span class="c1"># Verify the updated provisioned size</span>
+<a id="__codelineno-32-5" name="__codelineno-32-5" href="#__codelineno-32-5"></a>purefb<span class="w"> </span>fs<span class="w"> </span>list<span class="w"> </span>&lt;name&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a>Filesystem updated. Name: &lt;name&gt;
-<a id="__codelineno-35-2" name="__codelineno-35-2" href="#__codelineno-35-2"></a>Name                    Provisioned     Used            Data Reduction  NFS Enabled     SMB Enabled
-<a id="__codelineno-35-3" name="__codelineno-35-3" href="#__codelineno-35-3"></a>&lt;name&gt;                  20T             4.2T            2.1x            True            True
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a>Filesystem updated. Name: &lt;name&gt;
+<a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a>Name                    Provisioned     Used            Data Reduction  NFS Enabled     SMB Enabled
+<a id="__codelineno-33-3" name="__codelineno-33-3" href="#__codelineno-33-3"></a>&lt;name&gt;                  20T             4.2T            2.1x            True            True
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9616,37 +9611,37 @@ Procedures reference covering Change Readiness, Maintenance Window, Post-Change 
 <h3 id="manage-quotas-user-and-group">Manage Quotas (User and Group)<a class="headerlink" href="#manage-quotas-user-and-group" title="Permanent link">&para;</a></h3>
 <p><img alt="Manage Quotas (User and Group)" src="../../../../../../assets/flashblade-proc-manage-quotas-user-and-group.svg" /></p>
 <p>Set per-user or per-group usage limits within a file system to prevent runaway consumption.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a><span class="c1"># Set a per-user quota limit (by UID)</span>
-<a id="__codelineno-36-2" name="__codelineno-36-2" href="#__codelineno-36-2"></a>purefb<span class="w"> </span>quota-user<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-36-3" name="__codelineno-36-3" href="#__codelineno-36-3"></a><span class="w">    </span>--file-system<span class="w"> </span>&lt;name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-36-4" name="__codelineno-36-4" href="#__codelineno-36-4"></a><span class="w">    </span>--uid<span class="w"> </span><span class="m">1001</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-36-5" name="__codelineno-36-5" href="#__codelineno-36-5"></a><span class="w">    </span>--quota-limit<span class="w"> </span>500G
-<a id="__codelineno-36-6" name="__codelineno-36-6" href="#__codelineno-36-6"></a>
-<a id="__codelineno-36-7" name="__codelineno-36-7" href="#__codelineno-36-7"></a><span class="c1"># Set a per-group quota limit (by GID)</span>
-<a id="__codelineno-36-8" name="__codelineno-36-8" href="#__codelineno-36-8"></a>purefb<span class="w"> </span>quota-group<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-36-9" name="__codelineno-36-9" href="#__codelineno-36-9"></a><span class="w">    </span>--file-system<span class="w"> </span>&lt;name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-36-10" name="__codelineno-36-10" href="#__codelineno-36-10"></a><span class="w">    </span>--gid<span class="w"> </span><span class="m">2000</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-36-11" name="__codelineno-36-11" href="#__codelineno-36-11"></a><span class="w">    </span>--quota-limit<span class="w"> </span>2T
-<a id="__codelineno-36-12" name="__codelineno-36-12" href="#__codelineno-36-12"></a>
-<a id="__codelineno-36-13" name="__codelineno-36-13" href="#__codelineno-36-13"></a><span class="c1"># List current user quotas for a file system</span>
-<a id="__codelineno-36-14" name="__codelineno-36-14" href="#__codelineno-36-14"></a>purefb<span class="w"> </span>quota-user<span class="w"> </span>list<span class="w"> </span>--file-system<span class="w"> </span>&lt;name&gt;
-<a id="__codelineno-36-15" name="__codelineno-36-15" href="#__codelineno-36-15"></a>
-<a id="__codelineno-36-16" name="__codelineno-36-16" href="#__codelineno-36-16"></a><span class="c1"># List current group quotas</span>
-<a id="__codelineno-36-17" name="__codelineno-36-17" href="#__codelineno-36-17"></a>purefb<span class="w"> </span>quota-group<span class="w"> </span>list<span class="w"> </span>--file-system<span class="w"> </span>&lt;name&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a><span class="c1"># Set a per-user quota limit (by UID)</span>
+<a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a>purefb<span class="w"> </span>quota-user<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-34-3" name="__codelineno-34-3" href="#__codelineno-34-3"></a><span class="w">    </span>--file-system<span class="w"> </span>&lt;name&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-34-4" name="__codelineno-34-4" href="#__codelineno-34-4"></a><span class="w">    </span>--uid<span class="w"> </span><span class="m">1001</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-34-5" name="__codelineno-34-5" href="#__codelineno-34-5"></a><span class="w">    </span>--quota-limit<span class="w"> </span>500G
+<a id="__codelineno-34-6" name="__codelineno-34-6" href="#__codelineno-34-6"></a>
+<a id="__codelineno-34-7" name="__codelineno-34-7" href="#__codelineno-34-7"></a><span class="c1"># Set a per-group quota limit (by GID)</span>
+<a id="__codelineno-34-8" name="__codelineno-34-8" href="#__codelineno-34-8"></a>purefb<span class="w"> </span>quota-group<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-34-9" name="__codelineno-34-9" href="#__codelineno-34-9"></a><span class="w">    </span>--file-system<span class="w"> </span>&lt;name&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-34-10" name="__codelineno-34-10" href="#__codelineno-34-10"></a><span class="w">    </span>--gid<span class="w"> </span><span class="m">2000</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-34-11" name="__codelineno-34-11" href="#__codelineno-34-11"></a><span class="w">    </span>--quota-limit<span class="w"> </span>2T
+<a id="__codelineno-34-12" name="__codelineno-34-12" href="#__codelineno-34-12"></a>
+<a id="__codelineno-34-13" name="__codelineno-34-13" href="#__codelineno-34-13"></a><span class="c1"># List current user quotas for a file system</span>
+<a id="__codelineno-34-14" name="__codelineno-34-14" href="#__codelineno-34-14"></a>purefb<span class="w"> </span>quota-user<span class="w"> </span>list<span class="w"> </span>--file-system<span class="w"> </span>&lt;name&gt;
+<a id="__codelineno-34-15" name="__codelineno-34-15" href="#__codelineno-34-15"></a>
+<a id="__codelineno-34-16" name="__codelineno-34-16" href="#__codelineno-34-16"></a><span class="c1"># List current group quotas</span>
+<a id="__codelineno-34-17" name="__codelineno-34-17" href="#__codelineno-34-17"></a>purefb<span class="w"> </span>quota-group<span class="w"> </span>list<span class="w"> </span>--file-system<span class="w"> </span>&lt;name&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a>Setting quota for user 1001 on file-system 'data-fs-01'...
-<a id="__codelineno-37-2" name="__codelineno-37-2" href="#__codelineno-37-2"></a>Quota limit set to 500G
-<a id="__codelineno-37-3" name="__codelineno-37-3" href="#__codelineno-37-3"></a>Setting quota for group 2000 on file-system 'data-fs-01'...
-<a id="__codelineno-37-4" name="__codelineno-37-4" href="#__codelineno-37-4"></a>Quota limit set to 2T
-<a id="__codelineno-37-5" name="__codelineno-37-5" href="#__codelineno-37-5"></a>User Quotas for file-system 'data-fs-01':
-<a id="__codelineno-37-6" name="__codelineno-37-6" href="#__codelineno-37-6"></a>UID      Quota Limit    Used       % Used
-<a id="__codelineno-37-7" name="__codelineno-37-7" href="#__codelineno-37-7"></a>1001     500G           187.3G     37.5%
-<a id="__codelineno-37-8" name="__codelineno-37-8" href="#__codelineno-37-8"></a>1002     1T             892.1G     89.2%
-<a id="__codelineno-37-9" name="__codelineno-37-9" href="#__codelineno-37-9"></a>1003     250G           45.2G      18.1%
-<a id="__codelineno-37-10" name="__codelineno-37-10" href="#__codelineno-37-10"></a>Group Quotas for file-system 'data-fs-01':
-<a id="__codelineno-37-11" name="__codelineno-37-11" href="#__codelineno-37-11"></a>GID      Quota Limit    Used       % Used
-<a id="__codelineno-37-12" name="__codelineno-37-12" href="#__codelineno-37-12"></a>2000     2T             1.6T       80.0%
-<a id="__codelineno-37-13" name="__codelineno-37-13" href="#__codelineno-37-13"></a>2001     5T             3.2T       64.0%
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a>Setting quota for user 1001 on file-system 'data-fs-01'...
+<a id="__codelineno-35-2" name="__codelineno-35-2" href="#__codelineno-35-2"></a>Quota limit set to 500G
+<a id="__codelineno-35-3" name="__codelineno-35-3" href="#__codelineno-35-3"></a>Setting quota for group 2000 on file-system 'data-fs-01'...
+<a id="__codelineno-35-4" name="__codelineno-35-4" href="#__codelineno-35-4"></a>Quota limit set to 2T
+<a id="__codelineno-35-5" name="__codelineno-35-5" href="#__codelineno-35-5"></a>User Quotas for file-system 'data-fs-01':
+<a id="__codelineno-35-6" name="__codelineno-35-6" href="#__codelineno-35-6"></a>UID      Quota Limit    Used       % Used
+<a id="__codelineno-35-7" name="__codelineno-35-7" href="#__codelineno-35-7"></a>1001     500G           187.3G     37.5%
+<a id="__codelineno-35-8" name="__codelineno-35-8" href="#__codelineno-35-8"></a>1002     1T             892.1G     89.2%
+<a id="__codelineno-35-9" name="__codelineno-35-9" href="#__codelineno-35-9"></a>1003     250G           45.2G      18.1%
+<a id="__codelineno-35-10" name="__codelineno-35-10" href="#__codelineno-35-10"></a>Group Quotas for file-system 'data-fs-01':
+<a id="__codelineno-35-11" name="__codelineno-35-11" href="#__codelineno-35-11"></a>GID      Quota Limit    Used       % Used
+<a id="__codelineno-35-12" name="__codelineno-35-12" href="#__codelineno-35-12"></a>2000     2T             1.6T       80.0%
+<a id="__codelineno-35-13" name="__codelineno-35-13" href="#__codelineno-35-13"></a>2001     5T             3.2T       64.0%
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9710,7 +9705,7 @@ Procedures reference covering Change Readiness, Maintenance Window, Post-Change 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 05:03:26 UTC"><span class="timeago" datetime="2026-12-01T05:03:26+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 05:03:26 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 16:28:12 UTC"><span class="timeago" datetime="2026-12-01T16:28:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 16:28:12 UTC">2026-12-01</span>
   </span>
 
     
