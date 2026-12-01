@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "FlashBlade — Authentication", "url": "https://chrisanastasiadis.com/storage/products/pure/flashblade/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Authentication reference covering Authentication Mechanisms Summary, Local Account Management, Active Directory Integration, LDAP Integration (Non-AD)...", "dateModified": "2026-11-30", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "FlashBlade — Authentication", "url": "https://chrisanastasiadis.com/storage/products/pure/flashblade/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Authentication reference covering Authentication Mechanisms Summary, Local Account Management, Active Directory Integration, LDAP Integration (Non-AD)...", "dateModified": "2026-12-01", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -8467,68 +8467,15 @@ Authentication reference covering Authentication Mechanisms Summary, Local Accou
 <hr />
 <h2 id="local-account-management">Local Account Management<a class="headerlink" href="#local-account-management" title="Permanent link">&para;</a></h2>
 <p>Local accounts are stored on the FlashBlade itself and do not depend on any external directory service. Use local accounts for the break-glass emergency admin account and for initial array setup before AD or SAML is configured.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># List all local admin accounts and their roles</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>purefb<span class="w"> </span>admin<span class="w"> </span>list
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Create a named local admin account</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>purefb<span class="w"> </span>admin<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">    </span>--name<span class="w"> </span>s.jones<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">    </span>--role<span class="w"> </span>array_admin
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Create a storage operations account (lower privilege)</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>purefb<span class="w"> </span>admin<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">    </span>--name<span class="w"> </span>p.smith<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">    </span>--role<span class="w"> </span>storage_admin
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># Create a read-only account for monitoring tools</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>purefb<span class="w"> </span>admin<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">    </span>--name<span class="w"> </span>svc-monitoring<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">    </span>--role<span class="w"> </span><span class="nb">readonly</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="c1"># Set or change a password for an account</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>purefb<span class="w"> </span>admin<span class="w"> </span>update<span class="w"> </span>--name<span class="w"> </span>s.jones<span class="w"> </span>--password
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="c1"># Enter password at the prompt — passwords are not echoed</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="c1"># Delete a local account that is no longer needed</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>purefb<span class="w"> </span>admin<span class="w"> </span>delete<span class="w"> </span>--name<span class="w"> </span>old-admin
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Name            Role            Created                 Last Login
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>s.jones         array_admin     2024-01-15T09:22:14Z    2024-01-18T14:33:02Z
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>p.smith         storage_admin   2024-01-15T09:24:51Z    2024-01-17T11:05:18Z
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>svc-monitoring  readonly        2024-01-15T09:26:33Z    2024-01-18T16:42:19Z
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>pureuser        array_admin     2023-11-02T08:15:00Z    2024-01-18T17:01:45Z
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>Admin account 's.jones' created successfully.
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>Admin account 'p.smith' created successfully.
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>Admin account 'svc-monitoring' created successfully.
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>Password updated for admin account 's.jones'.
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>Admin account 'old-admin' deleted successfully.
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Admin account 's.jones' already exists</code></td>
-<td>Use <code>purefb admin update</code> instead of <code>create</code> if modifying an existing account.</td>
-</tr>
-<tr>
-<td><code>Error: Invalid role 'storage_admin'. Valid roles are: array_admin, storage_admin, readonly</code></td>
-<td>Verify the role name matches exactly; use <code>purefb admin list-roles</code> to see all available roles.</td>
-</tr>
-<tr>
-<td><code>Error: Cannot delete account 'pureuser': default system account cannot be removed</code></td>
-<td>Only delete custom-created admin accounts; system default accounts cannot be deleted.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Commands that created and deleted administrators removed</p>
+<p>The old block listed accounts, then created three. <strong>One had full admin access.</strong> It also started a password change and <strong>deleted an administrator account</strong>. If anyone used it, keep any open admin session open. Test sign-in from a <strong>separate</strong> session, and make sure another approved administrator can sign in. Check every account, role and token, and what used anything that was deleted. <strong>Don't recreate or delete anything to undo it.</strong> Keep the logs, and contact Pure support. Find out what uses each token before you change it. Give each app its own account with only the access it needs, and use a secure way to store its token. Don't print it or put it in logs. <strong>Never delete a token or account just because it looks old or unused, or to clear an error.</strong> Make one approved change at a time, and test backups and monitoring afterwards. This is general safety guidance. It wasn't checked against a vendor guide.</p>
 </div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># List administrator accounts (this command wasn't checked against a Pure guide)</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>purefb<span class="w"> </span>admin<span class="w"> </span>list
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
+</code></pre></div>
 <p><strong>Roles reference:</strong></p>
 <table>
 <thead>
@@ -8943,49 +8890,9 @@ Authentication reference covering Authentication Mechanisms Summary, Local Accou
 <hr />
 <h2 id="api-token-management">API Token Management<a class="headerlink" href="#api-token-management" title="Permanent link">&para;</a></h2>
 <p>API tokens authenticate REST API calls and CLI sessions for automation, monitoring, and backup integrations. Each admin account can have one API token. Tokens do not expire by default — rotate them on a defined schedule and revoke immediately when a service account is decommissioned.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># List all accounts and show their API token status</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>purefb<span class="w"> </span>admin<span class="w"> </span>apitoken<span class="w"> </span>list
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="c1"># Create an API token for an admin account</span>
-<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>purefb<span class="w"> </span>admin<span class="w"> </span>apitoken<span class="w"> </span>create<span class="w"> </span>--name<span class="w"> </span>svc-veeam
-<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a><span class="c1"># Output:</span>
-<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a><span class="c1">#   api_token: &lt;token_value&gt;</span>
-<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a><span class="c1"># Save the token immediately — it is shown only at creation and cannot be retrieved later</span>
-<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a>
-<a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a><span class="c1"># Revoke an API token without deleting the account</span>
-<a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a>purefb<span class="w"> </span>admin<span class="w"> </span>apitoken<span class="w"> </span>delete<span class="w"> </span>--name<span class="w"> </span>svc-old-monitoring
-<a id="__codelineno-18-12" name="__codelineno-18-12" href="#__codelineno-18-12"></a>
-<a id="__codelineno-18-13" name="__codelineno-18-13" href="#__codelineno-18-13"></a><span class="c1"># Delete an account and its token</span>
-<a id="__codelineno-18-14" name="__codelineno-18-14" href="#__codelineno-18-14"></a>purefb<span class="w"> </span>admin<span class="w"> </span>delete<span class="w"> </span>--name<span class="w"> </span>svc-decommissioned
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>Name                 Created                  Expires                 Last Used
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>svc-veeam            2024-01-15T09:22:14Z     2025-01-15T09:22:14Z    2024-01-18T14:33:22Z
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>svc-monitoring       2023-11-02T16:45:30Z     2024-11-02T16:45:30Z    2024-01-10T08:15:09Z
-<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>svc-backup-legacy    2023-06-20T11:12:05Z     2024-06-20T11:12:05Z    Never
-<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>api_token: 8f4a9c2b-7e1d-4f6a-9k3m-2p5q8r1s9t0u
-<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>(no output — command completes silently)
-<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: API token 'svc-old-monitoring' not found</code></td>
-<td>Verify the token name with <code>purefb admin apitoken list</code> before attempting deletion.</td>
-</tr>
-<tr>
-<td><code>Error: Account 'svc-decommissioned' is in use by active sessions</code></td>
-<td>Revoke all active API tokens for the account before deletion using <code>purefb admin apitoken delete</code>.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Commands that showed or deleted tokens and deleted an account removed</p>
+<p>The old block listed tokens, created and <strong>showed a new one</strong>, then <strong>deleted another token and an account</strong>. If anyone used it, check the accounts and tokens, and what used anything that was deleted. If a secret may have been exposed, <strong>contact the security team straight away and let them lead</strong>. Keep the logs, and don't copy or share it. Deleting your copy doesn't make it safe again. <strong>Don't recreate or delete anything to undo it.</strong> Contact Pure support. Find out what uses each token before you change it. Give each app its own account with only the access it needs, and use a secure way to store its token. Don't print it or put it in logs. <strong>Never delete a token or account just because it looks old or unused, or to clear an error.</strong> Make one approved change at a time, and test backups and monitoring afterwards. This is general safety guidance. It wasn't checked against a vendor guide.</p>
 </div>
 <p><strong>Service account token standards:</strong></p>
 <table>
@@ -9024,64 +8931,71 @@ Authentication reference covering Authentication Mechanisms Summary, Local Accou
 </tr>
 </tbody>
 </table>
-<p><strong>Rotation procedure:</strong></p>
+<div class="admonition danger">
+<p class="admonition-title">Don't use the old token replacement steps</p>
+<p>The old steps said that a new token <strong>replaces the old one</strong>, so backups and monitoring could stop before they were updated. They then said to delete the old token. <strong>If it had already been replaced, this could delete the new one.</strong> We haven't confirmed this with a Pure guide. If someone followed these steps, check backups, monitoring and every token. <strong>Don't create or delete another token</strong> until Pure support has checked. Keep the logs. If a token may have been exposed, <strong>contact the security team straight away and let them lead</strong>.</p>
+</div>
+<p><strong>Plan a token replacement safely:</strong></p>
 <ol>
-<li>Create a new API token for the service account: <code>purefb admin apitoken create --name &lt;account&gt;</code></li>
-<li>Update the token in the consuming system (Veeam plugin, monitoring tool, etc.)</li>
-<li>Verify the new token works by running a test API call</li>
-<li>Revoke the old token: <code>purefb admin apitoken delete --name &lt;account&gt;</code> (this overwrites the existing token — step 1 already replaced it, so deletion in this context means the old value is gone after step 1)</li>
+<li>Find <strong>everything</strong> that uses the token, and make sure another approved administrator can sign in.</li>
+<li>Check the guide for your exact version, and ask Pure support <strong>whether the old token stops working straight away</strong>. Ask what you can do if the new one doesn't work.</li>
+<li>Agree on a time with the backup, monitoring and security teams. Get approval, and have tested backups and other alerts ready.</li>
+<li>Use a secure way to create and store the token. <strong>Never print it or put it in commands or logs.</strong></li>
+<li>Update and test <strong>every</strong> system. Run a test backup, and have the backup team test a restore in a safe, separate place.</li>
+<li><strong>Don't run a delete command just to finish the replacement.</strong> First, have Pure support confirm exactly which token it would remove.</li>
 </ol>
+<p>This is general safety guidance, not a Pure procedure.</p>
 <p><strong>Authenticating with an API token (REST API example):</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="c1"># Use x-auth-token header for API calls</span>
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>curl<span class="w"> </span>-s<span class="w"> </span>-k<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="w">    </span>-X<span class="w"> </span>GET<span class="w"> </span><span class="s2">"https://&lt;fb-management-ip&gt;/api/2.12/arrays"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a><span class="w">    </span>-H<span class="w"> </span><span class="s2">"x-auth-token: &lt;api_token&gt;"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>.
-<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a>
-<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a><span class="c1"># Or log in with username/password to get a session token, then use it</span>
-<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a>curl<span class="w"> </span>-s<span class="w"> </span>-k<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"https://&lt;fb-management-ip&gt;/api/login"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a><span class="w">    </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-20-9" name="__codelineno-20-9" href="#__codelineno-20-9"></a><span class="w">    </span>-d<span class="w"> </span><span class="s1">'{"username":"pureuser","password":"&lt;password&gt;"}'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-20-10" name="__codelineno-20-10" href="#__codelineno-20-10"></a><span class="w">    </span>-c<span class="w"> </span>/tmp/fb_session.txt
-<a id="__codelineno-20-11" name="__codelineno-20-11" href="#__codelineno-20-11"></a>
-<a id="__codelineno-20-12" name="__codelineno-20-12" href="#__codelineno-20-12"></a>curl<span class="w"> </span>-s<span class="w"> </span>-k<span class="w"> </span><span class="s2">"https://&lt;fb-management-ip&gt;/api/2.12/filesystems"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-20-13" name="__codelineno-20-13" href="#__codelineno-20-13"></a><span class="w">    </span>-b<span class="w"> </span>/tmp/fb_session.txt<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>.
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># Use x-auth-token header for API calls</span>
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>curl<span class="w"> </span>-s<span class="w"> </span>-k<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="w">    </span>-X<span class="w"> </span>GET<span class="w"> </span><span class="s2">"https://&lt;fb-management-ip&gt;/api/2.12/arrays"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="w">    </span>-H<span class="w"> </span><span class="s2">"x-auth-token: &lt;api_token&gt;"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>.
+<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>
+<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a><span class="c1"># Or log in with username/password to get a session token, then use it</span>
+<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a>curl<span class="w"> </span>-s<span class="w"> </span>-k<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"https://&lt;fb-management-ip&gt;/api/login"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a><span class="w">    </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a><span class="w">    </span>-d<span class="w"> </span><span class="s1">'{"username":"pureuser","password":"&lt;password&gt;"}'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a><span class="w">    </span>-c<span class="w"> </span>/tmp/fb_session.txt
+<a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a>
+<a id="__codelineno-18-12" name="__codelineno-18-12" href="#__codelineno-18-12"></a>curl<span class="w"> </span>-s<span class="w"> </span>-k<span class="w"> </span><span class="s2">"https://&lt;fb-management-ip&gt;/api/2.12/filesystems"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-18-13" name="__codelineno-18-13" href="#__codelineno-18-13"></a><span class="w">    </span>-b<span class="w"> </span>/tmp/fb_session.txt<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>.
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>{
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>  "items": [
-<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>    {
-<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a>      "name": "FB-M20R2-1",
-<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a>      "id": "12345678-1234-5678-90ab-cdef12345678",
-<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a>      "version": "4.2.1",
-<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a>      "status": "healthy",
-<a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a>      "capacity": 107374182400
-<a id="__codelineno-21-9" name="__codelineno-21-9" href="#__codelineno-21-9"></a>    }
-<a id="__codelineno-21-10" name="__codelineno-21-10" href="#__codelineno-21-10"></a>  ],
-<a id="__codelineno-21-11" name="__codelineno-21-11" href="#__codelineno-21-11"></a>  "continuation_token": null
-<a id="__codelineno-21-12" name="__codelineno-21-12" href="#__codelineno-21-12"></a>}
-<a id="__codelineno-21-13" name="__codelineno-21-13" href="#__codelineno-21-13"></a>{
-<a id="__codelineno-21-14" name="__codelineno-21-14" href="#__codelineno-21-14"></a>  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-<a id="__codelineno-21-15" name="__codelineno-21-15" href="#__codelineno-21-15"></a>  "username": "pureuser",
-<a id="__codelineno-21-16" name="__codelineno-21-16" href="#__codelineno-21-16"></a>  "api_token": "T-1a2b3c4d5e6f7g8h9i0j"
-<a id="__codelineno-21-17" name="__codelineno-21-17" href="#__codelineno-21-17"></a>}
-<a id="__codelineno-21-18" name="__codelineno-21-18" href="#__codelineno-21-18"></a>{
-<a id="__codelineno-21-19" name="__codelineno-21-19" href="#__codelineno-21-19"></a>  "items": [
-<a id="__codelineno-21-20" name="__codelineno-21-20" href="#__codelineno-21-20"></a>    {
-<a id="__codelineno-21-21" name="__codelineno-21-21" href="#__codelineno-21-21"></a>      "name": "fs-prod-01",
-<a id="__codelineno-21-22" name="__codelineno-21-22" href="#__codelineno-21-22"></a>      "id": "87654321-4321-8765-ba09-fedcba987654",
-<a id="__codelineno-21-23" name="__codelineno-21-23" href="#__codelineno-21-23"></a>      "provisioned": 1099511627776,
-<a id="__codelineno-21-24" name="__codelineno-21-24" href="#__codelineno-21-24"></a>      "used": 549755813888,
-<a id="__codelineno-21-25" name="__codelineno-21-25" href="#__codelineno-21-25"></a>      "status": "available"
-<a id="__codelineno-21-26" name="__codelineno-21-26" href="#__codelineno-21-26"></a>    },
-<a id="__codelineno-21-27" name="__codelineno-21-27" href="#__codelineno-21-27"></a>    {
-<a id="__codelineno-21-28" name="__codelineno-21-28" href="#__codelineno-21-28"></a>      "name": "fs-backup-02",
-<a id="__codelineno-21-29" name="__codelineno-21-29" href="#__codelineno-21-29"></a>      "id": "11223344-5566-7788-99aa-bbccddeeff00",
-<a id="__codelineno-21-30" name="__codelineno-21-30" href="#__codelineno-21-30"></a>      "provisioned": 549755813888,
-<a id="__codelineno-21-31" name="__codelineno-21-31" href="#__codelineno-21-31"></a>      "used": 274877906944,
-<a id="__codelineno-21-32" name="__codelineno-21-32" href="#__codelineno-21-32"></a>      "status": "available"
-<a id="__codelineno-21-33" name="__codelineno-21-33" href="#__codelineno-21-33"></a>    }
-<a id="__codelineno-21-34" name="__codelineno-21-34" href="#__codelineno-21-34"></a>  ],
-<a id="__codelineno-21-35" name="__codelineno-21-35" href="#__codelineno-21-35"></a>  "continuation_token": null
-<a id="__codelineno-21-36" name="__codelineno-21-36" href="#__codelineno-21-36"></a>}
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>{
+<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>  "items": [
+<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>    {
+<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>      "name": "FB-M20R2-1",
+<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>      "id": "12345678-1234-5678-90ab-cdef12345678",
+<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>      "version": "4.2.1",
+<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a>      "status": "healthy",
+<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a>      "capacity": 107374182400
+<a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a>    }
+<a id="__codelineno-19-10" name="__codelineno-19-10" href="#__codelineno-19-10"></a>  ],
+<a id="__codelineno-19-11" name="__codelineno-19-11" href="#__codelineno-19-11"></a>  "continuation_token": null
+<a id="__codelineno-19-12" name="__codelineno-19-12" href="#__codelineno-19-12"></a>}
+<a id="__codelineno-19-13" name="__codelineno-19-13" href="#__codelineno-19-13"></a>{
+<a id="__codelineno-19-14" name="__codelineno-19-14" href="#__codelineno-19-14"></a>  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+<a id="__codelineno-19-15" name="__codelineno-19-15" href="#__codelineno-19-15"></a>  "username": "pureuser",
+<a id="__codelineno-19-16" name="__codelineno-19-16" href="#__codelineno-19-16"></a>  "api_token": "T-1a2b3c4d5e6f7g8h9i0j"
+<a id="__codelineno-19-17" name="__codelineno-19-17" href="#__codelineno-19-17"></a>}
+<a id="__codelineno-19-18" name="__codelineno-19-18" href="#__codelineno-19-18"></a>{
+<a id="__codelineno-19-19" name="__codelineno-19-19" href="#__codelineno-19-19"></a>  "items": [
+<a id="__codelineno-19-20" name="__codelineno-19-20" href="#__codelineno-19-20"></a>    {
+<a id="__codelineno-19-21" name="__codelineno-19-21" href="#__codelineno-19-21"></a>      "name": "fs-prod-01",
+<a id="__codelineno-19-22" name="__codelineno-19-22" href="#__codelineno-19-22"></a>      "id": "87654321-4321-8765-ba09-fedcba987654",
+<a id="__codelineno-19-23" name="__codelineno-19-23" href="#__codelineno-19-23"></a>      "provisioned": 1099511627776,
+<a id="__codelineno-19-24" name="__codelineno-19-24" href="#__codelineno-19-24"></a>      "used": 549755813888,
+<a id="__codelineno-19-25" name="__codelineno-19-25" href="#__codelineno-19-25"></a>      "status": "available"
+<a id="__codelineno-19-26" name="__codelineno-19-26" href="#__codelineno-19-26"></a>    },
+<a id="__codelineno-19-27" name="__codelineno-19-27" href="#__codelineno-19-27"></a>    {
+<a id="__codelineno-19-28" name="__codelineno-19-28" href="#__codelineno-19-28"></a>      "name": "fs-backup-02",
+<a id="__codelineno-19-29" name="__codelineno-19-29" href="#__codelineno-19-29"></a>      "id": "11223344-5566-7788-99aa-bbccddeeff00",
+<a id="__codelineno-19-30" name="__codelineno-19-30" href="#__codelineno-19-30"></a>      "provisioned": 549755813888,
+<a id="__codelineno-19-31" name="__codelineno-19-31" href="#__codelineno-19-31"></a>      "used": 274877906944,
+<a id="__codelineno-19-32" name="__codelineno-19-32" href="#__codelineno-19-32"></a>      "status": "available"
+<a id="__codelineno-19-33" name="__codelineno-19-33" href="#__codelineno-19-33"></a>    }
+<a id="__codelineno-19-34" name="__codelineno-19-34" href="#__codelineno-19-34"></a>  ],
+<a id="__codelineno-19-35" name="__codelineno-19-35" href="#__codelineno-19-35"></a>  "continuation_token": null
+<a id="__codelineno-19-36" name="__codelineno-19-36" href="#__codelineno-19-36"></a>}
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9111,47 +9025,47 @@ Authentication reference covering Authentication Mechanisms Summary, Local Accou
 <hr />
 <h2 id="authentication-audit-and-review">Authentication Audit and Review<a class="headerlink" href="#authentication-audit-and-review" title="Permanent link">&para;</a></h2>
 <p>Run the following checks quarterly and before any access control review:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="c1"># List all local accounts and their roles</span>
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>purefb<span class="w"> </span>admin<span class="w"> </span>list
-<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>
-<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a><span class="c1"># List all API tokens and their last-used timestamps</span>
-<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a>purefb<span class="w"> </span>admin<span class="w"> </span>apitoken<span class="w"> </span>list
-<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a>
-<a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a><span class="c1"># Review AD/LDAP group-to-role mappings</span>
-<a id="__codelineno-22-8" name="__codelineno-22-8" href="#__codelineno-22-8"></a>purefb<span class="w"> </span>admin<span class="w"> </span>list<span class="w"> </span>--groups
-<a id="__codelineno-22-9" name="__codelineno-22-9" href="#__codelineno-22-9"></a>
-<a id="__codelineno-22-10" name="__codelineno-22-10" href="#__codelineno-22-10"></a><span class="c1"># Review directory service configuration</span>
-<a id="__codelineno-22-11" name="__codelineno-22-11" href="#__codelineno-22-11"></a>purefb<span class="w"> </span>directory-service<span class="w"> </span>list
-<a id="__codelineno-22-12" name="__codelineno-22-12" href="#__codelineno-22-12"></a>
-<a id="__codelineno-22-13" name="__codelineno-22-13" href="#__codelineno-22-13"></a><span class="c1"># Check audit log for recent authentication events</span>
-<a id="__codelineno-22-14" name="__codelineno-22-14" href="#__codelineno-22-14"></a>purefb<span class="w"> </span>audit<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"login\|auth\|token"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-40
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="c1"># List all local accounts and their roles</span>
+<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>purefb<span class="w"> </span>admin<span class="w"> </span>list
+<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>
+<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a><span class="c1"># List all API tokens and their last-used timestamps</span>
+<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a>purefb<span class="w"> </span>admin<span class="w"> </span>apitoken<span class="w"> </span>list
+<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a>
+<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a><span class="c1"># Review AD/LDAP group-to-role mappings</span>
+<a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a>purefb<span class="w"> </span>admin<span class="w"> </span>list<span class="w"> </span>--groups
+<a id="__codelineno-20-9" name="__codelineno-20-9" href="#__codelineno-20-9"></a>
+<a id="__codelineno-20-10" name="__codelineno-20-10" href="#__codelineno-20-10"></a><span class="c1"># Review directory service configuration</span>
+<a id="__codelineno-20-11" name="__codelineno-20-11" href="#__codelineno-20-11"></a>purefb<span class="w"> </span>directory-service<span class="w"> </span>list
+<a id="__codelineno-20-12" name="__codelineno-20-12" href="#__codelineno-20-12"></a>
+<a id="__codelineno-20-13" name="__codelineno-20-13" href="#__codelineno-20-13"></a><span class="c1"># Check audit log for recent authentication events</span>
+<a id="__codelineno-20-14" name="__codelineno-20-14" href="#__codelineno-20-14"></a>purefb<span class="w"> </span>audit<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"login\|auth\|token"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-40
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>Name                          Role
-<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>admin                         storage_admin
-<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>backup_svc                    storage_operator
-<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a>monitoring_user               storage_reader
-<a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a>audit_admin                   audit_admin
-<a id="__codelineno-23-6" name="__codelineno-23-6" href="#__codelineno-23-6"></a>
-<a id="__codelineno-23-7" name="__codelineno-23-7" href="#__codelineno-23-7"></a>Name                          Created                    Last Used
-<a id="__codelineno-23-8" name="__codelineno-23-8" href="#__codelineno-23-8"></a>token_monitoring_01           2024-01-15T08:22:14Z       2024-01-18T14:33:52Z
-<a id="__codelineno-23-9" name="__codelineno-23-9" href="#__codelineno-23-9"></a>token_backup_daily            2024-01-10T10:45:30Z       2024-01-18T09:15:22Z
-<a id="__codelineno-23-10" name="__codelineno-23-10" href="#__codelineno-23-10"></a>token_api_integration         2023-11-22T16:18:09Z       2024-01-17T23:42:18Z
-<a id="__codelineno-23-11" name="__codelineno-23-11" href="#__codelineno-23-11"></a>
-<a id="__codelineno-23-12" name="__codelineno-23-12" href="#__codelineno-23-12"></a>Group Name                    Role Mapping
-<a id="__codelineno-23-13" name="__codelineno-23-13" href="#__codelineno-23-13"></a>LDAP_Storage_Admins          storage_admin
-<a id="__codelineno-23-14" name="__codelineno-23-14" href="#__codelineno-23-14"></a>LDAP_Backup_Operators        storage_operator
-<a id="__codelineno-23-15" name="__codelineno-23-15" href="#__codelineno-23-15"></a>AD_Audit_Team                audit_admin
-<a id="__codelineno-23-16" name="__codelineno-23-16" href="#__codelineno-23-16"></a>
-<a id="__codelineno-23-17" name="__codelineno-23-17" href="#__codelineno-23-17"></a>Directory Service             Status              Type
-<a id="__codelineno-23-18" name="__codelineno-23-18" href="#__codelineno-23-18"></a>ldap.corp.local               connected           LDAP
-<a id="__codelineno-23-19" name="__codelineno-23-19" href="#__codelineno-23-19"></a>ad.internal.example.com       connected           Active Directory
-<a id="__codelineno-23-20" name="__codelineno-23-20" href="#__codelineno-23-20"></a>
-<a id="__codelineno-23-21" name="__codelineno-23-21" href="#__codelineno-23-21"></a>Time                          User                Event Type              Details
-<a id="__codelineno-23-22" name="__codelineno-23-22" href="#__codelineno-23-22"></a>2024-01-18T14:33:52Z          monitoring_user     token_auth_success      API token authenticated
-<a id="__codelineno-23-23" name="__codelineno-23-23" href="#__codelineno-23-23"></a>2024-01-18T14:22:18Z          admin               login_success           Web UI login from 192.168.1.45
-<a id="__codelineno-23-24" name="__codelineno-23-24" href="#__codelineno-23-24"></a>2024-01-18T13:55:41Z          backup_svc          token_auth_success      API token authenticated
-<a id="__codelineno-23-25" name="__codelineno-23-25" href="#__codelineno-23-25"></a>2024-01-18T12:10:33Z          audit_admin         login_success           Web UI login from 10.50.22.88
-<a id="__codelineno-23-26" name="__codelineno-23-26" href="#__codelineno-23-26"></a>2024-01-18T11:44:22Z          unknown_user        login_failure           Invalid credentials attempted
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>Name                          Role
+<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>admin                         storage_admin
+<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>backup_svc                    storage_operator
+<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a>monitoring_user               storage_reader
+<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a>audit_admin                   audit_admin
+<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a>
+<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a>Name                          Created                    Last Used
+<a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a>token_monitoring_01           2024-01-15T08:22:14Z       2024-01-18T14:33:52Z
+<a id="__codelineno-21-9" name="__codelineno-21-9" href="#__codelineno-21-9"></a>token_backup_daily            2024-01-10T10:45:30Z       2024-01-18T09:15:22Z
+<a id="__codelineno-21-10" name="__codelineno-21-10" href="#__codelineno-21-10"></a>token_api_integration         2023-11-22T16:18:09Z       2024-01-17T23:42:18Z
+<a id="__codelineno-21-11" name="__codelineno-21-11" href="#__codelineno-21-11"></a>
+<a id="__codelineno-21-12" name="__codelineno-21-12" href="#__codelineno-21-12"></a>Group Name                    Role Mapping
+<a id="__codelineno-21-13" name="__codelineno-21-13" href="#__codelineno-21-13"></a>LDAP_Storage_Admins          storage_admin
+<a id="__codelineno-21-14" name="__codelineno-21-14" href="#__codelineno-21-14"></a>LDAP_Backup_Operators        storage_operator
+<a id="__codelineno-21-15" name="__codelineno-21-15" href="#__codelineno-21-15"></a>AD_Audit_Team                audit_admin
+<a id="__codelineno-21-16" name="__codelineno-21-16" href="#__codelineno-21-16"></a>
+<a id="__codelineno-21-17" name="__codelineno-21-17" href="#__codelineno-21-17"></a>Directory Service             Status              Type
+<a id="__codelineno-21-18" name="__codelineno-21-18" href="#__codelineno-21-18"></a>ldap.corp.local               connected           LDAP
+<a id="__codelineno-21-19" name="__codelineno-21-19" href="#__codelineno-21-19"></a>ad.internal.example.com       connected           Active Directory
+<a id="__codelineno-21-20" name="__codelineno-21-20" href="#__codelineno-21-20"></a>
+<a id="__codelineno-21-21" name="__codelineno-21-21" href="#__codelineno-21-21"></a>Time                          User                Event Type              Details
+<a id="__codelineno-21-22" name="__codelineno-21-22" href="#__codelineno-21-22"></a>2024-01-18T14:33:52Z          monitoring_user     token_auth_success      API token authenticated
+<a id="__codelineno-21-23" name="__codelineno-21-23" href="#__codelineno-21-23"></a>2024-01-18T14:22:18Z          admin               login_success           Web UI login from 192.168.1.45
+<a id="__codelineno-21-24" name="__codelineno-21-24" href="#__codelineno-21-24"></a>2024-01-18T13:55:41Z          backup_svc          token_auth_success      API token authenticated
+<a id="__codelineno-21-25" name="__codelineno-21-25" href="#__codelineno-21-25"></a>2024-01-18T12:10:33Z          audit_admin         login_success           Web UI login from 10.50.22.88
+<a id="__codelineno-21-26" name="__codelineno-21-26" href="#__codelineno-21-26"></a>2024-01-18T11:44:22Z          unknown_user        login_failure           Invalid credentials attempted
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9223,7 +9137,7 @@ Authentication reference covering Authentication Mechanisms Summary, Local Accou
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 05:23:46 UTC"><span class="timeago" datetime="2026-11-30T05:23:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 05:23:46 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 15:51:55 UTC"><span class="timeago" datetime="2026-12-01T15:51:55+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 15:51:55 UTC">2026-12-01</span>
   </span>
 
     

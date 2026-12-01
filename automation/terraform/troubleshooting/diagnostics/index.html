@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Terraform — Diagnostics", "url": "https://chrisanastasiadis.com/automation/terraform/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Terraform diagnostic commands: enable TF_LOG trace logging, inspect plan output as JSON, audit state with terraform state commands, debug provider...", "dateModified": "2026-11-30", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Terraform — Diagnostics", "url": "https://chrisanastasiadis.com/automation/terraform/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Terraform diagnostic commands: enable TF_LOG trace logging, inspect plan output as JSON, audit state with terraform state commands, debug provider...", "dateModified": "2026-12-01", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -7480,104 +7480,24 @@ Terraform diagnostic commands: enable TF_LOG trace logging, inspect plan output 
 </div>
 <hr />
 <h2 id="step-3-debug-provider-authentication">Step 3 — Debug provider authentication<a class="headerlink" href="#step-3-debug-provider-authentication" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># List provider plugins installed in the working directory</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>terraform<span class="w"> </span>providers
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Check which credentials are configured in environment variables</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># AWS:</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>env<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"AWS_ACCESS_KEY|AWS_SECRET|AWS_SESSION_TOKEN|AWS_PROFILE|AWS_REGION"</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>aws<span class="w"> </span>sts<span class="w"> </span>get-caller-identity<span class="w">    </span><span class="c1"># Verify the identity Terraform will use</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="c1"># Azure:</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>env<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"ARM_CLIENT|ARM_TENANT|ARM_SUBSCRIPTION|ARM_USE_MSI"</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>az<span class="w"> </span>account<span class="w"> </span>show<span class="w">                </span><span class="c1"># Verify Azure identity</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="c1"># GCP:</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>env<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>GOOGLE_CREDENTIALS
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>gcloud<span class="w"> </span>auth<span class="w"> </span>application-default<span class="w"> </span>print-access-token<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-c<span class="w"> </span><span class="m">50</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="c1"># vSphere (govmomi-based providers):</span>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>env<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"VSPHERE_USER|VSPHERE_PASSWORD|VSPHERE_SERVER"</span>
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a>govc<span class="w"> </span>about<span class="w"> </span>-u<span class="w"> </span><span class="s2">"https://</span><span class="si">${</span><span class="nv">VSPHERE_USER</span><span class="si">}</span><span class="s2">:</span><span class="si">${</span><span class="nv">VSPHERE_PASSWORD</span><span class="si">}</span><span class="s2">@</span><span class="si">${</span><span class="nv">VSPHERE_SERVER</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a>
-<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a><span class="c1"># For profile-based AWS auth (multiple accounts):</span>
-<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a>aws<span class="w"> </span>configure<span class="w"> </span>list
-<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a>cat<span class="w"> </span>~/.aws/credentials<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A3<span class="w"> </span><span class="s2">"\[&lt;profile-name&gt;\]"</span>
-<a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a><span class="c1"># To use a specific profile in Terraform:</span>
-<a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a><span class="nb">export</span><span class="w"> </span><span class="nv">AWS_PROFILE</span><span class="o">=</span>&lt;profile-name&gt;
-<a id="__codelineno-4-26" name="__codelineno-4-26" href="#__codelineno-4-26"></a>
-<a id="__codelineno-4-27" name="__codelineno-4-27" href="#__codelineno-4-27"></a><span class="c1"># For HCP Terraform / Terraform Enterprise authentication:</span>
-<a id="__codelineno-4-28" name="__codelineno-4-28" href="#__codelineno-4-28"></a>terraform<span class="w"> </span>login
-<a id="__codelineno-4-29" name="__codelineno-4-29" href="#__codelineno-4-29"></a><span class="c1"># Verify: ~/.terraform.d/credentials.tfrc.json exists and contains token for app.terraform.io</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Providers required by configuration:
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>.
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>└── provider[registry.terraform.io/hashicorp/aws]
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>AWS_ACCESS_KEY_ID=AKIA2EXAMPLE1234567
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG+39POPBGQ8ExampleKey
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>AWS_REGION=us-east-1
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>{
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>    "UserId": "AIDACKCEVSQ6C2EXAMPLE",
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>    "Account": "123456789012",
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>    "Arn": "arn:aws:iam::123456789012:user/terraform-admin"
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>}
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>ARM_CLIENT_ID=a1b2c3d4-e5f6-7890-abcd-ef1234567890
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>ARM_TENANT_ID=f1e2d3c4-b5a6-7890-1234-567890abcdef
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>ARM_SUBSCRIPTION_ID=12345678-1234-1234-1234-123456789012
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>{
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>  "id": "12345678-1234-1234-1234-123456789012",
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>  "name": "Production",
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>  "state": "Enabled"
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>}
-<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a>
-<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a>GOOGLE_CREDENTIALS=/home/user/.config/gcloud/application_default_credentials.json
-<a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a>eyJhbGciOiJSUzI1NiIsImtpZCI6IjEyMzQ1Njc4OTBhYmNkZWY...
-<a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a>
-<a id="__codelineno-5-26" name="__codelineno-5-26" href="#__codelineno-5-26"></a>          User: terraform@vsphere.local
-<a id="__codelineno-5-27" name="__codelineno-5-27" href="#__codelineno-5-27"></a>       vCenter: vcenter.example.com
-<a id="__codelineno-5-28" name="__codelineno-5-28" href="#__codelineno-5-28"></a>        Logged in as: terraform@vsphere.local
-<a id="__codelineno-5-29" name="__codelineno-5-29" href="#__codelineno-5-29"></a>     API Version: 7.0.2
-<a id="__codelineno-5-30" name="__codelineno-5-30" href="#__codelineno-5-30"></a>
-<a id="__codelineno-5-31" name="__codelineno-5-31" href="#__codelineno-5-31"></a>     Access key Id                      AKIA2EXAMPLE1234567
-<a id="__codelineno-5-32" name="__codelineno-5-32" href="#__codelineno-5-32"></a>     Secret access key                  ****
-<a id="__codelineno-5-33" name="__codelineno-5-33" href="#__codelineno-5-33"></a>     MFA serial number                  arn:aws:iam::123456789012:mfa/user
-<a id="__codelineno-5-34" name="__codelineno-5-34" href="#__codelineno-5-34"></a>     role ARN                           arn:aws:iam::123456789012:role/terraform-role
-<a id="__codelineno-5-35" name="__codelineno-5-35" href="#__codelineno-5-35"></a>     role session name                  terraform-session
-<a id="__codelineno-5-36" name="__codelineno-5-36" href="#__codelineno-5-36"></a>     source profile                     default
-<a id="__codelineno-5-37" name="__codelineno-5-37" href="#__codelineno-5-37"></a>
-<a id="__codelineno-5-38" name="__codelineno-5-38" href="#__codelineno-5-38"></a>[prod-account]
-<a id="__codelineno-5-39" name="__codelineno-5-39" href="#__codelineno-5-39"></a>aws_access_key_id = AKIA3EXAMPLE9876543
-<a id="__codelineno-5-40" name="__codelineno-5-40" href="#__codelineno-5-40"></a>aws_secret_access_key = aBc1XyZ9DefGhIjKlMnOpQrStUvWxYz2Example
-<a id="__codelineno-5-41" name="__codelineno-5-41" href="#__codelineno-5-41"></a>
-<a id="__codelineno-5-42" name="__codelineno-5-42" href="#__codelineno-5-42"></a>Success! Terraform has obtained and saved an API token.
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Failed to query available provider packages could not query provider registry for registry.terraform.io/hashicorp/aws: no credentials found</code></td>
-<td>Ensure at least one credential environment variable (AWS_ACCESS_KEY_ID, ARM_CLIENT_ID, GOOGLE_CREDENTIALS, or VSPHERE_USER) is properly set before running Terraform.</td>
-</tr>
-<tr>
-<td><code>error: VSPHERE_PASSWORD: command not found</code></td>
-<td>Wrap the govc command in quotes or escape special characters, or use a credentials file instead of environment variables for vSphere authentication.</td>
-</tr>
-<tr>
-<td><code>Error: Failed to retrieve caller identity: InvalidClientId.NotFound</code></td>
-<td>Verify the AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY are correct and the IAM user has not been deleted or disabled.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Commands that printed secrets removed</p>
+<p>The old block <strong>printed the values of login settings</strong>. They could include AWS keys and session tokens, the Azure app's secret, the vSphere password or a Google key. It could also print part of a saved AWS login file, and the start of a Google token. Another command put the vSphere password in a web address. <strong>Don't run the old commands again, or share their output.</strong> If a secret may have been exposed, <strong>contact the security team straight away and let them lead</strong>. Keep the logs, and don't copy or share it. Deleting your copy doesn't make it safe again. This is general safety guidance. It wasn't checked against a vendor guide.</p>
 </div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Show which settings exist, without showing their values</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="k">for</span><span class="w"> </span>name<span class="w"> </span><span class="k">in</span><span class="w"> </span>AWS_PROFILE<span class="w"> </span>AWS_REGION<span class="w"> </span>AWS_ACCESS_KEY_ID<span class="w"> </span>AWS_SECRET_ACCESS_KEY<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">            </span>ARM_CLIENT_ID<span class="w"> </span>ARM_CLIENT_SECRET<span class="w"> </span>ARM_TENANT_ID<span class="w"> </span>ARM_SUBSCRIPTION_ID<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">            </span>GOOGLE_CREDENTIALS<span class="w"> </span>VSPHERE_SERVER<span class="w"> </span>VSPHERE_USER<span class="w"> </span>VSPHERE_PASSWORD<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span><span class="k">if</span><span class="w"> </span>printenv<span class="w"> </span><span class="s2">"</span><span class="nv">$name</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="w"> </span>/dev/null<span class="p">;</span><span class="w"> </span><span class="k">then</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$name</span><span class="s2">: set (value hidden)"</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">  </span><span class="k">else</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$name</span><span class="s2">: not set"</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">  </span><span class="k">fi</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="k">done</span>
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
+</code></pre></div>
+<p><strong>"Set" doesn't prove that sign-in works, and the value may be blank.</strong> It only checks these settings. Sign-in could also use a file, a profile, a cloud role or another setting. Follow each provider's guide, check that you're using the right account, and <strong>never print secrets or login files</strong>.</p>
 <hr />
 <h2 id="step-4-inspect-and-audit-state">Step 4 — Inspect and audit state<a class="headerlink" href="#step-4-inspect-and-audit-state" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Safe state inspection commands (read-only, no changes)</span>
@@ -7827,7 +7747,7 @@ Terraform diagnostic commands: enable TF_LOG trace logging, inspect plan output 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 20:46:48 UTC"><span class="timeago" datetime="2026-11-30T20:46:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 20:46:48 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 15:51:55 UTC"><span class="timeago" datetime="2026-12-01T15:51:55+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 15:51:55 UTC">2026-12-01</span>
   </span>
 
     

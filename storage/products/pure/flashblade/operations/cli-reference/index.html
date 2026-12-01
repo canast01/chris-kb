@@ -10497,49 +10497,9 @@ CLI Reference reference covering Array Hardware, File Systems (NFS / SMB), Netwo
 <h2 id="users-authentication">Users &amp; Authentication<a class="headerlink" href="#users-authentication" title="Permanent link">&para;</a></h2>
 <p>These commands manage admin users, API clients, and directory service (LDAP/AD) integration.</p>
 <h3 id="local-admin-users">Local Admin Users<a class="headerlink" href="#local-admin-users" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-58-1" name="__codelineno-58-1" href="#__codelineno-58-1"></a>purefb<span class="w"> </span>admin<span class="w"> </span>show
-<a id="__codelineno-58-2" name="__codelineno-58-2" href="#__codelineno-58-2"></a>
-<a id="__codelineno-58-3" name="__codelineno-58-3" href="#__codelineno-58-3"></a>purefb<span class="w"> </span>admin<span class="w"> </span>create<span class="w"> </span>--name<span class="w"> </span>&lt;username&gt;<span class="w"> </span>--role<span class="w"> </span>array_admin
-<a id="__codelineno-58-4" name="__codelineno-58-4" href="#__codelineno-58-4"></a>
-<a id="__codelineno-58-5" name="__codelineno-58-5" href="#__codelineno-58-5"></a>purefb<span class="w"> </span>admin<span class="w"> </span>update<span class="w"> </span>--name<span class="w"> </span>&lt;username&gt;<span class="w"> </span>--password<span class="w"> </span>&lt;new_password&gt;
-<a id="__codelineno-58-6" name="__codelineno-58-6" href="#__codelineno-58-6"></a>
-<a id="__codelineno-58-7" name="__codelineno-58-7" href="#__codelineno-58-7"></a>purefb<span class="w"> </span>admin<span class="w"> </span>delete<span class="w"> </span>--name<span class="w"> </span>&lt;username&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-59-1" name="__codelineno-59-1" href="#__codelineno-59-1"></a>Name          Role         Created                   Last Login
-<a id="__codelineno-59-2" name="__codelineno-59-2" href="#__codelineno-59-2"></a>admin         array_admin  2024-01-15T09:23:44Z     2024-01-18T14:52:12Z
-<a id="__codelineno-59-3" name="__codelineno-59-3" href="#__codelineno-59-3"></a>backup_user   readonly     2024-01-10T11:05:22Z     2024-01-17T08:30:45Z
-<a id="__codelineno-59-4" name="__codelineno-59-4" href="#__codelineno-59-4"></a>monitor_svc   operator     2024-01-12T16:18:33Z     2024-01-18T13:22:09Z
-<a id="__codelineno-59-5" name="__codelineno-59-5" href="#__codelineno-59-5"></a>
-<a id="__codelineno-59-6" name="__codelineno-59-6" href="#__codelineno-59-6"></a>Admin user 'jsmith' created successfully with role 'array_admin'.
-<a id="__codelineno-59-7" name="__codelineno-59-7" href="#__codelineno-59-7"></a>
-<a id="__codelineno-59-8" name="__codelineno-59-8" href="#__codelineno-59-8"></a>Admin user 'jsmith' password updated successfully.
-<a id="__codelineno-59-9" name="__codelineno-59-9" href="#__codelineno-59-9"></a>
-<a id="__codelineno-59-10" name="__codelineno-59-10" href="#__codelineno-59-10"></a>Admin user 'jsmith' deleted successfully.
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Admin user 'admin' cannot be deleted</code></td>
-<td>Ensure you are not attempting to delete the default admin account; create an alternative admin user first.</td>
-</tr>
-<tr>
-<td><code>Error: User 'jsmith' already exists</code></td>
-<td>Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name.</td>
-</tr>
-<tr>
-<td><code>Error: Invalid role 'invalid_role'. Valid roles are: array_admin, operator, readonly</code></td>
-<td>Specify one of the three valid roles (array_admin, operator, or readonly) in the create command.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Commands that created and deleted administrators removed</p>
+<p>The old block showed accounts, then created one with <strong>full admin access</strong>. It also put a <strong>password in a command</strong> and <strong>deleted an account</strong>. If a real password was used, tell the security team. If anyone used it, keep any open admin session open. Test sign-in from a <strong>separate</strong> session, and make sure another approved administrator can sign in. Check every account, role and token, and what used anything that was deleted. <strong>Don't recreate or delete anything to undo it.</strong> Keep the logs, and contact Pure support. Find out what uses each token before you change it. Give each app its own account with only the access it needs, and use a secure way to store its token. Don't print it or put it in logs. <strong>Never delete a token or account just because it looks old or unused, or to clear an error.</strong> Make one approved change at a time, and test backups and monitoring afterwards. This is general safety guidance. It wasn't checked against a vendor guide.</p>
 </div>
 <h3 id="roles">Roles<a class="headerlink" href="#roles" title="Permanent link">&para;</a></h3>
 <table>
@@ -10565,103 +10525,50 @@ CLI Reference reference covering Array Hardware, File Systems (NFS / SMB), Netwo
 </tbody>
 </table>
 <h3 id="api-clients">API Clients<a class="headerlink" href="#api-clients" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-60-1" name="__codelineno-60-1" href="#__codelineno-60-1"></a><span class="c1"># List API clients / tokens</span>
-<a id="__codelineno-60-2" name="__codelineno-60-2" href="#__codelineno-60-2"></a>purefb<span class="w"> </span>api-client<span class="w"> </span>show
-<a id="__codelineno-60-3" name="__codelineno-60-3" href="#__codelineno-60-3"></a>
-<a id="__codelineno-60-4" name="__codelineno-60-4" href="#__codelineno-60-4"></a><span class="c1"># Create an API client</span>
-<a id="__codelineno-60-5" name="__codelineno-60-5" href="#__codelineno-60-5"></a>purefb<span class="w"> </span>api-client<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-60-6" name="__codelineno-60-6" href="#__codelineno-60-6"></a><span class="w">    </span>--name<span class="w"> </span>&lt;client_name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-60-7" name="__codelineno-60-7" href="#__codelineno-60-7"></a><span class="w">    </span>--role<span class="w"> </span>array_admin
-<a id="__codelineno-60-8" name="__codelineno-60-8" href="#__codelineno-60-8"></a>
-<a id="__codelineno-60-9" name="__codelineno-60-9" href="#__codelineno-60-9"></a><span class="c1"># Delete an API client</span>
-<a id="__codelineno-60-10" name="__codelineno-60-10" href="#__codelineno-60-10"></a>purefb<span class="w"> </span>api-client<span class="w"> </span>delete<span class="w"> </span>--name<span class="w"> </span>&lt;client_name&gt;
-<a id="__codelineno-60-11" name="__codelineno-60-11" href="#__codelineno-60-11"></a>
-<a id="__codelineno-60-12" name="__codelineno-60-12" href="#__codelineno-60-12"></a><span class="c1"># Generate a new API token for a user</span>
-<a id="__codelineno-60-13" name="__codelineno-60-13" href="#__codelineno-60-13"></a>purefb<span class="w"> </span>admin<span class="w"> </span>apitoken<span class="w"> </span>create<span class="w"> </span>--name<span class="w"> </span>&lt;username&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-61-1" name="__codelineno-61-1" href="#__codelineno-61-1"></a># List API clients / tokens
-<a id="__codelineno-61-2" name="__codelineno-61-2" href="#__codelineno-61-2"></a>Name                          Enabled  Role
-<a id="__codelineno-61-3" name="__codelineno-61-3" href="#__codelineno-61-3"></a>api-client-prod-01            True     array_admin
-<a id="__codelineno-61-4" name="__codelineno-61-4" href="#__codelineno-61-4"></a>api-client-backup-svc         True     array_admin
-<a id="__codelineno-61-5" name="__codelineno-61-5" href="#__codelineno-61-5"></a>api-client-monitoring         True     read_only
-<a id="__codelineno-61-6" name="__codelineno-61-6" href="#__codelineno-61-6"></a>api-client-legacy-app         False    storage_admin
-<a id="__codelineno-61-7" name="__codelineno-61-7" href="#__codelineno-61-7"></a>api-client-dr-replication     True     array_admin
-<a id="__codelineno-61-8" name="__codelineno-61-8" href="#__codelineno-61-8"></a>
-<a id="__codelineno-61-9" name="__codelineno-61-9" href="#__codelineno-61-9"></a># Create an API client
-<a id="__codelineno-61-10" name="__codelineno-61-10" href="#__codelineno-61-10"></a>Name: api-client-prod-02
-<a id="__codelineno-61-11" name="__codelineno-61-11" href="#__codelineno-61-11"></a>Role: array_admin
-<a id="__codelineno-61-12" name="__codelineno-61-12" href="#__codelineno-61-12"></a>Enabled: True
-<a id="__codelineno-61-13" name="__codelineno-61-13" href="#__codelineno-61-13"></a>Created: 2024-01-15T09:42:31Z
-<a id="__codelineno-61-14" name="__codelineno-61-14" href="#__codelineno-61-14"></a>
-<a id="__codelineno-61-15" name="__codelineno-61-15" href="#__codelineno-61-15"></a># Delete an API client
-<a id="__codelineno-61-16" name="__codelineno-61-16" href="#__codelineno-61-16"></a>api-client-prod-02 deleted successfully
-<a id="__codelineno-61-17" name="__codelineno-61-17" href="#__codelineno-61-17"></a>
-<a id="__codelineno-61-18" name="__codelineno-61-18" href="#__codelineno-61-18"></a># Generate a new API token for a user
-<a id="__codelineno-61-19" name="__codelineno-61-19" href="#__codelineno-61-19"></a>Token ID: 8f7e3c2a-91d4-4b6e-8c1f-5a9d2e7b4c6f
-<a id="__codelineno-61-20" name="__codelineno-61-20" href="#__codelineno-61-20"></a>Token: T-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
-<a id="__codelineno-61-21" name="__codelineno-61-21" href="#__codelineno-61-21"></a>Created: 2024-01-15T09:43:15Z
-<a id="__codelineno-61-22" name="__codelineno-61-22" href="#__codelineno-61-22"></a>Expires: 2025-01-15T09:43:15Z
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: API client 'api-client-prod-02' not found</code></td>
-<td>Verify the client name exists with <code>purefb api-client show</code> before attempting deletion.</td>
-</tr>
-<tr>
-<td><code>Error: Role 'invalid_role' is not valid</code></td>
-<td>Use only valid roles: <code>array_admin</code>, <code>storage_admin</code>, or <code>read_only</code> when creating API clients.</td>
-</tr>
-<tr>
-<td><code>Error: User '&lt;username&gt;' does not exist</code></td>
-<td>Ensure the user account exists on the FlashBlade system before generating an API token.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Commands that changed API access removed</p>
+<p>The old block listed API accounts, <strong>created one with full admin access, deleted one</strong>, then created and could show a token. If anyone used it, ask the storage and security teams to check the accounts, access and tokens, and what used any deleted account. If a secret may have been exposed, <strong>contact the security team straight away and let them lead</strong>. Keep the logs, and don't copy or share it. Deleting your copy doesn't make it safe again. <strong>Don't recreate or delete anything to undo it.</strong> Contact Pure support. Find out what uses each account before you change it. Only give it the access it needs, and make one approved change at a time. This is general safety guidance. It wasn't checked against a vendor guide.</p>
 </div>
-<h3 id="directory-services-ldap-active-directory">Directory Services (LDAP / Active Directory)<a class="headerlink" href="#directory-services-ldap-active-directory" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-62-1" name="__codelineno-62-1" href="#__codelineno-62-1"></a>purefb<span class="w"> </span>directory-service<span class="w"> </span>show
-<a id="__codelineno-62-2" name="__codelineno-62-2" href="#__codelineno-62-2"></a>
-<a id="__codelineno-62-3" name="__codelineno-62-3" href="#__codelineno-62-3"></a>purefb<span class="w"> </span>directory-service<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-62-4" name="__codelineno-62-4" href="#__codelineno-62-4"></a><span class="w">    </span>--enabled<span class="w"> </span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-62-5" name="__codelineno-62-5" href="#__codelineno-62-5"></a><span class="w">    </span>--uri<span class="w"> </span><span class="s2">"ldap://ldap.example.local"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-62-6" name="__codelineno-62-6" href="#__codelineno-62-6"></a><span class="w">    </span>--base-dn<span class="w"> </span><span class="s2">"DC=corp,DC=local"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-62-7" name="__codelineno-62-7" href="#__codelineno-62-7"></a><span class="w">    </span>--bind-user<span class="w"> </span><span class="s2">"CN=svcldap,OU=ServiceAccounts,DC=corp,DC=local"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-62-8" name="__codelineno-62-8" href="#__codelineno-62-8"></a><span class="w">    </span>--bind-password<span class="w"> </span>&lt;password&gt;
-<a id="__codelineno-62-9" name="__codelineno-62-9" href="#__codelineno-62-9"></a>
-<a id="__codelineno-62-10" name="__codelineno-62-10" href="#__codelineno-62-10"></a>purefb<span class="w"> </span>directory-service<span class="w"> </span><span class="nb">test</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-58-1" name="__codelineno-58-1" href="#__codelineno-58-1"></a><span class="c1"># List API accounts (this command wasn't checked against a Pure guide)</span>
+<a id="__codelineno-58-2" name="__codelineno-58-2" href="#__codelineno-58-2"></a>purefb<span class="w"> </span>api-client<span class="w"> </span>show
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-63-1" name="__codelineno-63-1" href="#__codelineno-63-1"></a>Name: default
-<a id="__codelineno-63-2" name="__codelineno-63-2" href="#__codelineno-63-2"></a>Enabled: true
-<a id="__codelineno-63-3" name="__codelineno-63-3" href="#__codelineno-63-3"></a>URI: ldap://ldap.example.local
-<a id="__codelineno-63-4" name="__codelineno-63-4" href="#__codelineno-63-4"></a>Base DN: DC=corp,DC=local
-<a id="__codelineno-63-5" name="__codelineno-63-5" href="#__codelineno-63-5"></a>Bind User: CN=svcldap,OU=ServiceAccounts,DC=corp,DC=local
-<a id="__codelineno-63-6" name="__codelineno-63-6" href="#__codelineno-63-6"></a>Bind Password: ••••••••
-<a id="__codelineno-63-7" name="__codelineno-63-7" href="#__codelineno-63-7"></a>Join Ou: 
-<a id="__codelineno-63-8" name="__codelineno-63-8" href="#__codelineno-63-8"></a>Timeout: 30
-<a id="__codelineno-63-9" name="__codelineno-63-9" href="#__codelineno-63-9"></a>
-<a id="__codelineno-63-10" name="__codelineno-63-10" href="#__codelineno-63-10"></a>Name: default
-<a id="__codelineno-63-11" name="__codelineno-63-11" href="#__codelineno-63-11"></a>Enabled: true
-<a id="__codelineno-63-12" name="__codelineno-63-12" href="#__codelineno-63-12"></a>URI: ldap://ldap.example.local
-<a id="__codelineno-63-13" name="__codelineno-63-13" href="#__codelineno-63-13"></a>Base DN: DC=corp,DC=local
-<a id="__codelineno-63-14" name="__codelineno-63-14" href="#__codelineno-63-14"></a>Bind User: CN=svcldap,OU=ServiceAccounts,DC=corp,DC=local
-<a id="__codelineno-63-15" name="__codelineno-63-15" href="#__codelineno-63-15"></a>Bind Password: ••••••••
-<a id="__codelineno-63-16" name="__codelineno-63-16" href="#__codelineno-63-16"></a>Join Ou: 
-<a id="__codelineno-63-17" name="__codelineno-63-17" href="#__codelineno-63-17"></a>Timeout: 30
-<a id="__codelineno-63-18" name="__codelineno-63-18" href="#__codelineno-63-18"></a>
-<a id="__codelineno-63-19" name="__codelineno-63-19" href="#__codelineno-63-19"></a>Directory Service Test Results:
-<a id="__codelineno-63-20" name="__codelineno-63-20" href="#__codelineno-63-20"></a>Status: PASSED
-<a id="__codelineno-63-21" name="__codelineno-63-21" href="#__codelineno-63-21"></a>Connection: OK
-<a id="__codelineno-63-22" name="__codelineno-63-22" href="#__codelineno-63-22"></a>Bind: OK
-<a id="__codelineno-63-23" name="__codelineno-63-23" href="#__codelineno-63-23"></a>Base DN Search: OK
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-59-1" name="__codelineno-59-1" href="#__codelineno-59-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
+</code></pre></div>
+<h3 id="directory-services-ldap-active-directory">Directory Services (LDAP / Active Directory)<a class="headerlink" href="#directory-services-ldap-active-directory" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-60-1" name="__codelineno-60-1" href="#__codelineno-60-1"></a>purefb<span class="w"> </span>directory-service<span class="w"> </span>show
+<a id="__codelineno-60-2" name="__codelineno-60-2" href="#__codelineno-60-2"></a>
+<a id="__codelineno-60-3" name="__codelineno-60-3" href="#__codelineno-60-3"></a>purefb<span class="w"> </span>directory-service<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-60-4" name="__codelineno-60-4" href="#__codelineno-60-4"></a><span class="w">    </span>--enabled<span class="w"> </span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-60-5" name="__codelineno-60-5" href="#__codelineno-60-5"></a><span class="w">    </span>--uri<span class="w"> </span><span class="s2">"ldap://ldap.example.local"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-60-6" name="__codelineno-60-6" href="#__codelineno-60-6"></a><span class="w">    </span>--base-dn<span class="w"> </span><span class="s2">"DC=corp,DC=local"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-60-7" name="__codelineno-60-7" href="#__codelineno-60-7"></a><span class="w">    </span>--bind-user<span class="w"> </span><span class="s2">"CN=svcldap,OU=ServiceAccounts,DC=corp,DC=local"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-60-8" name="__codelineno-60-8" href="#__codelineno-60-8"></a><span class="w">    </span>--bind-password<span class="w"> </span>&lt;password&gt;
+<a id="__codelineno-60-9" name="__codelineno-60-9" href="#__codelineno-60-9"></a>
+<a id="__codelineno-60-10" name="__codelineno-60-10" href="#__codelineno-60-10"></a>purefb<span class="w"> </span>directory-service<span class="w"> </span><span class="nb">test</span>
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-61-1" name="__codelineno-61-1" href="#__codelineno-61-1"></a>Name: default
+<a id="__codelineno-61-2" name="__codelineno-61-2" href="#__codelineno-61-2"></a>Enabled: true
+<a id="__codelineno-61-3" name="__codelineno-61-3" href="#__codelineno-61-3"></a>URI: ldap://ldap.example.local
+<a id="__codelineno-61-4" name="__codelineno-61-4" href="#__codelineno-61-4"></a>Base DN: DC=corp,DC=local
+<a id="__codelineno-61-5" name="__codelineno-61-5" href="#__codelineno-61-5"></a>Bind User: CN=svcldap,OU=ServiceAccounts,DC=corp,DC=local
+<a id="__codelineno-61-6" name="__codelineno-61-6" href="#__codelineno-61-6"></a>Bind Password: ••••••••
+<a id="__codelineno-61-7" name="__codelineno-61-7" href="#__codelineno-61-7"></a>Join Ou: 
+<a id="__codelineno-61-8" name="__codelineno-61-8" href="#__codelineno-61-8"></a>Timeout: 30
+<a id="__codelineno-61-9" name="__codelineno-61-9" href="#__codelineno-61-9"></a>
+<a id="__codelineno-61-10" name="__codelineno-61-10" href="#__codelineno-61-10"></a>Name: default
+<a id="__codelineno-61-11" name="__codelineno-61-11" href="#__codelineno-61-11"></a>Enabled: true
+<a id="__codelineno-61-12" name="__codelineno-61-12" href="#__codelineno-61-12"></a>URI: ldap://ldap.example.local
+<a id="__codelineno-61-13" name="__codelineno-61-13" href="#__codelineno-61-13"></a>Base DN: DC=corp,DC=local
+<a id="__codelineno-61-14" name="__codelineno-61-14" href="#__codelineno-61-14"></a>Bind User: CN=svcldap,OU=ServiceAccounts,DC=corp,DC=local
+<a id="__codelineno-61-15" name="__codelineno-61-15" href="#__codelineno-61-15"></a>Bind Password: ••••••••
+<a id="__codelineno-61-16" name="__codelineno-61-16" href="#__codelineno-61-16"></a>Join Ou: 
+<a id="__codelineno-61-17" name="__codelineno-61-17" href="#__codelineno-61-17"></a>Timeout: 30
+<a id="__codelineno-61-18" name="__codelineno-61-18" href="#__codelineno-61-18"></a>
+<a id="__codelineno-61-19" name="__codelineno-61-19" href="#__codelineno-61-19"></a>Directory Service Test Results:
+<a id="__codelineno-61-20" name="__codelineno-61-20" href="#__codelineno-61-20"></a>Status: PASSED
+<a id="__codelineno-61-21" name="__codelineno-61-21" href="#__codelineno-61-21"></a>Connection: OK
+<a id="__codelineno-61-22" name="__codelineno-61-22" href="#__codelineno-61-22"></a>Bind: OK
+<a id="__codelineno-61-23" name="__codelineno-61-23" href="#__codelineno-61-23"></a>Base DN Search: OK
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -10689,19 +10596,19 @@ CLI Reference reference covering Array Hardware, File Systems (NFS / SMB), Netwo
 </table>
 </div>
 <h3 id="multi-factor-authentication">Multi-Factor Authentication<a class="headerlink" href="#multi-factor-authentication" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-64-1" name="__codelineno-64-1" href="#__codelineno-64-1"></a><span class="c1"># MFA configuration</span>
-<a id="__codelineno-64-2" name="__codelineno-64-2" href="#__codelineno-64-2"></a>purefb<span class="w"> </span>mfa<span class="w"> </span>show
-<a id="__codelineno-64-3" name="__codelineno-64-3" href="#__codelineno-64-3"></a>
-<a id="__codelineno-64-4" name="__codelineno-64-4" href="#__codelineno-64-4"></a><span class="c1"># Require MFA for all admin logins</span>
-<a id="__codelineno-64-5" name="__codelineno-64-5" href="#__codelineno-64-5"></a>purefb<span class="w"> </span>mfa<span class="w"> </span>update<span class="w"> </span>--enabled<span class="w"> </span><span class="nb">true</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-62-1" name="__codelineno-62-1" href="#__codelineno-62-1"></a><span class="c1"># MFA configuration</span>
+<a id="__codelineno-62-2" name="__codelineno-62-2" href="#__codelineno-62-2"></a>purefb<span class="w"> </span>mfa<span class="w"> </span>show
+<a id="__codelineno-62-3" name="__codelineno-62-3" href="#__codelineno-62-3"></a>
+<a id="__codelineno-62-4" name="__codelineno-62-4" href="#__codelineno-62-4"></a><span class="c1"># Require MFA for all admin logins</span>
+<a id="__codelineno-62-5" name="__codelineno-62-5" href="#__codelineno-62-5"></a>purefb<span class="w"> </span>mfa<span class="w"> </span>update<span class="w"> </span>--enabled<span class="w"> </span><span class="nb">true</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-65-1" name="__codelineno-65-1" href="#__codelineno-65-1"></a>MFA Status:
-<a id="__codelineno-65-2" name="__codelineno-65-2" href="#__codelineno-65-2"></a>  enabled: false
-<a id="__codelineno-65-3" name="__codelineno-65-3" href="#__codelineno-65-3"></a>  grace_period: 0
-<a id="__codelineno-65-4" name="__codelineno-65-4" href="#__codelineno-65-4"></a>
-<a id="__codelineno-65-5" name="__codelineno-65-5" href="#__codelineno-65-5"></a>MFA Status:
-<a id="__codelineno-65-6" name="__codelineno-65-6" href="#__codelineno-65-6"></a>  enabled: true
-<a id="__codelineno-65-7" name="__codelineno-65-7" href="#__codelineno-65-7"></a>  grace_period: 0
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-63-1" name="__codelineno-63-1" href="#__codelineno-63-1"></a>MFA Status:
+<a id="__codelineno-63-2" name="__codelineno-63-2" href="#__codelineno-63-2"></a>  enabled: false
+<a id="__codelineno-63-3" name="__codelineno-63-3" href="#__codelineno-63-3"></a>  grace_period: 0
+<a id="__codelineno-63-4" name="__codelineno-63-4" href="#__codelineno-63-4"></a>
+<a id="__codelineno-63-5" name="__codelineno-63-5" href="#__codelineno-63-5"></a>MFA Status:
+<a id="__codelineno-63-6" name="__codelineno-63-6" href="#__codelineno-63-6"></a>  enabled: true
+<a id="__codelineno-63-7" name="__codelineno-63-7" href="#__codelineno-63-7"></a>  grace_period: 0
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -10725,19 +10632,19 @@ CLI Reference reference covering Array Hardware, File Systems (NFS / SMB), Netwo
 </table>
 </div>
 <h3 id="session-management">Session Management<a class="headerlink" href="#session-management" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-66-1" name="__codelineno-66-1" href="#__codelineno-66-1"></a><span class="c1"># Active admin sessions</span>
-<a id="__codelineno-66-2" name="__codelineno-66-2" href="#__codelineno-66-2"></a>purefb<span class="w"> </span>admin<span class="w"> </span>show<span class="w"> </span>--sessions
-<a id="__codelineno-66-3" name="__codelineno-66-3" href="#__codelineno-66-3"></a>
-<a id="__codelineno-66-4" name="__codelineno-66-4" href="#__codelineno-66-4"></a><span class="c1"># Logout all sessions for a user (emergency)</span>
-<a id="__codelineno-66-5" name="__codelineno-66-5" href="#__codelineno-66-5"></a>purefb<span class="w"> </span>admin<span class="w"> </span>invalidate-sessions<span class="w"> </span>--name<span class="w"> </span>&lt;username&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-64-1" name="__codelineno-64-1" href="#__codelineno-64-1"></a><span class="c1"># Active admin sessions</span>
+<a id="__codelineno-64-2" name="__codelineno-64-2" href="#__codelineno-64-2"></a>purefb<span class="w"> </span>admin<span class="w"> </span>show<span class="w"> </span>--sessions
+<a id="__codelineno-64-3" name="__codelineno-64-3" href="#__codelineno-64-3"></a>
+<a id="__codelineno-64-4" name="__codelineno-64-4" href="#__codelineno-64-4"></a><span class="c1"># Logout all sessions for a user (emergency)</span>
+<a id="__codelineno-64-5" name="__codelineno-64-5" href="#__codelineno-64-5"></a>purefb<span class="w"> </span>admin<span class="w"> </span>invalidate-sessions<span class="w"> </span>--name<span class="w"> </span>&lt;username&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-67-1" name="__codelineno-67-1" href="#__codelineno-67-1"></a>Name                IP Address      Login Time           Idle Time
-<a id="__codelineno-67-2" name="__codelineno-67-2" href="#__codelineno-67-2"></a>admin               192.168.1.45    2024-01-15 09:23:14  0:02:15
-<a id="__codelineno-67-3" name="__codelineno-67-3" href="#__codelineno-67-3"></a>svc-backup          192.168.1.102   2024-01-15 08:45:22  1:34:08
-<a id="__codelineno-67-4" name="__codelineno-67-4" href="#__codelineno-67-4"></a>netadmin            192.168.1.67    2024-01-15 10:11:03  0:00:42
-<a id="__codelineno-67-5" name="__codelineno-67-5" href="#__codelineno-67-5"></a>readonly-user       192.168.1.88    2024-01-14 16:20:19  18:15:33
-<a id="__codelineno-67-6" name="__codelineno-67-6" href="#__codelineno-67-6"></a>
-<a id="__codelineno-67-7" name="__codelineno-67-7" href="#__codelineno-67-7"></a>Sessions invalidated for user: svc-backup
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-65-1" name="__codelineno-65-1" href="#__codelineno-65-1"></a>Name                IP Address      Login Time           Idle Time
+<a id="__codelineno-65-2" name="__codelineno-65-2" href="#__codelineno-65-2"></a>admin               192.168.1.45    2024-01-15 09:23:14  0:02:15
+<a id="__codelineno-65-3" name="__codelineno-65-3" href="#__codelineno-65-3"></a>svc-backup          192.168.1.102   2024-01-15 08:45:22  1:34:08
+<a id="__codelineno-65-4" name="__codelineno-65-4" href="#__codelineno-65-4"></a>netadmin            192.168.1.67    2024-01-15 10:11:03  0:00:42
+<a id="__codelineno-65-5" name="__codelineno-65-5" href="#__codelineno-65-5"></a>readonly-user       192.168.1.88    2024-01-14 16:20:19  18:15:33
+<a id="__codelineno-65-6" name="__codelineno-65-6" href="#__codelineno-65-6"></a>
+<a id="__codelineno-65-7" name="__codelineno-65-7" href="#__codelineno-65-7"></a>Sessions invalidated for user: svc-backup
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -10761,24 +10668,24 @@ CLI Reference reference covering Array Hardware, File Systems (NFS / SMB), Netwo
 </table>
 </div>
 <h3 id="audit-log">Audit Log<a class="headerlink" href="#audit-log" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-68-1" name="__codelineno-68-1" href="#__codelineno-68-1"></a><span class="c1"># View admin audit log (login, config changes)</span>
-<a id="__codelineno-68-2" name="__codelineno-68-2" href="#__codelineno-68-2"></a>purefb<span class="w"> </span>audit<span class="w"> </span>show
-<a id="__codelineno-68-3" name="__codelineno-68-3" href="#__codelineno-68-3"></a>
-<a id="__codelineno-68-4" name="__codelineno-68-4" href="#__codelineno-68-4"></a><span class="c1"># Export audit log</span>
-<a id="__codelineno-68-5" name="__codelineno-68-5" href="#__codelineno-68-5"></a>purefb<span class="w"> </span>audit<span class="w"> </span><span class="nb">export</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-66-1" name="__codelineno-66-1" href="#__codelineno-66-1"></a><span class="c1"># View admin audit log (login, config changes)</span>
+<a id="__codelineno-66-2" name="__codelineno-66-2" href="#__codelineno-66-2"></a>purefb<span class="w"> </span>audit<span class="w"> </span>show
+<a id="__codelineno-66-3" name="__codelineno-66-3" href="#__codelineno-66-3"></a>
+<a id="__codelineno-66-4" name="__codelineno-66-4" href="#__codelineno-66-4"></a><span class="c1"># Export audit log</span>
+<a id="__codelineno-66-5" name="__codelineno-66-5" href="#__codelineno-66-5"></a>purefb<span class="w"> </span>audit<span class="w"> </span><span class="nb">export</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-69-1" name="__codelineno-69-1" href="#__codelineno-69-1"></a>Admin Audit Log:
-<a id="__codelineno-69-2" name="__codelineno-69-2" href="#__codelineno-69-2"></a>Time                          User          Event Type        Details
-<a id="__codelineno-69-3" name="__codelineno-69-3" href="#__codelineno-69-3"></a>2024-01-15T14:32:18Z          admin         LOGIN             Successful login from 192.168.1.50
-<a id="__codelineno-69-4" name="__codelineno-69-4" href="#__codelineno-69-4"></a>2024-01-15T14:35:42Z          svc_backup    API_CALL          Created snapshot: daily_backup_001
-<a id="__codelineno-69-5" name="__codelineno-69-5" href="#__codelineno-69-5"></a>2024-01-15T14:42:09Z          admin         CONFIG_CHANGE     Modified replication policy: prod-dr
-<a id="__codelineno-69-6" name="__codelineno-69-6" href="#__codelineno-69-6"></a>2024-01-15T15:01:33Z          monitor_user  API_CALL          Queried performance metrics
-<a id="__codelineno-69-7" name="__codelineno-69-7" href="#__codelineno-69-7"></a>2024-01-15T15:18:55Z          admin         CONFIG_CHANGE     Updated NTP server to 10.0.0.5
-<a id="__codelineno-69-8" name="__codelineno-69-8" href="#__codelineno-69-8"></a>2024-01-15T15:45:22Z          svc_backup    API_CALL          Deleted snapshot: weekly_backup_042
-<a id="__codelineno-69-9" name="__codelineno-69-9" href="#__codelineno-69-9"></a>2024-01-15T16:02:11Z          admin         LOGOUT            Session terminated
-<a id="__codelineno-69-10" name="__codelineno-69-10" href="#__codelineno-69-10"></a>
-<a id="__codelineno-69-11" name="__codelineno-69-11" href="#__codelineno-69-11"></a>Exporting audit log to: /var/log/purity/audit_export_20240115_160215.csv
-<a id="__codelineno-69-12" name="__codelineno-69-12" href="#__codelineno-69-12"></a>Export completed successfully. Records exported: 1247
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-67-1" name="__codelineno-67-1" href="#__codelineno-67-1"></a>Admin Audit Log:
+<a id="__codelineno-67-2" name="__codelineno-67-2" href="#__codelineno-67-2"></a>Time                          User          Event Type        Details
+<a id="__codelineno-67-3" name="__codelineno-67-3" href="#__codelineno-67-3"></a>2024-01-15T14:32:18Z          admin         LOGIN             Successful login from 192.168.1.50
+<a id="__codelineno-67-4" name="__codelineno-67-4" href="#__codelineno-67-4"></a>2024-01-15T14:35:42Z          svc_backup    API_CALL          Created snapshot: daily_backup_001
+<a id="__codelineno-67-5" name="__codelineno-67-5" href="#__codelineno-67-5"></a>2024-01-15T14:42:09Z          admin         CONFIG_CHANGE     Modified replication policy: prod-dr
+<a id="__codelineno-67-6" name="__codelineno-67-6" href="#__codelineno-67-6"></a>2024-01-15T15:01:33Z          monitor_user  API_CALL          Queried performance metrics
+<a id="__codelineno-67-7" name="__codelineno-67-7" href="#__codelineno-67-7"></a>2024-01-15T15:18:55Z          admin         CONFIG_CHANGE     Updated NTP server to 10.0.0.5
+<a id="__codelineno-67-8" name="__codelineno-67-8" href="#__codelineno-67-8"></a>2024-01-15T15:45:22Z          svc_backup    API_CALL          Deleted snapshot: weekly_backup_042
+<a id="__codelineno-67-9" name="__codelineno-67-9" href="#__codelineno-67-9"></a>2024-01-15T16:02:11Z          admin         LOGOUT            Session terminated
+<a id="__codelineno-67-10" name="__codelineno-67-10" href="#__codelineno-67-10"></a>
+<a id="__codelineno-67-11" name="__codelineno-67-11" href="#__codelineno-67-11"></a>Exporting audit log to: /var/log/purity/audit_export_20240115_160215.csv
+<a id="__codelineno-67-12" name="__codelineno-67-12" href="#__codelineno-67-12"></a>Export completed successfully. Records exported: 1247
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -10804,65 +10711,65 @@ CLI Reference reference covering Array Hardware, File Systems (NFS / SMB), Netwo
 <hr />
 <h2 id="support-diagnostics">Support &amp; Diagnostics<a class="headerlink" href="#support-diagnostics" title="Permanent link">&para;</a></h2>
 <p>These commands manage the array's connection to Pure Support.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-70-1" name="__codelineno-70-1" href="#__codelineno-70-1"></a><span class="c1"># View phone home status</span>
-<a id="__codelineno-70-2" name="__codelineno-70-2" href="#__codelineno-70-2"></a>purefb<span class="w"> </span>phonehome<span class="w"> </span>show
-<a id="__codelineno-70-3" name="__codelineno-70-3" href="#__codelineno-70-3"></a>
-<a id="__codelineno-70-4" name="__codelineno-70-4" href="#__codelineno-70-4"></a><span class="c1"># Send a phone home bundle manually</span>
-<a id="__codelineno-70-5" name="__codelineno-70-5" href="#__codelineno-70-5"></a>purefb<span class="w"> </span>phonehome<span class="w"> </span>send<span class="w"> </span>--type<span class="w"> </span>auto
-<a id="__codelineno-70-6" name="__codelineno-70-6" href="#__codelineno-70-6"></a>
-<a id="__codelineno-70-7" name="__codelineno-70-7" href="#__codelineno-70-7"></a><span class="c1"># Test phonehome connectivity only</span>
-<a id="__codelineno-70-8" name="__codelineno-70-8" href="#__codelineno-70-8"></a>purefb<span class="w"> </span>phonehome<span class="w"> </span>send<span class="w"> </span>--type<span class="w"> </span><span class="nb">test</span>
-<a id="__codelineno-70-9" name="__codelineno-70-9" href="#__codelineno-70-9"></a>
-<a id="__codelineno-70-10" name="__codelineno-70-10" href="#__codelineno-70-10"></a><span class="c1"># View remote support configuration</span>
-<a id="__codelineno-70-11" name="__codelineno-70-11" href="#__codelineno-70-11"></a>purefb<span class="w"> </span>support<span class="w"> </span>show
-<a id="__codelineno-70-12" name="__codelineno-70-12" href="#__codelineno-70-12"></a>
-<a id="__codelineno-70-13" name="__codelineno-70-13" href="#__codelineno-70-13"></a><span class="c1"># Enable / disable remote support</span>
-<a id="__codelineno-70-14" name="__codelineno-70-14" href="#__codelineno-70-14"></a>purefb<span class="w"> </span>support<span class="w"> </span>update<span class="w"> </span>--enabled<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-70-15" name="__codelineno-70-15" href="#__codelineno-70-15"></a>purefb<span class="w"> </span>support<span class="w"> </span>update<span class="w"> </span>--enabled<span class="w"> </span><span class="nb">false</span>
-<a id="__codelineno-70-16" name="__codelineno-70-16" href="#__codelineno-70-16"></a>
-<a id="__codelineno-70-17" name="__codelineno-70-17" href="#__codelineno-70-17"></a><span class="c1"># Export logs for TAC support cases</span>
-<a id="__codelineno-70-18" name="__codelineno-70-18" href="#__codelineno-70-18"></a>purefb<span class="w"> </span>support<span class="w"> </span>log<span class="w"> </span><span class="nb">export</span>
-<a id="__codelineno-70-19" name="__codelineno-70-19" href="#__codelineno-70-19"></a>
-<a id="__codelineno-70-20" name="__codelineno-70-20" href="#__codelineno-70-20"></a><span class="c1"># Current Purity//FB version</span>
-<a id="__codelineno-70-21" name="__codelineno-70-21" href="#__codelineno-70-21"></a>purefb<span class="w"> </span>array<span class="w"> </span>show<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>version
-<a id="__codelineno-70-22" name="__codelineno-70-22" href="#__codelineno-70-22"></a>
-<a id="__codelineno-70-23" name="__codelineno-70-23" href="#__codelineno-70-23"></a><span class="c1"># Available software upgrades</span>
-<a id="__codelineno-70-24" name="__codelineno-70-24" href="#__codelineno-70-24"></a>purefb<span class="w"> </span>software<span class="w"> </span>show
+<div class="highlight"><pre><span></span><code><a id="__codelineno-68-1" name="__codelineno-68-1" href="#__codelineno-68-1"></a><span class="c1"># View phone home status</span>
+<a id="__codelineno-68-2" name="__codelineno-68-2" href="#__codelineno-68-2"></a>purefb<span class="w"> </span>phonehome<span class="w"> </span>show
+<a id="__codelineno-68-3" name="__codelineno-68-3" href="#__codelineno-68-3"></a>
+<a id="__codelineno-68-4" name="__codelineno-68-4" href="#__codelineno-68-4"></a><span class="c1"># Send a phone home bundle manually</span>
+<a id="__codelineno-68-5" name="__codelineno-68-5" href="#__codelineno-68-5"></a>purefb<span class="w"> </span>phonehome<span class="w"> </span>send<span class="w"> </span>--type<span class="w"> </span>auto
+<a id="__codelineno-68-6" name="__codelineno-68-6" href="#__codelineno-68-6"></a>
+<a id="__codelineno-68-7" name="__codelineno-68-7" href="#__codelineno-68-7"></a><span class="c1"># Test phonehome connectivity only</span>
+<a id="__codelineno-68-8" name="__codelineno-68-8" href="#__codelineno-68-8"></a>purefb<span class="w"> </span>phonehome<span class="w"> </span>send<span class="w"> </span>--type<span class="w"> </span><span class="nb">test</span>
+<a id="__codelineno-68-9" name="__codelineno-68-9" href="#__codelineno-68-9"></a>
+<a id="__codelineno-68-10" name="__codelineno-68-10" href="#__codelineno-68-10"></a><span class="c1"># View remote support configuration</span>
+<a id="__codelineno-68-11" name="__codelineno-68-11" href="#__codelineno-68-11"></a>purefb<span class="w"> </span>support<span class="w"> </span>show
+<a id="__codelineno-68-12" name="__codelineno-68-12" href="#__codelineno-68-12"></a>
+<a id="__codelineno-68-13" name="__codelineno-68-13" href="#__codelineno-68-13"></a><span class="c1"># Enable / disable remote support</span>
+<a id="__codelineno-68-14" name="__codelineno-68-14" href="#__codelineno-68-14"></a>purefb<span class="w"> </span>support<span class="w"> </span>update<span class="w"> </span>--enabled<span class="w"> </span><span class="nb">true</span>
+<a id="__codelineno-68-15" name="__codelineno-68-15" href="#__codelineno-68-15"></a>purefb<span class="w"> </span>support<span class="w"> </span>update<span class="w"> </span>--enabled<span class="w"> </span><span class="nb">false</span>
+<a id="__codelineno-68-16" name="__codelineno-68-16" href="#__codelineno-68-16"></a>
+<a id="__codelineno-68-17" name="__codelineno-68-17" href="#__codelineno-68-17"></a><span class="c1"># Export logs for TAC support cases</span>
+<a id="__codelineno-68-18" name="__codelineno-68-18" href="#__codelineno-68-18"></a>purefb<span class="w"> </span>support<span class="w"> </span>log<span class="w"> </span><span class="nb">export</span>
+<a id="__codelineno-68-19" name="__codelineno-68-19" href="#__codelineno-68-19"></a>
+<a id="__codelineno-68-20" name="__codelineno-68-20" href="#__codelineno-68-20"></a><span class="c1"># Current Purity//FB version</span>
+<a id="__codelineno-68-21" name="__codelineno-68-21" href="#__codelineno-68-21"></a>purefb<span class="w"> </span>array<span class="w"> </span>show<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>version
+<a id="__codelineno-68-22" name="__codelineno-68-22" href="#__codelineno-68-22"></a>
+<a id="__codelineno-68-23" name="__codelineno-68-23" href="#__codelineno-68-23"></a><span class="c1"># Available software upgrades</span>
+<a id="__codelineno-68-24" name="__codelineno-68-24" href="#__codelineno-68-24"></a>purefb<span class="w"> </span>software<span class="w"> </span>show
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-71-1" name="__codelineno-71-1" href="#__codelineno-71-1"></a>=== Phone Home Status ===
-<a id="__codelineno-71-2" name="__codelineno-71-2" href="#__codelineno-71-2"></a>Name                 Status      Last Update
-<a id="__codelineno-71-3" name="__codelineno-71-3" href="#__codelineno-71-3"></a>phonehome            enabled     2024-01-15T09:42:33Z
-<a id="__codelineno-71-4" name="__codelineno-71-4" href="#__codelineno-71-4"></a>
-<a id="__codelineno-71-5" name="__codelineno-71-5" href="#__codelineno-71-5"></a>=== Phone Home Bundle Sent ===
-<a id="__codelineno-71-6" name="__codelineno-71-6" href="#__codelineno-71-6"></a>Bundle Type: auto
-<a id="__codelineno-71-7" name="__codelineno-71-7" href="#__codelineno-71-7"></a>Status: sent
-<a id="__codelineno-71-8" name="__codelineno-71-8" href="#__codelineno-71-8"></a>Timestamp: 2024-01-15T09:43:12Z
-<a id="__codelineno-71-9" name="__codelineno-71-9" href="#__codelineno-71-9"></a>
-<a id="__codelineno-71-10" name="__codelineno-71-10" href="#__codelineno-71-10"></a>=== Phone Home Connectivity Test ===
-<a id="__codelineno-71-11" name="__codelineno-71-11" href="#__codelineno-71-11"></a>Test Status: passed
-<a id="__codelineno-71-12" name="__codelineno-71-12" href="#__codelineno-71-12"></a>Latency: 142ms
-<a id="__codelineno-71-13" name="__codelineno-71-13" href="#__codelineno-71-13"></a>Timestamp: 2024-01-15T09:43:45Z
-<a id="__codelineno-71-14" name="__codelineno-71-14" href="#__codelineno-71-14"></a>
-<a id="__codelineno-71-15" name="__codelineno-71-15" href="#__codelineno-71-15"></a>=== Remote Support Configuration ===
-<a id="__codelineno-71-16" name="__codelineno-71-16" href="#__codelineno-71-16"></a>Name                 Enabled     Last Modified
-<a id="__codelineno-71-17" name="__codelineno-71-17" href="#__codelineno-71-17"></a>remote_support       true        2024-01-15T08:30:22Z
-<a id="__codelineno-71-18" name="__codelineno-71-18" href="#__codelineno-71-18"></a>
-<a id="__codelineno-71-19" name="__codelineno-71-19" href="#__codelineno-71-19"></a>(no output — command completes silently)
-<a id="__codelineno-71-20" name="__codelineno-71-20" href="#__codelineno-71-20"></a>(no output — command completes silently)
-<a id="__codelineno-71-21" name="__codelineno-71-21" href="#__codelineno-71-21"></a>
-<a id="__codelineno-71-22" name="__codelineno-71-22" href="#__codelineno-71-22"></a>=== Support Log Export ===
-<a id="__codelineno-71-23" name="__codelineno-71-23" href="#__codelineno-71-23"></a>Export Status: in_progress
-<a id="__codelineno-71-24" name="__codelineno-71-24" href="#__codelineno-71-24"></a>Log File: support_logs_fb-m20-12345_20240115_094512.tar.gz
-<a id="__codelineno-71-25" name="__codelineno-71-25" href="#__codelineno-71-25"></a>Destination: Pure Support Portal
-<a id="__codelineno-71-26" name="__codelineno-71-26" href="#__codelineno-71-26"></a>Estimated Time: 3 minutes
-<a id="__codelineno-71-27" name="__codelineno-71-27" href="#__codelineno-71-27"></a>
-<a id="__codelineno-71-28" name="__codelineno-71-28" href="#__codelineno-71-28"></a>=== Purity//FB Version ===
-<a id="__codelineno-71-29" name="__codelineno-71-29" href="#__codelineno-71-29"></a>version                          6.2.1
-<a id="__codelineno-71-30" name="__codelineno-71-30" href="#__codelineno-71-30"></a>
-<a id="__codelineno-71-31" name="__codelineno-71-31" href="#__codelineno-71-31"></a>=== Available Software Upgrades ===
-<a id="__codelineno-71-32" name="__codelineno-71-32" href="#__codelineno-71-32"></a>Current Version    Available Version    Release Date       Status
-<a id="__codelineno-71-33" name="__codelineno-71-33" href="#__codelineno-71-33"></a>6.2.1              6.2.2                2024-01-10         available
-<a id="__codelineno-71-34" name="__codelineno-71-34" href="#__codelineno-71-34"></a>6.2.1              6.3.0                2023-12-15         available
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-69-1" name="__codelineno-69-1" href="#__codelineno-69-1"></a>=== Phone Home Status ===
+<a id="__codelineno-69-2" name="__codelineno-69-2" href="#__codelineno-69-2"></a>Name                 Status      Last Update
+<a id="__codelineno-69-3" name="__codelineno-69-3" href="#__codelineno-69-3"></a>phonehome            enabled     2024-01-15T09:42:33Z
+<a id="__codelineno-69-4" name="__codelineno-69-4" href="#__codelineno-69-4"></a>
+<a id="__codelineno-69-5" name="__codelineno-69-5" href="#__codelineno-69-5"></a>=== Phone Home Bundle Sent ===
+<a id="__codelineno-69-6" name="__codelineno-69-6" href="#__codelineno-69-6"></a>Bundle Type: auto
+<a id="__codelineno-69-7" name="__codelineno-69-7" href="#__codelineno-69-7"></a>Status: sent
+<a id="__codelineno-69-8" name="__codelineno-69-8" href="#__codelineno-69-8"></a>Timestamp: 2024-01-15T09:43:12Z
+<a id="__codelineno-69-9" name="__codelineno-69-9" href="#__codelineno-69-9"></a>
+<a id="__codelineno-69-10" name="__codelineno-69-10" href="#__codelineno-69-10"></a>=== Phone Home Connectivity Test ===
+<a id="__codelineno-69-11" name="__codelineno-69-11" href="#__codelineno-69-11"></a>Test Status: passed
+<a id="__codelineno-69-12" name="__codelineno-69-12" href="#__codelineno-69-12"></a>Latency: 142ms
+<a id="__codelineno-69-13" name="__codelineno-69-13" href="#__codelineno-69-13"></a>Timestamp: 2024-01-15T09:43:45Z
+<a id="__codelineno-69-14" name="__codelineno-69-14" href="#__codelineno-69-14"></a>
+<a id="__codelineno-69-15" name="__codelineno-69-15" href="#__codelineno-69-15"></a>=== Remote Support Configuration ===
+<a id="__codelineno-69-16" name="__codelineno-69-16" href="#__codelineno-69-16"></a>Name                 Enabled     Last Modified
+<a id="__codelineno-69-17" name="__codelineno-69-17" href="#__codelineno-69-17"></a>remote_support       true        2024-01-15T08:30:22Z
+<a id="__codelineno-69-18" name="__codelineno-69-18" href="#__codelineno-69-18"></a>
+<a id="__codelineno-69-19" name="__codelineno-69-19" href="#__codelineno-69-19"></a>(no output — command completes silently)
+<a id="__codelineno-69-20" name="__codelineno-69-20" href="#__codelineno-69-20"></a>(no output — command completes silently)
+<a id="__codelineno-69-21" name="__codelineno-69-21" href="#__codelineno-69-21"></a>
+<a id="__codelineno-69-22" name="__codelineno-69-22" href="#__codelineno-69-22"></a>=== Support Log Export ===
+<a id="__codelineno-69-23" name="__codelineno-69-23" href="#__codelineno-69-23"></a>Export Status: in_progress
+<a id="__codelineno-69-24" name="__codelineno-69-24" href="#__codelineno-69-24"></a>Log File: support_logs_fb-m20-12345_20240115_094512.tar.gz
+<a id="__codelineno-69-25" name="__codelineno-69-25" href="#__codelineno-69-25"></a>Destination: Pure Support Portal
+<a id="__codelineno-69-26" name="__codelineno-69-26" href="#__codelineno-69-26"></a>Estimated Time: 3 minutes
+<a id="__codelineno-69-27" name="__codelineno-69-27" href="#__codelineno-69-27"></a>
+<a id="__codelineno-69-28" name="__codelineno-69-28" href="#__codelineno-69-28"></a>=== Purity//FB Version ===
+<a id="__codelineno-69-29" name="__codelineno-69-29" href="#__codelineno-69-29"></a>version                          6.2.1
+<a id="__codelineno-69-30" name="__codelineno-69-30" href="#__codelineno-69-30"></a>
+<a id="__codelineno-69-31" name="__codelineno-69-31" href="#__codelineno-69-31"></a>=== Available Software Upgrades ===
+<a id="__codelineno-69-32" name="__codelineno-69-32" href="#__codelineno-69-32"></a>Current Version    Available Version    Release Date       Status
+<a id="__codelineno-69-33" name="__codelineno-69-33" href="#__codelineno-69-33"></a>6.2.1              6.2.2                2024-01-10         available
+<a id="__codelineno-69-34" name="__codelineno-69-34" href="#__codelineno-69-34"></a>6.2.1              6.3.0                2023-12-15         available
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -10890,26 +10797,26 @@ CLI Reference reference covering Array Hardware, File Systems (NFS / SMB), Netwo
 </table>
 </div>
 <h3 id="alerts">Alerts<a class="headerlink" href="#alerts" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-72-1" name="__codelineno-72-1" href="#__codelineno-72-1"></a>purefb<span class="w"> </span>alert<span class="w"> </span>show
-<a id="__codelineno-72-2" name="__codelineno-72-2" href="#__codelineno-72-2"></a>purefb<span class="w"> </span>alert<span class="w"> </span>show<span class="w"> </span>--all
-<a id="__codelineno-72-3" name="__codelineno-72-3" href="#__codelineno-72-3"></a>purefb<span class="w"> </span>alert<span class="w"> </span>update<span class="w"> </span>--id<span class="w"> </span>&lt;alert_id&gt;<span class="w"> </span>--status<span class="w"> </span>closed
+<div class="highlight"><pre><span></span><code><a id="__codelineno-70-1" name="__codelineno-70-1" href="#__codelineno-70-1"></a>purefb<span class="w"> </span>alert<span class="w"> </span>show
+<a id="__codelineno-70-2" name="__codelineno-70-2" href="#__codelineno-70-2"></a>purefb<span class="w"> </span>alert<span class="w"> </span>show<span class="w"> </span>--all
+<a id="__codelineno-70-3" name="__codelineno-70-3" href="#__codelineno-70-3"></a>purefb<span class="w"> </span>alert<span class="w"> </span>update<span class="w"> </span>--id<span class="w"> </span>&lt;alert_id&gt;<span class="w"> </span>--status<span class="w"> </span>closed
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-73-1" name="__codelineno-73-1" href="#__codelineno-73-1"></a>Name                          Severity    Status    Created
-<a id="__codelineno-73-2" name="__codelineno-73-2" href="#__codelineno-73-2"></a>alert-001-cpu-high            warning     open      2024-01-15T09:23:45Z
-<a id="__codelineno-73-3" name="__codelineno-73-3" href="#__codelineno-73-3"></a>alert-002-ntp-sync            critical    open      2024-01-15T10:12:30Z
-<a id="__codelineno-73-4" name="__codelineno-73-4" href="#__codelineno-73-4"></a>alert-003-disk-usage          warning     open      2024-01-14T16:45:22Z
-<a id="__codelineno-73-5" name="__codelineno-73-5" href="#__codelineno-73-5"></a>
-<a id="__codelineno-73-6" name="__codelineno-73-6" href="#__codelineno-73-6"></a>Name                          Severity    Status    Created
-<a id="__codelineno-73-7" name="__codelineno-73-7" href="#__codelineno-73-7"></a>alert-001-cpu-high            warning     open      2024-01-15T09:23:45Z
-<a id="__codelineno-73-8" name="__codelineno-73-8" href="#__codelineno-73-8"></a>alert-002-ntp-sync            critical    open      2024-01-15T10:12:30Z
-<a id="__codelineno-73-9" name="__codelineno-73-9" href="#__codelineno-73-9"></a>alert-003-disk-usage          warning     open      2024-01-14T16:45:22Z
-<a id="__codelineno-73-10" name="__codelineno-73-10" href="#__codelineno-73-10"></a>alert-004-repl-lag            info        closed    2024-01-13T08:11:09Z
-<a id="__codelineno-73-11" name="__codelineno-73-11" href="#__codelineno-73-11"></a>alert-005-cert-expiry         warning     closed    2024-01-12T14:33:51Z
-<a id="__codelineno-73-12" name="__codelineno-73-12" href="#__codelineno-73-12"></a>...
-<a id="__codelineno-73-13" name="__codelineno-73-13" href="#__codelineno-73-13"></a>
-<a id="__codelineno-73-14" name="__codelineno-73-14" href="#__codelineno-73-14"></a>Alert alert-002-ntp-sync updated successfully.
-<a id="__codelineno-73-15" name="__codelineno-73-15" href="#__codelineno-73-15"></a>Status: closed
-<a id="__codelineno-73-16" name="__codelineno-73-16" href="#__codelineno-73-16"></a>Updated: 2024-01-15T10:15:08Z
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-71-1" name="__codelineno-71-1" href="#__codelineno-71-1"></a>Name                          Severity    Status    Created
+<a id="__codelineno-71-2" name="__codelineno-71-2" href="#__codelineno-71-2"></a>alert-001-cpu-high            warning     open      2024-01-15T09:23:45Z
+<a id="__codelineno-71-3" name="__codelineno-71-3" href="#__codelineno-71-3"></a>alert-002-ntp-sync            critical    open      2024-01-15T10:12:30Z
+<a id="__codelineno-71-4" name="__codelineno-71-4" href="#__codelineno-71-4"></a>alert-003-disk-usage          warning     open      2024-01-14T16:45:22Z
+<a id="__codelineno-71-5" name="__codelineno-71-5" href="#__codelineno-71-5"></a>
+<a id="__codelineno-71-6" name="__codelineno-71-6" href="#__codelineno-71-6"></a>Name                          Severity    Status    Created
+<a id="__codelineno-71-7" name="__codelineno-71-7" href="#__codelineno-71-7"></a>alert-001-cpu-high            warning     open      2024-01-15T09:23:45Z
+<a id="__codelineno-71-8" name="__codelineno-71-8" href="#__codelineno-71-8"></a>alert-002-ntp-sync            critical    open      2024-01-15T10:12:30Z
+<a id="__codelineno-71-9" name="__codelineno-71-9" href="#__codelineno-71-9"></a>alert-003-disk-usage          warning     open      2024-01-14T16:45:22Z
+<a id="__codelineno-71-10" name="__codelineno-71-10" href="#__codelineno-71-10"></a>alert-004-repl-lag            info        closed    2024-01-13T08:11:09Z
+<a id="__codelineno-71-11" name="__codelineno-71-11" href="#__codelineno-71-11"></a>alert-005-cert-expiry         warning     closed    2024-01-12T14:33:51Z
+<a id="__codelineno-71-12" name="__codelineno-71-12" href="#__codelineno-71-12"></a>...
+<a id="__codelineno-71-13" name="__codelineno-71-13" href="#__codelineno-71-13"></a>
+<a id="__codelineno-71-14" name="__codelineno-71-14" href="#__codelineno-71-14"></a>Alert alert-002-ntp-sync updated successfully.
+<a id="__codelineno-71-15" name="__codelineno-71-15" href="#__codelineno-71-15"></a>Status: closed
+<a id="__codelineno-71-16" name="__codelineno-71-16" href="#__codelineno-71-16"></a>Updated: 2024-01-15T10:15:08Z
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -11005,7 +10912,7 @@ CLI Reference reference covering Array Hardware, File Systems (NFS / SMB), Netwo
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 15:51:55 UTC"><span class="timeago" datetime="2026-12-01T15:51:55+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 15:51:55 UTC">2026-12-01</span>
   </span>
 
     

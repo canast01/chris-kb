@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "FlashBlade — Hardening", "url": "https://chrisanastasiadis.com/storage/products/pure/flashblade/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Hardening reference covering Hardening Checklist, Step-by-Step Controls, Post-Hardening Verification.", "dateModified": "2026-11-30", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "FlashBlade — Hardening", "url": "https://chrisanastasiadis.com/storage/products/pure/flashblade/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Hardening reference covering Hardening Checklist, Step-by-Step Controls, Post-Hardening Verification.", "dateModified": "2026-12-01", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -9234,85 +9234,47 @@ Hardening reference covering Hardening Checklist, Step-by-Step Controls, Post-Ha
 <hr />
 <h3 id="14-audit-and-disable-unused-api-tokens">14. Audit and Disable Unused API Tokens<a class="headerlink" href="#14-audit-and-disable-unused-api-tokens" title="Permanent link">&para;</a></h3>
 <p>Service account API tokens with no expiry represent permanent credentials. Audit them at initial setup and at least quarterly.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="c1"># List all admin accounts and their API token status</span>
-<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>purefb<span class="w"> </span>admin<span class="w"> </span>apitoken<span class="w"> </span>list
-<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>
-<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a><span class="c1"># Revoke a token for an account that no longer needs API access</span>
-<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a>purefb<span class="w"> </span>admin<span class="w"> </span>apitoken<span class="w"> </span>delete<span class="w"> </span>--name<span class="w"> </span>svc-old-integration
-<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a>
-<a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a><span class="c1"># Delete an account that no longer exists</span>
-<a id="__codelineno-24-8" name="__codelineno-24-8" href="#__codelineno-24-8"></a>purefb<span class="w"> </span>admin<span class="w"> </span>delete<span class="w"> </span>--name<span class="w"> </span>svc-decommissioned
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>Name                    API Token Status    Last Used
-<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>svc-backup              Active              2024-01-15 09:23:14
-<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a>svc-monitoring          Active              2024-01-14 18:45:22
-<a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a>svc-old-integration     Active              2024-01-08 11:02:33
-<a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a>svc-replication         Active              2024-01-15 02:15:47
-<a id="__codelineno-25-6" name="__codelineno-25-6" href="#__codelineno-25-6"></a>svc-decommissioned      Inactive            Never
-<a id="__codelineno-25-7" name="__codelineno-25-7" href="#__codelineno-25-7"></a>admin-user              Active              2024-01-15 14:33:01
-<a id="__codelineno-25-8" name="__codelineno-25-8" href="#__codelineno-25-8"></a>
-<a id="__codelineno-25-9" name="__codelineno-25-9" href="#__codelineno-25-9"></a>API token revoked for account: svc-old-integration
-<a id="__codelineno-25-10" name="__codelineno-25-10" href="#__codelineno-25-10"></a>
-<a id="__codelineno-25-11" name="__codelineno-25-11" href="#__codelineno-25-11"></a>Account deleted successfully: svc-decommissioned
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Account 'svc-old-integration' not found or token already revoked</code></td>
-<td>Verify the account name with <code>purefb admin apitoken list</code> before attempting deletion.</td>
-</tr>
-<tr>
-<td><code>Error: Cannot delete account 'svc-decommissioned': account is still referenced by active policies</code></td>
-<td>Remove the account from all associated policies or replication rules before deletion.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Commands that deleted a token and account removed</p>
+<p>The old block listed tokens, then <strong>deleted a token and an account</strong> without checking what used them. The command that listed tokens was removed too, because we haven't confirmed whether it shows them. If anyone used it, keep any open admin session open. Test sign-in from a <strong>separate</strong> session, and make sure another approved administrator can sign in. Check every account, role and token, and what used anything that was deleted. <strong>Don't recreate or delete anything to undo it.</strong> Keep the logs, and contact Pure support. Find out what uses each token before you change it. Give each app its own account with only the access it needs, and use a secure way to store its token. Don't print it or put it in logs. <strong>Never delete a token or account just because it looks old or unused, or to clear an error.</strong> Make one approved change at a time, and test backups and monitoring afterwards. This is general safety guidance. It wasn't checked against a vendor guide.</p>
 </div>
 <hr />
 <h3 id="15-configure-smtp-with-tls-for-alert-emails">15. Configure SMTP with TLS for Alert Emails<a class="headerlink" href="#15-configure-smtp-with-tls-for-alert-emails" title="Permanent link">&para;</a></h3>
 <p>Alert emails contain operational data about the array. Use STARTTLS or SMTPS.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="c1"># Configure SMTP relay with TLS</span>
-<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>purefb<span class="w"> </span>smtp<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a><span class="w">    </span>--relay-host<span class="w"> </span>smtp.example.com<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a><span class="w">    </span>--relay-host-port<span class="w"> </span><span class="m">587</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-5" name="__codelineno-26-5" href="#__codelineno-26-5"></a><span class="w">    </span>--sender-domain<span class="w"> </span>example.com
-<a id="__codelineno-26-6" name="__codelineno-26-6" href="#__codelineno-26-6"></a>
-<a id="__codelineno-26-7" name="__codelineno-26-7" href="#__codelineno-26-7"></a><span class="c1"># Add alert notification recipients</span>
-<a id="__codelineno-26-8" name="__codelineno-26-8" href="#__codelineno-26-8"></a>purefb<span class="w"> </span>alert-watcher<span class="w"> </span>create<span class="w"> </span>--email<span class="w"> </span>storage-team@example.com<span class="w"> </span>storage-team
-<a id="__codelineno-26-9" name="__codelineno-26-9" href="#__codelineno-26-9"></a>purefb<span class="w"> </span>alert-watcher<span class="w"> </span>create<span class="w"> </span>--email<span class="w"> </span>oncall@example.com<span class="w"> </span>oncall
-<a id="__codelineno-26-10" name="__codelineno-26-10" href="#__codelineno-26-10"></a>
-<a id="__codelineno-26-11" name="__codelineno-26-11" href="#__codelineno-26-11"></a><span class="c1"># Verify SMTP configuration</span>
-<a id="__codelineno-26-12" name="__codelineno-26-12" href="#__codelineno-26-12"></a>purefb<span class="w"> </span>smtp<span class="w"> </span>list
-<a id="__codelineno-26-13" name="__codelineno-26-13" href="#__codelineno-26-13"></a>
-<a id="__codelineno-26-14" name="__codelineno-26-14" href="#__codelineno-26-14"></a><span class="c1"># Send a test alert to confirm delivery</span>
-<a id="__codelineno-26-15" name="__codelineno-26-15" href="#__codelineno-26-15"></a>purefb<span class="w"> </span>alert-watcher<span class="w"> </span><span class="nb">test</span><span class="w"> </span>storage-team
+<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="c1"># Configure SMTP relay with TLS</span>
+<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>purefb<span class="w"> </span>smtp<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a><span class="w">    </span>--relay-host<span class="w"> </span>smtp.example.com<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a><span class="w">    </span>--relay-host-port<span class="w"> </span><span class="m">587</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a><span class="w">    </span>--sender-domain<span class="w"> </span>example.com
+<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a>
+<a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a><span class="c1"># Add alert notification recipients</span>
+<a id="__codelineno-24-8" name="__codelineno-24-8" href="#__codelineno-24-8"></a>purefb<span class="w"> </span>alert-watcher<span class="w"> </span>create<span class="w"> </span>--email<span class="w"> </span>storage-team@example.com<span class="w"> </span>storage-team
+<a id="__codelineno-24-9" name="__codelineno-24-9" href="#__codelineno-24-9"></a>purefb<span class="w"> </span>alert-watcher<span class="w"> </span>create<span class="w"> </span>--email<span class="w"> </span>oncall@example.com<span class="w"> </span>oncall
+<a id="__codelineno-24-10" name="__codelineno-24-10" href="#__codelineno-24-10"></a>
+<a id="__codelineno-24-11" name="__codelineno-24-11" href="#__codelineno-24-11"></a><span class="c1"># Verify SMTP configuration</span>
+<a id="__codelineno-24-12" name="__codelineno-24-12" href="#__codelineno-24-12"></a>purefb<span class="w"> </span>smtp<span class="w"> </span>list
+<a id="__codelineno-24-13" name="__codelineno-24-13" href="#__codelineno-24-13"></a>
+<a id="__codelineno-24-14" name="__codelineno-24-14" href="#__codelineno-24-14"></a><span class="c1"># Send a test alert to confirm delivery</span>
+<a id="__codelineno-24-15" name="__codelineno-24-15" href="#__codelineno-24-15"></a>purefb<span class="w"> </span>alert-watcher<span class="w"> </span><span class="nb">test</span><span class="w"> </span>storage-team
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>SMTP relay updated successfully.
-<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>Relay Host: smtp.example.com
-<a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a>Relay Port: 587
-<a id="__codelineno-27-4" name="__codelineno-27-4" href="#__codelineno-27-4"></a>Sender Domain: example.com
-<a id="__codelineno-27-5" name="__codelineno-27-5" href="#__codelineno-27-5"></a>
-<a id="__codelineno-27-6" name="__codelineno-27-6" href="#__codelineno-27-6"></a>Alert watcher 'storage-team' created.
-<a id="__codelineno-27-7" name="__codelineno-27-7" href="#__codelineno-27-7"></a>Email: storage-team@example.com
-<a id="__codelineno-27-8" name="__codelineno-27-8" href="#__codelineno-27-8"></a>
-<a id="__codelineno-27-9" name="__codelineno-27-9" href="#__codelineno-27-9"></a>Alert watcher 'oncall' created.
-<a id="__codelineno-27-10" name="__codelineno-27-10" href="#__codelineno-27-10"></a>Email: oncall@example.com
-<a id="__codelineno-27-11" name="__codelineno-27-11" href="#__codelineno-27-11"></a>
-<a id="__codelineno-27-12" name="__codelineno-27-12" href="#__codelineno-27-12"></a>Name          Email                      Enabled
-<a id="__codelineno-27-13" name="__codelineno-27-13" href="#__codelineno-27-13"></a>storage-team  storage-team@example.com   True
-<a id="__codelineno-27-14" name="__codelineno-27-14" href="#__codelineno-27-14"></a>oncall        oncall@example.com         True
-<a id="__codelineno-27-15" name="__codelineno-27-15" href="#__codelineno-27-15"></a>
-<a id="__codelineno-27-16" name="__codelineno-27-16" href="#__codelineno-27-16"></a>Test alert sent to storage-team@example.com
-<a id="__codelineno-27-17" name="__codelineno-27-17" href="#__codelineno-27-17"></a>Delivery Status: Pending
-<a id="__codelineno-27-18" name="__codelineno-27-18" href="#__codelineno-27-18"></a>Message ID: msg-7f3a9c2e-b14d-4a8f-91e2-5d6c8b1a4f9e
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>SMTP relay updated successfully.
+<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>Relay Host: smtp.example.com
+<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a>Relay Port: 587
+<a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a>Sender Domain: example.com
+<a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a>
+<a id="__codelineno-25-6" name="__codelineno-25-6" href="#__codelineno-25-6"></a>Alert watcher 'storage-team' created.
+<a id="__codelineno-25-7" name="__codelineno-25-7" href="#__codelineno-25-7"></a>Email: storage-team@example.com
+<a id="__codelineno-25-8" name="__codelineno-25-8" href="#__codelineno-25-8"></a>
+<a id="__codelineno-25-9" name="__codelineno-25-9" href="#__codelineno-25-9"></a>Alert watcher 'oncall' created.
+<a id="__codelineno-25-10" name="__codelineno-25-10" href="#__codelineno-25-10"></a>Email: oncall@example.com
+<a id="__codelineno-25-11" name="__codelineno-25-11" href="#__codelineno-25-11"></a>
+<a id="__codelineno-25-12" name="__codelineno-25-12" href="#__codelineno-25-12"></a>Name          Email                      Enabled
+<a id="__codelineno-25-13" name="__codelineno-25-13" href="#__codelineno-25-13"></a>storage-team  storage-team@example.com   True
+<a id="__codelineno-25-14" name="__codelineno-25-14" href="#__codelineno-25-14"></a>oncall        oncall@example.com         True
+<a id="__codelineno-25-15" name="__codelineno-25-15" href="#__codelineno-25-15"></a>
+<a id="__codelineno-25-16" name="__codelineno-25-16" href="#__codelineno-25-16"></a>Test alert sent to storage-team@example.com
+<a id="__codelineno-25-17" name="__codelineno-25-17" href="#__codelineno-25-17"></a>Delivery Status: Pending
+<a id="__codelineno-25-18" name="__codelineno-25-18" href="#__codelineno-25-18"></a>Message ID: msg-7f3a9c2e-b14d-4a8f-91e2-5d6c8b1a4f9e
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9342,88 +9304,88 @@ Hardening reference covering Hardening Checklist, Step-by-Step Controls, Post-Ha
 <hr />
 <h2 id="post-hardening-verification">Post-Hardening Verification<a class="headerlink" href="#post-hardening-verification" title="Permanent link">&para;</a></h2>
 <p>Run these commands after completing all hardening steps to confirm the configuration is correct:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="c1"># Array identity and status</span>
-<a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a>purefb<span class="w"> </span>array<span class="w"> </span>list
-<a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a>
-<a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a><span class="c1"># Confirm no alerts from hardening changes</span>
-<a id="__codelineno-28-5" name="__codelineno-28-5" href="#__codelineno-28-5"></a>purefb<span class="w"> </span>alert<span class="w"> </span>list
-<a id="__codelineno-28-6" name="__codelineno-28-6" href="#__codelineno-28-6"></a>
-<a id="__codelineno-28-7" name="__codelineno-28-7" href="#__codelineno-28-7"></a><span class="c1"># Confirm AD/LDAP directory service is active</span>
-<a id="__codelineno-28-8" name="__codelineno-28-8" href="#__codelineno-28-8"></a>purefb<span class="w"> </span>directory-service<span class="w"> </span>list
-<a id="__codelineno-28-9" name="__codelineno-28-9" href="#__codelineno-28-9"></a>purefb<span class="w"> </span>directory-service<span class="w"> </span><span class="nb">test</span>
-<a id="__codelineno-28-10" name="__codelineno-28-10" href="#__codelineno-28-10"></a>
-<a id="__codelineno-28-11" name="__codelineno-28-11" href="#__codelineno-28-11"></a><span class="c1"># Confirm syslog destinations are configured</span>
-<a id="__codelineno-28-12" name="__codelineno-28-12" href="#__codelineno-28-12"></a>purefb<span class="w"> </span>syslog<span class="w"> </span>list
-<a id="__codelineno-28-13" name="__codelineno-28-13" href="#__codelineno-28-13"></a>
-<a id="__codelineno-28-14" name="__codelineno-28-14" href="#__codelineno-28-14"></a><span class="c1"># Confirm SNMP is v3 only — no v1/v2c communities</span>
-<a id="__codelineno-28-15" name="__codelineno-28-15" href="#__codelineno-28-15"></a>purefb<span class="w"> </span>snmp<span class="w"> </span>list
-<a id="__codelineno-28-16" name="__codelineno-28-16" href="#__codelineno-28-16"></a>
-<a id="__codelineno-28-17" name="__codelineno-28-17" href="#__codelineno-28-17"></a><span class="c1"># Confirm NFS exports do not use wildcard source</span>
-<a id="__codelineno-28-18" name="__codelineno-28-18" href="#__codelineno-28-18"></a>purefb<span class="w"> </span>filesystem<span class="w"> </span>list
-<a id="__codelineno-28-19" name="__codelineno-28-19" href="#__codelineno-28-19"></a><span class="c1"># Visually confirm no '*' in export rules</span>
-<a id="__codelineno-28-20" name="__codelineno-28-20" href="#__codelineno-28-20"></a>
-<a id="__codelineno-28-21" name="__codelineno-28-21" href="#__codelineno-28-21"></a><span class="c1"># Confirm SafeMode status</span>
-<a id="__codelineno-28-22" name="__codelineno-28-22" href="#__codelineno-28-22"></a>purefb<span class="w"> </span>array<span class="w"> </span>list<span class="w"> </span>--safemode
-<a id="__codelineno-28-23" name="__codelineno-28-23" href="#__codelineno-28-23"></a>
-<a id="__codelineno-28-24" name="__codelineno-28-24" href="#__codelineno-28-24"></a><span class="c1"># Confirm encryption is active</span>
-<a id="__codelineno-28-25" name="__codelineno-28-25" href="#__codelineno-28-25"></a>purefb<span class="w"> </span>array<span class="w"> </span>list<span class="w"> </span>--encryption
-<a id="__codelineno-28-26" name="__codelineno-28-26" href="#__codelineno-28-26"></a>
-<a id="__codelineno-28-27" name="__codelineno-28-27" href="#__codelineno-28-27"></a><span class="c1"># Confirm admin accounts and roles</span>
-<a id="__codelineno-28-28" name="__codelineno-28-28" href="#__codelineno-28-28"></a>purefb<span class="w"> </span>admin<span class="w"> </span>list
-<a id="__codelineno-28-29" name="__codelineno-28-29" href="#__codelineno-28-29"></a>
-<a id="__codelineno-28-30" name="__codelineno-28-30" href="#__codelineno-28-30"></a><span class="c1"># Confirm API token inventory</span>
-<a id="__codelineno-28-31" name="__codelineno-28-31" href="#__codelineno-28-31"></a>purefb<span class="w"> </span>admin<span class="w"> </span>apitoken<span class="w"> </span>list
-<a id="__codelineno-28-32" name="__codelineno-28-32" href="#__codelineno-28-32"></a>
-<a id="__codelineno-28-33" name="__codelineno-28-33" href="#__codelineno-28-33"></a><span class="c1"># Confirm audit log — review recent hardening actions</span>
-<a id="__codelineno-28-34" name="__codelineno-28-34" href="#__codelineno-28-34"></a>purefb<span class="w"> </span>audit<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-30
+<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="c1"># Array identity and status</span>
+<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>purefb<span class="w"> </span>array<span class="w"> </span>list
+<a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a>
+<a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a><span class="c1"># Confirm no alerts from hardening changes</span>
+<a id="__codelineno-26-5" name="__codelineno-26-5" href="#__codelineno-26-5"></a>purefb<span class="w"> </span>alert<span class="w"> </span>list
+<a id="__codelineno-26-6" name="__codelineno-26-6" href="#__codelineno-26-6"></a>
+<a id="__codelineno-26-7" name="__codelineno-26-7" href="#__codelineno-26-7"></a><span class="c1"># Confirm AD/LDAP directory service is active</span>
+<a id="__codelineno-26-8" name="__codelineno-26-8" href="#__codelineno-26-8"></a>purefb<span class="w"> </span>directory-service<span class="w"> </span>list
+<a id="__codelineno-26-9" name="__codelineno-26-9" href="#__codelineno-26-9"></a>purefb<span class="w"> </span>directory-service<span class="w"> </span><span class="nb">test</span>
+<a id="__codelineno-26-10" name="__codelineno-26-10" href="#__codelineno-26-10"></a>
+<a id="__codelineno-26-11" name="__codelineno-26-11" href="#__codelineno-26-11"></a><span class="c1"># Confirm syslog destinations are configured</span>
+<a id="__codelineno-26-12" name="__codelineno-26-12" href="#__codelineno-26-12"></a>purefb<span class="w"> </span>syslog<span class="w"> </span>list
+<a id="__codelineno-26-13" name="__codelineno-26-13" href="#__codelineno-26-13"></a>
+<a id="__codelineno-26-14" name="__codelineno-26-14" href="#__codelineno-26-14"></a><span class="c1"># Confirm SNMP is v3 only — no v1/v2c communities</span>
+<a id="__codelineno-26-15" name="__codelineno-26-15" href="#__codelineno-26-15"></a>purefb<span class="w"> </span>snmp<span class="w"> </span>list
+<a id="__codelineno-26-16" name="__codelineno-26-16" href="#__codelineno-26-16"></a>
+<a id="__codelineno-26-17" name="__codelineno-26-17" href="#__codelineno-26-17"></a><span class="c1"># Confirm NFS exports do not use wildcard source</span>
+<a id="__codelineno-26-18" name="__codelineno-26-18" href="#__codelineno-26-18"></a>purefb<span class="w"> </span>filesystem<span class="w"> </span>list
+<a id="__codelineno-26-19" name="__codelineno-26-19" href="#__codelineno-26-19"></a><span class="c1"># Visually confirm no '*' in export rules</span>
+<a id="__codelineno-26-20" name="__codelineno-26-20" href="#__codelineno-26-20"></a>
+<a id="__codelineno-26-21" name="__codelineno-26-21" href="#__codelineno-26-21"></a><span class="c1"># Confirm SafeMode status</span>
+<a id="__codelineno-26-22" name="__codelineno-26-22" href="#__codelineno-26-22"></a>purefb<span class="w"> </span>array<span class="w"> </span>list<span class="w"> </span>--safemode
+<a id="__codelineno-26-23" name="__codelineno-26-23" href="#__codelineno-26-23"></a>
+<a id="__codelineno-26-24" name="__codelineno-26-24" href="#__codelineno-26-24"></a><span class="c1"># Confirm encryption is active</span>
+<a id="__codelineno-26-25" name="__codelineno-26-25" href="#__codelineno-26-25"></a>purefb<span class="w"> </span>array<span class="w"> </span>list<span class="w"> </span>--encryption
+<a id="__codelineno-26-26" name="__codelineno-26-26" href="#__codelineno-26-26"></a>
+<a id="__codelineno-26-27" name="__codelineno-26-27" href="#__codelineno-26-27"></a><span class="c1"># Confirm admin accounts and roles</span>
+<a id="__codelineno-26-28" name="__codelineno-26-28" href="#__codelineno-26-28"></a>purefb<span class="w"> </span>admin<span class="w"> </span>list
+<a id="__codelineno-26-29" name="__codelineno-26-29" href="#__codelineno-26-29"></a>
+<a id="__codelineno-26-30" name="__codelineno-26-30" href="#__codelineno-26-30"></a><span class="c1"># Confirm API token inventory</span>
+<a id="__codelineno-26-31" name="__codelineno-26-31" href="#__codelineno-26-31"></a>purefb<span class="w"> </span>admin<span class="w"> </span>apitoken<span class="w"> </span>list
+<a id="__codelineno-26-32" name="__codelineno-26-32" href="#__codelineno-26-32"></a>
+<a id="__codelineno-26-33" name="__codelineno-26-33" href="#__codelineno-26-33"></a><span class="c1"># Confirm audit log — review recent hardening actions</span>
+<a id="__codelineno-26-34" name="__codelineno-26-34" href="#__codelineno-26-34"></a>purefb<span class="w"> </span>audit<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-30
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>Name                          Status
-<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>flashblade-prod-01            healthy
-<a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a>flashblade-prod-02            healthy
-<a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a>
-<a id="__codelineno-29-5" name="__codelineno-29-5" href="#__codelineno-29-5"></a>Name          Severity    Description
-<a id="__codelineno-29-6" name="__codelineno-29-6" href="#__codelineno-29-6"></a>(no alerts)
-<a id="__codelineno-29-7" name="__codelineno-29-7" href="#__codelineno-29-7"></a>
-<a id="__codelineno-29-8" name="__codelineno-29-8" href="#__codelineno-29-8"></a>Name          Enabled    Protocol
-<a id="__codelineno-29-9" name="__codelineno-29-9" href="#__codelineno-29-9"></a>ldap-corp     true       LDAP
-<a id="__codelineno-29-10" name="__codelineno-29-10" href="#__codelineno-29-10"></a>Directory service test: PASSED
-<a id="__codelineno-29-11" name="__codelineno-29-11" href="#__codelineno-29-11"></a>
-<a id="__codelineno-29-12" name="__codelineno-29-12" href="#__codelineno-29-12"></a>Address              Protocol    Facility
-<a id="__codelineno-29-13" name="__codelineno-29-13" href="#__codelineno-29-13"></a>syslog.corp.local    UDP         local0
-<a id="__codelineno-29-14" name="__codelineno-29-14" href="#__codelineno-29-14"></a>syslog-backup.local  UDP         local1
-<a id="__codelineno-29-15" name="__codelineno-29-15" href="#__codelineno-29-15"></a>
-<a id="__codelineno-29-16" name="__codelineno-29-16" href="#__codelineno-29-16"></a>Version    Enabled    Auth Protocol
-<a id="__codelineno-29-17" name="__codelineno-29-17" href="#__codelineno-29-17"></a>v3         true       SHA
-<a id="__codelineno-29-18" name="__codelineno-29-18" href="#__codelineno-29-18"></a>(SNMPv1/v2c communities: none configured)
-<a id="__codelineno-29-19" name="__codelineno-29-19" href="#__codelineno-29-19"></a>
-<a id="__codelineno-29-20" name="__codelineno-29-20" href="#__codelineno-29-20"></a>Name              NFS Export Rules
-<a id="__codelineno-29-21" name="__codelineno-29-21" href="#__codelineno-29-21"></a>fs-data-01       10.0.0.0/8(rw,sec=krb5)
-<a id="__codelineno-29-22" name="__codelineno-29-22" href="#__codelineno-29-22"></a>fs-data-02       172.16.0.0/12(rw,sec=krb5)
-<a id="__codelineno-29-23" name="__codelineno-29-23" href="#__codelineno-29-23"></a>fs-backup-01     192.168.1.0/24(ro,sec=krb5)
-<a id="__codelineno-29-24" name="__codelineno-29-24" href="#__codelineno-29-24"></a>
-<a id="__codelineno-29-25" name="__codelineno-29-25" href="#__codelineno-29-25"></a>Name                  SafeMode    Status
-<a id="__codelineno-29-26" name="__codelineno-29-26" href="#__codelineno-29-26"></a>flashblade-prod-01    enabled      active
-<a id="__codelineno-29-27" name="__codelineno-29-27" href="#__codelineno-29-27"></a>flashblade-prod-02    enabled      active
-<a id="__codelineno-29-28" name="__codelineno-29-28" href="#__codelineno-29-28"></a>
-<a id="__codelineno-29-29" name="__codelineno-29-29" href="#__codelineno-29-29"></a>Name                  Encryption    Status
-<a id="__codelineno-29-30" name="__codelineno-29-30" href="#__codelineno-29-30"></a>flashblade-prod-01    AES-256       enabled
-<a id="__codelineno-29-31" name="__codelineno-29-31" href="#__codelineno-29-31"></a>flashblade-prod-02    AES-256       enabled
-<a id="__codelineno-29-32" name="__codelineno-29-32" href="#__codelineno-29-32"></a>
-<a id="__codelineno-29-33" name="__codelineno-29-33" href="#__codelineno-29-33"></a>Name              Role              Created
-<a id="__codelineno-29-34" name="__codelineno-29-34" href="#__codelineno-29-34"></a>admin@corp.local  array_admin       2024-01-15
-<a id="__codelineno-29-35" name="__codelineno-29-35" href="#__codelineno-29-35"></a>backup@corp.local backup_admin      2024-02-20
-<a id="__codelineno-29-36" name="__codelineno-29-36" href="#__codelineno-29-36"></a>
-<a id="__codelineno-29-37" name="__codelineno-29-37" href="#__codelineno-29-37"></a>Token ID                              Created              Expires
-<a id="__codelineno-29-38" name="__codelineno-29-38" href="#__codelineno-29-38"></a>8f3a2c1e-9d4b-11ee-a506-0242ac120002  2024-03-10 14:22:15  2025-03-10
-<a id="__codelineno-29-39" name="__codelineno-29-39" href="#__codelineno-29-39"></a>a7c5f9d2-8e2a-11ee-b617-0242ac120003  2024-01-05 09:15:42  2025-01-05
-<a id="__codelineno-29-40" name="__codelineno-29-40" href="#__codelineno-29-40"></a>
-<a id="__codelineno-29-41" name="__codelineno-29-41" href="#__codelineno-29-41"></a>Timestamp                  Action                    User              Object
-<a id="__codelineno-29-42" name="__codelineno-29-42" href="#__codelineno-29-42"></a>2024-03-15 16:45:22       SNMP_CONFIG_CHANGED       admin@corp.local  snmp
-<a id="__codelineno-29-43" name="__codelineno-29-43" href="#__codelineno-29-43"></a>2024-03-15 16:44:58       LDAP_CONFIG_VERIFIED      admin@corp.local  directory-service
-<a id="__codelineno-29-44" name="__codelineno-29-44" href="#__codelineno-29-44"></a>2024-03-15 16:44:12       SYSLOG_DEST_ADDED         admin@corp.local  syslog
-<a id="__codelineno-29-45" name="__codelineno-29-45" href="#__codelineno-29-45"></a>2024-03-15 16:43:45       SAFEMODE_ENABLED          admin@corp.local  array
-<a id="__codelineno-29-46" name="__codelineno-29-46" href="#__codelineno-29-46"></a>2024-03-15 16:43:22       ENCRYPTION_VERIFIED       admin@corp.local  array
-<a id="__codelineno-29-47" name="__codelineno-29-47" href="#__codelineno-29-47"></a>2024-03-15 16:42:58       ADMIN_ACCOUNT_CREATED     admin@corp.local  admin
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>Name                          Status
+<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>flashblade-prod-01            healthy
+<a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a>flashblade-prod-02            healthy
+<a id="__codelineno-27-4" name="__codelineno-27-4" href="#__codelineno-27-4"></a>
+<a id="__codelineno-27-5" name="__codelineno-27-5" href="#__codelineno-27-5"></a>Name          Severity    Description
+<a id="__codelineno-27-6" name="__codelineno-27-6" href="#__codelineno-27-6"></a>(no alerts)
+<a id="__codelineno-27-7" name="__codelineno-27-7" href="#__codelineno-27-7"></a>
+<a id="__codelineno-27-8" name="__codelineno-27-8" href="#__codelineno-27-8"></a>Name          Enabled    Protocol
+<a id="__codelineno-27-9" name="__codelineno-27-9" href="#__codelineno-27-9"></a>ldap-corp     true       LDAP
+<a id="__codelineno-27-10" name="__codelineno-27-10" href="#__codelineno-27-10"></a>Directory service test: PASSED
+<a id="__codelineno-27-11" name="__codelineno-27-11" href="#__codelineno-27-11"></a>
+<a id="__codelineno-27-12" name="__codelineno-27-12" href="#__codelineno-27-12"></a>Address              Protocol    Facility
+<a id="__codelineno-27-13" name="__codelineno-27-13" href="#__codelineno-27-13"></a>syslog.corp.local    UDP         local0
+<a id="__codelineno-27-14" name="__codelineno-27-14" href="#__codelineno-27-14"></a>syslog-backup.local  UDP         local1
+<a id="__codelineno-27-15" name="__codelineno-27-15" href="#__codelineno-27-15"></a>
+<a id="__codelineno-27-16" name="__codelineno-27-16" href="#__codelineno-27-16"></a>Version    Enabled    Auth Protocol
+<a id="__codelineno-27-17" name="__codelineno-27-17" href="#__codelineno-27-17"></a>v3         true       SHA
+<a id="__codelineno-27-18" name="__codelineno-27-18" href="#__codelineno-27-18"></a>(SNMPv1/v2c communities: none configured)
+<a id="__codelineno-27-19" name="__codelineno-27-19" href="#__codelineno-27-19"></a>
+<a id="__codelineno-27-20" name="__codelineno-27-20" href="#__codelineno-27-20"></a>Name              NFS Export Rules
+<a id="__codelineno-27-21" name="__codelineno-27-21" href="#__codelineno-27-21"></a>fs-data-01       10.0.0.0/8(rw,sec=krb5)
+<a id="__codelineno-27-22" name="__codelineno-27-22" href="#__codelineno-27-22"></a>fs-data-02       172.16.0.0/12(rw,sec=krb5)
+<a id="__codelineno-27-23" name="__codelineno-27-23" href="#__codelineno-27-23"></a>fs-backup-01     192.168.1.0/24(ro,sec=krb5)
+<a id="__codelineno-27-24" name="__codelineno-27-24" href="#__codelineno-27-24"></a>
+<a id="__codelineno-27-25" name="__codelineno-27-25" href="#__codelineno-27-25"></a>Name                  SafeMode    Status
+<a id="__codelineno-27-26" name="__codelineno-27-26" href="#__codelineno-27-26"></a>flashblade-prod-01    enabled      active
+<a id="__codelineno-27-27" name="__codelineno-27-27" href="#__codelineno-27-27"></a>flashblade-prod-02    enabled      active
+<a id="__codelineno-27-28" name="__codelineno-27-28" href="#__codelineno-27-28"></a>
+<a id="__codelineno-27-29" name="__codelineno-27-29" href="#__codelineno-27-29"></a>Name                  Encryption    Status
+<a id="__codelineno-27-30" name="__codelineno-27-30" href="#__codelineno-27-30"></a>flashblade-prod-01    AES-256       enabled
+<a id="__codelineno-27-31" name="__codelineno-27-31" href="#__codelineno-27-31"></a>flashblade-prod-02    AES-256       enabled
+<a id="__codelineno-27-32" name="__codelineno-27-32" href="#__codelineno-27-32"></a>
+<a id="__codelineno-27-33" name="__codelineno-27-33" href="#__codelineno-27-33"></a>Name              Role              Created
+<a id="__codelineno-27-34" name="__codelineno-27-34" href="#__codelineno-27-34"></a>admin@corp.local  array_admin       2024-01-15
+<a id="__codelineno-27-35" name="__codelineno-27-35" href="#__codelineno-27-35"></a>backup@corp.local backup_admin      2024-02-20
+<a id="__codelineno-27-36" name="__codelineno-27-36" href="#__codelineno-27-36"></a>
+<a id="__codelineno-27-37" name="__codelineno-27-37" href="#__codelineno-27-37"></a>Token ID                              Created              Expires
+<a id="__codelineno-27-38" name="__codelineno-27-38" href="#__codelineno-27-38"></a>8f3a2c1e-9d4b-11ee-a506-0242ac120002  2024-03-10 14:22:15  2025-03-10
+<a id="__codelineno-27-39" name="__codelineno-27-39" href="#__codelineno-27-39"></a>a7c5f9d2-8e2a-11ee-b617-0242ac120003  2024-01-05 09:15:42  2025-01-05
+<a id="__codelineno-27-40" name="__codelineno-27-40" href="#__codelineno-27-40"></a>
+<a id="__codelineno-27-41" name="__codelineno-27-41" href="#__codelineno-27-41"></a>Timestamp                  Action                    User              Object
+<a id="__codelineno-27-42" name="__codelineno-27-42" href="#__codelineno-27-42"></a>2024-03-15 16:45:22       SNMP_CONFIG_CHANGED       admin@corp.local  snmp
+<a id="__codelineno-27-43" name="__codelineno-27-43" href="#__codelineno-27-43"></a>2024-03-15 16:44:58       LDAP_CONFIG_VERIFIED      admin@corp.local  directory-service
+<a id="__codelineno-27-44" name="__codelineno-27-44" href="#__codelineno-27-44"></a>2024-03-15 16:44:12       SYSLOG_DEST_ADDED         admin@corp.local  syslog
+<a id="__codelineno-27-45" name="__codelineno-27-45" href="#__codelineno-27-45"></a>2024-03-15 16:43:45       SAFEMODE_ENABLED          admin@corp.local  array
+<a id="__codelineno-27-46" name="__codelineno-27-46" href="#__codelineno-27-46"></a>2024-03-15 16:43:22       ENCRYPTION_VERIFIED       admin@corp.local  array
+<a id="__codelineno-27-47" name="__codelineno-27-47" href="#__codelineno-27-47"></a>2024-03-15 16:42:58       ADMIN_ACCOUNT_CREATED     admin@corp.local  admin
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9480,7 +9442,7 @@ Hardening reference covering Hardening Checklist, Step-by-Step Controls, Post-Ha
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 10:54:18 UTC"><span class="timeago" datetime="2026-11-30T10:54:18+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 10:54:18 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 15:51:55 UTC"><span class="timeago" datetime="2026-12-01T15:51:55+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 15:51:55 UTC">2026-12-01</span>
   </span>
 
     
