@@ -30,81 +30,42 @@ Authentication reference covering Overview, Active Directory Integration, Disabl
 
 After LDAP is configured, map LDAP groups to DDOS roles:
 
+
+!!! danger "Commands that change users or sign-in settings removed"
+    The old block mixed view-only commands with changes to users, passwords, roles or sign-in settings. Pasting it could have **added, changed or deleted an account, or given people access**. If someone used it, tell the backup and security teams. **Don't delete or recreate an account to undo it.** Check who has access and whether backups still work. Keep the logs, and ask Dell support what to do next.
+
+    Use Dell's guide for your version, and make **one approved change at a time**. First, find out what uses the account or setting, and make sure another administrator can sign in. Never put passwords in commands. Afterwards, check sign-in, backups and monitoring. This is general safety guidance, not a Dell procedure.
+
 ```bash
-# Map an LDAP group to the admin role
-authentication roles assign role admin group <ldap-group-storage-admins>
-
-# Map an LDAP group to the backup-operator role (for monitoring/reporting users)
-authentication roles assign role user group <ldap-group-storage-readonly>
-
 # List current role-to-group mappings
 authentication roles show
 ```
 
-
 ```text title="Expected output"
-Role admin assigned to group ldap-group-storage-admins
-Role user assigned to group ldap-group-storage-readonly
-
-Role Mappings:
-  Role: admin
-    Groups: ldap-group-storage-admins
-  Role: user
-    Groups: ldap-group-storage-readonly
-  Role: backup-operator
-    Groups: (none)
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Group ldap-group-storage-admins not found in LDAP directory` | Verify the LDAP group name matches exactly in your directory server and that LDAP connectivity is configured. |
-    | `Error: Role admin does not exist` | Use `authentication roles list` to confirm available roles on this Data Domain system. |
-    | `Error: Authentication service not initialized` | Configure LDAP server settings with `authentication ldap config` before assigning role mappings. |
 ---
 
 ## Active Directory Integration
 
 For environments using Microsoft AD, DDOS can join the domain directly. This eliminates the need to configure a separate LDAP bind account in most cases.
 
-```bash
-# Enable Active Directory authentication
-auth add active-directory <domain.example.com>
 
+!!! danger "Commands that change users or sign-in settings removed"
+    The old block mixed view-only commands with changes to users, passwords, roles or sign-in settings. Pasting it could have **added, changed or deleted an account, or given people access**. If someone used it, tell the backup and security teams. **Don't delete or recreate an account to undo it.** Check who has access and whether backups still work. Keep the logs, and ask Dell support what to do next.
+
+    Use Dell's guide for your version, and make **one approved change at a time**. First, find out what uses the account or setting, and make sure another administrator can sign in. Never put passwords in commands. Afterwards, check sign-in, backups and monitoring. This is general safety guidance, not a Dell procedure.
+
+```bash
 # Show current AD/LDAP authentication configuration
 auth show
-
-# Test AD authentication for a specific user
-auth test ldap server <ad-domain-controller-ip>
 ```
-
 
 ```text title="Expected output"
-Active Directory authentication enabled for domain.example.com
-Configuration saved successfully.
-
-Authentication Configuration:
-  Type: Active Directory
-  Domain: domain.example.com
-  Server: ad-dc01.domain.example.com (192.168.1.50)
-  Port: 389
-  Base DN: cn=Users,dc=domain,dc=example,dc=com
-  Status: Enabled
-  Last Updated: 2024-01-15 14:32:18 UTC
-
-Testing LDAP connection to 192.168.1.100...
-Connection successful
-LDAP server responding: OpenLDAP 2.4.59
-Bind test passed for user@domain.example.com
-Authentication test completed successfully.
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Invalid domain format 'domain.example.com' — domain must be specified as FQDN with valid DNS resolution` | Verify the domain name is correct and resolvable with `nslookup domain.example.com`. |
-    | `Error: Connection refused to AD server 192.168.1.100:389 — LDAP port is blocked or AD server is unreachable` | Confirm network connectivity and firewall rules allow port 389/636 from the Data Domain appliance to the AD server. |
-    | `Error: LDAP bind failed: Invalid credentials for test user — authentication service account permissions insufficient` | Ensure the service account has proper permissions in Active Directory and verify credentials in the auth configuration. |
 When joined to AD:
 - Users log in with `DOMAIN\username` or `username@domain.example.com`
 - Group membership drives DDOS role assignment, same as LDAP
@@ -175,64 +136,24 @@ auth-method: ldap
 
 Local accounts are created for break-glass recovery and in environments that do not use a directory service. Minimise the number of local accounts.
 
+
+!!! danger "Commands that change users or sign-in settings removed"
+    The old block mixed view-only commands with changes to users, passwords, roles or sign-in settings. Pasting it could have **added, changed or deleted an account, or given people access**. If someone used it, tell the backup and security teams. **Don't delete or recreate an account to undo it.** Check who has access and whether backups still work. Keep the logs, and ask Dell support what to do next.
+
+    Use Dell's guide for your version, and make **one approved change at a time**. First, find out what uses the account or setting, and make sure another administrator can sign in. Never put passwords in commands. Afterwards, check sign-in, backups and monitoring. This is general safety guidance, not a Dell procedure.
+
 ```bash
 # List all local users with roles and last login
 user list
 
 # Show detail for a specific user
 user show <username>
-
-# Create a new local user with a specific role
-user add <username> role admin
-
-# Change a user's password
-user change password <username>
-
-# Delete a user (remove when no longer needed)
-user del <username>
-
-# Lock a user account (disable without deleting)
-user modify <username> disable
 ```
-
 
 ```text title="Expected output"
-# List all local users with roles and last login
-User Name          Role              Last Login
------------        ----              ----------
-admin              admin             2024-01-15 09:23:14
-sysadmin           admin             2024-01-14 16:45:02
-backup_operator    backup            2024-01-15 08:12:33
-monitor_user       read-only         2024-01-12 14:28:19
-audit_service      audit             Never
-
-# Show detail for a specific user
-User Name:         sysadmin
-Role:              admin
-Status:            enabled
-Last Login:        2024-01-14 16:45:02
-Password Age:      23 days
-Email:             sysadmin@example.com
-
-# Create a new local user with a specific role
-User 'newadmin' created successfully with role 'admin'
-
-# Change a user's password
-Password for user 'newadmin' changed successfully
-
-# Delete a user (remove when no longer needed)
-User 'newadmin' deleted successfully
-
-# Lock a user account (disable without deleting)
-User 'monitor_user' disabled successfully
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: User '<username>' does not exist` | Verify the username spelling and run `user list` to confirm the account exists before attempting modifications. |
-    | `Error: Cannot delete user with active sessions` | Log out the user or wait for their session to expire before attempting deletion. |
-    | `Error: Role '<role>' is not valid` | Use only valid roles (admin, backup, read-only, audit) when creating or modifying users. |
 ### DDOS User Roles
 
 | Role | Access Level | Typical Assignment |
@@ -480,55 +401,24 @@ idle-timeout: 15
 
 DD Boost uses a separate user credential mechanism. DD Boost users authenticate backup software; they are not DDOS management accounts and do not participate in LDAP/AD.
 
+
+!!! danger "Commands that change users or sign-in settings removed"
+    The old block mixed view-only commands with changes to users, passwords, roles or sign-in settings. Pasting it could have **added, changed or deleted an account, or given people access**. If someone used it, tell the backup and security teams. **Don't delete or recreate an account to undo it.** Check who has access and whether backups still work. Keep the logs, and ask Dell support what to do next.
+
+    Use Dell's guide for your version, and make **one approved change at a time**. First, find out what uses the account or setting, and make sure another administrator can sign in. Never put passwords in commands. Afterwards, check sign-in, backups and monitoring. This is general safety guidance, not a Dell procedure.
+
 ```bash
 # List DD Boost users
 ddboost user list
-
-# Create a DD Boost user (role must be backup-operator)
-user add <ddboost-username> role backup-operator
-ddboost user assign <ddboost-username>
-
-# Change a DD Boost user password (update backup software immediately after)
-ddboost user change password <ddboost-username>
-
-# Remove a DD Boost user
-ddboost user del <ddboost-username>
 
 # Verify which DD Boost user is assigned to which storage unit
 ddboost storage-unit list
 ```
 
-
 ```text title="Expected output"
-# List DD Boost users
-User Name              Role                 Status
-backup-user-01        backup-operator      active
-backup-user-02        backup-operator      active
-restore-user-01       backup-operator      active
-
-# Create a DD Boost user (role must be backup-operator)
-User 'backup-user-03' created successfully with role 'backup-operator'
-User 'backup-user-03' assigned to storage unit 'default'
-
-# Change a DD Boost user password (update backup software immediately after)
-Password for user 'backup-user-03' changed successfully
-Warning: Update backup software credentials within 1 hour to avoid authentication failures
-
-# Remove a DD Boost user
-User 'backup-user-01' removed successfully
-
-# Verify which DD Boost user is assigned to which storage unit
-Storage Unit       Assigned User        Quota (GB)    Used (GB)
-default            backup-user-02       500           245.3
-archive-tier-1     backup-user-03       1000          512.8
-archive-tier-2     restore-user-01      750           89.2
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: User 'backup-user-03' already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
-    | `Error: Invalid role 'admin' specified; role must be 'backup-operator'` | Replace the role parameter with `backup-operator` as DD Boost only supports this role for security. |
 **DD Boost user naming convention:** `ddboost-<backup-tool>` — e.g., `ddboost-veeam`, `ddboost-netbackup`. One user per backup application, never shared across tools.
 
 ---

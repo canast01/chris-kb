@@ -170,9 +170,6 @@ ddboost status
 # 4. Test connectivity from backup server to DD port 2049 (DD Boost port)
 # (run on the backup server)
 # nc -zv <dd-hostname> 2049
-
-# 5. Reset the DD Boost user password if credential drift is suspected
-ddboost user change password <ddboost-username>
 ```
 
 
@@ -203,8 +200,6 @@ DD Boost Service Status:
   Replication               running     7898    7.4.1.0
 
 Connection to 192.168.1.20 2049 (dd-prod-01) succeeded!
-
-(no output — command completes silently)
 ```
 
 !!! warning "Common errors"
@@ -212,11 +207,18 @@ Connection to 192.168.1.20 2049 (dd-prod-01) succeeded!
     |---|---|
     | `ddboost: command not found` | Ensure you are running commands on the Data Domain system itself (via SSH or console), not the backup server. |
     | `Error: Client '<backup-server-name>' not found in active clients` | Verify the exact client hostname matches the registered name in `ddboost show clients` output and check network connectivity. |
-    | `Error: DD Boost service is not running` | Restart the DD Boost service with `ddboost service restart` or contact Dell support if the service fails to start. |
-After resetting the password, update the credentials in the backup application:
-- **Veeam:** Edit the backup repository → update credentials
-- **NetBackup:** Update the disk pool storage server credentials via `nbdevconfig`
-- **CommVault:** Update the Cloud Library credentials in the MediaAgent configuration
+    | `Error: DD Boost service is not running` | **Stop. Don't restart DD Boost or the file system.** That could interrupt backups or restores. Keep the logs, and contact the backup team and Dell support. |
+
+!!! danger "Don't reset the DD Boost password or restart DD Boost to fix a login error"
+    The old block changed the password **in the same block as its checks**. If someone pasted the whole block, check whether the password was changed. **Several backup systems may use the same account, so changing its password could stop their backups.** A restart could also interrupt backups or restores that are running.
+
+    1. Don't reset the password, restart DD Boost or recreate the user. Keep the logs.
+    2. Ask the backup team which backup systems use the account, and whether its password, user or software was changed recently.
+    3. Check what's running, and ask Dell support and the backup software's support team what to do next.
+    4. If the password must be changed, plan and approve it with every team that uses the account. Update **every** system, then check that their backups work and have the backup team run a test restore in a safe, separate place.
+
+    This is general safety guidance, not a Dell procedure.
+
 
 ---
 

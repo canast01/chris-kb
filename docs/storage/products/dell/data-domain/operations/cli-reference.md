@@ -277,41 +277,21 @@ Last Backup: 2024-02-21 03:45:22 UTC
     | `Error: Storage unit 'backup-prod-01' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: User 'ddboost_user' not found or insufficient permissions` | Verify the ddboost user exists and has appropriate Data Domain credentials. |
     | `Error: Insufficient capacity to create storage unit` | Check available space on the Data Domain system and reduce the requested capacity. |
+
+!!! danger "Commands that change users or sign-in settings removed"
+    The old block mixed view-only commands with changes to users, passwords, roles or sign-in settings. Pasting it could have **added, changed or deleted an account, or given people access**. If someone used it, tell the backup and security teams. **Don't delete or recreate an account to undo it.** Check who has access and whether backups still work. Keep the logs, and ask Dell support what to do next.
+
+    Use Dell's guide for your version, and make **one approved change at a time**. First, find out what uses the account or setting, and make sure another administrator can sign in. Never put passwords in commands. Afterwards, check sign-in, backups and monitoring. This is general safety guidance, not a Dell procedure.
+
 ```bash
 # List DDBoost users
 ddboost user list
-
-# Add a user
-ddboost user add <username>
-
-# Change password
-ddboost user change password <username>
-
-# Assign user to a storage unit
-ddboost user assign <username> storage-unit <storage_unit_name>
-
-# Remove user
-ddboost user del <username>
 ```
 
 ```text title="Expected output"
-User Name                    UID    GID    Home Directory
-admin                        0      0      /home/admin
-backup_user                  1001   1001   /home/backup_user
-replication_svc              1002   1002   /home/replication_svc
-archive_mgr                  1003   1003   /home/archive_mgr
-(no output — command completes silently)
-(no output — command completes silently)
-User 'backup_user' successfully assigned to storage unit 'prod-tier1'
-(no output — command completes silently)
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ddboost: command not found` | Ensure the DDBoost CLI package is installed and the PATH includes the DDBoost binary directory (typically `/opt/ddboost/bin`). |
-    | `Error: User 'backup_user' already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
-    | `Error: Storage unit 'prod-tier1' not found` | Verify the storage unit name exists by running `ddboost storage list` and use the correct name. |
 ```bash
 # DDBoost throughput statistics
 ddboost show stats
@@ -1989,133 +1969,57 @@ Transfer completed successfully. Transferred 2.3 GB in 4m 32s
     | `support bundle export: Authentication failed for user@host` | Verify SSH credentials and ensure the remote user has write permissions to the destination path. |
     | `support bundle create: Insufficient disk space. Required: 5 GB, Available: 2.1 GB` | Delete older bundles with `support bundle delete <bundle-id>` or expand storage before retrying. |
     | `support bundle export: Connection timeout connecting to host` | Confirm network connectivity to the remote host and verify the hostname/IP is reachable from the Data Domain appliance. |
+
+!!! danger "Commands that change users or sign-in settings removed"
+    The old block mixed view-only commands with changes to users, passwords, roles or sign-in settings. Pasting it could have **added, changed or deleted an account, or given people access**. If someone used it, tell the backup and security teams. **Don't delete or recreate an account to undo it.** Check who has access and whether backups still work. Keep the logs, and ask Dell support what to do next.
+
+    Use Dell's guide for your version, and make **one approved change at a time**. First, find out what uses the account or setting, and make sure another administrator can sign in. Never put passwords in commands. Afterwards, check sign-in, backups and monitoring. This is general safety guidance, not a Dell procedure.
+
 ```bash
 # List all local users
 user list
 
 # User detail (role, last login)
 user show <username>
-
-# Add a local user
-user add <username>
-
-# Change a user's password
-user change password <username>
-
-# Delete a user
-user del <username>
 ```
 
 ```text title="Expected output"
-# List all local users
-admin
-sysadmin
-backup_operator
-readonly_user
-support_tech
-
-# User detail (role, last login)
-User Name: sysadmin
-Role: sysadmin
-Last Login: 2024-01-15 14:32:18 UTC
-Account Status: Active
-
-# Add a local user
-User 'newuser' created successfully.
-
-# Change a user's password
-Password for user 'newuser' changed successfully.
-
-# Delete a user
-User 'newuser' deleted successfully.
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: User 'nonexistent' not found` | Verify the username exists with `user list` before attempting to show, modify, or delete it. |
-    | `Error: Cannot delete user 'admin': system user cannot be removed` | Use a non-system account or contact Dell support if admin account modification is required. |
-    | `Error: Password does not meet complexity requirements` | Ensure the new password meets minimum length (typically 8+ characters) and includes uppercase, lowercase, and numeric characters. |
+
+!!! danger "Commands that change users or sign-in settings removed"
+    The old block mixed view-only commands with changes to users, passwords, roles or sign-in settings. Pasting it could have **added, changed or deleted an account, or given people access**. If someone used it, tell the backup and security teams. **Don't delete or recreate an account to undo it.** Check who has access and whether backups still work. Keep the logs, and ask Dell support what to do next.
+
+    Use Dell's guide for your version, and make **one approved change at a time**. First, find out what uses the account or setting, and make sure another administrator can sign in. Never put passwords in commands. Afterwards, check sign-in, backups and monitoring. This is general safety guidance, not a Dell procedure.
+
 ```bash
 # Show available roles
 user role show
 
 # List all roles
 role list
-
-# Assign a role to a user
-user modify <username> --role <role_name>
 ```
 
 ```text title="Expected output"
-Available Roles:
-  admin
-  operator
-  backup_admin
-  security_admin
-  readonly
-
-Role List:
-  Role Name          Description                    Permissions
-  admin              Full administrative access     All
-  operator           Standard operations            Read, Write, Execute
-  backup_admin       Backup management              Backup, Restore, Schedule
-  security_admin     Security configuration         Security, Audit, Policy
-  readonly           Read-only access               Read
-
-User 'jsmith' modified successfully.
-  Role assigned: backup_admin
-  Effective immediately
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `user role show: command not found` | Use the correct command syntax `role list` or check that you are logged into the Data Domain CLI with proper permissions. |
-    | `user modify: invalid role 'backup_operator'` | Verify the role name exists by running `role list` and use an exact match from the available roles. |
+
+!!! danger "Commands that change users or sign-in settings removed"
+    The old block mixed view-only commands with changes to users, passwords, roles or sign-in settings. Pasting it could have **added, changed or deleted an account, or given people access**. If someone used it, tell the backup and security teams. **Don't delete or recreate an account to undo it.** Check who has access and whether backups still work. Keep the logs, and ask Dell support what to do next.
+
+    Use Dell's guide for your version, and make **one approved change at a time**. First, find out what uses the account or setting, and make sure another administrator can sign in. Never put passwords in commands. Afterwards, check sign-in, backups and monitoring. This is general safety guidance, not a Dell procedure.
+
 ```bash
 # Show authentication configuration (local, LDAP, AD)
 auth show
-
-# Enable LDAP authentication
-auth add ldap server <ldap_ip> bind-dn <dn> bind-password <pass> base-dn <base_dn>
-
-# Enable Active Directory
-auth add active-directory <domain>
-
-# Test LDAP authentication
-auth test ldap server <ldap_ip>
 ```
 
 ```text title="Expected output"
-Authentication Configuration:
-  Local Authentication: enabled
-  LDAP Authentication: disabled
-  Active Directory: disabled
-
-LDAP server added successfully.
-  Server: 10.45.12.8
-  Bind DN: cn=svc-ddboost,ou=service-accounts,dc=corp,dc=local
-  Base DN: ou=users,dc=corp,dc=local
-  Status: configured
-
-Active Directory domain added successfully.
-  Domain: corp.local
-  Status: configured
-
-Testing LDAP authentication...
-  Server: 10.45.12.8
-  Connection: successful
-  Bind test: passed
-  Base DN search: passed
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: LDAP server <ldap_ip> is unreachable` | Verify network connectivity to the LDAP server IP and confirm firewall rules allow port 389 (or 636 for LDAPS). |
-    | `Error: Invalid bind credentials for <dn>` | Confirm the bind-dn and bind-password are correct by testing them directly against the LDAP server. |
-    | `Error: Active Directory domain <domain> cannot be resolved` | Ensure the domain name is correct and that DNS resolution is working on the Data Domain appliance. |
 ```bash
 # View password policy
 user password-policy show
