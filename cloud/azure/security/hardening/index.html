@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure — Hardening", "url": "https://chrisanastasiadis.com/cloud/azure/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure hardening applies the principle of least privilege, reduces the attack surface, and enforces security configuration standards across subscriptions...", "dateModified": "2026-11-29", "datePublished": "2026-05-16"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure — Hardening", "url": "https://chrisanastasiadis.com/cloud/azure/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure hardening applies the principle of least privilege, reduces the attack surface, and enforces security configuration standards across subscriptions...", "dateModified": "2026-12-01", "datePublished": "2026-05-16"}</script>
   
 
   
@@ -8997,75 +8997,16 @@ Azure hardening applies the principle of least privilege, reduces the attack sur
 </code></pre></div><a class="headerlink" href="#expected-outputdisplayname-name-policytype-mode-require-https-in-storage-account-e7d100dd-e89b-4265-bc78-24b1f824910c-builtin-indexed-require-tls-version-on-linux-web-apps-f0e6e85b-9b9f-4a4b-b952-6b6b7d5c8e9a-builtin-indexed-secure-transfer-to-storage-accounts-enabled-7414c4b6-fb4c-46c6-b00f-eb134e3e6e20-builtin-indexed-id-subscriptionsa1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5dprovidersmicrosoftauthorizationpolicyassignmentsrequire-tls12-storage-name-require-tls12-storage-displayname-require-tls-12-on-storage-accounts-policydefinitionid-providersmicrosoftauthorizationpolicydefinitionsfe83a0eb-a853-422d-aac2-1bffd182c5d0-scope-subscriptionsa1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d-enforcementmode-default-id-subscriptionsa1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5dprovidersmicrosoftauthorizationpolicyassignmentscis-azure-benchmark-name-cis-azure-benchmark-displayname-cis-microsoft-azure-foundations-benchmark-policysetdefinitionid-providersmicrosoftauthorizationpolicysetdefinitions612b5213-9160-4969-8578-1518bd2a000c-scope-subscriptionsa1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d-subscriptionid-compliancestate-totalresources-compliantresources-noncompliantresources-a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d-noncompliant-47-38-9-resourceid-compliancestate-policyassignmentid-subscriptionsa1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5dresourcegroupsprod-rgprovidersmicrosoftstoragestorageaccountsprodstg001-noncompliant-subscriptionsa1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d" title="Permanent link">&para;</a></h2>
 <h2 id="resource-locks">Resource Locks<a class="headerlink" href="#resource-locks" title="Permanent link">&para;</a></h2>
 <p>Resource locks prevent accidental deletion or modification of critical resources.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Apply a delete lock to a resource group</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>az<span class="w"> </span>lock<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="w">  </span>--name<span class="w"> </span>lock-prod-rg<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="w">  </span>--lock-type<span class="w"> </span>CanNotDelete<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="w">  </span>--notes<span class="w"> </span><span class="s2">"Production resource group — cannot delete without removing lock"</span>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a><span class="c1"># Apply a read-only lock (prevents modification)</span>
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>az<span class="w"> </span>lock<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="w">  </span>--name<span class="w"> </span>lock-prod-vnet-readonly<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a><span class="w">  </span>--resource-type<span class="w"> </span>Microsoft.Network/virtualNetworks<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a><span class="w">  </span>--resource-name<span class="w"> </span>&lt;vnet-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a><span class="w">  </span>--lock-type<span class="w"> </span>ReadOnly
-<a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a>
-<a id="__codelineno-12-16" name="__codelineno-12-16" href="#__codelineno-12-16"></a><span class="c1"># List all locks in a subscription</span>
-<a id="__codelineno-12-17" name="__codelineno-12-17" href="#__codelineno-12-17"></a>az<span class="w"> </span>lock<span class="w"> </span>list<span class="w"> </span>--output<span class="w"> </span>table
-<a id="__codelineno-12-18" name="__codelineno-12-18" href="#__codelineno-12-18"></a>
-<a id="__codelineno-12-19" name="__codelineno-12-19" href="#__codelineno-12-19"></a><span class="c1"># Remove a lock</span>
-<a id="__codelineno-12-20" name="__codelineno-12-20" href="#__codelineno-12-20"></a>az<span class="w"> </span>lock<span class="w"> </span>delete<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-21" name="__codelineno-12-21" href="#__codelineno-12-21"></a><span class="w">  </span>--name<span class="w"> </span>lock-prod-rg<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-22" name="__codelineno-12-22" href="#__codelineno-12-22"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg-name&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>{
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>  "id": "/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/resourceGroups/prod-rg/providers/Microsoft.Authorization/locks/lock-prod-rg",
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>  "level": "CanNotDelete",
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>  "name": "lock-prod-rg",
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>  "notes": "Production resource group — cannot delete without removing lock",
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>  "owner": {
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>    "applicationId": null
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>  },
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>  "resourceGroup": "prod-rg",
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>  "type": "Microsoft.Authorization/locks"
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>}
-<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>{
-<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>  "id": "/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/resourceGroups/prod-rg/providers/Microsoft.Network/virtualNetworks/prod-vnet/providers/Microsoft.Authorization/locks/lock-prod-vnet-readonly",
-<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a>  "level": "ReadOnly",
-<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a>  "name": "lock-prod-vnet-readonly",
-<a id="__codelineno-13-16" name="__codelineno-13-16" href="#__codelineno-13-16"></a>  "resourceGroup": "prod-rg",
-<a id="__codelineno-13-17" name="__codelineno-13-17" href="#__codelineno-13-17"></a>  "type": "Microsoft.Authorization/locks"
-<a id="__codelineno-13-18" name="__codelineno-13-18" href="#__codelineno-13-18"></a>}
-<a id="__codelineno-13-19" name="__codelineno-13-19" href="#__codelineno-13-19"></a>Name                      ResourceGroup    ResourceName    ResourceType                      Level        Notes
-<a id="__codelineno-13-20" name="__codelineno-13-20" href="#__codelineno-13-20"></a>------------------------  ---------------  --------------  --------------------------------  -----------  -----------------------------------------------
-<a id="__codelineno-13-21" name="__codelineno-13-21" href="#__codelineno-13-21"></a>lock-prod-rg              prod-rg                                                             CanNotDelete  Production resource group — cannot delete...
-<a id="__codelineno-13-22" name="__codelineno-13-22" href="#__codelineno-13-22"></a>lock-prod-vnet-readonly   prod-rg          prod-vnet       Microsoft.Network/virtualNetworks ReadOnly
-<a id="__codelineno-13-23" name="__codelineno-13-23" href="#__codelineno-13-23"></a>
-<a id="__codelineno-13-24" name="__codelineno-13-24" href="#__codelineno-13-24"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>The resource group '&lt;rg-name&gt;' could not be found.</code></td>
-<td>Replace <code>&lt;rg-name&gt;</code> with the actual resource group name, or verify it exists with <code>az group list</code>.</td>
-</tr>
-<tr>
-<td><code>The resource 'Microsoft.Network/virtualNetworks/&lt;vnet-name&gt;' does not exist in resource group '&lt;rg-name&gt;'.</code></td>
-<td>Verify the virtual network name and resource group are correct using <code>az network vnet list --resource-group &lt;rg-name&gt;</code>.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Commands that changed locks removed</p>
+<p>The old block added two locks, then <strong>tried to remove the one that prevented deletion</strong>. <strong>If someone used it, check every lock with the resource owner and security team straight away.</strong> Compare them with the approved record, check the activity log, and make sure nothing was changed or deleted. Don't guess at the old settings. Read-only locks can also stop normal work, so get approval before adding one. Keep the logs. If data was lost or people have lost access, treat it as an emergency. This is general safety guidance.</p>
 </div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># List locks only</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>az<span class="w"> </span>lock<span class="w"> </span>list<span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
+</code></pre></div>
+<p><strong>Before anyone changes a lock:</strong> check why it's there, what it covers and who owns it. Get approval and a second person's check. <strong>Never remove one just to clear an error or finish a delete.</strong></p>
 <p>Apply <code>CanNotDelete</code> locks to all production resource groups, key vaults, virtual networks, and storage accounts that hold critical data.</p>
 <hr />
 <h2 id="defender-for-servers-hardening">Defender for Servers — Hardening<a class="headerlink" href="#defender-for-servers-hardening" title="Permanent link">&para;</a></h2>
@@ -9248,7 +9189,7 @@ Azure hardening applies the principle of least privilege, reduces the attack sur
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:49:28 UTC"><span class="timeago" datetime="2026-11-29T04:49:28+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:49:28 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 17:44:51 UTC"><span class="timeago" datetime="2026-12-01T17:44:51+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 17:44:51 UTC">2026-12-01</span>
   </span>
 
     

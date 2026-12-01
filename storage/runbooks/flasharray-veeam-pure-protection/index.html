@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Pure Storage FlashArray with Veeam and Pure Protection", "url": "https://chrisanastasiadis.com/storage/runbooks/flasharray-veeam-pure-protection/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Cross-product runbook integrating Pure Storage FlashArray, Veeam Backup and Replication, and Pure Protection with SafeMode immutable snapshots. Covers...", "dateModified": "2026-11-30", "datePublished": "2026-06-21"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Pure Storage FlashArray with Veeam and Pure Protection", "url": "https://chrisanastasiadis.com/storage/runbooks/flasharray-veeam-pure-protection/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Cross-product runbook integrating Pure Storage FlashArray, Veeam Backup and Replication, and Pure Protection with SafeMode immutable snapshots. Covers...", "dateModified": "2026-12-01", "datePublished": "2026-06-21"}</script>
   
 
   
@@ -7834,38 +7834,17 @@ Pure Support before you delete anything.</p>
 <li>Existing restore points remain valid — jobs revert to VADP mode</li>
 </ol>
 <h3 id="revert-to-previous-protection-group-schedule">Revert to Previous Protection Group Schedule<a class="headerlink" href="#revert-to-previous-protection-group-schedule" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># Disable protection group schedule if causing issues</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>pureprotection<span class="w"> </span>disable<span class="w"> </span>pg_prod
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="c1"># Re-enable with modified settings</span>
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>pureprotection<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--snap-frequency<span class="w"> </span><span class="m">7200</span><span class="w"> </span>pg_prod
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>pureprotection<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>pg_prod
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>Protection group 'pg_prod' disabled successfully.
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>Protection group 'pg_prod' snapshot frequency set to 7200 seconds.
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>Protection group 'pg_prod' enabled successfully.
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>pureprotection: command not found</code></td>
-<td>Install the Pure Storage CLI tools or ensure the PATH includes the Pure management SDK bin directory.</td>
-</tr>
-<tr>
-<td><code>Error: Protection group 'pg_prod' not found</code></td>
-<td>Verify the protection group name exists on the array using <code>pureprotection list</code> and correct any typos.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Commands that turned off protection removed</p>
+<p>The old block turned off protection for <code>pg_prod</code>, changed its schedule, then turned it back on. <strong>If a later step failed, scheduled snapshots or replication could stay off.</strong> <strong>If someone used it, check the schedule, new snapshots and replication with the storage and backup teams straight away.</strong> Don't change it again until Pure support says it's safe. <strong>Keep the existing snapshots.</strong> Check Veeam backups too, and test a restore in a safe, separate place. Keep the logs. If data was lost or people have lost access, treat it as an emergency. This is general safety guidance. It wasn't checked against a Pure guide.</p>
 </div>
+<p><strong>To go back to an earlier schedule:</strong></p>
+<ol>
+<li>Find the approved settings. Check recovery needs and running jobs with the storage, backup and app teams.</li>
+<li>Ask Pure support for a safe plan that <strong>doesn't leave data unprotected</strong>. Get approval.</li>
+<li>Make one change at a time. Check that a new snapshot works, replication is up to date and a test restore succeeds.</li>
+<li>If anything fails, <strong>keep every snapshot</strong> and contact Pure support.</li>
+</ol>
 <hr />
 <h2 id="see-also">See Also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -7897,7 +7876,7 @@ Pure Support before you delete anything.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 10:28:18 UTC"><span class="timeago" datetime="2026-11-30T10:28:18+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 10:28:18 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 17:44:51 UTC"><span class="timeago" datetime="2026-12-01T17:44:51+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 17:44:51 UTC">2026-12-01</span>
   </span>
 
     

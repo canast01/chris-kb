@@ -8632,65 +8632,16 @@ Day-to-day operational tasks across compute, storage, and networking.
 <hr />
 <h3 id="rollback-procedure">Rollback Procedure<a class="headerlink" href="#rollback-procedure" title="Permanent link">&para;</a></h3>
 <p>Document the exact reversal steps. If rollback is not possible, state the reason.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Example: revert VM size</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>az<span class="w"> </span>vm<span class="w"> </span>resize<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">  </span>--name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="w">  </span>--size<span class="w"> </span>Standard_D2s_v3
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="c1"># Example: restore disk from snapshot</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>az<span class="w"> </span>disk<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="w">  </span>--name<span class="w"> </span>&lt;restored-disk-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="w">  </span>--source<span class="w"> </span>&lt;snapshot-id&gt;
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a><span class="c1"># Example: delete a newly created resource</span>
-<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a>az<span class="w"> </span>resource<span class="w"> </span>delete<span class="w"> </span>--ids<span class="w"> </span>&lt;resource-id&gt;<span class="w"> </span>--yes
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>{
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>  "id": "/subscriptions/a1b2c3d4-e5f6-4789-0abc-def123456789/resourceGroups/prod-rg/providers/Microsoft.Compute/virtualMachines/web-vm-01",
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>  "name": "web-vm-01",
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>  "hardwareProfile": {
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>    "vmSize": "Standard_D2s_v3"
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>  },
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>  "provisioningState": "Succeeded"
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>}
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>{
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>  "id": "/subscriptions/a1b2c3d4-e5f6-4789-0abc-def123456789/resourceGroups/prod-rg/providers/Microsoft.Compute/disks/restored-disk-prod",
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>  "name": "restored-disk-prod",
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>  "diskSizeGB": 128,
-<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>  "provisioningState": "Succeeded",
-<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>  "creationData": {
-<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a>    "sourceResourceId": "/subscriptions/a1b2c3d4-e5f6-4789-0abc-def123456789/resourceGroups/prod-rg/providers/Microsoft.Compute/snapshots/snap-20240115"
-<a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a>  }
-<a id="__codelineno-11-17" name="__codelineno-11-17" href="#__codelineno-11-17"></a>}
-<a id="__codelineno-11-18" name="__codelineno-11-18" href="#__codelineno-11-18"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ResourceNotFound : The Resource 'Microsoft.Compute/virtualMachines/&lt;vm-name&gt;' under resource group '&lt;rg-name&gt;' was not found.</code></td>
-<td>Verify the VM name and resource group name are correct with <code>az vm list --resource-group &lt;rg-name&gt;</code>.</td>
-</tr>
-<tr>
-<td><code>InvalidParameter : The value of parameter 'source' is invalid. The source resource does not exist.</code></td>
-<td>Confirm the snapshot ID exists and is in the same region as the target resource group using <code>az snapshot show --ids &lt;snapshot-id&gt;</code>.</td>
-</tr>
-<tr>
-<td><code>AuthorizationFailed : The client '&lt;user-id&gt;' with object id '&lt;object-id&gt;' does not have authorization to perform action 'Microsoft.Resources/resources/delete' over scope '/subscriptions/&lt;sub-id&gt;/resourceGroups/&lt;rg-name&gt;/providers/...'.</code></td>
-<td>Ensure your Azure account has Contributor or Owner role on the resource group with <code>az role assignment list --resource-group &lt;rg-name&gt;</code>.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Rollback commands that changed and deleted resources removed</p>
+<p>These examples were meant to be used separately. If someone ran the whole block, it could resize a VM, create a disk and then <strong>delete a resource without asking</strong>. <strong>If someone used it, check all three with the app, cloud and backup teams straight away.</strong> Don't resize, replace or delete anything else. If something is missing, contact Microsoft support immediately. Keep the logs. If data was lost or people have lost access, treat it as an emergency. This is general safety guidance.</p>
 </div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># View only</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>az<span class="w"> </span>vm<span class="w"> </span>show<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg-name&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span>--query<span class="w"> </span><span class="s2">"hardwareProfile.vmSize"</span><span class="w"> </span>--output<span class="w"> </span>tsv
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
+</code></pre></div>
+<p><strong>Write and test a rollback plan before each change.</strong> Include the exact resources, owners, recovery steps, decision points and vendor support contacts. Test a restore in a safe, separate place, and don't restore over live data. <strong>Don't delete something just because it's new.</strong></p>
 <p>Rollback decision criteria:</p>
 <table>
 <thead>
@@ -8706,7 +8657,7 @@ Day-to-day operational tasks across compute, storage, and networking.
 </tr>
 <tr>
 <td>Application health check fails</td>
-<td>Restore from snapshot</td>
+<td><strong>Don't restore straight away.</strong> It could overwrite newer data. Keep the logs, and follow the tested rollback plan with the app and backup teams</td>
 </tr>
 <tr>
 <td>Performance degradation &gt; 20%</td>
@@ -9820,7 +9771,7 @@ Priority rules: lower number = higher priority. Range is 100–4096. Azure evalu
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 17:44:51 UTC"><span class="timeago" datetime="2026-12-01T17:44:51+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 17:44:51 UTC">2026-12-01</span>
   </span>
 
     

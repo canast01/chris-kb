@@ -2351,17 +2351,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#expected-outputaws-access-key-id-none-aws-secret-access-key-none-default-region-name-none-us-east-1-default-output-format-none-json-buckets-name-app-data-bucket-creationdate-2024-01-15t083214000z-name-backup-archive-creationdate-2024-02-03t114722000z-name-new-bucket-creationdate-2024-02-20t141905000z-owner-displayname-object_user-id-a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6-locationconstraint-us-east-1-2024-02-20-091532-42-gib-backups-2024-02-19-142218-5120-mib-configs-2024-02-18-164501-11-gib-logs-2024-02-20-091532-42-gib-backupsfiletargz-2024-02-20-083015-2560-mib-backupsfile-oldtargz-2024-02-19-142218-5120-mib-configsappconf-2024-02-18-164501-11-gib-logssystemlog-upload-localpathfiletargz-to-s3app-data-bucketbackupsfiletargz-completed-12-of-15-files-with-48-gib-transferred-upload-localbackupdb-dumpsql-to-s3app-data-bucketbackupsdb-dumpsql-upload-localbackupconfigyaml-to-s3app-data-bucketbackupsconfigyaml-completed-15-of-15-files-with-83-gib-transferred-download-s3app-data-bucketbackupsfiletargz-to-localrestorefiletargz-delete-s3app-data-bucketbackupsfiletargz-remove_bucket-app-data-bucket-no-output-command-completes-silently-versions-etag-a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6-size-4294967296-storageclass-standard-key-backupsfiletargz-versionid-v1708420532000-islatest-true-lastmodified-2024-02-20t091532000z-etag-b2c3d" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Expected outputAWS Access Key ID [None]: AWS Secret Access Key [None]: Default region name [None]: us-east-1 Default output format [None]: json { "Buckets": [ { "Name": "app-data-bucket", "CreationDate": "2024-01-15T08:32:14.000Z" }, { "Name": "backup-archive", "CreationDate": "2024-02-03T11:47:22.000Z" }, { "Name": "new-bucket", "CreationDate": "2024-02-20T14:19:05.000Z" } ], "Owner": { "DisplayName": "object_user", "ID": "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6" } } { "LocationConstraint": "us-east-1" } 2024-02-20 09:15:32 4.2 GiB backups/ 2024-02-19 14:22:18 512.0 MiB configs/ 2024-02-18 16:45:01 1.1 GiB logs/ 2024-02-20 09:15:32 4.2 GiB backups/file.tar.gz 2024-02-20 08:30:15 256.0 MiB backups/file-old.tar.gz 2024-02-19 14:22:18 512.0 MiB configs/app.conf 2024-02-18 16:45:01 1.1 GiB logs/system.log ... upload: /local/path/file.tar.gz to s3://app-data-bucket/backups/file.tar.gz Completed 12 of 15 files with 4.8 GiB transferred upload: /local/backup/db-dump.sql to s3://app-data-bucket/backups/db-dump.sql upload: /local/backup/config.yaml to s3://app-data-bucket/backups/config.yaml Completed 15 of 15 files with 8.3 GiB transferred download: s3://app-data-bucket/backups/file.tar.gz to /local/restore/file.tar.gz delete: s3://app-data-bucket/backups/file.tar.gz remove_bucket: app-data-bucket (no output — command completes silently) { "Versions": [ { "ETag": "\"a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6\"", "Size": 4294967296, "StorageClass": "STANDARD", "Key": "backups/file.tar.gz", "VersionId": "v1708420532000", "IsLatest": true, "LastModified": "2024-02-20T09:15:32.000Z" }, { "ETag": "\"b2c3d
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#object-store-admin-api-curl" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -9321,149 +9310,24 @@ ECS administration is split across three interfaces: the **ECS Management Shell*
 <hr />
 <h2 id="s3-api-aws-cli-s3cmd">S3 API (aws cli / s3cmd)<a class="headerlink" href="#s3-api-aws-cli-s3cmd" title="Permanent link">&para;</a></h2>
 <p>ECS is fully S3-compatible. Use the standard AWS CLI or s3cmd pointed at the ECS endpoint.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># --- AWS CLI configuration for ECS ---</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># Configure a named profile for ECS</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>aws<span class="w"> </span>configure<span class="w"> </span>--profile<span class="w"> </span>ecs
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># AWS Access Key ID:     &lt;object_user_access_key&gt;</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># AWS Secret Access Key: &lt;object_user_secret_key&gt;</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># Default region:        us-east-1  (arbitrary; ECS ignores region)</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Default output format: json</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># All commands below use: --endpoint-url https://&lt;ecs-node&gt;:9021 --profile ecs</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># Add --no-verify-ssl if using self-signed certificates</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="nv">ECS_EP</span><span class="o">=</span><span class="s2">"https://&lt;ecs-node&gt;:9021"</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="nv">PROFILE</span><span class="o">=</span><span class="s2">"--profile ecs --endpoint-url </span><span class="nv">$ECS_EP</span><span class="s2"> --no-verify-ssl"</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="c1"># --- Bucket operations ---</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="c1"># List all buckets</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>aws<span class="w"> </span>s3api<span class="w"> </span>list-buckets<span class="w"> </span><span class="nv">$PROFILE</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="c1"># Create a bucket</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>aws<span class="w"> </span>s3api<span class="w"> </span>create-bucket<span class="w"> </span>--bucket<span class="w"> </span>new-bucket<span class="w"> </span><span class="nv">$PROFILE</span>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="c1"># Get bucket location</span>
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>aws<span class="w"> </span>s3api<span class="w"> </span>get-bucket-location<span class="w"> </span>--bucket<span class="w"> </span>app-data-bucket<span class="w"> </span><span class="nv">$PROFILE</span>
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>
-<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a><span class="c1"># --- Object operations ---</span>
-<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a><span class="c1"># List objects in a bucket (top level)</span>
-<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a>aws<span class="w"> </span>s3<span class="w"> </span>ls<span class="w"> </span>s3://app-data-bucket<span class="w"> </span><span class="nv">$PROFILE</span>
-<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a>
-<a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a><span class="c1"># List objects recursively with sizes</span>
-<a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a>aws<span class="w"> </span>s3<span class="w"> </span>ls<span class="w"> </span>s3://app-data-bucket<span class="w"> </span>--recursive<span class="w"> </span>--human-readable<span class="w"> </span><span class="nv">$PROFILE</span>
-<a id="__codelineno-2-31" name="__codelineno-2-31" href="#__codelineno-2-31"></a>
-<a id="__codelineno-2-32" name="__codelineno-2-32" href="#__codelineno-2-32"></a><span class="c1"># Upload a file</span>
-<a id="__codelineno-2-33" name="__codelineno-2-33" href="#__codelineno-2-33"></a>aws<span class="w"> </span>s3<span class="w"> </span>cp<span class="w"> </span>/local/path/file.tar.gz<span class="w"> </span>s3://app-data-bucket/backups/<span class="w"> </span><span class="nv">$PROFILE</span>
-<a id="__codelineno-2-34" name="__codelineno-2-34" href="#__codelineno-2-34"></a>
-<a id="__codelineno-2-35" name="__codelineno-2-35" href="#__codelineno-2-35"></a><span class="c1"># Upload an entire directory (recursive)</span>
-<a id="__codelineno-2-36" name="__codelineno-2-36" href="#__codelineno-2-36"></a>aws<span class="w"> </span>s3<span class="w"> </span>sync<span class="w"> </span>/local/backup/<span class="w"> </span>s3://app-data-bucket/backups/<span class="w"> </span><span class="nv">$PROFILE</span>
-<a id="__codelineno-2-37" name="__codelineno-2-37" href="#__codelineno-2-37"></a>
-<a id="__codelineno-2-38" name="__codelineno-2-38" href="#__codelineno-2-38"></a><span class="c1"># Download an object</span>
-<a id="__codelineno-2-39" name="__codelineno-2-39" href="#__codelineno-2-39"></a>aws<span class="w"> </span>s3<span class="w"> </span>cp<span class="w"> </span>s3://app-data-bucket/backups/file.tar.gz<span class="w"> </span>/local/restore/<span class="w"> </span><span class="nv">$PROFILE</span>
-<a id="__codelineno-2-40" name="__codelineno-2-40" href="#__codelineno-2-40"></a>
-<a id="__codelineno-2-41" name="__codelineno-2-41" href="#__codelineno-2-41"></a><span class="c1"># Delete an object</span>
-<a id="__codelineno-2-42" name="__codelineno-2-42" href="#__codelineno-2-42"></a>aws<span class="w"> </span>s3<span class="w"> </span>rm<span class="w"> </span>s3://app-data-bucket/backups/file.tar.gz<span class="w"> </span><span class="nv">$PROFILE</span>
-<a id="__codelineno-2-43" name="__codelineno-2-43" href="#__codelineno-2-43"></a>
-<a id="__codelineno-2-44" name="__codelineno-2-44" href="#__codelineno-2-44"></a><span class="c1"># Delete a bucket and all its contents</span>
-<a id="__codelineno-2-45" name="__codelineno-2-45" href="#__codelineno-2-45"></a>aws<span class="w"> </span>s3<span class="w"> </span>rb<span class="w"> </span>s3://app-data-bucket<span class="w"> </span>--force<span class="w"> </span><span class="nv">$PROFILE</span>
-<a id="__codelineno-2-46" name="__codelineno-2-46" href="#__codelineno-2-46"></a>
-<a id="__codelineno-2-47" name="__codelineno-2-47" href="#__codelineno-2-47"></a><span class="c1"># --- Versioning ---</span>
-<a id="__codelineno-2-48" name="__codelineno-2-48" href="#__codelineno-2-48"></a><span class="c1"># Enable versioning</span>
-<a id="__codelineno-2-49" name="__codelineno-2-49" href="#__codelineno-2-49"></a>aws<span class="w"> </span>s3api<span class="w"> </span>put-bucket-versioning<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-50" name="__codelineno-2-50" href="#__codelineno-2-50"></a><span class="w">  </span>--bucket<span class="w"> </span>app-data-bucket<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-51" name="__codelineno-2-51" href="#__codelineno-2-51"></a><span class="w">  </span>--versioning-configuration<span class="w"> </span><span class="nv">Status</span><span class="o">=</span>Enabled<span class="w"> </span><span class="nv">$PROFILE</span>
-<a id="__codelineno-2-52" name="__codelineno-2-52" href="#__codelineno-2-52"></a>
-<a id="__codelineno-2-53" name="__codelineno-2-53" href="#__codelineno-2-53"></a><span class="c1"># List object versions (including delete markers)</span>
-<a id="__codelineno-2-54" name="__codelineno-2-54" href="#__codelineno-2-54"></a>aws<span class="w"> </span>s3api<span class="w"> </span>list-object-versions<span class="w"> </span>--bucket<span class="w"> </span>app-data-bucket<span class="w"> </span><span class="nv">$PROFILE</span>
-<a id="__codelineno-2-55" name="__codelineno-2-55" href="#__codelineno-2-55"></a>
-<a id="__codelineno-2-56" name="__codelineno-2-56" href="#__codelineno-2-56"></a><span class="c1"># Abort incomplete multipart uploads (cleans orphaned upload capacity)</span>
-<a id="__codelineno-2-57" name="__codelineno-2-57" href="#__codelineno-2-57"></a>aws<span class="w"> </span>s3api<span class="w"> </span>list-multipart-uploads<span class="w"> </span>--bucket<span class="w"> </span>app-data-bucket<span class="w"> </span><span class="nv">$PROFILE</span>
-<a id="__codelineno-2-58" name="__codelineno-2-58" href="#__codelineno-2-58"></a>aws<span class="w"> </span>s3api<span class="w"> </span>abort-multipart-upload<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-59" name="__codelineno-2-59" href="#__codelineno-2-59"></a><span class="w">  </span>--bucket<span class="w"> </span>app-data-bucket<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-60" name="__codelineno-2-60" href="#__codelineno-2-60"></a><span class="w">  </span>--key<span class="w"> </span>backups/largefile.tar.gz<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-61" name="__codelineno-2-61" href="#__codelineno-2-61"></a><span class="w">  </span>--upload-id<span class="w"> </span>&lt;UploadId&gt;<span class="w"> </span><span class="nv">$PROFILE</span>
-<a id="__codelineno-2-62" name="__codelineno-2-62" href="#__codelineno-2-62"></a>
-<a id="__codelineno-2-63" name="__codelineno-2-63" href="#__codelineno-2-63"></a><span class="c1"># --- Lifecycle policy (expire old versions after 90 days) ---</span>
-<a id="__codelineno-2-64" name="__codelineno-2-64" href="#__codelineno-2-64"></a>aws<span class="w"> </span>s3api<span class="w"> </span>put-bucket-lifecycle-configuration<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-65" name="__codelineno-2-65" href="#__codelineno-2-65"></a><span class="w">  </span>--bucket<span class="w"> </span>app-data-bucket<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-66" name="__codelineno-2-66" href="#__codelineno-2-66"></a><span class="w">  </span>--lifecycle-configuration<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-2-67" name="__codelineno-2-67" href="#__codelineno-2-67"></a><span class="s1">    "Rules": [{</span>
-<a id="__codelineno-2-68" name="__codelineno-2-68" href="#__codelineno-2-68"></a><span class="s1">      "ID": "expire-old-versions",</span>
-<a id="__codelineno-2-69" name="__codelineno-2-69" href="#__codelineno-2-69"></a><span class="s1">      "Status": "Enabled",</span>
-<a id="__codelineno-2-70" name="__codelineno-2-70" href="#__codelineno-2-70"></a><span class="s1">      "Filter": {"Prefix": ""},</span>
-<a id="__codelineno-2-71" name="__codelineno-2-71" href="#__codelineno-2-71"></a><span class="s1">      "NoncurrentVersionExpiration": {"NoncurrentDays": 90}</span>
-<a id="__codelineno-2-72" name="__codelineno-2-72" href="#__codelineno-2-72"></a><span class="s1">    }]</span>
-<a id="__codelineno-2-73" name="__codelineno-2-73" href="#__codelineno-2-73"></a><span class="s1">  }'</span><span class="w"> </span><span class="nv">$PROFILE</span>
+<div class="admonition danger">
+<p class="admonition-title">Commands that changed or deleted ECS data removed</p>
+<p>The old block copied files in and out of a bucket, deleted a file, then <strong>force-deleted the same bucket and its contents</strong>. If that failed, later commands could still change versioning, cancel an upload, or set <strong>old versions to expire after 90 days</strong>. It also turned off certificate checks, so it <strong>didn't confirm that you'd reached the right server</strong>. <strong>Check the bucket's lifecycle rules with its owner straight away. If old versions may be set to expire, contact Dell support immediately</strong> about the safest way to stop that. <strong>If data may have been deleted, contact its owner, the backup team and Dell support immediately.</strong> Say what happened and when. Don't sync, copy over, recreate or delete anything else, and <strong>don't reuse the name</strong>. Protect any versions and backups. Pause related syncs and clean-up jobs only with their owners and support. Keep the logs. If data was lost or people have lost access, treat it as an emergency. This is general safety guidance.</p>
+</div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># View only. Don't turn off certificate checks</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>aws<span class="w"> </span>s3<span class="w"> </span>ls<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--endpoint-url<span class="w"> </span>https://&lt;ecs-node&gt;:9021<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--profile<span class="w"> </span>ecs
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>aws<span class="w"> </span>s3api<span class="w"> </span>get-bucket-versioning<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span>--bucket<span class="w"> </span>&lt;bucket&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span>--endpoint-url<span class="w"> </span>https://&lt;ecs-node&gt;:9021<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span>--profile<span class="w"> </span>ecs
 </code></pre></div>
-<h2 id="expected-outputaws-access-key-id-none-aws-secret-access-key-none-default-region-name-none-us-east-1-default-output-format-none-json-buckets-name-app-data-bucket-creationdate-2024-01-15t083214000z-name-backup-archive-creationdate-2024-02-03t114722000z-name-new-bucket-creationdate-2024-02-20t141905000z-owner-displayname-object_user-id-a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6-locationconstraint-us-east-1-2024-02-20-091532-42-gib-backups-2024-02-19-142218-5120-mib-configs-2024-02-18-164501-11-gib-logs-2024-02-20-091532-42-gib-backupsfiletargz-2024-02-20-083015-2560-mib-backupsfile-oldtargz-2024-02-19-142218-5120-mib-configsappconf-2024-02-18-164501-11-gib-logssystemlog-upload-localpathfiletargz-to-s3app-data-bucketbackupsfiletargz-completed-12-of-15-files-with-48-gib-transferred-upload-localbackupdb-dumpsql-to-s3app-data-bucketbackupsdb-dumpsql-upload-localbackupconfigyaml-to-s3app-data-bucketbackupsconfigyaml-completed-15-of-15-files-with-83-gib-transferred-download-s3app-data-bucketbackupsfiletargz-to-localrestorefiletargz-delete-s3app-data-bucketbackupsfiletargz-remove_bucket-app-data-bucket-no-output-command-completes-silently-versions-etag-a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6-size-4294967296-storageclass-standard-key-backupsfiletargz-versionid-v1708420532000-islatest-true-lastmodified-2024-02-20t091532000z-etag-b2c3d"><div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>AWS Access Key ID [None]: 
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>AWS Secret Access Key [None]: 
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>Default region name [None]: us-east-1
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>Default output format [None]: json
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>{
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>    "Buckets": [
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>        {
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>            "Name": "app-data-bucket",
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>            "CreationDate": "2024-01-15T08:32:14.000Z"
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>        },
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>        {
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>            "Name": "backup-archive",
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>            "CreationDate": "2024-02-03T11:47:22.000Z"
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>        },
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>        {
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>            "Name": "new-bucket",
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>            "CreationDate": "2024-02-20T14:19:05.000Z"
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>        }
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>    ],
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>    "Owner": {
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>        "DisplayName": "object_user",
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>        "ID": "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6"
-<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>    }
-<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>}
-<a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a>
-<a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a>{
-<a id="__codelineno-3-28" name="__codelineno-3-28" href="#__codelineno-3-28"></a>    "LocationConstraint": "us-east-1"
-<a id="__codelineno-3-29" name="__codelineno-3-29" href="#__codelineno-3-29"></a>}
-<a id="__codelineno-3-30" name="__codelineno-3-30" href="#__codelineno-3-30"></a>
-<a id="__codelineno-3-31" name="__codelineno-3-31" href="#__codelineno-3-31"></a>2024-02-20 09:15:32    4.2 GiB backups/
-<a id="__codelineno-3-32" name="__codelineno-3-32" href="#__codelineno-3-32"></a>2024-02-19 14:22:18  512.0 MiB configs/
-<a id="__codelineno-3-33" name="__codelineno-3-33" href="#__codelineno-3-33"></a>2024-02-18 16:45:01    1.1 GiB logs/
-<a id="__codelineno-3-34" name="__codelineno-3-34" href="#__codelineno-3-34"></a>
-<a id="__codelineno-3-35" name="__codelineno-3-35" href="#__codelineno-3-35"></a>2024-02-20 09:15:32    4.2 GiB backups/file.tar.gz
-<a id="__codelineno-3-36" name="__codelineno-3-36" href="#__codelineno-3-36"></a>2024-02-20 08:30:15    256.0 MiB backups/file-old.tar.gz
-<a id="__codelineno-3-37" name="__codelineno-3-37" href="#__codelineno-3-37"></a>2024-02-19 14:22:18    512.0 MiB configs/app.conf
-<a id="__codelineno-3-38" name="__codelineno-3-38" href="#__codelineno-3-38"></a>2024-02-18 16:45:01    1.1 GiB logs/system.log
-<a id="__codelineno-3-39" name="__codelineno-3-39" href="#__codelineno-3-39"></a>...
-<a id="__codelineno-3-40" name="__codelineno-3-40" href="#__codelineno-3-40"></a>
-<a id="__codelineno-3-41" name="__codelineno-3-41" href="#__codelineno-3-41"></a>upload: /local/path/file.tar.gz to s3://app-data-bucket/backups/file.tar.gz
-<a id="__codelineno-3-42" name="__codelineno-3-42" href="#__codelineno-3-42"></a>
-<a id="__codelineno-3-43" name="__codelineno-3-43" href="#__codelineno-3-43"></a>Completed 12 of 15 files with 4.8 GiB transferred
-<a id="__codelineno-3-44" name="__codelineno-3-44" href="#__codelineno-3-44"></a>upload: /local/backup/db-dump.sql to s3://app-data-bucket/backups/db-dump.sql
-<a id="__codelineno-3-45" name="__codelineno-3-45" href="#__codelineno-3-45"></a>upload: /local/backup/config.yaml to s3://app-data-bucket/backups/config.yaml
-<a id="__codelineno-3-46" name="__codelineno-3-46" href="#__codelineno-3-46"></a>Completed 15 of 15 files with 8.3 GiB transferred
-<a id="__codelineno-3-47" name="__codelineno-3-47" href="#__codelineno-3-47"></a>
-<a id="__codelineno-3-48" name="__codelineno-3-48" href="#__codelineno-3-48"></a>download: s3://app-data-bucket/backups/file.tar.gz to /local/restore/file.tar.gz
-<a id="__codelineno-3-49" name="__codelineno-3-49" href="#__codelineno-3-49"></a>
-<a id="__codelineno-3-50" name="__codelineno-3-50" href="#__codelineno-3-50"></a>delete: s3://app-data-bucket/backups/file.tar.gz
-<a id="__codelineno-3-51" name="__codelineno-3-51" href="#__codelineno-3-51"></a>
-<a id="__codelineno-3-52" name="__codelineno-3-52" href="#__codelineno-3-52"></a>remove_bucket: app-data-bucket
-<a id="__codelineno-3-53" name="__codelineno-3-53" href="#__codelineno-3-53"></a>
-<a id="__codelineno-3-54" name="__codelineno-3-54" href="#__codelineno-3-54"></a>(no output — command completes silently)
-<a id="__codelineno-3-55" name="__codelineno-3-55" href="#__codelineno-3-55"></a>
-<a id="__codelineno-3-56" name="__codelineno-3-56" href="#__codelineno-3-56"></a>{
-<a id="__codelineno-3-57" name="__codelineno-3-57" href="#__codelineno-3-57"></a>    "Versions": [
-<a id="__codelineno-3-58" name="__codelineno-3-58" href="#__codelineno-3-58"></a>        {
-<a id="__codelineno-3-59" name="__codelineno-3-59" href="#__codelineno-3-59"></a>            "ETag": "\"a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6\"",
-<a id="__codelineno-3-60" name="__codelineno-3-60" href="#__codelineno-3-60"></a>            "Size": 4294967296,
-<a id="__codelineno-3-61" name="__codelineno-3-61" href="#__codelineno-3-61"></a>            "StorageClass": "STANDARD",
-<a id="__codelineno-3-62" name="__codelineno-3-62" href="#__codelineno-3-62"></a>            "Key": "backups/file.tar.gz",
-<a id="__codelineno-3-63" name="__codelineno-3-63" href="#__codelineno-3-63"></a>            "VersionId": "v1708420532000",
-<a id="__codelineno-3-64" name="__codelineno-3-64" href="#__codelineno-3-64"></a>            "IsLatest": true,
-<a id="__codelineno-3-65" name="__codelineno-3-65" href="#__codelineno-3-65"></a>            "LastModified": "2024-02-20T09:15:32.000Z"
-<a id="__codelineno-3-66" name="__codelineno-3-66" href="#__codelineno-3-66"></a>        },
-<a id="__codelineno-3-67" name="__codelineno-3-67" href="#__codelineno-3-67"></a>        {
-<a id="__codelineno-3-68" name="__codelineno-3-68" href="#__codelineno-3-68"></a>            "ETag": "\"b2c3d
-</code></pre></div><a class="headerlink" href="#expected-outputaws-access-key-id-none-aws-secret-access-key-none-default-region-name-none-us-east-1-default-output-format-none-json-buckets-name-app-data-bucket-creationdate-2024-01-15t083214000z-name-backup-archive-creationdate-2024-02-03t114722000z-name-new-bucket-creationdate-2024-02-20t141905000z-owner-displayname-object_user-id-a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6-locationconstraint-us-east-1-2024-02-20-091532-42-gib-backups-2024-02-19-142218-5120-mib-configs-2024-02-18-164501-11-gib-logs-2024-02-20-091532-42-gib-backupsfiletargz-2024-02-20-083015-2560-mib-backupsfile-oldtargz-2024-02-19-142218-5120-mib-configsappconf-2024-02-18-164501-11-gib-logssystemlog-upload-localpathfiletargz-to-s3app-data-bucketbackupsfiletargz-completed-12-of-15-files-with-48-gib-transferred-upload-localbackupdb-dumpsql-to-s3app-data-bucketbackupsdb-dumpsql-upload-localbackupconfigyaml-to-s3app-data-bucketbackupsconfigyaml-completed-15-of-15-files-with-83-gib-transferred-download-s3app-data-bucketbackupsfiletargz-to-localrestorefiletargz-delete-s3app-data-bucketbackupsfiletargz-remove_bucket-app-data-bucket-no-output-command-completes-silently-versions-etag-a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6-size-4294967296-storageclass-standard-key-backupsfiletargz-versionid-v1708420532000-islatest-true-lastmodified-2024-02-20t091532000z-etag-b2c3d" title="Permanent link">&para;</a></h2>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
+</code></pre></div>
+<p><strong>If there's a certificate error, stop.</strong> Check the address with the storage and security teams, and only trust the <strong>right</strong> certificate. Use the security team's approved way to sign in. <strong>Never put keys in a command or file that others can read.</strong></p>
+<p><strong>Before anyone deletes data:</strong> check the exact account, location and item with its owner <strong>and a second person</strong>. Check what uses it, versions, replication, retention, legal holds and backups. Test a restore from a separate copy. If anything still needs it or you aren't sure, <strong>keep it</strong>. If not, get approval and follow the vendor's current guide. Never delete it as part of another task.</p>
+<hr />
 <h2 id="object-store-admin-api-curl">Object Store Admin API (curl)<a class="headerlink" href="#object-store-admin-api-curl" title="Permanent link">&para;</a></h2>
 <p>The ECS Management REST API runs on port 4443. All requests after login require the <code>X-SDS-AUTH-TOKEN</code> header.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nv">ECS</span><span class="o">=</span><span class="s2">"https://&lt;ecs-node&gt;:4443"</span>
@@ -9823,7 +9687,7 @@ ECS administration is split across three interfaces: the **ECS Management Shell*
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 17:44:51 UTC"><span class="timeago" datetime="2026-12-01T17:44:51+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 17:44:51 UTC">2026-12-01</span>
   </span>
 
     

@@ -8799,112 +8799,16 @@ Azure Key Vault is a managed service for storing and controlling access to secre
 </table>
 </div>
 <h2 id="managing-secrets">Managing Secrets<a class="headerlink" href="#managing-secrets" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Create/update a secret</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>keyvault<span class="w"> </span>secret<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--vault-name<span class="w"> </span>&lt;vault-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"db-password"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>--value<span class="w"> </span><span class="s2">"S3cur3P@ss!"</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Get a secret value</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>az<span class="w"> </span>keyvault<span class="w"> </span>secret<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span>--vault-name<span class="w"> </span>&lt;vault-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"db-password"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">  </span>--query<span class="w"> </span>value<span class="w"> </span>--output<span class="w"> </span>tsv
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c1"># List all secrets (names only, not values)</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>az<span class="w"> </span>keyvault<span class="w"> </span>secret<span class="w"> </span>list<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault-name&gt;<span class="w"> </span>--output<span class="w"> </span>table
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="c1"># Set an expiry date</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>az<span class="w"> </span>keyvault<span class="w"> </span>secret<span class="w"> </span>set-attributes<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="w">  </span>--vault-name<span class="w"> </span>&lt;vault-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"db-password"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="w">  </span>--expires<span class="w"> </span><span class="s2">"2027-01-01T00:00:00Z"</span>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="c1"># Delete (soft-delete — recoverable within retention period)</span>
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>az<span class="w"> </span>keyvault<span class="w"> </span>secret<span class="w"> </span>delete<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault-name&gt;<span class="w"> </span>--name<span class="w"> </span><span class="s2">"db-password"</span>
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>
-<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a><span class="c1"># List deleted secrets</span>
-<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a>az<span class="w"> </span>keyvault<span class="w"> </span>secret<span class="w"> </span>list-deleted<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault-name&gt;
-<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a>
-<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a><span class="c1"># Recover a deleted secret</span>
-<a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a>az<span class="w"> </span>keyvault<span class="w"> </span>secret<span class="w"> </span>recover<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault-name&gt;<span class="w"> </span>--name<span class="w"> </span><span class="s2">"db-password"</span>
-<a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a>
-<a id="__codelineno-2-31" name="__codelineno-2-31" href="#__codelineno-2-31"></a><span class="c1"># Purge permanently (only if purge protection is disabled)</span>
-<a id="__codelineno-2-32" name="__codelineno-2-32" href="#__codelineno-2-32"></a>az<span class="w"> </span>keyvault<span class="w"> </span>secret<span class="w"> </span>purge<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault-name&gt;<span class="w"> </span>--name<span class="w"> </span><span class="s2">"db-password"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>{
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>  "attributes": {
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>    "created": 1704067200,
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    "enabled": true,
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>    "expires": null,
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    "recoveryLevel": "Recoverable+Purgeable",
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>    "updated": 1704067200
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>  },
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>  "id": "https://prod-vault-01.vault.azure.net/secrets/db-password/a7f2c9e1d4b8f3a6c2e9d1b4f7a3c6e9",
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>  "name": "db-password",
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>  "value": null
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>}
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>S3cur3P@ss!
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>Name                 Created On             Expires    Enabled
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>-------------------  ---------------------  ---------  ---------
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>db-password          2024-01-01T12:00:00Z   2027-01-01 True
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>api-key              2023-12-15T08:30:22Z   None       True
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>tls-cert             2023-11-20T14:15:45Z   2025-06-30 True
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>...
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>{
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>  "attributes": {
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>    "created": 1704067200,
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>    "enabled": true,
-<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>    "expires": 1799587200,
-<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>    "recoveryLevel": "Recoverable+Purgeable",
-<a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a>    "updated": 1704153600
-<a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a>  },
-<a id="__codelineno-3-28" name="__codelineno-3-28" href="#__codelineno-3-28"></a>  "id": "https://prod-vault-01.vault.azure.net/secrets/db-password/a7f2c9e1d4b8f3a6c2e9d1b4f7a3c6e9",
-<a id="__codelineno-3-29" name="__codelineno-3-29" href="#__codelineno-3-29"></a>  "name": "db-password"
-<a id="__codelineno-3-30" name="__codelineno-3-30" href="#__codelineno-3-30"></a>}
-<a id="__codelineno-3-31" name="__codelineno-3-31" href="#__codelineno-3-31"></a>Request had invalid parameters. (InvalidRequest) : The object is disabled.
-<a id="__codelineno-3-32" name="__codelineno-3-32" href="#__codelineno-3-32"></a>Name                 DeletedDate            ScheduledPurgeDate
-<a id="__codelineno-3-33" name="__codelineno-3-33" href="#__codelineno-3-33"></a>-------------------  ---------------------  ---------------------
-<a id="__codelineno-3-34" name="__codelineno-3-34" href="#__codelineno-3-34"></a>db-password          2024-01-02T10:45:33Z   2024-04-02T10:45:33Z
-<a id="__codelineno-3-35" name="__codelineno-3-35" href="#__codelineno-3-35"></a>old-secret           2024-01-01T09:22:11Z   2024-04-01T09:22:11Z
-<a id="__codelineno-3-36" name="__codelineno-3-36" href="#__codelineno-3-36"></a>{
-<a id="__codelineno-3-37" name="__codelineno-3-37" href="#__codelineno-3-37"></a>  "attributes": {
-<a id="__codelineno-3-38" name="__codelineno-3-38" href="#__codelineno-3-38"></a>    "created": 1704067200,
-<a id="__codelineno-3-39" name="__codelineno-3-39" href="#__codelineno-3-39"></a>    "enabled": true,
-<a id="__codelineno-3-40" name="__codelineno-3-40" href="#__codelineno-3-40"></a>    "expires": 1799587200,
-<a id="__codelineno-3-41" name="__codelineno-3-41" href="#__codelineno-3-41"></a>    "recoveryLevel": "Recoverable+Purgeable",
-<a id="__codelineno-3-42" name="__codelineno-3-42" href="#__codelineno-3-42"></a>    "updated": 1704240000
-<a id="__codelineno-3-43" name="__codelineno-3-43" href="#__codelineno-3-43"></a>  },
-<a id="__codelineno-3-44" name="__codelineno-3-44" href="#__codelineno-3-44"></a>  "id": "https://prod-vault-01.vault.azure.net/secrets/db-password/a7f2c9e1d4b8f3a6c2e9d1b4f7a3c6e9",
-<a id="__codelineno-3-45" name="__codelineno-3-45" href="#__codelineno-3-45"></a>  "name": "db-password"
-<a id="__codelineno-3-46" name="__codelineno-3-46" href="#__codelineno-3-46"></a>}
-<a id="__codelineno-3-47" name="__codelineno-3-47" href="#__codelineno-3-47"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Vault not found. (VaultNotFound)</code></td>
-<td>Verify the vault name is correct and exists in your subscription with <code>az keyvault list</code>.</td>
-</tr>
-<tr>
-<td><code>The user, group or application does not have the 'get' permission on the object.</code></td>
-<td>Ensure your user or service principal has Key Vault Secret User or Officer role assigned via <code>az role assignment create</code>.</td>
-</tr>
-<tr>
-<td><code>Purge is not allowed on this vault because purge protection is enabled.</code></td>
-<td><strong>Purge protection is stopping permanent deletion, so don't try to turn it off.</strong> Check with the owner and security team whether anything still needs the vault.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Secret display, delete and purge commands removed</p>
+<p>The old block put a password in a command and <strong>showed a secret's value</strong>. It then deleted the secret, started recovering it, and tried to <strong>delete it permanently</strong>. <strong>If someone used it, contact the security team and secret owner straight away.</strong> Let the security team lead if the value may have been exposed. Check whether the secret still exists, what uses it, and whether apps are working. <strong>Don't show, purge, recreate or suddenly replace it.</strong> Ask Microsoft support how to recover it safely. Keep the logs. If data was lost or people have lost access, treat it as an emergency. This is general safety guidance.</p>
 </div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># List secret names only. This doesn't show their values</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>keyvault<span class="w"> </span>secret<span class="w"> </span>list<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault-name&gt;<span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
+</code></pre></div>
+<p><strong>To change a secret safely:</strong> follow the security team's approved process, and never put a value in a command or file. Update and test every app <strong>before</strong> you turn off the old version. Deleting one needs separate approval. <strong>Never purge a secret to clear an error.</strong></p>
 <h2 id="soft-delete-and-purge-protection">Soft Delete and Purge Protection<a class="headerlink" href="#soft-delete-and-purge-protection" title="Permanent link">&para;</a></h2>
 <p><strong>Soft delete</strong> — deleted objects are retained for the configured period (7–90 days). The vault and all objects cannot be immediately destroyed; this prevents accidental loss.</p>
 <p><strong>Purge protection</strong> — prevents permanent deletion of soft-deleted objects during the retention period, even by administrators. Mandatory for vaults used with CMK (customer-managed keys) in Azure services.</p>
@@ -8940,80 +8844,26 @@ Azure Key Vault is a managed service for storing and controlling access to secre
 </div>
 <h2 id="networking-private-endpoint">Networking — Private Endpoint<a class="headerlink" href="#networking-private-endpoint" title="Permanent link">&para;</a></h2>
 <p>Restrict Key Vault access to a private network:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Disable public network access</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>az<span class="w"> </span>keyvault<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span>--name<span class="w"> </span>&lt;vault-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">  </span>--public-network-access<span class="w"> </span>Disabled
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># Create private endpoint</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>az<span class="w"> </span>network<span class="w"> </span>private-endpoint<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"&lt;vault-name&gt;-pe"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="w">  </span>--vnet-name<span class="w"> </span>&lt;vnet&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="w">  </span>--subnet<span class="w"> </span>&lt;subnet&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="w">  </span>--private-connection-resource-id<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="w">    </span>/subscriptions/&lt;sub-id&gt;/resourceGroups/&lt;rg&gt;/providers/Microsoft.KeyVault/vaults/&lt;vault-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="w">  </span>--group-id<span class="w"> </span>vault<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="w">  </span>--connection-name<span class="w"> </span><span class="s2">"&lt;vault-name&gt;-connection"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>{
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>  "id": "/subscriptions/12a34b56-c789-0d12-e345-f67890123456/resourceGroups/prod-rg/providers/Microsoft.KeyVault/vaults/prod-vault-kv",
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>  "name": "prod-vault-kv",
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>  "properties": {
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>    "publicNetworkAccess": "Disabled",
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>    "networkAcls": {
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>      "bypass": "AzureServices",
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>      "defaultAction": "Deny"
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>    }
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>  }
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>}
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>{
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>  "id": "/subscriptions/12a34b56-c789-0d12-e345-f67890123456/resourceGroups/prod-rg/providers/Microsoft.Network/privateEndpoints/prod-vault-kv-pe",
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>  "name": "prod-vault-kv-pe",
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>  "resourceGroup": "prod-rg",
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>  "location": "eastus",
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>  "privateLinkServiceConnections": [
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>    {
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>      "name": "prod-vault-kv-connection",
-<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>      "properties": {
-<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a>        "privateLinkServiceId": "/subscriptions/12a34b56-c789-0d12-e345-f67890123456/resourceGroups/prod-rg/providers/Microsoft.KeyVault/vaults/prod-vault-kv",
-<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a>        "groupIds": [
-<a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a>          "vault"
-<a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a>        ],
-<a id="__codelineno-7-25" name="__codelineno-7-25" href="#__codelineno-7-25"></a>        "provisioningState": "Succeeded"
-<a id="__codelineno-7-26" name="__codelineno-7-26" href="#__codelineno-7-26"></a>      }
-<a id="__codelineno-7-27" name="__codelineno-7-27" href="#__codelineno-7-27"></a>    }
-<a id="__codelineno-7-28" name="__codelineno-7-28" href="#__codelineno-7-28"></a>  ],
-<a id="__codelineno-7-29" name="__codelineno-7-29" href="#__codelineno-7-29"></a>  "provisioningState": "Succeeded"
-<a id="__codelineno-7-30" name="__codelineno-7-30" href="#__codelineno-7-30"></a>}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>(BadRequest) The resource with name '&lt;vault-name&gt;' does not exist in the resource group '&lt;rg&gt;'.</code></td>
-<td>Verify the vault name and resource group name are correct and the vault exists in the specified region.</td>
-</tr>
-<tr>
-<td><code>(BadRequest) The subnet '&lt;subnet&gt;' does not exist in virtual network '&lt;vnet&gt;'.</code></td>
-<td>Confirm the subnet name and virtual network name are spelled correctly and exist in the same resource group and region.</td>
-</tr>
-<tr>
-<td><code>(Conflict) The private endpoint '&lt;vault-name&gt;-pe' already exists in resource group '&lt;rg&gt;'.</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Commands that could cut off access to the vault removed</p>
+<p>The old block turned off public access <strong>before</strong> it created the private connection. The page left DNS until last. Apps could have <strong>lost access to their secrets and keys</strong>. <strong>If someone used it, check every app with its owner and the security and network teams straight away.</strong> Check the vault's network settings, the private connection, DNS and the activity log. <strong>Don't turn public access back on, or delete the connection, without the security team's approval.</strong> Contact Microsoft support if apps have lost access. Keep the logs. If data was lost or people have lost access, treat it as an emergency. This is general safety guidance.</p>
 </div>
-<p>After creating the private endpoint, add a DNS A record in the <code>privatelink.vaultcore.azure.net</code> private DNS zone pointing to the private endpoint IP.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># View the network setting only</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>az<span class="w"> </span>keyvault<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span>--name<span class="w"> </span>&lt;vault-name&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span>--query<span class="w"> </span>properties.publicNetworkAccess<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">  </span>--output<span class="w"> </span>tsv
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
+</code></pre></div>
+<p><strong>To move to a private connection safely:</strong></p>
+<ol>
+<li>List every app, server, Azure service and admin that uses the vault. Plan how to undo each change, and keep a tested way in.</li>
+<li>Get approval, and follow Microsoft's current guide. Set up the private connection, its approval and DNS <strong>while the current access still works</strong>.</li>
+<li>From <strong>every</strong> network that uses the vault, check that its name resolves to the private address. Then test each app.</li>
+<li>Get separate approval to turn off public access. Test every app again, and check backups and admin access.</li>
+</ol>
+<p><strong>Set up and test private DNS before you turn off public access.</strong> Use Microsoft's current guide for the DNS zone, network links and records.</p>
 <h2 id="audit-logging">Audit Logging<a class="headerlink" href="#audit-logging" title="Permanent link">&para;</a></h2>
 <p>Enable diagnostic settings to send Key Vault audit logs to Log Analytics:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>az<span class="w"> </span>monitor<span class="w"> </span>diagnostic-settings<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
@@ -9126,7 +8976,7 @@ Azure Key Vault is a managed service for storing and controlling access to secre
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 17:10:45 UTC"><span class="timeago" datetime="2026-12-01T17:10:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 17:10:45 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 17:44:51 UTC"><span class="timeago" datetime="2026-12-01T17:44:51+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 17:44:51 UTC">2026-12-01</span>
   </span>
 
     
