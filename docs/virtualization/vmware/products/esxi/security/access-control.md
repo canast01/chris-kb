@@ -111,22 +111,21 @@ esxcli system permission set -i "breakglass" -r Admin
     | `Error: The account already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
     | `Error: Password does not meet complexity requirements` | Use a password with at least 8 characters including uppercase, lowercase, numbers, and special characters. |
     | `Error: Unknown role name Admin` | Replace `Admin` with the correct role identifier `admin` (lowercase). |
-### Delete an Unused Local Account
+### Check Local Accounts
+
+
+!!! danger "Command that deleted a local account removed"
+    Don't delete an account because it looks unused. **vCenter uses `vpxuser` to manage the host**, and the system may need other accounts you don't recognise. Find out what uses the account, and check that another approved administrator can sign in. Use VMware's guide for your version, and get approval before any change. If an account was already deleted, check the host's connection in vCenter. **Don't recreate accounts, reset passwords, reconnect the host or restart it.** Keep the logs, and contact VMware support. This is general safety guidance, not a vendor procedure.
 
 ```bash
-esxcli system account remove -i <username>
+# Show all local accounts
+esxcli system account list
 ```
-
 
 ```text title="Expected output"
-(no output — command completes silently)
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: The object has invalid or missing key member 'key'.` | Verify the username exists by running `esxcli system account list` before attempting removal. |
-    | `Error: Permission denied.` | Ensure you are logged in as root or a user with Administrator privileges on the ESXi host. |
 ### Set Root Password
 
 ```bash

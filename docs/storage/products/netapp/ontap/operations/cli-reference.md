@@ -1025,83 +1025,22 @@ Latency: 4.2ms
 
 User login accounts, role-based access control, certificate management, and CIFS/NFS audit logging.
 
+
+!!! danger "Commands that changed accounts, roles, certificates and auditing removed"
+    The old block mixed view-only commands with changes. It **created an admin login**, then changed, locked, unlocked or **deleted** accounts. It also changed roles, certificates and audit settings. If anyone used it, ask the storage and security teams to check all of these. **Don't delete or recreate anything to undo it.** Keep any open admin session open, and check that another approved administrator can sign in. Use NetApp's guide for your version, and make one approved change at a time. This is general safety guidance, not a vendor procedure.
+
 ```bash
-# Login accounts
+# Show accounts, roles, certificates and audit settings
 security login show
-security login show -vserver <svm>
-security login create \
-    -user-or-group-name <user> \
-    -application ssh \
-    -authentication-method password \
-    -role admin \
-    -vserver <svm>
-security login delete -user-or-group-name <user> -application ssh -vserver <svm>
-security login password -username <user> -vserver <svm>
-security login lock -username <user> -vserver <svm>
-security login unlock -username <user> -vserver <svm>
-
-# Roles
 security login role show
-security login role show -vserver <svm>
-security login role create -role <role_name> -vserver <svm> \
-    -cmddirname DEFAULT -access none
-security login role create -role <role_name> -vserver <svm> \
-    -cmddirname "volume show" -access readonly
-
-# Certificates
 security certificate show
-security certificate show -vserver <svm>
-security certificate install -vserver <svm> -type server
-security certificate generate-csr \
-    -common-name <cn> -size 2048 -country US \
-    -state <state> -locality <city> -organization <org>
-
-# Audit logging (file access events)
-vserver audit show -vserver <svm>
-vserver audit create -vserver <svm> -destination /audit_logs -format xml
-vserver audit enable -vserver <svm>
+vserver audit show
 ```
-
 
 ```text title="Expected output"
-cluster1::> security login show
-Vserver: cluster1
-                                                 Is-SysAdmin? Authentication
-User/Group                 Application Method    Enabled      SASL Enabled
--------------------------- ----------- ---------- ------------ ----------------
-admin                      console     password   true         -
-admin                      ontapi      password   true         -
-admin                      ssh         password   true         -
-rsnapshot                  ontapi      password   true         -
-
-cluster1::> security login role show
-Role                                    Vserver
---------------------------------------- ---------------
-admin                                   cluster1
-readonly                                cluster1
-vsadmin                                 cluster1
-backup                                  cluster1
-
-cluster1::> security certificate show
-Vserver    Serial Number   Common Name                       Expiration Date
----------- --------------- ---------------------------------- -----------------
-cluster1   01A2B3C4D5E6F7  cluster1.example.com              Dec 15 2025
-svm-prod   02F7E6D5C4B3A1  svm-prod.example.com              Mar 22 2026
-
-cluster1::> vserver audit show -vserver svm-prod
-                             Vserver: svm-prod
-                      Audit Log Format: xml
-                             Enabled: true
-                 Log Destination Path: /audit_logs
-          Rotation Schedule (in days): 0
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: entry already exists` | Verify the user does not already exist with `security login show -vserver <svm>` before creation. |
-    | `Error: Cannot generate certificate: Certificate already exists for this vserver` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-    | `Error: Vserver "<svm>" does not exist` | Confirm the SVM name is correct and exists by running `vserver show`. |
 ---
 
 ## AutoSupport

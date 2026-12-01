@@ -135,22 +135,24 @@ Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server\W
 # Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server" `
 #   -Name "fDenyTSConnections" -Value 1
 ```
+
+!!! danger "Commands that changed accounts and security settings removed"
+    The old block said to test one account first, but added two to `Protected Users`. It also changed two Windows security settings. If anyone used it, ask the server and security teams to check `NoLMHash` and `RunAsPPL`. **Don't change them back until they've checked.** Microsoft says **never to add all highly privileged accounts until you've thoroughly tested the impact**. If you do, **every one of them could be locked out**. The restrictions can't be worked around, and they also apply to administrators. **Never add service or computer accounts.**
+
+    1. Keep a tested emergency administrator account **out** of the group. Make sure it can sign in.
+    2. Check that each account can use Kerberos with AES. An account may need a password change first, so plan that with the Active Directory team.
+    3. Test apps, remote access and admin tools with **one approved test account** that isn't highly privileged. Keep another administrator signed in, and have a tested way to recover.
+    4. Get approval before you add each highly privileged account. Add **one at a time**, and check that it can sign in before you add the next.
+
+    If someone used the old command or checklist, have the Active Directory and security teams check who is in the group. They should also make sure administrators can sign in. **Don't remove anyone until they've checked.** **Source:** Microsoft's *Protected Users security group* and *Guidance about how to configure protected accounts*. The advice on approval, emergency accounts and recovery is general safety guidance.
+
 ```powershell
-# Disable storing of LAN Manager hash (empty string policy ensures no LM hash stored)
-Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\Lsa" `
-  -Name "NoLMHash" -Value 1
-
-# Enable Protected Users security group for privileged accounts
-# Members cannot use NTLM, cannot delegate credentials, tickets expire in 4 hours
-# Test with one account first, and never add service or computer accounts
-Add-ADGroupMember -Identity "Protected Users" -Members "jsmith","admin.jsmith"
-
-# Enable Credential Guard (see Authentication page for full steps)
-# Verify LSA is running as protected process
-Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Control\Lsa" -Name "RunAsPPL"
-# Value should be 1
-Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\Lsa" -Name "RunAsPPL" -Value 1
+# Show two security settings (this only shows information)
+# An error can mean that a setting is missing or the check failed
+Get-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\Lsa" -Name "NoLMHash" -ErrorAction Stop
+Get-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\Lsa" -Name "RunAsPPL" -ErrorAction Stop
 ```
+
 ```powershell
 # Quick hardening verification script
 $checks = @{

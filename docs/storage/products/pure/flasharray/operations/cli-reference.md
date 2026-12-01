@@ -32,75 +32,19 @@ Commonly used Purity CLI commands for managing Pure FlashArray all-flash storage
 
 Admin accounts control who can log in and what they can do. Pure supports role-based access and API tokens for automation.
 
+
+!!! danger "Commands that changed sign-in, accounts and tokens removed"
+    The old block listed accounts, but also **turned single sign-on off and back on for the whole array**. It changed lockout and password settings, deleted accounts and tokens, and **gave an account full admin access**. One command deleted a token without naming an account. It also used `--expose`, which may show secret tokens. **If the block failed partway through, single sign-on could still be off.** If anyone used it, keep any open admin session open and test sign-in from a **separate** session. Check single sign-on, lockout and password settings, admin roles, accounts, tokens, backups and connected systems. If tokens may have appeared, **treat them as unsafe** and tell the security team. **Don't change single sign-on, or recreate accounts or tokens**, until the storage and security teams have checked with Pure support. These commands weren't checked against a Pure guide. Use Pure's guide for your version, and make one approved change at a time. This is general safety guidance, not a vendor procedure.
+
 ```bash
-# Create user with API token
-pureadmin create testuser --api-token
-pureadmin create testuser --api-token --timeout 2h
-pureadmin create testuser --role storage_admin
-
-# Delete user / token
-pureadmin delete --api-token
-pureadmin delete testuser
-pureadmin delete testuser --api-token
-
-# Global settings
-pureadmin global list
-pureadmin global list --lockout
-pureadmin global disable --single-sign-on
-pureadmin global enable --single-sign-on
-pureadmin global setattr --lockout-duration 1m
-pureadmin global setattr --max-login-attempts 3
-pureadmin global setattr --min-password-length 8
-
-# List accounts
+# Show administrator accounts. Don't add --expose
 pureadmin list
-pureadmin list --api-token
-pureadmin list --api-token --expose
-pureadmin list --lockout
-
-# Manage lockouts and attributes
-pureadmin refresh testuser
-pureadmin refresh --clear
-pureadmin refresh --clear testuser
-pureadmin reset testuser --lockout
-pureadmin setattr testuser --password
-pureadmin setattr testuser --role array_admin
 ```
-
 
 ```text title="Expected output"
-Name             Role            API Token Timeout
-testuser         storage_admin   enabled   2h
-testuser         storage_admin   enabled   default
-
-Name             Role            Lockout Status
-testuser         storage_admin   unlocked
-admin            array_admin     unlocked
-
-Lockout Duration:     15m
-Max Login Attempts:   5
-Min Password Length:  12
-Single Sign-On:       disabled
-
-Name             API Token                              Expires
-testuser         8f4e2c9a-1b7d-4e3f-9c2a-5d8e1f6b3a9c  2h
-admin            3a9c8f4e-2c1b-7d4e-3f9c-2a5d8e1f6b3a  default
-
-Name             Role            Last Refresh       Lockout
-testuser         storage_admin   2024-01-15 14:32   unlocked
-admin            array_admin     2024-01-15 09:18   unlocked
-
-Password updated for testuser
-Role changed to array_admin for testuser
-Lockout cleared for testuser
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: User 'testuser' already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
-    | `Error: API token not found for user 'testuser'` | Ensure the user was created with the `--api-token` flag; regenerate with `pureadmin create testuser --api-token`. |
-    | `Error: Invalid role 'storage_admin' — valid roles are: array_admin, storage_admin, readonly` | Verify the role name matches one of the valid options listed in the error message. |
 ---
 
 ## Alerts & Audit

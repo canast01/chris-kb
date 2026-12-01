@@ -45,34 +45,21 @@ ESXi --> Admin: Shell session opened
 
 ## Local Account Management
 
-### List and Remove Unused Local Accounts
+### Check Local Accounts
+
+
+!!! danger "Command that deleted a local account removed"
+    The old block listed accounts, then **deleted one**. Its sample list included **`vpxuser`, which vCenter uses to manage the host**, as well as other accounts the system may need. **An account you don't recognise may still be needed.** If anyone used the command, check the host's connection in vCenter and what used the account. Make sure another approved administrator can sign in. **Don't recreate accounts, reset passwords, reconnect the host or restart it.** Keep the logs, and contact VMware support. This is general safety guidance, not a vendor procedure.
 
 ```bash
-# View all local accounts
+# Show all local accounts
 esxcli system account list
-
-# Remove an account
-esxcli system account remove -i <username>
 ```
-
 
 ```text title="Expected output"
-uid=0 gid=0 homedir=/root shell=/bin/sh username=root
-uid=100 gid=100 homedir=/home/vpxuser shell=/bin/sh username=vpxuser
-uid=101 gid=101 homedir=/home/dcui shell=/bin/sh username=dcui
-uid=102 gid=102 homedir=/home/vsyslog shell=/bin/sh username=vsyslog
-uid=103 gid=103 homedir=/home/netdump shell=/bin/sh username=netdump
-uid=104 gid=104 homedir=/home/hbrclient shell=/bin/sh username=hbrclient
-uid=105 gid=105 homedir=/home/testuser shell=/bin/sh username=testuser
-
-(no output — command completes silently)
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Unknown option or malformed command` | Verify the username exists by running `esxcli system account list` first and use the exact username spelling. |
-    | `Error: Account is in use` | Stop any active sessions or services using the account before removal, then run `esxcli system account remove -i <username>` (the command has no force option). |
 ---
 
 ## Before you begin

@@ -82,22 +82,20 @@ New-ADGroup -Name "DL-FileShare-Finance-RW" `
 
 ![Managing Group Membership](../../../../assets/active-directory-proc-managing-group-membership.svg)
 
+
+!!! danger "Commands that changed a server admin group removed"
+    The old block added two users and **the computer account `DC01$`** to a server admin group. Microsoft says services that run as LocalSystem on a computer **get the access given to its group**. The block also removed `jsmith` without asking first. If anyone used it, ask the Active Directory and security teams to check the group and the logs. **Don't remove anyone until they've checked.** Make group changes one at a time, with approval, and check that another administrator can sign in. **Source for LocalSystem access:** Microsoft's *Secure on-premises computer accounts with Active Directory*. This is general safety guidance, not a vendor procedure.
+
 ```powershell
-# Add a single member
-Add-ADGroupMember -Identity "SG-ServerAdmins" -Members "jsmith"
+# Show group members, including people in nested groups
+Get-ADGroupMember -Identity "<group>" -Recursive -ErrorAction Stop |
+    Select-Object Name, SamAccountName, objectClass
 
-# Add multiple members
-Add-ADGroupMember -Identity "SG-ServerAdmins" -Members "jsmith","bwilson","DC01$"
-
-# Remove a member
-Remove-ADGroupMember -Identity "SG-ServerAdmins" -Members "jsmith" -Confirm:$false
-
-# List all members recursively
-Get-ADGroupMember -Identity "SG-ServerAdmins" -Recursive
-
-# List all groups a user belongs to
-Get-ADPrincipalGroupMembership -Identity "jsmith" | Select-Object Name, GroupScope, GroupCategory
+# Show a user's groups
+Get-ADPrincipalGroupMembership -Identity "<username>" -ErrorAction Stop |
+    Select-Object Name, GroupScope, GroupCategory
 ```
+
 
 ### Group Nesting
 

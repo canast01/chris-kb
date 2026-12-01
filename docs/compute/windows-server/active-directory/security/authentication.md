@@ -45,13 +45,23 @@ Get-GPOReport -Name "Tier0-Logon-Restrictions" -ReportType Html -Path C:\Reports
 
 ## Protected Users Group
 
-```powershell
-# Add privileged accounts to Protected Users
-Add-ADGroupMember -Identity "Protected Users" -Members "admin-tier0-01","admin-tier0-02"
 
-# Verify current membership
-Get-ADGroupMember -Identity "Protected Users" | Select-Object SamAccountName, DistinguishedName
+!!! danger "Command that added two administrators at once removed"
+    The old block added two Tier 0 administrators to `Protected Users` together. Microsoft says **never to add all highly privileged accounts until you've thoroughly tested the impact**. If you do, **every one of them could be locked out**. The restrictions can't be worked around, and they also apply to administrators. **Never add service or computer accounts.**
+
+    1. Keep a tested emergency administrator account **out** of the group. Make sure it can sign in.
+    2. Check that each account can use Kerberos with AES. An account may need a password change first, so plan that with the Active Directory team.
+    3. Test apps, remote access and admin tools with **one approved test account** that isn't highly privileged. Keep another administrator signed in, and have a tested way to recover.
+    4. Get approval before you add each highly privileged account. Add **one at a time**, and check that it can sign in before you add the next.
+
+    If someone used the old command or checklist, have the Active Directory and security teams check who is in the group. They should also make sure administrators can sign in. **Don't remove anyone until they've checked.** **Source:** Microsoft's *Protected Users security group* and *Guidance about how to configure protected accounts*. The advice on approval, emergency accounts and recovery is general safety guidance.
+
+```powershell
+# Show current members (this only shows information)
+Get-ADGroupMember -Identity "Protected Users" -ErrorAction Stop |
+    Select-Object SamAccountName, DistinguishedName
 ```
+
 
 Protected Users group members cannot:
 - Authenticate with NTLM, DES, or RC4

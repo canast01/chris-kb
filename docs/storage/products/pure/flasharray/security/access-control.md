@@ -135,54 +135,19 @@ CN=pure-readonly,OU=Groups,DC=example,DC=com     readonly        group
 
 API tokens provide programmatic access without interactive authentication. They inherit the role of the account they belong to.
 
+
+!!! danger "Commands that created accounts and deleted a token removed"
+    The old block created three service accounts and tokens, listed the accounts, then **deleted `svc-old`'s token**. If anyone used it, ask the storage and security teams to check the accounts and their access. They should also check whether any tokens were exposed, and what used the deleted token. **Don't delete or recreate anything to undo it.** Only give each service account the access it needs. These commands weren't checked against a Pure guide. Use Pure's guide for your version, and make one approved change at a time. This is general safety guidance, not a vendor procedure.
+
 ```bash
-# Create a monitoring service account (read-only)
-pureadmin create --role readonly svc-monitoring
-pureadmin apitoken create svc-monitoring
-
-# Create a provisioning service account for Terraform / Ansible
-pureadmin create --role storage_admin svc-automation
-pureadmin apitoken create svc-automation
-
-# Create an account for Veeam FlashArray integration
-pureadmin create --role storage_admin svc-veeam
-pureadmin apitoken create svc-veeam
-
-# List all accounts and whether they have API tokens
-pureadmin list --api-token
-
-# Revoke a token without deleting the account
-pureadmin delete svc-old --api-token
+# Show administrator accounts. Don't add --expose
+pureadmin list
 ```
-
 
 ```text title="Expected output"
-Creating account svc-monitoring with role readonly...
-Account svc-monitoring created successfully
-API token created: 2b3f8c1a-9e47-4d2f-b1c6-7a5d9e2f4c8b
-Creating account svc-automation with role storage_admin...
-Account svc-automation created successfully
-API token created: 5c7a2e9d-3f1b-4a8c-9b2e-1d6f3a8c5e2b
-Creating account svc-veeam with role storage_admin...
-Account svc-veeam created successfully
-API token created: 8f4b1c6e-2a9d-5f3c-7b1e-9a4d2c6f8e3a
-
-Name              Role            API Token Status
-svc-monitoring    readonly        Active (2b3f8c1a...)
-svc-automation    storage_admin   Active (5c7a2e9d...)
-svc-veeam         storage_admin   Active (8f4b1c6e...)
-pureuser          system_admin    Active (legacy)
-
-Revoking API token for svc-old...
-API token revoked. Account svc-old retained for audit purposes.
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Account svc-monitoring already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
-    | `Error: Invalid role 'storage_admin' for this array version` | Verify the role name with `pureadmin list --roles` and use the correct role identifier for your FlashArray OS version. |
-    | `Error: API token creation failed: Account has no active session` | Ensure the account was created successfully before attempting to generate a token, or re-run the account creation command. |
 **Token access matrix:**
 
 | Integration | Recommended Role | Rationale |
@@ -269,31 +234,10 @@ Time                     User      Command      Subcommand  Object           Sta
 
 ### Offboarding an Admin
 
-```bash
-# If using AD: remove the user from the relevant AD group — their next login attempt will fail
-# Invalidate any active sessions immediately:
-pureadmin refresh <username>
 
-# If they had a local account, delete it:
-pureadmin delete jsmith
+!!! danger "Commands that deleted a departing administrator's account removed"
+    Backups, scripts or other systems may still use the account or its token. Follow your approved process for people who are leaving. If access must be stopped urgently, **let the security team lead** and keep the logs. Find out what uses the account and token, and check that another approved administrator can sign in. Agree how you'd recover before you change anything. If the account was already deleted, **don't recreate it to undo the change**. Check the systems that relied on it, and contact Pure support. These commands weren't checked against a Pure guide. Use Pure's guide for your version, and make one approved change at a time. This is general safety guidance, not a vendor procedure.
 
-# If they had a personal API token:
-pureadmin delete jsmith --api-token
-```
-
-
-```text title="Expected output"
-Invalidating sessions for user jsmith...
-Session refresh completed successfully.
-User jsmith removed from local accounts.
-API token for jsmith deleted.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: User jsmith not found` | Verify the username spelling and that the user exists in the system with `pureadmin list --users`. |
-    | `Error: Cannot delete user with active sessions` | Run `pureadmin refresh <username>` before deletion to invalidate all active sessions. |
 If the departing admin had access to any shared credentials (e.g., the vaulted `pureuser` password), rotate those credentials immediately after their departure.
 
 ### Periodic Access Review

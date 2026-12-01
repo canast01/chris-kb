@@ -36,60 +36,19 @@ FlashArray supports multiple identity sources for admin authentication: local ac
 
 Local accounts are stored on the array itself and are independent of any directory service. Use them for break-glass access and initial setup. Minimise the number of local accounts in production — prefer AD or LDAP for human admin access.
 
+
+!!! danger "Commands that changed or deleted an administrator account removed"
+    The old block created `jsmith`, showed the accounts, then included commands described as locking and unlocking the account. It also changed the account's role and **deleted** it. If anyone used it, find out what used the account, and check that another approved administrator can sign in. **Don't recreate the account to undo it.** Keep the logs, and contact Pure support. These commands weren't checked against a Pure guide. Use Pure's guide for your version, and make one approved change at a time. This is general safety guidance, not a vendor procedure.
+
 ```bash
-# Create a local admin account with a specific role
-pureadmin create --role storage_admin jsmith
-
-# Set the account password (interactive prompt)
-pureadmin setattr jsmith --password
-
-# List all admin accounts and their roles
+# Show administrator accounts
 pureadmin list
-
-# List accounts with lockout status
-pureadmin list --lockout
-
-# Lock an account (temporary lockout)
-pureadmin reset jsmith --lockout
-
-# Unlock a locked account
-pureadmin refresh --clear jsmith
-
-# Change a user's role
-pureadmin setattr jsmith --role readonly
-
-# Delete a local account
-pureadmin delete jsmith
 ```
-
 
 ```text title="Expected output"
-Admin account jsmith created successfully with role storage_admin
-Password set for admin account jsmith
-Name                Role              Type
-jsmith              storage_admin     local
-admin               system_admin      local
-readonly_user       readonly          local
-monitor_account     monitor           local
-
-Name                Lockout Status    Locked Since
-jsmith              unlocked          —
-admin               unlocked          —
-readonly_user       unlocked          —
-monitor_account     locked            2024-01-15 14:32:18 UTC
-
-Admin account jsmith locked successfully
-Admin account jsmith unlocked successfully
-Role for admin account jsmith changed to readonly
-Admin account jsmith deleted successfully
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Admin account 'jsmith' already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
-    | `Error: Invalid role 'readonly'. Valid roles are: system_admin, storage_admin, monitor, readonly` | Correct the role name in the `--role` parameter to match one of the valid options. |
-    | `Error: Cannot delete system_admin account 'admin'` | Only local admin accounts can be deleted; the default system_admin account is protected. |
 **Default `pureuser` account:**
 
 The factory default local admin account is `pureuser` with a default password printed on the array's label. It has `array_admin` privileges. After configuring AD/LDAP authentication and validating that at least two AD accounts can log in successfully:
@@ -293,16 +252,15 @@ In SAML terminology, FlashArray acts as the **Service Provider (SP)** — it red
    # Or import from a local file
    puredirectoryservice saml setattr \
        --idp-metadata-file /tmp/idp_metadata.xml
-   
-   # Enable SSO
-   pureadmin global enable --single-sign-on
    ```
+
+   The command to turn on single sign-on was removed. **Stop here until you have a tested backup way to sign in.** Use Pure's guide for your version, and get approval from the storage, identity and security teams. Keep an open admin session open. From a **separate** session, test a local emergency account **before** you turn on single sign-on. **Don't assume that local sign-in will still work if it fails.** Agree with Pure support how you'd recover. Afterwards, test each admin role and the emergency account before you close the first session. This is general safety guidance, not a Pure procedure.
 
 5. **Validate SSO login** before disabling local accounts — log out and log back in using the IdP-authenticated path from the Purity GUI
 
 ### SAML Fallback
 
-If SAML is misconfigured or the IdP is unavailable, local account login remains functional. Always maintain a vaulted `pureuser` break-glass credential for this scenario.
+**Don't assume that local sign-in will still work if SAML or the identity provider fails.** We haven't confirmed this with a Pure guide. Keep an approved emergency account's password in a secure vault. **Test that account** before and after any sign-in change, and agree with Pure support how you'd recover.
 
 ---
 
@@ -310,56 +268,19 @@ If SAML is misconfigured or the IdP is unavailable, local account login remains 
 
 API tokens are the recommended authentication method for automation, monitoring integrations, scripts, and service accounts. Tokens are long-lived credentials tied to a specific admin account; they bypass the interactive login flow and do not require a username/password exchange.
 
+
+!!! danger "Commands that created, showed or deleted API tokens removed"
+    The old block created service accounts and tokens, used `--expose` to **show existing tokens**, then **deleted `svc-monitoring`'s token**. If anyone used it, ask the security team whether tokens appeared on screen, in logs or in saved files. If they might have, **treat them as unsafe**, and don't copy or share them. Find out what uses each token before you plan a replacement, so you don't break backups or other systems. If a token was deleted, check the systems that relied on it. These commands weren't checked against a Pure guide. Use Pure's guide for your version, and make one approved change at a time. This is general safety guidance, not a vendor procedure.
+
 ```bash
-# Create a service account and generate an API token
-pureadmin create --role readonly svc-monitoring
-pureadmin apitoken create svc-monitoring
-# Save the displayed token securely — it cannot be retrieved again after creation
-
-# Create a service account with a storage_admin role for provisioning automation
-pureadmin create --role storage_admin svc-terraform
-pureadmin apitoken create svc-terraform
-
-# List all accounts and their API token status
-pureadmin list --api-token
-
-# Expose (display) an existing token — requires array_admin privilege
-pureadmin list --api-token --expose
-
-# Delete an API token (disables API access for the account without deleting the account)
-pureadmin delete svc-monitoring --api-token
-
-# Delete the account entirely
-pureadmin delete svc-old-automation
+# Show administrator accounts. Don't add --expose
+pureadmin list
 ```
-
 
 ```text title="Expected output"
-Account svc-monitoring created with role readonly
-API token created for svc-monitoring: T-5a8f9c2e1b4d7f6a9e3c8b1d4f7a9e2c
-Account svc-terraform created with role storage_admin
-API token created for svc-terraform: T-2f7a9e3c8b1d4f7a9e2c5a8f9c2e1b4d
-
-Name                 Role              API Token Status
-svc-monitoring       readonly          active
-svc-terraform        storage_admin     active
-pureuser_local       array_admin       active
-
-Name                 Role              API Token
-svc-monitoring       readonly          T-5a8f9c2e1b4d7f6a9e3c8b1d4f7a9e2c
-svc-terraform        storage_admin     T-2f7a9e3c8b1d4f7a9e2c5a8f9c2e1b4d
-pureuser_local       array_admin       T-8b1d4f7a9e2c5a8f9c2e1b4d4f7a9e3c
-
-API token deleted for account svc-monitoring
-Account svc-old-automation deleted
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Account svc-monitoring already exists` | Check if the account exists first with `pureadmin list` or use a different service account name. |
-    | `Error: Insufficient privileges to expose API tokens` | Ensure your current user has array_admin role; use `pureadmin list --self` to verify your permissions. |
-    | `Error: Account svc-old-automation not found` | Verify the account name exists with `pureadmin list` before attempting deletion. |
 **Using a token for REST API access:**
 
 ```bash

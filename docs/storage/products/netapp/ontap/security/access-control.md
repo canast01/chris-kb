@@ -73,79 +73,19 @@ security login create -user-or-group-name svc-monitor -application ssh -authenti
     | `Error: User "svc-monitor" already exists.` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
 ## User Login Management
 
+
+!!! danger "Commands that changed or deleted accounts removed"
+    The old block listed accounts, but also **created an admin login**, changed passwords, and locked, unlocked or **deleted** accounts. If anyone used it, keep any open admin session open. Test sign-in from a **separate** session, and look for unexpected admin logins, or locked or deleted accounts. **Don't delete or recreate accounts to undo it.** If you're locked out, **don't restart or reset anything**. Contact NetApp support. Use NetApp's guide for your version, and make one approved change at a time. This is general safety guidance, not a vendor procedure.
+
 ```bash
-# List all login accounts
+# Show all sign-in accounts
 security login show
-security login show -vserver <svm>
-
-# Create a user (SSH + password auth)
-security login create \
-    -user-or-group-name <user> \
-    -application ssh \
-    -authentication-method password \
-    -role admin \
-    -vserver <svm>
-
-# Delete a user
-security login delete -user-or-group-name <user> -application ssh -vserver <svm>
-
-# Change password
-security login password -username <user> -vserver <svm>
-
-# Lock / unlock an account
-security login lock -username <user> -vserver <svm>
-security login unlock -username <user> -vserver <svm>
 ```
-
 
 ```text title="Expected output"
-cluster1::> security login show
-Vserver: cluster1
-                                                 Authentication
-User/Group                 Application Method    Role Name
-------------------------   -----------  --------  ----------
-admin                      console      password  admin
-admin                      http         password  admin
-admin                      ontapi       password  admin
-admin                      ssh          password  admin
-diag                       console      password  diag
-diag                       http         password  diag
-diag                       ontapi       password  diag
-diag                       ssh          password  diag
-...
-
-cluster1::> security login show -vserver svm_prod
-Vserver: svm_prod
-                                                 Authentication
-User/Group                 Application Method    Role Name
-------------------------   -----------  --------  ----------
-vsadmin                    ssh          password  vsadmin
-backup_user                ssh          password  backup
-...
-
-cluster1::> security login create -user-or-group-name netops_user -application ssh -authentication-method password -role admin -vserver svm_prod
-Please enter a password for user 'netops_user':
-Please confirm the password:
-(no output — command completes silently)
-
-cluster1::> security login password -username netops_user -vserver svm_prod
-Please enter a password for user 'netops_user':
-Please confirm the password:
-(no output — command completes silently)
-
-cluster1::> security login lock -username netops_user -vserver svm_prod
-(no output — command completes silently)
-
-cluster1::> security login unlock -username netops_user -vserver svm_prod
-(no output — command completes silently)
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: "netops_user" does not exist.` | Verify the username exists with `security login show` before attempting to modify or delete it. |
-    | `Error: Role "admin" does not exist for Vserver "svm_prod".` | Use `security login role show -vserver svm_prod` to list valid roles and specify an existing role name. |
-    | `Error: This operation is not permitted: User "admin" cannot be locked.` | Built-in system accounts cannot be locked; only custom user accounts can be locked for security purposes. |
 ## Audit Logging
 
 **Admin action auditing**: All CLI, API, and System Manager operations by authenticated users are captured in the ONTAP audit log:

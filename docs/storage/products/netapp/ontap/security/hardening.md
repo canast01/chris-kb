@@ -73,54 +73,20 @@ Security hardening for ONTAP focuses on reducing attack surface, enforcing stron
 
 ### Disable Admin Password Authentication
 
+
+!!! danger "Command that removed the admin account's password login over SSH removed"
+    The reminder to test the SSH key was only a comment. Pasting the whole block skipped the test, so **it could block the admin account from signing in over SSH**. If anyone used it, keep any open admin session open. Test SSH key sign-in from a **separate** session, and check that another approved administrator can sign in. **If you're locked out, don't restart or reset anything.** Contact NetApp support. Before any change, use NetApp's guide for your version. Get approval, test the key **and** another way to sign in, and agree how you'd recover. This is general safety guidance, not a vendor procedure.
+
 ```bash
-# First: ensure a public key is configured and working
-security login publickey show -username admin
-
-# Verify key auth works — test SSH with the key in a separate terminal before proceeding
-# ssh -i /path/to/key admin@<cluster-mgmt-ip>
-
-# Remove password-based SSH login for admin
-security login delete -user-or-group-name admin -application ssh -authentication-method password
-
-# Confirm only publickey method remains
+# Show the admin account's sign-in methods and SSH keys
 security login show -user-or-group-name admin
+security login publickey show -username admin
 ```
-
 
 ```text title="Expected output"
-Vserver: cluster1
-Username: admin
-Application: ssh
-Authentication Method: publickey
-Public Key Index: 1
-Public Key Comment: admin-key-2024
-Public Key Hash: SHA256:aBcD1234EfGhIjKlMnOpQrStUvWxYz5678+9/0AbCdEfG==
-
-Vserver: cluster1
-Username: admin
-Application: ssh
-Authentication Method: password
-Public Key Index: —
-Public Key Comment: —
-Public Key Hash: —
-
-(no output — command completes silently)
-
-Vserver: cluster1
-Username: admin
-Application: ssh
-Authentication Method: publickey
-Public Key Index: 1
-Public Key Comment: admin-key-2024
-Public Key Hash: SHA256:aBcD1234EfGhIjKlMnOpQrStUvWxYz5678+9/0AbCdEfG==
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: entry doesn't exist` | Ensure the public key has been added to the admin account using `security login publickey create` before attempting deletion. |
-    | `Error: Cannot delete the only authentication method` | Verify the public key is working via SSH before deleting the password method, or add an additional authentication method first. |
 ### Lock Diagnostic Accounts
 
 ```bash

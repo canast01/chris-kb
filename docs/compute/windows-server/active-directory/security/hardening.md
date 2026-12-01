@@ -74,7 +74,7 @@ Get-WinEvent -ComputerName dc1 -FilterHashtable @{
 
 ## Hardening Checklist
 
-- [ ] Protected Users group populated with all Tier 0 accounts
+- [ ] **Don't add all Tier 0 accounts to Protected Users at once.** Microsoft says this could lock them all out. Follow the [safe steps](../authentication/#protected-users-group), and keep a tested emergency account out of the group
 - [ ] LDAP signing = Require on all DCs
 - [ ] LDAP channel binding = Always on all DCs
 - [ ] Kerberos RC4 disabled via GPO

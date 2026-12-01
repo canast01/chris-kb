@@ -921,64 +921,20 @@ Current Running Configuration:
     | `Error: Unable to connect to host 192.168.1.50 (Connection refused)` | Verify the server IP address is correct and the SSH/management service is running on the target host. |
     | `Error: Authentication failed for user admin` | Confirm the username and password are correct, and the user has sufficient privileges on the remote server. |
     | `Error: Cannot write to backup file /var/backups/fabric_config_20240115.txt (Permission denied)` | Ensure the directory exists and the current user has write permissions, or specify a writable path. |
+
+!!! danger "Commands that changed or deleted user accounts removed"
+    The old block listed users, then changed a password, created an account and **deleted** one. The Fabric OS 8.2.x guide says you can't delete a default account or your own account, but **you could still delete someone else's**. If anyone used it, ask the SAN and security teams to check the accounts and logs. Make sure another approved administrator can sign in. **Don't recreate an account to undo it.** Use the guide for your version, and make one approved change at a time. This is general safety guidance, not a vendor procedure.
+
 ```bash
-# List all user accounts
-userConfig --show
-
-# Change a user's password
-passwd <username>
-
-# Create a user
-userConfig --add <username> -r <role> -l <chassis|switch>
-
-# Delete a user
-userConfig --delete <username>
-
-# List available roles
-roleConfig --show
+# Show all user accounts and roles
+userconfig --show -a
+roleconfig --show -all
 ```
 
 ```text title="Expected output"
-User Configuration:
-  Username: admin
-  Role: admin
-  Chassis Access: Yes
-  Switch Access: Yes
-  
-  Username: monitor
-  Role: read-only
-  Chassis Access: Yes
-  Switch Access: No
-  
-  Username: operator
-  Role: user
-  Chassis Access: Yes
-  Switch Access: Yes
-
-Changing password for user 'operator'
-New password: 
-Retype new password: 
-passwd: password updated successfully
-
-User 'netadmin' created successfully
-  Role: user
-  Access Level: switch
-
-User 'monitor' deleted successfully
-
-Available Roles:
-  admin - Full administrative access
-  user - Standard user with read/write access
-  read-only - Read-only access to fabric
-  operator - Operator-level access
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `userConfig: user '<username>' does not exist` | Verify the username exists with `userConfig --show` before attempting deletion or password changes. |
-    | `userConfig: insufficient privileges to perform this operation` | Ensure you are logged in as an admin user; standard users cannot create or delete accounts. |
-    | `passwd: authentication failed` | Confirm the current password is correct when prompted during the password change process. |
 ```bash
 # Show AAA configuration
 aaaConfig --show

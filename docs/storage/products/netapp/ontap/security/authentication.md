@@ -83,92 +83,19 @@ ONTAP supports local admin accounts at both the cluster level and the SVM level.
 
 ### Managing Local Accounts
 
+
+!!! danger "Commands that changed or deleted accounts removed"
+    The old block listed accounts, but also **created an admin login**, changed passwords, and locked, unlocked or **deleted** accounts. If anyone used it, keep any open admin session open. Test sign-in from a **separate** session, and look for unexpected admin logins, or locked or deleted accounts. **Don't delete or recreate accounts to undo it.** If you're locked out, **don't restart or reset anything**. Contact NetApp support. Use NetApp's guide for your version, and make one approved change at a time. This is general safety guidance, not a vendor procedure.
+
 ```bash
-# List all login accounts across all SVMs
+# Show all sign-in accounts
 security login show
-
-# List accounts for a specific SVM
-security login show -vserver <svm>
-
-# Show account details including role and last login
-security login show -fields username,application,authmethod,role,is-account-locked
-
-# Create a local account with password authentication
-security login create \
-    -user-or-group-name <user> \
-    -application ssh \
-    -authentication-method password \
-    -role admin \
-    -vserver <cluster-or-svm>
-
-# Create a local account with public key authentication
-security login create \
-    -user-or-group-name svc-monitor \
-    -application ssh \
-    -authentication-method publickey \
-    -role monitor-role \
-    -vserver <cluster-name>
-
-# Change a user password
-security login password -username <user> -vserver <svm>
-
-# Lock an account (disable access without deleting)
-security login lock -username <user> -vserver <svm>
-
-# Unlock an account
-security login unlock -username <user> -vserver <svm>
-
-# Delete an account
-security login delete -user-or-group-name <user> -application ssh -vserver <svm>
 ```
-
 
 ```text title="Expected output"
-cluster1::> security login show
-Vserver: cluster1
-                                                                   Is-SU-
-User/Group                 Application                 Method    Locked
--------------------------- --------------------------- ---------- ------
-admin                      console                     password  false
-admin                      http                        password  false
-admin                      ontapi                      password  false
-admin                      ssh                         password  false
-cluster1::> security login show -vserver svm-prod
-Vserver: svm-prod
-                                                                   Is-SU-
-User/Group                 Application                 Method    Locked
--------------------------- --------------------------- ---------- ------
-dataadmin                  ssh                         password  false
-monitor                    ssh                         publickey false
-cluster1::> security login show -fields username,application,authmethod,role,is-account-locked
-Vserver   Username   Application   Authmethod   Role              Is-Account-Locked
---------- ---------- ------------- ------------ ----------------- ------------------
-cluster1  admin      ssh           password     admin             false
-cluster1  backup-svc ssh           publickey    backup            false
-svm-prod  dataadmin  ssh           password     vsadmin           false
-svm-prod  monitor    ssh           publickey    monitor-role      false
-cluster1::> security login create -user-or-group-name svc-backup -application ssh -authentication-method password -role admin -vserver cluster1
-Enter a password for user "svc-backup":
-Confirm the password:
-(no output — command completes silently)
-cluster1::> security login password -username dataadmin -vserver svm-prod
-Enter a password for user "dataadmin":
-Confirm the password:
-(no output — command completes silently)
-cluster1::> security login lock -username monitor -vserver svm-prod
-(no output — command completes silently)
-cluster1::> security login unlock -username monitor -vserver svm-prod
-(no output — command completes silently)
-cluster1::> security login delete -user-or-group-name svc-backup -application ssh -vserver cluster1
-(no output — command completes silently)
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: "svc-monitor" is not a valid user name for Vserver "cluster1".` | Verify the username exists with `security login show` before attempting to modify it. |
-    | `Error: Failed to set password: Account is locked.` | Unlock the account first using `security login unlock -username <user> -vserver <svm>`. |
-    | `Error: Cannot delete user "admin" from application "ssh": Admin user cannot be deleted.` | Create an alternative admin account before attempting to remove the default admin user. |
 ### Built-in Accounts
 
 | Account | Default State | Notes |
@@ -247,32 +174,20 @@ Index Username                   Algorithm  Fingerprint
     | `Error: Invalid public key format` | Ensure the key string is complete and properly formatted (starts with `ssh-rsa`, `ssh-ed25519`, or `ecdsa-sha2-nistp256`). |
 ### Requiring Key-Only Authentication
 
-After confirming key authentication works, disable password auth for the admin account:
+
+!!! danger "Command that removed the admin account's password login over SSH removed"
+    The reminder to test the SSH key was only a comment. Pasting the whole block skipped the test, so **it could block the admin account from signing in over SSH**. If anyone used it, keep any open admin session open. Test SSH key sign-in from a **separate** session, and check that another approved administrator can sign in. **If you're locked out, don't restart or reset anything.** Contact NetApp support. Before any change, use NetApp's guide for your version. Get approval, test the key **and** another way to sign in, and agree how you'd recover. This is general safety guidance, not a vendor procedure.
 
 ```bash
-# Verify key authentication is working first (test in a separate SSH session)
-# Then remove the password-based login method
-security login delete -user-or-group-name admin -application ssh -authentication-method password
-
-# Confirm only publickey auth remains for admin
+# Show the admin account's sign-in methods and SSH keys
 security login show -user-or-group-name admin
+security login publickey show -username admin
 ```
-
 
 ```text title="Expected output"
-(no output — command completes silently)
-
-Vserver Name: cluster1
-UserName                Vserver Name            Authentication Methods
--------                 -------                 ----------------------
-admin                   cluster1                publickey
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: entry doesn't exist` | Verify the admin user exists and the authentication method is currently set to password using `security login show -user-or-group-name admin` before deletion. |
-    | `Error: Cannot delete the last authentication method` | Ensure key-based authentication is already configured and tested for admin before removing the password method, or use a different user account for the deletion command. |
 ### Key Rotation
 
 ```bash

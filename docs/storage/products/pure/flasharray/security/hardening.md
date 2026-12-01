@@ -159,33 +159,10 @@ Validate: log out and log back in with a domain account in each role group to co
 
 SAML SSO delegates authentication to an enterprise IdP (Okta, Azure AD, ADFS) that enforces MFA. This is the preferred mechanism for production arrays where compliance requires MFA for privileged access.
 
-```bash
-# Enable SSO (after configuring SAML in the IdP and Purity GUI)
-pureadmin global enable --single-sign-on
 
-# Verify SSO is enabled
-pureadmin global list
-```
+!!! danger "Command that turned on single sign-on removed"
+    It changed sign-in for the whole array without first testing another way to sign in. Use Pure's guide for your version, and get approval from the storage, identity and security teams. Keep an open admin session open. From a **separate** session, test a local emergency account **before** you turn on single sign-on. **Don't assume that local sign-in will still work if it fails.** Agree with Pure support how you'd recover. Afterwards, test each admin role and the emergency account before you close the first session. This is general safety guidance, not a vendor procedure.
 
-
-```text title="Expected output"
-Single sign-on enabled.
-Name                          Value
-single-sign-on                on
-idle-timeout                  900
-session-timeout               3600
-api-token-ttl                 86400
-api-token-max-age             2592000
-password-min-length           8
-password-max-consecutive-chars 3
-password-history-length       12
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: SAML not configured` | Configure SAML identity provider settings in the Purity GUI under System > Security > Single Sign-On before enabling SSO. |
-    | `Error: Command requires administrative privileges` | Run the command with a user account that has administrative or security-admin role on the FlashArray. |
 See the [Authentication](authentication.md) page for full SAML configuration steps. SAML integration requires Purity//FA 6.0 or later.
 
 If SAML is not feasible in the short term, compensate with:
@@ -593,51 +570,23 @@ This applies to both SSH (CLI) and HTTPS (GUI) sessions. A session that has been
 
 Service account API tokens that are unused represent permanent credentials with no expiry. Audit them after initial setup and at least quarterly.
 
+
+!!! danger "Commands that could show or delete API tokens removed"
+    The old block used `--expose`, which **may show secret tokens**. It then deleted a token and an account without checking what used them. If anyone used `--expose`, ask the security team whether tokens appeared on screen, in logs or in saved files. If they might have, **treat them as unsafe**, and don't copy or share them. Find everything that uses each token, then plan replacements **without breaking backups or other systems**. If anyone used the delete commands, check the systems that relied on that account or token. **An old last-used date doesn't prove that a token isn't needed.** These commands weren't checked against a Pure guide. Use Pure's guide for your version, and ask Pure support if you aren't sure. This is general safety guidance, not a vendor procedure.
+
 ```bash
-# List all accounts and their API token status
-pureadmin list --api-token
-
-# Identify the last-used timestamp for each token
-pureadmin list --api-token --expose
-# Compare 'last_used' timestamp against expected usage pattern
-
-# Revoke a token that is no longer needed (without deleting the account)
-pureadmin delete svc-old --api-token
-
-# Delete an account and its token if the integration no longer exists
-pureadmin delete svc-decommissioned
+# Show administrator accounts. Don't add --expose
+pureadmin list
 ```
-
 
 ```text title="Expected output"
-Name                          API Token Status      Created               Last Used
-svc-backup                    enabled               2024-01-15 09:22:14   2024-01-18 14:33:02
-svc-monitoring                enabled               2023-11-02 16:45:30   2024-01-18 08:15:47
-svc-replication               enabled               2024-01-10 11:08:56   2024-01-17 22:41:19
-svc-old                       enabled               2023-08-20 13:12:05   2023-09-04 10:22:33
-svc-decommissioned            disabled              2023-06-15 08:30:22   2023-07-22 15:18:44
-
-Name                          API Token Status      Created               Last Used              Token Exposed
-svc-backup                    enabled               2024-01-15 09:22:14   2024-01-18 14:33:02    false
-svc-monitoring                enabled               2023-11-02 16:45:30   2024-01-18 08:15:47    false
-svc-replication               enabled               2024-01-10 11:08:56   2024-01-17 22:41:19    true
-svc-old                       enabled               2023-08-20 13:12:05   2023-09-04 10:22:33    false
-svc-decommissioned            disabled              2023-06-15 08:30:22   2023-07-22 15:18:44    false
-
-API token revoked for account 'svc-old'. Account remains active.
-
-Account 'svc-decommissioned' and associated API token deleted successfully.
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Account 'svc-old' not found` | Verify the account name matches exactly (case-sensitive) using `pureadmin list --api-token` first. |
-    | `Error: Cannot delete account with active sessions` | Wait for active connections to close or use `pureadmin disconnect svc-decommissioned` before deletion. |
 Establish a quarterly review process:
 1. Export the API token inventory to a ticket or spreadsheet
 2. Confirm each token is actively used by an integration
-3. Revoke tokens that cannot be accounted for
+3. If you can't tell what uses a token, **don't revoke it yet**. Ask the storage, backup and security teams to find out. If it could have been stolen, **tell the security team straight away** and let them lead
 
 ---
 
