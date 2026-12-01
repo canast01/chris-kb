@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Microsoft Entra ID", "url": "https://chrisanastasiadis.com/cloud/azure/identity/entra-id/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Microsoft Entra ID (formerly Azure Active Directory) is the cloud-based identity and access management service. It provides authentication, authorisation...", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Microsoft Entra ID", "url": "https://chrisanastasiadis.com/cloud/azure/identity/entra-id/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Microsoft Entra ID (formerly Azure Active Directory) is the cloud-based identity and access management service. It provides authentication, authorisation...", "dateModified": "2026-12-01", "datePublished": "2026-05-05"}</script>
   
 
   
@@ -8408,87 +8408,16 @@ Microsoft Entra ID (formerly Azure Active Directory) is the cloud-based identity
 </table>
 </div>
 <h2 id="user-management">User Management<a class="headerlink" href="#user-management" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Create a new user</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>ad<span class="w"> </span>user<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--display-name<span class="w"> </span><span class="s2">"Chris Anastasiadis"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--user-principal-name<span class="w"> </span>chris.a@example.com<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>--password<span class="w"> </span><span class="s2">"TempP@ssw0rd!"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span>--force-change-password-next-sign-in<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># List all users in the tenant</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>az<span class="w"> </span>ad<span class="w"> </span>user<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="c1"># Show a specific user</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>az<span class="w"> </span>ad<span class="w"> </span>user<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">  </span>--id<span class="w"> </span>chris.a@example.com
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="c1"># Update user display name</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>az<span class="w"> </span>ad<span class="w"> </span>user<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="w">  </span>--id<span class="w"> </span>chris.a@example.com<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="w">  </span>--display-name<span class="w"> </span><span class="s2">"Christos Anastasiadis"</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="c1"># Disable a user account</span>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>az<span class="w"> </span>ad<span class="w"> </span>user<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a><span class="w">  </span>--id<span class="w"> </span>chris.a@example.com<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a><span class="w">  </span>--account-enabled<span class="w"> </span><span class="nb">false</span>
-<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>
-<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a><span class="c1"># Delete a user</span>
-<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a>az<span class="w"> </span>ad<span class="w"> </span>user<span class="w"> </span>delete<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a><span class="w">  </span>--id<span class="w"> </span>chris.a@example.com
-<a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a>
-<a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a><span class="c1"># List user's group memberships</span>
-<a id="__codelineno-2-31" name="__codelineno-2-31" href="#__codelineno-2-31"></a>az<span class="w"> </span>ad<span class="w"> </span>user<span class="w"> </span>get-member-groups<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-32" name="__codelineno-2-32" href="#__codelineno-2-32"></a><span class="w">  </span>--id<span class="w"> </span>chris.a@example.com<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-33" name="__codelineno-2-33" href="#__codelineno-2-33"></a><span class="w">  </span>--output<span class="w"> </span>table
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>{
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>  "accountEnabled": true,
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>  "displayName": "Chris Anastasiadis",
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>  "id": "a7c3f9e2-1b4d-4c8a-9f2e-3d5c7b1a9e4f",
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>  "userPrincipalName": "chris.a@example.com",
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>  "userType": "Member"
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>}
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>DisplayName                    UserPrincipalName              UserId
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>-----------------------------  -----------------------------  ------------------------------------
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>Chris Anastasiadis             chris.a@example.com            a7c3f9e2-1b4d-4c8a-9f2e-3d5c7b1a9e4f
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>Alice Johnson                  alice.j@example.com            b8d4g0f3-2c5e-5d9b-0g3f-4e6d8c2b0f5g
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>Bob Martinez                   bob.m@example.com              c9e5h1g4-3d6f-6e0c-1h4g-5f7e9d3c1g6h
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>Diana Chen                     diana.c@example.com            d0f6i2h5-4e7g-7f1d-2i5h-6g8f0e4d2h7i
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>...
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>{
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>  "accountEnabled": true,
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>  "displayName": "Chris Anastasiadis",
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>  "id": "a7c3f9e2-1b4d-4c8a-9f2e-3d5c7b1a9e4f",
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>  "userPrincipalName": "chris.a@example.com",
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>  "userType": "Member"
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>}
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>(no output — command completes silently)
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>(no output — command completes silently)
-<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>(no output — command completes silently)
-<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>a7c3f9e2-1b4d-4c8a-9f2e-3d5c7b1a9e4f
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>The user object referenced by id does not exist or one of its referenced properties is invalid.</code></td>
-<td>Verify the user exists and the UPN is correctly formatted; use <code>az ad user list</code> to confirm the user was created.</td>
-</tr>
-<tr>
-<td><code>Insufficient privileges to complete the operation.</code></td>
-<td>Ensure your Azure CLI account has User Administrator or Global Administrator role assigned in Entra ID.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Commands that changed users, apps or access removed</p>
+<p>The old block created a user with a <strong>password in the command</strong>. It then changed, turned off and <strong>deleted</strong> the user. Never use the password from the old example. If anyone used it, ask the identity, security and app teams to check the affected users, apps, groups, roles and sign-in logs. <strong>Don't delete, recreate or reset anything to undo it.</strong> Use Microsoft's guide, and make one approved change at a time. Find out what uses each account or app first, and make sure another administrator can sign in. This is general safety guidance.</p>
 </div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># List users, then show one</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>ad<span class="w"> </span>user<span class="w"> </span>list<span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>az<span class="w"> </span>ad<span class="w"> </span>user<span class="w"> </span>show<span class="w"> </span>--id<span class="w"> </span>&lt;user&gt;
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
+</code></pre></div>
 <h3 id="user-types">User Types<a class="headerlink" href="#user-types" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -8517,82 +8446,16 @@ Microsoft Entra ID (formerly Azure Active Directory) is the cloud-based identity
 </tbody>
 </table>
 <h2 id="group-management">Group Management<a class="headerlink" href="#group-management" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Create a security group</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>az<span class="w"> </span>ad<span class="w"> </span>group<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--display-name<span class="w"> </span><span class="s2">"sg-platform-engineers"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>--mail-nickname<span class="w"> </span><span class="s2">"sg-platform-engineers"</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1"># List all groups</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>az<span class="w"> </span>ad<span class="w"> </span>group<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># Add a member to a group</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>az<span class="w"> </span>ad<span class="w"> </span>group<span class="w"> </span>member<span class="w"> </span>add<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">  </span>--group<span class="w"> </span>sg-platform-engineers<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="w">  </span>--member-id<span class="w"> </span>&lt;user-object-id&gt;
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="c1"># List group members</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>az<span class="w"> </span>ad<span class="w"> </span>group<span class="w"> </span>member<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="w">  </span>--group<span class="w"> </span>sg-platform-engineers<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a>
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a><span class="c1"># Check if a user is a member of a group</span>
-<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a>az<span class="w"> </span>ad<span class="w"> </span>group<span class="w"> </span>member<span class="w"> </span>check<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a><span class="w">  </span>--group<span class="w"> </span>sg-platform-engineers<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a><span class="w">  </span>--member-id<span class="w"> </span>&lt;user-object-id&gt;
-<a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a>
-<a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a><span class="c1"># Remove a member from a group</span>
-<a id="__codelineno-4-26" name="__codelineno-4-26" href="#__codelineno-4-26"></a>az<span class="w"> </span>ad<span class="w"> </span>group<span class="w"> </span>member<span class="w"> </span>remove<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-27" name="__codelineno-4-27" href="#__codelineno-4-27"></a><span class="w">  </span>--group<span class="w"> </span>sg-platform-engineers<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-28" name="__codelineno-4-28" href="#__codelineno-4-28"></a><span class="w">  </span>--member-id<span class="w"> </span>&lt;user-object-id&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>{
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>  "displayName": "sg-platform-engineers",
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>  "id": "a7c3f891-2d45-4e8b-9f12-7b5e8c2a1d93",
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>  "mailNickname": "sg-platform-engineers",
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>  "mailEnabled": false,
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>  "securityEnabled": true
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>}
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>DisplayName                    MailNickname                   Id
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>-----------------------------  -----------------------------  ------------------------------------
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>sg-platform-engineers         sg-platform-engineers         a7c3f891-2d45-4e8b-9f12-7b5e8c2a1d93
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>sg-developers                  sg-developers                  b8d4g902-3e56-5f9c-0g23-8c6f9d3b2e04
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>sg-security-team               sg-security-team               c9e5h013-4f67-6g0d-1h34-9d7g0e4c3f15
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>...
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>(no output — command completes silently)
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>DisplayName                    UserPrincipalName              Id
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>-----------------------------  ---------------------------    ------------------------------------
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>alice.johnson@contoso.com      alice.johnson@contoso.com      d0f6i124-5g78-7h1e-2i45-0e8h1f5d4g26
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>bob.smith@contoso.com          bob.smith@contoso.com          e1g7j235-6h89-8i2f-3j56-1f9i2g6e5h37
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>...
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>true
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Operation failed with status: 'Bad Request'. Details: Code: Authorization_RequestDenied</code></td>
-<td>Ensure your Azure account has sufficient permissions (Directory.ReadWrite.All or Group.ReadWrite.All) in Entra ID.</td>
-</tr>
-<tr>
-<td><code>No group found with name 'sg-platform-engineers'.</code></td>
-<td>Use the full group object ID instead of the display name, or verify the group exists with <code>az ad group list</code>.</td>
-</tr>
-<tr>
-<td><code>Invalid object identifier '&lt;user-object-id&gt;'.</code></td>
-<td>Replace <code>&lt;user-object-id&gt;</code> with an actual user object ID from <code>az ad user list --query "[].id"</code>.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Commands that changed users, apps or access removed</p>
+<p>The old block created a group, then added and <strong>removed</strong> a member. If anyone used it, ask the identity, security and app teams to check the affected users, apps, groups, roles and sign-in logs. <strong>Don't delete, recreate or reset anything to undo it.</strong> Use Microsoft's guide, and make one approved change at a time. Find out what uses each account or app first, and make sure another administrator can sign in. This is general safety guidance.</p>
 </div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># List groups, then show the members of one</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>az<span class="w"> </span>ad<span class="w"> </span>group<span class="w"> </span>list<span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>az<span class="w"> </span>ad<span class="w"> </span>group<span class="w"> </span>member<span class="w"> </span>list<span class="w"> </span>--group<span class="w"> </span>&lt;group&gt;<span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
+</code></pre></div>
 <h2 id="hybrid-identity-and-connect-sync">Hybrid Identity and Connect Sync<a class="headerlink" href="#hybrid-identity-and-connect-sync" title="Permanent link">&para;</a></h2>
 <p>For organisations with on-premises Active Directory, Azure AD Connect or Entra Connect Sync synchronises identities to Entra ID.</p>
 <table>
@@ -8775,7 +8638,7 @@ Microsoft Entra ID (formerly Azure Active Directory) is the cloud-based identity
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 11:45:28 UTC"><span class="timeago" datetime="2026-12-01T11:45:28+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 11:45:28 UTC">2026-12-01</span>
   </span>
 
     

@@ -8791,67 +8791,16 @@ FabricOS procedures: `switchshow`, `fabricshow`, zone configuration with `cfgadd
 <h3 id="user-and-rbac-management">User and RBAC Management<a class="headerlink" href="#user-and-rbac-management" title="Permanent link">&para;</a></h3>
 <p><img alt="User and RBAC Management" src="../../../../../assets/fabric-os-proc-user-and-rbac-management.svg" /></p>
 <p>Create role-based accounts for operators and admins. Brocade FOS supports predefined roles: <code>user</code>, <code>admin</code>, <code>securityadmin</code>, <code>zoneadmin</code>, <code>fabricadmin</code>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a><span class="c1"># Add a read-only operator account</span>
-<a id="__codelineno-36-2" name="__codelineno-36-2" href="#__codelineno-36-2"></a>userconfig<span class="w"> </span>--add<span class="w"> </span>&lt;username&gt;<span class="w"> </span>-r<span class="w"> </span>user<span class="w"> </span>-p<span class="w"> </span>&lt;password&gt;
-<a id="__codelineno-36-3" name="__codelineno-36-3" href="#__codelineno-36-3"></a>
-<a id="__codelineno-36-4" name="__codelineno-36-4" href="#__codelineno-36-4"></a><span class="c1"># Add a full admin account</span>
-<a id="__codelineno-36-5" name="__codelineno-36-5" href="#__codelineno-36-5"></a>userconfig<span class="w"> </span>--add<span class="w"> </span>&lt;username&gt;<span class="w"> </span>-r<span class="w"> </span>admin<span class="w"> </span>-p<span class="w"> </span>&lt;password&gt;
-<a id="__codelineno-36-6" name="__codelineno-36-6" href="#__codelineno-36-6"></a>
-<a id="__codelineno-36-7" name="__codelineno-36-7" href="#__codelineno-36-7"></a><span class="c1"># Add a zone-admin-only account</span>
-<a id="__codelineno-36-8" name="__codelineno-36-8" href="#__codelineno-36-8"></a>userconfig<span class="w"> </span>--add<span class="w"> </span>zone-admin<span class="w"> </span>-r<span class="w"> </span>zoneadmin<span class="w"> </span>-p<span class="w"> </span>&lt;password&gt;
-<a id="__codelineno-36-9" name="__codelineno-36-9" href="#__codelineno-36-9"></a>
-<a id="__codelineno-36-10" name="__codelineno-36-10" href="#__codelineno-36-10"></a><span class="c1"># List all local accounts</span>
-<a id="__codelineno-36-11" name="__codelineno-36-11" href="#__codelineno-36-11"></a>userconfig<span class="w"> </span>--show<span class="w"> </span>-a
-<a id="__codelineno-36-12" name="__codelineno-36-12" href="#__codelineno-36-12"></a>
-<a id="__codelineno-36-13" name="__codelineno-36-13" href="#__codelineno-36-13"></a><span class="c1"># Change a user's password</span>
-<a id="__codelineno-36-14" name="__codelineno-36-14" href="#__codelineno-36-14"></a>passwd<span class="w"> </span>&lt;username&gt;
-<a id="__codelineno-36-15" name="__codelineno-36-15" href="#__codelineno-36-15"></a>
-<a id="__codelineno-36-16" name="__codelineno-36-16" href="#__codelineno-36-16"></a><span class="c1"># Delete a user account</span>
-<a id="__codelineno-36-17" name="__codelineno-36-17" href="#__codelineno-36-17"></a>userconfig<span class="w"> </span>--delete<span class="w"> </span>&lt;username&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a>User account admin created successfully.
-<a id="__codelineno-37-2" name="__codelineno-37-2" href="#__codelineno-37-2"></a>User account operator created successfully.
-<a id="__codelineno-37-3" name="__codelineno-37-3" href="#__codelineno-37-3"></a>User account zone-admin created successfully.
-<a id="__codelineno-37-4" name="__codelineno-37-4" href="#__codelineno-37-4"></a>
-<a id="__codelineno-37-5" name="__codelineno-37-5" href="#__codelineno-37-5"></a>Local Accounts:
-<a id="__codelineno-37-6" name="__codelineno-37-6" href="#__codelineno-37-6"></a>Username          Role              Status
-<a id="__codelineno-37-7" name="__codelineno-37-7" href="#__codelineno-37-7"></a>admin             admin             active
-<a id="__codelineno-37-8" name="__codelineno-37-8" href="#__codelineno-37-8"></a>operator          user              active
-<a id="__codelineno-37-9" name="__codelineno-37-9" href="#__codelineno-37-9"></a>zone-admin        zoneadmin         active
-<a id="__codelineno-37-10" name="__codelineno-37-10" href="#__codelineno-37-10"></a>root              admin             active
-<a id="__codelineno-37-11" name="__codelineno-37-11" href="#__codelineno-37-11"></a>
-<a id="__codelineno-37-12" name="__codelineno-37-12" href="#__codelineno-37-12"></a>Changing password for user operator
-<a id="__codelineno-37-13" name="__codelineno-37-13" href="#__codelineno-37-13"></a>New password: 
-<a id="__codelineno-37-14" name="__codelineno-37-14" href="#__codelineno-37-14"></a>Retype new password: 
-<a id="__codelineno-37-15" name="__codelineno-37-15" href="#__codelineno-37-15"></a>passwd: password updated successfully
-<a id="__codelineno-37-16" name="__codelineno-37-16" href="#__codelineno-37-16"></a>
-<a id="__codelineno-37-17" name="__codelineno-37-17" href="#__codelineno-37-17"></a>User account operator deleted successfully.
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>userconfig: user already exists</code></td>
-<td>Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name.</td>
-</tr>
-<tr>
-<td><code>passwd: user not found</code></td>
-<td>Verify the username exists by running <code>userconfig --show -a</code> and use the exact username from the list.</td>
-</tr>
-<tr>
-<td><code>userconfig: insufficient privileges</code></td>
-<td>Ensure you are logged in as root or an admin-level account to modify user accounts.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Commands that changed or deleted user accounts removed</p>
+<p>The old block changed accounts and <strong>deleted</strong> one. It also put <strong>passwords in commands</strong>. If a real password was used, tell the security team. Ask the SAN team to check the accounts and logs, and make sure another approved administrator can sign in. <strong>Don't recreate an account to undo it.</strong> Use the guide for your version. The view commands below are in the Fabric OS 8.2.x guide. This is general safety guidance.</p>
 </div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a><span class="c1"># Show all user accounts and roles</span>
+<a id="__codelineno-36-2" name="__codelineno-36-2" href="#__codelineno-36-2"></a>userconfig<span class="w"> </span>--show<span class="w"> </span>-a
+<a id="__codelineno-36-3" name="__codelineno-36-3" href="#__codelineno-36-3"></a>roleconfig<span class="w"> </span>--show<span class="w"> </span>-all
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
+</code></pre></div>
 <p>Verify: <code>userconfig --show -a</code> should list the account with the correct role. Use <code>securityadmin</code> role for managing certificates and security policies only.</p>
 <h3 id="port-diagnostics">Port Diagnostics<a class="headerlink" href="#port-diagnostics" title="Permanent link">&para;</a></h3>
 <p><img alt="Port Diagnostics" src="../../../../../assets/fabric-os-proc-port-diagnostics.svg" /></p>
@@ -8970,7 +8919,7 @@ FabricOS procedures: `switchshow`, `fabricshow`, zone configuration with `cfgadd
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 11:45:28 UTC"><span class="timeago" datetime="2026-12-01T11:45:28+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 11:45:28 UTC">2026-12-01</span>
   </span>
 
     

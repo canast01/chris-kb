@@ -8397,90 +8397,28 @@ CLI Reference reference covering EC2, S3, IAM, RDS, CloudWatch and 3 more sectio
 </div>
 <hr />
 <h2 id="iam">IAM<a class="headerlink" href="#iam" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># List users</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>aws<span class="w"> </span>iam<span class="w"> </span>list-users<span class="w"> </span>--query<span class="w"> </span><span class="s1">'Users[*].[UserName,CreateDate,PasswordLastUsed]'</span><span class="w"> </span>--output<span class="w"> </span>table
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># List roles</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>aws<span class="w"> </span>iam<span class="w"> </span>list-roles<span class="w"> </span>--query<span class="w"> </span><span class="s1">'Roles[*].[RoleName,RoleId,CreateDate]'</span><span class="w"> </span>--output<span class="w"> </span>table
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Get effective policies for a user</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>aws<span class="w"> </span>iam<span class="w"> </span>list-attached-user-policies<span class="w"> </span>--user-name<span class="w"> </span>myuser
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>aws<span class="w"> </span>iam<span class="w"> </span>list-user-policies<span class="w"> </span>--user-name<span class="w"> </span>myuser<span class="w">  </span><span class="c1"># inline policies</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1"># Simulate policy evaluation</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>aws<span class="w"> </span>iam<span class="w"> </span>simulate-principal-policy<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">  </span>--policy-source-arn<span class="w"> </span>arn:aws:iam::&lt;account&gt;:user/myuser<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">  </span>--action-names<span class="w"> </span>s3:GetObject<span class="w"> </span>ec2:DescribeInstances<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'EvaluationResults[*].[EvalActionName,EvalDecision]'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="c1"># Rotate access key</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>aws<span class="w"> </span>iam<span class="w"> </span>create-access-key<span class="w"> </span>--user-name<span class="w"> </span>myuser
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>aws<span class="w"> </span>iam<span class="w"> </span>delete-access-key<span class="w"> </span>--user-name<span class="w"> </span>myuser<span class="w"> </span>--access-key-id<span class="w"> </span>AKIA...
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a># List users
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>---------------------------------------------------------------------------
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>|                             ListUsers                                  |
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>+-----------+---------------------------+---------------------------+
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>| UserName  |       CreateDate           |    PasswordLastUsed       |
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>+-----------+---------------------------+---------------------------+
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>| alice     | 2023-01-15T10:22:33+00:00 | 2024-11-20T14:05:12+00:00 |
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>| bob       | 2023-03-22T08:15:47+00:00 | 2024-11-18T09:33:44+00:00 |
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>| myuser    | 2023-06-10T16:44:21+00:00 | None                      |
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>| svc-app   | 2024-02-01T12:00:00+00:00 | None                      |
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>+-----------+---------------------------+---------------------------+
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a># List roles
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>---------------------------------------------------------------------------
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>|                           ListRoles                                    |
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>+------------------+------------------+---------------------------+
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>|    RoleName      |      RoleId      |       CreateDate          |
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>+------------------+------------------+---------------------------+
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>| EC2-Admin        | AIDA2K7X9M2Q5P8R | 2023-02-14T11:30:22+00:00 |
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>| Lambda-Exec      | AIDA3N8Y0L4S6T9V | 2023-05-20T13:45:10+00:00 |
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>| CrossAccount     | AIDA1J2K3L4M5N6O | 2024-01-08T09:12:55+00:00 |
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>+------------------+------------------+---------------------------+
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>
-<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>{
-<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>    "AttachedPolicies": [
-<a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a>        {
-<a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a>            "PolicyName": "AmazonS3ReadOnlyAccess",
-<a id="__codelineno-3-28" name="__codelineno-3-28" href="#__codelineno-3-28"></a>            "PolicyArn": "arn:aws:iam::aws:policy/AmazonS3ReadOnlyAccess"
-<a id="__codelineno-3-29" name="__codelineno-3-29" href="#__codelineno-3-29"></a>        },
-<a id="__codelineno-3-30" name="__codelineno-3-30" href="#__codelineno-3-30"></a>        {
-<a id="__codelineno-3-31" name="__codelineno-3-31" href="#__codelineno-3-31"></a>            "PolicyName": "CloudWatchLogsFullAccess",
-<a id="__codelineno-3-32" name="__codelineno-3-32" href="#__codelineno-3-32"></a>            "PolicyArn": "arn:aws:iam::aws:policy/CloudWatchLogsFullAccess"
-<a id="__codelineno-3-33" name="__codelineno-3-33" href="#__codelineno-3-33"></a>        }
-<a id="__codelineno-3-34" name="__codelineno-3-34" href="#__codelineno-3-34"></a>    ]
-<a id="__codelineno-3-35" name="__codelineno-3-35" href="#__codelineno-3-35"></a>}
-<a id="__codelineno-3-36" name="__codelineno-3-36" href="#__codelineno-3-36"></a>{
-<a id="__codelineno-3-37" name="__codelineno-3-37" href="#__codelineno-3-37"></a>    "UserPolicyList": []
-<a id="__codelineno-3-38" name="__codelineno-3-38" href="#__codelineno-3-38"></a>}
-<a id="__codelineno-3-39" name="__codelineno-3-39" href="#__codelineno-3-39"></a>
-<a id="__codelineno-3-40" name="__codelineno-3-40" href="#__codelineno-3-40"></a>---------------------------------------------------------------------------
-<a id="__codelineno-3-41" name="__codelineno-3-41" href="#__codelineno-3-41"></a>|                      SimulatePrincipalPolicy                           |
-<a id="__codelineno-3-42" name="__codelineno-3-42" href="#__codelineno-3-42"></a>+---------------------+---------------+
-<a id="__codelineno-3-43" name="__codelineno-3-43" href="#__codelineno-3-43"></a>|   EvalActionName    |  EvalDecision |
-<a id="__codelineno-3-44" name="__codelineno-3-44" href="#__codelineno-3-44"></a>+---------------------+---------------+
-<a id="__codelineno-3-45" name="__codelineno-3-45" href="#__codelineno-3-45"></a>| s3:GetObject        | allowed       |
-<a id="__codelineno-3-46" name="__codelineno-3-46" href="#__codelineno-3-46"></a>| ec2:DescribeInstances | denied      |
-<a id="__codelineno-3-47" name="__codelineno-3-47" href="#__codelineno-3-47"></a>+---------------------+---------------+
-<a id="__codelineno-3-48" name="__codelineno-3-48" href="#__codelineno-3-48"></a>
-<a id="__codelineno-3-49" name="__codelineno-3-49" href="#__codelineno-3-49"></a>{
-<a id="__codelineno-3-50" name="__codelineno-3-50" href="#__codelineno-3-50"></a>    "AccessKey": {
-<a id="__codelineno-3-51" name="__codelineno-3-51" href="#__codelineno-3-51"></a>        "UserName": "myuser",
-<a id="__codelineno-3-52" name="__codelineno-3-52" href="#__codelineno-3-52"></a>        "AccessKeyId": "AKIAIOSFODNN7EXAMPLE",
-<a id="__codelineno-3-53" name="__codelineno-3-53" href="#__codelineno-3-53"></a>        "Status": "Active",
-<a id="__codelineno-3-54" name="__codelineno-3-54" href="#__codelineno-3-54"></a>        "SecretAccessKey": "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
-<a id="__codelineno-3-55" name="__codelineno-3-55" href="#__codelineno-3-55"></a>        "CreateDate": "2024-11-21T10:15:33+00:00"
-<a id="__codelineno-3-56" name="__codelineno-3-56" href="#__codelineno-3-56"></a>    }
-<a id="__codelineno-3-57" name="__codelineno-3-57" href="#__codelineno-3-57"></a>}
-<a id="__codelineno-3-58" name="__codelineno-3-58" href="#__codelineno-3-58"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<p>**`An error occurred (NoSuchEntity) when calling the ListAttachedUserPolicies operation: The user with name myuser cannot</p>
+<div class="admonition danger">
+<p class="admonition-title">Commands that created or deleted access keys removed</p>
+<p>The old block checked users and roles. It then created a key and <strong>deleted one straight away</strong>. If anyone used it, check that the app works, what uses each key, and whether a secret was shown or saved. <strong>If a key may have been exposed, contact the security team straight away and let them lead.</strong> Don't copy or share the secret.</p>
+<p><strong>AWS's steps for replacing a key without interrupting apps:</strong></p>
+<ol>
+<li>Create a second key while the first one still works. <strong>The secret is only available when you create the key</strong>, so store it securely. Don't print it or save it in command history or logs.</li>
+<li>Update <strong>every</strong> app and tool.</li>
+<li>Check when the old key was last used. AWS suggests waiting several days as one approach.</li>
+<li><strong>Turn the old key off. Don't delete it yet, even if it looks unused.</strong></li>
+<li>Make sure everything works with <strong>only</strong> the new key. If something breaks, AWS says you can turn the old key back on, then update that app. <strong>If the old key may have been exposed, ask the security team first.</strong></li>
+<li>Wait until you're sure everything has been updated, then delete the old key.</li>
+</ol>
+<p><strong>Source:</strong> AWS IAM User Guide, <em>Update access keys</em>. The advice on exposed keys, secure storage and checking for damage is general safety guidance.</p>
 </div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Show a user's access keys (this doesn't show the secrets)</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>aws<span class="w"> </span>iam<span class="w"> </span>list-access-keys<span class="w"> </span>--user-name<span class="w"> </span>&lt;user&gt;
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Show when a key was last used</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>aws<span class="w"> </span>iam<span class="w"> </span>get-access-key-last-used<span class="w"> </span>--access-key-id<span class="w"> </span>&lt;access-key-id&gt;
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
+</code></pre></div>
 <hr />
 <h2 id="rds">RDS<a class="headerlink" href="#rds" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># List instances</span>
@@ -8902,7 +8840,7 @@ CLI Reference reference covering EC2, S3, IAM, RDS, CloudWatch and 3 more sectio
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 11:45:28 UTC"><span class="timeago" datetime="2026-12-01T11:45:28+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 11:45:28 UTC">2026-12-01</span>
   </span>
 
     

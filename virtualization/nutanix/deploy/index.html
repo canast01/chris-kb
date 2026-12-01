@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Nutanix — Deploy", "url": "https://chrisanastasiadis.com/virtualization/nutanix/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "End-to-end Nutanix cluster deployment — Foundation imaging, IPMI/iDRAC pre-flight, cluster creation via ncli, network configuration, Prism Element initial...", "dateModified": "2026-11-30", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Nutanix — Deploy", "url": "https://chrisanastasiadis.com/virtualization/nutanix/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "End-to-end Nutanix cluster deployment — Foundation imaging, IPMI/iDRAC pre-flight, cluster creation via ncli, network configuration, Prism Element initial...", "dateModified": "2026-12-01", "datePublished": "2026-06-13"}</script>
   
 
   
@@ -7481,85 +7481,62 @@ End-to-end Nutanix cluster deployment — Foundation imaging, IPMI/iDRAC pre-fli
 </table>
 </div>
 <h3 id="admin-password">Admin Password<a class="headerlink" href="#admin-password" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># Change default admin password immediately</span>
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>ncli<span class="w"> </span>user<span class="w"> </span>change-password<span class="w"> </span><span class="nv">username</span><span class="o">=</span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="w">  </span>current-password<span class="o">=</span><span class="s2">"Nutanix/4u"</span><span class="w"> </span>new-password<span class="o">=</span>&lt;new-password&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Invalid credentials for user admin</code></td>
-<td>Verify the current password matches the default "Nutanix/4u" and that the admin user exists on the cluster.</td>
-</tr>
-<tr>
-<td><code>Error: Password does not meet complexity requirements</code></td>
-<td>Ensure the new password is at least 8 characters and includes uppercase, lowercase, numbers, and special characters.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Command with the admin password in it removed</p>
+<p>It put the old and new admin passwords in the command, so they could be saved in its history. If a real password was used, <strong>tell the security team</strong>. Follow Nutanix's guide, and use a way to change the password that <strong>doesn't put it in the command</strong>. First, find out what uses the account, and make sure another approved administrator can sign in. If this is a new cluster, replace the default password before anyone starts using it. The old command wasn't checked against a Nutanix guide. This is general safety guidance.</p>
 </div>
 <h3 id="smtp-alerts">SMTP Alerts<a class="headerlink" href="#smtp-alerts" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>Prism Element → Settings → SMTP Server
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>  Server: smtp.corp.local
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>  Port: 587
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>  Auth: TLS + credentials
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>  From: nutanix-alerts@corp.local
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>Prism Element → Settings → Alert Email
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>  Add recipient: infra-team@corp.local
-<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>  Alert severity: Critical and Warning
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Prism Element → Settings → SMTP Server
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>  Server: smtp.corp.local
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>  Port: 587
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>  Auth: TLS + credentials
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>  From: nutanix-alerts@corp.local
+<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>
+<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>Prism Element → Settings → Alert Email
+<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>  Add recipient: infra-team@corp.local
+<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>  Alert severity: Critical and Warning
 </code></pre></div>
 <h3 id="active-directory-join">Active Directory Join<a class="headerlink" href="#active-directory-join" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>Prism Element → Settings → Authentication → Directory Services → Add Directory
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>  Type: Active Directory
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>  Domain: corp.local
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>  Directory URL: ldap://dc01.corp.local:389
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>  Service account: svc-nutanix@corp.local + password
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>  Search base: DC=corp,DC=local
-<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a>
-<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>Prism Element → Settings → Role Mapping → Add Mapping
-<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a>  AD Group: nutanix-admins → Role: Cluster Admin
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>Prism Element → Settings → Authentication → Directory Services → Add Directory
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>  Type: Active Directory
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>  Domain: corp.local
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>  Directory URL: ldap://dc01.corp.local:389
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>  Service account: svc-nutanix@corp.local + password
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>  Search base: DC=corp,DC=local
+<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>
+<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>Prism Element → Settings → Role Mapping → Add Mapping
+<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a>  AD Group: nutanix-admins → Role: Cluster Admin
 </code></pre></div>
 <h3 id="storage-configuration">Storage Configuration<a class="headerlink" href="#storage-configuration" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="c1"># List existing storage pools (created automatically during cluster creation)</span>
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>ncli<span class="w"> </span>sp<span class="w"> </span>list
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="c1"># Create a VM container (datastore)</span>
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>ncli<span class="w"> </span>ctr<span class="w"> </span>create<span class="w"> </span><span class="nv">name</span><span class="o">=</span>VMs<span class="w"> </span>sp-name<span class="o">=</span>default-storage-pool<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a><span class="w">  </span>compression-enabled<span class="o">=</span><span class="nb">true</span><span class="w"> </span>compression-delay-in-secs<span class="o">=</span><span class="m">0</span>
-<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>
-<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a><span class="c1"># Create a backup container (with EC-X)</span>
-<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a>ncli<span class="w"> </span>ctr<span class="w"> </span>create<span class="w"> </span><span class="nv">name</span><span class="o">=</span>Backups<span class="w"> </span>sp-name<span class="o">=</span>default-storage-pool<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a><span class="w">  </span>compression-enabled<span class="o">=</span><span class="nb">true</span><span class="w"> </span>erasure-code<span class="o">=</span>on
-<a id="__codelineno-17-11" name="__codelineno-17-11" href="#__codelineno-17-11"></a>
-<a id="__codelineno-17-12" name="__codelineno-17-12" href="#__codelineno-17-12"></a><span class="c1"># Verify containers</span>
-<a id="__codelineno-17-13" name="__codelineno-17-13" href="#__codelineno-17-13"></a>ncli<span class="w"> </span>ctr<span class="w"> </span>list
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c1"># List existing storage pools (created automatically during cluster creation)</span>
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>ncli<span class="w"> </span>sp<span class="w"> </span>list
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="c1"># Create a VM container (datastore)</span>
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>ncli<span class="w"> </span>ctr<span class="w"> </span>create<span class="w"> </span><span class="nv">name</span><span class="o">=</span>VMs<span class="w"> </span>sp-name<span class="o">=</span>default-storage-pool<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a><span class="w">  </span>compression-enabled<span class="o">=</span><span class="nb">true</span><span class="w"> </span>compression-delay-in-secs<span class="o">=</span><span class="m">0</span>
+<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>
+<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a><span class="c1"># Create a backup container (with EC-X)</span>
+<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>ncli<span class="w"> </span>ctr<span class="w"> </span>create<span class="w"> </span><span class="nv">name</span><span class="o">=</span>Backups<span class="w"> </span>sp-name<span class="o">=</span>default-storage-pool<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a><span class="w">  </span>compression-enabled<span class="o">=</span><span class="nb">true</span><span class="w"> </span>erasure-code<span class="o">=</span>on
+<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a>
+<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a><span class="c1"># Verify containers</span>
+<a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a>ncli<span class="w"> </span>ctr<span class="w"> </span>list
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>Storage Pool List
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>================================================================================
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>                          Name                              Uuid
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>================================================================================
-<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>default-storage-pool      5c4d8e2a-91f3-4b2c-a7e9-2f6d1c3b8a9e
-<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a>
-<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a>Container VMs created successfully with UUID: a1b2c3d4-e5f6-7g8h-9i0j-k1l2m3n4o5p6
-<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a>Container Backups created successfully with UUID: b2c3d4e5-f6g7-8h9i-0j1k-l2m3n4o5p6q7
-<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a>
-<a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a>                                   Container List
-<a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a>================================================================================
-<a id="__codelineno-18-12" name="__codelineno-18-12" href="#__codelineno-18-12"></a>Name          Uuid                                  Pool Name              Compression
-<a id="__codelineno-18-13" name="__codelineno-18-13" href="#__codelineno-18-13"></a>================================================================================
-<a id="__codelineno-18-14" name="__codelineno-18-14" href="#__codelineno-18-14"></a>VMs           a1b2c3d4-e5f6-7g8h-9i0j-k1l2m3n4o5p6 default-storage-pool  Enabled
-<a id="__codelineno-18-15" name="__codelineno-18-15" href="#__codelineno-18-15"></a>Backups       b2c3d4e5-f6g7-8h9i-0j1k-l2m3n4o5p6q7 default-storage-pool  Enabled (EC-X)
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>Storage Pool List
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>================================================================================
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>                          Name                              Uuid
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>================================================================================
+<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>default-storage-pool      5c4d8e2a-91f3-4b2c-a7e9-2f6d1c3b8a9e
+<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>
+<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a>Container VMs created successfully with UUID: a1b2c3d4-e5f6-7g8h-9i0j-k1l2m3n4o5p6
+<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>Container Backups created successfully with UUID: b2c3d4e5-f6g7-8h9i-0j1k-l2m3n4o5p6q7
+<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a>
+<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a>                                   Container List
+<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a>================================================================================
+<a id="__codelineno-16-12" name="__codelineno-16-12" href="#__codelineno-16-12"></a>Name          Uuid                                  Pool Name              Compression
+<a id="__codelineno-16-13" name="__codelineno-16-13" href="#__codelineno-16-13"></a>================================================================================
+<a id="__codelineno-16-14" name="__codelineno-16-14" href="#__codelineno-16-14"></a>VMs           a1b2c3d4-e5f6-7g8h-9i0j-k1l2m3n4o5p6 default-storage-pool  Enabled
+<a id="__codelineno-16-15" name="__codelineno-16-15" href="#__codelineno-16-15"></a>Backups       b2c3d4e5-f6g7-8h9i-0j1k-l2m3n4o5p6q7 default-storage-pool  Enabled (EC-X)
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7589,34 +7566,34 @@ End-to-end Nutanix cluster deployment — Foundation imaging, IPMI/iDRAC pre-fli
 <hr />
 <h2 id="phase-5-post-deploy-validation">Phase 5 — Post-Deploy Validation<a class="headerlink" href="#phase-5-post-deploy-validation" title="Permanent link">&para;</a></h2>
 <h3 id="ncc-health-check">NCC Health Check<a class="headerlink" href="#ncc-health-check" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="c1"># Run from any CVM (takes 15–30 minutes)</span>
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>ssh<span class="w"> </span>nutanix@&lt;cvm-ip&gt;
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>ncc<span class="w"> </span>--health_checks<span class="w"> </span>run_all<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tee<span class="w"> </span>/tmp/ncc-baseline.txt
-<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>
-<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a><span class="c1"># Check summary</span>
-<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>ncc<span class="w"> </span>--health_checks<span class="w"> </span>run_all<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"PASS|FAIL|WARN|ERR"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="c1"># Run from any CVM (takes 15–30 minutes)</span>
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>ssh<span class="w"> </span>nutanix@&lt;cvm-ip&gt;
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>ncc<span class="w"> </span>--health_checks<span class="w"> </span>run_all<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tee<span class="w"> </span>/tmp/ncc-baseline.txt
+<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>
+<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="c1"># Check summary</span>
+<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>ncc<span class="w"> </span>--health_checks<span class="w"> </span>run_all<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"PASS|FAIL|WARN|ERR"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>nutanix@cvm-10-20-1-45:~$ ncc --health_checks run_all 2&gt;&amp;1 | tee /tmp/ncc-baseline.txt
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>Starting NCC health checks on node cvm-10-20-1-45 (build 20230815.1234)...
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>[INFO] Running cluster connectivity checks...
-<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>[INFO] Running storage pool checks...
-<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a>[INFO] Running NTP synchronization checks...
-<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a>[INFO] Running DNS resolution checks...
-<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a>[INFO] Running hypervisor resource checks...
-<a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a>[PASS] Cluster quorum: All 3 nodes reachable
-<a id="__codelineno-20-9" name="__codelineno-20-9" href="#__codelineno-20-9"></a>[PASS] NTP offset within tolerance (offset: 12ms)
-<a id="__codelineno-20-10" name="__codelineno-20-10" href="#__codelineno-20-10"></a>[PASS] DNS resolution: 8.8.8.8 reachable
-<a id="__codelineno-20-11" name="__codelineno-20-11" href="#__codelineno-20-11"></a>[WARN] Storage pool fragmentation at 34% on pool-uuid-a1b2c3d4
-<a id="__codelineno-20-12" name="__codelineno-20-12" href="#__codelineno-20-12"></a>[PASS] vSAN/AHV network latency acceptable
-<a id="__codelineno-20-13" name="__codelineno-20-13" href="#__codelineno-20-13"></a>[INFO] Health check completed in 18 minutes 42 seconds
-<a id="__codelineno-20-14" name="__codelineno-20-14" href="#__codelineno-20-14"></a>Results saved to /tmp/ncc-baseline.txt
-<a id="__codelineno-20-15" name="__codelineno-20-15" href="#__codelineno-20-15"></a>
-<a id="__codelineno-20-16" name="__codelineno-20-16" href="#__codelineno-20-16"></a>nutanix@cvm-10-20-1-45:~$ ncc --health_checks run_all 2&gt;&amp;1 | grep -E "PASS|FAIL|WARN|ERR"
-<a id="__codelineno-20-17" name="__codelineno-20-17" href="#__codelineno-20-17"></a>[PASS] Cluster quorum: All 3 nodes reachable
-<a id="__codelineno-20-18" name="__codelineno-20-18" href="#__codelineno-20-18"></a>[PASS] NTP offset within tolerance (offset: 12ms)
-<a id="__codelineno-20-19" name="__codelineno-20-19" href="#__codelineno-20-19"></a>[PASS] DNS resolution: 8.8.8.8 reachable
-<a id="__codelineno-20-20" name="__codelineno-20-20" href="#__codelineno-20-20"></a>[WARN] Storage pool fragmentation at 34% on pool-uuid-a1b2c3d4
-<a id="__codelineno-20-21" name="__codelineno-20-21" href="#__codelineno-20-21"></a>[PASS] vSAN/AHV network latency acceptable
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>nutanix@cvm-10-20-1-45:~$ ncc --health_checks run_all 2&gt;&amp;1 | tee /tmp/ncc-baseline.txt
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>Starting NCC health checks on node cvm-10-20-1-45 (build 20230815.1234)...
+<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>[INFO] Running cluster connectivity checks...
+<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>[INFO] Running storage pool checks...
+<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>[INFO] Running NTP synchronization checks...
+<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a>[INFO] Running DNS resolution checks...
+<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a>[INFO] Running hypervisor resource checks...
+<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a>[PASS] Cluster quorum: All 3 nodes reachable
+<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a>[PASS] NTP offset within tolerance (offset: 12ms)
+<a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a>[PASS] DNS resolution: 8.8.8.8 reachable
+<a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a>[WARN] Storage pool fragmentation at 34% on pool-uuid-a1b2c3d4
+<a id="__codelineno-18-12" name="__codelineno-18-12" href="#__codelineno-18-12"></a>[PASS] vSAN/AHV network latency acceptable
+<a id="__codelineno-18-13" name="__codelineno-18-13" href="#__codelineno-18-13"></a>[INFO] Health check completed in 18 minutes 42 seconds
+<a id="__codelineno-18-14" name="__codelineno-18-14" href="#__codelineno-18-14"></a>Results saved to /tmp/ncc-baseline.txt
+<a id="__codelineno-18-15" name="__codelineno-18-15" href="#__codelineno-18-15"></a>
+<a id="__codelineno-18-16" name="__codelineno-18-16" href="#__codelineno-18-16"></a>nutanix@cvm-10-20-1-45:~$ ncc --health_checks run_all 2&gt;&amp;1 | grep -E "PASS|FAIL|WARN|ERR"
+<a id="__codelineno-18-17" name="__codelineno-18-17" href="#__codelineno-18-17"></a>[PASS] Cluster quorum: All 3 nodes reachable
+<a id="__codelineno-18-18" name="__codelineno-18-18" href="#__codelineno-18-18"></a>[PASS] NTP offset within tolerance (offset: 12ms)
+<a id="__codelineno-18-19" name="__codelineno-18-19" href="#__codelineno-18-19"></a>[PASS] DNS resolution: 8.8.8.8 reachable
+<a id="__codelineno-18-20" name="__codelineno-18-20" href="#__codelineno-18-20"></a>[WARN] Storage pool fragmentation at 34% on pool-uuid-a1b2c3d4
+<a id="__codelineno-18-21" name="__codelineno-18-21" href="#__codelineno-18-21"></a>[PASS] vSAN/AHV network latency acceptable
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7645,20 +7622,20 @@ End-to-end Nutanix cluster deployment — Foundation imaging, IPMI/iDRAC pre-fli
 </div>
 <p><strong>Expected result:</strong> All checks PASS. Any FAIL must be resolved before going production.</p>
 <h3 id="cluster-resilience-check">Cluster Resilience Check<a class="headerlink" href="#cluster-resilience-check" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="c1"># Verify cluster can tolerate a node failure</span>
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>ncli<span class="w"> </span>cluster<span class="w"> </span>get-domain-fault-tolerance-status<span class="w"> </span><span class="nv">type</span><span class="o">=</span>node
-<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>
-<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a><span class="c1"># Expected: FaultToleranceStatus = CAN_TOLERATE_FAILURE_COUNT=1 (RF2) or =2 (RF3)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="c1"># Verify cluster can tolerate a node failure</span>
+<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>ncli<span class="w"> </span>cluster<span class="w"> </span>get-domain-fault-tolerance-status<span class="w"> </span><span class="nv">type</span><span class="o">=</span>node
+<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>
+<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a><span class="c1"># Expected: FaultToleranceStatus = CAN_TOLERATE_FAILURE_COUNT=1 (RF2) or =2 (RF3)</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>Cluster
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>                    =======
-<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>             Cluster UUID : 00051234-1234-1234-abcd-1234567890ab
-<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a>           Cluster Status : COMPLETE
-<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a>    Domain Fault Tolerance Status : CAN_TOLERATE_FAILURE_COUNT=1
-<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a>    Replication Factor : 2
-<a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a>    Metadata Replication Factor : 3
-<a id="__codelineno-22-8" name="__codelineno-22-8" href="#__codelineno-22-8"></a>    Preferred Fault Tolerance Domain : NODE_COUNT
-<a id="__codelineno-22-9" name="__codelineno-22-9" href="#__codelineno-22-9"></a>    Current Redundancy State : REDUNDANT_HA
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>Cluster
+<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>                    =======
+<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>             Cluster UUID : 00051234-1234-1234-abcd-1234567890ab
+<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>           Cluster Status : COMPLETE
+<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a>    Domain Fault Tolerance Status : CAN_TOLERATE_FAILURE_COUNT=1
+<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a>    Replication Factor : 2
+<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a>    Metadata Replication Factor : 3
+<a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a>    Preferred Fault Tolerance Domain : NODE_COUNT
+<a id="__codelineno-20-9" name="__codelineno-20-9" href="#__codelineno-20-9"></a>    Current Redundancy State : REDUNDANT_HA
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7682,30 +7659,30 @@ End-to-end Nutanix cluster deployment — Foundation imaging, IPMI/iDRAC pre-fli
 </table>
 </div>
 <h3 id="vm-creation-test">VM Creation Test<a class="headerlink" href="#vm-creation-test" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="c1"># Create a test VM via acli (AHV CLI)</span>
-<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>acli<span class="w"> </span>vm.create<span class="w"> </span>TestVM<span class="w"> </span><span class="nv">num_vcpus</span><span class="o">=</span><span class="m">2</span><span class="w"> </span><span class="nv">num_cores_per_vcpu</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">memory</span><span class="o">=</span>2G
-<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>
-<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a><span class="c1"># Add a disk</span>
-<a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a>acli<span class="w"> </span>vm.disk_create<span class="w"> </span>TestVM<span class="w"> </span><span class="nv">clone_from_image</span><span class="o">=</span>&lt;AHV-tools-ISO&gt;<span class="w"> </span><span class="nv">cdrom</span><span class="o">=</span><span class="nb">true</span>
-<a id="__codelineno-23-6" name="__codelineno-23-6" href="#__codelineno-23-6"></a>acli<span class="w"> </span>vm.disk_create<span class="w"> </span>TestVM<span class="w"> </span><span class="nv">create_size</span><span class="o">=</span>20G<span class="w"> </span><span class="nv">container</span><span class="o">=</span>VMs
-<a id="__codelineno-23-7" name="__codelineno-23-7" href="#__codelineno-23-7"></a>
-<a id="__codelineno-23-8" name="__codelineno-23-8" href="#__codelineno-23-8"></a><span class="c1"># Add a NIC</span>
-<a id="__codelineno-23-9" name="__codelineno-23-9" href="#__codelineno-23-9"></a>acli<span class="w"> </span>vm.nic_create<span class="w"> </span>TestVM<span class="w"> </span><span class="nv">network</span><span class="o">=</span>&lt;vm-network-name&gt;
-<a id="__codelineno-23-10" name="__codelineno-23-10" href="#__codelineno-23-10"></a>
-<a id="__codelineno-23-11" name="__codelineno-23-11" href="#__codelineno-23-11"></a><span class="c1"># Power on</span>
-<a id="__codelineno-23-12" name="__codelineno-23-12" href="#__codelineno-23-12"></a>acli<span class="w"> </span>vm.on<span class="w"> </span>TestVM
-<a id="__codelineno-23-13" name="__codelineno-23-13" href="#__codelineno-23-13"></a>
-<a id="__codelineno-23-14" name="__codelineno-23-14" href="#__codelineno-23-14"></a><span class="c1"># Power off and delete after test</span>
-<a id="__codelineno-23-15" name="__codelineno-23-15" href="#__codelineno-23-15"></a>acli<span class="w"> </span>vm.off<span class="w"> </span>TestVM
-<a id="__codelineno-23-16" name="__codelineno-23-16" href="#__codelineno-23-16"></a>acli<span class="w"> </span>vm.delete<span class="w"> </span>TestVM
+<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="c1"># Create a test VM via acli (AHV CLI)</span>
+<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>acli<span class="w"> </span>vm.create<span class="w"> </span>TestVM<span class="w"> </span><span class="nv">num_vcpus</span><span class="o">=</span><span class="m">2</span><span class="w"> </span><span class="nv">num_cores_per_vcpu</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">memory</span><span class="o">=</span>2G
+<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>
+<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a><span class="c1"># Add a disk</span>
+<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a>acli<span class="w"> </span>vm.disk_create<span class="w"> </span>TestVM<span class="w"> </span><span class="nv">clone_from_image</span><span class="o">=</span>&lt;AHV-tools-ISO&gt;<span class="w"> </span><span class="nv">cdrom</span><span class="o">=</span><span class="nb">true</span>
+<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a>acli<span class="w"> </span>vm.disk_create<span class="w"> </span>TestVM<span class="w"> </span><span class="nv">create_size</span><span class="o">=</span>20G<span class="w"> </span><span class="nv">container</span><span class="o">=</span>VMs
+<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a>
+<a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a><span class="c1"># Add a NIC</span>
+<a id="__codelineno-21-9" name="__codelineno-21-9" href="#__codelineno-21-9"></a>acli<span class="w"> </span>vm.nic_create<span class="w"> </span>TestVM<span class="w"> </span><span class="nv">network</span><span class="o">=</span>&lt;vm-network-name&gt;
+<a id="__codelineno-21-10" name="__codelineno-21-10" href="#__codelineno-21-10"></a>
+<a id="__codelineno-21-11" name="__codelineno-21-11" href="#__codelineno-21-11"></a><span class="c1"># Power on</span>
+<a id="__codelineno-21-12" name="__codelineno-21-12" href="#__codelineno-21-12"></a>acli<span class="w"> </span>vm.on<span class="w"> </span>TestVM
+<a id="__codelineno-21-13" name="__codelineno-21-13" href="#__codelineno-21-13"></a>
+<a id="__codelineno-21-14" name="__codelineno-21-14" href="#__codelineno-21-14"></a><span class="c1"># Power off and delete after test</span>
+<a id="__codelineno-21-15" name="__codelineno-21-15" href="#__codelineno-21-15"></a>acli<span class="w"> </span>vm.off<span class="w"> </span>TestVM
+<a id="__codelineno-21-16" name="__codelineno-21-16" href="#__codelineno-21-16"></a>acli<span class="w"> </span>vm.delete<span class="w"> </span>TestVM
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>TestVM: VM created with UUID: 00051234-5678-90ab-cdef-1234567890ab
-<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>TestVM: Disk created with UUID: 10061234-5678-90ab-cdef-1234567890ab (CDROM)
-<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>TestVM: Disk created with UUID: 10071234-5678-90ab-cdef-1234567890ab (20GB)
-<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a>TestVM: NIC created with UUID: 20081234-5678-90ab-cdef-1234567890ab on network vm-network-prod
-<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a>TestVM: VM powered on
-<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a>TestVM: VM powered off
-<a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a>TestVM: VM deleted successfully
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>TestVM: VM created with UUID: 00051234-5678-90ab-cdef-1234567890ab
+<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>TestVM: Disk created with UUID: 10061234-5678-90ab-cdef-1234567890ab (CDROM)
+<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>TestVM: Disk created with UUID: 10071234-5678-90ab-cdef-1234567890ab (20GB)
+<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a>TestVM: NIC created with UUID: 20081234-5678-90ab-cdef-1234567890ab on network vm-network-prod
+<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a>TestVM: VM powered on
+<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a>TestVM: VM powered off
+<a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a>TestVM: VM deleted successfully
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7733,34 +7710,34 @@ End-to-end Nutanix cluster deployment — Foundation imaging, IPMI/iDRAC pre-fli
 </table>
 </div>
 <h3 id="network-reachability">Network Reachability<a class="headerlink" href="#network-reachability" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="c1"># Ping cluster VIP from client workstation</span>
-<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>ping<span class="w"> </span>&lt;cluster-vip&gt;
-<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a>
-<a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a><span class="c1"># Verify Prism Element accessible</span>
-<a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a>curl<span class="w"> </span>-k<span class="w"> </span>https://&lt;cluster-vip&gt;:9440
-<a id="__codelineno-25-6" name="__codelineno-25-6" href="#__codelineno-25-6"></a>
-<a id="__codelineno-25-7" name="__codelineno-25-7" href="#__codelineno-25-7"></a><span class="c1"># Verify storage network MTU (from each CVM)</span>
-<a id="__codelineno-25-8" name="__codelineno-25-8" href="#__codelineno-25-8"></a>allssh<span class="w"> </span><span class="s2">"ping -c 3 -M do -s 8972 &lt;other-cvm-ip&gt;"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="c1"># Ping cluster VIP from client workstation</span>
+<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>ping<span class="w"> </span>&lt;cluster-vip&gt;
+<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>
+<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a><span class="c1"># Verify Prism Element accessible</span>
+<a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a>curl<span class="w"> </span>-k<span class="w"> </span>https://&lt;cluster-vip&gt;:9440
+<a id="__codelineno-23-6" name="__codelineno-23-6" href="#__codelineno-23-6"></a>
+<a id="__codelineno-23-7" name="__codelineno-23-7" href="#__codelineno-23-7"></a><span class="c1"># Verify storage network MTU (from each CVM)</span>
+<a id="__codelineno-23-8" name="__codelineno-23-8" href="#__codelineno-23-8"></a>allssh<span class="w"> </span><span class="s2">"ping -c 3 -M do -s 8972 &lt;other-cvm-ip&gt;"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>PING 10.20.30.40 (10.20.30.40) 56(84) bytes of data.
-<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>64 bytes from 10.20.30.40: icmp_seq=1 ttl=64 time=2.34 ms
-<a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a>64 bytes from 10.20.30.40: icmp_seq=2 ttl=64 time=2.18 ms
-<a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a>64 bytes from 10.20.30.40: icmp_seq=3 ttl=64 time=2.41 ms
-<a id="__codelineno-26-5" name="__codelineno-26-5" href="#__codelineno-26-5"></a>
-<a id="__codelineno-26-6" name="__codelineno-26-6" href="#__codelineno-26-6"></a>--- 10.20.30.40 statistics ---
-<a id="__codelineno-26-7" name="__codelineno-26-7" href="#__codelineno-26-7"></a>3 packets transmitted, 3 received, 0% packet loss, time 2003ms
-<a id="__codelineno-26-8" name="__codelineno-26-8" href="#__codelineno-26-8"></a>rtt min/avg/max/stddev = 2.18/2.31/2.41/0.10 ms
-<a id="__codelineno-26-9" name="__codelineno-26-9" href="#__codelineno-26-9"></a>
-<a id="__codelineno-26-10" name="__codelineno-26-10" href="#__codelineno-26-10"></a>&lt;!DOCTYPE html&gt;
-<a id="__codelineno-26-11" name="__codelineno-26-11" href="#__codelineno-26-11"></a>&lt;html&gt;
-<a id="__codelineno-26-12" name="__codelineno-26-12" href="#__codelineno-26-12"></a>&lt;head&gt;&lt;title&gt;Nutanix Prism&lt;/title&gt;&lt;/head&gt;
-<a id="__codelineno-26-13" name="__codelineno-26-13" href="#__codelineno-26-13"></a>...
-<a id="__codelineno-26-14" name="__codelineno-26-14" href="#__codelineno-26-14"></a>&lt;/html&gt;
-<a id="__codelineno-26-15" name="__codelineno-26-15" href="#__codelineno-26-15"></a>
-<a id="__codelineno-26-16" name="__codelineno-26-16" href="#__codelineno-26-16"></a>CVM 10.20.30.41: PING 10.20.30.42 (10.20.30.42) 56(84) bytes of data.
-<a id="__codelineno-26-17" name="__codelineno-26-17" href="#__codelineno-26-17"></a>64 bytes from 10.20.30.42: icmp_seq=1 ttl=64 time=1.87 ms
-<a id="__codelineno-26-18" name="__codelineno-26-18" href="#__codelineno-26-18"></a>64 bytes from 10.20.30.42: icmp_seq=2 ttl=64 time=1.92 ms
-<a id="__codelineno-26-19" name="__codelineno-26-19" href="#__codelineno-26-19"></a>64 bytes from 10.20.30.42: icmp_seq=3 ttl=64 time=1.89 ms
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>PING 10.20.30.40 (10.20.30.40) 56(84) bytes of data.
+<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>64 bytes from 10.20.30.40: icmp_seq=1 ttl=64 time=2.34 ms
+<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>64 bytes from 10.20.30.40: icmp_seq=2 ttl=64 time=2.18 ms
+<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a>64 bytes from 10.20.30.40: icmp_seq=3 ttl=64 time=2.41 ms
+<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a>
+<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a>--- 10.20.30.40 statistics ---
+<a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a>3 packets transmitted, 3 received, 0% packet loss, time 2003ms
+<a id="__codelineno-24-8" name="__codelineno-24-8" href="#__codelineno-24-8"></a>rtt min/avg/max/stddev = 2.18/2.31/2.41/0.10 ms
+<a id="__codelineno-24-9" name="__codelineno-24-9" href="#__codelineno-24-9"></a>
+<a id="__codelineno-24-10" name="__codelineno-24-10" href="#__codelineno-24-10"></a>&lt;!DOCTYPE html&gt;
+<a id="__codelineno-24-11" name="__codelineno-24-11" href="#__codelineno-24-11"></a>&lt;html&gt;
+<a id="__codelineno-24-12" name="__codelineno-24-12" href="#__codelineno-24-12"></a>&lt;head&gt;&lt;title&gt;Nutanix Prism&lt;/title&gt;&lt;/head&gt;
+<a id="__codelineno-24-13" name="__codelineno-24-13" href="#__codelineno-24-13"></a>...
+<a id="__codelineno-24-14" name="__codelineno-24-14" href="#__codelineno-24-14"></a>&lt;/html&gt;
+<a id="__codelineno-24-15" name="__codelineno-24-15" href="#__codelineno-24-15"></a>
+<a id="__codelineno-24-16" name="__codelineno-24-16" href="#__codelineno-24-16"></a>CVM 10.20.30.41: PING 10.20.30.42 (10.20.30.42) 56(84) bytes of data.
+<a id="__codelineno-24-17" name="__codelineno-24-17" href="#__codelineno-24-17"></a>64 bytes from 10.20.30.42: icmp_seq=1 ttl=64 time=1.87 ms
+<a id="__codelineno-24-18" name="__codelineno-24-18" href="#__codelineno-24-18"></a>64 bytes from 10.20.30.42: icmp_seq=2 ttl=64 time=1.92 ms
+<a id="__codelineno-24-19" name="__codelineno-24-19" href="#__codelineno-24-19"></a>64 bytes from 10.20.30.42: icmp_seq=3 ttl=64 time=1.89 ms
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7789,12 +7766,12 @@ End-to-end Nutanix cluster deployment — Foundation imaging, IPMI/iDRAC pre-fli
 </div>
 <hr />
 <h2 id="prism-central-registration-optional">Prism Central Registration (Optional)<a class="headerlink" href="#prism-central-registration-optional" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a><span class="c1"># Register the new cluster with Prism Central</span>
-<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a><span class="c1"># From Prism Element:</span>
-<a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a><span class="c1"># Settings → Prism Central Registration → Register</span>
-<a id="__codelineno-27-4" name="__codelineno-27-4" href="#__codelineno-27-4"></a><span class="c1"># Enter Prism Central IP/FQDN + credentials</span>
-<a id="__codelineno-27-5" name="__codelineno-27-5" href="#__codelineno-27-5"></a>
-<a id="__codelineno-27-6" name="__codelineno-27-6" href="#__codelineno-27-6"></a><span class="c1"># Verify from PC: Prism Central → Clusters → cluster appears and shows Connected</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="c1"># Register the new cluster with Prism Central</span>
+<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a><span class="c1"># From Prism Element:</span>
+<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a><span class="c1"># Settings → Prism Central Registration → Register</span>
+<a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a><span class="c1"># Enter Prism Central IP/FQDN + credentials</span>
+<a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a>
+<a id="__codelineno-25-6" name="__codelineno-25-6" href="#__codelineno-25-6"></a><span class="c1"># Verify from PC: Prism Central → Clusters → cluster appears and shows Connected</span>
 </code></pre></div>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -7825,7 +7802,7 @@ End-to-end Nutanix cluster deployment — Foundation imaging, IPMI/iDRAC pre-fli
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 10:28:18 UTC"><span class="timeago" datetime="2026-11-30T10:28:18+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 10:28:18 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 11:45:28 UTC"><span class="timeago" datetime="2026-12-01T11:45:28+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 11:45:28 UTC">2026-12-01</span>
   </span>
 
     

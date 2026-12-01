@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure CLI Reference", "url": "https://chrisanastasiadis.com/cloud/azure/cli-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Commonly used Azure CLI (az) commands for managing compute, storage, networking, identity, and monitoring. The Azure CLI is a cross-platform tool that...", "dateModified": "2026-11-29", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure CLI Reference", "url": "https://chrisanastasiadis.com/cloud/azure/cli-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Commonly used Azure CLI (az) commands for managing compute, storage, networking, identity, and monitoring. The Azure CLI is a cross-platform tool that...", "dateModified": "2026-12-01", "datePublished": "2026-05-06"}</script>
   
 
   
@@ -8659,73 +8659,19 @@ Commonly used Azure CLI (`az`) commands for managing compute, storage, networkin
 <hr />
 <h2 id="identity-rbac">Identity &amp; RBAC<a class="headerlink" href="#identity-rbac" title="Permanent link">&para;</a></h2>
 <p>Manage Azure Active Directory users, groups, service principals, and role-based access control. Service principals are non-human identities used by apps and automation.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Users</span>
+<div class="admonition danger">
+<p class="admonition-title">Commands that changed users, apps or access removed</p>
+<p>The old block listed accounts and access, but also created a user with a <strong>password in the command</strong>. It created an automation account, which can <strong>show a secret</strong>, then gave access to accounts and <strong>removed</strong> it. If a real password or secret was used or shown, tell the security team. If anyone used it, ask the identity, security and app teams to check the affected users, apps, groups, roles and sign-in logs. <strong>Don't delete, recreate or reset anything to undo it.</strong> Use Microsoft's guide, and make one approved change at a time. Find out what uses each account or app first, and make sure another administrator can sign in. This is general safety guidance.</p>
+</div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># List users, groups, apps and role assignments</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>az<span class="w"> </span>ad<span class="w"> </span>user<span class="w"> </span>list<span class="w"> </span>--output<span class="w"> </span>table
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>az<span class="w"> </span>ad<span class="w"> </span>user<span class="w"> </span>show<span class="w"> </span>--id<span class="w"> </span>&lt;user_upn&gt;
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>az<span class="w"> </span>ad<span class="w"> </span>user<span class="w"> </span>create<span class="w"> </span>--display-name<span class="w"> </span><span class="s2">"Name"</span><span class="w"> </span>--user-principal-name<span class="w"> </span>user@domain.com<span class="w"> </span>--password<span class="w"> </span>&lt;pass&gt;
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1"># Groups</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>az<span class="w"> </span>ad<span class="w"> </span>group<span class="w"> </span>list<span class="w"> </span>--output<span class="w"> </span>table
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>az<span class="w"> </span>ad<span class="w"> </span>group<span class="w"> </span>show<span class="w"> </span>--group<span class="w"> </span>&lt;group&gt;
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>az<span class="w"> </span>ad<span class="w"> </span>group<span class="w"> </span>member<span class="w"> </span>list<span class="w"> </span>--group<span class="w"> </span>&lt;group&gt;
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c1"># Service principals (automation identities)</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>az<span class="w"> </span>ad<span class="w"> </span>sp<span class="w"> </span>list<span class="w"> </span>--output<span class="w"> </span>table
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>az<span class="w"> </span>ad<span class="w"> </span>sp<span class="w"> </span>show<span class="w"> </span>--id<span class="w"> </span>&lt;app_id&gt;
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>az<span class="w"> </span>ad<span class="w"> </span>sp<span class="w"> </span>create-for-rbac<span class="w"> </span>--name<span class="w"> </span>&lt;name&gt;<span class="w"> </span>--role<span class="w"> </span>Contributor<span class="w"> </span>--scopes<span class="w"> </span>/subscriptions/&lt;sub_id&gt;
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="c1"># App registrations</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>az<span class="w"> </span>ad<span class="w"> </span>app<span class="w"> </span>list<span class="w"> </span>--output<span class="w"> </span>table
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>az<span class="w"> </span>ad<span class="w"> </span>app<span class="w"> </span>show<span class="w"> </span>--id<span class="w"> </span>&lt;app_id&gt;
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a>
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a><span class="c1"># Role assignments (RBAC — who can do what on which resource)</span>
-<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a>az<span class="w"> </span>role<span class="w"> </span>assignment<span class="w"> </span>list<span class="w"> </span>--assignee<span class="w"> </span>&lt;user_or_sp&gt;
-<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a>az<span class="w"> </span>role<span class="w"> </span>assignment<span class="w"> </span>list<span class="w"> </span>--scope<span class="w"> </span>/subscriptions/&lt;sub_id&gt;/resourceGroups/&lt;rg&gt;
-<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a>az<span class="w"> </span>role<span class="w"> </span>assignment<span class="w"> </span>create<span class="w"> </span>--assignee<span class="w"> </span>&lt;user_or_sp&gt;<span class="w"> </span>--role<span class="w"> </span><span class="s2">"Contributor"</span><span class="w"> </span>--scope<span class="w"> </span>&lt;resource_id&gt;
-<a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a>az<span class="w"> </span>role<span class="w"> </span>assignment<span class="w"> </span>delete<span class="w"> </span>--assignee<span class="w"> </span>&lt;user_or_sp&gt;<span class="w"> </span>--role<span class="w"> </span><span class="s2">"Contributor"</span><span class="w"> </span>--scope<span class="w"> </span>&lt;resource_id&gt;
-<a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a>
-<a id="__codelineno-4-26" name="__codelineno-4-26" href="#__codelineno-4-26"></a><span class="c1"># Role definitions</span>
-<a id="__codelineno-4-27" name="__codelineno-4-27" href="#__codelineno-4-27"></a>az<span class="w"> </span>role<span class="w"> </span>definition<span class="w"> </span>list<span class="w"> </span>--output<span class="w"> </span>table
-<a id="__codelineno-4-28" name="__codelineno-4-28" href="#__codelineno-4-28"></a>az<span class="w"> </span>role<span class="w"> </span>definition<span class="w"> </span>show<span class="w"> </span>--name<span class="w"> </span><span class="s2">"Contributor"</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>az<span class="w"> </span>ad<span class="w"> </span>group<span class="w"> </span>list<span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>az<span class="w"> </span>ad<span class="w"> </span>app<span class="w"> </span>list<span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>az<span class="w"> </span>role<span class="w"> </span>assignment<span class="w"> </span>list<span class="w"> </span>--all<span class="w"> </span>--output<span class="w"> </span>table
 </code></pre></div>
-<h2 id="expected-output-users-displayname-userprincipalname-objectid-alice-johnson-alicejohnsoncontosocom-a1b2c3d4-e5f6-47a8-9b0c-1d2e3f4a5b6c-bob-smith-bobsmithcontosocom-b2c3d4e5-f6a7-48b9-0c1d-2e3f4a5b6c7d-charlie-brown-charliebrowncontosocom-c3d4e5f6-a7b8-49ca-1d2e-3f4a5b6c7d8e-displayname-description-objectid-engineering-engineering-team-members-d4e5f6a7-b8c9-4adb-2e3f-4a5b6c7d8e9f-finance-finance-and-accounting-staff-e5f6a7b8-c9da-4bec-3f4a-5b6c7d8e9f0a-userprincipalname-alicejohnsoncontosocom-bobsmithcontosocom-appid-displayname-objectid-f6a7b8c9-d0e1-4cfd-4a5b-6c7d8e9f0a1b-automationsp-f6a7b8c9-d0e1-4cfd-4a5b-6c7d8e9f0a1b-a7b8c9d0-e1f2-4d0e-5b6c-7d8e9f0a1b2c-deploymentbot-a7b8c9d0-e1f2-4d0e-5b6c-7d8e9f0a1b2c-appid-displayname-b8c9d0e1-f2a3-4e1f-6c7d-8e9f0a1b2c3d-webappregistration-c9d0e1f2-a3b4-4f20-7d8e-9f0a1b2c3d4e-mobileappregistration-roleassignmentid-scope-roledefinitionname-principalname-subscriptions12345678-1234-1234-1234-123456789012providers-subscriptions12345678-1234-1234-1234-123456789012-contributor-alicejohnsoncontosocom-microsoftauthorizationroleassignmentsa1b2c3d4-e5f6-47a8-9b0c-roledefinitionid-name-type-subscriptions12345678-1234-1234-1234-123456789012providers-contributor-builtinrole-microsoftauthorizationroledefinitionsb24988ac-6180-42a0-ab88-subscriptions12345678"><div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a># Users
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>DisplayName                 UserPrincipalName                    ObjectId
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>--------------------------  ------------------------------------  ------------------------------------
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>Alice Johnson               alice.johnson@contoso.com             a1b2c3d4-e5f6-47a8-9b0c-1d2e3f4a5b6c
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>Bob Smith                   bob.smith@contoso.com                 b2c3d4e5-f6a7-48b9-0c1d-2e3f4a5b6c7d
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>Charlie Brown               charlie.brown@contoso.com             c3d4e5f6-a7b8-49ca-1d2e-3f4a5b6c7d8e
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>DisplayName    Description                                ObjectId
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>-----------    -----------                                -----------
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>Engineering    Engineering team members                   d4e5f6a7-b8c9-4adb-2e3f-4a5b6c7d8e9f
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>Finance        Finance and accounting staff               e5f6a7b8-c9da-4bec-3f4a-5b6c7d8e9f0a
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>UserPrincipalName
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>-----------------
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>alice.johnson@contoso.com
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>bob.smith@contoso.com
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>AppId                                    DisplayName              ObjectId
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>------------------------------------     -----------------------  ------------------------------------
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>f6a7b8c9-d0e1-4cfd-4a5b-6c7d8e9f0a1b    AutomationSP             f6a7b8c9-d0e1-4cfd-4a5b-6c7d8e9f0a1b
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>a7b8c9d0-e1f2-4d0e-5b6c-7d8e9f0a1b2c    DeploymentBot            a7b8c9d0-e1f2-4d0e-5b6c-7d8e9f0a1b2c
-<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a>
-<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a>AppId                                    DisplayName
-<a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a>------------------------------------     -----------------------
-<a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a>b8c9d0e1-f2a3-4e1f-6c7d-8e9f0a1b2c3d    WebAppRegistration
-<a id="__codelineno-5-26" name="__codelineno-5-26" href="#__codelineno-5-26"></a>c9d0e1f2-a3b4-4f20-7d8e-9f0a1b2c3d4e    MobileAppRegistration
-<a id="__codelineno-5-27" name="__codelineno-5-27" href="#__codelineno-5-27"></a>
-<a id="__codelineno-5-28" name="__codelineno-5-28" href="#__codelineno-5-28"></a>RoleAssignmentId                                                   Scope                                                    RoleDefinitionName    PrincipalName
-<a id="__codelineno-5-29" name="__codelineno-5-29" href="#__codelineno-5-29"></a>---------------------------------------------------------------    -------------------------------------------------------  --------------------  ----------------------
-<a id="__codelineno-5-30" name="__codelineno-5-30" href="#__codelineno-5-30"></a>/subscriptions/12345678-1234-1234-1234-123456789012/providers/    /subscriptions/12345678-1234-1234-1234-123456789012    Contributor           alice.johnson@contoso.com
-<a id="__codelineno-5-31" name="__codelineno-5-31" href="#__codelineno-5-31"></a>Microsoft.Authorization/roleAssignments/a1b2c3d4-e5f6-47a8-9b0c
-<a id="__codelineno-5-32" name="__codelineno-5-32" href="#__codelineno-5-32"></a>
-<a id="__codelineno-5-33" name="__codelineno-5-33" href="#__codelineno-5-33"></a>RoleDefinitionId                                                   Name                 Type
-<a id="__codelineno-5-34" name="__codelineno-5-34" href="#__codelineno-5-34"></a>---------------------------------------------------------------    ----------------     ------
-<a id="__codelineno-5-35" name="__codelineno-5-35" href="#__codelineno-5-35"></a>/subscriptions/12345678-1234-1234-1234-123456789012/providers/    Contributor          BuiltInRole
-<a id="__codelineno-5-36" name="__codelineno-5-36" href="#__codelineno-5-36"></a>Microsoft.Authorization/roleDefinitions/b24988ac-6180-42a0-ab88
-<a id="__codelineno-5-37" name="__codelineno-5-37" href="#__codelineno-5-37"></a>/subscriptions/12345678
-</code></pre></div><a class="headerlink" href="#expected-output-users-displayname-userprincipalname-objectid-alice-johnson-alicejohnsoncontosocom-a1b2c3d4-e5f6-47a8-9b0c-1d2e3f4a5b6c-bob-smith-bobsmithcontosocom-b2c3d4e5-f6a7-48b9-0c1d-2e3f4a5b6c7d-charlie-brown-charliebrowncontosocom-c3d4e5f6-a7b8-49ca-1d2e-3f4a5b6c7d8e-displayname-description-objectid-engineering-engineering-team-members-d4e5f6a7-b8c9-4adb-2e3f-4a5b6c7d8e9f-finance-finance-and-accounting-staff-e5f6a7b8-c9da-4bec-3f4a-5b6c7d8e9f0a-userprincipalname-alicejohnsoncontosocom-bobsmithcontosocom-appid-displayname-objectid-f6a7b8c9-d0e1-4cfd-4a5b-6c7d8e9f0a1b-automationsp-f6a7b8c9-d0e1-4cfd-4a5b-6c7d8e9f0a1b-a7b8c9d0-e1f2-4d0e-5b6c-7d8e9f0a1b2c-deploymentbot-a7b8c9d0-e1f2-4d0e-5b6c-7d8e9f0a1b2c-appid-displayname-b8c9d0e1-f2a3-4e1f-6c7d-8e9f0a1b2c3d-webappregistration-c9d0e1f2-a3b4-4f20-7d8e-9f0a1b2c3d4e-mobileappregistration-roleassignmentid-scope-roledefinitionname-principalname-subscriptions12345678-1234-1234-1234-123456789012providers-subscriptions12345678-1234-1234-1234-123456789012-contributor-alicejohnsoncontosocom-microsoftauthorizationroleassignmentsa1b2c3d4-e5f6-47a8-9b0c-roledefinitionid-name-type-subscriptions12345678-1234-1234-1234-123456789012providers-contributor-builtinrole-microsoftauthorizationroledefinitionsb24988ac-6180-42a0-ab88-subscriptions12345678" title="Permanent link">&para;</a></h2>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
+</code></pre></div>
+<hr />
 <h2 id="monitor-alerts">Monitor &amp; Alerts<a class="headerlink" href="#monitor-alerts" title="Permanent link">&para;</a></h2>
 <p>Query the activity log (who did what), pull resource metrics (CPU, network), and manage alerts and diagnostic settings.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Activity log (audit trail of all operations)</span>
@@ -9044,7 +8990,7 @@ Commonly used Azure CLI (`az`) commands for managing compute, storage, networkin
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:49:28 UTC"><span class="timeago" datetime="2026-11-29T04:49:28+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:49:28 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 11:45:28 UTC"><span class="timeago" datetime="2026-12-01T11:45:28+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 11:45:28 UTC">2026-12-01</span>
   </span>
 
     

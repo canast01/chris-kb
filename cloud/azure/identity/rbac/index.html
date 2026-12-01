@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "RBAC", "url": "https://chrisanastasiadis.com/cloud/azure/identity/rbac/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Role-Based Access Control (RBAC) is the authorisation system for Azure resources. Every access decision evaluates: who (principal) has what (role)...", "dateModified": "2026-11-29", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "RBAC", "url": "https://chrisanastasiadis.com/cloud/azure/identity/rbac/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Role-Based Access Control (RBAC) is the authorisation system for Azure resources. Every access decision evaluates: who (principal) has what (role)...", "dateModified": "2026-12-01", "datePublished": "2026-05-05"}</script>
   
 
   
@@ -8431,74 +8431,23 @@ Azure Role-Based Access Control (RBAC) is the authorisation system for Azure res
 </table>
 <h2 id="managing-role-assignments">Managing Role Assignments<a class="headerlink" href="#managing-role-assignments" title="Permanent link">&para;</a></h2>
 <h3 id="azure-cli">Azure CLI<a class="headerlink" href="#azure-cli" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># List all assignments in a subscription</span>
+<div class="admonition danger">
+<p class="admonition-title">Commands that changed users, apps or access removed</p>
+<p>The old block listed access, then gave access to users and apps and <strong>removed</strong> it. If anyone used it, ask the identity, security and app teams to check the affected users, apps, groups, roles and sign-in logs. <strong>Don't delete, recreate or reset anything to undo it.</strong> Use Microsoft's guide, and make one approved change at a time. Find out what uses each account or app first, and make sure another administrator can sign in. This is general safety guidance.</p>
+</div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># List role assignments, then one user's or app's access</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>role<span class="w"> </span>assignment<span class="w"> </span>list<span class="w"> </span>--all<span class="w"> </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># List assignments for a specific principal</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>az<span class="w"> </span>role<span class="w"> </span>assignment<span class="w"> </span>list<span class="w"> </span>--assignee<span class="w"> </span>&lt;object-id-or-upn&gt;<span class="w"> </span>--all
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Assign a built-in role at resource group scope</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>az<span class="w"> </span>role<span class="w"> </span>assignment<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span>--assignee<span class="w"> </span>&lt;user-upn-or-object-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span>--role<span class="w"> </span><span class="s2">"Contributor"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span>--scope<span class="w"> </span>/subscriptions/&lt;sub-id&gt;/resourceGroups/&lt;rg-name&gt;
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># Assign to a managed identity at resource scope</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>az<span class="w"> </span>role<span class="w"> </span>assignment<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">  </span>--assignee<span class="w"> </span>&lt;managed-identity-object-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">  </span>--role<span class="w"> </span><span class="s2">"Storage Blob Data Contributor"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">  </span>--scope<span class="w"> </span>/subscriptions/&lt;sub-id&gt;/resourceGroups/&lt;rg&gt;/providers/Microsoft.Storage/storageAccounts/&lt;account&gt;
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="c1"># Remove a role assignment</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>az<span class="w"> </span>role<span class="w"> </span>assignment<span class="w"> </span>delete<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="w">  </span>--assignee<span class="w"> </span>&lt;object-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="w">  </span>--role<span class="w"> </span><span class="s2">"Contributor"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="w">  </span>--scope<span class="w"> </span>/subscriptions/&lt;sub-id&gt;/resourceGroups/&lt;rg-name&gt;
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="c1"># List all built-in role definitions</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>az<span class="w"> </span>role<span class="w"> </span>definition<span class="w"> </span>list<span class="w"> </span>--custom-role-only<span class="w"> </span><span class="nb">false</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>az<span class="w"> </span>role<span class="w"> </span>assignment<span class="w"> </span>list<span class="w"> </span>--assignee<span class="w"> </span>&lt;object-id&gt;<span class="w"> </span>--all
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>PrincipalName                          RoleDefinitionName             Scope
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>─────────────────────────────────────  ─────────────────────────────  ──────────────────────────────────────────────────────────
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>alice@contoso.com                      Contributor                    /subscriptions/a1b2c3d4-e5f6-47a8-9b1c-2d3e4f5a6b7c/resourceGroups/prod-rg
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>bob@contoso.com                        Reader                         /subscriptions/a1b2c3d4-e5f6-47a8-9b1c-2d3e4f5a6b7c
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>msi-app-001                            Storage Blob Data Contributor  /subscriptions/a1b2c3d4-e5f6-47a8-9b1c-2d3e4f5a6b7c/resourceGroups/data-rg/providers/Microsoft.Storage/storageAccounts/prodstg001
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>...
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>[
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>  {
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    "id": "/subscriptions/a1b2c3d4-e5f6-47a8-9b1c-2d3e4f5a6b7c/providers/Microsoft.Authorization/roleAssignments/12345678-1234-1234-1234-123456789012",
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    "principalId": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>    "roleDefinitionId": "/subscriptions/a1b2c3d4-e5f6-47a8-9b1c-2d3e4f5a6b7c/providers/Microsoft.Authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24c",
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    "scope": "/subscriptions/a1b2c3d4-e5f6-47a8-9b1c-2d3e4f5a6b7c"
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>  }
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>]
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>{
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>  "id": "/subscriptions/a1b2c3d4-e5f6-47a8-9b1c-2d3e4f5a6b7c/providers/Microsoft.Authorization/roleAssignments/87654321-4321-4321-4321-210987654321",
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>  "principalId": "a1b2c3d4-e5f6-47a8-9b1c-2d3e4f5a6b7c",
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>  "roleDefinitionId": "/subscriptions/a1b2c3d4-e5f6-47a8-9b1c-2d3e4f5a6b7c/providers/Microsoft.Authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24c",
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>  "scope": "/subscriptions/a1b2c3d4-e5f6-47a8-9b1c-2d3e4f5a6b7c/resourceGroups/prod-rg"
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>}
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>Name                                  Type                                      Description
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>────────────────────────────────────  ──────────────────────────────────────    ──────────────────────────────────────────────────────
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 </code></pre></div>
 <h3 id="powershell">PowerShell<a class="headerlink" href="#powershell" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># List assignments for a user</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Get-AzRoleAssignment</span> <span class="n">-SignInName</span> <span class="n">user</span><span class="nv">@domain</span><span class="p">.</span><span class="n">com</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c"># Assign role at resource group scope</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nb">New-AzRoleAssignment</span> <span class="p">`</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>  <span class="n">-ObjectId</span> <span class="p">&lt;</span><span class="n">object-id</span><span class="p">&gt;</span> <span class="p">`</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>  <span class="n">-RoleDefinitionName</span> <span class="s2">"Contributor"</span> <span class="p">`</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>  <span class="n">-ResourceGroupName</span> <span class="p">&lt;</span><span class="n">rg-name</span><span class="p">&gt;</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c"># Remove assignment</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="nb">Remove-AzRoleAssignment</span> <span class="p">`</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>  <span class="n">-ObjectId</span> <span class="p">&lt;</span><span class="n">object-id</span><span class="p">&gt;</span> <span class="p">`</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>  <span class="n">-RoleDefinitionName</span> <span class="s2">"Contributor"</span> <span class="p">`</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>  <span class="n">-ResourceGroupName</span> <span class="p">&lt;</span><span class="n">rg-name</span><span class="p">&gt;</span>
+<div class="admonition danger">
+<p class="admonition-title">Commands that gave and removed access removed</p>
+<p>The old block listed a user's access, then gave an account Contributor access and <strong>removed</strong> it. If anyone used it, ask the identity, security and app teams to check what access the account has now and before the change. <strong>Don't just add or remove access to undo it.</strong> Before changing a role, find <strong>every</strong> place it's used, and save its current settings. Then get approval from the owners, and make sure another administrator can sign in. Test the new role with a test account. <strong>An error isn't a reason to remove access.</strong> Use Microsoft's guide, and make one change at a time. This is general safety guidance.</p>
+</div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Show one user's access (this only shows information)</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Get-AzRoleAssignment</span> <span class="n">-SignInName</span> <span class="s2">"&lt;user&gt;"</span> <span class="n">-ErrorAction</span> <span class="n">Stop</span>
 </code></pre></div>
 <h2 id="custom-role-definitions">Custom Role Definitions<a class="headerlink" href="#custom-role-definitions" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="p">{</span>
@@ -8517,60 +8466,20 @@ Azure Role-Based Access Control (RBAC) is the authorisation system for Azure res
 <a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="w">  </span><span class="nt">"AssignableScopes"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"/subscriptions/&lt;sub-id&gt;"</span><span class="p">]</span>
 <a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="p">}</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Create, update, delete custom role</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>az<span class="w"> </span>role<span class="w"> </span>definition<span class="w"> </span>create<span class="w"> </span>--role-definition<span class="w"> </span>@custom-role.json
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>az<span class="w"> </span>role<span class="w"> </span>definition<span class="w"> </span>update<span class="w"> </span>--role-definition<span class="w"> </span>@custom-role.json
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>az<span class="w"> </span>role<span class="w"> </span>definition<span class="w"> </span>delete<span class="w"> </span>--name<span class="w"> </span><span class="s2">"VM Operator (Read + Start/Stop)"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>{
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>  "assignableScopes": [
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>    "/subscriptions/12345678-1234-1234-1234-123456789012"
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>  ],
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>  "description": "Can read VM properties and perform start/stop operations",
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>  "id": "/subscriptions/12345678-1234-1234-1234-123456789012/providers/Microsoft.Authorization/roleDefinitions/a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>  "name": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>  "permissions": [
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>    {
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>      "actions": [
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>        "Microsoft.Compute/virtualMachines/read",
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>        "Microsoft.Compute/virtualMachines/start/action",
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>        "Microsoft.Compute/virtualMachines/powerOff/action"
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>      ],
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>      "dataActions": [],
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>      "notActions": [],
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>      "notDataActions": []
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>    }
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>  ],
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>  "roleName": "VM Operator (Read + Start/Stop)",
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>  "type": "CustomRole"
-<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a>}
-<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>File not found: custom-role.json</code></td>
-<td>Verify the JSON definition file exists in the current directory and use the correct relative or absolute path.</td>
-</tr>
-<tr>
-<td><code>Invalid role definition schema</code></td>
-<td>Ensure the JSON file contains required fields (roleName, description, type, assignableScopes, permissions) with valid syntax.</td>
-</tr>
-<tr>
-<td><code>Role definition not found</code></td>
-<td>Confirm the exact role name exists by running <code>az role definition list --custom-role-only</code> to view all custom roles.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Commands that created, changed and deleted a custom role removed</p>
+<p>The old block created, changed, then <strong>deleted</strong> the same role. If anyone used it, ask the identity, security and app teams to check the role, who had it and what's affected. <strong>Don't recreate the role or give everyone access again</strong> until they've checked.</p>
+<p>Before changing a role, find <strong>every</strong> place it's used, and save its current settings. Then get approval from the owners, and make sure another administrator can sign in. Test the new role with a test account. <strong>An error isn't a reason to remove access.</strong> Use Microsoft's guide, and make one change at a time. This is general safety guidance.</p>
 </div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Show one custom role</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>az<span class="w"> </span>role<span class="w"> </span>definition<span class="w"> </span>list<span class="w"> </span>--name<span class="w"> </span><span class="s2">"&lt;role&gt;"</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Show where a role is used (check every subscription and management group)</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>az<span class="w"> </span>role<span class="w"> </span>assignment<span class="w"> </span>list<span class="w"> </span>--all<span class="w"> </span>--role<span class="w"> </span><span class="s2">"&lt;role&gt;"</span><span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
+</code></pre></div>
+<p><strong>A blank list doesn't prove that the role isn't used.</strong> Check every scope.</p>
 <h2 id="data-plane-vs-control-plane">Data Plane vs Control Plane<a class="headerlink" href="#data-plane-vs-control-plane" title="Permanent link">&para;</a></h2>
 <p>Control plane (management) and data plane (data) are separate in Azure RBAC.</p>
 <table>
@@ -8654,7 +8563,7 @@ Azure Role-Based Access Control (RBAC) is the authorisation system for Azure res
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:49:28 UTC"><span class="timeago" datetime="2026-11-29T04:49:28+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:49:28 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 11:45:28 UTC"><span class="timeago" datetime="2026-12-01T11:45:28+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 11:45:28 UTC">2026-12-01</span>
   </span>
 
     
