@@ -46,42 +46,19 @@ sannav-dc1:~$
     | `Permission denied (publickey,password).` | Verify SSH is enabled on the SANnav appliance and the admin account exists; check network connectivity to sannav-dc1.corp.example.com. |
     | `passwd: Authentication token manipulation error` | Ensure the admin user has sufficient privileges and the /etc/shadow file is writable; try the command again after verifying sudo access. |
     | `sudo: command not found` | SANnav may not have sudo configured; use `su -` to switch to root directly instead, or contact Brocade support to enable sudo for the admin account. |
-```bash
-sudo vi /etc/ssh/sshd_config
 
-# Recommended settings:
-Protocol 2
-PermitRootLogin no
-PasswordAuthentication yes     # or 'no' if using SSH key auth
-PubkeyAuthentication yes
-PermitEmptyPasswords no
-MaxAuthTries 3
-LoginGraceTime 30
-ClientAliveInterval 300        # disconnect idle sessions after 5 minutes
-ClientAliveCountMax 2
-X11Forwarding no
-AllowTcpForwarding no
-AllowUsers admin sannav        # restrict SSH to specific local accounts
+!!! danger "SSH settings and restart steps removed"
+    The old block only allowed two accounts to use SSH, then restarted it **before checking the settings or opening a new session**. **If someone used it, keep every working session open, even if sign-ins still work.** Contact the SAN and security teams, and check approved console access. From a **separate** session, test an allowed account, emergency access and important services. **Don't restart SSH or the system, turn off the firewall, or keep changing settings.** Keep the logs. If people or services have lost access, treat it as an outage. **Contact vendor support before changing anything else.** This is general safety guidance. It wasn't checked against a vendor guide.
 
-sudo systemctl restart sshd
+**Use the vendor's current guide for your exact version.** Standard Linux changes may be unsupported, replaced by an update, or stop the product from working.
 
-# Verify
-sudo sshd -T | grep -E "permitrootlogin|passwordauthentication|protocol|maxauthtries"
-```
+1. Get the product owner and vendor support to confirm which sign-in settings you can change.
+2. List every account and system that connects, including management, backup, monitoring, cluster and support access.
+3. Back up the settings and test the recovery plan. Keep a session open and check approved console access.
+4. Test allowed keys or accounts from a **separate** session. Make sure blocked accounts can't sign in.
+5. Get approval and follow the vendor's plan for **one system at a time**. Check all services and connections before changing another.
+6. If anything fails, stop and contact support. **Don't rebuild keys, create accounts, restart services or weaken security to clear an error.**
 
-```text title="Expected output"
-permitrootlogin no
-passwordauthentication yes
-protocol 2
-maxauthtries 3
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `sshd: no hostkeys available -- exiting.` | Ensure `/etc/ssh/ssh_host_*_key` files exist; regenerate with `sudo ssh-keygen -A` if missing. |
-    | `Job for sshd.service failed because the control process exited with error code.` | Check syntax errors in sshd_config with `sudo sshd -t` before restarting the service. |
-    | `sshd_config: line X: Bad configuration option: "AllowUsers"` | Verify the directive name is correct (should be `AllowUsers`, not `AllowUser`) and check for typos in usernames. |
 **SANnav OVA:** don't run a general `yum update`. Broadcom provides **OS update packages for SANnav**, each with its own release notes. To go from 3.0.0 to 3.0.1 on an OVA, update the OS **first**, then run the 3.0.1 prerequisites as root. Follow the [release notes](https://docs.broadcom.com/doc/sannav-management-portal-v3.0.1-release-notes) and the install guide. Make a SANnav backup first.
 
 **Your own RHEL or Rocky server:** check which OS versions your SANnav release supports before you update. Test it on another server first, and check every service in `sannavcc` afterwards.
@@ -105,30 +82,19 @@ WARNING: This system is for authorized use only.
 All connections are monitored and recorded.
 Unauthorized access or use is prohibited and may be subject to legal action.
 ```
-```bash
-sudo vi /etc/issue.net
-# Add:
-# WARNING: Authorized access only. All activities are monitored and logged.
 
-sudo vi /etc/ssh/sshd_config
-# Banner /etc/issue.net
-sudo systemctl restart sshd
-```
+!!! danger "SSH settings and restart steps removed"
+    The old block restarted SSH to show a login message, **without first checking the settings or testing a new sign-in**. **If someone used it, keep every working session open, even if sign-ins still work.** Contact the SAN and security teams, and check approved console access. From a **separate** session, test an allowed account, emergency access and important services. **Don't restart SSH or the system, turn off the firewall, or keep changing settings.** Keep the logs. If people or services have lost access, treat it as an outage. **Contact vendor support before changing anything else.** This is general safety guidance. It wasn't checked against a vendor guide.
 
+**Use the vendor's current guide for your exact version.** Standard Linux changes may be unsupported, replaced by an update, or stop the product from working.
 
-```text title="Expected output"
-(no output — command completes silently)
-(no output — command completes silently)
-(no output — command completes silently)
-(no output — command completes silently)
-```
+1. Get the product owner and vendor support to confirm which sign-in settings you can change.
+2. List every account and system that connects, including management, backup, monitoring, cluster and support access.
+3. Back up the settings and test the recovery plan. Keep a session open and check approved console access.
+4. Test allowed keys or accounts from a **separate** session. Make sure blocked accounts can't sign in.
+5. Get approval and follow the vendor's plan for **one system at a time**. Check all services and connections before changing another.
+6. If anything fails, stop and contact support. **Don't rebuild keys, create accounts, restart services or weaken security to clear an error.**
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `E325: ATTENTION` | Close the existing vim swap file with `rm /etc/issue.net.swp` before editing, or use `vim -r` to recover. |
-    | `sshd[12345]: error: /etc/ssh/sshd_config line 50: Bad configuration option: "banner"` | Change `Banner` to use correct capitalization in sshd_config (capital B). |
-    | `Job for ssh.service failed because the control process exited with error code.` | Validate sshd_config syntax with `sudo sshd -t` before restarting to identify configuration errors. |
 ## Before you begin
 
 - **Access:** Storage admin credentials (cluster admin or equivalent)

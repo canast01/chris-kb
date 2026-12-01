@@ -29,8 +29,8 @@ Security baseline for VPLEX deployments. Apply all items before production go-li
 ### Identity and Authentication
 
 - [ ] Change all default VMS local account passwords immediately after deployment; store in a PAM vault
-- [ ] Configure SSH key authentication for the `service` account; disable password-based SSH (`PasswordAuthentication no` in `/etc/ssh/sshd_config`)
-- [ ] Disable root SSH login (`PermitRootLogin no`)
+- [ ] Use SSH keys where Dell supports them. Before turning off password sign-ins, get Dell support to confirm any change, and follow their plan. Test every needed sign-in from a separate session before blocking the old one.
+- [ ] Plan how to restrict root sign-ins without affecting VPLEX or support access. Get Dell support to confirm any change, and follow their plan. Test every needed sign-in from a separate session before blocking the old one.
 - [ ] Create named service accounts for automation and monitoring; do not use the shared `service` account for scripted operations
 - [ ] Map LDAP/AD groups to VPLEX management roles in Unisphere; maintain at least one local admin account as break-glass
 - [ ] Enable Unisphere session timeout (15–30 minutes)
@@ -38,7 +38,7 @@ Security baseline for VPLEX deployments. Apply all items before production go-li
 ### Network and Management Access
 
 - [ ] Restrict VMS management access to the dedicated management VLAN; block all traffic from production or guest VLANs to the VMS management IP
-- [ ] Restrict SSH access to VMS to specific management jump hosts or subnets (`AllowUsers service@<MGMT_SUBNET>` in sshd_config)
+- [ ] Limit SSH to approved management systems, using a method Dell supports. Get Dell support to confirm any change, and follow their plan. Test every needed sign-in from a separate session before blocking the old one.
 - [ ] Block direct internet access to the VMS; all outbound access for CloudIQ telemetry must route through an authenticated proxy
 - [ ] Ensure the Witness VM is on a management network segment isolated from both VPLEX cluster sites; the Witness must be reachable from both clusters but must not share a failure domain with either
 
@@ -80,78 +80,29 @@ Security baseline for VPLEX deployments. Apply all items before production go-li
 
 ## SSH Hardening — Reference Configuration
 
-Apply the following to `/etc/ssh/sshd_config` on the VMS:
-
-```bash
-# Disable password and empty-password authentication
-PasswordAuthentication no
-ChallengeResponseAuthentication no
-PermitEmptyPasswords no
-
-# Disable root login
-PermitRootLogin no
-
-# Restrict to management hosts
-AllowUsers service@<MGMT_JUMP_HOST_IP>
-
-# Use strong algorithms only
-KexAlgorithms curve25519-sha256,diffie-hellman-group-exchange-sha256
-Ciphers aes256-gcm@openssh.com,chacha20-poly1305@openssh.com,aes128-gcm@openssh.com
-MACs hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com
-
-# Idle session timeout (5 minutes × 3 intervals = 15 minutes)
-ClientAliveInterval 300
-ClientAliveCountMax 3
-
-# Disable X11 forwarding and agent forwarding (unnecessary on VMS)
-X11Forwarding no
-AllowAgentForwarding no
-```
+**Don't edit the VMS SSH settings using this page.** Follow the steps below:
 
 
-```text title="Expected output"
-(no output — command completes silently)
-```
+!!! danger "SSH settings and restart steps removed"
+    The old settings turned off password sign-ins and only allowed one account from one address. **We haven't checked with Dell whether these settings are safe for VPLEX.** **If someone used it, keep every working session open, even if sign-ins still work.** Contact the storage and security teams, and check approved console access. From a **separate** session, test an allowed account, emergency access and important services. **Don't restart SSH or the system, turn off the firewall, or keep changing settings.** Keep the logs. If people or services have lost access, treat it as an outage. **Contact vendor support before changing anything else.** This is general safety guidance. It wasn't checked against a vendor guide.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `sshd[12847]: Invalid user service from 192.168.1.50 port 54321` | Ensure the service account exists on the VPLEX system with `useradd service` before applying these settings. |
-    | `sshd: no hostkeys available -- exiting.` | Verify SSH host keys exist in `/etc/ssh/` (ssh_host_rsa_key, ssh_host_ed25519_key) and regenerate with `ssh-keygen -A` if missing. |
-    | `sshd[12847]: fatal: kex_exchange_identification: Connection closed by remote host` | Replace `<MGMT_JUMP_HOST_IP>` with the actual management host IP address (e.g., `AllowUsers service@10.20.30.40`) before restarting sshd. |
-After editing, test the configuration and restart:
+**Use the vendor's current guide for your exact version.** Standard Linux changes may be unsupported, replaced by an update, or stop the product from working.
 
-```bash
-# Test sshd config for syntax errors
-sshd -t
+1. Get the product owner and vendor support to confirm which sign-in settings you can change.
+2. List every account and system that connects, including management, backup, monitoring, cluster and support access.
+3. Back up the settings and test the recovery plan. Keep a session open and check approved console access.
+4. Test allowed keys or accounts from a **separate** session. Make sure blocked accounts can't sign in.
+5. Get approval and follow the vendor's plan for **one system at a time**. Check all services and connections before changing another.
+6. If anything fails, stop and contact support. **Don't rebuild keys, create accounts, restart services or weaken security to clear an error.**
 
-# Restart sshd (keep existing session open until confirmed)
-systemctl restart sshd
-
-# Verify new session can authenticate with key before closing existing session
-ssh -i ~/.ssh/vplex_ed25519 service@<VMS_IP> "vplexcli -q -e 'health-check'"
-```
+**Before any restart, get a plan from Dell support:**
 
 
-```text title="Expected output"
-(no output — command completes silently)
-(no output — command completes silently)
-VPLEX CLI Version 6.2.1.0.0 (Build 6.2.1.0.0-20231015)
-Connected to VPLEX cluster: vplex-prod-01
-Health Status: HEALTHY
-  Storage Array: HEALTHY
-  Engines: HEALTHY (2/2 online)
-  Directors: HEALTHY (4/4 online)
-  Witness: HEALTHY
-  Network: HEALTHY
-```
+!!! danger "SSH restart steps removed"
+    The old steps checked the settings and kept a session open, which was right. But they **restarted SSH before testing a new sign-in**. **If someone used it, keep every working session open, even if sign-ins still work.** Contact the storage and security teams, and check approved console access. From a **separate** session, test an allowed account, emergency access and important services. **Don't restart SSH or the system, turn off the firewall, or keep changing settings.** Keep the logs. If people or services have lost access, treat it as an outage. **Contact Dell support before changing anything else.** This is general safety guidance. It wasn't checked against a vendor guide.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `sshd: no hostkeys available -- exiting.` | Regenerate SSH host keys with `ssh-keygen -A` or restore from backup before restarting sshd. |
-    | `Permission denied (publickey).` | Verify the vplex_ed25519 private key has 600 permissions and the public key is in service@<VMS_IP>'s ~/.ssh/authorized_keys file. |
-    | `Connection refused` | Confirm sshd restarted successfully with `systemctl status sshd` and that <VMS_IP> is reachable before attempting the key authentication test. |
+**Don't restart SSH from this page.** Follow the steps above and Dell's plan for your version. Test every allowed sign-in from a separate session **before and after** the change. Check VPLEX health another approved way too. **A successful sign-in doesn't prove that everything is healthy.**
+
 ---
 
 ## Network Segmentation

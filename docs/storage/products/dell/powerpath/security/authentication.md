@@ -70,7 +70,7 @@ Policy saved to /etc/powermt.custom
     | Error | Fix |
     |---|---|
     | `powermt: Command not found` | Install EMC PowerPath package with `apt-get install emc-powerpath` or `yum install EMCpower.LINUX` depending on your distribution. |
-    | `Permission denied (publickey,password)` | Verify SSH key is loaded with `ssh-add` or use password authentication; check that root login is enabled in `/etc/ssh/sshd_config`. |
+    | `Permission denied (publickey,password)` | **Don't turn on root sign-ins or use a password to get around this error.** Check the server, account, key and allowed sign-in methods with the server's owner. Use approved console access if you need it. |
     | `powermt: Unable to connect to Symmetrix` | Confirm the storage array is reachable and PowerPath daemon is running with `systemctl status powerpath`. |
 ### Sudo-Based Access (Recommended)
 
@@ -164,6 +164,10 @@ storage-admins:x:1003:svc-storage,admin-user,storage-ops-user
 
 Hosts running PowerPath should enforce SSH key authentication and disable password-based SSH login for root:
 
+
+!!! danger "These settings could lock people out"
+    **Don't copy this example straight to a live server.** The password setting applies to **every account, not just root**. Check the server's full SSH settings and test every needed key from a separate session. Include automation, backups and emergency access. Keep a session open and check approved console access. Run `sudo sshd -t`, get approval, and plan how to undo the change. This is general safety guidance. It wasn't checked against a vendor guide.
+
 ```bash
 # /etc/ssh/sshd_config
 PermitRootLogin prohibit-password
@@ -179,7 +183,7 @@ PasswordAuthentication no
     | Error | Fix |
     |---|---|
     | `sshd[12345]: error: Permissions denied (publickey).` | Ensure your public key is added to `/root/.ssh/authorized_keys` before disabling password authentication. |
-    | `sshd: no hostkeys available -- exiting.` | Generate SSH host keys with `ssh-keygen -A` before restarting sshd. |
+    | `sshd: no hostkeys available -- exiting.` | **Don't create new keys straight away.** Find out why they're missing, and tell the security team if you didn't expect this. Changing server keys changes the server's identity. Keep a session open and get help from the server team. |
 This ensures that interactive root access requires a managed SSH key, reducing the risk of credential-based attacks on hosts with privileged PowerPath access.
 
 ---

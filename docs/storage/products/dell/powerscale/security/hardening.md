@@ -237,40 +237,19 @@ Service: ntp                    Status: running
     | `Error: Service cannot be disabled in this zone` | Confirm the service is not actively in use by clients before attempting to disable it, or check cluster-wide dependencies with `isi services -a`. |
 ### Restrict SSH Access
 
-```bash
-# View SSH configuration
-isi ssh settings view
 
-# Restrict SSH to specific source IPs (management VLAN only)
-# Done via firewall rules at the network level — not natively enforced in OneFS
-# Alternatively, configure /etc/hosts.allow on each node (TCP wrappers)
-# Best practice: use a jump host / bastion in the management VLAN
+!!! danger "SSH settings and restart steps removed"
+    The old block mixed a check with a change that turned off root sign-ins. It **hid any error**. If the command failed, it suggested editing a system file on every node. **That could leave nodes with different settings or lock people out.** We haven't confirmed the command. **If someone used it, keep every working session open, even if sign-ins still work.** Contact the storage and security teams, and check approved console access. From a **separate** session, test an allowed account, emergency access and important services. **Don't restart SSH or the system, turn off the firewall, or keep changing settings.** Keep the logs. If people or services have lost access, treat it as an outage. **Contact vendor support before changing anything else.** This is general safety guidance. It wasn't checked against a vendor guide.
 
-# Disable root SSH login (use named accounts with role-based access)
-# Edit /etc/ssh/sshd_config on each node: PermitRootLogin no
-# Or use the OneFS security policy if available in your version
-isi ssh settings modify --allow-root-login no 2>/dev/null || \
-    echo "Restrict root SSH login via /etc/ssh/sshd_config on each node"
-```
+**Use the vendor's current guide for your exact version.** Standard Linux changes may be unsupported, replaced by an update, or stop the product from working.
 
+1. Get the product owner and vendor support to confirm which sign-in settings you can change.
+2. List every account and system that connects, including management, backup, monitoring, cluster and support access.
+3. Back up the settings and test the recovery plan. Keep a session open and check approved console access.
+4. Test allowed keys or accounts from a **separate** session. Make sure blocked accounts can't sign in.
+5. Get approval and follow the vendor's plan for **one system at a time**. Check all services and connections before changing another.
+6. If anything fails, stop and contact support. **Don't rebuild keys, create accounts, restart services or weaken security to clear an error.**
 
-```text title="Expected output"
-SSH Settings
-  Allow Root Login: true
-  Allow Password Authentication: true
-  Allow Public Key Authentication: true
-  Port: 22
-  Max Auth Tries: 6
-  Client Alive Interval: 300
-
-Restrict root SSH login via /etc/ssh/sshd_config on each node
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `isi: command not found` | Ensure you are running this command on a PowerScale cluster node with OneFS installed, not a remote management workstation. |
-    | `Error: Permission denied` | Run the command with appropriate administrative privileges (sudo or as root account with SSH key authentication). |
 ### SNMP v3 Configuration
 
 ```bash

@@ -1578,13 +1578,10 @@ chmod 600 ~/.ssh/authorized_keys
     |---|---|
     | `Permission denied (publickey).` | Verify the authorized_keys file has 600 permissions and ~/.ssh has 700 permissions using `ls -la ~/.ssh/`. |
     | `bash: ~/.ssh/authorized_keys: Permission denied` | Run `chmod 600 ~/.ssh/authorized_keys` to make the file writable by the current user. |
-Harden `/etc/ssh/sshd_config`:
+Check `/etc/ssh/sshd_config`. **Only run this after testing every needed sign-in method, with a session open and approved console access checked.** `&&` stops the next command if the settings check fails. **Settings with no errors can still lock people out.** Straight afterwards, test each allowed account in a **new** session, including automation and emergency access:
 ```bash
-# Validate sshd_config syntax before restarting
-sshd -t
-
-# Apply the new configuration
-systemctl reload sshd
+# Reload only if the settings check passes
+sudo sshd -t && sudo systemctl reload sshd
 ```
 
 

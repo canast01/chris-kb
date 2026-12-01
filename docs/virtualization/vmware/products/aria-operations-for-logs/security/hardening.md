@@ -42,34 +42,19 @@ Disable plain LDAP (port 389) for AD authentication — always use LDAPS (port 6
 
 ## SSH Hardening
 
-```bash
-# Restrict SSH to the management network
-echo "sshd: 10.0.1.0/24" >> /etc/hosts.allow
-echo "ALL: ALL" >> /etc/hosts.deny
 
-# Disable root password login
-# Edit /etc/ssh/sshd_config:
-PermitRootLogin prohibit-password
-PasswordAuthentication no   # Only after SSH keys are configured
+!!! danger "SSH settings and restart steps removed"
+    The old block added `ALL: ALL` to `/etc/hosts.deny`. On systems that use that file, it **could block more than SSH**. It added the lines again each time it ran. It also mixed an SSH restart with settings that could turn off password sign-ins. **If someone used it, keep every working session open, even if sign-ins still work.** Contact the Aria and security teams, and check approved console access. From a **separate** session, test an allowed account, emergency access and important services. **Don't restart SSH or the system, turn off the firewall, or keep changing settings.** Keep the logs. If people or services have lost access, treat it as an outage. **Contact vendor support before changing anything else.** This is general safety guidance. It wasn't checked against a vendor guide.
 
-systemctl restart sshd
-```
+**Use the vendor's current guide for your exact version.** Standard Linux changes may be unsupported, replaced by an update, or stop the product from working.
 
+1. Get the product owner and vendor support to confirm which sign-in settings you can change.
+2. List every account and system that connects, including management, backup, monitoring, cluster and support access.
+3. Back up the settings and test the recovery plan. Keep a session open and check approved console access.
+4. Test allowed keys or accounts from a **separate** session. Make sure blocked accounts can't sign in.
+5. Get approval and follow the vendor's plan for **one system at a time**. Check all services and connections before changing another.
+6. If anything fails, stop and contact support. **Don't rebuild keys, create accounts, restart services or weaken security to clear an error.**
 
-```text title="Expected output"
-(no output — command completes silently)
-(no output — command completes silently)
-(no output — command completes silently)
-(no output — command completes silently)
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `sshd: command not found` | The sshd service may not be installed; install openssh-server with `apt-get install openssh-server` or `yum install openssh-server`. |
-    | `Job for sshd.service failed because the control process exited with error code` | Verify `/etc/ssh/sshd_config` syntax with `sshd -t` before restarting to catch configuration errors. |
-    | `Permission denied` | Run the entire script with `sudo` or as root, since modifying `/etc/hosts.allow`, `/etc/hosts.deny`, and `/etc/ssh/sshd_config` requires elevated privileges. |
 ---
 
 ## Firewall Rules

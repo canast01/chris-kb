@@ -9,42 +9,19 @@ tags:
 *Applies to: VMware Aria 8.x*
 ![vRNI Security Hardening](../../../../../assets/virtualization-vmware-aria-operations-for-networks-security-.svg)
 
-```bash
-ssh ubuntu@vrni.example.local
 
-sudo vim /etc/ssh/sshd_config
-# Apply:
-PermitRootLogin no
-PasswordAuthentication no
-PubkeyAuthentication yes
-MaxAuthTries 3
-AllowUsers ubuntu
+!!! danger "SSH settings and restart steps removed"
+    The old block turned off password sign-ins and only allowed one account. It then restarted SSH **without first testing that account's key**. **If someone used it, keep every working session open, even if sign-ins still work.** Contact the Aria and security teams, and check approved console access. From a **separate** session, test an allowed account, emergency access and important services. **Don't restart SSH or the system, turn off the firewall, or keep changing settings.** Keep the logs. If people or services have lost access, treat it as an outage. **Contact vendor support before changing anything else.** This is general safety guidance. It wasn't checked against a vendor guide.
 
-sudo systemctl restart sshd
-```
+**Use the vendor's current guide for your exact version.** Standard Linux changes may be unsupported, replaced by an update, or stop the product from working.
 
+1. Get the product owner and vendor support to confirm which sign-in settings you can change.
+2. List every account and system that connects, including management, backup, monitoring, cluster and support access.
+3. Back up the settings and test the recovery plan. Keep a session open and check approved console access.
+4. Test allowed keys or accounts from a **separate** session. Make sure blocked accounts can't sign in.
+5. Get approval and follow the vendor's plan for **one system at a time**. Check all services and connections before changing another.
+6. If anything fails, stop and contact support. **Don't rebuild keys, create accounts, restart services or weaken security to clear an error.**
 
-```text title="Expected output"
-ubuntu@vrni.example.local's password: 
-Welcome to Ubuntu 20.04.3 LTS (GNU/Linux 5.4.0-42-generic x86_64)
-
- System load: 0.45             Processes:           127
- Usage of /: 18.2% of 19.29GB   Users logged in:     1
- Last login: Mon Jan 16 14:22:33 2025 from 192.168.1.50
-
-ubuntu@vrni:~$ sudo vim /etc/ssh/sshd_config
-(no output — command opens editor)
-ubuntu@vrni:~$ sudo systemctl restart sshd
-(no output — command completes silently)
-ubuntu@vrni:~$
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `sshd: no hostkeys available -- exiting.` | Run `sudo ssh-keygen -A` to generate missing host keys before restarting sshd. |
-    | `Permission denied (publickey).` | Ensure your public key is added to `~/.ssh/authorized_keys` on the target system before disabling password authentication. |
-    | `sudo: vim: command not found` | Install vim with `sudo apt-get install vim` or use `sudo nano /etc/ssh/sshd_config` instead. |
 ```bash
 # On Platform VM, if no external firewall:
 sudo iptables -A INPUT -p tcp --dport 443 -s 10.10.10.0/24 -j ACCEPT

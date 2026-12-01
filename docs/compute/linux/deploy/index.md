@@ -552,11 +552,10 @@ X11Forwarding no
     | `sshd: no hostkeys available -- exiting.` | Ensure SSH host keys exist in `/etc/ssh/` before applying these settings; regenerate with `ssh-keygen -A` if missing. |
     | `sshd_config: line X: Bad cipher type 'aes256-gcm@openssh.com'` | Verify your OpenSSH version supports the specified ciphers; use `ssh -Q cipher` to list available options and adjust accordingly. |
     | `AllowGroups: no such group 'sshusers'` | Create the required groups with `groupadd sshusers` and `groupadd wheel` before applying the configuration, or use existing groups. |
-Validate the configuration and restart:
+**Only run this after testing every needed sign-in method, with a session open and approved console access checked.** `&&` stops the next command if the settings check fails. **Settings with no errors can still lock people out.** Straight afterwards, test each allowed account in a **new** session, including automation and emergency access:
 
 ```bash
-sshd -t
-systemctl restart sshd
+sudo sshd -t && sudo systemctl reload sshd
 ```
 
 

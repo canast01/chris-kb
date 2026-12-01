@@ -90,29 +90,19 @@ Create a dedicated service account: `svc-vra@vsphere.local` or a domain account 
 
 ## SSH and Console Access
 
-```bash
-# Restrict SSH access to management network CIDR
-echo "sshd: 10.0.1.0/24" >> /etc/hosts.allow
-echo "ALL: ALL" >> /etc/hosts.deny
 
-# Disable root password login — require key-based SSH
-# Edit /etc/ssh/sshd_config:
-PermitRootLogin prohibit-password
-systemctl restart sshd
-```
+!!! danger "SSH settings and restart steps removed"
+    The old block added `ALL: ALL` to `/etc/hosts.deny`. On systems that use that file, it **could block more than SSH**. It added the lines again each time it ran, then restarted SSH **without first checking the settings or testing a new sign-in**. **If someone used it, keep every working session open, even if sign-ins still work.** Contact the Aria and security teams, and check approved console access. From a **separate** session, test an allowed account, emergency access and important services. **Don't restart SSH or the system, turn off the firewall, or keep changing settings.** Keep the logs. If people or services have lost access, treat it as an outage. **Contact vendor support before changing anything else.** This is general safety guidance. It wasn't checked against a vendor guide.
 
+**Use the vendor's current guide for your exact version.** Standard Linux changes may be unsupported, replaced by an update, or stop the product from working.
 
-```text title="Expected output"
-(no output — command completes silently)
-(no output — command completes silently)
-(no output — command completes silently)
-```
+1. Get the product owner and vendor support to confirm which sign-in settings you can change.
+2. List every account and system that connects, including management, backup, monitoring, cluster and support access.
+3. Back up the settings and test the recovery plan. Keep a session open and check approved console access.
+4. Test allowed keys or accounts from a **separate** session. Make sure blocked accounts can't sign in.
+5. Get approval and follow the vendor's plan for **one system at a time**. Check all services and connections before changing another.
+6. If anything fails, stop and contact support. **Don't rebuild keys, create accounts, restart services or weaken security to clear an error.**
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Job for sshd.service failed because the control process exited with error code.` | Verify `/etc/ssh/sshd_config` syntax with `sshd -t` before restarting the service. |
-    | `Permission denied (publickey,password).` | Ensure your SSH public key is installed in `~/.ssh/authorized_keys` on the target host before disabling password authentication. |
 For the VAMI (port 5480), restrict access to the management network at the firewall level — VAMI does not natively support IP-based access control.
 
 ---

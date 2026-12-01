@@ -41,7 +41,7 @@ dcnm-dc1:~#
     |---|---|
     | `passwd: Authentication token manipulation error` | Ensure the root filesystem is not mounted read-only and SELinux is not blocking password changes; run `mount -o remount,rw /` if needed. |
     | `usermod: user 'dcnm' does not exist` | Verify the dcnm OS account exists on this DCNM appliance version with `id dcnm` before attempting to lock it. |
-    | `Permission denied (publickey,password)` | Confirm SSH root login is enabled in `/etc/ssh/sshd_config` (PermitRootLogin yes) and restart sshd with `systemctl restart sshd`. |
+    | `Permission denied (publickey,password)` | **Don't turn on root sign-ins or restart SSH.** Check the server, account, key and allowed sign-in methods with its owner. Use approved console access if you need it. Contact Cisco support before changing settings. |
 ```bash
 cat > /etc/issue.net << 'EOF'
 WARNING: This system is for authorized use only.

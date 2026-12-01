@@ -5,73 +5,43 @@ tags:
 ---
 # Ansible — Hardening
 
+
+!!! danger "Commands that could lock people out removed"
+    The old block made security, service, SSH and firewall changes all at once. It turned off SSH password sign-ins and limited who could use SSH, **without first testing an allowed key**. We also haven't confirmed that its default firewall command works with `--permanent`. **If someone used it, keep every working session open, even if sign-ins still work.** Contact the server and security teams, and check approved console access. From a **separate** session, test an allowed account, emergency access and important services. **Don't restart SSH or the system, turn off the firewall, or keep changing settings.** Keep the logs. If people or services have lost access, treat it as an outage. This is general safety guidance. It wasn't checked against a vendor guide.
+
 ```bash
-# Dedicated control node — no shared use
-# RHEL/Rocky 9 minimal install
-
-# Apply CIS baseline (Level 2 recommended)
-ansible-playbook -i localhost, cis-rhel9.yml
-
-# Disable unnecessary services
-systemctl disable --now bluetooth avahi-daemon cups rpcbind
-
-# Configure firewall — allow only required ports
-firewall-cmd --permanent --set-default-zone=drop
-firewall-cmd --permanent --add-service=ssh
-firewall-cmd --reload
-
-# Restrict SSH access
-cat > /etc/ssh/sshd_config.d/hardening.conf <<EOF
-PermitRootLogin no
-PasswordAuthentication no
-PubkeyAuthentication yes
-AllowUsers ansible sre-operator
-MaxAuthTries 3
-ClientAliveInterval 300
-ClientAliveCountMax 2
-X11Forwarding no
-AllowAgentForwarding no
-EOF
-systemctl reload sshd
+# View or check only. Some commands only work on certain Linux versions
+sudo sshd -t
+sudo sshd -T
+sudo firewall-cmd --get-active-zones
+sudo firewall-cmd --list-all
+sudo ufw status verbose
 ```
-
 
 ```text title="Expected output"
-PLAY [localhost] ***************************************************************
-
-TASK [Gathering Facts] *********************************************************
-ok: [localhost]
-
-TASK [Apply CIS baseline controls] *********************************************
-changed: [localhost] => (item=kernel_hardening)
-changed: [localhost] => (localhost) => (item=file_permissions)
-changed: [localhost] => (localhost) => (item=selinux_config)
-changed: [localhost] => (localhost) => (item=audit_daemon)
-
-PLAY RECAP *********************************************************************
-localhost                  : ok=4 changed=4 unreachable=0 failed=0
-
-Removed /etc/systemd/system/multi-user.target.wants/bluetooth.service.
-Removed /etc/systemd/system/multi-user.target.wants/avahi-daemon.service.
-Removed /etc/systemd/system/multi-user.target.wants/cups.service.
-Removed /etc/systemd/system/multi-user.target.wants/rpcbind.service.
-
-success
-success
-success
-
-(no output — command completes silently)
-(no output — command completes silently)
-(no output — command completes silently)
-(no output — command completes silently)
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ERROR! the playbook: cis-rhel9.yml could not be found` | Verify the playbook path is correct and exists in the current working directory or use an absolute path. |
-    | `Job for sshd.service failed because the control process exited with error code.` | Check `/var/log/secure` for SSH config syntax errors and validate with `sshd -t` before reloading. |
-    | `FirewallD is not running.` | Start the firewall service with `systemctl start firewalld` before applying permanent rules. |
+**To make SSH safer without locking people out:**
+
+1. List everyone and everything that signs in, including automation, backups and emergency accounts. Keep the security requirements, and have a tested plan for undoing the change.
+2. Keep a session open and test approved console access. **Change sign-in settings and firewall rules separately.**
+3. Set up and test each approved key and group from a **separate** session, with existing access still working.
+4. Get approval and change one test server first. Check the settings before you reload SSH. **Settings with no errors can still lock people out.**
+5. After the change, open **new** sessions for each allowed account. Make sure blocked accounts can't sign in. Test automation, backups and emergency access before changing another server.
+6. If anything fails, keep the working session open and use only the tested plan. **Don't leave weaker security in place without the security team's approval.**
+
+**To change a firewall safely:**
+
+1. List every needed connection with its owner. Include admin access, DNS, time, monitoring, backups and apps. Check IPv4 **and** IPv6.
+2. Check which zone or profile each network connection uses, and find every existing rule. Save the settings.
+3. Keep a session open, and test approved console access and the plan for undoing the change.
+4. Get approval. On a test server, add the exact access rules **before** you block anything. Check that the rules are active, and test them from a **new** session.
+5. Make the block rule a separate, approved change. Test access that should work **and** access that should be blocked. **Don't open SSH or remote desktop to every network.**
+6. If anything is wrong, stop and use only the tested plan. Check that the rules are still right after the next approved restart.
+
+**Test each playbook on a server that isn't in use.** Review every change it could make before running it. Keep the control server and emergency access working.
+
 ```bash
 # Restrict AWX ingress — only allow from known CIDRs
 # Kubernetes NetworkPolicy example

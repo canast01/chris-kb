@@ -69,34 +69,31 @@ Add-MpPreference -AttackSurfaceReductionRules_Ids 5BEB7EFE-FD9A-4556-801D-275E5F
 (Get-MpPreference).AttackSurfaceReductionRules_Ids |
   ForEach-Object { "$_ : $((Get-MpPreference).AttackSurfaceReductionRules_Actions)" }
 ```
+
+!!! danger "Windows firewall commands removed"
+    The old block changed the default to block incoming connections **before adding the remote desktop rule**. Its warning to check remote access first was right, but the commands didn't follow it. **If someone used it, keep every working session open, even if sign-ins still work.** Contact the Windows and security teams, and check approved console access. From a **separate** session, test an allowed account, emergency access and important services. **Don't restart SSH or the system, turn off the firewall, or keep changing settings.** Keep the logs. If people or services have lost access, treat it as an outage. This is general safety guidance. It wasn't checked against a vendor guide.
+
 ```powershell
-# Enable firewall on all profiles
-Set-NetFirewallProfile -Profile Domain,Private,Public -Enabled True
-
-# WARNING: confirm the rules you need for remote access (RDP, WinRM) exist and work first.
-# Set default inbound to block, outbound to allow
-Set-NetFirewallProfile -Profile Domain,Private,Public `
-  -DefaultInboundAction Block -DefaultOutboundAction Allow
-
-# Allow RDP from management network only
-New-NetFirewallRule -DisplayName "RDP - Management Network" `
-  -Direction Inbound -Protocol TCP -LocalPort 3389 `
-  -RemoteAddress 10.10.10.0/24 -Action Allow -Profile Domain
-
-# Allow SMB from specific subnets only
-New-NetFirewallRule -DisplayName "SMB - Internal" `
-  -Direction Inbound -Protocol TCP -LocalPort 445 `
-  -RemoteAddress 10.0.0.0/8 -Action Allow -Profile Domain
-
-# Block SMB from outside (public profile)
-New-NetFirewallRule -DisplayName "Block SMB Public" `
-  -Direction Inbound -Protocol TCP -LocalPort 445 `
-  -Action Block -Profile Public
-
-# Export current firewall rules
-Get-NetFirewallRule | Where-Object {$_.Enabled -eq "True"} |
-  Export-Csv C:\temp\firewall-rules.csv -NoTypeInformation
+# View only
+Get-NetFirewallProfile | Format-Table Name, Enabled, DefaultInboundAction
+Get-NetConnectionProfile | Format-Table Name, NetworkCategory
 ```
+
+```text title="Expected output"
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
+```
+
+**To change a firewall safely:**
+
+1. List every needed connection with its owner. Include admin access, DNS, time, monitoring, backups and apps. Check IPv4 **and** IPv6.
+2. Check which zone or profile each network connection uses, and find every existing rule. Save the settings.
+3. Keep a session open, and test approved console access and the plan for undoing the change.
+4. Get approval. On a test server, add the exact access rules **before** you block anything. Check that the rules are active, and test them from a **new** session.
+5. Make the block rule a separate, approved change. Test access that should work **and** access that should be blocked. **Don't open SSH or remote desktop to every network.**
+6. If anything is wrong, stop and use only the tested plan. Check that the rules are still right after the next approved restart.
+
+**Before you block incoming connections:** check RDP, WinRM, management agents, file sharing, backups and cluster traffic. Check Group Policy too, because it can change or replace these rules.
+
 ```powershell
 # Set PowerShell execution policy — RemoteSigned minimum
 Set-ExecutionPolicy RemoteSigned -Scope LocalMachine -Force

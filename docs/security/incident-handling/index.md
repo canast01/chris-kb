@@ -86,26 +86,20 @@ Get-NetAdapter | Disable-NetAdapter -Confirm:$false
 # Contact network team to port-isolate the switch port
 ```
 
-```bash
-# Linux — drop all traffic except management (use with caution)
-iptables -I INPUT -s <mgmt-ip> -j ACCEPT
-iptables -I OUTPUT -d <mgmt-ip> -j ACCEPT
-iptables -P INPUT DROP
-iptables -P OUTPUT DROP
-iptables -P FORWARD DROP
-```
 
+!!! danger "Linux isolation commands removed"
+    The old block allowed one management address, then dropped other **IPv4** traffic. This could also block traffic **inside the computer** and stop evidence collection. **It didn't change IPv6 rules**, so it might not have isolated the computer. **If someone used it, let the security team lead straight away.** Don't remove the rules, restart the computer, or assume it's isolated. Keep the logs and any working session. If people or services are affected, include the incident in your outage response.
 
-```text title="Expected output"
-(no output — command completes silently)
-```
+**To isolate a computer during an attack:**
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `iptables: No chain/target/match by that name` | Ensure iptables is installed and the kernel module is loaded with `modprobe ip_tables`. |
-    | `iptables: Permission denied` | Run the commands with `sudo` or as root; iptables requires elevated privileges. |
-    | `Bad argument '<mgmt-ip>'` | Replace `<mgmt-ip>` with an actual IP address (e.g., `192.168.1.100`) before executing the script. |
+1. **Contact the security team straight away.** Don't wait for this page if the attack could spread. Let the team choose the fastest approved way to contain it.
+2. Use an approved, tested security or network tool. Cover IPv4, IPv6, every network connection, and VPN and cloud access.
+3. The team should collect important evidence safely. **Don't delay urgent containment unless they tell you to.** Don't delete files, restart the computer or turn it off unless they tell you to.
+4. Check that access needed for the response still works, and that **all other traffic is really blocked**. Test from another system.
+5. Check important services with their owners. Let the security team decide when it's safe to reconnect the computer.
+
+This is general safety guidance. Your approved incident plan and the security team's instructions come first.
+
 **CyberArk — rotate or suspend compromised accounts immediately:**
 1. CyberArk PVWA → Accounts → locate account → Change password (immediate rotation)
 2. For suspected account compromise: suspend account in AD and rotate all credentials

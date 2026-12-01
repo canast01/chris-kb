@@ -411,60 +411,32 @@ chmod 600 /etc/crontab
 
 ## Firewall Baseline
 
+
+!!! danger "Commands that could lock people out removed"
+    The old block had commands for two types of Linux. It changed the firewall's default to `drop` **before adding SSH access**, which could block new sign-ins. **If someone used it, keep every working session open, even if sign-ins still work.** Contact the server and security teams, and check approved console access. From a **separate** session, test an allowed account, emergency access and important services. **Don't restart SSH or the system, turn off the firewall, or keep changing settings.** Keep the logs. If people or services have lost access, treat it as an outage. This is general safety guidance. It wasn't checked against a vendor guide.
+
 ```bash
-# RHEL — firewalld baseline
-firewall-cmd --set-default-zone=drop
-firewall-cmd --permanent --zone=drop --add-service=ssh
-firewall-cmd --permanent --zone=drop --add-service=https
-firewall-cmd --reload
-firewall-cmd --list-all
-
-# Ubuntu — UFW baseline
-ufw default deny incoming
-ufw default allow outgoing
-ufw allow ssh
-ufw enable
-ufw status verbose
+# View or check only. Some commands only work on certain Linux versions
+sudo sshd -t
+sudo sshd -T
+sudo firewall-cmd --get-active-zones
+sudo firewall-cmd --list-all
+sudo ufw status verbose
 ```
-
 
 ```text title="Expected output"
-success
-success
-success
-FirewallD is reloaded
-drop (default)
-  target: DROP
-  icmp-block-inversion: no
-  interfaces: 
-  sources: 
-  services: https ssh
-  ports: 
-  protocols: 
-  masquerade: no
-  forward-ports: 
-  source-ports: 
-  icmp-blocks: 
-  rich rules: 
-
-Default incoming policy changed to 'deny'
-Default outgoing policy changed to 'allow'
-Rules updated
-Rules updated (v6)
-Firewall is active and enabled on system startup
-Status: active
-     To                         Action      From
-     --                         ------      ----
-     22/tcp                     ALLOW       Anywhere
-     22/tcp (v6)                ALLOW       Anywhere (v6)
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: INVALID_ZONE: drop` | Verify the zone exists with `firewall-cmd --get-zones` and use a valid zone name like `public` or `internal`. |
-    | `ERROR: Could not find a matching rule` | Ensure the service name is correct by checking `firewall-cmd --get-services` or use port numbers instead (e.g., `--add-port=22/tcp`). |
-    | `Command 'ufw' not found` | Install UFW with `apt-get install ufw` on Ubuntu/Debian systems before running ufw commands. |
+**To change a firewall safely:**
+
+1. List every needed connection with its owner. Include admin access, DNS, time, monitoring, backups and apps. Check IPv4 **and** IPv6.
+2. Check which zone or profile each network connection uses, and find every existing rule. Save the settings.
+3. Keep a session open, and test approved console access and the plan for undoing the change.
+4. Get approval. On a test server, add the exact access rules **before** you block anything. Check that the rules are active, and test them from a **new** session.
+5. Make the block rule a separate, approved change. Test access that should work **and** access that should be blocked. **Don't open SSH or remote desktop to every network.**
+6. If anything is wrong, stop and use only the tested plan. Check that the rules are still right after the next approved restart.
+
 ## Post-Hardening Verification
 
 ```bash

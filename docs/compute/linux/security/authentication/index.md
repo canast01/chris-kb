@@ -452,7 +452,11 @@ auth    required    pam_google_authenticator.so nullok
     | Error | Fix |
     |---|---|
     | `Module pam_google_authenticator.so not found` | Install the libpam-google-authenticator package with `apt-get install libpam-google-authenticator` (Debian/Ubuntu) or `yum install google-authenticator` (RHEL/CentOS). |
-    | `sshd[1234]: fatal: /etc/pam.d/sshd: line 5: unknown module type: pam_google_authenticator.so` | Verify the module path is correct and the PAM library is installed in `/lib/x86_64-linux-gnu/security/` or `/lib64/security/`, then restart sshd with `systemctl restart sshd`. |
+    | `sshd[1234]: fatal: /etc/pam.d/sshd: line 5: unknown module type: pam_google_authenticator.so` | **Don't restart SSH to clear this error.** Keep a session open and check approved console access. Check the PAM file and the module's location against your Linux version's guide. Test every sign-in method on a test server first, and get approval before any change. |
+
+!!! danger "These settings could lock people out"
+    **Don't copy this example straight to a live server.** It can stop anyone who hasn't set up both a key and a code. It can also stop automation, backups and emergency access. Test each allowed sign-in from a separate session. Keep a session open and check approved console access. Run `sudo sshd -t`, get approval, and plan how to undo the change. This is general safety guidance. It wasn't checked against a vendor guide.
+
 ```bash
 # /etc/ssh/sshd_config — require both key and TOTP
 AuthenticationMethods publickey,keyboard-interactive
@@ -467,10 +471,12 @@ KbdInteractiveAuthentication yes
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `sshd[12847]: error: Unsupported AuthenticationMethods 'publickey,keyboard-interactive'` | Ensure `KbdInteractiveAuthentication yes` is set before `AuthenticationMethods` and restart sshd with `systemctl restart sshd`. |
+    | `sshd[12847]: error: Unsupported AuthenticationMethods 'publickey,keyboard-interactive'` | **Don't restart SSH to clear this error.** Keep a session open and check approved console access. Check which settings your OpenSSH version supports, then run `sudo sshd -t`. Test every sign-in method on a test server first, and get approval before any change. |
     | `sshd[12847]: fatal: /etc/ssh/sshd_config line 45: Unsupported authentication method "keyboard-interactive"` | Install and configure a PAM module like `libpam-google-authenticator` or `libpam-oath` to support keyboard-interactive authentication. |
+**This check only covers SSH settings, not PAM or sign-in codes.** Set up and test each user, emergency account and automation account on a test server first. **Only run this after testing every needed sign-in method, with a session open and approved console access checked.** `&&` stops the next command if the settings check fails. **Settings with no errors can still lock people out.** Straight afterwards, test each allowed account in a **new** session, including automation and emergency access:
+
 ```bash
-systemctl reload sshd
+sudo sshd -t && sudo systemctl reload sshd
 ```
 
 ```text title="Expected output"

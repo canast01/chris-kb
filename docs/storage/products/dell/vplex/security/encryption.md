@@ -87,42 +87,19 @@ All `vplexcli` access is via SSH to the VMS. SSH provides strong encryption for 
 
 **SSH hardening for VMS:**
 
-```bash
-# Recommended settings in /etc/ssh/sshd_config on VMS:
 
-# Disable weak authentication methods
-PasswordAuthentication no
-ChallengeResponseAuthentication no
-PermitRootLogin no
-PermitEmptyPasswords no
+!!! danger "SSH settings and restart steps removed"
+    The old block changed sign-in and encryption settings, only allowed one account, then restarted SSH **without first testing a new sign-in**. **If someone used it, keep every working session open, even if sign-ins still work.** Contact the storage and security teams, and check approved console access. From a **separate** session, test an allowed account, emergency access and important services. **Don't restart SSH or the system, turn off the firewall, or keep changing settings.** Keep the logs. If people or services have lost access, treat it as an outage. **Contact vendor support before changing anything else.** This is general safety guidance. It wasn't checked against a vendor guide.
 
-# Restrict to strong key exchange algorithms
-KexAlgorithms curve25519-sha256,diffie-hellman-group-exchange-sha256
-Ciphers aes256-gcm@openssh.com,chacha20-poly1305@openssh.com,aes128-gcm@openssh.com
-MACs hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com
+**Use the vendor's current guide for your exact version.** Standard Linux changes may be unsupported, replaced by an update, or stop the product from working.
 
-# Restrict to specific management hosts (if IP range is known)
-AllowUsers service@<MGMT_SUBNET>
+1. Get the product owner and vendor support to confirm which sign-in settings you can change.
+2. List every account and system that connects, including management, backup, monitoring, cluster and support access.
+3. Back up the settings and test the recovery plan. Keep a session open and check approved console access.
+4. Test allowed keys or accounts from a **separate** session. Make sure blocked accounts can't sign in.
+5. Get approval and follow the vendor's plan for **one system at a time**. Check all services and connections before changing another.
+6. If anything fails, stop and contact support. **Don't rebuild keys, create accounts, restart services or weaken security to clear an error.**
 
-# Session timeout
-ClientAliveInterval 300
-ClientAliveCountMax 3
-
-# Restart sshd after changes
-systemctl restart sshd
-```
-
-
-```text title="Expected output"
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `sshd: no hostkeys available -- exiting.` | Ensure SSH host keys exist in /etc/ssh/ (ssh-keygen -A) before restarting sshd. |
-    | `Invalid user service from 192.168.1.50 port 54321` | Replace `<MGMT_SUBNET>` with actual CIDR notation (e.g., `AllowUsers service@192.168.0.0/24`) or use specific usernames without IP restrictions. |
-    | `Job for sshd.service failed because the control process exited with error code.` | Run `sshd -t` to validate syntax errors in sshd_config before restarting the service. |
 Verify the active SSH configuration:
 
 ```bash

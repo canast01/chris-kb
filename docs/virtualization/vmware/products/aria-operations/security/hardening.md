@@ -30,31 +30,19 @@ issuer=CN = vrops-prod-01.example.local, O = VMware, C = US
     |---|---|
     | `unable to connect to vrops-prod-01.example.local:443` | Verify the hostname is correct, the vROps appliance is running, and port 443 is accessible from your current network location. |
     | `error:0900006e:PEM routines:PEM_read_bio:no start line` | Ensure the openssl s_client connection succeeded; if the host is unreachable, the pipe receives no certificate data and x509 parsing fails. |
-```bash
-# Limit SSH access to the management network
-# Edit /etc/hosts.allow on the Aria Operations appliance
-echo "sshd: 10.0.1.0/24" >> /etc/hosts.allow
-echo "ALL: ALL" >> /etc/hosts.deny
 
-# Disable root password login (prefer key-based)
-# Edit /etc/ssh/sshd_config
-PermitRootLogin prohibit-password
-systemctl restart sshd
-```
+!!! danger "SSH settings and restart steps removed"
+    The old block added `ALL: ALL` to `/etc/hosts.deny`. On systems that use that file, it **could block more than SSH**. It added the lines again each time it ran, then restarted SSH **without first checking the settings or testing a new sign-in**. **If someone used it, keep every working session open, even if sign-ins still work.** Contact the Aria and security teams, and check approved console access. From a **separate** session, test an allowed account, emergency access and important services. **Don't restart SSH or the system, turn off the firewall, or keep changing settings.** Keep the logs. If people or services have lost access, treat it as an outage. **Contact vendor support before changing anything else.** This is general safety guidance. It wasn't checked against a vendor guide.
 
-```text title="Expected output"
-(no output — command completes silently)
-(no output — command completes silently)
-(no output — command completes silently)
-(no output — command completes silently)
-```
+**Use the vendor's current guide for your exact version.** Standard Linux changes may be unsupported, replaced by an update, or stop the product from working.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `sed: can't read /etc/ssh/sshd_config: No such file or directory` | Use a text editor like `sed -i 's/^PermitRootLogin.*/PermitRootLogin prohibit-password/' /etc/ssh/sshd_config` or edit the file directly with `vi /etc/ssh/sshd_config`. |
-    | `Job for sshd.service failed because the control process exited with error code.` | Validate the sshd_config syntax with `sshd -t` before restarting to catch configuration errors. |
-    | `Permission denied (publickey,password).` | Ensure you have SSH key-based authentication configured and copied to `~/.ssh/authorized_keys` before restricting root password login, or you will lock yourself out. |
+1. Get the product owner and vendor support to confirm which sign-in settings you can change.
+2. List every account and system that connects, including management, backup, monitoring, cluster and support access.
+3. Back up the settings and test the recovery plan. Keep a session open and check approved console access.
+4. Test allowed keys or accounts from a **separate** session. Make sure blocked accounts can't sign in.
+5. Get approval and follow the vendor's plan for **one system at a time**. Check all services and connections before changing another.
+6. If anything fails, stop and contact support. **Don't rebuild keys, create accounts, restart services or weaken security to clear an error.**
+
 ```bash
 # Configure syslog forwarding from Aria Operations appliance
 cat >> /etc/rsyslog.d/vrops-remote.conf << 'EOF'

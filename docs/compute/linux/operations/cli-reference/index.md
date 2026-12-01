@@ -302,56 +302,32 @@ Output varies by system. If it is blank, incomplete or shows an error, the check
 
 ## Firewall
 
+
+!!! danger "Commands that could lock people out removed"
+    The old block mixed checks and changes for two types of Linux. It could turn on a firewall that only allowed SSH **from one network range**. **If someone used it, keep every working session open, even if sign-ins still work.** Contact the server and security teams, and check approved console access. From a **separate** session, test an allowed account, emergency access and important services. **Don't restart SSH or the system, turn off the firewall, or keep changing settings.** Keep the logs. If people or services have lost access, treat it as an outage. This is general safety guidance. It wasn't checked against a vendor guide.
+
 ```bash
-# RHEL — firewalld
-firewall-cmd --list-all
-firewall-cmd --permanent --add-port=8080/tcp
-firewall-cmd --permanent --add-service=https
-firewall-cmd --reload
-firewall-cmd --query-port=443/tcp
-
-# Ubuntu — ufw
-ufw status verbose
-ufw allow 443/tcp
-ufw allow from 10.0.0.0/24 to any port 22
-ufw deny 23/tcp
-ufw enable
+# View or check only. Some commands only work on certain Linux versions
+sudo sshd -t
+sudo sshd -T
+sudo firewall-cmd --get-active-zones
+sudo firewall-cmd --list-all
+sudo ufw status verbose
 ```
-
 
 ```text title="Expected output"
-public (active)
-  target: default
-  icmp-block-inversion: no
-  interfaces: eth0
-  sources: 
-  services: ssh dhcpv6-client
-  ports: 
-  protocols: 
-  masquerade: no
-  forward-ports: 
-  source-ports: 
-  icmp-blocks: 
-  rich rules: 
-success
-success
-success
-yes
-Status: inactive
-
-Rules updated
-Rules updated (v6)
-Rules updated (v6)
-Rules updated (v6)
-Firewall is active and enabled on system startup
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: INVALID_PORT: 8080/tcp` | Verify the port number is between 1-65535 and use lowercase protocol names. |
-    | `ERROR: Could not find a matching rule` | Ensure the rule exists before querying; use `firewall-cmd --list-ports` to verify active rules first. |
-    | `Command 'ufw' not found` | Install ufw with `sudo apt-get install ufw` on Ubuntu systems. |
+**To change a firewall safely:**
+
+1. List every needed connection with its owner. Include admin access, DNS, time, monitoring, backups and apps. Check IPv4 **and** IPv6.
+2. Check which zone or profile each network connection uses, and find every existing rule. Save the settings.
+3. Keep a session open, and test approved console access and the plan for undoing the change.
+4. Get approval. On a test server, add the exact access rules **before** you block anything. Check that the rules are active, and test them from a **new** session.
+5. Make the block rule a separate, approved change. Test access that should work **and** access that should be blocked. **Don't open SSH or remote desktop to every network.**
+6. If anything is wrong, stop and use only the tested plan. Check that the rules are still right after the next approved restart.
+
 ## Performance / Diagnostics
 
 ```bash

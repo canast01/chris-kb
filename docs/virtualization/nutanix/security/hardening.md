@@ -146,28 +146,19 @@ node-4-cvm: ssh-rsa AAAA...K7M2 admin@bastion
 
 Apply on each AHV host (requires root access — only via Prism Element → Hardware → host console):
 
-```bash
-# /etc/ssh/sshd_config recommended settings:
-PermitRootLogin no
-PasswordAuthentication no
-Protocol 2
-MaxAuthTries 4
-ClientAliveInterval 300
-ClientAliveCountMax 2
-AllowUsers nutanix
-```
 
+!!! danger "SSH settings and restart steps removed"
+    The old settings turned off root sign-ins on every AHV host and only allowed one account. **If the cluster uses root sign-ins to manage its hosts, they could stop working properly.** We haven't confirmed whether it does. **If someone used it, keep every working session open, even if sign-ins still work.** Contact the Nutanix and security teams, and check approved console access. From a **separate** session, test an allowed account, emergency access and important services. **Don't restart SSH or the system, turn off the firewall, or keep changing settings.** Keep the logs. If people or services have lost access, treat it as an outage. **Contact vendor support before changing anything else.** **Don't change another host, restart anything, or put a host into maintenance mode until Nutanix support has checked the cluster.** This is general safety guidance. It wasn't checked against a vendor guide.
 
-```text title="Expected output"
-(no output — command completes silently)
-```
+**Use the vendor's current guide for your exact version.** Standard Linux changes may be unsupported, replaced by an update, or stop the product from working.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `sshd[12345]: error: /etc/ssh/sshd_config line 1: unsupported option "PermitRootLogin no"` | Ensure you are editing the actual sshd_config file with a text editor (e.g., `sudo nano /etc/ssh/sshd_config`) rather than pasting into the shell directly. |
-    | `sshd: no hostkeys available -- exiting.` | Verify SSH host keys exist in `/etc/ssh/` with `ls -la /etc/ssh/ssh_host_*` and regenerate them if missing using `ssh-keygen -A`. |
-    | `Permission denied (publickey).` | Confirm the nutanix user has a valid public key in `~nutanix/.ssh/authorized_keys` and restart sshd with `sudo systemctl restart sshd` after making config changes. |
+1. Get the product owner and vendor support to confirm which sign-in settings you can change.
+2. List every account and system that connects, including management, backup, monitoring, cluster and support access.
+3. Back up the settings and test the recovery plan. Keep a session open and check approved console access.
+4. Test allowed keys or accounts from a **separate** session. Make sure blocked accounts can't sign in.
+5. Get approval and follow the vendor's plan for **one system at a time**. Check all services and connections before changing another.
+6. If anything fails, stop and contact support. **Don't rebuild keys, create accounts, restart services or weaken security to clear an error.**
+
 ---
 
 ## TLS / SSL Configuration

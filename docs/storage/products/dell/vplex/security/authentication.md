@@ -90,26 +90,20 @@ LAST_CHECK: 2024-01-15T09:47:33Z
     | `vplexcli: command not found` | Confirm the vplexcli binary is installed and in the PATH on the VMS, or use the full path to the executable. |
 After SSH key authentication is confirmed to work for all operators and automation accounts, disable password-based SSH authentication on the VMS:
 
-```bash
-# On VMS (as admin): edit /etc/ssh/sshd_config
-PasswordAuthentication no
-ChallengeResponseAuthentication no
 
-# Restart sshd to apply
-systemctl restart sshd
-```
+!!! danger "SSH settings and restart steps removed"
+    The old block turned off password sign-ins and restarted SSH. The page said to test keys first, **but didn't check the settings before the restart**. **If someone used it, keep every working session open, even if sign-ins still work.** Contact the storage and security teams, and check approved console access. From a **separate** session, test an allowed account, emergency access and important services. **Don't restart SSH or the system, turn off the firewall, or keep changing settings.** Keep the logs. If people or services have lost access, treat it as an outage. **Contact vendor support before changing anything else.** This is general safety guidance. It wasn't checked against a vendor guide.
 
+**Use the vendor's current guide for your exact version.** Standard Linux changes may be unsupported, replaced by an update, or stop the product from working.
 
-```text title="Expected output"
-(no output — command completes silently)
-```
+1. Get the product owner and vendor support to confirm which sign-in settings you can change.
+2. List every account and system that connects, including management, backup, monitoring, cluster and support access.
+3. Back up the settings and test the recovery plan. Keep a session open and check approved console access.
+4. Test allowed keys or accounts from a **separate** session. Make sure blocked accounts can't sign in.
+5. Get approval and follow the vendor's plan for **one system at a time**. Check all services and connections before changing another.
+6. If anything fails, stop and contact support. **Don't rebuild keys, create accounts, restart services or weaken security to clear an error.**
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Job for sshd.service failed because the control process exited with error code.` | Check `/etc/ssh/sshd_config` for syntax errors using `sshd -t` before restarting. |
-    | `Permission denied` | Ensure you are running the commands with `sudo` or as the root user. |
-Verify the change does not lock out any account before closing the session.
+**Before and after any approved change, test every allowed account from a separate session.** Keep an existing session open the whole time.
 
 ## LDAP / Active Directory Integration
 
@@ -203,7 +197,7 @@ Verify log ingestion in the SIEM within 24 hours of configuration. Set up SIEM a
 
 | Setting | Recommendation |
 |---|---|
-| SSH session timeout | Configure `ClientAliveInterval 300` and `ClientAliveCountMax 3` in `/etc/ssh/sshd_config` to terminate idle sessions after 15 minutes |
+| SSH session timeout | Ask Dell support which timeout settings are supported for your version. Don't edit `sshd_config` using this page |
 | Unisphere session timeout | Configure via Unisphere → Settings → Session; set to 15–30 minutes for production |
 | Concurrent sessions | Limit concurrent SSH sessions to VMS to reduce exposure; enforce via PAM if required |
 | MFA for SSH | Configure if the PAM infrastructure supports it (e.g., Duo PAM module); not natively provided by VPLEX |
