@@ -11,6 +11,10 @@ Hardening reference covering Hardening Overview, Hardening Checklist, Credential
 
 *Applies to: Unity XT*
 </div>
+
+!!! danger "Don't rely on the Unity commands on this page"
+    Some of the commands use paths that **aren't in Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19, September 2026)**. Other versions weren't checked. Even when a path is in the guide, the options and sample output here may be wrong. If a health check or script ignores an error, a problem can look healthy. **Don't copy commands or scripts from this page.** Use Unisphere or Dell's guide for your version.
+
 ![Unity — Hardening](../../../../../assets/storage-dell-unity-security-hardening.svg)
 
 ## Before you begin
@@ -57,22 +61,10 @@ Apply these hardening steps to all Unity deployments before handing over to prod
 
 Change the built-in `admin` password immediately after first login. The factory default password is documented in Dell's installation guides and is publicly known.
 
-```bash
-# Change the admin password
-uemcli -d <ip> -u admin /user -name admin set -passwd "NewStrongPassword1!"
-```
 
+!!! danger "Commands with a sample password removed"
+    A password typed in a command can be saved in shell history. Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19, September 2026) lists options that prompt for it instead, such as `-passwdSecure` for `/user/account`. Check the exact command and options for your version, or use Unisphere. Before any sign-in change, make sure another administrator can sign in. If you used a real password in the old command, or the sample password on a real system, change it and tell the security team. The safety advice is general guidance, not a Dell procedure.
 
-```text title="Expected output"
-The command completed successfully.
-User 'admin' password has been changed.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: The system is unable to connect to the specified management server.` | Verify the Dell Unity array IP address is correct and reachable from your management host using `ping <ip>`. |
-    | `Error: Authentication failed. Invalid username or password.` | Ensure you are currently authenticated with valid admin credentials before attempting to change the password. |
 Requirements for a strong password:
 - Minimum 16 characters.
 - Mix of uppercase, lowercase, digits, and special characters.

@@ -13,6 +13,10 @@ Unity XT diagnostic commands: check system-wide health with <code>uemcli /env/he
 
 *Applies to: Unity XT*
 </div>
+
+!!! danger "Don't rely on the Unity commands on this page"
+    Some of the commands use paths that **aren't in Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19, September 2026)**. Other versions weren't checked. Even when a path is in the guide, the options and sample output here may be wrong. If a health check or script ignores an error, a problem can look healthy. **Don't copy commands or scripts from this page.** Use Unisphere or Dell's guide for your version.
+
 ![Unity — Diagnostics](../../../../../assets/storage-dell-unity-troubleshooting-diagnostics.svg)
 
 !!! danger "Flowchart removed: don't use old copies"
@@ -783,9 +787,9 @@ Attach the resulting file to the support case along with the support bundle.
 
 ## Verify resolution
 
-- `uemcli -d <sp_ip> -u admin -p <password> /env/health show -filter "health.value ne OK"` returns no results (all components healthy)
+- System health in Unisphere loads and shows OK (a blank result isn't a pass)
 - `uemcli -d <sp_ip> -u admin -p <password> /prac/alert show` shows no active critical or error alerts
 - `uemcli -d <sp_ip> -u admin -p <password> /env/sp show` shows both SP-A and SP-B in `OK` health state
 - `uemcli -d <sp_ip> -u admin -p <password> /stor/config/pool show -detail` shows all pools with OK health
-- `uemcli -d <sp_ip> -u admin -p <password> /stor/config/disk show -detail | grep -v Normal | grep -v "Health State" | grep -v "^$"` returns no output (all disks normal)
+- Every disk is listed in Unisphere and shows as healthy (a blank result isn't a pass)
 - The affected host can mount or access the LUN/NAS resource without I/O errors

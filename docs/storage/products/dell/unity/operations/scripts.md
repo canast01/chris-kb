@@ -11,6 +11,13 @@ Dell Unity automation scripts: PowerShell Toolkit cmdlets for snapshot managemen
 
 *Applies to: Unity XT*
 </div>
+
+!!! danger "Don't rely on the Unity commands on this page"
+    Some of the commands use paths that **aren't in Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19, September 2026)**. Other versions weren't checked. Even when a path is in the guide, the options and sample output here may be wrong. If a health check or script ignores an error, a problem can look healthy. **Don't copy commands or scripts from this page.** Use Unisphere or Dell's guide for your version.
+
+!!! danger "Don't use these scripts: they can say everything is fine when a check has failed"
+    Some of them hide failed commands, then count words such as "Error". If a check fails without one of those words, the script may report **no problems**. **Turn off any scheduled copies, and don't trust their past results.** First, set up alerts in Unisphere or another tested tool, and check that they work. Then check the system in Unisphere. We're still reviewing these scripts.
+
 ![Unity — Scripts](../../../../../assets/storage-dell-unity-operations-scripts.svg)
 
 ---

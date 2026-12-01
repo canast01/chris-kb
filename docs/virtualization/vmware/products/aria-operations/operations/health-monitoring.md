@@ -45,6 +45,9 @@ vm-archive-01         5.0TB        4.2TB      800GB      5.8TB
     | `purecli: command not found` | Install the Pure Storage CLI package or add its installation directory to your PATH environment variable. |
     | `Error: Invalid credentials or unable to connect to array` | Verify the array IP/hostname is reachable and run `purecli login` with valid credentials before executing commands. |
 **Dell PowerMax / Unity:**
+!!! danger "Don't rely on the Unity commands on this page"
+    Some of the commands use paths that **aren't in Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19, September 2026)**. Other versions weren't checked. Even when a path is in the guide, the options and sample output here may be wrong. If a health check or script ignores an error, a problem can look healthy. **Don't copy commands or scripts from this page.** Use Unisphere or Dell's guide for your version.
+
 ```bash
 # PowerMax — Solutions Enabler
 symcfg list -health

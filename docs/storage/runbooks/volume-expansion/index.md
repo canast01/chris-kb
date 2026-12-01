@@ -20,19 +20,26 @@ description: "| Field | Value | |---|---| | Risk | Medium | | Approval | Change 
 ```d2
 direction: down
 
-process_flow: "Process Flow" {shape: rectangle}
-step_2_rescan_storage_on_the_host: "Step 2 — Rescan Storage on the Host" {shape: rectangle}
-step_3a_resize_partition: "Step 3a — Resize Partition" {shape: rectangle}
-step_3b_resize_filesystem_lv: "Step 3b — Resize Filesystem / LV" {shape: rectangle}
-step_4_validate: "Step 4 — Validate" {shape: rectangle}
-rollback: "Rollback" {shape: rectangle}
+plan: "Check the exact volume, host and free space\nGet approval" {shape: rectangle}
+safe: "Is there a tested backup, and have you checked\nreplication, snapshots and clusters?" {shape: diamond}
+help: "Don't expand it\nGet help from the storage team" {shape: rectangle}
+grow: "Expand the storage with the vendor's guide" {shape: rectangle}
+host: "Rescan on the host\nCheck that it's the right disk and size" {shape: rectangle}
+right: "Is everything correct?" {shape: diamond}
+fs: "Expand the partition and file system\nChoose the steps for your system" {shape: rectangle}
+check: "Have the data owner check the data" {shape: rectangle}
+stop: "Stop. Don't shrink anything\nProtect the data and get help" {shape: rectangle}
 
-process_flow -> step_2_rescan_storage_on_the_host: uses
-step_2_rescan_storage_on_the_host -> step_3a_resize_partition: uses
-step_3a_resize_partition -> step_3b_resize_filesystem_lv: uses
-step_3b_resize_filesystem_lv -> step_4_validate: uses
-step_4_validate -> rollback: uses
+plan -> safe
+safe -> help: "No or not sure"
+safe -> grow: "Yes"
+grow -> host -> right
+right -> stop: "No or not sure"
+right -> fs: "Yes"
+fs -> check
 ```
+
+*This is a general safety rule, not a vendor procedure.*
 
 ## Process Flow
 
@@ -43,27 +50,10 @@ step_4_validate -> rollback: uses
     and Dell's guide for your version** instead.
 
 **Dell Unity:**
-```bash
-uemcli -d <ip> /stor/config/lun -id <lun_id> set -size <new_size_bytes>
-```
 
+!!! danger "Unity expansion command removed"
+    Its path isn't in Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19, September 2026). Other versions weren't checked. **Don't unmap the LUN from hosts to clear an error**, because that can cut them off. Check the exact LUN, free space, and any replication or snapshots. Make sure there's a tested backup, then use Unisphere or Dell's guide for your version. The safety advice is general guidance, not a Dell procedure.
 
-```text title="Expected output"
-The LUN (Logical Unit Number) size has been successfully expanded.
-Operation ID: 0x7f3a2c1e
-LUN ID: 45
-Previous Size: 1099511627776 bytes (1 TB)
-New Size: 2199023255552 bytes (2 TB)
-Status: COMPLETED
-Timestamp: 2024-01-15 14:32:18 UTC
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: The specified LUN is not found or is offline` | Verify the LUN ID is correct and the storage array is reachable by running `uemcli -d <ip> /stor/config/lun list`. |
-    | `Error: Insufficient space available on storage pool` | Check available capacity on the pool with `uemcli -d <ip> /stor/config/pool -id <pool_id> show` and reduce the requested size if needed. |
-    | `Error: LUN is currently in use by a host` | Ensure the LUN is unmapped from all hosts or quiesced before expansion; use `uemcli -d <ip> /stor/config/lun -id <lun_id> show` to verify current mappings. |
 ## Step 2 — Rescan Storage on the Host
 
 **Linux:**

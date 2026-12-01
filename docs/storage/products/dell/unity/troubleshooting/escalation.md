@@ -13,6 +13,10 @@ How to escalate Dell Unity XT issues to Dell Technologies support: what data to 
 
 *Applies to: Unity XT 380F / 480F / 680F / 880F running OE 5.x*
 </div>
+
+!!! danger "Don't rely on the Unity commands on this page"
+    Some of the commands use paths that **aren't in Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19, September 2026)**. Other versions weren't checked. Even when a path is in the guide, the options and sample output here may be wrong. If a health check or script ignores an error, a problem can look healthy. **Don't copy commands or scripts from this page.** Use Unisphere or Dell's guide for your version.
+
 ![Unity XT — Escalation](../../../../../assets/storage-dell-unity-troubleshooting-escalation.svg)
 
 
@@ -64,10 +68,10 @@ Run these before opening the case.
 | OE version | `uemcli /sys/sw show` | Note OE version |
 | SP serial numbers | Unisphere → Hardware → Storage Processors | Note SP-A and SP-B service tags |
 | System health | `uemcli /sys/general show` | `Model`, `Health` fields — note any non-OK health |
-| Component health | `uemcli /env/health show -filter "health.value ne OK"` | Empty output (all OK) |
+| Component health | Check it in Unisphere | Everything is listed and healthy. A blank result **isn't** a pass |
 | Active alerts | `uemcli /sys/alert show` | No critical (severity = ERROR or CRITICAL) alerts |
 | Pool health | `uemcli /stor/pool show` | All pools in OK health state |
-| Drive health | `uemcli /env/disk show -filter "health.value ne OK"` | Empty output (no failed drives) |
+| Drive health | Check it in Unisphere | Everything is listed and healthy. A blank result **isn't** a pass |
 | SupportAssist | Unisphere → Settings → Support → SupportAssist | Enabled; test alert last successful |
 
 ---
@@ -464,7 +468,7 @@ Pool Health:
 ## Verify resolution
 
 - Run `uemcli /env/sp show` and confirm both SP-A and SP-B are in OK health state
-- Run `uemcli /env/health show -filter "health.value ne OK"` and confirm empty output (all components OK)
+- Check system health in Unisphere. It must load and show OK (a blank result isn't a pass)
 - Run `uemcli /sys/alert show` and confirm no active critical or error alerts
 - Run `uemcli /stor/pool show` and confirm all pools are in OK health state with full redundancy
 - Verify host path counts are restored to expected levels (multipath tool on each affected host)

@@ -11,6 +11,10 @@ Access Control reference covering Role-Based Access Control (RBAC), Local User M
 
 *Applies to: Unity XT*
 </div>
+
+!!! danger "Don't rely on the Unity commands on this page"
+    Some of the commands use paths that **aren't in Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19, September 2026)**. Other versions weren't checked. Even when a path is in the guide, the options and sample output here may be wrong. If a health check or script ignores an error, a problem can look healthy. **Don't copy commands or scripts from this page.** Use Unisphere or Dell's guide for your version.
+
 ![Unity — Access Control](../../../../../assets/storage-dell-unity-security-access-control.svg)
 
 ## Before you begin
@@ -41,48 +45,10 @@ Configure users and role assignments in Unisphere under **Settings > Access > Us
 
 Unity supports local accounts stored on the array. Local accounts are independent of LDAP or Active Directory and are always available — including when directory services are unavailable.
 
-```bash
-# List all local users
-uemcli -d <ip> -u admin /user show
 
-# Create a local user with Storage Administrator role
-uemcli -d <ip> -u admin /user create \
-    -name storageadmin01 \
-    -role storageadmin \
-    -passwd "InitialPassword1!"
+!!! danger "Commands that could remove access or logging removed"
+    They mixed setup commands with ones that removed accounts, roles, the Active Directory connection or security logging. **Don't put passwords in commands**, because they can be saved in shell history. Before any change, record the current settings, make sure another administrator can sign in, and have a tested way to undo it. Get approval from the security team, then use Unisphere or Dell's guide for your version. If you used a real password in one of the old commands, or a sample password on a real system, change it and tell the security team. The safety advice is general guidance, not a Dell procedure.
 
-# Modify a user's role
-uemcli -d <ip> -u admin /user -name storageadmin01 set -role operator
-
-# Change a user's password
-uemcli -d <ip> -u admin /user -name storageadmin01 set -passwd "NewPassword1!"
-
-# Delete a local user (cannot delete the last Administrator account)
-uemcli -d <ip> -u admin /user -name storageadmin01 delete
-```
-
-
-```text title="Expected output"
-User Name                Role                 Enabled  Locked
-admin                    Administrator        Yes      No
-guest                    Guest                Yes      No
-storageadmin01           Storage Administrator Yes      No
-
-User storageadmin01 created successfully.
-
-User storageadmin01 role changed to operator.
-
-User storageadmin01 password changed successfully.
-
-User storageadmin01 deleted successfully.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: User admin does not exist or access denied` | Verify the management IP address with `-d` flag and ensure the admin account credentials are correct. |
-    | `Error: Cannot delete user admin - last Administrator account cannot be removed` | Create an additional Administrator account before deleting the current one, or delete a non-Administrator user instead. |
-    | `Error: Password does not meet complexity requirements` | Use a password with at least 8 characters including uppercase, lowercase, numbers, and special characters. |
 ### Local Account Best Practices
 
 - Keep the number of local Administrator accounts to a minimum — ideally one break-glass account.
@@ -98,110 +64,18 @@ Unity can authenticate Unisphere users via LDAP or Active Directory and map LDAP
 
 In Unisphere: **Settings > Access > Directory Services**
 
-```bash
-# View directory service configuration
-uemcli -d <ip> -u admin /user/ldap show
 
-# Create an LDAP directory service configuration
-uemcli -d <ip> -u admin /user/ldap create \
-    -addr <ldap_server_ip> \
-    -protocol ldap \
-    -port 389 \
-    -baseDN "DC=corp,DC=local" \
-    -bindDN "CN=unity-svc,OU=Service Accounts,DC=corp,DC=local" \
-    -bindPasswd "ServiceAccountPassword"
+!!! danger "Commands with a sample password removed"
+    A password typed in a command can be saved in shell history. Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19, September 2026) lists options that prompt for it instead, such as `-passwdSecure` for `/user/account`. Check the exact command and options for your version, or use Unisphere. Before any sign-in change, make sure another administrator can sign in. If you used a real password in the old command, or the sample password on a real system, change it and tell the security team. The safety advice is general guidance, not a Dell procedure.
 
-# Modify an existing LDAP configuration
-uemcli -d <ip> -u admin /user/ldap -id <ldap_id> set \
-    -addr <new_ldap_server_ip>
-
-# Test LDAP connectivity
-uemcli -d <ip> -u admin /user/ldap -id <ldap_id> verify
-```
-
-
-```text title="Expected output"
-ID: ldap_1
-Addr: 192.168.10.50
-Protocol: ldap
-Port: 389
-BaseDN: DC=corp,DC=local
-BindDN: CN=unity-svc,OU=Service Accounts,DC=corp,DC=local
-Status: Connected
-Last Verified: 2024-01-15 14:32:18
-
-The operation completed successfully.
-
-ID: ldap_1
-Addr: 192.168.10.51
-Protocol: ldap
-Port: 389
-BaseDN: DC=corp,DC=local
-BindDN: CN=unity-svc,OU=Service Accounts,DC=corp,DC=local
-Status: Connected
-Last Verified: 2024-01-15 14:35:42
-
-LDAP connectivity test passed.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Authentication failed for user admin` | Verify the admin credentials and ensure the user has sufficient privileges to manage LDAP configurations. |
-    | `Error: Unable to connect to LDAP server at <ldap_server_ip>:389` | Confirm the LDAP server IP address is correct, the server is online, and network connectivity exists from the Unity array to the LDAP server. |
-    | `Error: Invalid bindDN or bindPasswd` | Verify the service account credentials are correct and the account has permission to bind to the LDAP directory. |
 ### Mapping LDAP Groups to Unity Roles
 
 Once directory services are configured, map LDAP/AD security groups to Unity roles:
 
-```bash
-# List existing role mappings
-uemcli -d <ip> -u admin /user/role show
 
-# Map an AD group to the Storage Administrator role
-uemcli -d <ip> -u admin /user/role create \
-    -name "CN=Unity-StorageAdmins,OU=Groups,DC=corp,DC=local" \
-    -role storageadmin
+!!! danger "Commands that could remove access or logging removed"
+    They mixed setup commands with ones that removed accounts, roles, the Active Directory connection or security logging. **Don't put passwords in commands**, because they can be saved in shell history. Before any change, record the current settings, make sure another administrator can sign in, and have a tested way to undo it. Get approval from the security team, then use Unisphere or Dell's guide for your version. If you used a real password in one of the old commands, or a sample password on a real system, change it and tell the security team. The safety advice is general guidance, not a Dell procedure.
 
-# Map an AD group to Operator role (for NOC teams)
-uemcli -d <ip> -u admin /user/role create \
-    -name "CN=Unity-Operators,OU=Groups,DC=corp,DC=local" \
-    -role operator
-
-# Map an AD group to Viewer role (for read-only access)
-uemcli -d <ip> -u admin /user/role create \
-    -name "CN=Unity-Viewers,OU=Groups,DC=corp,DC=local" \
-    -role viewer
-
-# Delete a role mapping
-uemcli -d <ip> -u admin /user/role -id <mapping_id> delete
-```
-
-
-```text title="Expected output"
-ID  Name                                              Role              Domain
-1   CN=Unity-StorageAdmins,OU=Groups,DC=corp,DC=local  storageadmin      corp.local
-2   CN=Unity-Operators,OU=Groups,DC=corp,DC=local      operator          corp.local
-3   CN=Unity-Viewers,OU=Groups,DC=corp,DC=local        viewer            corp.local
-
-Role mapping created successfully.
-ID: 4
-
-Role mapping created successfully.
-ID: 5
-
-Role mapping created successfully.
-ID: 6
-
-Role mapping with ID 4 deleted successfully.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: The specified user/role does not exist` | Verify the AD group DN is correct and the group exists in Active Directory with `ldapsearch` or Active Directory Users and Computers. |
-    | `Error: Connection failed to <ip>. Check IP address and network connectivity` | Confirm the Unity array IP is reachable with `ping <ip>` and that admin credentials are correct. |
-    | `Error: Insufficient privileges to perform this operation` | Ensure the admin account used has Storage Administrator role assigned on the Unity array. |
 ## iSCSI CHAP Authentication
 
 For iSCSI host access, Unity supports CHAP (Challenge Handshake Authentication Protocol) to authenticate initiators. This prevents unauthorised hosts from connecting to Unity iSCSI targets.

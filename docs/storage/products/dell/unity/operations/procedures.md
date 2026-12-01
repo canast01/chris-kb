@@ -12,6 +12,9 @@ Procedures reference covering Change Readiness, Maintenance Window, Post-Change 
 *Applies to: Unity XT*
 </div>
 
+!!! danger "Don't rely on the Unity commands on this page"
+    Some of the commands use paths that **aren't in Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19, September 2026)**. Other versions weren't checked. Even when a path is in the guide, the options and sample output here may be wrong. If a health check or script ignores an error, a problem can look healthy. **Don't copy commands or scripts from this page.** Use Unisphere or Dell's guide for your version.
+
 ## Before you begin
 
 - **Access:** Storage admin credentials (cluster admin or equivalent)
@@ -25,7 +28,7 @@ Procedures reference covering Change Readiness, Maintenance Window, Post-Change 
 
 Verify these items before performing any change on the Unity array — pool expansions, LUN provisioning, replication configuration changes, or firmware upgrades.
 
-- [ ] `uemcli /env/health show -filter "health.value ne OK"` returns no output — no pre-existing faults before the change
+- [ ] System health in Unisphere loads and shows OK **before** the change (a blank result isn't a pass)
 - [ ] Both SPs are Active: `uemcli /env/sp show` — do not proceed with a firmware upgrade or disruptive change with only one SP active
 - [ ] Pool capacity headroom confirmed: `uemcli /stor/pool show -detail` — ensure the pool targeted by the change has at least 20% free capacity
 - [ ] Replication session state confirmed: `uemcli /rep/session show` — note the current state for all sessions; confirm no session is in a degraded state before starting
@@ -44,29 +47,28 @@ Verify these items before performing any change on the Unity array — pool expa
 
 ## Maintenance Window
 
-Steps for planned maintenance on a Unity array — firmware upgrades, pool expansions, or SP-level work.
+!!! danger "A blank result isn't a pass"
+    The old steps used a health command whose path isn't in Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19, September 2026). Other versions weren't checked. They treated no output as healthy, so a failed command could look like a pass. **Don't use saved copies, especially before an upgrade or a storage processor restart.** If you've already relied on this check, check the system in Unisphere and contact Dell support about any errors. The steps below are general safety guidance, not a Dell procedure.
 
-1. Notify host and application owners; confirm the maintenance window and any required I/O quiesce
-2. Run `uemcli /env/health show -filter "health.value ne OK"` to confirm no pre-existing faults; resolve all faults before starting
-3. Confirm both SP A and SP B are in Active state via `uemcli /env/sp show` — a firmware upgrade will restart each SP sequentially and requires both to be healthy
-4. Create a pre-maintenance snapshot of critical LUNs or file systems: `uemcli /stor/snap create -storRes <resource_id> -name maint-pre-$(date +%Y%m%d)`
-5. Note current replication session states with `uemcli /rep/session show` — be prepared to resume sessions after the maintenance if they are paused
-6. Perform the change per the approved runbook; for firmware upgrades, Unisphere upgrades SP B first then SP A — monitor progress and do not interrupt the process
-7. After the change, run `uemcli /env/health show`, `uemcli /env/sp show`, and `uemcli /stor/pool show -detail` to confirm the array is healthy
-8. Confirm replication sessions return to `Active` state; resume any sessions that remain paused: `uemcli /rep/session -id <id> resume`
+1. Agree on the change window and a way to go back with the host, app and data owners. Read Dell's guide and release notes for your exact version.
+2. In Unisphere, check system health, alerts, both storage processors, pools, disks and replication. **Every check must load and look healthy.** If any of them fails, is blank or shows an error, stop and contact Dell support.
+3. Check that every host can reach its storage through **both** storage processors.
+4. Make sure there's a tested backup on a **separate** system. A snapshot on the same Unity isn't a backup. If you also need a snapshot, create it in Unisphere.
+5. Record the state of every replication session. Don't pause or resume any unless Dell's guide and the approved plan say to.
+6. Follow the approved plan and Dell's guide. If anything unexpected happens, **stop, and don't restart anything**. Contact Dell support.
+7. Use the checks below. If you can't confirm one, get help before you close the window.
 
 ## Post-Change Validation
 
-Run these checks after any change to confirm the Unity is healthy and host connectivity is restored.
+Do these checks in Unisphere. If a page doesn't load or a result is blank, **that isn't a pass**.
 
-- [ ] `uemcli /env/health show -filter "health.value ne OK"` returns no output — no new faults introduced
-- [ ] `uemcli /env/sp show` — both SP A and SP B are back to `Active` state after any SP-level maintenance
-- [ ] `uemcli /stor/pool show -detail` — all pools healthy; capacity consumption within expected range
-- [ ] `uemcli /rep/session show` — all replication sessions back to `Active`; note any sessions that need manual resumption
-- [ ] `uemcli /sys/sw show` — confirms the new software version is installed (if this was a firmware upgrade)
-- [ ] Host connectivity verified: iSCSI or FC LUNs accessible from representative hosts; NFS mounts responding
-- [ ] Application owners confirm their applications are running normally
-- [ ] Pre-change snapshot retained until the post-change validation period has passed (minimum 24 hours)
+- [ ] System health shows OK, with no new alerts
+- [ ] Both storage processors are healthy
+- [ ] Pools and disks are healthy, with enough free space
+- [ ] Every replication session is healthy. If one is paused or has an error, **don't resume it yet**. Find the cause and check which copy is correct, or contact Dell support
+- [ ] After an upgrade, the software version is correct
+- [ ] Every host can reach its storage through **both** storage processors
+- [ ] The app and data owners have checked their systems
 
 ## LUN Management
 
@@ -214,139 +216,29 @@ LUN 123 description updated to 'Updated description' successfully.
 
 ![Host Access (LUN Mapping)](../../../../../assets/unity-proc-host-access-lun-mapping.svg)
 
-```bash
-# Grant host access to a LUN
-uemcli -d <ip> -u admin /stor/config/lunacl create \
-    -lun <lun_id> \
-    -host <host_id>
 
-# List current host access
-uemcli -d <ip> -u admin /stor/config/lunacl show
+!!! danger "Storage delete and access removal commands removed"
+    They could destroy data or cut off users. According to Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19, September 2026), once a file system is deleted, its files **can't be restored from snapshots**. For any other storage, don't assume that snapshots will let you recover it. **Don't remove access, disconnect users or delete snapshots just so that a delete works.** Check the exact item with a second person and find out what uses it. Protect the data and test a restore, then get approval. Use Unisphere or Dell's guide for your version, or contact Dell support. The safety advice is general guidance, not a Dell procedure.
 
-# Remove host access
-uemcli -d <ip> -u admin /stor/config/lunacl -id <acl_id> delete
-```
-
-
-```text title="Expected output"
-The operation completed successfully.
-
-LUN ACL ID    LUN ID    Host ID      Host Name           Access Type
-===============================================================================
-acl_1         lun_5     host_12      esx-prod-01.local   Read/Write
-acl_2         lun_5     host_13      esx-prod-02.local   Read/Write
-acl_3         lun_6     host_12      esx-prod-01.local   Read/Write
-acl_4         lun_7     host_14      esx-dev-01.local    Read/Write
-acl_5         lun_8     host_15      esx-dev-02.local    Read/Only
-
-The operation completed successfully.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error Code: 0x7d13c401 - The specified LUN does not exist.` | Verify the LUN ID exists by running `uemcli -d <ip> -u admin /stor/config/lun show` and use a valid LUN ID. |
-    | `Error Code: 0x7d13c402 - The specified host does not exist.` | Confirm the host ID is registered on the array by running `uemcli -d <ip> -u admin /stor/config/host show` before granting access. |
-    | `Error Code: 0x7d13c403 - Access control entry already exists for this LUN and host pair.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 ### LUN Snapshots
 
 ![LUN Snapshots](../../../../../assets/unity-proc-lun-snapshots.svg)
 
-```bash
-# List snapshots for a LUN
-uemcli -d <ip> -u admin /prot/snap show -res <lun_id>
 
-# Create a snapshot
-uemcli -d <ip> -u admin /prot/snap create \
-    -name <snap_name> \
-    -res <lun_id>
+!!! danger "Snapshot restore, detach and delete commands removed"
+    According to Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19, September 2026), a restore **replaces everything** in the storage resource. Unity automatically saves a snapshot of its current state first. `-backupName` only sets that snapshot's name. `-backupSnap` isn't a listed option, and there's no listed way to skip the snapshot. Don't delete snapshots or backups to make room for it. All hosts must finish reading and writing first. For a LUN, any attached snapshot must be detached and connected hosts disconnected, so plan this with their owners. Detaching a snapshot cuts off hosts that are using it. **A deleted snapshot can't be used for recovery.** Don't remove anything that depends on a snapshot, force a delete, or delete snapshots in bulk. Check the exact item with a second person and find out what uses it. Protect the data and test a restore, then get approval. Use Unisphere or Dell's guide for your version, or contact Dell support. The safety advice is general guidance, not a Dell procedure.
 
-# Restore LUN from snapshot
-uemcli -d <ip> -u admin /prot/snap -id <snap_id> restore
-
-# Delete a snapshot
-uemcli -d <ip> -u admin /prot/snap -id <snap_id> delete
-
-# Attach snapshot as read-only to another host
-uemcli -d <ip> -u admin /prot/snap -id <snap_id> copy \
-    -name <snap_copy_name>
-```
-
-
-```text title="Expected output"
-# List snapshots for a LUN
-Snapshot ID                          Name                    State      Size
-snap_123456789abcdef0123456789ab     prod-lun-snap-20240115  Ready      50.0 GB
-snap_987654321fedcba9876543210fe     prod-lun-snap-20240112  Ready      50.0 GB
-snap_456789abcdef0123456789abcdef1   prod-lun-snap-20240110  Ready      50.0 GB
-
-# Create a snapshot
-The snapshot was created successfully.
-Snapshot ID: snap_789abcdef0123456789abcdef012345
-Name: prod-lun-snap-20240115
-Size: 50.0 GB
-
-# Restore LUN from snapshot
-WARNING: This operation will overwrite the current LUN data.
-The LUN was restored from snapshot snap_789abcdef0123456789abcdef012345.
-Restore completed successfully.
-
-# Delete a snapshot
-The snapshot snap_456789abcdef0123456789abcdef1 was deleted successfully.
-
-# Attach snapshot as read-only to another host
-The snapshot copy was created successfully.
-Copy ID: snap_copy_987654321fedcba9876543210fedcba
-Name: prod-lun-snap-copy-20240115
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Invalid resource ID <lun_id>` | Verify the LUN ID exists by running `uemcli -d <ip> -u admin /stor/lun show` and use the correct ID from the output. |
-    | `Error: Authentication failed for user admin` | Ensure the Unity array IP is reachable, credentials are correct, and the admin user has snapshot management privileges assigned. |
-    | `Error: Snapshot <snap_id> is in use and cannot be deleted` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 ### Delete a LUN
 
 ![Delete a LUN](../../../../../assets/unity-proc-delete-a-lun.svg)
 
-```bash
-# Delete requires all host access and snapshots to be removed first
-# 1. Remove host access
-uemcli -d <ip> -u admin /stor/config/lunacl -id <acl_id> delete
 
-# 2. Delete snapshots
-uemcli -d <ip> -u admin /prot/snap show -res <lun_id>
-uemcli -d <ip> -u admin /prot/snap -id <snap_id> delete
+!!! danger "Storage delete and access removal commands removed"
+    They could destroy data or cut off users. According to Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19, September 2026), once a file system is deleted, its files **can't be restored from snapshots**. For any other storage, don't assume that snapshots will let you recover it. **Don't remove access, disconnect users or delete snapshots just so that a delete works.** Check the exact item with a second person and find out what uses it. Protect the data and test a restore, then get approval. Use Unisphere or Dell's guide for your version, or contact Dell support. The safety advice is general guidance, not a Dell procedure.
 
-# 3. Delete the LUN
-uemcli -d <ip> -u admin /stor/config/lun -id <lun_id> delete
-```
+!!! danger "Snapshot restore, detach and delete commands removed"
+    According to Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19, September 2026), a restore **replaces everything** in the storage resource. Unity automatically saves a snapshot of its current state first. `-backupName` only sets that snapshot's name. `-backupSnap` isn't a listed option, and there's no listed way to skip the snapshot. Don't delete snapshots or backups to make room for it. All hosts must finish reading and writing first. For a LUN, any attached snapshot must be detached and connected hosts disconnected, so plan this with their owners. Detaching a snapshot cuts off hosts that are using it. **A deleted snapshot can't be used for recovery.** Don't remove anything that depends on a snapshot, force a delete, or delete snapshots in bulk. Check the exact item with a second person and find out what uses it. Protect the data and test a restore, then get approval. Use Unisphere or Dell's guide for your version, or contact Dell support. The safety advice is general guidance, not a Dell procedure.
 
-
-```text title="Expected output"
-You are not authenticated. Please login first.
-EMC Unity Command Line Interface, Version 5.1.0.0
-Login successful for user admin on array 192.168.1.100
-
-LUN Access Control List deleted successfully.
-LUN ID: sv_1234, Name: prod_db_lun_01
-  Snapshot ID: snap_1234_001, Created: 2024-01-15 14:32:10 UTC
-  Snapshot ID: snap_1234_002, Created: 2024-01-16 09:15:45 UTC
-
-Snapshot snap_1234_001 deleted successfully.
-Snapshot snap_1234_002 deleted successfully.
-
-LUN sv_1234 (prod_db_lun_01) deleted successfully.
-Operation completed in 12.3 seconds.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: LUN is still mapped to hosts. Remove all host access before deletion.` | Use `uemcli -d <ip> -u admin /stor/config/lunacl show` to list all ACLs, then delete each one before attempting LUN deletion. |
-    | `Error: Snapshots exist for this LUN. Delete all snapshots before proceeding.` | Run `uemcli -d <ip> -u admin /prot/snap show -res <lun_id>` to identify all snapshots and delete them individually with the `-id` parameter. |
-    | `Error: You are not authenticated. Please login first.` | Add `-p <password>` to the uemcli command or set the UEMCLI_PASSWORD environment variable before executing. |
 ### Host-Side Validation (After Mapping)
 
 ![Host-Side Validation (After Mapping)](../../../../../assets/unity-proc-host-side-validation-after-mapping.svg)

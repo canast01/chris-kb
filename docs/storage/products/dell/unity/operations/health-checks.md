@@ -12,6 +12,9 @@ Daily and pre/post-change health checks for Dell Unity storage systems.
 *Applies to: Unity XT*
 </div>
 
+!!! danger "Don't rely on the Unity commands on this page"
+    Some of the commands use paths that **aren't in Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19, September 2026)**. Other versions weren't checked. Even when a path is in the guide, the options and sample output here may be wrong. If a health check or script ignores an error, a problem can look healthy. **Don't copy commands or scripts from this page.** Use Unisphere or Dell's guide for your version.
+
 ## Before you begin
 
 - **Access:** Storage admin credentials (cluster admin or equivalent)
@@ -52,7 +55,7 @@ Daily and pre/post-change health checks for Dell Unity storage systems.
 
 Run these checks before any planned change or as first-response steps when investigating a reported issue.
 
-- [ ] `uemcli /env/health show -filter "health.value ne OK"` returns no output — all components healthy
+- [ ] System health in Unisphere loads and shows OK (a blank result isn't a pass)
 - [ ] `uemcli /env/sp show` — both SP A and SP B are `Active` with no faults
 - [ ] `uemcli /stor/pool show -detail` — all pools below 80% consumed; FAST Cache status is Enabled if configured
 - [ ] `uemcli /sys/alert show` — no unacknowledged alerts of severity `ERROR` or `CRITICAL`
@@ -443,38 +446,25 @@ mgmt0                                       OK                  192.168.100.10
 ![Daily Health Check Sequence](../../../../../assets/storage-dell-unity-hc-daily-health-check-sequence.svg)
 
 ```d2
-direction: right
+direction: down
 
-START: "Begin daily check" {shape: rectangle}
-SYS: "uemcli /env/health show\n-filter" {shape: rectangle}
-SYS_OK: "SYS_OK" {shape: rectangle}
-TRIAGE: "Triage fault\ncheck Common Issues KB" {shape: rectangle}
-SP: "uemcli /env/sp show\nBoth SPs Active?" {shape: rectangle}
-SP_OK: "SP_OK" {shape: rectangle}
-SPFAIL: "One SP offline —\ncheck fault LEDs\nopen Dell case if hardware" {shape: rectangle}
-POOL: "uemcli /stor/config/pool show\nPool capacity < 80%?" {shape: rectangle}
-POOL_OK: "POOL_OK" {shape: rectangle}
-CAPACT: "Expand pool or\ndelete snapshots" {shape: rectangle}
-REP: "uemcli /prot/rep/session show\nAll sessions Active?" {shape: rectangle}
-REP_OK: "REP_OK" {shape: rectangle}
-REPFIX: "Resume or investigate\nreplication session" {shape: rectangle}
-DISK: "uemcli /stor/config/disk show\nAll disks Normal?" {shape: rectangle}
-DISK_OK: "DISK_OK" {shape: rectangle}
-REPLACE: "Initiate drive replacement\nmonitor RAID rebuild" {shape: rectangle}
-DONE: "All checks passed" {shape: rectangle}
+start: "In Unisphere, check system health, storage processors,\npools, disks and replication" {shape: rectangle}
+sure: "Did every check load, with no errors?" {shape: diamond}
+space: "Is there enough free space in every pool?" {shape: diamond}
+record: "Record the results" {shape: rectangle}
+keep: "Record the problem\nDon't delete data or snapshots\nDon't change replication" {shape: rectangle}
+help: "Find the cause with the storage team\nContact Dell support if you aren't sure\nIf space is low, say it's urgent" {shape: rectangle}
+again: "After an approved fix, check again" {shape: rectangle}
 
-START -> SYS
-SYS_OK -> TRIAGE
-SYS_OK -> SP
-SP_OK -> SPFAIL
-SP_OK -> POOL
-POOL_OK -> CAPACT
-POOL_OK -> REP
-REP_OK -> REPFIX
-REP_OK -> DISK
-DISK_OK -> REPLACE
-DISK_OK -> DONE
+start -> sure
+sure -> keep: "No or not sure"
+sure -> space: "Yes"
+space -> keep: "No or not sure"
+space -> record: "Yes"
+keep -> help -> again -> start
 ```
+
+*This is a general safety rule, not a Dell procedure.*
 
 ---
 

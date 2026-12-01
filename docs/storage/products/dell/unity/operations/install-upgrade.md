@@ -11,6 +11,10 @@ Install & Upgrade reference covering Unity OE Version Matrix, Upgrade Paths, Har
 
 *Applies to: Unity XT*
 </div>
+
+!!! danger "Don't rely on the Unity commands on this page"
+    Some of the commands use paths that **aren't in Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19, September 2026)**. Other versions weren't checked. Even when a path is in the guide, the options and sample output here may be wrong. If a health check or script ignores an error, a problem can look healthy. **Don't copy commands or scripts from this page.** Use Unisphere or Dell's guide for your version.
+
 ![Unity — Install & Upgrade](../../../../../assets/storage-dell-unity-operations-install-upgrade.svg)
 
 ## Before you begin

@@ -11,6 +11,10 @@ Commonly used `uemcli` commands for managing Dell Unity storage systems. Unity i
 
 *Applies to: Unity XT*
 </div>
+
+!!! danger "Don't rely on the Unity commands on this page"
+    Some of the commands use paths that **aren't in Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19, September 2026)**. Other versions weren't checked. Even when a path is in the guide, the options and sample output here may be wrong. If a health check or script ignores an error, a problem can look healthy. **Don't copy commands or scripts from this page.** Use Unisphere or Dell's guide for your version.
+
 ![Unity — CLI Reference](../../../../../assets/storage-dell-unity-operations-cli-reference.svg)
 
 > Connect with: `uemcli -d <array_ip> -u <user> -p <password>` — or set a connection profile to avoid retyping credentials.
@@ -206,38 +210,10 @@ DNS Resolver Retries:                    3
     | `Error: Command not found: uemcli` | Install the EMC CLI tools package or ensure the uemcli binary is in your PATH by checking `which uemcli`. |
 ### SP Failover and Upgrade Status
 
-```bash
-# Move a resource (LUN or NAS server) to the other SP
-uemcli -d <ip> -u admin /sys/sp/trespass set -res <resource_id> -sp <spa|spb>
 
-# Check if an upgrade is in progress
-uemcli -d <ip> -u admin /sys/sw show
+!!! danger "Commands that could cut off hosts removed"
+    Removing a host port or network connection, changing an address, or moving storage to the other storage processor can interrupt access. Check the exact item with a second person and find out what uses it. Protect the data and test a restore, then get approval. Use Unisphere or Dell's guide for your version, or contact Dell support. The safety advice is general guidance, not a Dell procedure.
 
-# Software upgrade history
-uemcli -d <ip> -u admin /sys/sw/version show
-```
-
-
-```text title="Expected output"
-The operation completed successfully.
-Software Version Information
-Software Version: 5.1.0.0.5.007
-Build: 7.0.0.0
-Release Date: 2023-11-15
-Installed Date: 2023-11-20 14:32:15
-Current State: Installed
-Previous Version: 5.0.5.0.5.003
-Upgrade Status: No upgrade in progress
-Last Upgrade Time: 2023-11-20 14:35:22
-Upgrade Duration: 18 minutes
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: The resource is already owned by the target SP` | Verify the resource is currently owned by the opposite SP using `uemcli -d <ip> -u admin /sys/res/lun show -id <resource_id>` before attempting trespass. |
-    | `Error: Authentication failed` | Ensure the admin credentials are correct and the user account has sufficient privileges; use `-p` flag to provide password interactively if needed. |
-    | `Error: Connection timeout to <ip>` | Verify network connectivity to the array management IP and confirm the IP address is correct with `ping <ip>`. |
 ### Hardware Health Summary
 
 ```bash
@@ -430,25 +406,10 @@ Free: 26.5 TB
     | `Connection refused on <ip>:443` | Ensure the Unity array IP is reachable and the management interface is online by pinging the IP and verifying network connectivity. |
 ### Modify and Delete
 
-```bash
-# Rename a pool
-uemcli -d <ip> -u admin /stor/config/pool -id <pool_id> set -name <new_name>
 
-# Delete a pool (must be empty — no LUNs or file systems)
-uemcli -d <ip> -u admin /stor/config/pool -id <pool_id> delete
-```
+!!! danger "Storage delete and access removal commands removed"
+    They could destroy data or cut off users. According to Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19, September 2026), once a file system is deleted, its files **can't be restored from snapshots**. For any other storage, don't assume that snapshots will let you recover it. **Don't remove access, disconnect users or delete snapshots just so that a delete works.** Check the exact item with a second person and find out what uses it. Protect the data and test a restore, then get approval. Use Unisphere or Dell's guide for your version, or contact Dell support. The safety advice is general guidance, not a Dell procedure.
 
-
-```text title="Expected output"
-Pool "pool_1" renamed to "archive_pool" successfully.
-Pool "archive_pool" deleted successfully.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Pool is not empty. Cannot delete pool with active LUNs or file systems.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-    | `Error: Authentication failed for user 'admin' on <ip>.` | Verify the admin credentials and ensure the management IP is reachable with `ping <ip>`. |
 ### RAID Types
 
 | RAID Type | Overhead | Protection | Use Case |
@@ -546,162 +507,22 @@ LUN 1
     | `Command not found: uemcli` | Install the Dell EMC uemcli package or add its installation directory to your PATH environment variable. |
 ### Create / Expand / Rename / Delete
 
-```bash
-# Create a 100 GB LUN
-uemcli -d <ip> /stor/config/lun create \
-    -name <lun_name> \
-    -pool <pool_id> \
-    -size 100G
 
-# Expand a LUN
-uemcli -d <ip> /stor/config/lun -id <lun_id> set -size 200G
+!!! danger "Storage delete and access removal commands removed"
+    They could destroy data or cut off users. According to Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19, September 2026), once a file system is deleted, its files **can't be restored from snapshots**. For any other storage, don't assume that snapshots will let you recover it. **Don't remove access, disconnect users or delete snapshots just so that a delete works.** Check the exact item with a second person and find out what uses it. Protect the data and test a restore, then get approval. Use Unisphere or Dell's guide for your version, or contact Dell support. The safety advice is general guidance, not a Dell procedure.
 
-# Rename
-uemcli -d <ip> /stor/config/lun -id <lun_id> set -name <new_name>
-
-# Delete (ensure the LUN is unmasked from all hosts first)
-uemcli -d <ip> /stor/config/lun -id <lun_id> delete
-```
-
-
-```text title="Expected output"
-Create LUN operation:
-The operation completed successfully. LUN ID: lun_1 created with size 100GB in pool pool_0.
-
-Expand LUN operation:
-The operation completed successfully. LUN lun_1 size expanded from 100GB to 200GB.
-
-Rename LUN operation:
-The operation completed successfully. LUN lun_1 renamed to prod_db_lun_01.
-
-Delete LUN operation:
-The operation completed successfully. LUN lun_1 has been deleted.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: LUN name already exists` | Choose a unique LUN name that doesn't conflict with existing LUNs in the pool. |
-    | `Error: Insufficient space in pool <pool_id>` | Verify the pool has enough free capacity using `uemcli -d <ip> /stor/config/pool -id <pool_id> show` before expanding. |
-    | `Error: LUN is currently mapped to one or more hosts` | Unmask the LUN from all hosts using `uemcli -d <ip> /stor/config/lun -id <lun_id> unmask` before deletion. |
 ### LUN Host Access (Masking)
 
-```bash
-# Show host access for a LUN
-uemcli -d <ip> /stor/config/lun -id <lun_id> show -detail
 
-# Grant host access
-uemcli -d <ip> /stor/config/lun -id <lun_id> set -hostAccess <host_id>:hlu=<hlu_id>
+!!! danger "Storage delete and access removal commands removed"
+    They could destroy data or cut off users. According to Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19, September 2026), once a file system is deleted, its files **can't be restored from snapshots**. For any other storage, don't assume that snapshots will let you recover it. **Don't remove access, disconnect users or delete snapshots just so that a delete works.** Check the exact item with a second person and find out what uses it. Protect the data and test a restore, then get approval. Use Unisphere or Dell's guide for your version, or contact Dell support. The safety advice is general guidance, not a Dell procedure.
 
-# List all LUN access control entries
-uemcli -d <ip> -u admin /stor/config/lunacl show
-
-# Grant a host access to a LUN
-uemcli -d <ip> -u admin /stor/config/lunacl create \
-    -lun <lun_id> \
-    -host <host_id> \
-    -accessType production
-
-# Revoke LUN access
-uemcli -d <ip> -u admin /stor/config/lunacl -id <acl_id> delete
-```
-
-
-```text title="Expected output"
-LUN ID: lun_123
-Name: prod_database_vol
-Size: 500 GB
-Pool: pool_01
-Health State: OK
-Host Access:
-  Host: host_prod_01 (ID: host_001), HLU: 0
-  Host: host_prod_02 (ID: host_002), HLU: 1
-
-(no output — command completes silently)
-
-LUN Access Control Entries:
-ID                                    LUN ID      Host ID         Access Type    Health
-acl_550e8400e29b41d4a716446655440000  lun_123     host_001        production     OK
-acl_550e8400e29b41d4a716446655440001  lun_124     host_002        production     OK
-acl_550e8400e29b41d4a716446655440002  lun_125     host_003        snapshot       OK
-...
-
-Created new LUN access control entry:
-ID: acl_550e8400e29b41d4a716446655440003
-LUN: lun_123
-Host: host_prod_01
-Access Type: production
-Health State: OK
-
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: The specified LUN was not found.` | Verify the LUN ID exists using `uemcli -d <ip> /stor/config/lun show` and confirm the correct ID is being referenced. |
-    | `Error: Access denied. User 'admin' does not have sufficient privileges.` | Ensure the credentials are correct and the user account has administrative rights on the Unity array. |
-    | `Error: The specified host was not found.` | Confirm the host ID exists in the system using `uemcli -d <ip> /stor/config/host show` before attempting to grant access. |
 ### LUN Snapshots
 
-```bash
-# List snapshots for a LUN
-uemcli -d <ip> /prot/snap show -res <lun_id>
 
-# Create a snapshot
-uemcli -d <ip> /prot/snap create -name <snap_name> -res <lun_id>
+!!! danger "Snapshot restore, detach and delete commands removed"
+    According to Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19, September 2026), a restore **replaces everything** in the storage resource. Unity automatically saves a snapshot of its current state first. `-backupName` only sets that snapshot's name. `-backupSnap` isn't a listed option, and there's no listed way to skip the snapshot. Don't delete snapshots or backups to make room for it. All hosts must finish reading and writing first. For a LUN, any attached snapshot must be detached and connected hosts disconnected, so plan this with their owners. Detaching a snapshot cuts off hosts that are using it. **A deleted snapshot can't be used for recovery.** Don't remove anything that depends on a snapshot, force a delete, or delete snapshots in bulk. Check the exact item with a second person and find out what uses it. Protect the data and test a restore, then get approval. Use Unisphere or Dell's guide for your version, or contact Dell support. The safety advice is general guidance, not a Dell procedure.
 
-# Restore a snapshot
-uemcli -d <ip> /prot/snap -id <snap_id> restore
-
-# Delete a snapshot
-uemcli -d <ip> /prot/snap -id <snap_id> delete
-```
-
-
-```text title="Expected output"
-# List snapshots for a LUN
-Snapshot ID: snap_123456789
-  Name: daily_backup_2024_01_15
-  Resource: lun_5
-  Size: 50 GB
-  Created: 2024-01-15 02:30:45
-  State: Ready
-
-Snapshot ID: snap_987654321
-  Name: weekly_backup_2024_01_08
-  Resource: lun_5
-  Size: 50 GB
-  Created: 2024-01-08 02:30:12
-  State: Ready
-
-# Create a snapshot
-Snapshot Created Successfully
-  Snapshot ID: snap_112233445
-  Name: daily_backup_2024_01_16
-  Resource: lun_5
-  Size: 50 GB
-  State: Creating
-
-# Restore a snapshot
-Restore operation initiated
-  Snapshot ID: snap_123456789
-  Target LUN: lun_5
-  Status: In Progress
-  Completion: 45%
-
-# Delete a snapshot
-Snapshot Deleted Successfully
-  Snapshot ID: snap_987654321
-  Name: weekly_backup_2024_01_08
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Invalid resource ID <lun_id>` | Verify the LUN ID exists on the array using `uemcli -d <ip> /lun show` and use the correct numeric identifier. |
-    | `Error: Snapshot <snap_id> is in use and cannot be deleted` | Ensure no active restore operations or clones depend on this snapshot before deletion. |
-    | `Error: Connection refused to <ip>:443` | Confirm the Unity array IP is reachable and uemcli credentials are configured with `uemcli -d <ip> /user show`. |
 ### LUN Performance Metrics
 
 ```bash
@@ -742,7 +563,7 @@ lun_456                     2024-01-15 14:32:20  589.4          read_iops
 | LUN not visible to host | Host masking | Set `-hostAccess` |
 | LUN expand fails | Pool capacity | Check pool free space |
 | Snapshot restore fails | Active I/O | Quiesce host I/O first |
-| Delete fails | Active connections | Unmask from all hosts first |
+| Delete fails | Active connections | **Stop. Don't remove host access to clear the way.** Find out who uses it, then ask its owner. |
 
 ---
 
@@ -790,173 +611,28 @@ The operation completed successfully.
     | `Error Code: 0x7d13d010 - A NAS server with this name already exists.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 ### File Systems
 
-```bash
-# List file systems
-uemcli -d <ip> /stor/config/fs show
-uemcli -d <ip> /stor/config/fs show -detail
 
-# Create a file system
-uemcli -d <ip> /stor/config/fs create \
-    -name <fs_name> \
-    -nasServer <nas_id> \
-    -pool <pool_id> \
-    -size 1T
+!!! danger "Storage delete and access removal commands removed"
+    They could destroy data or cut off users. According to Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19, September 2026), once a file system is deleted, its files **can't be restored from snapshots**. For any other storage, don't assume that snapshots will let you recover it. **Don't remove access, disconnect users or delete snapshots just so that a delete works.** Check the exact item with a second person and find out what uses it. Protect the data and test a restore, then get approval. Use Unisphere or Dell's guide for your version, or contact Dell support. The safety advice is general guidance, not a Dell procedure.
 
-# Resize
-uemcli -d <ip> /stor/config/fs -id <fs_id> set -size 2T
-
-# Delete
-uemcli -d <ip> /stor/config/fs -id <fs_id> delete
-```
-
-
-```text title="Expected output"
-File System ID    Name              NAS Server    Pool          Size        State
-fs_1              data_share        nas_1         pool_0        1.0 TB      Ready
-fs_2              backup_vol        nas_1         pool_1        2.5 TB      Ready
-fs_3              archive           nas_2         pool_0        5.0 TB      Ready
-
-File System ID: fs_1
-Name: data_share
-NAS Server: nas_1
-Pool: pool_0
-Size: 1.0 TB
-State: Ready
-Thin Provisioning: Enabled
-Snapshot Enabled: Yes
-
-File System ID: fs_4
-Name: new_fs_share
-NAS Server: nas_1
-Pool: pool_0
-Size: 1.0 TB
-State: Ready
-
-File System fs_1 size changed from 1.0 TB to 2.0 TB
-
-File System fs_4 deleted successfully
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Invalid NAS Server ID '<nas_id>'` | Verify the NAS server ID exists by running `uemcli -d <ip> /net/nas show` and use a valid ID from the output. |
-    | `Error: Pool '<pool_id>' does not have sufficient free space` | Check available pool capacity with `uemcli -d <ip> /stor/config/pool show -detail` and request a smaller size or add capacity to the pool. |
-    | `Error: File System '<fs_id>' is in use and cannot be deleted` | Unmount or disconnect all clients accessing the file system before attempting deletion. |
 ### NFS Shares
 
-```bash
-# List NFS shares
-uemcli -d <ip> /stor/config/nfs show
 
-# Create an NFS share
-uemcli -d <ip> /stor/config/nfs create -fs <fs_id> -path / -nfsVersion NFSv3
+!!! danger "Storage delete and access removal commands removed"
+    They could destroy data or cut off users. According to Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19, September 2026), once a file system is deleted, its files **can't be restored from snapshots**. For any other storage, don't assume that snapshots will let you recover it. **Don't remove access, disconnect users or delete snapshots just so that a delete works.** Check the exact item with a second person and find out what uses it. Protect the data and test a restore, then get approval. Use Unisphere or Dell's guide for your version, or contact Dell support. The safety advice is general guidance, not a Dell procedure.
 
-# Set host access
-uemcli -d <ip> /stor/config/nfs -id <nfs_id> set -hostAccess "<ip>(rw)"
-
-# Delete
-uemcli -d <ip> /stor/config/nfs -id <nfs_id> delete
-```
-
-
-```text title="Expected output"
-# List NFS shares
-ID | Filesystem | Path | NFSVersion | State
-1  | fs_1       | /    | NFSv3      | Ready
-2  | fs_2       | /    | NFSv4      | Ready
-3  | fs_3       | /data| NFSv3      | Ready
-
-# Create an NFS share
-NFS share created successfully.
-ID: 4
-
-# Set host access
-Host access rule added: 192.168.1.50(rw)
-
-# Delete
-NFS share 4 deleted successfully.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Invalid filesystem ID <fs_id>` | Verify the filesystem exists with `uemcli -d <ip> /stor/config/fs show` and use the correct ID. |
-    | `Error: Access denied. Check your credentials and IP address.` | Ensure the management IP is correct and your user account has sufficient privileges on the Unity array. |
-    | `Error: NFS share <nfs_id> is in use and cannot be deleted.` | Unmount the NFS share from all clients before attempting deletion. |
 ### CIFS Shares
 
-```bash
-# List CIFS shares
-uemcli -d <ip> /stor/config/cifs show
 
-# Create
-uemcli -d <ip> /stor/config/cifs create -name <share_name> -fs <fs_id> -path /
+!!! danger "Storage delete and access removal commands removed"
+    They could destroy data or cut off users. According to Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19, September 2026), once a file system is deleted, its files **can't be restored from snapshots**. For any other storage, don't assume that snapshots will let you recover it. **Don't remove access, disconnect users or delete snapshots just so that a delete works.** Check the exact item with a second person and find out what uses it. Protect the data and test a restore, then get approval. Use Unisphere or Dell's guide for your version, or contact Dell support. The safety advice is general guidance, not a Dell procedure.
 
-# Delete
-uemcli -d <ip> /stor/config/cifs -id <cifs_id> delete
-```
-
-
-```text title="Expected output"
-# List CIFS shares
-ID | Name | Filesystem | Path | Description
-1 | share_data | fs_1 | / | Production data share
-2 | share_backup | fs_2 | / | Backup repository
-3 | share_users | fs_3 | / | User home directories
-
-# Create
-The CIFS share "share_archive" was created successfully.
-ID: 4
-Name: share_archive
-Filesystem: fs_4
-Path: /
-
-# Delete
-The CIFS share with ID 5 was deleted successfully.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Invalid filesystem ID <fs_id>` | Verify the filesystem exists by running `uemcli -d <ip> /stor/config/fs show` and use a valid fs_id from the output. |
-    | `Error: Access denied. Insufficient privileges.` | Ensure your user account has administrative privileges on the Unity array and authentication credentials are correct. |
-    | `Error: CIFS share <cifs_id> is in use and cannot be deleted.` | Disconnect all active CIFS clients or unmount the share before attempting deletion. |
 ### File System Snapshots
 
-```bash
-uemcli -d <ip> /prot/snap show -res <fs_id>
-uemcli -d <ip> /prot/snap create -name <snap_name> -res <fs_id>
-uemcli -d <ip> /prot/snap -id <snap_id> restore
-uemcli -d <ip> /prot/snap -id <snap_id> delete
-```
 
+!!! danger "Snapshot restore, detach and delete commands removed"
+    According to Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19, September 2026), a restore **replaces everything** in the storage resource. Unity automatically saves a snapshot of its current state first. `-backupName` only sets that snapshot's name. `-backupSnap` isn't a listed option, and there's no listed way to skip the snapshot. Don't delete snapshots or backups to make room for it. All hosts must finish reading and writing first. For a LUN, any attached snapshot must be detached and connected hosts disconnected, so plan this with their owners. Detaching a snapshot cuts off hosts that are using it. **A deleted snapshot can't be used for recovery.** Don't remove anything that depends on a snapshot, force a delete, or delete snapshots in bulk. Check the exact item with a second person and find out what uses it. Protect the data and test a restore, then get approval. Use Unisphere or Dell's guide for your version, or contact Dell support. The safety advice is general guidance, not a Dell procedure.
 
-```text title="Expected output"
-A_SPA_eth0 # uemcli -d 192.168.1.100 /prot/snap show -res fs_123456
-ID                          Name                    CreationTime            Size
-snap_987654321              daily_backup_2024_01_15 2024-01-15 02:30:45 UTC 256.5 GB
-snap_987654322              weekly_backup_2024_01_08 2024-01-08 02:15:22 UTC 512.0 GB
-
-A_SPA_eth0 # uemcli -d 192.168.1.100 /prot/snap create -name hourly_snap_14 -res fs_123456
-The operation completed successfully.
-Snapshot ID: snap_987654323
-
-A_SPA_eth0 # uemcli -d 192.168.1.100 /prot/snap -id snap_987654323 restore
-Restoring snapshot snap_987654323 to filesystem fs_123456...
-The operation completed successfully.
-
-A_SPA_eth0 # uemcli -d 192.168.1.100 /prot/snap -id snap_987654323 delete
-The operation completed successfully.
-Snapshot snap_987654323 has been deleted.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: The specified resource <fs_id> does not exist` | Verify the filesystem ID exists by running `uemcli -d <ip> /stor/fs show` and use the correct ID from the output. |
-    | `Error: Authentication failed for user admin` | Ensure you have network connectivity to the Unity array and valid credentials; add `-u <username> -p <password>` to the command if required. |
-    | `Error: Snapshot cannot be restored while it is in use by another operation` | Wait for any active replication or backup jobs to complete before attempting the restore operation. |
 ### File System Common Issues
 
 | Issue | Check | Action |
@@ -1050,58 +726,10 @@ Status: Uninitialized
 
 ### Initiators
 
-```bash
-# List all initiators
-uemcli -d <ip> -u admin /remote/initiator show
-uemcli -d <ip> -u admin /remote/initiator show -detail
 
-# Register a Fibre Channel initiator (WWN)
-uemcli -d <ip> -u admin /remote/initiator create \
-    -host <host_id> \
-    -uid 20:00:00:90:fa:12:34:56 \
-    -type FC
+!!! danger "Commands that could cut off hosts removed"
+    Removing a host port or network connection, changing an address, or moving storage to the other storage processor can interrupt access. Check the exact item with a second person and find out what uses it. Protect the data and test a restore, then get approval. Use Unisphere or Dell's guide for your version, or contact Dell support. The safety advice is general guidance, not a Dell procedure.
 
-# Register an iSCSI initiator (IQN)
-uemcli -d <ip> -u admin /remote/initiator create \
-    -host <host_id> \
-    -uid iqn.2024-01.com.example:host01 \
-    -type iSCSI
-
-# Delete an initiator
-uemcli -d <ip> -u admin /remote/initiator -id <initiator_id> delete
-```
-
-
-```text title="Expected output"
-Initiator ID    | Host ID | Type | UID                              | Status
-================|=========|======|==================================|========
-initiator_1     | host_5  | FC   | 20:00:00:90:fa:12:34:56         | Active
-initiator_2     | host_5  | FC   | 20:00:00:90:fa:12:34:57         | Active
-initiator_3     | host_6  | iSCSI| iqn.2024-01.com.example:host01  | Active
-initiator_4     | host_7  | iSCSI| iqn.2024-01.com.example:host02  | Active
-
-Initiator ID    : initiator_1
-Host ID         : host_5
-Type            : FC
-UID             : 20:00:00:90:fa:12:34:56
-Status          : Active
-Registered At   : 2024-01-15 09:23:44 UTC
-
-The operation completed successfully.
-
-The operation completed successfully.
-
-The operation completed successfully.
-
-The operation completed successfully.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Invalid host ID '<host_id>'` | Verify the host exists with `uemcli -d <ip> -u admin /remote/host show` and use the correct Host ID value. |
-    | `Error: Initiator UID already registered to host '<host_id>'` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
-    | `Error: Invalid initiator ID '<initiator_id>'` | Confirm the initiator ID exists by listing all initiators and ensure you are using the correct identifier format. |
 ### End-to-End LUN Presentation
 
 ```bash
@@ -1186,52 +814,10 @@ ID    Name       IPv4Address      IPv6Address        MTU    Speed      Status   
 
 ### Create / Modify / Delete Interfaces
 
-```bash
-# Create iSCSI interface on SPA, Ethernet port 0
-uemcli -d <ip> -u admin /net/if create \
-    -type iSCSI \
-    -ipv4 <iscsi_ip> \
-    -netmask <subnet_mask> \
-    -gateway <gateway_ip> \
-    -sp spa \
-    -port <eth_port_id>
 
-# Change IP address
-uemcli -d <ip> -u admin /net/if -id <if_id> set -ipv4 <new_ip> -netmask <mask> -gateway <gw>
+!!! danger "Commands that could cut off hosts removed"
+    Removing a host port or network connection, changing an address, or moving storage to the other storage processor can interrupt access. Check the exact item with a second person and find out what uses it. Protect the data and test a restore, then get approval. Use Unisphere or Dell's guide for your version, or contact Dell support. The safety advice is general guidance, not a Dell procedure.
 
-# Delete
-uemcli -d <ip> -u admin /net/if -id <if_id> delete
-```
-
-
-```text title="Expected output"
-The operation completed successfully.
-Interface ID: if_1
-IP Address: 192.168.10.50
-Netmask: 255.255.255.0
-Gateway: 192.168.10.1
-SP: spa
-Port: 0
-Type: iSCSI
-Status: OK
-
-The operation completed successfully.
-Interface ID: if_1
-IP Address: 192.168.10.75
-Netmask: 255.255.255.0
-Gateway: 192.168.10.1
-Status: OK
-
-The operation completed successfully.
-Interface ID: if_1 has been deleted.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: The specified interface already exists on this port.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-    | `Error: Invalid IP address or netmask combination.` | Ensure the IP address and netmask are valid and on the same subnet as your management network. |
-    | `Error: Authentication failed. Invalid credentials.` | Confirm the admin password is correct and the array is reachable at the specified IP address. |
 ### iSCSI Portals and Ethernet Ports
 
 ```bash
@@ -1392,91 +978,16 @@ Bandwidth Limit: 100 MB/s
 
 ### Pause, Resume, Sync, Failover
 
-```bash
-# Pause replication
-uemcli -d <ip> -u admin /prot/rep/session -id <session_id> pause
 
-# Resume replication
-uemcli -d <ip> -u admin /prot/rep/session -id <session_id> resume
+!!! danger "Replication commands removed: they could lose data or leave both copies in use"
+    They put steps such as pause, sync, failover and failback together without safety checks between them. **Don't fail over, fail back, pause or sync from this page.** Make sure the copy you're leaving is stopped, or fully cut off from users and storage. Losing contact with it doesn't prove it's off. Check that the final copy succeeded, or get written approval for what will be lost. Protect both copies, then use Dell's replication steps for your version or contact Dell support. The safety advice is general guidance, not a Dell procedure.
 
-# Trigger an immediate sync
-uemcli -d <ip> -u admin /prot/rep/session -id <session_id> sync
-
-# Planned failover with final sync (recommended)
-uemcli -d <ip> -u admin /prot/rep/session -id <session_id> failover -keepSync
-
-# Emergency failover without sync
-uemcli -d <ip> -u admin /prot/rep/session -id <session_id> failover
-```
-
-
-```text title="Expected output"
-Pausing replication session...
-Session ID: rep_session_001 paused successfully.
-Replication status: PAUSED
-
-Resuming replication session...
-Session ID: rep_session_001 resumed successfully.
-Replication status: SYNCING
-
-Triggering immediate synchronization...
-Sync initiated for session rep_session_001
-Current RPO: 0 minutes
-Sync completion: 87%
-
-Planned failover with final sync initiated...
-Final synchronization in progress...
-Failover operation completed successfully.
-New primary: UNITY-02 (192.168.1.45)
-Previous primary: UNITY-01 (192.168.1.42) is now secondary.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Authentication failed for user 'admin' on 192.168.1.42` | Verify the IP address is correct and the admin credentials are valid using `uemcli -d <ip> -u admin /sys/info`. |
-    | `Session ID 'rep_session_001' not found or invalid` | List active replication sessions with `uemcli -d <ip> -u admin /prot/rep/session -list` to confirm the correct session ID. |
-    | `Replication session is in FAILED state and cannot be paused` | Check session health with `uemcli -d <ip> -u admin /prot/rep/session -id <session_id> -detail` and resolve any link or network issues before retrying. |
 ### Failback
 
-```bash
-# Step 1 — reverse replication (DR becomes source)
-uemcli -d <ip> -u admin /prot/rep/session -id <session_id> reverse
 
-# Step 2 — sync data back to primary
-uemcli -d <ip> -u admin /prot/rep/session -id <session_id> sync
+!!! danger "Replication commands removed: they could lose data or leave both copies in use"
+    They put steps such as pause, sync, failover and failback together without safety checks between them. **Don't fail over, fail back, pause or sync from this page.** Make sure the copy you're leaving is stopped, or fully cut off from users and storage. Losing contact with it doesn't prove it's off. Check that the final copy succeeded, or get written approval for what will be lost. Protect both copies, then use Dell's replication steps for your version or contact Dell support. The safety advice is general guidance, not a Dell procedure.
 
-# Step 3 — fail back to original primary
-uemcli -d <ip> -u admin /prot/rep/session -id <session_id> failback
-```
-
-
-```text title="Expected output"
-Session ID: rep_session_001
-Reverse replication initiated for session rep_session_001
-Source: 192.168.1.52 (DR_Unity_02)
-Destination: 192.168.1.48 (Primary_Unity_01)
-Status: In Progress
-Estimated time remaining: 12 minutes
-
-Sync operation started for session rep_session_001
-Syncing 847 GB of data
-Progress: ████████░░ 82%
-Last sync checkpoint: 2024-01-15 14:32:18 UTC
-
-Failback operation completed successfully
-Session rep_session_001 failback to primary completed
-Primary source restored: 192.168.1.48
-Replication direction: Primary → DR
-Current RPO: 5 minutes
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Session rep_session_001 not found or invalid session state` | Verify the session ID exists and is in a valid state for the operation using `uemcli -d <ip> -u admin /prot/rep/session list`. |
-    | `Error: Connection refused to 192.168.1.52:443` | Ensure the DR array IP is reachable and the management interface is online; check network connectivity and firewall rules. |
-    | `Error: Insufficient permissions for user admin` | Confirm the admin account has replication management privileges; check user role assignments in Unisphere. |
 ### Replication Connections
 
 ```bash

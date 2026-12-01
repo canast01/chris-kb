@@ -11,6 +11,10 @@ Authentication reference covering Authentication Overview, Unisphere — Active 
 
 *Applies to: Unity XT*
 </div>
+
+!!! danger "Don't rely on the Unity commands on this page"
+    Some of the commands use paths that **aren't in Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19, September 2026)**. Other versions weren't checked. Even when a path is in the guide, the options and sample output here may be wrong. If a health check or script ignores an error, a problem can look healthy. **Don't copy commands or scripts from this page.** Use Unisphere or Dell's guide for your version.
+
 ![Unity — Authentication](../../../../../assets/storage-dell-unity-security-authentication.svg)
 
 ## Before you begin
@@ -49,59 +53,10 @@ Integrate Unisphere with Active Directory to allow AD users to log in to Unisphe
 
 ### Configuration (UEMCLI)
 
-```bash
-# Create an LDAP/AD directory service configuration
-uemcli -d <ip> -u admin /user/ldap create \
-    -addr 10.10.10.10 \
-    -protocol ldaps \
-    -port 636 \
-    -baseDN "DC=corp,DC=local" \
-    -bindDN "CN=unity-bind,OU=Service Accounts,DC=corp,DC=local" \
-    -bindPasswd "BindAccountPassword1!"
 
-# Show current LDAP configuration
-uemcli -d <ip> -u admin /user/ldap show
+!!! danger "Commands with a sample password removed"
+    A password typed in a command can be saved in shell history. Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19, September 2026) lists options that prompt for it instead, such as `-passwdSecure` for `/user/account`. Check the exact command and options for your version, or use Unisphere. Before any sign-in change, make sure another administrator can sign in. If you used a real password in the old command, or the sample password on a real system, change it and tell the security team. The safety advice is general guidance, not a Dell procedure.
 
-# Test LDAP connectivity and bind
-uemcli -d <ip> -u admin /user/ldap -id <ldap_id> verify
-
-# Map an AD security group to the Storage Administrator role
-uemcli -d <ip> -u admin /user/role create \
-    -name "CN=Unity-StorageAdmins,OU=Groups,DC=corp,DC=local" \
-    -role storageadmin
-
-# View configured role mappings
-uemcli -d <ip> -u admin /user/role show
-```
-
-
-```text title="Expected output"
-The operation completed successfully.
-
-ID                          | Name                                                    | Protocol | Port | Base DN
---------------------------- | ------------------------------------------------------- | -------- | ---- | -------------------------
-ldap_1                      | 10.10.10.10                                             | ldaps    | 636  | DC=corp,DC=local
-
-LDAP Verification Result: SUCCESS
-Server: 10.10.10.10:636
-Bind DN: CN=unity-bind,OU=Service Accounts,DC=corp,DC=local
-Connection Status: Connected
-Response Time: 142ms
-
-The operation completed successfully.
-
-ID      | Name                                        | Role           | Type
-------- | ------------------------------------------- | -------------- | ---------
-role_1  | CN=Unity-StorageAdmins,OU=Groups,DC=corp,DC=local | storageadmin   | ldap_group
----OUTPUT---
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: LDAP server is not reachable at 10.10.10.10:636` | Verify the LDAP server IP address and port are correct, and that network connectivity exists from the Unity array to the LDAP server. |
-    | `Error: Failed to bind with DN 'CN=unity-bind,OU=Service Accounts,DC=corp,DC=local': Invalid credentials` | Confirm the bind account password is correct and the account has permission to query the directory. |
-    | `Error: Base DN 'DC=corp,DC=local' does not exist on LDAP server` | Verify the Base DN matches your Active Directory structure by querying the LDAP server directly with ldapsearch. |
 ### Protocol Recommendations
 
 | Protocol | Port | Notes |
@@ -116,57 +71,10 @@ Use LDAPS (LDAP over TLS, port 636) or StartTLS for all directory service connec
 
 Each NAS server on Unity must be individually joined to the Active Directory domain to enable CIFS/SMB authentication (Kerberos and NTLM). The NAS server creates a computer account in AD at the specified OU.
 
-```bash
-# Join a NAS server to Active Directory
-uemcli -d <ip> -u admin /nas/ad create \
-    -server <nas_id> \
-    -domain corp.local \
-    -username <domain_admin_or_delegated_user> \
-    -passwd "DomainPassword1!" \
-    -organizationalUnit "OU=Storage Servers,DC=corp,DC=local"
 
-# Verify current AD join status for a NAS server
-uemcli -d <ip> -u admin /nas/ad show
+!!! danger "Commands that could remove access or logging removed"
+    They mixed setup commands with ones that removed accounts, roles, the Active Directory connection or security logging. **Don't put passwords in commands**, because they can be saved in shell history. Before any change, record the current settings, make sure another administrator can sign in, and have a tested way to undo it. Get approval from the security team, then use Unisphere or Dell's guide for your version. If you used a real password in one of the old commands, or a sample password on a real system, change it and tell the security team. The safety advice is general guidance, not a Dell procedure.
 
-# Show detailed AD configuration for a specific NAS server
-uemcli -d <ip> -u admin /nas/ad -id <ad_id> show -detail
-
-# Unjoin from Active Directory (before decommissioning a NAS server)
-uemcli -d <ip> -u admin /nas/ad -id <ad_id> delete
-```
-
-
-```text title="Expected output"
-Creating Active Directory configuration...
-The operation completed successfully.
-ID: ad_1
-Domain: corp.local
-Server: nas_1
-Status: Joined
-Join Time: 2024-01-15 14:32:18 UTC
-
-ID    | Domain      | Server | Status | Join Time
-------|-------------|--------|--------|------------------------
-ad_1  | corp.local  | nas_1  | Joined | 2024-01-15 14:32:18 UTC
-
-ID: ad_1
-Domain: corp.local
-Server: nas_1
-Status: Joined
-Join Time: 2024-01-15 14:32:18 UTC
-Organizational Unit: OU=Storage Servers,DC=corp,DC=local
-Last Sync: 2024-01-15 15:45:22 UTC
-Trust Account: NAS_1$
-
-The operation completed successfully.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: The specified domain controller is unreachable` | Verify network connectivity to the domain controller and ensure the NAS server can resolve the domain name via DNS. |
-    | `Error: Authentication failed for user <domain_admin_or_delegated_user>` | Confirm the domain admin credentials are correct and the account has sufficient permissions to join computers to the specified organizational unit. |
-    | `Error: The organizational unit does not exist` | Verify the OU path syntax is correct (use `dsquery ou` on a domain controller to confirm the OU exists). |
 ### Pre-requisites for AD Domain Join
 
 - The NAS server must have a file interface IP configured and reachable.
@@ -266,93 +174,18 @@ mount -t nfs4 -o sec=krb5i <nas-ip>:/export/path /mnt/target
 
 For NFS environments without Active Directory, Unity NAS servers can use LDAP for UID/GID resolution. This maps NFS client UIDs and GIDs to directory service identities.
 
-```bash
-# Configure LDAP on a NAS server for UID/GID mapping
-uemcli -d <ip> -u admin /nas/ldap create \
-    -server <nas_id> \
-    -addr <ldap_server_ip> \
-    -port 389 \
-    -baseDN "DC=corp,DC=local" \
-    -bindDN "CN=nfs-bind,OU=Service Accounts,DC=corp,DC=local" \
-    -bindPasswd "BindPassword1!"
 
-# Show NAS LDAP configuration
-uemcli -d <ip> -u admin /nas/ldap show
-```
+!!! danger "Commands with a sample password removed"
+    A password typed in a command can be saved in shell history. Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19, September 2026) lists options that prompt for it instead, such as `-passwdSecure` for `/user/account`. Check the exact command and options for your version, or use Unisphere. Before any sign-in change, make sure another administrator can sign in. If you used a real password in the old command, or the sample password on a real system, change it and tell the security team. The safety advice is general guidance, not a Dell procedure.
 
-
-```text title="Expected output"
-The operation completed successfully.
-LDAP Server Configuration:
-  Server ID: nas-01
-  Address: 192.168.10.50
-  Port: 389
-  Base DN: DC=corp,DC=local
-  Bind DN: CN=nfs-bind,OU=Service Accounts,DC=corp,DC=local
-  Status: Connected
-  Last Sync: 2024-01-15 14:32:18 UTC
-  User Search Filter: (objectClass=user)
-  Group Search Filter: (objectClass=group)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: LDAP connection failed - Invalid credentials for bind DN` | Verify the bind account password is correct and the account has not been locked out in Active Directory. |
-    | `Error: Cannot resolve LDAP server hostname <ldap_server_ip>` | Confirm the LDAP server IP is reachable from the NAS and DNS/network routing is properly configured. |
-    | `Error: Base DN "DC=corp,DC=local" does not exist on LDAP server` | Validate the Base DN path matches your Active Directory structure by querying LDAP directly or checking AD Sites and Services. |
 ## Local Authentication
 
 For environments without LDAP or AD, Unity management uses local accounts. Local authentication is always available as a fallback even when directory services are configured.
 
-```bash
-# List all local users
-uemcli -d <ip> -u admin /user show
 
-# Create a local user
-uemcli -d <ip> -u admin /user create \
-    -name operator01 \
-    -role operator \
-    -passwd "InitialPassword1!"
+!!! danger "Commands with a sample password removed"
+    A password typed in a command can be saved in shell history. Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19, September 2026) lists options that prompt for it instead, such as `-passwdSecure` for `/user/account`. Check the exact command and options for your version, or use Unisphere. Before any sign-in change, make sure another administrator can sign in. If you used a real password in the old command, or the sample password on a real system, change it and tell the security team. The safety advice is general guidance, not a Dell procedure.
 
-# Change a user's password
-uemcli -d <ip> -u admin /user -name operator01 set \
-    -passwd "NewPassword2@"
-
-# View configured roles
-uemcli -d <ip> -u admin /user show -detail
-```
-
-
-```text title="Expected output"
-User Name                          Role
-==================================================
-admin                              administrator
-service                            service
-operator01                         operator
-guest                              guest
-
-User Name:                         operator01
-Role:                              operator
-Password Expiration Days:          90
-Account Locked:                    No
-Last Password Change:              2024-01-15 14:32:18
-Created:                           2024-01-15 14:31:45
-
-User Name:                         admin
-Role:                              administrator
-Password Expiration Days:          90
-Account Locked:                    No
-Last Password Change:              2023-12-20 09:15:22
-Created:                           2023-06-10 11:22:33
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Authentication failed` | Verify the management IP address is correct and the admin account credentials are valid. |
-    | `User 'operator01' already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
-    | `Password does not meet complexity requirements` | Ensure the password contains at least 8 characters with uppercase, lowercase, numbers, and special characters. |
 ## Audit Logging
 
 Unity OE records all administrative actions — login, logout, configuration changes, and alert acknowledgements — in an audit log available in the Unisphere event viewer and via syslog.
@@ -431,48 +264,10 @@ Source: 192.168.1.205
 
 Forward Unity audit events to a central SIEM for long-term retention, correlation, and alerting:
 
-```bash
-# Create a syslog destination
-uemcli -d <ip> -u admin /sys/syslog create \
-    -addr <syslog_server_ip> \
-    -protocol udp \
-    -port 514 \
-    -facility local0
 
-# Create a TLS-encrypted syslog destination (recommended)
-uemcli -d <ip> -u admin /sys/syslog create \
-    -addr <syslog_server_ip> \
-    -protocol tls \
-    -port 6514 \
-    -facility local0
+!!! danger "Commands that could remove access or logging removed"
+    They mixed setup commands with ones that removed accounts, roles, the Active Directory connection or security logging. **Don't put passwords in commands**, because they can be saved in shell history. Before any change, record the current settings, make sure another administrator can sign in, and have a tested way to undo it. Get approval from the security team, then use Unisphere or Dell's guide for your version. If you used a real password in one of the old commands, or a sample password on a real system, change it and tell the security team. The safety advice is general guidance, not a Dell procedure.
 
-# List configured syslog destinations
-uemcli -d <ip> -u admin /sys/syslog show
-
-# Delete a syslog destination
-uemcli -d <ip> -u admin /sys/syslog -id <syslog_id> delete
-```
-
-
-```text title="Expected output"
-You are required to enter a password for admin:
-Creating syslog destination...
-The operation completed successfully.
-Creating syslog destination...
-The operation completed successfully.
-ID    Address          Protocol    Port    Facility    Status
-1     192.168.50.10    udp         514     local0      OK
-2     192.168.50.11    tls         6514    local0      OK
-Deleting syslog destination ID 1...
-The operation completed successfully.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: The syslog server address is invalid or unreachable` | Verify the syslog server IP address is correct and reachable from the storage array's management network. |
-    | `Error: Authentication failed for user admin` | Ensure the admin password is correct and the user account has sufficient privileges to modify syslog settings. |
-    | `Error: Syslog ID <syslog_id> not found` | Run `uemcli -d <ip> -u admin /sys/syslog show` to list valid syslog destination IDs before attempting deletion. |
 ### Audit Retention Requirements
 
 | Standard | Minimum Retention |
