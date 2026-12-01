@@ -528,7 +528,7 @@ Volume: prod-db-01
 | Volume not visible to host | Host connection | `purehost list --connect` |
 | Resize fails | Size smaller than current | Volumes can only grow |
 | Volume missing | Destroyed/eradicated | Check `purevol list --pending` |
-| High capacity usage | Snapshots | Review and eradicate old snapshots |
+| High capacity usage | Snapshots or other data | **Don't erase snapshots just because they look old.** Check what's using the space, and who or what needs it. If the array is nearly full, contact Pure support, the backup team and the data owners **before you delete anything** |
 
 ---
 

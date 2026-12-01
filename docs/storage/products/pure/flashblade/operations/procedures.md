@@ -216,27 +216,48 @@ Creates a new independent file system from the snapshot without affecting the or
 
 ![Delete a Snapshot](../../../../../assets/flashblade-proc-delete-a-snapshot.svg)
 
-```bash
-# Destroy (recoverable for 24 hours)
-purefb fs-snapshot destroy <fs_name>.<snap_name>
 
-# Eradicate permanently
-purefb fs-snapshot eradicate <fs_name>.<snap_name>
+!!! danger "Commands that deleted and erased a snapshot removed"
+    The old block deleted, then **permanently erased**, a snapshot. Pasting the whole block could **skip any chance to recover the data**. We haven't confirmed how long you'd have, or whether SafeMode would stop this. **Don't rely on either to save your data.** **If data was deleted or erased by mistake, contact Pure support and the backup team immediately.** Say what happened and when. Don't delete, erase, overwrite or resync anything else. **Don't reuse the name or try to recover it yourself.** Keep the logs. If data was lost or people have lost access, treat it as an emergency. This is general safety guidance. It wasn't checked against a Pure guide.
+
+### Delete or erase data safely
+
+```d2
+direction: down
+
+want: "Does someone want to delete\nor erase data?" {shape: rectangle}
+done: "Has anything been deleted\nor erased by mistake?" {shape: diamond}
+now: "Contact Pure support and the backup team now\nDon't delete, erase or overwrite anything" {shape: rectangle}
+owner: "Have the data owner and a second person\nchecked the exact item?" {shape: diamond}
+need: "Does anything still need it?\nCheck apps, backups, copies and legal holds" {shape: diamond}
+restore: "Is there another copy on a separate system,\nand has a test restore worked?" {shape: diamond}
+keep: "Keep it\nGet help from the owner and Pure support" {shape: rectangle}
+plan: "Get approval and follow the guide\nDon't erase it as part of the same task" {shape: rectangle}
+wait: "Before erasing, check everything again\nand get separate approval" {shape: rectangle}
+
+want -> done
+done -> now: "Yes or not sure"
+done -> owner: "No"
+owner -> keep: "No or not sure"
+owner -> need: "Yes"
+need -> keep: "Yes or not sure"
+need -> restore: "No"
+restore -> keep: "No or not sure"
+restore -> plan: "Yes"
+plan -> wait
 ```
 
+*This is a general safety rule, not a Pure procedure.*
 
-```text title="Expected output"
-Destroying snapshot 'data.daily-backup-2024-01-15'...
-Snapshot destroyed successfully. Recovery available for 24 hours.
-Eradicating snapshot 'data.daily-backup-2024-01-15'...
-Snapshot eradicated permanently. This action cannot be undone.
-```
+1. Check the exact array, item, owner and date with the owner **and a second person**. Never choose something just because it looks old.
+2. Check apps, connected systems, backups, replication, clones and legal holds. **If anything still needs it or you aren't sure, keep it.**
+3. Check for another good copy on a **separate** system. Have the backup team test a restore in a safe, separate place.
+4. Get approval, and follow Pure's guide for your version. Ask Pure support exactly how recovery and SafeMode work on **your** system.
+5. **Never delete and erase data in the same task.** Before you erase anything, check it all again and get **separate approval**.
+6. If storage is nearly full, contact Pure support and the data owners **before you delete anything**. Deleting something might not free up space straight away.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Snapshot '<fs_name>.<snap_name>' not found` | Verify the snapshot exists with `purefb fs-snapshot list` and confirm the exact naming format matches. |
-    | `Error: Permission denied` | Ensure your user account has administrative privileges on the FlashBlade array or request elevated access from your storage administrator. |
+**If data was deleted or erased by mistake, contact Pure support and the backup team immediately.** Say what happened and when. Don't delete, erase, overwrite or resync anything else. **Don't reuse the name or try to recover it yourself.** Keep the logs. If data was lost or people have lost access, treat it as an emergency.
+
 ### Snapshot Policy (Automated Scheduling)
 
 ![Snapshot Policy (Automated Scheduling)](../../../../../assets/flashblade-proc-snapshot-policy-automated-scheduling.svg)

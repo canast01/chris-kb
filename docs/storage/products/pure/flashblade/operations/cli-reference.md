@@ -193,60 +193,10 @@ archive-2024-q1               2.0T      2.0T      0          on   off  off   des
     | `Error: Connection refused to management IP` | Ensure the FlashBlade management IP is reachable and your `purefb` credentials are configured with `purefb login`. |
 ### Create a File System
 
-```bash
-# NFS file system with export rules
-purefb filesystem create \
-    --name <name> \
-    --size 10T \
-    --nfs \
-    --nfs-rules "*(rw,no_root_squash)"
 
-# SMB file system
-purefb filesystem create --name <name> --size 10T --smb
+!!! danger "Commands that created file systems with unsafe access removed"
+    **`*(rw,no_root_squash)` lets any network host that can reach the system read and write files with full admin access.** If anyone used it, ask the storage and security teams to check **straight away** who can connect, who has connected and which files changed. If someone may have got in without permission, **let the security team lead straight away**. Limit access with the app owners, because removing it suddenly could stop apps. Follow Pure's guide for your version. Only allow the exact hosts that need access, with the **least access they need**. Keep `root_squash` on unless the app's guide says it must be off, and the owner and security team approve. Test access from allowed **and** blocked hosts before you use the file system. This is general safety guidance. It wasn't checked against a Pure guide.
 
-# Both NFS and SMB
-purefb filesystem create \
-    --name <name> \
-    --size 10T \
-    --nfs --nfs-rules "*(rw,no_root_squash)" \
-    --smb
-```
-
-
-```text title="Expected output"
-Creating filesystem 'data-share-01'...
-Filesystem created successfully
-Name: data-share-01
-Size: 10T
-Protocol: NFS
-NFS Rules: *(rw,no_root_squash)
-State: Available
-Created: 2024-01-15T09:42:33Z
-
-Creating filesystem 'smb-share-02'...
-Filesystem created successfully
-Name: smb-share-02
-Size: 10T
-Protocol: SMB
-State: Available
-Created: 2024-01-15T09:43:18Z
-
-Creating filesystem 'dual-protocol-03'...
-Filesystem created successfully
-Name: dual-protocol-03
-Size: 10T
-Protocols: NFS, SMB
-NFS Rules: *(rw,no_root_squash)
-State: Available
-Created: 2024-01-15T09:44:05Z
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Invalid NFS rules syntax` | Verify NFS export rules follow standard format (e.g., `"*(rw,no_root_squash)"` or `"192.168.1.0/24(rw)"`). |
-    | `Error: Filesystem name already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-    | `Error: Insufficient capacity on array` | Reduce the requested size or check available capacity with `purefb hardware list`. |
 ### Resize a File System
 
 ```bash
@@ -329,33 +279,10 @@ SMB share 'project-share' destroyed successfully
     | `Error: SMB share <share_name> is in use by 1 client(s)` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 ### Destroy and Eradicate
 
-```bash
-# Destroy (recoverable for 24 hours)
-purefb filesystem destroy --name <name>
 
-# Permanently eradicate
-purefb filesystem eradicate --name <name>
+!!! danger "Commands that deleted and erased data removed"
+    The old block deleted, then **permanently erased**, a file system. Its recovery command came **after** it had been erased. Pasting the whole block could **skip any chance to recover the data**. We haven't confirmed how long you'd have, or whether SafeMode would stop this. **Don't rely on either to save your data.** **If data was deleted or erased by mistake, contact Pure support and the backup team immediately.** Say what happened and when. Don't delete, erase, overwrite or resync anything else. **Don't reuse the name or try to recover it yourself.** Keep the logs. If data was lost or people have lost access, treat it as an emergency. Follow the [delete and erase safety steps](procedures.md#delete-or-erase-data-safely). This is general safety guidance. It wasn't checked against a Pure guide.
 
-# Recover a destroyed file system
-purefb filesystem recover --name <name>
-```
-
-
-```text title="Expected output"
-Destroying filesystem 'data-backup'...
-Filesystem 'data-backup' destroyed successfully. Recovery available for 24 hours.
-Permanently eradicating filesystem 'data-backup'...
-Filesystem 'data-backup' eradicated permanently.
-Recovering filesystem 'archive-fs'...
-Filesystem 'archive-fs' recovered successfully.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Filesystem 'data-backup' not found` | Verify the filesystem name with `purefb filesystem list` and ensure you have the correct spelling. |
-    | `Error: Filesystem 'data-backup' is not in destroyed state` | Run `purefb filesystem destroy --name <name>` first before attempting eradication. |
-    | `Error: Recovery window expired for filesystem 'old-fs'` | Destroyed filesystems can only be recovered within 24 hours; if the window has passed, the data cannot be recovered. |
 ### Common Issues
 
 | Issue | Check | Action |
@@ -363,7 +290,7 @@ Filesystem 'archive-fs' recovered successfully.
 | NFS mount refused | Export rules | Verify client IP is in NFS rules |
 | SMB share not visible | SMB enabled | Ensure `--smb` flag was used at create |
 | File system full | Capacity | `purefb filesystem update --size` |
-| Cannot destroy | NFS mounts active | Unmount all clients first |
+| Can't delete a file system | Something may still be using it | **Don't disconnect clients just to delete it.** Find out what's using it, and check with the owner and backup team. Then follow the [safety steps](procedures.md#delete-or-erase-data-safely) |
 
 ---
 
@@ -594,53 +521,10 @@ FlashBlade serves S3-compatible object storage. Buckets hold objects (files), ac
 
 ### Buckets
 
-```bash
-# List buckets
-purefb bucket list
-purefb bucket list --all          # includes destroyed
 
-# Create a bucket
-purefb bucket create --name <bucket> --account <account>
+!!! danger "Commands that deleted and erased data removed"
+    The old block deleted, then **permanently erased**, a bucket. Pasting the whole block could **skip any chance to recover the data**. We haven't confirmed how long you'd have, or whether SafeMode would stop this. **Don't rely on either to save your data.** **If data was deleted or erased by mistake, contact Pure support and the backup team immediately.** Say what happened and when. Don't delete, erase, overwrite or resync anything else. **Don't reuse the name or try to recover it yourself.** Keep the logs. If data was lost or people have lost access, treat it as an emergency. Follow the [delete and erase safety steps](procedures.md#delete-or-erase-data-safely). This is general safety guidance. It wasn't checked against a Pure guide.
 
-# Destroy a bucket (must be empty)
-purefb bucket destroy --name <bucket>
-
-# Eradicate permanently
-purefb bucket eradicate --name <bucket>
-```
-
-
-```text title="Expected output"
-purefb bucket list
-Name                          Account              Created
-test-backup-01                prod-account         2024-01-15T09:23:44Z
-analytics-data-v2             analytics-team       2024-01-10T14:51:22Z
-archive-2024-q1               compliance           2024-01-08T07:19:33Z
-dev-scratch                    engineering         2024-01-12T16:45:10Z
-
-purefb bucket list --all
-Name                          Account              Created              Destroyed
-test-backup-01                prod-account         2024-01-15T09:23:44Z
-analytics-data-v2             analytics-team       2024-01-10T14:51:22Z
-archive-2024-q1               compliance           2024-01-08T07:19:33Z
-dev-scratch                    engineering         2024-01-12T16:45:10Z
-old-logs-archive              legacy-ops           2023-12-20T11:02:15Z 2024-01-18T13:47:29Z
-
-purefb bucket create --name backup-prod-02 --account prod-account
-Created bucket 'backup-prod-02'
-
-purefb bucket destroy --name backup-prod-02
-Destroyed bucket 'backup-prod-02'
-
-purefb bucket eradicate --name backup-prod-02
-Eradicated bucket 'backup-prod-02'
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Bucket 'backup-prod-02' is not empty` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-    | `Error: Bucket 'backup-prod-02' not found` | Verify the bucket name spelling and that it has not already been eradicated; use `purefb bucket list --all` to confirm its status. |
 ### Accounts and Users
 
 ```bash
@@ -1052,33 +936,10 @@ Estimated time remaining: 18 minutes
     | `Error: Insufficient space available on array` | Check available capacity with `purefb array info` and ensure the target filesystem size fits within remaining array capacity. |
 ### Destroy and Eradicate
 
-```bash
-# Step 1 — destroy (moves to pending eradication)
-purefb snapshot destroy --name <snapshot_name>
 
-# Step 2 — eradicate (permanently deletes — 24-hour hold by default)
-purefb snapshot eradicate --name <snapshot_name>
+!!! danger "Commands that deleted and erased data removed"
+    The old block deleted, then **permanently erased**, a snapshot. It only listed what was waiting to be erased **afterwards**. Pasting the whole block could **skip any chance to recover the data**. We haven't confirmed how long you'd have, or whether SafeMode would stop this. **Don't rely on either to save your data.** **If data was deleted or erased by mistake, contact Pure support and the backup team immediately.** Say what happened and when. Don't delete, erase, overwrite or resync anything else. **Don't reuse the name or try to recover it yourself.** Keep the logs. If data was lost or people have lost access, treat it as an emergency. Follow the [delete and erase safety steps](procedures.md#delete-or-erase-data-safely). This is general safety guidance. It wasn't checked against a Pure guide.
 
-# List pending eradication items
-purefb snapshot show --pending-only
-```
-
-
-```text title="Expected output"
-Snapshot 'daily-backup-2024-01-15' destroyed successfully.
-Snapshot 'daily-backup-2024-01-15' eradicated successfully.
-
-Name                          Created                  Destroyed                 Eradicated
-daily-backup-2024-01-15       2024-01-15T08:30:22Z     2024-01-15T14:45:10Z      —
-weekly-backup-2024-01-08      2024-01-08T09:00:00Z     2024-01-15T10:22:15Z      —
-hourly-backup-2024-01-15-14   2024-01-15T14:00:00Z     2024-01-15T14:30:45Z      —
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Snapshot '<snapshot_name>' not found` | Verify the snapshot name with `purefb snapshot show` and use the exact name including any timestamp or suffix. |
-    | `Error: Snapshot '<snapshot_name>' is in use by replication or clone` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 ### Scheduled Snapshot Policies
 
 ```bash

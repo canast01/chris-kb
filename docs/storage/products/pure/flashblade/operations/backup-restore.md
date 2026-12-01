@@ -607,7 +607,7 @@ Run this verification after each backup cycle to confirm recovery points are val
 | 4 | Mount the clone on a test host | NFS mount succeeds and directory structure is intact |
 | 5 | Verify a representative file from each application tier | File is readable and the content matches expectations |
 | 6 | Confirm snapshot policy schedule is running | Policy shows expected last-run time in `purefb snapshot-rule list` |
-| 7 | Eradicate the test clone after verification | `purefb filesystem destroy` and `purefb filesystem eradicate` |
+| 7 | Keep the test copy until its owner approves removing it | Have a second person check that it's the **test copy, not the original**. Then follow the [safety steps](procedures.md#delete-or-erase-data-safely). Don't erase it straight away |
 
 Conduct full restore testing — including application startup from restored data — at least quarterly. Snapshot existence alone does not guarantee recovery; the application must be able to start and operate from the restored filesystem.
 
@@ -618,7 +618,7 @@ Conduct full restore testing — including application startup from restored dat
 | Symptom | Likely Cause | Resolution |
 |---|---|---|
 | `.snapshot` directory not visible on NFS client | `snapshot-directory-accessible` not enabled on the filesystem | Run `purefb filesystem update --name <fsname> --snapshot-directory-accessible true` |
-| Snapshot creation fails with capacity error | Array is at capacity; no space for new snapshot metadata | Eradicate expired snapshots; expand array or reduce snapshot retention |
+| Snapshot creation fails with capacity error | The array may be out of space | **Don't delete or erase snapshots to clear this error.** Contact Pure support, the backup team and the data owners. They can check what's safe, and help you add or free up space |
 | Veeam backup job fails with NFS mount error | NFS export policy blocking the Veeam backup server IP | Run `purefb filesystem list --name <fsname>` and verify the NFS rules include the backup server subnet |
 | Snapshot restoration overwrote live data unintentionally | `purefb filesystem restore` was run against the wrong filesystem | Restore requires the administrator to explicitly name the target filesystem — verify the name before executing; use clone to a new filesystem for non-destructive recovery |
 | Object restore bucket contains stale or partial data | Bucket snapshot was taken mid-write during an active application operation | Object snapshots are crash-consistent; coordinate with the application team to quiesce writes before taking a snapshot for backup purposes if consistency is required |

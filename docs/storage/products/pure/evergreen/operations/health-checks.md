@@ -482,7 +482,7 @@ pure-fa-x90-backup,True
 | Drive not Healthy | Open Pure support case — drive replacement covered by Evergreen; no action needed before Pure ships replacement |
 | Controller Offline | Open Priority 1 support case by phone immediately |
 | Phone Home last contact > 24h | Check firewall rules for TCP 443 outbound to `pure1.purestorage.com`; check proxy config |
-| Capacity > 80% | Review and eradicate stale snapshots; plan Evergreen capacity expansion |
+| Capacity > 80% | **Don't erase snapshots just because they look old.** Find out what's using the space and who needs it. Plan how to add space with Pure support and the data owners |
 | Replication lag > RPO | Investigate network bandwidth between sites; check source array load |
 | Host with 1 path | Investigate multipathing on the host; rescan HBA; check zoning |
 

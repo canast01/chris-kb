@@ -103,65 +103,19 @@ Network requirements: data interfaces 10 GbE minimum (25/100 GbE recommended for
 
 FlashBlade provides NFS and SMB through managed filesystems.
 
+
+!!! danger "Commands that opened access and erased a file system removed"
+    The old block created a file system and allowed unsafe network access to it. It then **deleted and permanently erased a file system**. Pasting the whole block could **skip any chance to recover the data**. We haven't confirmed how long you'd have, or whether SafeMode would stop this. **Don't rely on either to save your data.** **`*(rw,no_root_squash)` lets any network host that can reach the system read and write files with full admin access.** If anyone used it, ask the storage and security teams to check **straight away** who can connect, who has connected and which files changed. If someone may have got in without permission, **let the security team lead straight away**. Limit access with the app owners, because removing it suddenly could stop apps. **If data was deleted or erased by mistake, contact Pure support and the backup team immediately.** Say what happened and when. Don't delete, erase, overwrite or resync anything else. **Don't reuse the name or try to recover it yourself.** Keep the logs. If data was lost or people have lost access, treat it as an emergency. Follow the [delete and erase safety steps](../operations/procedures.md#delete-or-erase-data-safely). This is general safety guidance. It wasn't checked against a Pure guide.
+
 ```bash
-purefb fs list                                     # list all filesystems
-purefb fs list --all                               # includes destroyed
-
-# Create an NFS filesystem
-purefb fs create --name <fs_name> --size 10T --nfs-v3-enabled true --nfs-v4-1-enabled true
-
-# Create an SMB filesystem
-purefb fs create --name <fs_name> --size 10T --smb-enabled true
-
-# Set NFS export rules
-purefb fs update <fs_name> --nfs-rules "*(rw,no_root_squash)" --nfs-v4-1-enabled true
-
-# Mount on client
-mount -t nfs <FlashBlade_VIP>:/<fs_name> /mnt/<mountpoint>
-mount -t nfs4 -o minorversion=1 <FlashBlade_VIP>:/<fs_name> /mnt/<mountpoint>
-
-# Resize
-purefb fs update <fs_name> --size 20T
-
-# Destroy (recoverable 24 hours) / eradicate permanently
-purefb fs destroy <fs_name>
-purefb fs eradicate <fs_name>
+# List file systems (this command wasn't checked against a Pure guide)
+purefb fs list
 ```
-
 
 ```text title="Expected output"
-# purefb fs list
-Name                    Size      Provisioned   Used       NFS v3    NFS v4.1  SMB
-data-prod               10.0T     10.0T         2.3T       enabled   enabled   disabled
-backup-share            5.0T      5.0T          1.8T       enabled   disabled  disabled
-archive-old             20.0T     20.0T         18.5T      disabled  disabled  enabled
-
-# purefb fs create --name nfs-export --size 10T --nfs-v3-enabled true --nfs-v4-1-enabled true
-Name                    Size      Provisioned   NFS v3    NFS v4.1
-nfs-export              10.0T     10.0T         enabled   enabled
-
-# purefb fs update nfs-export --nfs-rules "*(rw,no_root_squash)" --nfs-v4-1-enabled true
-Name                    Size      NFS Rules
-nfs-export              10.0T     *(rw,no_root_squash)
-
-# mount -t nfs 192.168.1.50:/nfs-export /mnt/nfs-export
-(no output — command completes silently)
-
-# purefb fs update nfs-export --size 20T
-Name                    Size      Provisioned
-nfs-export              20.0T     20.0T
-
-# purefb fs destroy nfs-export
-Name                    Destroyed
-nfs-export              true
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Invalid filesystem name '<fs_name>'` | Replace `<fs_name>` with an actual filesystem name (e.g., `purefb fs create --name my-nfs-fs --size 10T --nfs-v3-enabled true`). |
-    | `mount.nfs: access denied by server while mounting 192.168.1.50:/nfs-export` | Verify NFS export rules are correctly set and the client IP is included in the rules (e.g., `purefb fs update nfs-export --nfs-rules "192.168.1.0/24(rw)"`). |
-    | `Error: Filesystem nfs-export not found` | Confirm the filesystem exists with `purefb fs list` before attempting to update or destroy it. |
 ## Object Services (S3)
 
 FlashBlade provides S3-compatible object storage through accounts, buckets, and access keys.
