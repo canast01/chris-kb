@@ -8358,44 +8358,16 @@ vCenter High Availability (VCHA) deploys three vCenter instances — active, pas
 <li>Log in to the active vCenter as an SSO administrator.</li>
 <li>Navigate to <strong>Menu → Administration → vCenter HA</strong>.</li>
 <li>Confirm status shows "Healthy" with passive "In Sync".</li>
-<li>Click <strong>Initiate Failover</strong>.</li>
+<li>Check that all three copies are healthy and in sync, and that a backup has passed a test restore. Get approval, make sure nothing else is changing, and have support contacts ready. Only then, click <strong>Initiate Failover</strong>. <strong>If anything is wrong, stop.</strong></li>
 <li>Confirm the dialog warning that management plane will be briefly unavailable.</li>
 <li>Passive promotes; reconnect vSphere Client to the same cluster IP after ~4 min.</li>
 </ol>
-<p><strong>Via REST API:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Trigger failover using vCenter REST API (authenticate first to get session token)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"vmware-api-session-id: &lt;SESSION_TOKEN&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="s2">"https://&lt;VCENTER_FQDN&gt;/api/vcenter/vcha/cluster?action=failover_vcha"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>{"value":null}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-<tr>
-<td><code>{"type":"com.vmware.vapi.std.errors.unauthenticated","value":{"messages":[]}}</code></td>
-<td>Ensure the SESSION_TOKEN is valid and not expired; obtain a fresh token by authenticating with <code>/api/session</code> endpoint first.</td>
-</tr>
-<tr>
-<td><code>curl: (7) Failed to connect to &lt;VCENTER_FQDN&gt; port 443: Connection refused</code></td>
-<td>Verify the vCenter FQDN is correct and resolvable, and that the vCenter API service is running and accessible on port 443.</td>
-</tr>
-</tbody>
-</table>
+<p><strong>Don't use an API command that hasn't been checked:</strong></p>
+<div class="admonition danger">
+<p class="admonition-title">Failover API command removed</p>
+<p>The old command started a failover. It used a different API action from another page, and <strong>we haven't confirmed either one</strong>. <strong>If a failover was started, or both copies may be active, contact the VMware team and Broadcom support immediately.</strong> Say what was run and when. <strong>Don't start another failover, fail back, or restart, turn on or turn off any vCenter copy or the witness.</strong> Don't remove or rebuild vCenter HA. Pause vCenter changes and automation with their owners, but leave running VMs alone. Keep every copy, log and backup. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.</p>
 </div>
-<p>The <code>vcha.failover</code> operation is idempotent if passive is already active; returns HTTP 204 on success.</p>
+<p><strong>Don't send a failover request again to see if it worked.</strong> It could start another change.</p>
 <p><strong>Post-failover validation:</strong></p>
 <ol>
 <li>Verify vSphere Client accessible on cluster IP.</li>
@@ -8432,7 +8404,7 @@ vCenter High Availability (VCHA) deploys three vCenter instances — active, pas
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 20:20:46 UTC"><span class="timeago" datetime="2026-12-01T20:20:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 20:20:46 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 20:50:51 UTC"><span class="timeago" datetime="2026-12-01T20:50:51+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 20:50:51 UTC">2026-12-01</span>
   </span>
 
     

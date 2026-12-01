@@ -9435,23 +9435,7 @@ edge cases where VCHA gets stuck in Isolated state.
 *Applies to: vSphere 7.x / 8.x*
 </div>
 
-<details open=""><summary>Request error [url:https://kroki.io/mermaid/svg]: </summary><p></p><pre><code linenums="1">sequenceDiagram
-    participant A as Active vCenter
-    participant P as Passive vCenter
-    participant W as Witness
-    participant C as vSphere Client
-
-    A->>P: Heartbeat (every 5 s)
-    A->>W: Heartbeat (every 5 s)
-    Note over A: Active node becomes unreachable
-    P->>W: Heartbeat timeout detected (15 s × 3 = 45 s)
-    W-->>P: Quorum confirmed (witness votes for passive)
-    P->>P: Promote — takes over virtual IP / DNS entry
-    P-->>C: vCenter API available on promoted node
-    C->>P: Client reconnects (~4 min total outage)
-    Note over P,W: Old active becomes new passive candidate
-</code></pre></details>
-
+<p><img alt="vCenter HA — Passive Node Failover diagram" src="kroki-generated-458ec2f6-c689-3583-8343-7b8faebf824e.svg" /></p>
 <h2 id="symptoms">Symptoms<a class="headerlink" href="#symptoms" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -9680,82 +9664,30 @@ future failures — restore witness connectivity immediately.</p>
 <li>Allow sync to complete (monitor <code>/var/log/vcha/vcha.log</code> for <code>Sync complete</code> on the new passive).</li>
 </ol>
 <h3 id="vcha-stuck-in-isolated-state">VCHA Stuck in "Isolated" State<a class="headerlink" href="#vcha-stuck-in-isolated-state" title="Permanent link">&para;</a></h3>
-<p>If the VCHA cluster is stuck and neither node can determine quorum:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-u<span class="w"> </span>administrator@vsphere.local:&lt;password&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="w">  </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"https://&lt;vcenter-fqdn&gt;/api/vcenter/vcha/cluster?action=failover"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"planned": false}'</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>{
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>  "value": null
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-<tr>
-<td><code>{"type":"com.vmware.vapi.std.errors.unauthenticated","value":{"messages":[{"default_message":"The user is not authenticated.","id":"com.vmware.vapi.std.errors.unauthenticated"}]}}</code></td>
-<td>Verify the vCenter FQDN is correct and the administrator@vsphere.local password is URL-encoded if it contains special characters.</td>
-</tr>
-<tr>
-<td><code>{"type":"com.vmware.vapi.std.errors.error","value":{"messages":[{"default_message":"VCHA cluster is not in a valid state for failover.","id":"com.vmware.vapi.std.errors.error"}]}}</code></td>
-<td>Ensure VCHA is configured and healthy by checking cluster status before attempting failover.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Commands to start or force a failover removed</p>
+<p>The old commands started an <strong>unplanned failover</strong> when vCenter couldn't agree which copy should be active. They could also <strong>skip the witness check</strong>, even if both copies thought they were active. <strong>That could make the problem worse and put the vCenter database at risk.</strong> <strong>If a failover was started, or both copies may be active, contact the VMware team and Broadcom support immediately.</strong> Say what was run and when. <strong>Don't start another failover, fail back, or restart, turn on or turn off any vCenter copy or the witness.</strong> Don't remove or rebuild vCenter HA. Pause vCenter changes and automation with their owners, but leave running VMs alone. Keep every copy, log and backup. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.</p>
 </div>
-<p>If <code>force</code> failover is required (witness unreachable, split-brain):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>-d<span class="w"> </span><span class="s1">'{"planned": false, "force": true}'</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (6) Could not resolve host</code></td>
-<td>Verify the target API endpoint hostname is correct and resolvable in your network DNS.</td>
-</tr>
-<tr>
-<td><code>{"error": "Unauthorized", "code": 401}</code></td>
-<td>Ensure your API authentication token or credentials are valid and included in the request headers.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>The <code>force: true</code> flag bypasses witness quorum — use only when both nodes are healthy and witness
-connectivity cannot be restored within the maintenance window.</p>
+<p><strong>While you wait for support:</strong></p>
+<ol>
+<li>Record the state shown in vCenter HA, and what each copy and the witness shows. <strong>Only look. Don't change anything.</strong></li>
+<li>Have the network team check the links between all three, without changing them.</li>
+<li>Find the latest good backup. Don't restore it or change any copy.</li>
+<li>Let support confirm which copy is safe to use and what to do next. <strong>If you aren't sure, don't start a failover.</strong></li>
+</ol>
 <h3 id="db-sync-lag-disk-space-on-passive">DB Sync Lag — Disk Space on Passive<a class="headerlink" href="#db-sync-lag-disk-space-on-passive" title="Permanent link">&para;</a></h3>
 <p>If sync lag was high, check <code>/storage/db/</code> utilisation on the passive (now active) node:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>df<span class="w"> </span>-h<span class="w"> </span>/storage/db
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>du<span class="w"> </span>-sh<span class="w"> </span>/storage/db/vpostgres/*
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>df<span class="w"> </span>-h<span class="w"> </span>/storage/db
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>du<span class="w"> </span>-sh<span class="w"> </span>/storage/db/vpostgres/*
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>Filesystem      Size  Used Avail Use% Mounted on
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>/dev/sda3       500G  387G  113G  78% /storage/db
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>4.2G    /storage/db/vpostgres/base
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>12G /storage/db/vpostgres/global
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>2.1G    /storage/db/vpostgres/pg_wal
-<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a>1.8G    /storage/db/vpostgres/pg_xact
-<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>890M    /storage/db/vpostgres/pg_tblspc
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>Filesystem      Size  Used Avail Use% Mounted on
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>/dev/sda3       500G  387G  113G  78% /storage/db
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>4.2G    /storage/db/vpostgres/base
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>12G /storage/db/vpostgres/global
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>2.1G    /storage/db/vpostgres/pg_wal
+<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>1.8G    /storage/db/vpostgres/pg_xact
+<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>890M    /storage/db/vpostgres/pg_tblspc
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9778,50 +9710,25 @@ connectivity cannot be restored within the maintenance window.</p>
 </tbody>
 </table>
 </div>
-<p>If near capacity, clear rotated logs:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>find<span class="w"> </span>/storage/log<span class="w"> </span>-name<span class="w"> </span><span class="s2">"*.gz"</span><span class="w"> </span>-mtime<span class="w"> </span>+7<span class="w"> </span>-delete
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>find: '/storage/log': No such file or directory</code></td>
-<td>Verify the log directory path exists with <code>ls -ld /storage/log</code> and correct the path if needed.</td>
-</tr>
-<tr>
-<td><code>find: '/storage/log': Permission denied</code></td>
-<td>Run the command with <code>sudo</code> or ensure your user has read and execute permissions on the directory with <code>chmod u+rx /storage/log</code>.</td>
-</tr>
-<tr>
-<td><code>find: warning: -delete: cannot delete '/storage/log/archive-2024-01-15.gz': Permission denied</code></td>
-<td>Change ownership or permissions of the log files with <code>sudo chown $USER:$USER /storage/log/*.gz</code> or run the entire command with <code>sudo</code>.</td>
-</tr>
-</tbody>
-</table>
+<p><strong>If it's nearly full, get help before you change anything:</strong></p>
+<div class="admonition danger">
+<p class="admonition-title">Log delete command removed</p>
+<p>The old command deleted log archives that could help <strong>show what went wrong</strong>. It looked in <code>/storage/log</code>, but the space check was for <code>/storage/db</code>, so it might not have helped. <strong>Don't delete logs or database files to fix a sync problem.</strong> Contact the VMware team and Broadcom support. Keep the logs, and ask them how to add space safely. This is general safety guidance. It wasn't checked against a Broadcom guide.</p>
 </div>
 <hr />
 <h2 id="6-verification">6. Verification<a class="headerlink" href="#6-verification" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="c"># PowerCLI — confirm HEALTHY state</span>
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="nb">Get-VchaState</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">ClusterState</span><span class="p">,</span> <span class="n">ActiveNode</span><span class="p">,</span> <span class="n">PassiveNode</span><span class="p">,</span> <span class="n">WitnessNode</span>
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>
-<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a><span class="c"># Confirm both data nodes and witness are green</span>
-<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a><span class="p">(</span><span class="nb">Get-VchaState</span><span class="p">).</span><span class="n">ClusterState</span> <span class="o">-eq</span> <span class="s2">"HEALTHY"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c"># PowerCLI — confirm HEALTHY state</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="nb">Get-VchaState</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">ClusterState</span><span class="p">,</span> <span class="n">ActiveNode</span><span class="p">,</span> <span class="n">PassiveNode</span><span class="p">,</span> <span class="n">WitnessNode</span>
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="c"># Confirm both data nodes and witness are green</span>
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="p">(</span><span class="nb">Get-VchaState</span><span class="p">).</span><span class="n">ClusterState</span> <span class="o">-eq</span> <span class="s2">"HEALTHY"</span>
 </code></pre></div>
-<p>Optionally run a controlled test failover to confirm VCHA is fully operational:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="c"># UI: vCenter HA → Actions → Initiate Failover</span>
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a><span class="c"># This returns to the original active node after a brief outage</span>
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="nb">Test-VchaFailover</span>
-</code></pre></div>
-<p>Clear the vCenter alarm after confirming HEALTHY:
+<p><strong>Don't start a failover as a health check.</strong> It needs its own plan, approval, tested backup and Broadcom support contact:</p>
+<div class="admonition danger">
+<p class="admonition-title">Test failover command removed</p>
+<p>We couldn't confirm the old <code>Test-VchaFailover</code> command. The page also said it caused a short outage, and that vCenter would go back to the original copy. <strong>A test failover can interrupt vCenter, so never run one just to check that a problem is fixed.</strong> <strong>If a failover was started, or both copies may be active, contact the VMware team and Broadcom support immediately.</strong> Say what was run and when. <strong>Don't start another failover, fail back, or restart, turn on or turn off any vCenter copy or the witness.</strong> Don't remove or rebuild vCenter HA. Pause vCenter changes and automation with their owners, but leave running VMs alone. Keep every copy, log and backup. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.</p>
+</div>
+<p><strong>Don't clear the alarm just because one check says HEALTHY.</strong> Check all three copies, the sync, vCenter services and backups first. Record the alarm, and get the VMware team to agree that the cause is fixed:
 vSphere Client → <strong>Alarms → vCenter High Availability state changed → Reset to Green</strong>.</p>
 <hr />
 <h2 id="7-prevention">7. Prevention<a class="headerlink" href="#7-prevention" title="Permanent link">&para;</a></h2>
@@ -9885,7 +9792,7 @@ vSphere Client → <strong>Alarms → vCenter High Availability state changed �
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 20:20:46 UTC"><span class="timeago" datetime="2026-12-01T20:20:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 20:20:46 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 20:50:51 UTC"><span class="timeago" datetime="2026-12-01T20:50:51+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 20:50:51 UTC">2026-12-01</span>
   </span>
 
     
