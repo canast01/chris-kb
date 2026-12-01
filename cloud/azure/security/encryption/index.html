@@ -9189,6 +9189,11 @@ before then. See the <a href="https://learn.microsoft.com/en-us/azure/virtual-ma
 <p class="admonition-title">Step that could cut off vault access removed</p>
 <p>The old block turned off public access <strong>before</strong> it created the private connection. Apps could have <strong>lost access</strong>. <strong>If access may have been cut off, check every app with its owner and the security and network teams straight away.</strong> Check the firewall, private connection, DNS and activity log. <strong>Don't open public access, or delete a connection or rule, without the security team's approval.</strong> Contact Microsoft support if apps have lost access. Keep the logs. If data was lost or people have lost access, treat it as an emergency. The commands below still create resources, so check the names and get approval first. <strong>Don't turn off public access until everything has been tested.</strong> This is general safety guidance. <strong>These commands don't show how to link the private DNS zone to your networks.</strong> Check that in Microsoft's current guide before you use them.</p>
 </div>
+<div class="admonition danger">
+<p class="admonition-title">Linking a private DNS zone can stop other systems connecting</p>
+<p><a href="https://learn.microsoft.com/troubleshoot/azure/private-link/troubleshoot-private-endpoint-dns-resolution">Microsoft's DNS guide</a> says that a linked <code>privatelink</code> zone answers for <strong>every</strong> name in that zone. <strong>If a name has no record there, DNS can say it doesn't exist</strong>, even if that system uses public access. These steps create the zone but <strong>don't show how to link it</strong>. <strong>If systems stopped connecting, contact the network team, app owners and Microsoft support.</strong> Check the records, links, fallback setting and custom DNS servers. <strong>Don't unlink or delete the zone, change records, or turn on fallback until they agree on a safe plan.</strong> If people or apps have lost access, treat it as an outage. The DNS details come from Microsoft. The rest is general safety guidance.</p>
+</div>
+<p><strong>Before you run any of these commands:</strong> check whether the zone already exists, and what's already linked to it. <strong>If it's already linked, changing a record can affect systems straight away.</strong> Check the exact names and IP addresses. Get approval for each change, and plan how to undo it.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Create a private endpoint</span>
 <a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>az<span class="w"> </span>network<span class="w"> </span>private-endpoint<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="w">  </span>--name<span class="w"> </span>pe-keyvault<span class="w"> </span><span class="se">\</span>
@@ -9213,6 +9218,14 @@ before then. See the <a href="https://learn.microsoft.com/en-us/azure/virtual-ma
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
 </code></pre></div>
+<p><strong>Before you link the zone:</strong></p>
+<ol>
+<li>List every name in this zone that <strong>each</strong> network uses, <strong>including systems without private connections</strong>.</li>
+<li>Check that every private connection is approved, and that its record has the right address.</li>
+<li>Decide how names without records will work. Azure has a fallback setting for each link. <strong>Turning it on is a change</strong>, so review Microsoft's guide and get approval.</li>
+<li>Check custom DNS servers, on-premises networks and peered networks. Test on a network that isn't in use if you can, and have a tested way to undo the change.</li>
+<li>Get separate approval to link <strong>one network at a time</strong>. Afterwards, test <strong>every</strong> name and app from that network. <strong>"Approved" doesn't prove that apps can connect.</strong></li>
+</ol>
 <p><strong>Before you turn off or limit access:</strong> check that the connection is approved. From <strong>every</strong> network that needs access, check that the name resolves to the right address, then test every app, backup and admin sign-in. Keep a tested way in, and plan how to undo the change. Get separate approval, follow Microsoft's current guide, then test everything again.</p>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9335,7 +9348,7 @@ before then. See the <a href="https://learn.microsoft.com/en-us/azure/virtual-ma
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 17:44:51 UTC"><span class="timeago" datetime="2026-12-01T17:44:51+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 17:44:51 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 19:11:42 UTC"><span class="timeago" datetime="2026-12-01T19:11:42+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 19:11:42 UTC">2026-12-01</span>
   </span>
 
     
