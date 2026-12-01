@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "INC-002: Storage Array / Datastore Full", "url": "https://chrisanastasiadis.com/reference/incident-response/storage-array-full/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "P1/P2 incident — a datastore or storage array volume has hit capacity. VMs may be paused or failing writes. Stop space growth immediately, then diagnose...", "dateModified": "2026-11-29", "datePublished": "2026-06-21"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "INC-002: Storage Array / Datastore Full", "url": "https://chrisanastasiadis.com/reference/incident-response/storage-array-full/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "P1/P2 incident — a datastore or storage array volume has hit capacity. VMs may be paused or failing writes. Stop space growth immediately, then diagnose...", "dateModified": "2026-12-01", "datePublished": "2026-06-21"}</script>
   
 
   
@@ -7154,33 +7154,33 @@ P1/P2 incident — a datastore or storage array volume has hit capacity. VMs may
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="nb">Get-VM</span> <span class="n">-Datastore</span> <span class="nv">$ds</span> <span class="p">|</span> <span class="nb">Get-Snapshot</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">VM</span><span class="p">,</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Created</span><span class="p">,</span> <span class="n">SizeGB</span> <span class="p">|</span>
 <a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>  <span class="nb">Sort-Object</span> <span class="n">SizeGB</span> <span class="n">-Descending</span>
 </code></pre></div>
-<p>Remove oversized snapshots immediately (async):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nb">Get-VM</span> <span class="n">-Datastore</span> <span class="nv">$ds</span> <span class="p">|</span> <span class="nb">Get-Snapshot</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">Created</span> <span class="o">-lt</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddDays</span><span class="p">(-</span><span class="n">7</span><span class="p">)}</span> <span class="p">|</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>  <span class="nb">Remove-Snapshot</span> <span class="n">-RunAsync</span> <span class="n">-Confirm</span><span class="p">:</span><span class="nv">$false</span>
-</code></pre></div>
+<div class="admonition danger">
+<p class="admonition-title">Bulk delete removed: it chose snapshots by age, not size</p>
+<p>Don't delete snapshots in bulk, or just because of their age or name. Check each one with the app and backup teams, make sure no backup or other job needs it, and check free space. Combining a snapshot needs free space, so deleting one on a full datastore can make things worse. If space is low, get help from the storage and VMware teams first. Then use <a href="../../../virtualization/vmware/products/powercli/operations/procedures/#remove-one-snapshot">the safe steps for one snapshot</a>. This is a general safety rule, not a vendor procedure.</p>
+</div>
 <h3 id="find-large-files-on-vmfs">Find large files on VMFS<a class="headerlink" href="#find-large-files-on-vmfs" title="Permanent link">&para;</a></h3>
 <p>SSH to an ESXi host with access to the datastore:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Find files larger than 10 GB</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>find<span class="w"> </span>/vmfs/volumes/&lt;UUID-or-label&gt;<span class="w"> </span>-size<span class="w"> </span>+10G<span class="w"> </span>-exec<span class="w"> </span>ls<span class="w"> </span>-lh<span class="w"> </span><span class="o">{}</span><span class="w"> </span><span class="se">\;</span><span class="w"> </span><span class="m">2</span>&gt;/dev/null
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># List top 20 largest files</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>find<span class="w"> </span>/vmfs/volumes/&lt;UUID-or-label&gt;<span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span>-exec<span class="w"> </span>du<span class="w"> </span>-sh<span class="w"> </span><span class="o">{}</span><span class="w"> </span><span class="se">\;</span><span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">  </span>sort<span class="w"> </span>-rh<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Find files larger than 10 GB</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>find<span class="w"> </span>/vmfs/volumes/&lt;UUID-or-label&gt;<span class="w"> </span>-size<span class="w"> </span>+10G<span class="w"> </span>-exec<span class="w"> </span>ls<span class="w"> </span>-lh<span class="w"> </span><span class="o">{}</span><span class="w"> </span><span class="se">\;</span><span class="w"> </span><span class="m">2</span>&gt;/dev/null
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># List top 20 largest files</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>find<span class="w"> </span>/vmfs/volumes/&lt;UUID-or-label&gt;<span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span>-exec<span class="w"> </span>du<span class="w"> </span>-sh<span class="w"> </span><span class="o">{}</span><span class="w"> </span><span class="se">\;</span><span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">  </span>sort<span class="w"> </span>-rh<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>-rw------- 1 root root 15G Nov 12 10:34 /vmfs/volumes/datastore1/vm-logs/esx-host-07.log
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>-rw------- 1 root root 12G Nov 11 23:18 /vmfs/volumes/datastore1/vm-swap/prod-db-01.vswp
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>-rw------- 1 root root 11G Nov 10 15:42 /vmfs/volumes/datastore1/backups/snapshot-2024-11-10.vmdk
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>15G /vmfs/volumes/datastore1/vm-logs/esx-host-07.log
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>12G /vmfs/volumes/datastore1/vm-swap/prod-db-01.vswp
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>11G /vmfs/volumes/datastore1/backups/snapshot-2024-11-10.vmdk
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>8.5G    /vmfs/volumes/datastore1/vms/web-app-03/disk-2.vmdk
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>7.2G    /vmfs/volumes/datastore1/vms/app-server-02/memory.dump
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>6.8G    /vmfs/volumes/datastore1/iso-images/rhel-8.9-full.iso
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>5.4G    /vmfs/volumes/datastore1/vms/legacy-app/disk-1.vmdk
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>4.9G    /vmfs/volumes/datastore1/backups/incremental-2024-11-09.vmdk
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>3.7G    /vmfs/volumes/datastore1/logs/vmkernel.log
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>2.1G    /vmfs/volumes/datastore1/vms/test-vm-04/disk-0.vmdk
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>-rw------- 1 root root 15G Nov 12 10:34 /vmfs/volumes/datastore1/vm-logs/esx-host-07.log
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>-rw------- 1 root root 12G Nov 11 23:18 /vmfs/volumes/datastore1/vm-swap/prod-db-01.vswp
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>-rw------- 1 root root 11G Nov 10 15:42 /vmfs/volumes/datastore1/backups/snapshot-2024-11-10.vmdk
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>15G /vmfs/volumes/datastore1/vm-logs/esx-host-07.log
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>12G /vmfs/volumes/datastore1/vm-swap/prod-db-01.vswp
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>11G /vmfs/volumes/datastore1/backups/snapshot-2024-11-10.vmdk
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>8.5G    /vmfs/volumes/datastore1/vms/web-app-03/disk-2.vmdk
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>7.2G    /vmfs/volumes/datastore1/vms/app-server-02/memory.dump
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>6.8G    /vmfs/volumes/datastore1/iso-images/rhel-8.9-full.iso
+<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>5.4G    /vmfs/volumes/datastore1/vms/legacy-app/disk-1.vmdk
+<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>4.9G    /vmfs/volumes/datastore1/backups/incremental-2024-11-09.vmdk
+<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>3.7G    /vmfs/volumes/datastore1/logs/vmkernel.log
+<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>2.1G    /vmfs/volumes/datastore1/vms/test-vm-04/disk-0.vmdk
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7205,14 +7205,14 @@ P1/P2 incident — a datastore or storage array volume has hit capacity. VMs may
 </div>
 <h3 id="suspend-non-critical-snapshot-schedules">Suspend non-critical snapshot schedules<a class="headerlink" href="#suspend-non-critical-snapshot-schedules" title="Permanent link">&para;</a></h3>
 <p>In ONTAP, temporarily suspend the SnapMirror schedule on the affected volume to stop growth from replication overhead:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>snapmirror<span class="w"> </span>quiesce<span class="w"> </span>-destination-path<span class="w"> </span>svm:volume
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>snapmirror<span class="w"> </span>quiesce<span class="w"> </span>-destination-path<span class="w"> </span>svm:volume
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>Operation succeeded: SnapMirror relationship quiesced.
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>Destination: cluster2://svm_dr/vol_backup
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>Source: cluster1://svm_prod/vol_data
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>Last Transfer Size: 2.1GB
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>Last Transfer Duration: 00:04:32
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>Quiesce Status: Success
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Operation succeeded: SnapMirror relationship quiesced.
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>Destination: cluster2://svm_dr/vol_backup
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>Source: cluster1://svm_prod/vol_data
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>Last Transfer Size: 2.1GB
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>Last Transfer Duration: 00:04:32
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>Quiesce Status: Success
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7238,44 +7238,44 @@ P1/P2 incident — a datastore or storage array volume has hit capacity. VMs may
 <hr />
 <h2 id="diagnose">Diagnose<a class="headerlink" href="#diagnose" title="Permanent link">&para;</a></h2>
 <h3 id="identify-top-space-consumers">Identify top space consumers<a class="headerlink" href="#identify-top-space-consumers" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c"># PowerCLI — VM disk usage on affected datastore</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="nb">Get-VM</span> <span class="n">-Datastore</span> <span class="nv">$ds</span> <span class="p">|</span> <span class="nb">Get-HardDisk</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"VM"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">Parent</span><span class="p">.</span><span class="n">Name</span><span class="p">}},</span>
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>  <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"Disk"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">Name</span><span class="p">}},</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"CapacityGB"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">CapacityGB</span><span class="p">,</span><span class="n">1</span><span class="p">)}},</span>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>  <span class="n">StorageFormat</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">CapacityGB</span> <span class="n">-Descending</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c"># PowerCLI — VM disk usage on affected datastore</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="nb">Get-VM</span> <span class="n">-Datastore</span> <span class="nv">$ds</span> <span class="p">|</span> <span class="nb">Get-HardDisk</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"VM"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">Parent</span><span class="p">.</span><span class="n">Name</span><span class="p">}},</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>  <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"Disk"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">Name</span><span class="p">}},</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"CapacityGB"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">CapacityGB</span><span class="p">,</span><span class="n">1</span><span class="p">)}},</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>  <span class="n">StorageFormat</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">CapacityGB</span> <span class="n">-Descending</span>
 </code></pre></div>
 <p><strong>Check for failed snapshot consolidations:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">Extensiondata</span><span class="p">.</span><span class="n">Config</span><span class="p">.</span><span class="n">ExtraConfig</span> <span class="p">|</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>  <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">Key</span> <span class="o">-eq</span> <span class="s2">"checkpoint.vmState"</span> <span class="o">-and</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Value</span> <span class="o">-ne</span> <span class="s2">""</span><span class="p">}}</span> <span class="p">|</span>
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>  <span class="nb">Select-Object</span> <span class="n">Name</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">Extensiondata</span><span class="p">.</span><span class="n">Config</span><span class="p">.</span><span class="n">ExtraConfig</span> <span class="p">|</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>  <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">Key</span> <span class="o">-eq</span> <span class="s2">"checkpoint.vmState"</span> <span class="o">-and</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Value</span> <span class="o">-ne</span> <span class="s2">""</span><span class="p">}}</span> <span class="p">|</span>
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>  <span class="nb">Select-Object</span> <span class="n">Name</span>
 </code></pre></div>
 <p>These VMs have stale snapshot chains consuming hidden space. Consolidate:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="nb">Get-VM</span> <span class="n">-Name</span> <span class="s2">"VM-NAME"</span> <span class="p">|</span> <span class="nb">Invoke-VMScript</span> <span class="n">-GuestCredential</span> <span class="nv">$cred</span> <span class="n">-ScriptText</span> <span class="s2">"echo done"</span>
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="c"># Then in vCenter: right-click VM → Snapshots → Consolidate</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="nb">Get-VM</span> <span class="n">-Name</span> <span class="s2">"VM-NAME"</span> <span class="p">|</span> <span class="nb">Invoke-VMScript</span> <span class="n">-GuestCredential</span> <span class="nv">$cred</span> <span class="n">-ScriptText</span> <span class="s2">"echo done"</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="c"># Then in vCenter: right-click VM → Snapshots → Consolidate</span>
 </code></pre></div>
 <hr />
 <h2 id="fix">Fix<a class="headerlink" href="#fix" title="Permanent link">&para;</a></h2>
 <h3 id="option-a-delete-stale-snapshots-fastest">Option A: Delete stale snapshots (fastest)<a class="headerlink" href="#option-a-delete-stale-snapshots-fastest" title="Permanent link">&para;</a></h3>
 <p>Already covered in Stop the Bleeding. After async removal completes, verify:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="nb">Get-VM</span> <span class="n">-Datastore</span> <span class="nv">$ds</span> <span class="p">|</span> <span class="nb">Get-Snapshot</span> <span class="p">|</span> <span class="nb">Measure-Object</span> <span class="n">-Property</span> <span class="n">SizeGB</span> <span class="n">-Sum</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="nb">Get-VM</span> <span class="n">-Datastore</span> <span class="nv">$ds</span> <span class="p">|</span> <span class="nb">Get-Snapshot</span> <span class="p">|</span> <span class="nb">Measure-Object</span> <span class="n">-Property</span> <span class="n">SizeGB</span> <span class="n">-Sum</span>
 </code></pre></div>
 <h3 id="option-b-storage-vmotion-to-a-datastore-with-free-space">Option B: Storage vMotion to a datastore with free space<a class="headerlink" href="#option-b-storage-vmotion-to-a-datastore-with-free-space" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c"># Find target datastore with sufficient free space</span>
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="nb">Get-Datastore</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">FreeSpaceGB</span> <span class="o">-gt</span> <span class="n">200</span><span class="p">}</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">FreeSpaceGB</span> <span class="n">-Descending</span>
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="c"># Migrate VM storage (live, no downtime)</span>
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="nb">Move-VM</span> <span class="n">-VM</span> <span class="p">(</span><span class="nb">Get-VM</span> <span class="s2">"VM-NAME"</span><span class="p">)</span> <span class="n">-Datastore</span> <span class="p">(</span><span class="nb">Get-Datastore</span> <span class="s2">"TARGET-DS"</span><span class="p">)</span> <span class="n">-RunAsync</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c"># Find target datastore with sufficient free space</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="nb">Get-Datastore</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">FreeSpaceGB</span> <span class="o">-gt</span> <span class="n">200</span><span class="p">}</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">FreeSpaceGB</span> <span class="n">-Descending</span>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c"># Migrate VM storage (live, no downtime)</span>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="nb">Move-VM</span> <span class="n">-VM</span> <span class="p">(</span><span class="nb">Get-VM</span> <span class="s2">"VM-NAME"</span><span class="p">)</span> <span class="n">-Datastore</span> <span class="p">(</span><span class="nb">Get-Datastore</span> <span class="s2">"TARGET-DS"</span><span class="p">)</span> <span class="n">-RunAsync</span>
 </code></pre></div>
 <h3 id="option-c-expand-the-datastore-lun-extend-ontap-vmfs">Option C: Expand the datastore — LUN extend (ONTAP + VMFS)<a class="headerlink" href="#option-c-expand-the-datastore-lun-extend-ontap-vmfs" title="Permanent link">&para;</a></h3>
 <p><strong>Step 1 — Expand the ONTAP volume and LUN:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># Extend the volume first</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>volume<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>SVM<span class="w"> </span>-volume<span class="w"> </span>vol_name<span class="w"> </span>-size<span class="w"> </span>+500g
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="c1"># Then extend the LUN</span>
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>lun<span class="w"> </span>resize<span class="w"> </span>-vserver<span class="w"> </span>SVM<span class="w"> </span>-path<span class="w"> </span>/vol/vol_name/lun_name<span class="w"> </span>-size<span class="w"> </span>+500g
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c1"># Extend the volume first</span>
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>volume<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>SVM<span class="w"> </span>-volume<span class="w"> </span>vol_name<span class="w"> </span>-size<span class="w"> </span>+500g
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="c1"># Then extend the LUN</span>
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>lun<span class="w"> </span>resize<span class="w"> </span>-vserver<span class="w"> </span>SVM<span class="w"> </span>-path<span class="w"> </span>/vol/vol_name/lun_name<span class="w"> </span>-size<span class="w"> </span>+500g
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>Volume modify successful: Volume "vol_name" size extended.
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>LUN resize successful: LUN "/vol/vol_name/lun_name" size extended to 1.5TB.
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>Volume modify successful: Volume "vol_name" size extended.
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>LUN resize successful: LUN "/vol/vol_name/lun_name" size extended to 1.5TB.
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7299,7 +7299,7 @@ P1/P2 incident — a datastore or storage array volume has hit capacity. VMs may
 </table>
 </div>
 <p><strong>Step 2 — Rescan storage on ESXi hosts:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="nb">Get-VMHostStorage</span> <span class="n">-RescanAllHba</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="nb">Get-VMHostStorage</span> <span class="n">-RescanAllHba</span>
 </code></pre></div>
 <p><strong>Step 3 — Expand the VMFS datastore in vCenter:</strong></p>
 <ul>
@@ -7310,36 +7310,36 @@ P1/P2 incident — a datastore or storage array volume has hit capacity. VMs may
 <p>If the LUN cannot be expanded, add a new LUN as an extent to the existing VMFS-5 datastore, or create a new datastore and vMotion VMs.</p>
 <hr />
 <h2 id="ontap-specific-checks">ONTAP-Specific Checks<a class="headerlink" href="#ontap-specific-checks" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="c1"># Volume space breakdown (data, snapshots, reserves)</span>
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>volume<span class="w"> </span>show-space<span class="w"> </span>-vserver<span class="w"> </span>SVM<span class="w"> </span>-volume<span class="w"> </span>vol_name
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>
-<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a><span class="c1"># Snapshot usage per volume</span>
-<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>snapshot<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>SVM<span class="w"> </span>-volume<span class="w"> </span>vol_name<span class="w"> </span>-fields<span class="w"> </span>size,create-time<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort-by<span class="w"> </span>size
-<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>
-<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a><span class="c1"># Delete old snapshots to reclaim space immediately</span>
-<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a>snapshot<span class="w"> </span>delete<span class="w"> </span>-vserver<span class="w"> </span>SVM<span class="w"> </span>-volume<span class="w"> </span>vol_name<span class="w"> </span>-snapshot<span class="w"> </span>&lt;snapshot-name&gt;
-<a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a>
-<a id="__codelineno-19-10" name="__codelineno-19-10" href="#__codelineno-19-10"></a><span class="c1"># Check if snapshot autodelete is configured</span>
-<a id="__codelineno-19-11" name="__codelineno-19-11" href="#__codelineno-19-11"></a>volume<span class="w"> </span>snapshot<span class="w"> </span>autodelete<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>SVM<span class="w"> </span>-volume<span class="w"> </span>vol_name
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># Volume space breakdown (data, snapshots, reserves)</span>
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>volume<span class="w"> </span>show-space<span class="w"> </span>-vserver<span class="w"> </span>SVM<span class="w"> </span>-volume<span class="w"> </span>vol_name
+<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>
+<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="c1"># Snapshot usage per volume</span>
+<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>snapshot<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>SVM<span class="w"> </span>-volume<span class="w"> </span>vol_name<span class="w"> </span>-fields<span class="w"> </span>size,create-time<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort-by<span class="w"> </span>size
+<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a>
+<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a><span class="c1"># Delete old snapshots to reclaim space immediately</span>
+<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a>snapshot<span class="w"> </span>delete<span class="w"> </span>-vserver<span class="w"> </span>SVM<span class="w"> </span>-volume<span class="w"> </span>vol_name<span class="w"> </span>-snapshot<span class="w"> </span>&lt;snapshot-name&gt;
+<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a>
+<a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a><span class="c1"># Check if snapshot autodelete is configured</span>
+<a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a>volume<span class="w"> </span>snapshot<span class="w"> </span>autodelete<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>SVM<span class="w"> </span>-volume<span class="w"> </span>vol_name
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>Vserver     Volume       Data Used   Snapshots   Reserves    Available
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>----------- ------------ ----------- ----------- ----------- -----------
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>prod-svm    vol_name     847.2GB     156.8GB     42.1GB      54.9GB
-<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>
-<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a>Vserver     Volume       Snapshot                 Size        Create Time
-<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a>----------- ------------ ----------------------- ----------- -----------------
-<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a>prod-svm    vol_name     hourly.2024-01-15_0200  18.3GB      Jan 15 02:00
-<a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a>prod-svm    vol_name     hourly.2024-01-15_0100  17.9GB      Jan 15 01:00
-<a id="__codelineno-20-9" name="__codelineno-20-9" href="#__codelineno-20-9"></a>prod-svm    vol_name     daily.2024-01-14_2300   22.4GB      Jan 14 23:00
-<a id="__codelineno-20-10" name="__codelineno-20-10" href="#__codelineno-20-10"></a>prod-svm    vol_name     daily.2024-01-13_2300   21.7GB      Jan 13 23:00
-<a id="__codelineno-20-11" name="__codelineno-20-11" href="#__codelineno-20-11"></a>prod-svm    vol_name     hourly.2024-01-15_0000  16.8GB      Jan 15 00:00
-<a id="__codelineno-20-12" name="__codelineno-20-12" href="#__codelineno-20-12"></a>...
-<a id="__codelineno-20-13" name="__codelineno-20-13" href="#__codelineno-20-13"></a>
-<a id="__codelineno-20-14" name="__codelineno-20-14" href="#__codelineno-20-14"></a>Snapshot "hourly.2024-01-15_0200" deleted successfully.
-<a id="__codelineno-20-15" name="__codelineno-20-15" href="#__codelineno-20-15"></a>
-<a id="__codelineno-20-16" name="__codelineno-20-16" href="#__codelineno-20-16"></a>Vserver     Volume       State    Enabled   Trigger   Target Free Space
-<a id="__codelineno-20-17" name="__codelineno-20-17" href="#__codelineno-20-17"></a>----------- ------------ -------- --------- --------- ------------------
-<a id="__codelineno-20-18" name="__codelineno-20-18" href="#__codelineno-20-18"></a>prod-svm    vol_name     on       true      snap_reserve  10%
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>Vserver     Volume       Data Used   Snapshots   Reserves    Available
+<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>----------- ------------ ----------- ----------- ----------- -----------
+<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>prod-svm    vol_name     847.2GB     156.8GB     42.1GB      54.9GB
+<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>
+<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>Vserver     Volume       Snapshot                 Size        Create Time
+<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>----------- ------------ ----------------------- ----------- -----------------
+<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a>prod-svm    vol_name     hourly.2024-01-15_0200  18.3GB      Jan 15 02:00
+<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a>prod-svm    vol_name     hourly.2024-01-15_0100  17.9GB      Jan 15 01:00
+<a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a>prod-svm    vol_name     daily.2024-01-14_2300   22.4GB      Jan 14 23:00
+<a id="__codelineno-19-10" name="__codelineno-19-10" href="#__codelineno-19-10"></a>prod-svm    vol_name     daily.2024-01-13_2300   21.7GB      Jan 13 23:00
+<a id="__codelineno-19-11" name="__codelineno-19-11" href="#__codelineno-19-11"></a>prod-svm    vol_name     hourly.2024-01-15_0000  16.8GB      Jan 15 00:00
+<a id="__codelineno-19-12" name="__codelineno-19-12" href="#__codelineno-19-12"></a>...
+<a id="__codelineno-19-13" name="__codelineno-19-13" href="#__codelineno-19-13"></a>
+<a id="__codelineno-19-14" name="__codelineno-19-14" href="#__codelineno-19-14"></a>Snapshot "hourly.2024-01-15_0200" deleted successfully.
+<a id="__codelineno-19-15" name="__codelineno-19-15" href="#__codelineno-19-15"></a>
+<a id="__codelineno-19-16" name="__codelineno-19-16" href="#__codelineno-19-16"></a>Vserver     Volume       State    Enabled   Trigger   Target Free Space
+<a id="__codelineno-19-17" name="__codelineno-19-17" href="#__codelineno-19-17"></a>----------- ------------ -------- --------- --------- ------------------
+<a id="__codelineno-19-18" name="__codelineno-19-18" href="#__codelineno-19-18"></a>prod-svm    vol_name     on       true      snap_reserve  10%
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7368,26 +7368,26 @@ P1/P2 incident — a datastore or storage array volume has hit capacity. VMs may
 </div>
 <hr />
 <h2 id="vsan-specific-checks">vSAN-Specific Checks<a class="headerlink" href="#vsan-specific-checks" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="c"># Check vSAN datastore capacity</span>
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a><span class="nb">Get-VsanView</span> <span class="n">-Id</span> <span class="s2">"VsanSpaceReportSystem-vsan-space-report-system"</span> <span class="p">|</span>
-<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>  <span class="nb">Invoke-Method</span> <span class="n">-MethodName</span> <span class="s2">"VsanQuerySpaceUsage"</span> <span class="n">-Arguments</span> <span class="p">@{</span><span class="n">cluster</span><span class="p">=(</span><span class="nb">Get-Cluster</span> <span class="s2">"ClusterName"</span><span class="p">).</span><span class="n">Id</span><span class="p">}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="c"># Check vSAN datastore capacity</span>
+<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a><span class="nb">Get-VsanView</span> <span class="n">-Id</span> <span class="s2">"VsanSpaceReportSystem-vsan-space-report-system"</span> <span class="p">|</span>
+<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>  <span class="nb">Invoke-Method</span> <span class="n">-MethodName</span> <span class="s2">"VsanQuerySpaceUsage"</span> <span class="n">-Arguments</span> <span class="p">@{</span><span class="n">cluster</span><span class="p">=(</span><span class="nb">Get-Cluster</span> <span class="s2">"ClusterName"</span><span class="p">).</span><span class="n">Id</span><span class="p">}</span>
 </code></pre></div>
 <p><strong>vSAN slack space rule:</strong> vSAN requires at least 30% free (slack space) to rebuild after disk failure. If below 30%, DO NOT add more VMs — resolve space first.</p>
 <p>To decommission a disk and return its space:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="c"># Evacuate disk first, then remove</span>
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a><span class="nb">Set-VMHostDisk</span> <span class="n">-Disk</span> <span class="p">(</span><span class="nb">Get-VMHostDisk</span> <span class="n">-VMHost</span> <span class="nv">$vmhost</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">ScsiLun</span> <span class="o">-eq</span> <span class="s2">"naa.xxx"</span><span class="p">})</span> <span class="n">-Evacuate</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="c"># Evacuate disk first, then remove</span>
+<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a><span class="nb">Set-VMHostDisk</span> <span class="n">-Disk</span> <span class="p">(</span><span class="nb">Get-VMHostDisk</span> <span class="n">-VMHost</span> <span class="nv">$vmhost</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">ScsiLun</span> <span class="o">-eq</span> <span class="s2">"naa.xxx"</span><span class="p">})</span> <span class="n">-Evacuate</span>
 </code></pre></div>
 <hr />
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <p>After remediation, confirm all checks pass:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="c"># All datastores above 20% free</span>
-<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a><span class="nb">Get-Datastore</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{(</span><span class="nv">$_</span><span class="p">.</span><span class="n">FreeSpaceGB</span> <span class="p">/</span> <span class="nv">$_</span><span class="p">.</span><span class="n">CapacityGB</span><span class="p">)</span> <span class="o">-lt</span> <span class="n">0</span><span class="p">.</span><span class="n">2</span><span class="p">}</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">FreeSpaceGB</span>
-<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>
-<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a><span class="c"># No VMs in paused or invalid state</span>
-<a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">PowerState</span> <span class="o">-eq</span> <span class="s2">"Suspended"</span> <span class="o">-or</span> <span class="nv">$_</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">Runtime</span><span class="p">.</span><span class="n">ConnectionState</span> <span class="o">-ne</span> <span class="s2">"connected"</span><span class="p">}</span>
-<a id="__codelineno-23-6" name="__codelineno-23-6" href="#__codelineno-23-6"></a>
-<a id="__codelineno-23-7" name="__codelineno-23-7" href="#__codelineno-23-7"></a><span class="c"># No pending snapshot consolidations</span>
-<a id="__codelineno-23-8" name="__codelineno-23-8" href="#__codelineno-23-8"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">Extensiondata</span><span class="p">.</span><span class="n">Summary</span><span class="p">.</span><span class="n">Runtime</span><span class="p">.</span><span class="n">ConsolidationNeeded</span><span class="p">}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="c"># All datastores above 20% free</span>
+<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a><span class="nb">Get-Datastore</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{(</span><span class="nv">$_</span><span class="p">.</span><span class="n">FreeSpaceGB</span> <span class="p">/</span> <span class="nv">$_</span><span class="p">.</span><span class="n">CapacityGB</span><span class="p">)</span> <span class="o">-lt</span> <span class="n">0</span><span class="p">.</span><span class="n">2</span><span class="p">}</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">FreeSpaceGB</span>
+<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>
+<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a><span class="c"># No VMs in paused or invalid state</span>
+<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">PowerState</span> <span class="o">-eq</span> <span class="s2">"Suspended"</span> <span class="o">-or</span> <span class="nv">$_</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">Runtime</span><span class="p">.</span><span class="n">ConnectionState</span> <span class="o">-ne</span> <span class="s2">"connected"</span><span class="p">}</span>
+<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a>
+<a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a><span class="c"># No pending snapshot consolidations</span>
+<a id="__codelineno-22-8" name="__codelineno-22-8" href="#__codelineno-22-8"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">Extensiondata</span><span class="p">.</span><span class="n">Summary</span><span class="p">.</span><span class="n">Runtime</span><span class="p">.</span><span class="n">ConsolidationNeeded</span><span class="p">}</span>
 </code></pre></div>
 <p>Confirm with storage team that ONTAP volume is below 80% used and snapshot policy is re-enabled.</p>
 <hr />
@@ -7427,7 +7427,7 @@ P1/P2 incident — a datastore or storage array volume has hit capacity. VMs may
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 20:09:34 UTC"><span class="timeago" datetime="2026-11-29T20:09:34+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 20:09:34 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 03:47:31 UTC"><span class="timeago" datetime="2026-12-01T03:47:31+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 03:47:31 UTC">2026-12-01</span>
   </span>
 
     

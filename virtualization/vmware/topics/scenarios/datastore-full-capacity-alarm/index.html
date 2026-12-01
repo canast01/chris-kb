@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Datastore Full / Capacity Alarm", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/datastore-full-capacity-alarm/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "A full datastore stops VMs from writing to disk — they pause or crash within seconds of the datastore becoming completely full. On vSAN, the write-stop...", "dateModified": "2026-07-13", "datePublished": "2026-06-03"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Datastore Full / Capacity Alarm", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/datastore-full-capacity-alarm/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "A full datastore stops VMs from writing to disk — they pause or crash within seconds of the datastore becoming completely full. On vSAN, the write-stop...", "dateModified": "2026-12-01", "datePublished": "2026-06-03"}</script>
   
 
   
@@ -9462,30 +9462,29 @@ to prevent recurrence.
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Get-Snapshot</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">Created</span> <span class="o">-lt</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddDays</span><span class="p">(-</span><span class="n">7</span><span class="p">)}</span> <span class="p">|</span> <span class="p">`</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>  <span class="nb">Select-Object</span> <span class="n">VM</span><span class="p">,</span> <span class="n">Name</span><span class="p">,</span> <span class="n">SizeMB</span><span class="p">,</span> <span class="n">Created</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">Created</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Remove a specific VM's stale snapshots (confirm with owner first)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Get-VM</span> <span class="s2">"vm-name"</span> <span class="p">|</span> <span class="nb">Get-Snapshot</span> <span class="p">|</span> <span class="p">`</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">Created</span> <span class="o">-lt</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddDays</span><span class="p">(-</span><span class="n">7</span><span class="p">)}</span> <span class="p">|</span> <span class="p">`</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>  <span class="nb">Remove-Snapshot</span> <span class="n">-Confirm</span><span class="p">:</span><span class="nv">$false</span>
-</code></pre></div>
-<p>Look for: snapshots older than 7 days or with SizeMB &gt; 10,000 as priority targets.</p>
+<div class="admonition danger">
+<p class="admonition-title">Snapshot delete command removed</p>
+<p>Don't delete snapshots in bulk, or just because of their age or name. Check each one with the app and backup teams, make sure no backup or other job needs it, and check free space. Combining a snapshot needs free space, so deleting one on a full datastore can make things worse. If space is low, get help from the storage and VMware teams first. Then use <a href="../../../products/powercli/operations/procedures/#remove-one-snapshot">the safe steps for one snapshot</a>. This is a general safety rule, not a vendor procedure.</p>
+</div>
+<p>Use these lists only to decide which snapshots to <strong>check</strong> first. Age and size don't show that one is safe to delete.</p>
 <p>Note: consolidation needs free space equal to the delta size — if the datastore is completely full, svMotion one VM off first, then consolidate.</p>
 <hr />
 <h2 id="4-find-orphaned-vmdks-on-the-datastore">4. Find Orphaned VMDKs on the Datastore<a class="headerlink" href="#4-find-orphaned-vmdks-on-the-datastore" title="Permanent link">&para;</a></h2>
 <p>Orphaned VMDKs have no corresponding VM in vCenter — safe to remove but must be confirmed carefully before deletion.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># SSH to ESXi host — list all VMDK files on a datastore</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>find<span class="w"> </span>/vmfs/volumes/&lt;datastore-name&gt;/<span class="w"> </span>-name<span class="w"> </span><span class="s2">"*.vmdk"</span><span class="w"> </span>-not<span class="w"> </span>-name<span class="w"> </span><span class="s2">"*-flat.vmdk"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Find large delta files (snapshot deltas over 10 GB)</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>find<span class="w"> </span>/vmfs/volumes/&lt;datastore-name&gt;/<span class="w"> </span>-name<span class="w"> </span><span class="s2">"*-delta.vmdk"</span><span class="w"> </span>-size<span class="w"> </span>+10G
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># SSH to ESXi host — list all VMDK files on a datastore</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>find<span class="w"> </span>/vmfs/volumes/&lt;datastore-name&gt;/<span class="w"> </span>-name<span class="w"> </span><span class="s2">"*.vmdk"</span><span class="w"> </span>-not<span class="w"> </span>-name<span class="w"> </span><span class="s2">"*-flat.vmdk"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Find large delta files (snapshot deltas over 10 GB)</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>find<span class="w"> </span>/vmfs/volumes/&lt;datastore-name&gt;/<span class="w"> </span>-name<span class="w"> </span><span class="s2">"*-delta.vmdk"</span><span class="w"> </span>-size<span class="w"> </span>+10G
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>/vmfs/volumes/datastore1/vm-prod-01/vm-prod-01.vmdk
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>/vmfs/volumes/datastore1/vm-prod-02/vm-prod-02.vmdk
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>/vmfs/volumes/datastore1/vm-dev-03/vm-dev-03.vmdk
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>/vmfs/volumes/datastore1/vm-test-04/vm-test-04.vmdk
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>/vmfs/volumes/datastore1/shared-storage/database-vm.vmdk
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>/vmfs/volumes/datastore1/vm-prod-01/vm-prod-01-000001-delta.vmdk
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>/vmfs/volumes/datastore1/vm-prod-02/vm-prod-02-000001-delta.vmdk
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>/vmfs/volumes/datastore1/vm-test-04/vm-test-04-000002-delta.vmdk
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>/vmfs/volumes/datastore1/vm-prod-01/vm-prod-01.vmdk
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>/vmfs/volumes/datastore1/vm-prod-02/vm-prod-02.vmdk
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>/vmfs/volumes/datastore1/vm-dev-03/vm-dev-03.vmdk
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>/vmfs/volumes/datastore1/vm-test-04/vm-test-04.vmdk
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>/vmfs/volumes/datastore1/shared-storage/database-vm.vmdk
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>/vmfs/volumes/datastore1/vm-prod-01/vm-prod-01-000001-delta.vmdk
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>/vmfs/volumes/datastore1/vm-prod-02/vm-prod-02-000001-delta.vmdk
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>/vmfs/volumes/datastore1/vm-test-04/vm-test-04-000002-delta.vmdk
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9517,8 +9516,8 @@ to prevent recurrence.
 <hr />
 <h2 id="5-expand-capacity-or-storage-vmotion-vms">5. Expand Capacity or Storage vMotion VMs<a class="headerlink" href="#5-expand-capacity-or-storage-vmotion-vms" title="Permanent link">&para;</a></h2>
 <p>If removing snapshots and orphans is not enough, move VMs or add capacity:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c"># Move a VM's storage to a different datastore (no downtime)</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nb">Move-VM</span> <span class="n">-VM</span> <span class="s2">"vm-name"</span> <span class="n">-Datastore</span> <span class="s2">"target-datastore"</span> <span class="n">-DiskStorageFormat</span> <span class="n">Thin</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Move a VM's storage to a different datastore (no downtime)</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Move-VM</span> <span class="n">-VM</span> <span class="s2">"vm-name"</span> <span class="n">-Datastore</span> <span class="s2">"target-datastore"</span> <span class="n">-DiskStorageFormat</span> <span class="n">Thin</span>
 </code></pre></div>
 <p>For vSAN: add a host or additional disk capacity — new capacity is available immediately after the disk group rebuilds.</p>
 <hr />
@@ -9529,32 +9528,32 @@ to prevent recurrence.
 <h2 id="7-aria-ops-capacity-trending-get-ahead-of-the-next-alarm">7. Aria Ops Capacity Trending — Get Ahead of the Next Alarm<a class="headerlink" href="#7-aria-ops-capacity-trending-get-ahead-of-the-next-alarm" title="Permanent link">&para;</a></h2>
 <p>After recovering space, project the next fill date: Aria Operations → <strong>Capacity</strong> → <strong>vSAN Cluster</strong> → <strong>Time Remaining</strong>.</p>
 <p>Look for: Days Remaining to Full under 30 = expansion request; under 7 = urgent incident.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Aria Ops REST API — get capacity remaining for a specific resource</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-X<span class="w"> </span>GET<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span><span class="s2">"https://ariaops.domain.local/suite-api/api/resources/&lt;resource-uuid&gt;/stats?statKey=summary|capacity_remaining"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer &lt;token&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.values[].statList.stat[] | {timestamp: .timestamps[], value: .data[]}'</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Aria Ops REST API — get capacity remaining for a specific resource</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-X<span class="w"> </span>GET<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span><span class="s2">"https://ariaops.domain.local/suite-api/api/resources/&lt;resource-uuid&gt;/stats?statKey=summary|capacity_remaining"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer &lt;token&gt;"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.values[].statList.stat[] | {timestamp: .timestamps[], value: .data[]}'</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>{
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>  "timestamp": 1703088420000,
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>  "value": 45.67
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>}
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>{
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>  "timestamp": 1703088480000,
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>  "value": 45.62
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>}
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>{
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>  "timestamp": 1703088540000,
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>  "value": 45.58
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>}
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>{
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>  "timestamp": 1703088600000,
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>  "value": 45.51
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>}
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>{
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>  "timestamp": 1703088660000,
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>  "value": 45.49
-<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>}
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>{
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>  "timestamp": 1703088420000,
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>  "value": 45.67
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>}
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>{
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>  "timestamp": 1703088480000,
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>  "value": 45.62
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>}
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>{
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>  "timestamp": 1703088540000,
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>  "value": 45.58
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>}
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>{
+<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>  "timestamp": 1703088600000,
+<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>  "value": 45.51
+<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>}
+<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>{
+<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>  "timestamp": 1703088660000,
+<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a>  "value": 45.49
+<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a>}
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9686,7 +9685,7 @@ to prevent recurrence.
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 03:47:31 UTC"><span class="timeago" datetime="2026-12-01T03:47:31+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 03:47:31 UTC">2026-12-01</span>
   </span>
 
     
