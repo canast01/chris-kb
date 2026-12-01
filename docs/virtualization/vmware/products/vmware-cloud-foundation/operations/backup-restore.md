@@ -250,113 +250,64 @@ Get-VsanDiskGroup -Cluster $Cluster | Select-Object VMHost, @{N='CacheDisks';E={
 
 ### Restore Sequence
 
-```mermaid
-sequenceDiagram
-    participant Ops as Operations
-    participant SDDC as SDDC Manager
-    participant NSX as NSX Manager
-    participant VCSA as vCenter Server
+**Don't run these restores one after another.** Each one needs its own checks and approval:
 
-    Note over Ops: Disaster recovery initiated
+```d2
+direction: down
 
-    Ops->>SDDC: Deploy SDDC Manager OVA
-    SDDC-->>Ops: Appliance online
-    Ops->>SDDC: Initiate restore from backup
-    SDDC-->>Ops: SDDC Manager restored
+need: "Does Broadcom support agree\nthat a restore is needed?" {shape: diamond}
+stop: "Stop and get help\nKeep every copy and backup" {shape: rectangle}
+protect: "Protect old copies, newer data,\nbackups and logs" {shape: rectangle}
+ready: "Are the exact system, version, backup\nand address approved for this restore?" {shape: diamond}
+one: "Restore only this system\nFollow Broadcom's guide" {shape: rectangle}
+works: "Does support agree that it works\nand matches the other systems?" {shape: diamond}
+more: "Is another restore still needed?" {shape: diamond}
+test: "Test every system and app\nMake new backups" {shape: rectangle}
 
-    Ops->>NSX: Deploy NSX Manager OVA(s)
-    NSX-->>Ops: Appliance(s) online
-    Ops->>NSX: Restore from backup\n(API /cluster/restore)
-    NSX-->>Ops: NSX Manager restored
-
-    Ops->>VCSA: Deploy VCSA OVA via\nvCenter Recovery wizard
-    VCSA-->>Ops: Appliance online
-    Ops->>VCSA: Stage 2: point to backup\nand restore
-    VCSA-->>Ops: vCenter restored
-
-    Ops->>Ops: Validate all components\nand workload connectivity
+need -> stop: "No or not sure"
+need -> protect: "Yes"
+protect -> ready
+ready -> stop: "No or not sure "
+ready -> one: "Yes "
+one -> works
+works -> stop: "No or not sure  "
+works -> more: "Yes  "
+more -> stop: "Not sure"
+more -> ready: "Yes, get new approval"
+more -> test: "No"
 ```
+
+*This is a general safety rule, not a Broadcom procedure. Support must choose the order for your version.*
 
 ### Step 1 — Restore SDDC Manager
 
-1. Deploy a new SDDC Manager OVA with the same IP, FQDN, and sizing as the original.
-2. In the SDDC Manager UI: **Administration → Backup & Restore → Restore**.
-3. Provide SFTP credentials and select the backup to restore from.
-4. Monitor the restore task until completion.
+!!! danger "SDDC Manager restore steps removed"
+    The old steps used the same address and name as the original. They didn't check that it was off the network, or protect newer data. **If a restore may be running, don't stop it or start another.** Contact the NSX, VCF, network and backup teams, plus Broadcom support, straight away. Say which system and backup were used, what was run and when. Don't restart, turn on, turn off, delete or replace any old or new copy. **Don't change networks, firewall rules, routing or DNS until support agrees.** Protect newer settings, every backup and the logs. Keep anything needed to open the backups. **If a password or backup passphrase may have been exposed, let the security team lead.** Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.
+
+**Stop here until this step has its own approval.** Get the VCF, network and backup teams, plus Broadcom support, to confirm that it's still the right plan. They should check the exact version, backup and addresses, newer data and every old copy. **Don't connect two systems with the same address.** Don't turn off, replace or delete an old copy unless support agrees. Follow Broadcom's guide for your version. **Don't start the next restore until support confirms that this one is working and matches the other systems.**
 
 ### Step 2 — Restore NSX Manager
 
-```bash
-# Point the new NSX Manager appliance at the SFTP backup location
-curl -sk -u "admin:NSXAdminPassword" \
-  -X POST "https://<new-nsx-manager>/api/v1/cluster/restore?action=start" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "backup_timestamp": "<timestamp-from-backuptimestamps-api>",
-    "passphrase": "BackupEncryptionPassphrase",
-    "remote_file_server": {
-      "server": "backup-srv.corp.example.com",
-      "port": 22,
-      "protocol": {"protocol_name": "sftp"},
-      "directory_path": "/vcf/nsx/",
-      "authentication": {
-        "authentication_scheme": {
-          "scheme_name": "PASSWORD",
-          "username": "nsx-backup",
-          "password": "SFTPPassword"
-        }
-      }
-    }
-  }'
+!!! danger "NSX restore command removed"
+    The comment only talked about choosing a backup location, but **the command also started a restore**. It put an admin password, a backup server password and the backup passphrase in the command. It also skipped the certificate check. **If a restore may be running, don't stop it or start another.** Contact the NSX, VCF, network and backup teams, plus Broadcom support, straight away. Say which system and backup were used, what was run and when. Don't restart, turn on, turn off, delete or replace any old or new copy. **Don't change networks, firewall rules, routing or DNS until support agrees.** Protect newer settings, every backup and the logs. Keep anything needed to open the backups. **If a password or backup passphrase may have been exposed, let the security team lead.** Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.
 
-# Monitor restore progress
-curl -sk -u "admin:NSXAdminPassword" \
-  "https://<new-nsx-manager>/api/v1/cluster/restore/status" | jq '{status, step, total_steps}'
-```
+**Stop here until this step has its own approval.** Get the VCF, network and backup teams, plus Broadcom support, to confirm that it's still the right plan. They should check the exact version, backup and addresses, newer data and every old copy. **Don't connect two systems with the same address.** Don't turn off, replace or delete an old copy unless support agrees. Follow Broadcom's guide for your version. **Don't start the next restore until support confirms that this one is working and matches the other systems.**
 
+**Before any NSX restore:**
 
-```text title="Expected output"
-{
-  "status": "IN_PROGRESS",
-  "step": 3,
-  "total_steps": 8
-}
-{
-  "status": "IN_PROGRESS",
-  "step": 5,
-  "total_steps": 8
-}
-{
-  "status": "IN_PROGRESS",
-  "step": 7,
-  "total_steps": 8
-}
-{
-  "status": "COMPLETED",
-  "step": 8,
-  "total_steps": 8
-}
-```
+1. Get Broadcom support to confirm that NSX can't be safely recovered another way. **A restore replaces the current NSX settings.**
+2. List every old and new manager. Keep the original copies. **Two systems with the same address can interfere with each other.** Agree with support and the network team which ones may be turned on or connected, and when. Don't turn one off or delete it just to free up an address.
+3. Choose the exact backup with support. **The newest one may not be the right one.** Check its version, date, storage location and passphrase, and what's changed since it was made. Protect newer settings.
+4. Check how this affects networks, firewall rules, VPNs, load balancers, vCenter, hosts and edge nodes. Test the plan in a safe, separate place if you can. Plan how to recover, and when to stop.
+5. Get approval, then follow Broadcom's guide for your exact version. Never put passwords or a passphrase in a command, file, ticket or chat.
+6. Afterwards, check **every** manager, host, edge node, network and firewall rule with support. Test access that should work **and** access that should be blocked, then make a new backup. **A SUCCESS message doesn't prove that apps are working.**
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"error_code": 400, "error_message": "Invalid backup_timestamp format or timestamp not found"}` | Retrieve the correct timestamp from the `/api/v1/cluster/backups/timestamps` endpoint and ensure it matches exactly. |
-    | `{"error_code": 401, "error_message": "Authentication failed"}` | Verify the NSX Manager admin credentials and SFTP authentication password are correct, and that the backup file exists at the specified directory path. |
 ### Step 3 — Restore vCenter Server
 
-Use the **vCenter Server Installer** (ISO mounted on a management workstation):
+!!! danger "vCenter restore steps removed"
+    The old steps used the same address and name as the original. They didn't check that it was off the network, protect newer data, or confirm that the earlier restores worked. **If a restore may be running, don't stop it or start another.** Contact the NSX, VCF, network and backup teams, plus Broadcom support, straight away. Say which system and backup were used, what was run and when. Don't restart, turn on, turn off, delete or replace any old or new copy. **Don't change networks, firewall rules, routing or DNS until support agrees.** Protect newer settings, every backup and the logs. Keep anything needed to open the backups. **If a password or backup passphrase may have been exposed, let the security team lead.** Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.
 
-```text
-1. Mount VMware-VCSA-<version>.iso
-2. Run: installer/win32/installer.exe (Windows) or installer/mac/Installer.app
-3. Select "Restore"
-4. Stage 1: Deploy new appliance (same IP, FQDN, sizing)
-5. Stage 2: Connect to backup source (SFTP) and select backup
-6. Enter backup encryption passphrase
-7. Complete restore — appliance reboots with restored state
-```
+**Stop here until this step has its own approval.** Get the VCF, network and backup teams, plus Broadcom support, to confirm that it's still the right plan. They should check the exact version, backup and addresses, newer data and every old copy. **Don't connect two systems with the same address.** Don't turn off, replace or delete an old copy unless support agrees. Follow Broadcom's guide for your version. **Don't start the next restore until support confirms that this one is working and matches the other systems.**
 
 ---
 

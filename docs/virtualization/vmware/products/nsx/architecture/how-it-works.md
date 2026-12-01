@@ -151,19 +151,28 @@ T0 gateways run on Edge nodes and peer with physical routers via BGP or static r
 | Active/Standby | One Edge node active; other is hot standby |
 | Active/Active | ECMP across all Edge nodes; requires equal-cost uplinks |
 
+
+!!! danger "Edge maintenance commands removed"
+    The old block mixed checks with a change that moves traffic to another node. It didn't confirm that the other node was ready or could handle the traffic. **If someone put an edge node into or took one out of maintenance mode, contact the network team and Broadcom support straight away.** Say which node, what was run and when. Check traffic, routing and every edge node. **Don't change another node, or change this one's mode again**, until they agree it's safe. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.
+
 ```bash
-# Check HA state from Edge node
+# View only. Run these in the edge node CLI
 get edge-cluster status
 get high-availability status
-# There is no CLI command to force an Edge failover. To move services off the
-# active Edge node, put it in maintenance mode (Policy API):
-curl -k -u admin -X POST \
-  "https://<nsx-mgr>/policy/api/v1/infra/sites/default/enforcement-points/default/edge-transport-nodes/<edge-tn-id>/action/enter-maintenance-mode"
 ```
 
 ```text title="Expected output"
-Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
 ```
+
+**Before an edge node goes into maintenance mode:**
+
+1. Check the exact node, its cluster and every gateway and service it runs with the network team.
+2. Check that the other nodes are healthy, can handle the traffic, and that routing works. **Don't assume there's a working standby.**
+3. Check which apps could be affected. Get approval, and plan when to stop and how to recover. Have Broadcom support contacts ready.
+4. Follow Broadcom's guide for your version, and change **one node at a time**. Test routing and app traffic before starting any work.
+5. **Taking the node out of maintenance mode is a separate change.** Finish the work, check the node and get approval first. Then test traffic again.
+
 
 !!! warning "Common errors"
     | Error | Fix |

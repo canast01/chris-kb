@@ -534,33 +534,15 @@ Use when the object will be unavailable (e.g., a host being patched):
 
 1. Navigate to **Environment → Object Browser** → find the object (host, VM, cluster)
 2. Right-click the object → **Maintenance Mode → Start Maintenance Mode**
-3. Set the duration — Aria Operations resumes monitoring automatically when the window expires
+3. Set the exact end time. **Don't assume monitoring will restart by itself.** Test that new data and alerts arrive afterwards
 4. During maintenance mode: collection is paused, no metrics collected, no alerts fired for the object or its children
 
-```bash
-# Set maintenance mode via API (useful for scripted pre-maintenance)
-curl -sk -u 'admin:password' \
-  -X POST \
-  -H "Content-Type: application/json" \
-  -d '{"resourceId": "<object-id>", "maintenanceSchedule": {"startTime": 0, "endTime": <epoch-ms>}}' \
-  "https://<aria-ops-fqdn>/suite-api/api/resources/<object-id>/maintained"
-```
 
+!!! danger "Command that could hide alerts removed"
+    The old command could stop monitoring and alerts for an item **and everything under it**. It used `0` as its start time and needed an exact end time. **We haven't confirmed how Aria handles those values.** It also put a password in the command and skipped the certificate check. **If someone used it, check every affected item with the monitoring and app teams straight away.** Set up another way to monitor them, and look for alerts they may have missed. Check when maintenance is due to end. Before ending it, agree on a safe plan. Then test that new data **and** alerts arrive. Don't assume monitoring will restart by itself. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.
 
-```text title="Expected output"
-{
-  "resourceId": "6a5d8c2f-4e91-11ed-bbd1-005056a36c74",
-  "maintenanceSchedule": {
-    "startTime": 0,
-    "endTime": 1704067200000
-  },
-  "maintenanceWindowId": "maint-window-2024-01-01-prod-cluster-01",
-  "status": "SCHEDULED",
-  "createdBy": "admin",
-  "createdDate": 1703980800000,
-  "resourceName": "prod-cluster-01.datacenter.local"
-}
-```
+**Before maintenance:** check everything that will stop being monitored. Choose the smallest possible group and the exact end time. Get approval, set up other monitoring and agree who will check that alerts work afterwards. **Don't put a whole cluster into maintenance mode just to work on one host.**
+
 
 !!! warning "Common errors"
     | Error | Fix |

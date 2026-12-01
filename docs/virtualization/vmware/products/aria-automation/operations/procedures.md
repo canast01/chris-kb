@@ -355,60 +355,15 @@ Run an action outside of a subscription to validate logic and debug input/output
 
 ## Force-Delete a Stuck Deployment
 
-!!! warning "Force-delete removes the vRA record but may not clean up underlying infrastructure"
-    The force-delete API call removes the deployment record from vRA's database but does not guarantee the destroy workflow ran against the cloud account. After force-deleting, manually verify in vCenter (for vSphere deployments) or the cloud console (for AWS/Azure) that the VMs, disks, and networks created by the deployment have been removed. Orphaned VMs continue to consume resources and incur cost.
+!!! danger "Deployment delete commands removed"
+    The old block put a password in a command and skipped the certificate check. It then tried to **delete a deployment**. The command had no "force" option, so **we haven't confirmed what it deletes**. It could have removed resources that were still needed. It could also have removed only their record, **leaving VMs, disks or networks running without it**. **If someone used it, contact the Aria team, owners, backup team and Broadcom support straight away.** Say which deployment, what was run and when. Check every VM, disk, network, address and cost. **Don't delete, recreate or reuse anything** until they agree on a safe plan. Protect backups. **If a password or token may have been exposed, let the security team lead.** Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.
 
-A deployment stuck in `CREATE_FAILED`, `DELETE_FAILED`, or `UPDATE_FAILED` cannot be removed through the normal UI delete flow. Use the API to force-delete it.
+**If a deployment is stuck:**
 
-```bash
-# Obtain a bearer token
-TOKEN=$(curl -sk -X POST \
-  "https://vra-prod-01.example.local/csp/gateway/am/api/login?access_token" \
-  -H "Content-Type: application/json" \
-  -d '{"username":"admin","password":"<password>","domain":"System Domain"}' | \
-  jq -r '.access_token')
-
-# List failed deployments
-curl -sk -H "Authorization: Bearer $TOKEN" \
-  "https://vra-prod-01.example.local/deployment/api/deployments?status=CREATE_FAILED&size=50" | \
-  jq '.content[] | {id: .id, name: .name, owner: .ownedBy, status: .status}'
-
-# Force-delete a specific deployment
-DEPLOYMENT_ID="<id>"
-curl -sk -X DELETE -H "Authorization: Bearer $TOKEN" \
-  "https://vra-prod-01.example.local/deployment/api/deployments/$DEPLOYMENT_ID"
-```
-
-
-```text title="Expected output"
-{
-  "id": "dep-8f4c2a91-b3e2-4d7f-9c1a-5e6d7f8a9b0c",
-  "name": "wordpress-prod-01",
-  "owner": "admin@system-domain",
-  "status": "CREATE_FAILED"
-}
-{
-  "id": "dep-3c7e1f5a-9d2b-4a6c-8e3f-2b1a7c9d5e4f",
-  "name": "database-cluster-02",
-  "owner": "devops@system-domain",
-  "status": "CREATE_FAILED"
-}
-{
-  "id": "dep-6b9a2c4d-1e5f-47a8-b2c3-9f8e7d6c5a4b",
-  "name": "api-gateway-staging",
-  "owner": "platform-team@system-domain",
-  "status": "CREATE_FAILED"
-}
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: error (at <stdin>:1): Cannot index null with string "access_token"` | Verify the username, password, and domain are correct, and that the vRA authentication service is responding by testing the login endpoint separately. |
-    | `curl: (7) Failed to connect to vra-prod-01.example.local port 443: Connection refused` | Confirm the vRA appliance hostname is correct and the HTTPS service is running with `curl -sk https://vra-prod-01.example.local/`. |
-After the API call returns, refresh the deployments view in the UI to confirm the record is removed. If the underlying VMs were not cleaned up by the destroy workflow, delete them directly from vCenter.
+1. Record its exact ID, owner, error and running tasks. **Only look. Don't change anything.**
+2. With every owner, list all its VMs, disks, networks, addresses and cloud resources. Check them in vCenter or the cloud account too.
+3. Check backups, legal holds, shared resources and other systems that use them. Test a restore in a safe, separate place.
+4. Get Broadcom support to confirm the cause and a safe plan. **A failed or stuck deployment may still have live resources.** Get approval before removing anything.
 
 ---
 

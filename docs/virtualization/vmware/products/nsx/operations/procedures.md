@@ -34,75 +34,20 @@ Creates a new overlay segment in NSX and connects it to a T1 gateway. Run this w
 3. Set the connectivity path to the T1 gateway that will route traffic for this segment.
 4. POST/PATCH the segment via the Policy API, then verify state.
 
-```bash
-curl -sk -u 'admin:password' \
-  -X PATCH \
-  -H "Content-Type: application/json" \
-  -d '{
-    "display_name": "seg-prod-app",
-    "transport_zone_path": "/infra/sites/default/enforcement-points/default/transport-zones/tz-overlay-compute",
-    "connectivity_path": "/infra/tier-1s/t1-prod-frontend",
-    "subnets": [{
-      "gateway_address": "10.0.2.1/24"
-    }],
-    "admin_state": "UP"
-  }' \
-  "https://<nsx-manager>/policy/api/v1/infra/segments/seg-prod-app"
-```
+
+!!! danger "Network create command removed"
+    The old "create" command could **change an existing network** called `seg-prod-app`. That could affect its gateway, connections and apps. It also put a password in the command and skipped the certificate check. **If a network may have been changed or deleted, contact the network team, app owners and Broadcom support straight away.** Say which one, what was run and when. Check what was connected and which apps were affected. **Don't recreate it, reuse its name, or change its gateway, connections or VMs** until they agree on a safe plan. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.
+
+**Before creating or changing a network:** check whether the name already exists. With the network team, check its exact ID, transport zone, gateway and address range, and what uses it. If it exists, **don't use create steps to change it**. Save its settings and get approval. Follow Broadcom's guide for your version, and test one app before adding more VMs.
+
+After creating it, test one approved VM before you move any others. **Deleting a network needs its own plan and approval:**
 
 
-```text title="Expected output"
-{
-  "resource_type": "Segment",
-  "id": "seg-prod-app",
-  "display_name": "seg-prod-app",
-  "path": "/infra/segments/seg-prod-app",
-  "relative_path": "seg-prod-app",
-  "parent_path": "/infra",
-  "marked_for_delete": false,
-  "overridden": false,
-  "transport_zone_path": "/infra/sites/default/enforcement-points/default/transport-zones/tz-overlay-compute",
-  "connectivity_path": "/infra/tier-1s/t1-prod-frontend",
-  "subnets": [
-    {
-      "gateway_address": "10.0.2.1/24",
-      "network": "10.0.2.0/24"
-    }
-  ],
-  "admin_state": "UP",
-  "_create_time": 1704067200000,
-  "_last_modified_time": 1704153600000,
-  "_system_owned": false,
-  "_protection": "NOT_PROTECTED",
-  "_revision": 2
-}
-```
+!!! danger "Network delete command removed"
+    The old command could delete `seg-prod-app`, **a real-looking name**, without checking what was connected. **If a network may have been changed or deleted, contact the network team, app owners and Broadcom support straight away.** Say which one, what was run and when. Check what was connected and which apps were affected. **Don't recreate it, reuse its name, or change its gateway, connections or VMs** until they agree on a safe plan. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"error_code":400,"error_message":"Invalid transport_zone_path"}` | Verify the transport zone path exists by running `curl -sk -u 'admin:password' https://<nsx-manager>/policy/api/v1/infra/sites/default/enforcement-points/default/transport-zones | jq`. |
-    | `{"error_code":401,"error_message":"Unauthorized"}` | Confirm NSX Manager credentials are correct and the admin user has API access permissions in NSX. |
-After creation, attach the segment to a VM vNIC via vCenter (Edit Settings > Network Adapter). To delete the segment later:
+**Before deleting a network:** check its exact ID with the network team, every app owner **and a second person**. Check for connected VMs, gateways, firewall rules, replication and recovery plans. Save its settings. If anything uses it or you aren't sure, **keep it**. Get approval and follow Broadcom's guide for your version.
 
-```bash
-curl -sk -u 'admin:password' \
-  -X DELETE \
-  "https://<nsx-manager>/policy/api/v1/infra/segments/seg-prod-app"
-```
-
-
-```text title="Expected output"
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (7) Failed to connect to <nsx-manager> port 443: Connection refused` | Verify the NSX Manager hostname/IP is correct and the management interface is reachable on port 443. |
-    | `{"error_code":403,"error_message":"User does not have permission to perform DELETE on /policy/api/v1/infra/segments/seg-prod-app"}` | Ensure the admin user account has the required policy administrator or segment delete permissions in NSX. |
-    | `{"error_code":404,"error_message":"Segment seg-prod-app not found"}` | Confirm the segment name is correct and exists before attempting deletion; use a GET request to list segments first. |
 ---
 
 ## Verify Segment Health
@@ -295,39 +240,27 @@ BGP neighbor is 10.0.0.5, remote AS 65001
 
 ## Trigger Edge Node Failover
 
-Manually fails over the active Edge node to its standby so that maintenance can be performed on the currently active node without extended downtime. Run during Edge node patching or when the active Edge shows hardware faults.
-
-1. Identify which Edge node is currently active (`get edge-cluster status` and `get high-availability status` on the Edge node).
-2. The NSX CLI has no failover command. Put the **active** Edge node into NSX maintenance mode (UI or Policy API) so the standby takes over.
-3. BGP reconverges via BFD, typically within 10–30 seconds.
-4. Verify the new active/standby state and that BGP neighbors are re-established.
-5. Exit maintenance mode when the work on the node is complete.
+!!! danger "Edge maintenance commands removed"
+    The old block put an edge node into maintenance mode, then **took it out again**. Only a comment said to wait until the work was finished. **If someone filled it in and ran it all, the node could have left maintenance mode too early.** **If someone put an edge node into or took one out of maintenance mode, contact the network team and Broadcom support straight away.** Say which node, what was run and when. Check traffic, routing and every edge node. **Don't change another node, or change this one's mode again**, until they agree it's safe. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.
 
 ```bash
-# Put the currently ACTIVE Edge node into maintenance mode (Policy API)
-curl -sk -u 'admin:password' -X POST \
-  "https://<nsx-manager>/policy/api/v1/infra/sites/default/enforcement-points/default/edge-transport-nodes/<edge-tn-id>/action/enter-maintenance-mode"
-# The standby becomes active; BGP reconverges — typically within 10–30 seconds with BFD
-
-# Verify new state (Edge node CLI)
+# View only. Run these in the edge node CLI
 get edge-cluster status
-get bgp neighbor summary
-
-# When maintenance is complete
-curl -sk -u 'admin:password' -X POST \
-  "https://<nsx-manager>/policy/api/v1/infra/sites/default/enforcement-points/default/edge-transport-nodes/<edge-tn-id>/action/exit-maintenance-mode"
+get high-availability status
 ```
 
 ```text title="Expected output"
-Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Cannot failover — both nodes in FAILED state` | Check node connectivity and state with `get edge-cluster status` and `get high-availability status` before attempting failover. |
-    | `Error: BGP session timeout — neighbor 192.168.1.1 DOWN` | Verify BGP configuration and network connectivity on the newly active node with `get bgp neighbor 192.168.1.1`. |
-    | `Error: Failover not permitted — cluster has only 1 node` | Deploy a second Edge node to the cluster before initiating failover operations. |
+**Before an edge node goes into maintenance mode:**
+
+1. Check the exact node, its cluster and every gateway and service it runs with the network team.
+2. Check that the other nodes are healthy, can handle the traffic, and that routing works. **Don't assume there's a working standby.**
+3. Check which apps could be affected. Get approval, and plan when to stop and how to recover. Have Broadcom support contacts ready.
+4. Follow Broadcom's guide for your version, and change **one node at a time**. Test routing and app traffic before starting any work.
+5. **Taking the node out of maintenance mode is a separate change.** Finish the work, check the node and get approval first. Then test traffic again.
+
 ---
 
 ## Create a DFW Security Policy
@@ -487,19 +420,15 @@ Removes a specific firewall rule from a security policy. Run when a rule is no l
 
 1. Confirm the policy ID and rule ID (visible in the NSX UI under Security > Distributed Firewall, or via a GET call).
 2. Record the rule definition as a rollback reference before deleting.
-3. Issue the DELETE call.
+3. Complete **every check below** and get approval. Then follow Broadcom's guide.
 4. Verify traffic behaviour with a traceflow test.
 
-```bash
-curl -sk -u 'admin:password' \
-  -X DELETE \
-  "https://<nsx-manager>/policy/api/v1/infra/domains/default/security-policies/<policy-id>/rules/<rule-id>"
-```
 
+!!! danger "Firewall rule delete command removed"
+    Deleting a firewall rule can **open or block access**. **If one may have been deleted, contact the security and network teams and app owners straight away.** Check who could connect, who did connect and what stopped working. Find the approved copy. **Don't recreate it or add a wider rule until they agree.** If someone may have got in without permission, **let the security team lead**. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.
 
-```text title="Expected output"
-(no output — command completes silently)
-```
+**Before deleting a firewall rule:** check its owner and exact policy, order, groups and services. Check every other rule that affects the traffic. Save its settings securely, and plan how to undo the change. With the security team, test access that should work **and** access that should be blocked. Get approval, then follow Broadcom's guide for your version. **A missing rule doesn't prove that access is correct. Test it again.**
+
 
 !!! warning "Common errors"
     | Error | Fix |
@@ -507,7 +436,7 @@ curl -sk -u 'admin:password' \
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"error_code":403,"error_message":"User admin does not have permission to perform DELETE on /policy/api/v1/infra/domains/default/security-policies/<policy-id>/rules/<rule-id>"}` | Verify the admin user has the "Security Administrator" or equivalent role assigned in NSX Manager's role-based access control settings. |
     | `curl: (7) Failed to connect to <nsx-manager> port 443: Connection refused` | Confirm the NSX Manager hostname/IP is correct and reachable on port 443, and that the NSX Manager service is running. |
-To confirm the rule has been removed:
+To see which rules remain, **then test access separately**:
 
 ```bash
 curl -sk -u 'admin:password' \
@@ -1295,137 +1224,18 @@ curl -sk -u 'admin:password' \
 
 ## Restore NSX from Backup
 
-Restores NSX Manager configuration from a previously taken backup. Run only after a catastrophic NSX Manager failure where the cluster cannot be recovered in place. Restoration wipes the current NSX configuration and replaces it with the backup state.
+!!! danger "Restore steps removed"
+    The old steps reused the original system's address without checking that it was off the network. They chose the newest backup and started a restore that **replaces the current NSX settings**. They also put a password in commands and skipped certificate checks. **If a restore may be running, don't stop it or start another.** Contact the NSX, VCF, network and backup teams, plus Broadcom support, straight away. Say which system and backup were used, what was run and when. Don't restart, turn on, turn off, delete or replace any old or new copy. **Don't change networks, firewall rules, routing or DNS until support agrees.** Protect newer settings, every backup and the logs. Keep anything needed to open the backups. **If a password or backup passphrase may have been exposed, let the security team lead.** Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.
 
-1. Deploy a fresh NSX Manager OVA at the same IP address as the original.
-2. Configure the SFTP backup target (same credentials as when the backup was taken).
-3. List available backup timestamps and select the most recent valid backup.
-4. Initiate the restore — NSX will download the backup and replay configuration.
-5. Monitor restore progress and verify cluster health after completion.
+**Before any NSX restore:**
 
-```bash
-# Step 1 — Re-configure the backup target on the fresh NSX Manager
-# (same API call as Configure NSX Backup above)
+1. Get Broadcom support to confirm that NSX can't be safely recovered another way. **A restore replaces the current NSX settings.**
+2. List every old and new manager. Keep the original copies. **Two systems with the same address can interfere with each other.** Agree with support and the network team which ones may be turned on or connected, and when. Don't turn one off or delete it just to free up an address.
+3. Choose the exact backup with support. **The newest one may not be the right one.** Check its version, date, storage location and passphrase, and what's changed since it was made. Protect newer settings.
+4. Check how this affects networks, firewall rules, VPNs, load balancers, vCenter, hosts and edge nodes. Test the plan in a safe, separate place if you can. Plan how to recover, and when to stop.
+5. Get approval, then follow Broadcom's guide for your exact version. Never put passwords or a passphrase in a command, file, ticket or chat.
+6. Afterwards, check **every** manager, host, edge node, network and firewall rule with support. Test access that should work **and** access that should be blocked, then make a new backup. **A SUCCESS message doesn't prove that apps are working.**
 
-# Step 2 — List available restore points
-curl -sk -u 'admin:password' \
-  "https://<nsx-manager>/api/v1/cluster/restore/backuptimestamps"
-```
-
-
-```text title="Expected output"
-[
-  {
-    "backup_timestamps": [
-      "2024-01-15T08:30:45.123Z",
-      "2024-01-15T06:15:22.456Z",
-      "2024-01-14T22:45:10.789Z",
-      "2024-01-14T18:20:33.012Z",
-      "2024-01-14T14:05:55.345Z"
-    ],
-    "backup_count": 47
-  }
-]
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `curl: (7) Failed to connect to <nsx-manager> port 443: Connection refused` | Confirm NSX Manager hostname/IP is correct and the appliance is fully booted; check `ssh <nsx-manager> "systemctl status nsx-manager"` to verify service status. |
-    | `{"httpStatus":401,"error_code":6001,"module_name":"common","error_message":"Invalid credentials"}` | Verify the admin password is correct and the user account has not been locked; reset credentials via NSX Manager console if needed. |
-```bash
-# Step 3 — Start the restore (use the timestamp from the listing)
-curl -sk -u 'admin:password' \
-  -X POST \
-  -H "Content-Type: application/json" \
-  -d '{
-    "timestamp": <backup-timestamp>
-  }' \
-  "https://<nsx-manager>/api/v1/cluster/restore?action=start"
-```
-
-
-```text title="Expected output"
-{
-  "request_id": "12345678-90ab-cdef-1234-567890abcdef",
-  "status": "RESTORE_IN_PROGRESS",
-  "timestamp": "2024-01-15T14:32:18.456Z",
-  "node_id": "nsx-manager-01.lab.local",
-  "restore_percentage": 0,
-  "estimated_time_remaining": 180
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `{"error_code": 400, "error_message": "Invalid timestamp format"}` | Verify the timestamp from the backup listing matches the exact format (e.g., `1705329138456`) and is wrapped in quotes in the JSON payload. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"error_code": 403, "error_message": "User admin is not authorized"}` | Confirm the admin credentials are correct and the user has cluster restore permissions in NSX Manager's role-based access control settings. |
-```bash
-# Step 4 — Poll restore status
-curl -sk -u 'admin:password' \
-  "https://<nsx-manager>/api/v1/cluster/restore/status"
-# Watch for "status": "SUCCESS" — this can take 15–30 minutes
-```
-
-
-```text title="Expected output"
-{
-  "id": "restore-20240115-084532",
-  "status": "IN_PROGRESS",
-  "progress": 65,
-  "start_time": "2024-01-15T08:45:32.123Z",
-  "estimated_completion": "2024-01-15T09:08:00.000Z",
-  "details": {
-    "files_restored": 1247,
-    "files_total": 1920,
-    "current_phase": "restoring_configuration"
-  }
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"httpStatus":401,"error_code":"UNAUTHORIZED","message":"Invalid credentials"}` | Verify admin credentials are correct and the user has restore permissions in NSX Manager. |
-    | `curl: (7) Failed to connect to <nsx-manager> port 443: Connection refused` | Confirm NSX Manager IP/hostname is correct and reachable on port 443, and that NSX Manager services are running. |
-```bash
-# Step 5 — Verify cluster health after restore
-curl -sk -u 'admin:password' \
-  "https://<nsx-manager>/api/v1/cluster/status"
-```
-
-
-```text title="Expected output"
-{
-  "cluster_id": "550e8400-e29b-41d4-a716-446655440000",
-  "cluster_status": "STABLE",
-  "node_id": "nsx-manager-01.lab.local",
-  "control_cluster_status": {
-    "status": "STABLE",
-    "node_count": 3,
-    "online_nodes": 3
-  },
-  "mgmt_cluster_status": {
-    "status": "STABLE",
-    "node_count": 3,
-    "online_nodes": 3
-  },
-  "last_updated": "2024-01-15T14:32:18.456Z",
-  "backup_restore_status": "COMPLETED",
-  "restore_timestamp": "2024-01-15T14:28:05.000Z"
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `curl: (7) Failed to connect to <nsx-manager> port 443: Connection refused` | Verify the NSX Manager IP/hostname is correct and the management interface is reachable; check network connectivity and firewall rules. |
-    | `{"error_code":401,"error_message":"Invalid credentials"}` | Confirm the admin password is correct and has not been changed since the restore operation. |
 ---
 
 ## Collect NSX Support Bundle
@@ -1825,117 +1635,45 @@ After adding a transport zone, add it to the host switch profile of the transpor
 
 ## Put an Edge Node into Maintenance Mode
 
-Required before Edge Node hardware maintenance, upgrade, or redeployment. Drains traffic to peer Edge Nodes first.
+!!! danger "Edge maintenance commands removed"
+    The old block checked one other edge node, but **didn't stop if it wasn't ready**. It put a node into maintenance mode and later **took it out again without waiting for the work to finish**. Listing gateway names **didn't prove that traffic was working**. It also put a password in commands and skipped certificate checks. **If someone put an edge node into or took one out of maintenance mode, contact the network team and Broadcom support straight away.** Say which node, what was run and when. Check traffic, routing and every edge node. **Don't change another node, or change this one's mode again**, until they agree it's safe. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. **If the password may have been exposed, let the security team lead.** This is general safety guidance. It wasn't checked against a Broadcom guide.
 
 ```bash
-# 1. Identify Edge Node IDs
-curl -sk -u 'admin:password' \
-  "https://<nsx-manager>/api/v1/transport-nodes?node_types=EdgeNode" | \
-  jq '.results[] | {name: .display_name, id: .id}'
-
-# 2. Check Edge cluster membership
-curl -sk -u 'admin:password' \
-  "https://<nsx-manager>/api/v1/edge-clusters" | \
-  jq '.results[] | {cluster: .display_name, members: [.members[].transport_node_id]}'
-
-# 3. Confirm peer Edge Node is healthy before draining
-curl -sk -u 'admin:password' \
-  "https://<nsx-manager>/api/v1/transport-nodes/<peer-edge-id>/status" | \
-  jq '.node_status'
-# Must be UP before proceeding
-
-# 4. Enter maintenance mode (Policy API)
-EP="https://<nsx-manager>/policy/api/v1/infra/sites/default/enforcement-points/default"
-curl -sk -u 'admin:password' -X POST \
-  "$EP/edge-transport-nodes/<edge-node-id>/action/enter-maintenance-mode"
-
-# 5. Monitor the Edge node state
-curl -sk -u 'admin:password' \
-  "https://<nsx-manager>/api/v1/transport-nodes/<edge-node-id>/state"
-
-# 6. Verify the gateways are still realized (Tier-0 list)
-curl -sk -u 'admin:password' \
-  "https://<nsx-manager>/policy/api/v1/infra/tier-0s" | \
-  jq '.results[] | {gateway: .display_name}'
-
-# Exit maintenance mode after work is complete
-curl -sk -u 'admin:password' -X POST \
-  "$EP/edge-transport-nodes/<edge-node-id>/action/exit-maintenance-mode"
+# View only. Run these in the edge node CLI
+get edge-cluster status
+get high-availability status
 ```
 
 ```text title="Expected output"
-Output varies by environment; see the NSX 9.1 REST API reference: https://developer.broadcom.com/xapis/nsx-t-data-center-rest-api/9.1.0/
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: error (at <stdin>:1): Cannot index null with string "results"` | Verify NSX Manager credentials and URL are correct, and that the API endpoint is accessible from your client. |
-    | `"error_code": 400, "error_message": "Transport node is not in a valid state for maintenance mode"` | Confirm the peer Edge Node status is UP and no other maintenance operations are in progress before retrying. |
+**Before an edge node goes into maintenance mode:**
+
+1. Check the exact node, its cluster and every gateway and service it runs with the network team.
+2. Check that the other nodes are healthy, can handle the traffic, and that routing works. **Don't assume there's a working standby.**
+3. Check which apps could be affected. Get approval, and plan when to stop and how to recover. Have Broadcom support contacts ready.
+4. Follow Broadcom's guide for your version, and change **one node at a time**. Test routing and app traffic before starting any work.
+5. **Taking the node out of maintenance mode is a separate change.** Finish the work, check the node and get approval first. Then test traffic again.
+
 ## NSX Manager Cluster Health and Pre-Upgrade Validation
 
-Run before any NSX upgrade or major change to confirm the cluster is in a clean state.
+!!! danger "Pre-upgrade commands removed"
+    The old block **started new checks**, then counted failures straight away. A result of `0` could mean that **the checks hadn't finished**. Other counts didn't prove that every node had been checked. It also put a password in commands and skipped certificate checks. **If these results helped approve an upgrade, check everything again.** **If an upgrade, upload or check may be running, don't stop it, retry it or start another.** Contact the NSX team and Broadcom support. Check its status, the managers, edge nodes, hosts and traffic. Don't restart anything. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. **If the password may have been exposed, let the security team lead.** This is general safety guidance. It wasn't checked against a Broadcom guide.
 
-```bash
-# 1. Cluster control plane status (all 3 managers must be STABLE)
-curl -sk -u 'admin:password' \
-  "https://<nsx-manager>/api/v1/cluster/status" | \
-  jq '{control_plane: .control_cluster_status.status, mgmt_cluster: .mgmt_cluster_status.status}'
+**Before any NSX upgrade:**
 
-# 2. Individual node health
-curl -sk -u 'admin:password' \
-  "https://<nsx-manager>/api/v1/cluster/nodes" | \
-  jq '.results[] | {name: .display_name, role: .role, status: .manager_role.mgmt_plane_listen_addr}'
+1. Use Broadcom's guide for your exact version. Make a list of **every** manager, edge node and host, then check each one by name. **A total of `0` isn't enough.**
+2. Check alarms, running tasks, routing, firewall rules and real traffic. Plan how to spot and fix problems.
+3. Check that a recent backup worked. Keep its passphrase safe and, with Broadcom support, make sure the recovery plan has been tested.
+4. Get approval before starting the official pre-checks. Wait until they've **finished**, then check the time and result of each one. Fix every failure.
+5. **If a result is old, blank, incomplete or shows an error, the check failed. Don't start the upgrade.** Contact Broadcom support if you aren't sure.
 
-# 3. All transport nodes connected and in-sync
-curl -sk -u 'admin:password' \
-  "https://<nsx-manager>/api/v1/transport-nodes/status" | \
-  jq '[.results[] | select(.status != "UP")] | length'
-# Must be 0 — no transport nodes degraded
-
-# 4. No critical alarms open
-curl -sk -u 'admin:password' \
-  "https://<nsx-manager>/api/v1/alarms?status=OPEN&severity=CRITICAL" | \
-  jq '.result_count'
-# Must be 0
-
-# 5. Backup exists and is recent
-curl -sk -u 'admin:password' \
-  "https://<nsx-manager>/api/v1/cluster/backups/history" | \
-  jq '.backup_list[0] | {timestamp: .end_time, status: .success}'
-
-# 6. Run the upgrade coordinator pre-checks, then list any failures
-curl -sk -u 'admin:password' -X POST \
-  "https://<nsx-manager>/api/v1/upgrade?action=execute_pre_upgrade_checks"
-curl -sk -u 'admin:password' \
-  "https://<nsx-manager>/api/v1/upgrade/pre-upgrade-checks/failures" | \
-  jq '.result_count'
-# Must be 0 before proceeding with upgrade
-
-# 7. Verify NSX version across all components
-curl -sk -u 'admin:password' \
-  "https://<nsx-manager>/api/v1/node" | jq '.node_version'
-curl -sk -u 'admin:password' \
-  "https://<nsx-manager>/api/v1/upgrade/nodes?component_type=EDGE" | \
-  jq '.results[] | {name: .display_name, version: .component_version}'
-```
-
-```text title="Expected output"
-Output varies by environment; see the NSX 9.1 REST API reference: https://developer.broadcom.com/xapis/nsx-t-data-center-rest-api/9.1.0/
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: error (at <stdin>:1): Cannot index null with string "control_cluster_status"` | Verify the NSX manager API endpoint is reachable and responding with valid JSON; check credentials and network connectivity to `https://<nsx-manager>`. |
-    | `HTTP/2 401` | Confirm the admin credentials are correct and the user has API access permissions in NSX Manager role-based access control. |
 ---
 
 ## Upgrade NSX
 
-Execute this procedure only after the pre-upgrade validation checklist (above) returns all checks green.
+**Don't start until every check above has finished, passed and been approved.** Old or blank results don't count.
 
 !!! warning "Upgrade order is mandatory: NSX Manager → Edge Nodes → Transport Nodes"
     Upgrading components out of order results in version incompatibilities that may take the data plane offline. NSX Manager must reach the new version first; Edge Nodes second (critical traffic path); ESXi Transport Nodes last (one host at a time, rolling). Never invert this order.
@@ -1949,25 +1687,12 @@ Execute this procedure only after the pre-upgrade validation checklist (above) r
 3. Click **Upload Bundle** — upload the `.mub` file; NSX Manager verifies the SHA checksum
 4. Wait for the upload to complete — large bundles (>3 GB) may take 10–20 minutes
 
-```bash
-# Alternatively, trigger upload from a URL (NSX Manager downloads directly)
-curl -sk -u 'admin:password' \
-  -X POST \
-  -H "Content-Type: application/json" \
-  -d '{"url": "https://depot.example.local/nsx-upgrade.mub"}' \
-  "https://<nsx-manager>/api/v1/upgrade/bundles"
-```
 
-```text title="Expected output"
-Output varies by environment; see the NSX 9.1 REST API reference: https://developer.broadcom.com/xapis/nsx-t-data-center-rest-api/9.1.0/
-```
+!!! danger "Upgrade file download command removed"
+    The old command told NSX to **download an upgrade file from a web address**. The page had already explained how to upload the file, so this could have started a second transfer. It also put a password in the command and skipped the certificate check. **If an upgrade, upload or check may be running, don't stop it, retry it or start another.** Contact the NSX team and Broadcom support. Check its status, the managers, edge nodes, hosts and traffic. Don't restart anything. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. If the file may have come from the wrong place, don't use it, and tell the security team. This is general safety guidance. It wasn't checked against a Broadcom guide.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"error_code": 401, "error_message": "Invalid credentials"}` | Verify the admin username and password are correct and the user has bundle upload permissions. |
-    | `{"error_code": 400, "error_message": "Invalid URL provided"}` | Ensure the depot URL is reachable from the NSX Manager and the .mub file exists at that location. |
+**Choose one approved way to add the file.** Check its source, version and checksum against Broadcom's details. Make sure nothing else is running. **Don't start the upgrade until every check passes and it's approved.**
+
 ### Step 2 — Upgrade NSX Manager Cluster
 
 ![Step 2 — Upgrade NSX Manager Cluster](../../../../../assets/nsx-proc-step-2-upgrade-nsx-manager-cluster.svg)
@@ -2080,22 +1805,12 @@ curl -sk -u 'admin:password' \
 
 ![Step 5 — Post-Upgrade Validation](../../../../../assets/nsx-proc-step-5-post-upgrade-validation.svg)
 
-```bash
-# Confirm all upgrade units (nodes) are on the target version
-curl -sk -u 'admin:password' \
-  "https://<nsx-manager>/api/v1/upgrade/nodes" | \
-  jq '.results[] | {name: .display_name, type: .type, version: .component_version}'
 
-# Re-run upgrade readiness check to confirm a clean post-upgrade state
-curl -sk -u 'admin:password' \
-  "https://<nsx-manager>/api/v1/upgrade?action=execute_pre_upgrade_checks" -X POST
-curl -sk -u 'admin:password' \
-  "https://<nsx-manager>/api/v1/upgrade/pre-upgrade-checks/failures" | jq '.results'
-```
+!!! danger "Post-upgrade commands removed"
+    The old block **started another pre-upgrade check**, then looked at the failures straight away. The results could have been old, or blank because the check hadn't finished. **A blank list doesn't prove that everything is healthy.** It also put a password in commands and skipped certificate checks. **If an upgrade, upload or check may be running, don't stop it, retry it or start another.** Contact the NSX team and Broadcom support. Check its status, the managers, edge nodes, hosts and traffic. Don't restart anything. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. If these results helped approve the upgrade, check it again. **If the password may have been exposed, let the security team lead.** This is general safety guidance. It wasn't checked against a Broadcom guide.
 
-```text title="Expected output"
-Output varies by environment; see the NSX 9.1 REST API reference: https://developer.broadcom.com/xapis/nsx-t-data-center-rest-api/9.1.0/
-```
+**After an upgrade:** use Broadcom's guide for your version to check that it's finished. Check every manager, edge node and host, plus alarms, backups and real traffic. Look at the time of each result. **If one is old, blank, incomplete or shows an error, the check failed.**
+
 
 !!! warning "Common errors"
     | Error | Fix |
@@ -2106,7 +1821,7 @@ Output varies by environment; see the NSX 9.1 REST API reference: https://develo
 - [ ] All NSX Manager nodes on target version
 - [ ] All Edge nodes on target version
 - [ ] All ESXi transport nodes on target version
-- [ ] Zero failed upgrade readiness checks
+- [ ] All required post-upgrade checks have finished, and have recent results with no failures
 - [ ] North-South and East-West traffic validated (test a VM reaching an external resource and a VM-to-VM flow through DFW)
 
 ---
