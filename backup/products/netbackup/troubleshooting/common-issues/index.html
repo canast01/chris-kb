@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetBackup — Common Issues", "url": "https://chrisanastasiadis.com/backup/products/netbackup/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-11-30", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetBackup — Common Issues", "url": "https://chrisanastasiadis.com/backup/products/netbackup/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-01", "datePublished": "2026-05-05"}</script>
   
 
   
@@ -7664,11 +7664,8 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Check catalog backup images written in the last 24 hours</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>bpimagelist<span class="w"> </span>-hoursago<span class="w"> </span><span class="m">24</span><span class="w"> </span>-policy<span class="w"> </span>&lt;catalog-policy&gt;<span class="w"> </span>-U
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Force an immediate hot catalog backup</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>bpbackupdb<span class="w"> </span>-p<span class="w"> </span>&lt;catalog-policy&gt;<span class="w"> </span>-s<span class="w"> </span>&lt;schedule&gt;
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Check catalog consistency (0 = quick, 2 = most in-depth)</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>bpdbm<span class="w"> </span>-consistency<span class="w"> </span><span class="m">0</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Check catalog consistency (0 = quick, 2 = most in-depth)</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>bpdbm<span class="w"> </span>-consistency<span class="w"> </span><span class="m">0</span>
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14662243-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14659710-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14660975-172138819
 </code></pre></div>
@@ -7683,27 +7680,21 @@
 </thead>
 <tbody>
 <tr>
-<td><code>bpbackupdb</code>: policy not found</td>
-<td>Verify the policy name exists with <code>bppllist</code> and use the exact policy name without extra characters.</td>
-</tr>
-<tr>
 <td><code>bpdbm</code> not responding</td>
 <td>Check that bpdbm is up with <code>bpdbm -alive</code>.</td>
 </tr>
 </tbody>
 </table>
 </div>
+<div class="admonition danger">
+<p class="admonition-title">Commands that expired backups and started a clean-up removed</p>
+<p>The old block mixed checks with commands that tried to expire a backup, then run a clean-up for <strong>all clients</strong>. The clean-up could also affect backups that had <strong>already expired</strong>. <strong>If someone used it, contact the backup team and NetBackup support straight away.</strong> Say which backups may be affected, and when it ran. Ask whether to pause other clean-up jobs. <strong>Don't expire, import, overwrite or clean up anything else</strong> unless support tells you to. Keep the logs. If storage is full, ask the backup team, data owners and support how to add or free up space safely <strong>before you remove any backups</strong>. Check copies, legal holds and how long each backup must be kept. Test a restore in a safe, separate place. This is general safety guidance. It wasn't checked against a NetBackup guide.</p>
+</div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># List all storage units</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>bpstulist<span class="w"> </span>-U
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
 <a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Check disk pool usage (MSDP)</span>
 <a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>nbdevquery<span class="w"> </span>-listdp<span class="w"> </span>-stype<span class="w"> </span>PureDisk<span class="w"> </span>-U
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Expire an image to reclaim space</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>bpexpdate<span class="w"> </span>-backupid<span class="w"> </span>&lt;backup-id&gt;<span class="w"> </span>-d<span class="w"> </span><span class="m">0</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># Run image cleanup to delete expired images now</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>bpimage<span class="w"> </span>-cleanup<span class="w"> </span>-allclients
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14667404-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14669537-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14661605-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14662057-172138819
 </code></pre></div>
@@ -7720,10 +7711,6 @@
 <tr>
 <td><code>bpstulist: command not found</code></td>
 <td>Run it on a NetBackup server with the full path <code>/usr/openv/netbackup/bin/admincmd/bpstulist</code>.</td>
-</tr>
-<tr>
-<td><code>bpimage -cleanup: No images to process</code></td>
-<td>Verify that expired images exist by running <code>bpimagelist -hoursago 24 -U</code> first; if none exist, ensure <code>bpexpdate</code> completed successfully and images were actually marked for expiration.</td>
 </tr>
 </tbody>
 </table>
@@ -7788,7 +7775,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 20:46:48 UTC"><span class="timeago" datetime="2026-11-30T20:46:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 20:46:48 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 17:10:45 UTC"><span class="timeago" datetime="2026-12-01T17:10:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 17:10:45 UTC">2026-12-01</span>
   </span>
 
     

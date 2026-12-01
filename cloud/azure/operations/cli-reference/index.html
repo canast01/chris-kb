@@ -8457,97 +8457,19 @@ A practical reference for day-to-day Azure CLI usage: authentication, subscripti
 </table>
 <hr />
 <h2 id="resource-group-operations">Resource Group Operations<a class="headerlink" href="#resource-group-operations" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Create a resource group</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>az<span class="w"> </span>group<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--name<span class="w"> </span>&lt;rg-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>--location<span class="w"> </span>&lt;region&gt;
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1"># List all resource groups</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>az<span class="w"> </span>group<span class="w"> </span>list<span class="w"> </span>--output<span class="w"> </span>table
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="c1"># Show details of a specific resource group</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>az<span class="w"> </span>group<span class="w"> </span>show<span class="w"> </span>--name<span class="w"> </span>&lt;rg-name&gt;
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="c1"># Delete a resource group (non-interactive)</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>az<span class="w"> </span>group<span class="w"> </span>delete<span class="w"> </span>--name<span class="w"> </span>&lt;rg-name&gt;<span class="w"> </span>--yes<span class="w"> </span>--no-wait
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="c1"># List all resources inside a resource group</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>az<span class="w"> </span>resource<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a>
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a><span class="c1"># Move a resource between resource groups</span>
-<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a>az<span class="w"> </span>resource<span class="w"> </span>move<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a><span class="w">  </span>--destination-group<span class="w"> </span>&lt;target-rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a><span class="w">  </span>--ids<span class="w"> </span>&lt;resource-id&gt;
-<a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a>
-<a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a><span class="c1"># Tag a resource group</span>
-<a id="__codelineno-4-26" name="__codelineno-4-26" href="#__codelineno-4-26"></a>az<span class="w"> </span>group<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-27" name="__codelineno-4-27" href="#__codelineno-4-27"></a><span class="w">  </span>--name<span class="w"> </span>&lt;rg-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-28" name="__codelineno-4-28" href="#__codelineno-4-28"></a><span class="w">  </span>--tags<span class="w"> </span><span class="nv">env</span><span class="o">=</span>prod<span class="w"> </span><span class="nv">owner</span><span class="o">=</span>platform-team
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Creating resource group 'prod-rg' in eastus...
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>{
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>  "id": "/subscriptions/12a34b56-78cd-90ef-1234-567890abcdef/resourceGroups/prod-rg",
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>  "location": "eastus",
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>  "managedBy": null,
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>  "name": "prod-rg",
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>  "properties": {
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>    "provisioningState": "Succeeded"
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>  },
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>  "tags": {}
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>}
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>Name              Location    Status
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>-----------------  ----------  ---------
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>prod-rg            eastus      Succeeded
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>staging-rg         westus2     Succeeded
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>dev-rg             eastus      Succeeded
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>ResourceGroup: prod-rg
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>Location: eastus
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>ProvisioningState: Succeeded
-<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a>Tags: env=prod owner=platform-team
-<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a>
-<a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a>Name                           Type                                    Location
-<a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a>-----------------------------  ------                                  ----------
-<a id="__codelineno-5-26" name="__codelineno-5-26" href="#__codelineno-5-26"></a>prod-storage-acct              Microsoft.Storage/storageAccounts       eastus
-<a id="__codelineno-5-27" name="__codelineno-5-27" href="#__codelineno-5-27"></a>prod-vnet                      Microsoft.Network/virtualNetworks       eastus
-<a id="__codelineno-5-28" name="__codelineno-5-28" href="#__codelineno-5-28"></a>prod-nsg                       Microsoft.Network/networkSecurityGroups eastus
-<a id="__codelineno-5-29" name="__codelineno-5-29" href="#__codelineno-5-29"></a>prod-vm-nic                    Microsoft.Network/networkInterfaces     eastus
-<a id="__codelineno-5-30" name="__codelineno-5-30" href="#__codelineno-5-30"></a>...
-<a id="__codelineno-5-31" name="__codelineno-5-31" href="#__codelineno-5-31"></a>
-<a id="__codelineno-5-32" name="__codelineno-5-32" href="#__codelineno-5-32"></a>Moving resource /subscriptions/12a34b56-78cd-90ef-1234-567890abcdef/resourceGroups/prod-rg/providers/Microsoft.Storage/storageAccounts/prodstorage to target-rg...
-<a id="__codelineno-5-33" name="__codelineno-5-33" href="#__codelineno-5-33"></a>{
-<a id="__codelineno-5-34" name="__codelineno-5-34" href="#__codelineno-5-34"></a>  "id": "/subscriptions/12a34b56-78cd-90ef-1234-567890abcdef/resourceGroups/target-rg/providers/Microsoft.Storage/storageAccounts/prodstorage",
-<a id="__codelineno-5-35" name="__codelineno-5-35" href="#__codelineno-5-35"></a>  "location": "eastus",
-<a id="__codelineno-5-36" name="__codelineno-5-36" href="#__codelineno-5-36"></a>  "name": "prodstorage",
-<a id="__codelineno-5-37" name="__codelineno-5-37" href="#__codelineno-5-37"></a>  "type": "Microsoft.Storage/storageAccounts"
-<a id="__codelineno-5-38" name="__codelineno-5-38" href="#__codelineno-5-38"></a>}
-<a id="__codelineno-5-39" name="__codelineno-5-39" href="#__codelineno-5-39"></a>
-<a id="__codelineno-5-40" name="__codelineno-5-40" href="#__codelineno-5-40"></a>Updated resource group 'prod-rg' with tags: env=prod owner=platform-team
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ResourceGroupNotFound</code></td>
-<td>Verify the resource group name matches exactly and exists in the current subscription using <code>az group list</code>.</td>
-</tr>
-<tr>
-<td><code>AuthorizationFailed: The client does not have permission to perform action 'Microsoft.Resources/resourceGroups/delete' on scope</code></td>
-<td>Ensure your Azure account has Owner or Contributor role on the subscription using <code>az role assignment list --assignee &lt;your-email&gt;</code>.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Resource group delete and other changes removed</p>
+<p>Deleting a resource group <strong>asks Azure to delete the resources in it</strong>. The old block mixed checks with creating, deleting, moving and tagging. Its delete <strong>didn't ask first or wait until it had finished</strong>, so the later commands could run while Azure was still deleting. <strong>If someone may have deleted a resource group, contact the cloud, backup and app teams and Microsoft support immediately.</strong> Say which subscription and group, and when it happened. Ask support whether the delete can be stopped or anything recovered. <strong>Don't recreate the group, reuse its names, or delete, move or redeploy anything else</strong> until support says it's safe. Check the activity log and protect any separate backups. Keep the logs, and treat any outage or data loss as an emergency. This is general safety guidance.</p>
 </div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># List groups and their contents only. Some resources may not be listed</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>az<span class="w"> </span>group<span class="w"> </span>list<span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>az<span class="w"> </span>resource<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg-name&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span>--output<span class="w"> </span>table
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
+</code></pre></div>
+<p><strong>Before anyone deletes a resource group:</strong> check the exact subscription and group with every owner <strong>and a second person</strong>. Check everything in it, what depends on it, locks, backups and legal holds. Test a restore from a backup <strong>outside</strong> the group. If anything still needs it or you aren't sure, <strong>keep it</strong>. If not, get approval and follow Microsoft's current guide. <strong>Never remove a lock or skip the confirmation to save time.</strong></p>
 <hr />
 <h2 id="output-formats">Output Formats<a class="headerlink" href="#output-formats" title="Permanent link">&para;</a></h2>
 <p>Azure CLI supports four primary output formats. The default is <code>json</code>.</p>
@@ -8759,50 +8681,7 @@ A practical reference for day-to-day Azure CLI usage: authentication, subscripti
 <a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="c1"># Find commands for a service</span>
 <a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>az<span class="w"> </span>find<span class="w"> </span><span class="s2">"key vault secret"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a># Find commands related to a topic
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>Found 12 matches for "backup vault"
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>az backup vault create
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>  Create a new backup vault.
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>  az backup vault create --resource-group MyResourceGroup --name MyVault --location eastus
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>az backup vault list
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>  List all backup vaults in a resource group.
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>  az backup vault list --resource-group MyResourceGroup
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>az backup vault show
-<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>  Show details of a backup vault.
-<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>  az backup vault show --resource-group MyResourceGroup --name MyVault
-<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a>
-<a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a>az backup vault delete
-<a id="__codelineno-11-17" name="__codelineno-11-17" href="#__codelineno-11-17"></a>  Delete a backup vault.
-<a id="__codelineno-11-18" name="__codelineno-11-18" href="#__codelineno-11-18"></a>  az backup vault delete --resource-group MyResourceGroup --name MyVault
-<a id="__codelineno-11-19" name="__codelineno-11-19" href="#__codelineno-11-19"></a>
-<a id="__codelineno-11-20" name="__codelineno-11-20" href="#__codelineno-11-20"></a># Find examples for a specific command
-<a id="__codelineno-11-21" name="__codelineno-11-21" href="#__codelineno-11-21"></a>Found 8 matches for "az vm create"
-<a id="__codelineno-11-22" name="__codelineno-11-22" href="#__codelineno-11-22"></a>
-<a id="__codelineno-11-23" name="__codelineno-11-23" href="#__codelineno-11-23"></a>az vm create
-<a id="__codelineno-11-24" name="__codelineno-11-24" href="#__codelineno-11-24"></a>  Create an Azure virtual machine.
-<a id="__codelineno-11-25" name="__codelineno-11-25" href="#__codelineno-11-25"></a>  az vm create --resource-group MyResourceGroup --name MyVM --image UbuntuLTS
-<a id="__codelineno-11-26" name="__codelineno-11-26" href="#__codelineno-11-26"></a>
-<a id="__codelineno-11-27" name="__codelineno-11-27" href="#__codelineno-11-27"></a>az vm create (with managed disk)
-<a id="__codelineno-11-28" name="__codelineno-11-28" href="#__codelineno-11-28"></a>  Create a VM with a managed disk.
-<a id="__codelineno-11-29" name="__codelineno-11-29" href="#__codelineno-11-29"></a>  az vm create --resource-group MyResourceGroup --name MyVM --image Win2019Datacenter --os-disk-size-gb 128
-<a id="__codelineno-11-30" name="__codelineno-11-30" href="#__codelineno-11-30"></a>
-<a id="__codelineno-11-31" name="__codelineno-11-31" href="#__codelineno-11-31"></a># Find commands for a service
-<a id="__codelineno-11-32" name="__codelineno-11-32" href="#__codelineno-11-32"></a>Found 15 matches for "key vault secret"
-<a id="__codelineno-11-33" name="__codelineno-11-33" href="#__codelineno-11-33"></a>
-<a id="__codelineno-11-34" name="__codelineno-11-34" href="#__codelineno-11-34"></a>az keyvault secret set
-<a id="__codelineno-11-35" name="__codelineno-11-35" href="#__codelineno-11-35"></a>  Set a secret in a key vault.
-<a id="__codelineno-11-36" name="__codelineno-11-36" href="#__codelineno-11-36"></a>  az keyvault secret set --vault-name MyKeyVault --name MySecret --value MySecretValue
-<a id="__codelineno-11-37" name="__codelineno-11-37" href="#__codelineno-11-37"></a>
-<a id="__codelineno-11-38" name="__codelineno-11-38" href="#__codelineno-11-38"></a>az keyvault secret show
-<a id="__codelineno-11-39" name="__codelineno-11-39" href="#__codelineno-11-39"></a>  Get a secret from a key vault.
-<a id="__codelineno-11-40" name="__codelineno-11-40" href="#__codelineno-11-40"></a>  az keyvault secret show --vault-name MyKeyVault --name MySecret
-<a id="__codelineno-11-41" name="__codelineno-11-41" href="#__codelineno-11-41"></a>
-<a id="__codelineno-11-42" name="__codelineno-11-42" href="#__codelineno-11-42"></a>az keyvault secret list
-<a id="__codelineno-11-43" name="__codelineno-11-43" href="#__codelineno-11-43"></a>  List all secrets in a key vault.
-<a id="__codelineno-11-44" name="__codelineno-11-44" href="#__codelineno-11-44"></a>  az keyvault secret list --vault-name MyKeyVault
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Output varies. Read the current guide before running any command it suggests.
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8992,7 +8871,7 @@ A practical reference for day-to-day Azure CLI usage: authentication, subscripti
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 17:10:45 UTC"><span class="timeago" datetime="2026-12-01T17:10:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 17:10:45 UTC">2026-12-01</span>
   </span>
 
     
