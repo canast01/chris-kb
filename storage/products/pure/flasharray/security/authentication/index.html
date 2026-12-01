@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "FlashArray — Authentication", "url": "https://chrisanastasiadis.com/storage/products/pure/flasharray/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Authentication reference covering Authentication Architecture, Local Accounts, Active Directory (AD), LDAP (Non-AD), SAML SSO and 4 more sections.", "dateModified": "2026-11-30", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "FlashArray — Authentication", "url": "https://chrisanastasiadis.com/storage/products/pure/flasharray/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Authentication reference covering Authentication Architecture, Local Accounts, Active Directory (AD), LDAP (Non-AD), SAML SSO and 4 more sections.", "dateModified": "2026-12-01", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -8472,74 +8472,15 @@ Authentication reference covering Authentication Architecture, Local Accounts, A
 <p><img alt="Authentication Architecture" src="../../../../../../assets/storage-pure-flasharray-security-authentication-mermaid-svg.svg" /></p>
 <h2 id="local-accounts">Local Accounts<a class="headerlink" href="#local-accounts" title="Permanent link">&para;</a></h2>
 <p>Local accounts are stored on the array itself and are independent of any directory service. Use them for break-glass access and initial setup. Minimise the number of local accounts in production — prefer AD or LDAP for human admin access.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Create a local admin account with a specific role</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>pureadmin<span class="w"> </span>create<span class="w"> </span>--role<span class="w"> </span>storage_admin<span class="w"> </span>jsmith
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Set the account password (interactive prompt)</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>pureadmin<span class="w"> </span>setattr<span class="w"> </span>jsmith<span class="w"> </span>--password
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># List all admin accounts and their roles</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>pureadmin<span class="w"> </span>list
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># List accounts with lockout status</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>pureadmin<span class="w"> </span>list<span class="w"> </span>--lockout
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># Lock an account (temporary lockout)</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>pureadmin<span class="w"> </span>reset<span class="w"> </span>jsmith<span class="w"> </span>--lockout
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># Unlock a locked account</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>pureadmin<span class="w"> </span>refresh<span class="w"> </span>--clear<span class="w"> </span>jsmith
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="c1"># Change a user's role</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>pureadmin<span class="w"> </span>setattr<span class="w"> </span>jsmith<span class="w"> </span>--role<span class="w"> </span><span class="nb">readonly</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="c1"># Delete a local account</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>pureadmin<span class="w"> </span>delete<span class="w"> </span>jsmith
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Admin account jsmith created successfully with role storage_admin
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Password set for admin account jsmith
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Name                Role              Type
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>jsmith              storage_admin     local
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>admin               system_admin      local
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>readonly_user       readonly          local
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>monitor_account     monitor           local
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>Name                Lockout Status    Locked Since
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>jsmith              unlocked          —
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>admin               unlocked          —
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>readonly_user       unlocked          —
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>monitor_account     locked            2024-01-15 14:32:18 UTC
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>Admin account jsmith locked successfully
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>Admin account jsmith unlocked successfully
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>Role for admin account jsmith changed to readonly
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>Admin account jsmith deleted successfully
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Admin account 'jsmith' already exists</code></td>
-<td>Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name.</td>
-</tr>
-<tr>
-<td><code>Error: Invalid role 'readonly'. Valid roles are: system_admin, storage_admin, monitor, readonly</code></td>
-<td>Correct the role name in the <code>--role</code> parameter to match one of the valid options.</td>
-</tr>
-<tr>
-<td><code>Error: Cannot delete system_admin account 'admin'</code></td>
-<td>Only local admin accounts can be deleted; the default system_admin account is protected.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Commands that changed or deleted an administrator account removed</p>
+<p>The old block created <code>jsmith</code>, showed the accounts, then included commands described as locking and unlocking the account. It also changed the account's role and <strong>deleted</strong> it. If anyone used it, find out what used the account, and check that another approved administrator can sign in. <strong>Don't recreate the account to undo it.</strong> Keep the logs, and contact Pure support. These commands weren't checked against a Pure guide. Use Pure's guide for your version, and make one approved change at a time. This is general safety guidance, not a vendor procedure.</p>
 </div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Show administrator accounts</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>pureadmin<span class="w"> </span>list
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
+</code></pre></div>
 <p><strong>Default <code>pureuser</code> account:</strong></p>
 <p>The factory default local admin account is <code>pureuser</code> with a default password printed on the array's label. It has <code>array_admin</code> privileges. After configuring AD/LDAP authentication and validating that at least two AD accounts can log in successfully:</p>
 <ol>
@@ -8795,84 +8736,27 @@ Authentication reference covering Authentication Architecture, Local Accounts, A
 <a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="c1"># Or import from a local file</span>
 <a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>puredirectoryservice<span class="w"> </span>saml<span class="w"> </span>setattr<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="w">    </span>--idp-metadata-file<span class="w"> </span>/tmp/idp_metadata.xml
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="c1"># Enable SSO</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>pureadmin<span class="w"> </span>global<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--single-sign-on
 </code></pre></div></p>
 </li>
-<li>
-<p><strong>Validate SSO login</strong> before disabling local accounts — log out and log back in using the IdP-authenticated path from the Purity GUI</p>
-</li>
+</ol>
+<p>The command to turn on single sign-on was removed. <strong>Stop here until you have a tested backup way to sign in.</strong> Use Pure's guide for your version, and get approval from the storage, identity and security teams. Keep an open admin session open. From a <strong>separate</strong> session, test a local emergency account <strong>before</strong> you turn on single sign-on. <strong>Don't assume that local sign-in will still work if it fails.</strong> Agree with Pure support how you'd recover. Afterwards, test each admin role and the emergency account before you close the first session. This is general safety guidance, not a Pure procedure.</p>
+<ol>
+<li><strong>Validate SSO login</strong> before disabling local accounts — log out and log back in using the IdP-authenticated path from the Purity GUI</li>
 </ol>
 <h3 id="saml-fallback">SAML Fallback<a class="headerlink" href="#saml-fallback" title="Permanent link">&para;</a></h3>
-<p>If SAML is misconfigured or the IdP is unavailable, local account login remains functional. Always maintain a vaulted <code>pureuser</code> break-glass credential for this scenario.</p>
+<p><strong>Don't assume that local sign-in will still work if SAML or the identity provider fails.</strong> We haven't confirmed this with a Pure guide. Keep an approved emergency account's password in a secure vault. <strong>Test that account</strong> before and after any sign-in change, and agree with Pure support how you'd recover.</p>
 <hr />
 <h2 id="api-token-authentication">API Token Authentication<a class="headerlink" href="#api-token-authentication" title="Permanent link">&para;</a></h2>
 <p>API tokens are the recommended authentication method for automation, monitoring integrations, scripts, and service accounts. Tokens are long-lived credentials tied to a specific admin account; they bypass the interactive login flow and do not require a username/password exchange.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Create a service account and generate an API token</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>pureadmin<span class="w"> </span>create<span class="w"> </span>--role<span class="w"> </span><span class="nb">readonly</span><span class="w"> </span>svc-monitoring
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>pureadmin<span class="w"> </span>apitoken<span class="w"> </span>create<span class="w"> </span>svc-monitoring
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c1"># Save the displayed token securely — it cannot be retrieved again after creation</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="c1"># Create a service account with a storage_admin role for provisioning automation</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>pureadmin<span class="w"> </span>create<span class="w"> </span>--role<span class="w"> </span>storage_admin<span class="w"> </span>svc-terraform
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>pureadmin<span class="w"> </span>apitoken<span class="w"> </span>create<span class="w"> </span>svc-terraform
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="c1"># List all accounts and their API token status</span>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>pureadmin<span class="w"> </span>list<span class="w"> </span>--api-token
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a><span class="c1"># Expose (display) an existing token — requires array_admin privilege</span>
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>pureadmin<span class="w"> </span>list<span class="w"> </span>--api-token<span class="w"> </span>--expose
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a><span class="c1"># Delete an API token (disables API access for the account without deleting the account)</span>
-<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a>pureadmin<span class="w"> </span>delete<span class="w"> </span>svc-monitoring<span class="w"> </span>--api-token
-<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a>
-<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a><span class="c1"># Delete the account entirely</span>
-<a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a>pureadmin<span class="w"> </span>delete<span class="w"> </span>svc-old-automation
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>Account svc-monitoring created with role readonly
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>API token created for svc-monitoring: T-5a8f9c2e1b4d7f6a9e3c8b1d4f7a9e2c
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>Account svc-terraform created with role storage_admin
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>API token created for svc-terraform: T-2f7a9e3c8b1d4f7a9e2c5a8f9c2e1b4d
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>Name                 Role              API Token Status
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>svc-monitoring       readonly          active
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>svc-terraform        storage_admin     active
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>pureuser_local       array_admin       active
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>Name                 Role              API Token
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>svc-monitoring       readonly          T-5a8f9c2e1b4d7f6a9e3c8b1d4f7a9e2c
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>svc-terraform        storage_admin     T-2f7a9e3c8b1d4f7a9e2c5a8f9c2e1b4d
-<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a>pureuser_local       array_admin       T-8b1d4f7a9e2c5a8f9c2e1b4d4f7a9e3c
-<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a>
-<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a>API token deleted for account svc-monitoring
-<a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a>Account svc-old-automation deleted
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Account svc-monitoring already exists</code></td>
-<td>Check if the account exists first with <code>pureadmin list</code> or use a different service account name.</td>
-</tr>
-<tr>
-<td><code>Error: Insufficient privileges to expose API tokens</code></td>
-<td>Ensure your current user has array_admin role; use <code>pureadmin list --self</code> to verify your permissions.</td>
-</tr>
-<tr>
-<td><code>Error: Account svc-old-automation not found</code></td>
-<td>Verify the account name exists with <code>pureadmin list</code> before attempting deletion.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Commands that created, showed or deleted API tokens removed</p>
+<p>The old block created service accounts and tokens, used <code>--expose</code> to <strong>show existing tokens</strong>, then <strong>deleted <code>svc-monitoring</code>'s token</strong>. If anyone used it, ask the security team whether tokens appeared on screen, in logs or in saved files. If they might have, <strong>treat them as unsafe</strong>, and don't copy or share them. Find out what uses each token before you plan a replacement, so you don't break backups or other systems. If a token was deleted, check the systems that relied on it. These commands weren't checked against a Pure guide. Use Pure's guide for your version, and make one approved change at a time. This is general safety guidance, not a vendor procedure.</p>
 </div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Show administrator accounts. Don't add --expose</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>pureadmin<span class="w"> </span>list
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
+</code></pre></div>
 <p><strong>Using a token for REST API access:</strong></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Authenticate using an API token header (no session cookie required)</span>
 <a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>curl<span class="w"> </span>-sk<span class="w"> </span><span class="se">\</span>
@@ -9151,7 +9035,7 @@ Authentication reference covering Authentication Architecture, Local Accounts, A
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 05:23:46 UTC"><span class="timeago" datetime="2026-11-30T05:23:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 05:23:46 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 10:59:19 UTC"><span class="timeago" datetime="2026-12-01T10:59:19+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 10:59:19 UTC">2026-12-01</span>
   </span>
 
     

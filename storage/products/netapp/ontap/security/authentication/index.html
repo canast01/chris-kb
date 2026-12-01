@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ONTAP — Authentication", "url": "https://chrisanastasiadis.com/storage/products/netapp/ontap/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Authentication in ONTAP controls how administrators and service accounts gain access to cluster and SVM management interfaces. ONTAP supports local...", "dateModified": "2026-11-30", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ONTAP — Authentication", "url": "https://chrisanastasiadis.com/storage/products/netapp/ontap/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Authentication in ONTAP controls how administrators and service accounts gain access to cluster and SVM management interfaces. ONTAP supports local...", "dateModified": "2026-12-01", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -8659,106 +8659,15 @@ Authentication in ONTAP controls how administrators and service accounts gain ac
 <h2 id="local-accounts">Local Accounts<a class="headerlink" href="#local-accounts" title="Permanent link">&para;</a></h2>
 <p>ONTAP supports local admin accounts at both the cluster level and the SVM level. Local accounts are independent of Active Directory and are used for break-glass access and service accounts.</p>
 <h3 id="managing-local-accounts">Managing Local Accounts<a class="headerlink" href="#managing-local-accounts" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># List all login accounts across all SVMs</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>security<span class="w"> </span>login<span class="w"> </span>show
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># List accounts for a specific SVM</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>security<span class="w"> </span>login<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Show account details including role and last login</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>security<span class="w"> </span>login<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>username,application,authmethod,role,is-account-locked
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Create a local account with password authentication</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>security<span class="w"> </span>login<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">    </span>-user-or-group-name<span class="w"> </span>&lt;user&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">    </span>-application<span class="w"> </span>ssh<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">    </span>-authentication-method<span class="w"> </span>password<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">    </span>-role<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;cluster-or-svm&gt;
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="c1"># Create a local account with public key authentication</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>security<span class="w"> </span>login<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="w">    </span>-user-or-group-name<span class="w"> </span>svc-monitor<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="w">    </span>-application<span class="w"> </span>ssh<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="w">    </span>-authentication-method<span class="w"> </span>publickey<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="w">    </span>-role<span class="w"> </span>monitor-role<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;cluster-name&gt;
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="c1"># Change a user password</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>security<span class="w"> </span>login<span class="w"> </span>password<span class="w"> </span>-username<span class="w"> </span>&lt;user&gt;<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>
-<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="c1"># Lock an account (disable access without deleting)</span>
-<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>security<span class="w"> </span>login<span class="w"> </span>lock<span class="w"> </span>-username<span class="w"> </span>&lt;user&gt;<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>
-<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="c1"># Unlock an account</span>
-<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>security<span class="w"> </span>login<span class="w"> </span>unlock<span class="w"> </span>-username<span class="w"> </span>&lt;user&gt;<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>
-<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a><span class="c1"># Delete an account</span>
-<a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a>security<span class="w"> </span>login<span class="w"> </span>delete<span class="w"> </span>-user-or-group-name<span class="w"> </span>&lt;user&gt;<span class="w"> </span>-application<span class="w"> </span>ssh<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>cluster1::&gt; security login show
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Vserver: cluster1
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>                                                                   Is-SU-
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>User/Group                 Application                 Method    Locked
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>-------------------------- --------------------------- ---------- ------
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>admin                      console                     password  false
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>admin                      http                        password  false
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>admin                      ontapi                      password  false
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>admin                      ssh                         password  false
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>cluster1::&gt; security login show -vserver svm-prod
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>Vserver: svm-prod
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>                                                                   Is-SU-
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>User/Group                 Application                 Method    Locked
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>-------------------------- --------------------------- ---------- ------
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>dataadmin                  ssh                         password  false
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>monitor                    ssh                         publickey false
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>cluster1::&gt; security login show -fields username,application,authmethod,role,is-account-locked
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>Vserver   Username   Application   Authmethod   Role              Is-Account-Locked
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>--------- ---------- ------------- ------------ ----------------- ------------------
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>cluster1  admin      ssh           password     admin             false
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>cluster1  backup-svc ssh           publickey    backup            false
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>svm-prod  dataadmin  ssh           password     vsadmin           false
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>svm-prod  monitor    ssh           publickey    monitor-role      false
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>cluster1::&gt; security login create -user-or-group-name svc-backup -application ssh -authentication-method password -role admin -vserver cluster1
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>Enter a password for user "svc-backup":
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>Confirm the password:
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>(no output — command completes silently)
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>cluster1::&gt; security login password -username dataadmin -vserver svm-prod
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>Enter a password for user "dataadmin":
-<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>Confirm the password:
-<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>(no output — command completes silently)
-<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>cluster1::&gt; security login lock -username monitor -vserver svm-prod
-<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>(no output — command completes silently)
-<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>cluster1::&gt; security login unlock -username monitor -vserver svm-prod
-<a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>(no output — command completes silently)
-<a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a>cluster1::&gt; security login delete -user-or-group-name svc-backup -application ssh -vserver cluster1
-<a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: "svc-monitor" is not a valid user name for Vserver "cluster1".</code></td>
-<td>Verify the username exists with <code>security login show</code> before attempting to modify it.</td>
-</tr>
-<tr>
-<td><code>Error: Failed to set password: Account is locked.</code></td>
-<td>Unlock the account first using <code>security login unlock -username &lt;user&gt; -vserver &lt;svm&gt;</code>.</td>
-</tr>
-<tr>
-<td><code>Error: Cannot delete user "admin" from application "ssh": Admin user cannot be deleted.</code></td>
-<td>Create an alternative admin account before attempting to remove the default admin user.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Commands that changed or deleted accounts removed</p>
+<p>The old block listed accounts, but also <strong>created an admin login</strong>, changed passwords, and locked, unlocked or <strong>deleted</strong> accounts. If anyone used it, keep any open admin session open. Test sign-in from a <strong>separate</strong> session, and look for unexpected admin logins, or locked or deleted accounts. <strong>Don't delete or recreate accounts to undo it.</strong> If you're locked out, <strong>don't restart or reset anything</strong>. Contact NetApp support. Use NetApp's guide for your version, and make one approved change at a time. This is general safety guidance, not a vendor procedure.</p>
 </div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Show all sign-in accounts</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>security<span class="w"> </span>login<span class="w"> </span>show
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
+</code></pre></div>
 <h3 id="built-in-accounts">Built-in Accounts<a class="headerlink" href="#built-in-accounts" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -8872,42 +8781,16 @@ Authentication in ONTAP controls how administrators and service accounts gain ac
 </table>
 </div>
 <h3 id="requiring-key-only-authentication">Requiring Key-Only Authentication<a class="headerlink" href="#requiring-key-only-authentication" title="Permanent link">&para;</a></h3>
-<p>After confirming key authentication works, disable password auth for the admin account:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Verify key authentication is working first (test in a separate SSH session)</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1"># Then remove the password-based login method</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>security<span class="w"> </span>login<span class="w"> </span>delete<span class="w"> </span>-user-or-group-name<span class="w"> </span>admin<span class="w"> </span>-application<span class="w"> </span>ssh<span class="w"> </span>-authentication-method<span class="w"> </span>password
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># Confirm only publickey auth remains for admin</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>security<span class="w"> </span>login<span class="w"> </span>show<span class="w"> </span>-user-or-group-name<span class="w"> </span>admin
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>(no output — command completes silently)
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>Vserver Name: cluster1
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>UserName                Vserver Name            Authentication Methods
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>-------                 -------                 ----------------------
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>admin                   cluster1                publickey
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: entry doesn't exist</code></td>
-<td>Verify the admin user exists and the authentication method is currently set to password using <code>security login show -user-or-group-name admin</code> before deletion.</td>
-</tr>
-<tr>
-<td><code>Error: Cannot delete the last authentication method</code></td>
-<td>Ensure key-based authentication is already configured and tested for admin before removing the password method, or use a different user account for the deletion command.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Command that removed the admin account's password login over SSH removed</p>
+<p>The reminder to test the SSH key was only a comment. Pasting the whole block skipped the test, so <strong>it could block the admin account from signing in over SSH</strong>. If anyone used it, keep any open admin session open. Test SSH key sign-in from a <strong>separate</strong> session, and check that another approved administrator can sign in. <strong>If you're locked out, don't restart or reset anything.</strong> Contact NetApp support. Before any change, use NetApp's guide for your version. Get approval, test the key <strong>and</strong> another way to sign in, and agree how you'd recover. This is general safety guidance, not a vendor procedure.</p>
 </div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Show the admin account's sign-in methods and SSH keys</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>security<span class="w"> </span>login<span class="w"> </span>show<span class="w"> </span>-user-or-group-name<span class="w"> </span>admin
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>security<span class="w"> </span>login<span class="w"> </span>publickey<span class="w"> </span>show<span class="w"> </span>-username<span class="w"> </span>admin
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
+</code></pre></div>
 <h3 id="key-rotation">Key Rotation<a class="headerlink" href="#key-rotation" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Add the new key (index 1) before removing the old one</span>
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>security<span class="w"> </span>login<span class="w"> </span>publickey<span class="w"> </span>create<span class="w"> </span>-username<span class="w"> </span>admin<span class="w"> </span>-index<span class="w"> </span><span class="m">1</span><span class="w"> </span>-publickey<span class="w"> </span><span class="s2">"ssh-ed25519 AAAA...new_key"</span>
@@ -9546,7 +9429,7 @@ Authentication in ONTAP controls how administrators and service accounts gain ac
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 10:28:18 UTC"><span class="timeago" datetime="2026-11-30T10:28:18+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 10:28:18 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 10:59:19 UTC"><span class="timeago" datetime="2026-12-01T10:59:19+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 10:59:19 UTC">2026-12-01</span>
   </span>
 
     

@@ -8693,89 +8693,15 @@ CLI Reference reference covering Admin Accounts, Alerts & Audit, Array & System 
 <hr />
 <h2 id="admin-accounts">Admin Accounts<a class="headerlink" href="#admin-accounts" title="Permanent link">&para;</a></h2>
 <p>Admin accounts control who can log in and what they can do. Pure supports role-based access and API tokens for automation.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Create user with API token</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>pureadmin<span class="w"> </span>create<span class="w"> </span>testuser<span class="w"> </span>--api-token
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>pureadmin<span class="w"> </span>create<span class="w"> </span>testuser<span class="w"> </span>--api-token<span class="w"> </span>--timeout<span class="w"> </span>2h
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>pureadmin<span class="w"> </span>create<span class="w"> </span>testuser<span class="w"> </span>--role<span class="w"> </span>storage_admin
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># Delete user / token</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>pureadmin<span class="w"> </span>delete<span class="w"> </span>--api-token
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>pureadmin<span class="w"> </span>delete<span class="w"> </span>testuser
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>pureadmin<span class="w"> </span>delete<span class="w"> </span>testuser<span class="w"> </span>--api-token
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># Global settings</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>pureadmin<span class="w"> </span>global<span class="w"> </span>list
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>pureadmin<span class="w"> </span>global<span class="w"> </span>list<span class="w"> </span>--lockout
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>pureadmin<span class="w"> </span>global<span class="w"> </span>disable<span class="w"> </span>--single-sign-on
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>pureadmin<span class="w"> </span>global<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--single-sign-on
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>pureadmin<span class="w"> </span>global<span class="w"> </span>setattr<span class="w"> </span>--lockout-duration<span class="w"> </span>1m
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>pureadmin<span class="w"> </span>global<span class="w"> </span>setattr<span class="w"> </span>--max-login-attempts<span class="w"> </span><span class="m">3</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>pureadmin<span class="w"> </span>global<span class="w"> </span>setattr<span class="w"> </span>--min-password-length<span class="w"> </span><span class="m">8</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="c1"># List accounts</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>pureadmin<span class="w"> </span>list
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>pureadmin<span class="w"> </span>list<span class="w"> </span>--api-token
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>pureadmin<span class="w"> </span>list<span class="w"> </span>--api-token<span class="w"> </span>--expose
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>pureadmin<span class="w"> </span>list<span class="w"> </span>--lockout
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="c1"># Manage lockouts and attributes</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>pureadmin<span class="w"> </span>refresh<span class="w"> </span>testuser
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>pureadmin<span class="w"> </span>refresh<span class="w"> </span>--clear
-<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>pureadmin<span class="w"> </span>refresh<span class="w"> </span>--clear<span class="w"> </span>testuser
-<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>pureadmin<span class="w"> </span>reset<span class="w"> </span>testuser<span class="w"> </span>--lockout
-<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>pureadmin<span class="w"> </span>setattr<span class="w"> </span>testuser<span class="w"> </span>--password
-<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>pureadmin<span class="w"> </span>setattr<span class="w"> </span>testuser<span class="w"> </span>--role<span class="w"> </span>array_admin
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Name             Role            API Token Timeout
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>testuser         storage_admin   enabled   2h
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>testuser         storage_admin   enabled   default
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>Name             Role            Lockout Status
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>testuser         storage_admin   unlocked
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>admin            array_admin     unlocked
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>Lockout Duration:     15m
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>Max Login Attempts:   5
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>Min Password Length:  12
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>Single Sign-On:       disabled
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>Name             API Token                              Expires
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>testuser         8f4e2c9a-1b7d-4e3f-9c2a-5d8e1f6b3a9c  2h
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>admin            3a9c8f4e-2c1b-7d4e-3f9c-2a5d8e1f6b3a  default
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>Name             Role            Last Refresh       Lockout
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>testuser         storage_admin   2024-01-15 14:32   unlocked
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>admin            array_admin     2024-01-15 09:18   unlocked
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>Password updated for testuser
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>Role changed to array_admin for testuser
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>Lockout cleared for testuser
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: User 'testuser' already exists</code></td>
-<td>Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name.</td>
-</tr>
-<tr>
-<td><code>Error: API token not found for user 'testuser'</code></td>
-<td>Ensure the user was created with the <code>--api-token</code> flag; regenerate with <code>pureadmin create testuser --api-token</code>.</td>
-</tr>
-<tr>
-<td><code>Error: Invalid role 'storage_admin' — valid roles are: array_admin, storage_admin, readonly</code></td>
-<td>Verify the role name matches one of the valid options listed in the error message.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Commands that changed sign-in, accounts and tokens removed</p>
+<p>The old block listed accounts, but also <strong>turned single sign-on off and back on for the whole array</strong>. It changed lockout and password settings, deleted accounts and tokens, and <strong>gave an account full admin access</strong>. One command deleted a token without naming an account. It also used <code>--expose</code>, which may show secret tokens. <strong>If the block failed partway through, single sign-on could still be off.</strong> If anyone used it, keep any open admin session open and test sign-in from a <strong>separate</strong> session. Check single sign-on, lockout and password settings, admin roles, accounts, tokens, backups and connected systems. If tokens may have appeared, <strong>treat them as unsafe</strong> and tell the security team. <strong>Don't change single sign-on, or recreate accounts or tokens</strong>, until the storage and security teams have checked with Pure support. These commands weren't checked against a Pure guide. Use Pure's guide for your version, and make one approved change at a time. This is general safety guidance, not a vendor procedure.</p>
 </div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Show administrator accounts. Don't add --expose</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>pureadmin<span class="w"> </span>list
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
+</code></pre></div>
 <hr />
 <h2 id="alerts-audit">Alerts &amp; Audit<a class="headerlink" href="#alerts-audit" title="Permanent link">&para;</a></h2>
 <p>Alerts notify you when something needs attention. The audit log records every command run by every user.</p>
@@ -9885,7 +9811,7 @@ Pure Support before you delete anything.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 10:59:19 UTC"><span class="timeago" datetime="2026-12-01T10:59:19+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 10:59:19 UTC">2026-12-01</span>
   </span>
 
     

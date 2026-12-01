@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ESXi Access Control", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/esxi/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "ESXi Access Control reference covering Exception Users, Local Account Management, vCenter Role-Based Access Control, ESXi Shell and SSH Access Controls...", "dateModified": "2026-11-30", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ESXi Access Control", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/esxi/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "ESXi Access Control reference covering Exception Users, Local Account Management, vCenter Role-Based Access Control, ESXi Shell and SSH Access Controls...", "dateModified": "2026-12-01", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -2090,10 +2090,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#delete-an-unused-local-account" class="md-nav__link">
+  <a href="#check-local-accounts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Delete an Unused Local Account
+        Check Local Accounts
       
     </span>
   </a>
@@ -9473,32 +9473,16 @@ ESXi Access Control reference covering Exception Users, Local Account Management
 </tbody>
 </table>
 </div>
-<h3 id="delete-an-unused-local-account">Delete an Unused Local Account<a class="headerlink" href="#delete-an-unused-local-account" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>esxcli<span class="w"> </span>system<span class="w"> </span>account<span class="w"> </span>remove<span class="w"> </span>-i<span class="w"> </span>&lt;username&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: The object has invalid or missing key member 'key'.</code></td>
-<td>Verify the username exists by running <code>esxcli system account list</code> before attempting removal.</td>
-</tr>
-<tr>
-<td><code>Error: Permission denied.</code></td>
-<td>Ensure you are logged in as root or a user with Administrator privileges on the ESXi host.</td>
-</tr>
-</tbody>
-</table>
+<h3 id="check-local-accounts">Check Local Accounts<a class="headerlink" href="#check-local-accounts" title="Permanent link">&para;</a></h3>
+<div class="admonition danger">
+<p class="admonition-title">Command that deleted a local account removed</p>
+<p>Don't delete an account because it looks unused. <strong>vCenter uses <code>vpxuser</code> to manage the host</strong>, and the system may need other accounts you don't recognise. Find out what uses the account, and check that another approved administrator can sign in. Use VMware's guide for your version, and get approval before any change. If an account was already deleted, check the host's connection in vCenter. <strong>Don't recreate accounts, reset passwords, reconnect the host or restart it.</strong> Keep the logs, and contact VMware support. This is general safety guidance, not a vendor procedure.</p>
 </div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Show all local accounts</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>account<span class="w"> </span>list
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
+</code></pre></div>
 <h3 id="set-root-password">Set Root Password<a class="headerlink" href="#set-root-password" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Interactively</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>passwd<span class="w"> </span>root
@@ -9944,7 +9928,7 @@ ESXi Access Control reference covering Exception Users, Local Account Management
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 05:23:46 UTC"><span class="timeago" datetime="2026-11-30T05:23:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 05:23:46 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 10:59:19 UTC"><span class="timeago" datetime="2026-12-01T10:59:19+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 10:59:19 UTC">2026-12-01</span>
   </span>
 
     

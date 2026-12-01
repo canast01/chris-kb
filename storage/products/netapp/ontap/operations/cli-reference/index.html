@@ -9823,97 +9823,18 @@ NetApp ONTAP is the operating system that runs on NetApp storage arrays (AFF, FA
 <hr />
 <h2 id="security-users">Security &amp; Users<a class="headerlink" href="#security-users" title="Permanent link">&para;</a></h2>
 <p>User login accounts, role-based access control, certificate management, and CIFS/NFS audit logging.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="c1"># Login accounts</span>
-<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>security<span class="w"> </span>login<span class="w"> </span>show
-<a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a>security<span class="w"> </span>login<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a>security<span class="w"> </span>login<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-5" name="__codelineno-26-5" href="#__codelineno-26-5"></a><span class="w">    </span>-user-or-group-name<span class="w"> </span>&lt;user&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-6" name="__codelineno-26-6" href="#__codelineno-26-6"></a><span class="w">    </span>-application<span class="w"> </span>ssh<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-7" name="__codelineno-26-7" href="#__codelineno-26-7"></a><span class="w">    </span>-authentication-method<span class="w"> </span>password<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-8" name="__codelineno-26-8" href="#__codelineno-26-8"></a><span class="w">    </span>-role<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-9" name="__codelineno-26-9" href="#__codelineno-26-9"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-26-10" name="__codelineno-26-10" href="#__codelineno-26-10"></a>security<span class="w"> </span>login<span class="w"> </span>delete<span class="w"> </span>-user-or-group-name<span class="w"> </span>&lt;user&gt;<span class="w"> </span>-application<span class="w"> </span>ssh<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-26-11" name="__codelineno-26-11" href="#__codelineno-26-11"></a>security<span class="w"> </span>login<span class="w"> </span>password<span class="w"> </span>-username<span class="w"> </span>&lt;user&gt;<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-26-12" name="__codelineno-26-12" href="#__codelineno-26-12"></a>security<span class="w"> </span>login<span class="w"> </span>lock<span class="w"> </span>-username<span class="w"> </span>&lt;user&gt;<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-26-13" name="__codelineno-26-13" href="#__codelineno-26-13"></a>security<span class="w"> </span>login<span class="w"> </span>unlock<span class="w"> </span>-username<span class="w"> </span>&lt;user&gt;<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-26-14" name="__codelineno-26-14" href="#__codelineno-26-14"></a>
-<a id="__codelineno-26-15" name="__codelineno-26-15" href="#__codelineno-26-15"></a><span class="c1"># Roles</span>
-<a id="__codelineno-26-16" name="__codelineno-26-16" href="#__codelineno-26-16"></a>security<span class="w"> </span>login<span class="w"> </span>role<span class="w"> </span>show
-<a id="__codelineno-26-17" name="__codelineno-26-17" href="#__codelineno-26-17"></a>security<span class="w"> </span>login<span class="w"> </span>role<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-26-18" name="__codelineno-26-18" href="#__codelineno-26-18"></a>security<span class="w"> </span>login<span class="w"> </span>role<span class="w"> </span>create<span class="w"> </span>-role<span class="w"> </span>&lt;role_name&gt;<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-19" name="__codelineno-26-19" href="#__codelineno-26-19"></a><span class="w">    </span>-cmddirname<span class="w"> </span>DEFAULT<span class="w"> </span>-access<span class="w"> </span>none
-<a id="__codelineno-26-20" name="__codelineno-26-20" href="#__codelineno-26-20"></a>security<span class="w"> </span>login<span class="w"> </span>role<span class="w"> </span>create<span class="w"> </span>-role<span class="w"> </span>&lt;role_name&gt;<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-21" name="__codelineno-26-21" href="#__codelineno-26-21"></a><span class="w">    </span>-cmddirname<span class="w"> </span><span class="s2">"volume show"</span><span class="w"> </span>-access<span class="w"> </span><span class="nb">readonly</span>
-<a id="__codelineno-26-22" name="__codelineno-26-22" href="#__codelineno-26-22"></a>
-<a id="__codelineno-26-23" name="__codelineno-26-23" href="#__codelineno-26-23"></a><span class="c1"># Certificates</span>
-<a id="__codelineno-26-24" name="__codelineno-26-24" href="#__codelineno-26-24"></a>security<span class="w"> </span>certificate<span class="w"> </span>show
-<a id="__codelineno-26-25" name="__codelineno-26-25" href="#__codelineno-26-25"></a>security<span class="w"> </span>certificate<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-26-26" name="__codelineno-26-26" href="#__codelineno-26-26"></a>security<span class="w"> </span>certificate<span class="w"> </span>install<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-type<span class="w"> </span>server
-<a id="__codelineno-26-27" name="__codelineno-26-27" href="#__codelineno-26-27"></a>security<span class="w"> </span>certificate<span class="w"> </span>generate-csr<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-28" name="__codelineno-26-28" href="#__codelineno-26-28"></a><span class="w">    </span>-common-name<span class="w"> </span>&lt;cn&gt;<span class="w"> </span>-size<span class="w"> </span><span class="m">2048</span><span class="w"> </span>-country<span class="w"> </span>US<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-29" name="__codelineno-26-29" href="#__codelineno-26-29"></a><span class="w">    </span>-state<span class="w"> </span>&lt;state&gt;<span class="w"> </span>-locality<span class="w"> </span>&lt;city&gt;<span class="w"> </span>-organization<span class="w"> </span>&lt;org&gt;
-<a id="__codelineno-26-30" name="__codelineno-26-30" href="#__codelineno-26-30"></a>
-<a id="__codelineno-26-31" name="__codelineno-26-31" href="#__codelineno-26-31"></a><span class="c1"># Audit logging (file access events)</span>
-<a id="__codelineno-26-32" name="__codelineno-26-32" href="#__codelineno-26-32"></a>vserver<span class="w"> </span>audit<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-26-33" name="__codelineno-26-33" href="#__codelineno-26-33"></a>vserver<span class="w"> </span>audit<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-destination<span class="w"> </span>/audit_logs<span class="w"> </span>-format<span class="w"> </span>xml
-<a id="__codelineno-26-34" name="__codelineno-26-34" href="#__codelineno-26-34"></a>vserver<span class="w"> </span>audit<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>cluster1::&gt; security login show
-<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>Vserver: cluster1
-<a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a>                                                 Is-SysAdmin? Authentication
-<a id="__codelineno-27-4" name="__codelineno-27-4" href="#__codelineno-27-4"></a>User/Group                 Application Method    Enabled      SASL Enabled
-<a id="__codelineno-27-5" name="__codelineno-27-5" href="#__codelineno-27-5"></a>-------------------------- ----------- ---------- ------------ ----------------
-<a id="__codelineno-27-6" name="__codelineno-27-6" href="#__codelineno-27-6"></a>admin                      console     password   true         -
-<a id="__codelineno-27-7" name="__codelineno-27-7" href="#__codelineno-27-7"></a>admin                      ontapi      password   true         -
-<a id="__codelineno-27-8" name="__codelineno-27-8" href="#__codelineno-27-8"></a>admin                      ssh         password   true         -
-<a id="__codelineno-27-9" name="__codelineno-27-9" href="#__codelineno-27-9"></a>rsnapshot                  ontapi      password   true         -
-<a id="__codelineno-27-10" name="__codelineno-27-10" href="#__codelineno-27-10"></a>
-<a id="__codelineno-27-11" name="__codelineno-27-11" href="#__codelineno-27-11"></a>cluster1::&gt; security login role show
-<a id="__codelineno-27-12" name="__codelineno-27-12" href="#__codelineno-27-12"></a>Role                                    Vserver
-<a id="__codelineno-27-13" name="__codelineno-27-13" href="#__codelineno-27-13"></a>--------------------------------------- ---------------
-<a id="__codelineno-27-14" name="__codelineno-27-14" href="#__codelineno-27-14"></a>admin                                   cluster1
-<a id="__codelineno-27-15" name="__codelineno-27-15" href="#__codelineno-27-15"></a>readonly                                cluster1
-<a id="__codelineno-27-16" name="__codelineno-27-16" href="#__codelineno-27-16"></a>vsadmin                                 cluster1
-<a id="__codelineno-27-17" name="__codelineno-27-17" href="#__codelineno-27-17"></a>backup                                  cluster1
-<a id="__codelineno-27-18" name="__codelineno-27-18" href="#__codelineno-27-18"></a>
-<a id="__codelineno-27-19" name="__codelineno-27-19" href="#__codelineno-27-19"></a>cluster1::&gt; security certificate show
-<a id="__codelineno-27-20" name="__codelineno-27-20" href="#__codelineno-27-20"></a>Vserver    Serial Number   Common Name                       Expiration Date
-<a id="__codelineno-27-21" name="__codelineno-27-21" href="#__codelineno-27-21"></a>---------- --------------- ---------------------------------- -----------------
-<a id="__codelineno-27-22" name="__codelineno-27-22" href="#__codelineno-27-22"></a>cluster1   01A2B3C4D5E6F7  cluster1.example.com              Dec 15 2025
-<a id="__codelineno-27-23" name="__codelineno-27-23" href="#__codelineno-27-23"></a>svm-prod   02F7E6D5C4B3A1  svm-prod.example.com              Mar 22 2026
-<a id="__codelineno-27-24" name="__codelineno-27-24" href="#__codelineno-27-24"></a>
-<a id="__codelineno-27-25" name="__codelineno-27-25" href="#__codelineno-27-25"></a>cluster1::&gt; vserver audit show -vserver svm-prod
-<a id="__codelineno-27-26" name="__codelineno-27-26" href="#__codelineno-27-26"></a>                             Vserver: svm-prod
-<a id="__codelineno-27-27" name="__codelineno-27-27" href="#__codelineno-27-27"></a>                      Audit Log Format: xml
-<a id="__codelineno-27-28" name="__codelineno-27-28" href="#__codelineno-27-28"></a>                             Enabled: true
-<a id="__codelineno-27-29" name="__codelineno-27-29" href="#__codelineno-27-29"></a>                 Log Destination Path: /audit_logs
-<a id="__codelineno-27-30" name="__codelineno-27-30" href="#__codelineno-27-30"></a>          Rotation Schedule (in days): 0
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: entry already exists</code></td>
-<td>Verify the user does not already exist with <code>security login show -vserver &lt;svm&gt;</code> before creation.</td>
-</tr>
-<tr>
-<td><code>Error: Cannot generate certificate: Certificate already exists for this vserver</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-<tr>
-<td><code>Error: Vserver "&lt;svm&gt;" does not exist</code></td>
-<td>Confirm the SVM name is correct and exists by running <code>vserver show</code>.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Commands that changed accounts, roles, certificates and auditing removed</p>
+<p>The old block mixed view-only commands with changes. It <strong>created an admin login</strong>, then changed, locked, unlocked or <strong>deleted</strong> accounts. It also changed roles, certificates and audit settings. If anyone used it, ask the storage and security teams to check all of these. <strong>Don't delete or recreate anything to undo it.</strong> Keep any open admin session open, and check that another approved administrator can sign in. Use NetApp's guide for your version, and make one approved change at a time. This is general safety guidance, not a vendor procedure.</p>
 </div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="c1"># Show accounts, roles, certificates and audit settings</span>
+<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>security<span class="w"> </span>login<span class="w"> </span>show
+<a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a>security<span class="w"> </span>login<span class="w"> </span>role<span class="w"> </span>show
+<a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a>security<span class="w"> </span>certificate<span class="w"> </span>show
+<a id="__codelineno-26-5" name="__codelineno-26-5" href="#__codelineno-26-5"></a>vserver<span class="w"> </span>audit<span class="w"> </span>show
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
+</code></pre></div>
 <hr />
 <h2 id="autosupport">AutoSupport<a class="headerlink" href="#autosupport" title="Permanent link">&para;</a></h2>
 <p>AutoSupport sends telemetry and event data to NetApp support. It enables proactive case creation and feeds into NetApp Active IQ (cloud analytics). Keep it enabled and ensure delivery is working.</p>
@@ -10039,7 +9960,7 @@ NetApp ONTAP is the operating system that runs on NetApp storage arrays (AFF, FA
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 05:50:51 UTC"><span class="timeago" datetime="2026-12-01T05:50:51+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 05:50:51 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 10:59:19 UTC"><span class="timeago" datetime="2026-12-01T10:59:19+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 10:59:19 UTC">2026-12-01</span>
   </span>
 
     

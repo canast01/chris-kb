@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ESXi — Authentication", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/esxi/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Authentication reference covering Create a Break-Glass Local Account, Password Policy, Active Directory Integration, Authentication Hardening, Login...", "dateModified": "2026-11-26", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ESXi — Authentication", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/esxi/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Authentication reference covering Create a Break-Glass Local Account, Password Policy, Active Directory Integration, Authentication Hardening, Login...", "dateModified": "2026-12-01", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -2068,10 +2068,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#list-and-remove-unused-local-accounts" class="md-nav__link">
+  <a href="#check-local-accounts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        List and Remove Unused Local Accounts
+        Check Local Accounts
       
     </span>
   </a>
@@ -9266,44 +9266,16 @@ Authentication reference covering Create a Break-Glass Local Account, Password P
 <h2 id="authentication-flow">Authentication Flow<a class="headerlink" href="#authentication-flow" title="Permanent link">&para;</a></h2>
 <p><img alt="Authentication Flow diagram: Admin, vCenter (via vSphere Client), ESXi Host, AD Domain Controller" src="kroki-generated-6b465df4-6d62-369c-a75c-fb19c281225d.svg" /></p>
 <h2 id="local-account-management">Local Account Management<a class="headerlink" href="#local-account-management" title="Permanent link">&para;</a></h2>
-<h3 id="list-and-remove-unused-local-accounts">List and Remove Unused Local Accounts<a class="headerlink" href="#list-and-remove-unused-local-accounts" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># View all local accounts</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>account<span class="w"> </span>list
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Remove an account</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>esxcli<span class="w"> </span>system<span class="w"> </span>account<span class="w"> </span>remove<span class="w"> </span>-i<span class="w"> </span>&lt;username&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>uid=0 gid=0 homedir=/root shell=/bin/sh username=root
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>uid=100 gid=100 homedir=/home/vpxuser shell=/bin/sh username=vpxuser
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>uid=101 gid=101 homedir=/home/dcui shell=/bin/sh username=dcui
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>uid=102 gid=102 homedir=/home/vsyslog shell=/bin/sh username=vsyslog
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>uid=103 gid=103 homedir=/home/netdump shell=/bin/sh username=netdump
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>uid=104 gid=104 homedir=/home/hbrclient shell=/bin/sh username=hbrclient
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>uid=105 gid=105 homedir=/home/testuser shell=/bin/sh username=testuser
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Unknown option or malformed command</code></td>
-<td>Verify the username exists by running <code>esxcli system account list</code> first and use the exact username spelling.</td>
-</tr>
-<tr>
-<td><code>Error: Account is in use</code></td>
-<td>Stop any active sessions or services using the account before removal, then run <code>esxcli system account remove -i &lt;username&gt;</code> (the command has no force option).</td>
-</tr>
-</tbody>
-</table>
+<h3 id="check-local-accounts">Check Local Accounts<a class="headerlink" href="#check-local-accounts" title="Permanent link">&para;</a></h3>
+<div class="admonition danger">
+<p class="admonition-title">Command that deleted a local account removed</p>
+<p>The old block listed accounts, then <strong>deleted one</strong>. Its sample list included <strong><code>vpxuser</code>, which vCenter uses to manage the host</strong>, as well as other accounts the system may need. <strong>An account you don't recognise may still be needed.</strong> If anyone used the command, check the host's connection in vCenter and what used the account. Make sure another approved administrator can sign in. <strong>Don't recreate accounts, reset passwords, reconnect the host or restart it.</strong> Keep the logs, and contact VMware support. This is general safety guidance, not a vendor procedure.</p>
 </div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Show all local accounts</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>account<span class="w"> </span>list
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
+</code></pre></div>
 <hr />
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
@@ -9761,7 +9733,7 @@ Authentication reference covering Create a Break-Glass Local Account, Password P
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 26, 2026 04:50:39 UTC"><span class="timeago" datetime="2026-11-26T04:50:39+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 26, 2026 04:50:39 UTC">2026-11-26</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 10:59:19 UTC"><span class="timeago" datetime="2026-12-01T10:59:19+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 10:59:19 UTC">2026-12-01</span>
   </span>
 
     
