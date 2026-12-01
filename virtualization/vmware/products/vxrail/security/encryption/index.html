@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VxRail — Encryption", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vxrail/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Encryption reference for VxRail in the VMware product context. Covers vSAN data-at-rest and in-transit encryption, iDRAC HTTPS enforcement, Secure Boot on...", "dateModified": "2026-11-29", "datePublished": "2026-06-03"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VxRail — Encryption", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vxrail/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Encryption reference for VxRail in the VMware product context. Covers vSAN data-at-rest and in-transit encryption, iDRAC HTTPS enforcement, Secure Boot on...", "dateModified": "2026-12-01", "datePublished": "2026-06-03"}</script>
   
 
   
@@ -10474,101 +10474,16 @@ Encryption reference for VxRail in the VMware product context. Covers vSAN data-
 <h3 id="certificate-management">Certificate Management<a class="headerlink" href="#certificate-management" title="Permanent link">&para;</a></h3>
 <p>VxRail Manager ships with a self-signed certificate. Replace with a CA-signed certificate for production use.</p>
 <p><strong>Replace VxRail Manager TLS certificate:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c1"># Upload a CA-signed certificate and key to VxRail Manager</span>
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>curl<span class="w"> </span>-sk<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="w">  </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Authorization: Basic </span><span class="k">$(</span><span class="nb">echo</span><span class="w"> </span>-n<span class="w"> </span><span class="s1">'mystic:password'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>base64<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="w">  </span>-F<span class="w"> </span><span class="s2">"certificate=@/tmp/vxrail-manager.crt"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a><span class="w">  </span>-F<span class="w"> </span><span class="s2">"private_key=@/tmp/vxrail-manager.key"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a><span class="w">  </span><span class="s2">"https://&lt;vxrail-manager-ip&gt;/rest/vxm/v1/system/certificate"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>{
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>  "request_id": "req-a7f3c2e9-4b21-11ed-9e2a",
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>  "status": "success",
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>  "message": "Certificate and private key uploaded successfully",
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>  "certificate_info": {
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>    "subject": "CN=vxrail-manager.corp.local,O=IT Operations,C=US",
-<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a>    "issuer": "CN=Corporate CA,O=IT Operations,C=US",
-<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>    "valid_from": "2024-01-15T00:00:00Z",
-<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a>    "valid_until": "2026-01-14T23:59:59Z",
-<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a>    "fingerprint_sha256": "a4:b2:c8:d1:e5:f9:2a:3b:4c:5d:6e:7f:8a:9b:0c:1d:2e:3f:4a:5b"
-<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a>  },
-<a id="__codelineno-16-12" name="__codelineno-16-12" href="#__codelineno-16-12"></a>  "vxrail_restart_required": true,
-<a id="__codelineno-16-13" name="__codelineno-16-13" href="#__codelineno-16-13"></a>  "estimated_restart_time_seconds": 180
-<a id="__codelineno-16-14" name="__codelineno-16-14" href="#__codelineno-16-14"></a>}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td>Add <code>-k</code> flag to skip SSL verification, or install the VxRail Manager's CA certificate in your system trust store.</td>
-</tr>
-<tr>
-<td><code>{"error": "Invalid credentials", "status_code": 401}</code></td>
-<td>Verify the VxRail Manager username and password are correct and base64-encoded properly with <code>echo -n 'user:pass' | base64</code>.</td>
-</tr>
-<tr>
-<td><code>{"error": "Certificate validation failed: private key does not match certificate", "status_code": 400}</code></td>
-<td>Ensure the certificate and private key files are from the same CSR and that both files are in PEM format (not DER).</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Certificate commands removed</p>
+<p>A mistake could stop people or other systems from connecting to VxRail Manager. Some used a private key or a password. Keep private keys secret. Plan the change with the certificate and VxRail teams, and have a tested way to undo it. Then use Dell's guide for your version. If a private key may have been exposed, tell your security team straight away. If you used a real password in an old command or script, tell your security team. If an upgrade or other change is running, ask Dell support before you change it. The safety advice is general guidance, not a Dell procedure. Other versions weren't checked.</p>
 </div>
-<p>After uploading, VxRail Manager will restart its web service to apply the new certificate. Allow 2–3 minutes for the service to come back online. Reconnect the vCenter plugin after the certificate change.</p>
+<p>If you change the certificate using Dell's guide, check the new certificate in a browser afterwards. If you can't connect, don't restart anything. Contact Dell support.</p>
 <h3 id="certificate-renewal">Certificate Renewal<a class="headerlink" href="#certificate-renewal" title="Permanent link">&para;</a></h3>
 <p>VxRail Manager certificates must be renewed before expiry. Set a calendar reminder 60 days before the certificate expiration date. The renewal process is identical to the initial upload — generate a new CSR, have it signed by the CA, and upload via the API.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="c1"># Generate a new CSR from VxRail Manager</span>
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>curl<span class="w"> </span>-sk<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="w">  </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Authorization: Basic </span><span class="k">$(</span><span class="nb">echo</span><span class="w"> </span>-n<span class="w"> </span><span class="s1">'mystic:password'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>base64<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a><span class="s1">    "common_name": "vxrail-manager.example.local",</span>
-<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a><span class="s1">    "country": "AU",</span>
-<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a><span class="s1">    "state": "NSW",</span>
-<a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a><span class="s1">    "locality": "Sydney",</span>
-<a id="__codelineno-17-11" name="__codelineno-17-11" href="#__codelineno-17-11"></a><span class="s1">    "organization": "ExampleOrg",</span>
-<a id="__codelineno-17-12" name="__codelineno-17-12" href="#__codelineno-17-12"></a><span class="s1">    "organizational_unit": "Infra"</span>
-<a id="__codelineno-17-13" name="__codelineno-17-13" href="#__codelineno-17-13"></a><span class="s1">  }'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-17-14" name="__codelineno-17-14" href="#__codelineno-17-14"></a><span class="w">  </span><span class="s2">"https://&lt;vxrail-manager-ip&gt;/rest/vxm/v1/system/certificate/csr"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-17-15" name="__codelineno-17-15" href="#__codelineno-17-15"></a><span class="w">  </span>-o<span class="w"> </span>/tmp/vxrail-manager.csr
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>% Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>                                 Dload  Upload   Total   Spent    Left  Speed
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>100  1847  100  1247  100   600   2341   1129 --:--:-- --:--:-- --:--:--:--:--:--
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td>Add <code>-k</code> flag to skip SSL verification (already present in example, but ensure it's not removed in production without proper CA setup).</td>
-</tr>
-<tr>
-<td><code>curl: (7) Failed to connect to &lt;vxrail-manager-ip&gt; port 443: Connection refused</code></td>
-<td>Verify the VxRail Manager IP address is correct and the HTTPS service is running with <code>curl -v https://&lt;vxrail-manager-ip&gt;/rest/vxm/v1/system/health</code>.</td>
-</tr>
-<tr>
-<td><code>{"error":"Invalid credentials","code":401}</code></td>
-<td>Ensure the base64-encoded credentials match an active VxRail Manager admin account by testing with <code>echo -n 'mystic:password' | base64</code>.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Certificate commands removed</p>
+<p>A mistake could stop people or other systems from connecting to VxRail Manager. Some used a private key or a password. Keep private keys secret. Plan the change with the certificate and VxRail teams, and have a tested way to undo it. Then use Dell's guide for your version. If a private key may have been exposed, tell your security team straight away. If you used a real password in an old command or script, tell your security team. If an upgrade or other change is running, ask Dell support before you change it. The safety advice is general guidance, not a Dell procedure. Other versions weren't checked.</p>
 </div>
 <hr />
 <h2 id="native-key-provider-backup">Native Key Provider Backup<a class="headerlink" href="#native-key-provider-backup" title="Permanent link">&para;</a></h2>
@@ -10576,11 +10491,11 @@ Encryption reference for VxRail in the VMware product context. Covers vSAN data-
 <h3 id="download-the-nkp-backup">Download the NKP Backup<a class="headerlink" href="#download-the-nkp-backup" title="Permanent link">&para;</a></h3>
 <p><strong>vCenter → Administration → Key Providers → [NKP Name] → Backup</strong></p>
 <p>This downloads an encrypted <code>.p12</code> file containing the key material. The backup file is itself password-protected.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="c"># Verify NKP is healthy and the cluster is using it (PowerCLI)</span>
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="nb">Get-KeyProvider</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Type</span><span class="p">,</span> <span class="n">Connected</span><span class="p">,</span> <span class="n">Primary</span>
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a><span class="nb">Get-VsanClusterConfiguration</span> <span class="n">-Cluster</span> <span class="s2">"VxRail-Cluster"</span> <span class="p">|</span>
-<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>    <span class="nb">Select-Object</span> <span class="n">-ExpandProperty</span> <span class="n">EncryptionConfig</span> <span class="p">|</span>
-<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>    <span class="nb">Select-Object</span> <span class="n">KmsProvider</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c"># Verify NKP is healthy and the cluster is using it (PowerCLI)</span>
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="nb">Get-KeyProvider</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Type</span><span class="p">,</span> <span class="n">Connected</span><span class="p">,</span> <span class="n">Primary</span>
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="nb">Get-VsanClusterConfiguration</span> <span class="n">-Cluster</span> <span class="s2">"VxRail-Cluster"</span> <span class="p">|</span>
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>    <span class="nb">Select-Object</span> <span class="n">-ExpandProperty</span> <span class="n">EncryptionConfig</span> <span class="p">|</span>
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>    <span class="nb">Select-Object</span> <span class="n">KmsProvider</span>
 </code></pre></div>
 <h3 id="nkp-backup-storage-requirements">NKP Backup Storage Requirements<a class="headerlink" href="#nkp-backup-storage-requirements" title="Permanent link">&para;</a></h3>
 <table>
@@ -10641,7 +10556,7 @@ Encryption reference for VxRail in the VMware product context. Covers vSAN data-
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 10:08:10 UTC"><span class="timeago" datetime="2026-11-29T10:08:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 10:08:10 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 07:36:03 UTC"><span class="timeago" datetime="2026-12-01T07:36:03+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 07:36:03 UTC">2026-12-01</span>
   </span>
 
     

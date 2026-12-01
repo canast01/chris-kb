@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VxRail LCM Upgrade Failure", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/vxrail-lcm-upgrade-failure/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "VxRail LCM upgrades are an all-or-nothing validated bundle: ESXi, vSAN, vCenter, drivers, and firmware must all upgrade together. A failure at any phase...", "dateModified": "2026-07-13", "datePublished": "2026-06-03"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VxRail LCM Upgrade Failure", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/vxrail-lcm-upgrade-failure/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "VxRail LCM upgrades are an all-or-nothing validated bundle: ESXi, vSAN, vCenter, drivers, and firmware must all upgrade together. A failure at any phase...", "dateModified": "2026-12-01", "datePublished": "2026-06-03"}</script>
   
 
   
@@ -9499,7 +9499,7 @@ pre-check failures, handling mid-upgrade node failures, and safely retrying afte
 <p>Look for: the specific pre-check name that failed. Common failures and fixes:</p>
 <p><strong>vSAN health not green:</strong> Navigate to <strong>Cluster → Monitor → vSAN → Skyline Health</strong> and resolve all
 red or yellow items. LCM will not proceed with any vSAN health warning outstanding.</p>
-<p><strong>Host stuck in maintenance mode:</strong> A host manually put into maintenance mode blocks LCM. Exit maintenance mode in vCenter and retry.</p>
+<p><strong>Host in maintenance mode:</strong> Don't take it out of maintenance mode or retry yet. Find out who put it there and why, and check whether an upgrade is still running. If you can't tell, contact Dell support.</p>
 <p><strong>Unsupported customisation — non-LCM VIBs:</strong> Check for VIBs installed outside of VxRail LCM:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>esxcli<span class="w"> </span>software<span class="w"> </span>vib<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span><span class="s2">"VMware\|Dell\|Broadcom\|QLogic"</span>
 </code></pre></div>
@@ -9529,7 +9529,7 @@ red or yellow items. LCM will not proceed with any vSAN health warning outstandi
 </tbody>
 </table>
 </div>
-<p>Remove any VIBs not in the VxRail approved list before retrying.</p>
+<p><strong>Don't remove a VIB just because it's in this list.</strong> The filter can also miss some. Removing a driver could disconnect storage or networks. Ask the VxRail team and Dell support first.</p>
 <p><strong>NTP skew:</strong> Check and fix NTP on all nodes — see the
 <a href="../ntp-drift-sso-certificate/">NTP Drift Scenario</a> for the full procedure. Re-run the
 pre-check after NTP is corrected.</p>
@@ -9540,7 +9540,7 @@ pre-check after NTP is corrected.</p>
 <li><strong>Proxy settings:</strong> VxRail Manager → <strong>Settings → Proxy</strong>. Confirm the proxy address and credentials are correct and that the proxy allows HTTPS to <code>downloads.dell.com</code> and VMware download endpoints.</li>
 <li><strong>Manual bundle upload:</strong> Download the bundle from Dell support portal and upload directly to VxRail Manager via <strong>LCM → Upload Bundle</strong>.</li>
 </ul>
-<p>After resolving the download issue, retry the upgrade — VxRail Manager resumes from the download phase.</p>
+<p>Before you start again, make sure <strong>no hosts were changed</strong> and nothing is still running. If you can't tell, don't retry. Contact Dell support.</p>
 <hr />
 <h2 id="4-mid-upgrade-node-failure">4. Mid-Upgrade Node Failure<a class="headerlink" href="#4-mid-upgrade-node-failure" title="Permanent link">&para;</a></h2>
 <p>If a node fails during the ESXi upgrade or firmware update phase, the cluster is in a mixed-version state — do not reboot other nodes or attempt manual changes.</p>
@@ -9593,173 +9593,31 @@ pre-check after NTP is corrected.</p>
 </code></pre></div>
 <hr />
 <h2 id="5-use-rest-api-to-check-status-and-generate-support-bundle">5. Use REST API to Check Status and Generate Support Bundle<a class="headerlink" href="#5-use-rest-api-to-check-status-and-generate-support-bundle" title="Permanent link">&para;</a></h2>
-<p>Query VxRail Manager REST API for current upgrade status and generate a support bundle for Dell support.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>curl<span class="w"> </span>-k<span class="w"> </span>-u<span class="w"> </span>mystic:&lt;password&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span>https://&lt;vxm-ip&gt;/rest/vxm/v1/lcm/upgrade/bundle/status
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>{
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>  "id": "upgrade-bundle-20240115",
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>  "status": "READY",
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>  "version": "8.0.1",
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>  "buildNumber": "21493496",
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>  "releaseDate": "2024-01-15T00:00:00Z",
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>  "bundleSize": "2847563648",
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>  "checksum": "a7f3e9c2d1b4f8e6a9c3d5e7f1b3a5c7",
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>  "components": [
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>    {
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>      "name": "vxrail-manager",
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>      "version": "8.0.1",
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>      "status": "READY"
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>    },
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>    {
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>      "name": "vcenter-server",
-<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a>      "version": "8.0.1",
-<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a>      "status": "READY"
-<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a>    }
-<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a>  ],
-<a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a>  "lastChecked": "2024-01-16T14:32:18Z"
-<a id="__codelineno-8-22" name="__codelineno-8-22" href="#__codelineno-8-22"></a>}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td>Add the <code>-k</code> flag to skip SSL verification, or import the VXM's certificate into your system's CA bundle.</td>
-</tr>
-<tr>
-<td><code>curl: (7) Failed to connect to &lt;vxm-ip&gt; port 443: Connection refused</code></td>
-<td>Verify the VXM IP address is correct and the management interface is reachable on port 443 using <code>ping</code> or <code>nc -zv</code>.</td>
-</tr>
-<tr>
-<td><code>{"error":"Unauthorized","code":401}</code></td>
-<td>Confirm the username and password are correct; use <code>curl -k -u mystic:$PASSWORD</code> with proper credential escaping if special characters are present.</td>
-</tr>
-</tbody>
-</table>
+<p>Check the upgrade in VxRail Manager and vCenter. Use VxRail Manager to collect the logs Dell support asks for.</p>
+<div class="admonition danger">
+<p class="admonition-title">VxRail upgrade commands and status checks removed</p>
+<p>Dell EMC's <em>VxRail RESTful API Cookbook</em> (August 2020, for versions 4.5.3x, 4.7.x and 7.0.x) says that <code>POST /rest/vxm/v1/lcm/upgrade</code> <strong>starts an upgrade of the whole system</strong>. It doesn't list a status check on that path. One old block could start an upgrade while someone was only checking its status. Check upgrades in VxRail Manager and vCenter. A failed, blank or unclear result <strong>doesn't mean</strong> nothing is running. If an upgrade is running, or you can't tell, don't cancel it, start another or restart anything. Contact the VxRail team and Dell support. If you used a real password in an old command or script, tell your security team. If an upgrade or other change is running, ask Dell support before you change it. The safety advice is general guidance, not a Dell procedure. Other versions weren't checked.</p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>curl<span class="w"> </span>-k<span class="w"> </span>-u<span class="w"> </span>mystic:&lt;password&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="w">  </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">  </span>https://&lt;vxm-ip&gt;/rest/vxm/v1/system/support-bundle
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>{
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>  "request_id": "req-8f4c2b91-7d3e-4a9e-b2f1-c5e8d9a1f6b3",
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>  "status": "INITIATED",
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>  "bundle_name": "vxm-support-bundle-20240115-143022.tar.gz",
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>  "estimated_size_mb": 2847,
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>  "location": "/var/log/vmware/vxm/bundles/vxm-support-bundle-20240115-143022.tar.gz",
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>  "created_at": "2024-01-15T14:30:22Z",
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>  "message": "Support bundle generation started. Check status with request_id."
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td>Add the <code>-k</code> flag to skip certificate verification, or import the VXM's CA certificate into your system trust store.</td>
-</tr>
-<tr>
-<td><code>curl: (401) Unauthorized</code></td>
-<td>Verify the username and password are correct; use <code>curl -u mystic:password</code> with the actual password or store credentials in <code>~/.netrc</code>.</td>
-</tr>
-<tr>
-<td><code>curl: (7) Failed to connect to &lt;vxm-ip&gt; port 443: Connection refused</code></td>
-<td>Confirm the VXM IP address is correct and the management interface is running; check network connectivity with <code>ping &lt;vxm-ip&gt;</code>.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Support log commands removed</p>
+<p>They put a password in the command and skipped the certificate check. Use VxRail Manager to collect the logs Dell support asks for. They can contain private information, so only send them through Dell's approved method. If you used a real password in an old command or script, tell your security team. If an upgrade or other change is running, ask Dell support before you change it. The safety advice is general guidance, not a Dell procedure. Other versions weren't checked.</p>
 </div>
-<p>Check current cluster and node versions:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>curl<span class="w"> </span>-k<span class="w"> </span>-u<span class="w"> </span>mystic:&lt;password&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="w">  </span>https://&lt;vxm-ip&gt;/rest/vxm/v1/hosts<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>{
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>  "hosts": [
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>    {
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>      "id": "host-42",
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>      "name": "esx-prod-01.datacenter.local",
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>      "ipAddress": "192.168.1.105",
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>      "version": "7.0.3",
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>      "status": "ONLINE",
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>      "cpuCount": 24,
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a>      "memoryGB": 512
-<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>    },
-<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a>    {
-<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a>      "id": "host-43",
-<a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a>      "name": "esx-prod-02.datacenter.local",
-<a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a>      "ipAddress": "192.168.1.106",
-<a id="__codelineno-12-16" name="__codelineno-12-16" href="#__codelineno-12-16"></a>      "version": "7.0.3",
-<a id="__codelineno-12-17" name="__codelineno-12-17" href="#__codelineno-12-17"></a>      "status": "ONLINE",
-<a id="__codelineno-12-18" name="__codelineno-12-18" href="#__codelineno-12-18"></a>      "cpuCount": 24,
-<a id="__codelineno-12-19" name="__codelineno-12-19" href="#__codelineno-12-19"></a>      "memoryGB": 512
-<a id="__codelineno-12-20" name="__codelineno-12-20" href="#__codelineno-12-20"></a>    },
-<a id="__codelineno-12-21" name="__codelineno-12-21" href="#__codelineno-12-21"></a>    {
-<a id="__codelineno-12-22" name="__codelineno-12-22" href="#__codelineno-12-22"></a>      "id": "host-44",
-<a id="__codelineno-12-23" name="__codelineno-12-23" href="#__codelineno-12-23"></a>      "name": "esx-prod-03.datacenter.local",
-<a id="__codelineno-12-24" name="__codelineno-12-24" href="#__codelineno-12-24"></a>      "ipAddress": "192.168.1.107",
-<a id="__codelineno-12-25" name="__codelineno-12-25" href="#__codelineno-12-25"></a>      "version": "7.0.2",
-<a id="__codelineno-12-26" name="__codelineno-12-26" href="#__codelineno-12-26"></a>      "status": "MAINTENANCE",
-<a id="__codelineno-12-27" name="__codelineno-12-27" href="#__codelineno-12-27"></a>      "cpuCount": 16,
-<a id="__codelineno-12-28" name="__codelineno-12-28" href="#__codelineno-12-28"></a>      "memoryGB": 256
-<a id="__codelineno-12-29" name="__codelineno-12-29" href="#__codelineno-12-29"></a>    }
-<a id="__codelineno-12-30" name="__codelineno-12-30" href="#__codelineno-12-30"></a>  ],
-<a id="__codelineno-12-31" name="__codelineno-12-31" href="#__codelineno-12-31"></a>  "totalCount": 3
-<a id="__codelineno-12-32" name="__codelineno-12-32" href="#__codelineno-12-32"></a>}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (7) Failed to connect to &lt;vxm-ip&gt; port 443: Connection refused</code></td>
-<td>Verify the VXM appliance is running and the IP address is correct with <code>ping &lt;vxm-ip&gt;</code>.</td>
-</tr>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td>The <code>-k</code> flag should bypass this; if persisting, ensure you're using HTTPS and not HTTP.</td>
-</tr>
-<tr>
-<td><code>jq: parse error: Invalid JSON at line 1</code></td>
-<td>Verify the API endpoint is correct and the VXM service is responding; check VXM logs with <code>ssh &lt;vxm-ip&gt; tail -f /var/log/vmware/vxm/vxm.log</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Look for: bundle status showing <code>FAILED</code> with a phase name; support bundle creation returning a bundle ID that you can download and attach to a Dell support case.</p>
+<p>Check every expected host's version and status in VxRail Manager and vCenter. If a host is missing or anything is unclear, don't retry. Contact Dell support.</p>
 <hr />
 <h2 id="6-rollback-and-re-image-considerations">6. Rollback and Re-image Considerations<a class="headerlink" href="#6-rollback-and-re-image-considerations" title="Permanent link">&para;</a></h2>
 <p>VxRail LCM does not provide a rollback option for a partially completed upgrade.</p>
 <ol>
 <li><strong>Do not manually reinstall ESXi on the node.</strong> Contact Dell support first — a Dell-guided re-image maintains the node's VxRail identity and allows LCM to re-adopt it.</li>
 <li><strong>Collect the LCM support bundle before any re-image.</strong> Required for root cause analysis and warranty support.</li>
-<li><strong>The cluster continues operating on remaining nodes</strong> provided vSAN can maintain object redundancy with the nodes still available.</li>
+<li><strong>Don't assume the other hosts can keep everything running.</strong> Check vSAN and the VMs without changing anything, and tell Dell support about any problems.</li>
 </ol>
 <hr />
 <h2 id="7-retry-after-root-cause-is-fixed">7. Retry After Root Cause Is Fixed<a class="headerlink" href="#7-retry-after-root-cause-is-fixed" title="Permanent link">&para;</a></h2>
-<p>Use the Retry function in VxRail Manager once the root cause is resolved.</p>
-<p><strong>VxRail Manager → LCM → [current upgrade] → Retry Upgrade</strong></p>
-<p>The retry resumes from the failed node and phase — it does not restart from scratch. Verify before retrying:</p>
+<div class="admonition danger">
+<p class="admonition-title">Don't retry a failed upgrade until Dell support says it's safe</p>
+<p>Hosts may be on different versions, and work may still be running. Don't retry, resume or cancel the upgrade, or restart anything. Keep the logs, and follow the steps Dell support gives you. This is a general safety rule, not a Dell procedure.</p>
+</div>
+<p>These checks don't approve a retry. Share the results with Dell support:</p>
 <ul>
 <li>vSAN health is green (all items)</li>
 <li>All hosts show "Connected" in vCenter</li>
@@ -9832,7 +9690,7 @@ pre-check after NTP is corrected.</p>
 <ul>
 <li><strong>Retrying the upgrade before fixing the root cause.</strong> LCM runs pre-checks again on retry. If the
   underlying issue is not fixed, the upgrade fails in the same place immediately. Read the log and
-  fix the cause before clicking Retry.</li>
+  ask Dell support before any retry.</li>
 <li><strong>Manually upgrading ESXi outside of VxRail LCM.</strong> Installing an ESXi patch or driver directly
   using esxcli or vSphere Lifecycle Manager on a VxRail node places the node outside VxRail's
   validated bundle matrix. Future LCM upgrades may fail or require a re-image to recover.</li>
@@ -9875,7 +9733,7 @@ pre-check after NTP is corrected.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 07:36:03 UTC"><span class="timeago" datetime="2026-12-01T07:36:03+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 07:36:03 UTC">2026-12-01</span>
   </span>
 
     
