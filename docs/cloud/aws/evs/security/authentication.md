@@ -163,46 +163,10 @@ EVS requires several service accounts for internal component communication. Thes
 
 SDDC Manager can rotate all VCF component passwords (vCenter, NSX-T, ESXi) through a built-in workflow:
 
-```bash
-# Initiate VCF service account password rotation via SDDC Manager API
-curl -sk -u "$SDDC_USER:$SDDC_PASS" \
-  -X PATCH "https://sddc-manager.vcf.internal/v1/credentials" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "elements": [
-      {
-        "resourceType": "VCENTER",
-        "credentials": [{"username": "svc-vcenter", "credentialType": "SSO"}]
-      }
-    ],
-    "type": "ROTATE"
-  }' | python3 -m json.tool
 
-# Check rotation task status
-curl -sk -u "$SDDC_USER:$SDDC_PASS" \
-  "https://sddc-manager.vcf.internal/v1/tasks/<task-id>" | \
-  python3 -c "import sys,json; d=json.load(sys.stdin); print(f\"Status: {d['status']} - {d.get('name','')}\")"
-```
+!!! danger "Command that asked to change a password removed"
+    The old command asked SDDC Manager to change `svc-vcenter`'s password. It didn't include an approval, backup or sign-in test. It also put a **password in the command** and skipped the certificate check. If a real password was used, tell the security team. If a password change was sent, check SDDC Manager, sign-in, backups and monitoring. **Don't try again, stop it suddenly, restart SDDC Manager or update passwords by hand.** Keep any open admin session open, and contact Broadcom support. For EVS, contact AWS support too. If people or services have lost access, treat it as an outage. Follow the [safe password change plan](../operations/procedures.md#plan-a-password-change-safely). This is general safety guidance. It wasn't checked against a VMware or AWS guide.
 
-
-```text title="Expected output"
-{
-  "id": "task-a7f2c9e1-4b6d-11ee-9c2a-0050569e1234",
-  "name": "Rotate credentials for VCENTER",
-  "status": "RUNNING",
-  "startTime": "2024-01-15T14:32:18.456Z",
-  "estimatedRemainingTime": 180,
-  "percentageComplete": 35
-}
-Status: RUNNING - Rotate credentials for VCENTER
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification (already present; if still failing, verify SDDC Manager hostname resolves correctly). |
-    | `curl: (7) Failed to connect to sddc-manager.vcf.internal port 443: Name or service not known` | Ensure DNS resolution for sddc-manager.vcf.internal is configured or add the IP to `/etc/hosts`. |
-    | `jq: error (at <stdin>:1): Cannot index string with string "status"` | Verify the API response is valid JSON and that `$SDDC_USER` and `$SDDC_PASS` credentials are correct (401 responses return HTML error pages). |
 HCX credentials must be rotated separately because HCX Manager stores its own local admin password and the service mesh uses HCX-specific credentials for inter-site authentication:
 
 ```bash

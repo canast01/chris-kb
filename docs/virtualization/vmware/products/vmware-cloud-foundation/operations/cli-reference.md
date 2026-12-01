@@ -45,10 +45,6 @@ curl -k -X GET https://<sddc-mgr>/v1/domains \
 curl -k -X GET https://<sddc-mgr>/v1/clusters \
   -H "Authorization: Bearer <token>"
 
-# List managed credentials
-curl -k -X GET https://<sddc-mgr>/v1/credentials \
-  -H "Authorization: Bearer <token>"
-
 # List hosts
 curl -k -X GET https://<sddc-mgr>/v1/hosts \
   -H "Authorization: Bearer <token>"
@@ -83,73 +79,10 @@ curl -k -X GET https://<sddc-mgr>/v1/domains \
 
 ## Password Management
 
-```bash
-# List all managed credentials via API
-curl -k -X GET https://<sddc-mgr>/v1/credentials \
-  -H "Authorization: Bearer <token>"
 
-# Rotate a credential
-curl -k -X PATCH https://<sddc-mgr>/v1/credentials \
-  -H "Authorization: Bearer <token>" \
-  -H "Content-Type: application/json" \
-  -d '{"operationType":"ROTATE","elements":[{"resourceName":"<name>","resourceType":"<type>","credentials":[{"credentialType":"<type>","username":"<user>"}]}]}'
-```
+!!! danger "Commands that listed logins and asked to change a password removed"
+    The old block listed **all the stored logins**, then asked to change a password. The response **might include passwords**, even if a command only shows some of it. We haven't confirmed this, so **treat the whole response as secret**. If anyone fetched it, **contact the security team straight away**. Don't run the command again, or copy or share the output. Let them lead on any password changes with the VMware team and support. If a password change was sent, check SDDC Manager, sign-in, backups and monitoring. **Don't try again, stop it suddenly, restart SDDC Manager or update passwords by hand.** Keep any open admin session open, and contact Broadcom support. For EVS, contact AWS support too. If people or services have lost access, treat it as an outage. Follow the [safe password change plan](procedures.md#plan-a-password-change-safely). This is general safety guidance. It wasn't checked against a VMware or AWS guide.
 
-
-```text title="Expected output"
-{
-  "elements": [
-    {
-      "resourceName": "vcenter.sddc.local",
-      "resourceType": "VCENTER",
-      "credentials": [
-        {
-          "credentialType": "API_TOKEN",
-          "username": "administrator@vsphere.local",
-          "lastRotatedTime": "2024-01-15T09:42:33.521Z"
-        }
-      ]
-    },
-    {
-      "resourceName": "esxi-01.sddc.local",
-      "resourceType": "ESXI",
-      "credentials": [
-        {
-          "credentialType": "PASSWORD",
-          "username": "root",
-          "lastRotatedTime": "2024-01-10T14:22:18.103Z"
-        }
-      ]
-    },
-    {
-      "resourceName": "nsx-manager.sddc.local",
-      "resourceType": "NSX",
-      "credentials": [
-        {
-          "credentialType": "API_TOKEN",
-          "username": "admin",
-          "lastRotatedTime": "2024-01-12T11:05:47.892Z"
-        }
-      ]
-    }
-  ]
-}
-
-{
-  "taskId": "a7f3c9e2-1b4d-47e8-9f2a-6d8c5e1b3a92",
-  "status": "SUCCEEDED",
-  "resourceName": "vcenter.sddc.local",
-  "operationType": "ROTATE",
-  "completionTime": "2024-01-15T10:15:22.456Z"
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip SSL verification, or import the SDDC Manager certificate into your system trust store. |
-    | `{"error":"Unauthorized","message":"Invalid or expired token"}` | Regenerate the API token from the SDDC Manager UI and ensure it has not exceeded its expiration time. |
-    | `{"error":"BadRequest","message":"Invalid resourceType: <type>"}` | Verify resourceType is one of: VCENTER, ESXI, NSX, VSAN, SDDC_MANAGER, or VROPS before submitting the rotation request. |
 ---
 
 ## Service Status & Logs

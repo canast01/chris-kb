@@ -42,18 +42,10 @@ SDDC --> ADM: Workload domain live
 ```text title="Expected output"
 (no output — this is a PlantUML diagram definition block, not executable bash code)
 ```
-```bash
-## API — rotate a single credential
-curl -sk -u 'admin@local:password' \
-  -X POST \
-  -H "Content-Type: application/json" \
-  -d '{"credentialType": "SSH", "resourceType": "ESXI"}' \
-  "https://sddc-manager.example.local/v1/credentials/rotate"
 
-## Check credential rotation status
-curl -sk -u 'admin@local:password' \
-  "https://sddc-manager.example.local/v1/credentials" | python3 -m json.tool
-```
+!!! danger "Commands that asked to change passwords and listed logins removed"
+    The old block said it changed one password, but it **didn't name a host**. Its status check then printed the **full login response**. It also put a **password in the command** and skipped the certificate check. If a real password was used, tell the security team. The response **might include passwords**, even if a command only shows some of it. We haven't confirmed this, so **treat the whole response as secret**. If anyone fetched it, **contact the security team straight away**. Don't run the command again, or copy or share the output. Let them lead on any password changes with the VMware team and support. If a password change was sent, check SDDC Manager, sign-in, backups and monitoring. **Don't try again, stop it suddenly, restart SDDC Manager or update passwords by hand.** Keep any open admin session open, and contact Broadcom support. For EVS, contact AWS support too. If people or services have lost access, treat it as an outage. Follow the [safe password change plan](../operations/procedures.md#plan-a-password-change-safely). This is general safety guidance. It wasn't checked against a VMware or AWS guide.
+
 ```text
 SDDC Manager → Security → Certificate Management
 → View expiry per component → Renew or Replace

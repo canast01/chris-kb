@@ -343,49 +343,10 @@ curl -sk -u 'admin@local:<password>' \
 
 ### Rotate Default Passwords
 
-```bash
-# SDDC Manager → Security → Password Management
-# Rotate passwords for: vCenter SSO, NSX admin, ESXi root, SDDC Manager admin
 
-# Via API: rotate all ESXi root passwords
-curl -sk -X POST -u 'admin@local:<password>' \
-  -H "Content-Type: application/json" \
-  -d '{"credentialType":"SSH","resourceType":"ESXI"}' \
-  https://sddc-manager.example.local/v1/credentials/rotate
+!!! danger "Command that asked to change ESXi passwords removed"
+    The old command asked to change **ESXi root passwords, but didn't name a host**. It didn't include a backup or sign-in test. It also put a **password in the command** and skipped the certificate check. If a real password was used, tell the security team. If a password change was sent, check SDDC Manager, sign-in, backups and monitoring. **Don't try again, stop it suddenly, restart SDDC Manager or update passwords by hand.** Keep any open admin session open, and contact Broadcom support. For EVS, contact AWS support too. If people or services have lost access, treat it as an outage. Replace every default password **before anyone starts using the system**. Use the guide for your version, and test emergency access. Follow the [safe password change plan](../operations/procedures.md#plan-a-password-change-safely). This is general safety guidance. It wasn't checked against a VMware or AWS guide.
 
-# Monitor rotation task status
-curl -sk -u 'admin@local:<password>' \
-  https://sddc-manager.example.local/v1/tasks \
-  | python3 -m json.tool | grep -E '"type"|"status"' | head -20
-```
-
-
-```text title="Expected output"
-{
-  "id": "task-a7f2c9e1-4b6d-11ed-9c3a-005056a1b3f4",
-  "type": "CREDENTIAL_ROTATION",
-  "status": "RUNNING",
-  "creationTimestamp": "2024-01-15T09:42:33.521Z",
-  "updateTimestamp": "2024-01-15T09:43:12.891Z"
-}
-"type": "CREDENTIAL_ROTATION"
-"status": "RUNNING"
-"type": "CREDENTIAL_ROTATION"
-"status": "COMPLETED"
-"type": "BACKUP_TASK"
-"status": "COMPLETED"
-"type": "REMEDIATION"
-"status": "RUNNING"
-"type": "REMEDIATION"
-"status": "COMPLETED"
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag (already present) or import the SDDC Manager CA certificate into your system trust store. |
-    | `{"error":"Invalid credentials","status":401}` | Verify the SDDC Manager admin password is correct and the account is not locked; check `/var/log/vmware/vcf/sddc-manager/sddc-manager.log` for authentication failures. |
-    | `jq: command not found` | Install `jq` package (`apt-get install jq` or `yum install jq`) or use `python3 -m json.tool` as shown in the example. |
 ### Enter Licences
 
 ```text

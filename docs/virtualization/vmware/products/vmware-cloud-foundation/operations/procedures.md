@@ -204,33 +204,46 @@ Deleting a workload domain permanently removes the vCenter, NSX, and all associa
 
 ## Rotate Passwords (All Components)
 
-SDDC Manager centrally manages credentials for all VCF components (ESXi, vCenter, NSX, SDDC Manager itself, and PSC). Password rotation should be performed on a scheduled basis and is mandatory after any suspected credential compromise.
+!!! danger "Don't change every password at once"
+    The old steps let people **select every item**, and only checked connected systems **after** the change. **Don't change passwords directly in vCenter, NSX or ESXi** unless Broadcom support tells you to. SDDC Manager could lose access to them. If a password change was sent, check SDDC Manager, sign-in, backups and monitoring. **Don't try again, stop it suddenly, restart SDDC Manager or update passwords by hand.** Keep any open admin session open, and contact Broadcom support. For EVS, contact AWS support too. If people or services have lost access, treat it as an outage. This is general safety guidance. It wasn't checked against a VMware or AWS guide.
 
-!!! warning "Do not rotate passwords directly in individual product UIs"
-    Changing a password in vCenter, NSX, or ESXi outside of SDDC Manager causes credential drift — SDDC Manager loses the ability to manage that component until the password is re-synced. If drift has already occurred, use SDDC Manager → Password Management → Remediate to correct it before rotating.
+### Plan a password change safely
 
-**Note:** Rotation is orchestrated by SDDC Manager — do not rotate passwords directly in individual product UIs, as this will cause credential drift and break SDDC Manager's ability to manage those components.
+```d2
+direction: down
 
-1. Navigate to **SDDC Manager → Security → Password Management**.
-2. Select the **Resource Type** (e.g., ESXi, vCenter, NSX Manager, SDDC Manager, PSC).
-3. Select specific resources or use **Select All** for that resource type.
-4. Click **Rotate**.
-5. Review the confirmation dialog — note which accounts will be rotated.
-6. Click **Confirm**. SDDC Manager rotates credentials in the correct dependency order.
+list: "List every account in the plan\nand everything that uses it" {shape: rectangle}
+access: "Have you tested emergency access,\nand are there tested backups?" {shape: diamond}
+busy: "Is everything healthy, with no\nupgrades or other changes running?" {shape: diamond}
+ok: "Have all the owners approved the plan,\nand has support checked the recovery steps?" {shape: diamond}
+stop: "Don't change any passwords\nGet help from the VMware team and support" {shape: rectangle}
+small: "Change the smallest group the guide allows\nDon't select every account at once" {shape: rectangle}
+check: "Did it finish, and did every sign-in,\nbackup and alert test work?" {shape: diamond}
+help: "Don't try again or restart anything\nKeep sessions open and contact support" {shape: rectangle}
+next: "Record the result without passwords\nGet approval before the next group" {shape: rectangle}
 
-    ```bash
-    # Monitor rotation task status via API
-    curl -sk -u admin@local \
-      "https://sddc-manager.domain.local/v1/tasks?pageSize=5" \
-      | python3 -m json.tool | grep -E '"status"|"name"'
-    ```
+list -> access
+access -> stop: "No or not sure"
+access -> busy: "Yes"
+busy -> stop: "No or not sure"
+busy -> ok: "Yes"
+ok -> stop: "No or not sure"
+ok -> small: "Yes"
+small -> check
+check -> help: "No or not sure"
+check -> next: "Yes"
+```
 
-7. Verify the rotation task completes with **SUCCESSFUL** status in **SDDC Manager → Tasks**.
-8. Confirm no downstream services are impacted:
-    - vCenter alarms: check for authentication errors
-    - NSX Manager: confirm all transport nodes remain **Up**
-    - Any external integrations (vRA, Aria Automation) may require credential updates in their own configuration
-9. Update the enterprise vault (HashiCorp Vault, CyberArk, etc.) with the new credentials if not auto-synced.
+*This is a general safety rule, not a Broadcom or AWS procedure.*
+
+1. List **every** account in the plan, and everything that uses it. Include backups, monitoring, connected systems and scripts.
+2. Test the emergency accounts. Make sure another approved administrator can sign in **without the passwords you're changing**.
+3. Check the health of the whole environment, all running work, and the backups, including SDDC Manager. Test a restore to a safe, separate place.
+4. Get approval from every owner. Have Broadcom support check the recovery steps. For EVS, ask AWS support too.
+5. Follow the official guide for your exact version. Change the **smallest group it allows**. Don't change passwords in each product unless support tells you to.
+6. After each group, test sign-in, backups, alerts and connected systems. Get approval before you start the next group.
+
+**If a password may have been exposed, don't wait for a routine change.** Let the security team lead straight away.
 
 ---
 

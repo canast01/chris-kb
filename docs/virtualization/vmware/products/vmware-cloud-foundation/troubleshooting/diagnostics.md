@@ -361,15 +361,8 @@ for t in json.load(sys.stdin).get('elements',[]):
     print(f\"{t['id']}: {t['name']} ({t['status']}) created={t.get('creationTimestamp','?')}\")
 "
 
-# Credentials not in ACTIVE state (rotation failures)
-curl -sk -H "Authorization: Bearer $TOKEN" \
-  "https://$SDDC/v1/credentials" | \
-  python3 -c "
-import json,sys
-for c in json.load(sys.stdin).get('elements',[]):
-    if c.get('credentialStatus') != 'ACTIVE':
-        print(f\"{c['resourceName']} {c['accountName']}: {c.get('credentialStatus','?')}\")
-"
+# Check password status in SDDC Manager. The old API command was removed
+# because its full response might include passwords.
 ```
 
 

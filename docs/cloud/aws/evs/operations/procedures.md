@@ -176,68 +176,51 @@ Output varies; see https://docs.aws.amazon.com/evs/latest/userguide/host-replace
 
 Password rotation is required quarterly for most security policies. SDDC Manager manages all VCF component credentials.
 
-**UI Method:** SDDC Manager → Administration → Credentials → Select all → Rotate
+**Don't select every account and change them all at once.** Use the plan below.
 
-**API Method (for automation):**
 
-```bash
-SDDC_MANAGER="https://sddc-manager.vcf.internal"
-SDDC_TOKEN=$(curl -sk -X POST \
-  "${SDDC_MANAGER}/v1/tokens" \
-  -H "Content-Type: application/json" \
-  -d '{"username":"administrator@vsphere.local","password":"P@ssw0rd"}' | \
-  python3 -c "import sys,json; print(json.load(sys.stdin).get('accessToken',''))")
+!!! danger "Commands that listed logins and asked to change every password removed"
+    The old block listed stored logins, then **asked SDDC Manager to change every password**. It had no approval or backup step. We don't know whether `ALL` works, so **don't count on it failing**. It also put a **password in the command** and skipped the certificate check. If a real password was used, tell the security team. Its status check could also **show the token**. The response **might include passwords**, even if a command only shows some of it. We haven't confirmed this, so **treat the whole response as secret**. If anyone fetched it, **contact the security team straight away**. Don't run the command again, or copy or share the output. Let them lead on any password changes with the VMware team and support. If a password change was sent, check SDDC Manager, sign-in, backups and monitoring. **Don't try again, stop it suddenly, restart SDDC Manager or update passwords by hand.** Keep any open admin session open, and contact Broadcom support. For EVS, contact AWS support too. If people or services have lost access, treat it as an outage. This is general safety guidance. It wasn't checked against a VMware or AWS guide.
 
-# List all credentials managed by SDDC Manager
-curl -sk -H "Authorization: Bearer ${SDDC_TOKEN}" \
-  "${SDDC_MANAGER}/v1/credentials" | \
-  python3 -c "
-import sys, json
-d = json.load(sys.stdin)
-for c in d.get('elements', []):
-    print(c.get('entityName',''), c.get('credentialType',''), c.get('username',''))
-"
+### Plan a password change safely
 
-# Initiate rotation for all credentials
-TASK_ID=$(curl -sk -X PATCH \
-  -H "Authorization: Bearer ${SDDC_TOKEN}" \
-  -H "Content-Type: application/json" \
-  "${SDDC_MANAGER}/v1/credentials" \
-  -d '{"operationType":"ROTATE","elements":[{"resourceName":"ALL"}]}' | \
-  python3 -c "import sys,json; print(json.load(sys.stdin).get('id',''))")
+```d2
+direction: down
 
-echo "Rotation task ID: ${TASK_ID}"
+list: "List every account in the plan\nand everything that uses it" {shape: rectangle}
+access: "Have you tested emergency access,\nand are there tested backups?" {shape: diamond}
+busy: "Is everything healthy, with no\nupgrades or other changes running?" {shape: diamond}
+ok: "Have all the owners approved the plan,\nand has support checked the recovery steps?" {shape: diamond}
+stop: "Don't change any passwords\nGet help from the VMware team and support" {shape: rectangle}
+small: "Change the smallest group the guide allows\nDon't select every account at once" {shape: rectangle}
+check: "Did it finish, and did every sign-in,\nbackup and alert test work?" {shape: diamond}
+help: "Don't try again or restart anything\nKeep sessions open and contact support" {shape: rectangle}
+next: "Record the result without passwords\nGet approval before the next group" {shape: rectangle}
 
-# Poll task status until complete
-watch -n 30 "curl -sk -H 'Authorization: Bearer ${SDDC_TOKEN}' \
-  ${SDDC_MANAGER}/v1/tasks/${TASK_ID} | \
-  python3 -c \"import sys,json; d=json.load(sys.stdin); print(d.get('status',''), d.get('completionTimestamp',''))\""
+list -> access
+access -> stop: "No or not sure"
+access -> busy: "Yes"
+busy -> stop: "No or not sure"
+busy -> ok: "Yes"
+ok -> stop: "No or not sure"
+ok -> small: "Yes"
+small -> check
+check -> help: "No or not sure"
+check -> next: "Yes"
 ```
 
+*This is a general safety rule, not a Broadcom or AWS procedure.*
 
-```text title="Expected output"
-vcsa-01.vcf.internal APPLIANCE root
-vcsa-02.vcf.internal APPLIANCE root
-nsx-manager-01.vcf.internal NSX_MANAGER admin
-esxi-01.vcf.internal ESXI root
-esxi-02.vcf.internal ESXI root
-...
-Rotation task ID: 550e8400-e29b-41d4-a716-446655440000
-Every 30.0s: curl -sk -H 'Authorization: Bearer eyJhbGc...' https://sddc-manager.vcf.internal/v1/tasks/550e8400-e29b-41d4-a716-446655440000 | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('status',''), d.get('completionTimestamp',''))"
+1. List **every** account in the plan, and everything that uses it. Include backups, monitoring, connected systems and scripts.
+2. Test the emergency accounts. Make sure another approved administrator can sign in **without the passwords you're changing**.
+3. Check the health of the whole environment, all running work, and the backups, including SDDC Manager. Test a restore to a safe, separate place.
+4. Get approval from every owner. Have Broadcom support check the recovery steps. For EVS, ask AWS support too.
+5. Follow the official guide for your exact version. Change the **smallest group it allows**. Don't change passwords in each product unless support tells you to.
+6. After each group, test sign-in, backups, alerts and connected systems. Get approval before you start the next group.
 
-RUNNING 
-RUNNING 
-RUNNING 
-COMPLETED 2024-01-15T14:32:18.456Z
-```
+**If a password may have been exposed, don't wait for a routine change.** Let the security team lead straight away.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to curl to skip SSL verification, or import the SDDC Manager certificate into your system trust store. |
-    | `jq: error (at <stdin>:1): Cannot index string with string "accessToken"` | Verify the SDDC Manager credentials are correct and the `/v1/tokens` endpoint returned valid JSON; check the response with `curl -sk -X POST ... | python3 -m json.tool`. |
-    | `Authorization header missing or invalid` | Ensure the `${SDDC_TOKEN}` variable is populated by checking `echo ${SDDC_TOKEN}` before running subsequent curl commands; re-authenticate if the token is empty or expired. |
-After rotation completes, update any external automation or scripts that reference VCF credentials.
+Find and plan updates for backups, monitoring and scripts **before** you change a password. Then test them all. **Don't put passwords in scripts.**
 
 ## NSX-T Edge Cluster Scale-Out
 

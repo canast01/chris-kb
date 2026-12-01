@@ -20,21 +20,21 @@ VCF Daily Health Check — Coverage Map
 - **Access:** vCenter read-only minimum; Administrator role for remediation steps
 - **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
 - **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Logging:** check output for passwords, tokens, keys and private information before you save or share it. **Never put secrets in a change record or ticket**
 
 ---
 
 ## Run This Routine
+
+!!! danger "A health check that could expose passwords was removed"
+    The old check fetched stored ESXi logins and put a **password in the command**. This page also said to paste command output into change records. The response **might include passwords**, even if a command only shows some of it. We haven't confirmed this, so **treat the whole response as secret**. If anyone fetched it, **contact the security team straight away**. Don't run the command again, or copy or share the output. Let them lead on any password changes with the VMware team and support. Check any tickets, records and logs that contain the output. **Deleting it doesn't make it safe again.** This is general safety guidance. It wasn't checked against a VMware or AWS guide.
 
 1. **SDDC Manager service health** — query the system health API and review the JSON output for any non-OK status:
    ```bash
    curl -sk -u 'admin@local:password' https://sddc-manager/v1/system/health | python3 -m json.tool
    ```
 2. **Domain health overview** — SDDC Manager UI → Dashboard → confirm all domains show green status across vCenter, NSX, and vSAN.
-3. **Credential rotation status** — check no ESXi credentials are expired or pending rotation:
-   ```bash
-   curl -sk -u 'admin@local:password' 'https://sddc-manager/v1/credentials?resourceType=ESXI'
-   ```
+3. **Password status** — check this in SDDC Manager. **Don't show, copy or export passwords.** If anything is missing, failed or unclear, don't start a password change. Contact the VMware team.
 4. **Certificate expiry check** — SDDC Manager → Security → Certificate Management → review all certificates; flag any expiring within 30 days.
 5. **LCM bundle status** — SDDC Manager → Lifecycle Management → check for available updates; note any bundles downloaded but not applied.
 6. **Precheck execution** — SDDC Manager → Lifecycle Management → Precheck → run precheck for management domain and review results before any upgrade window.
