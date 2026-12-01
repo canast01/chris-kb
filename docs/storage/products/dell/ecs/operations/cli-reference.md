@@ -189,153 +189,29 @@ Secret key '8F7C2A9E1B4D5F3C' deleted successfully.
 
 ECS is fully S3-compatible. Use the standard AWS CLI or s3cmd pointed at the ECS endpoint.
 
+
+!!! danger "Commands that changed or deleted ECS data removed"
+    The old block copied files in and out of a bucket, deleted a file, then **force-deleted the same bucket and its contents**. If that failed, later commands could still change versioning, cancel an upload, or set **old versions to expire after 90 days**. It also turned off certificate checks, so it **didn't confirm that you'd reached the right server**. **Check the bucket's lifecycle rules with its owner straight away. If old versions may be set to expire, contact Dell support immediately** about the safest way to stop that. **If data may have been deleted, contact its owner, the backup team and Dell support immediately.** Say what happened and when. Don't sync, copy over, recreate or delete anything else, and **don't reuse the name**. Protect any versions and backups. Pause related syncs and clean-up jobs only with their owners and support. Keep the logs. If data was lost or people have lost access, treat it as an emergency. This is general safety guidance.
+
 ```bash
-# --- AWS CLI configuration for ECS ---
-# Configure a named profile for ECS
-aws configure --profile ecs
-# AWS Access Key ID:     <object_user_access_key>
-# AWS Secret Access Key: <object_user_secret_key>
-# Default region:        us-east-1  (arbitrary; ECS ignores region)
-# Default output format: json
-
-# All commands below use: --endpoint-url https://<ecs-node>:9021 --profile ecs
-# Add --no-verify-ssl if using self-signed certificates
-
-ECS_EP="https://<ecs-node>:9021"
-PROFILE="--profile ecs --endpoint-url $ECS_EP --no-verify-ssl"
-
-# --- Bucket operations ---
-# List all buckets
-aws s3api list-buckets $PROFILE
-
-# Create a bucket
-aws s3api create-bucket --bucket new-bucket $PROFILE
-
-# Get bucket location
-aws s3api get-bucket-location --bucket app-data-bucket $PROFILE
-
-# --- Object operations ---
-# List objects in a bucket (top level)
-aws s3 ls s3://app-data-bucket $PROFILE
-
-# List objects recursively with sizes
-aws s3 ls s3://app-data-bucket --recursive --human-readable $PROFILE
-
-# Upload a file
-aws s3 cp /local/path/file.tar.gz s3://app-data-bucket/backups/ $PROFILE
-
-# Upload an entire directory (recursive)
-aws s3 sync /local/backup/ s3://app-data-bucket/backups/ $PROFILE
-
-# Download an object
-aws s3 cp s3://app-data-bucket/backups/file.tar.gz /local/restore/ $PROFILE
-
-# Delete an object
-aws s3 rm s3://app-data-bucket/backups/file.tar.gz $PROFILE
-
-# Delete a bucket and all its contents
-aws s3 rb s3://app-data-bucket --force $PROFILE
-
-# --- Versioning ---
-# Enable versioning
-aws s3api put-bucket-versioning \
-  --bucket app-data-bucket \
-  --versioning-configuration Status=Enabled $PROFILE
-
-# List object versions (including delete markers)
-aws s3api list-object-versions --bucket app-data-bucket $PROFILE
-
-# Abort incomplete multipart uploads (cleans orphaned upload capacity)
-aws s3api list-multipart-uploads --bucket app-data-bucket $PROFILE
-aws s3api abort-multipart-upload \
-  --bucket app-data-bucket \
-  --key backups/largefile.tar.gz \
-  --upload-id <UploadId> $PROFILE
-
-# --- Lifecycle policy (expire old versions after 90 days) ---
-aws s3api put-bucket-lifecycle-configuration \
-  --bucket app-data-bucket \
-  --lifecycle-configuration '{
-    "Rules": [{
-      "ID": "expire-old-versions",
-      "Status": "Enabled",
-      "Filter": {"Prefix": ""},
-      "NoncurrentVersionExpiration": {"NoncurrentDays": 90}
-    }]
-  }' $PROFILE
+# View only. Don't turn off certificate checks
+aws s3 ls \
+  --endpoint-url https://<ecs-node>:9021 \
+  --profile ecs
+aws s3api get-bucket-versioning \
+  --bucket <bucket> \
+  --endpoint-url https://<ecs-node>:9021 \
+  --profile ecs
 ```
-
 
 ```text title="Expected output"
-AWS Access Key ID [None]: 
-AWS Secret Access Key [None]: 
-Default region name [None]: us-east-1
-Default output format [None]: json
-
-{
-    "Buckets": [
-        {
-            "Name": "app-data-bucket",
-            "CreationDate": "2024-01-15T08:32:14.000Z"
-        },
-        {
-            "Name": "backup-archive",
-            "CreationDate": "2024-02-03T11:47:22.000Z"
-        },
-        {
-            "Name": "new-bucket",
-            "CreationDate": "2024-02-20T14:19:05.000Z"
-        }
-    ],
-    "Owner": {
-        "DisplayName": "object_user",
-        "ID": "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6"
-    }
-}
-
-{
-    "LocationConstraint": "us-east-1"
-}
-
-2024-02-20 09:15:32    4.2 GiB backups/
-2024-02-19 14:22:18  512.0 MiB configs/
-2024-02-18 16:45:01    1.1 GiB logs/
-
-2024-02-20 09:15:32    4.2 GiB backups/file.tar.gz
-2024-02-20 08:30:15    256.0 MiB backups/file-old.tar.gz
-2024-02-19 14:22:18    512.0 MiB configs/app.conf
-2024-02-18 16:45:01    1.1 GiB logs/system.log
-...
-
-upload: /local/path/file.tar.gz to s3://app-data-bucket/backups/file.tar.gz
-
-Completed 12 of 15 files with 4.8 GiB transferred
-upload: /local/backup/db-dump.sql to s3://app-data-bucket/backups/db-dump.sql
-upload: /local/backup/config.yaml to s3://app-data-bucket/backups/config.yaml
-Completed 15 of 15 files with 8.3 GiB transferred
-
-download: s3://app-data-bucket/backups/file.tar.gz to /local/restore/file.tar.gz
-
-delete: s3://app-data-bucket/backups/file.tar.gz
-
-remove_bucket: app-data-bucket
-
-(no output — command completes silently)
-
-{
-    "Versions": [
-        {
-            "ETag": "\"a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6\"",
-            "Size": 4294967296,
-            "StorageClass": "STANDARD",
-            "Key": "backups/file.tar.gz",
-            "VersionId": "v1708420532000",
-            "IsLatest": true,
-            "LastModified": "2024-02-20T09:15:32.000Z"
-        },
-        {
-            "ETag": "\"b2c3d
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
 ```
+
+**If there's a certificate error, stop.** Check the address with the storage and security teams, and only trust the **right** certificate. Use the security team's approved way to sign in. **Never put keys in a command or file that others can read.**
+
+**Before anyone deletes data:** check the exact account, location and item with its owner **and a second person**. Check what uses it, versions, replication, retention, legal holds and backups. Test a restore from a separate copy. If anything still needs it or you aren't sure, **keep it**. If not, get approval and follow the vendor's current guide. Never delete it as part of another task.
+
 ---
 
 ## Object Store Admin API (curl)

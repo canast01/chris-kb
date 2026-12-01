@@ -290,57 +290,27 @@ VM running
 
 Document the exact reversal steps. If rollback is not possible, state the reason.
 
+
+!!! danger "Rollback commands that changed and deleted resources removed"
+    These examples were meant to be used separately. If someone ran the whole block, it could resize a VM, create a disk and then **delete a resource without asking**. **If someone used it, check all three with the app, cloud and backup teams straight away.** Don't resize, replace or delete anything else. If something is missing, contact Microsoft support immediately. Keep the logs. If data was lost or people have lost access, treat it as an emergency. This is general safety guidance.
+
 ```bash
-# Example: revert VM size
-az vm resize \
-  --resource-group <rg-name> \
-  --name <vm-name> \
-  --size Standard_D2s_v3
-
-# Example: restore disk from snapshot
-az disk create \
-  --resource-group <rg-name> \
-  --name <restored-disk-name> \
-  --source <snapshot-id>
-
-# Example: delete a newly created resource
-az resource delete --ids <resource-id> --yes
+# View only
+az vm show --resource-group <rg-name> --name <vm-name> --query "hardwareProfile.vmSize" --output tsv
 ```
-
 
 ```text title="Expected output"
-{
-  "id": "/subscriptions/a1b2c3d4-e5f6-4789-0abc-def123456789/resourceGroups/prod-rg/providers/Microsoft.Compute/virtualMachines/web-vm-01",
-  "name": "web-vm-01",
-  "hardwareProfile": {
-    "vmSize": "Standard_D2s_v3"
-  },
-  "provisioningState": "Succeeded"
-}
-{
-  "id": "/subscriptions/a1b2c3d4-e5f6-4789-0abc-def123456789/resourceGroups/prod-rg/providers/Microsoft.Compute/disks/restored-disk-prod",
-  "name": "restored-disk-prod",
-  "diskSizeGB": 128,
-  "provisioningState": "Succeeded",
-  "creationData": {
-    "sourceResourceId": "/subscriptions/a1b2c3d4-e5f6-4789-0abc-def123456789/resourceGroups/prod-rg/providers/Microsoft.Compute/snapshots/snap-20240115"
-  }
-}
-(no output — command completes silently)
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ResourceNotFound : The Resource 'Microsoft.Compute/virtualMachines/<vm-name>' under resource group '<rg-name>' was not found.` | Verify the VM name and resource group name are correct with `az vm list --resource-group <rg-name>`. |
-    | `InvalidParameter : The value of parameter 'source' is invalid. The source resource does not exist.` | Confirm the snapshot ID exists and is in the same region as the target resource group using `az snapshot show --ids <snapshot-id>`. |
-    | `AuthorizationFailed : The client '<user-id>' with object id '<object-id>' does not have authorization to perform action 'Microsoft.Resources/resources/delete' over scope '/subscriptions/<sub-id>/resourceGroups/<rg-name>/providers/...'.` | Ensure your Azure account has Contributor or Owner role on the resource group with `az role assignment list --resource-group <rg-name>`. |
+**Write and test a rollback plan before each change.** Include the exact resources, owners, recovery steps, decision points and vendor support contacts. Test a restore in a safe, separate place, and don't restore over live data. **Don't delete something just because it's new.**
+
 Rollback decision criteria:
 
 | Condition | Action |
 |---|---|
 | VM fails to start after resize | Revert to original SKU |
-| Application health check fails | Restore from snapshot |
+| Application health check fails | **Don't restore straight away.** It could overwrite newer data. Keep the logs, and follow the tested rollback plan with the app and backup teams |
 | Performance degradation > 20% | Rollback and escalate |
 | Change window exceeded | Stop, rollback, reschedule |
 

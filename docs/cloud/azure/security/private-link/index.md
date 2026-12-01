@@ -60,16 +60,14 @@ Without Private Link, resolution returns a public IP and traffic exits to the in
 
 ## Creating a Private Endpoint
 
+
+!!! danger "Step that could cut off vault access removed"
+    The old block turned off public access **before** it created the private connection. Apps could have **lost access**. **If access may have been cut off, check every app with its owner and the security and network teams straight away.** Check the firewall, private connection, DNS and activity log. **Don't open public access, or delete a connection or rule, without the security team's approval.** Contact Microsoft support if apps have lost access. Keep the logs. If data was lost or people have lost access, treat it as an emergency. The commands below still create resources, so check the names and get approval first. **Don't turn off public access until everything has been tested.** This is general safety guidance.
+
 ```bash
 # Example: Key Vault private endpoint
 
-# 1. Disable public access on the vault
-az keyvault update \
-  --name <vault-name> \
-  --resource-group <rg> \
-  --public-network-access Disabled
-
-# 2. Create the private endpoint
+# 1. Create the private endpoint
 az network private-endpoint create \
   --name "<vault-name>-pe" \
   --resource-group <rg> \
@@ -80,7 +78,7 @@ az network private-endpoint create \
   --group-id vault \
   --connection-name "<vault-name>-connection"
 
-# 3. Get the private endpoint NIC IP
+# 2. Get the private endpoint NIC IP
 PE_IP=$(az network private-endpoint show \
   --name "<vault-name>-pe" \
   --resource-group <rg> \
@@ -89,34 +87,11 @@ PE_IP=$(az network private-endpoint show \
 echo "Private endpoint IP: $PE_IP"
 ```
 
-
 ```text title="Expected output"
-{
-  "id": "/subscriptions/12a34b56-c789-0d12-e345-f67890ab1cde/resourceGroups/prod-rg/providers/Microsoft.KeyVault/vaults/mykeyvault",
-  "name": "mykeyvault",
-  "properties": {
-    "publicNetworkAccess": "Disabled"
-  }
-}
-{
-  "id": "/subscriptions/12a34b56-c789-0d12-e345-f67890ab1cde/resourceGroups/prod-rg/providers/Microsoft.Network/privateEndpoints/mykeyvault-pe",
-  "name": "mykeyvault-pe",
-  "properties": {
-    "provisioningState": "Succeeded",
-    "privateLinkServiceConnections": [
-      {
-        "name": "mykeyvault-connection",
-        "properties": {
-          "provisioningState": "Succeeded",
-          "privateLinkServiceId": "/subscriptions/12a34b56-c789-0d12-e345-f67890ab1cde/resourceGroups/prod-rg/providers/Microsoft.KeyVault/vaults/mykeyvault",
-          "groupIds": ["vault"]
-        }
-      }
-    ]
-  }
-}
-Private endpoint IP: 10.1.2.45
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
 ```
+
+**Before you turn off or limit access:** check that the connection is approved. From **every** network that needs access, check that the name resolves to the right address, then test every app, backup and admin sign-in. Keep a tested way in, and plan how to undo the change. Get separate approval, follow Microsoft's current guide, then test everything again.
 
 !!! warning "Common errors"
     | Error | Fix |

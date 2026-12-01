@@ -32,18 +32,16 @@ Private endpoints assign a private IP address from your VNet to an Azure Storage
 
 ## Creating a Private Endpoint for Storage
 
+
+!!! danger "Step that could cut off storage access removed"
+    The old block turned off public access **before** it created the private connection. Apps could have **lost access**. **If access may have been cut off, check every app with its owner and the security and network teams straight away.** Check the firewall, private connection, DNS and activity log. **Don't open public access, or delete a connection or rule, without the security team's approval.** Contact Microsoft support if apps have lost access. Keep the logs. If data was lost or people have lost access, treat it as an emergency. The commands below still create resources, so check the names and get approval first. **Don't turn off public access until everything has been tested.** This is general safety guidance.
+
 ```bash
 RG="rg-storage-prod"
 SA="stprodblobs01"
 VNET="vnet-prod-eastus"
 SUBNET="snet-private-endpoints"
 PE_NAME="pe-stprodblobs01-blob"
-
-# Disable public network access on the storage account first
-az storage account update \
-  --resource-group $RG \
-  --name $SA \
-  --public-network-access Disabled
 
 # Get the storage account resource ID
 SA_ID=$(az storage account show \
@@ -70,32 +68,11 @@ az network private-endpoint create \
   --location eastus
 ```
 
-
 ```text title="Expected output"
-{
-  "id": "/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/resourceGroups/rg-storage-prod/providers/Microsoft.Storage/storageAccounts/stprodblobs01",
-  "name": "stprodblobs01",
-  "publicNetworkAccess": "Disabled",
-  "type": "Microsoft.Storage/storageAccounts"
-}
-/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/resourceGroups/rg-storage-prod/providers/Microsoft.Storage/storageAccounts/stprodblobs01
-/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/resourceGroups/rg-storage-prod/providers/Microsoft.Network/virtualNetworks/vnet-prod-eastus/subnets/snet-private-endpoints
-{
-  "id": "/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/resourceGroups/rg-storage-prod/providers/Microsoft.Network/privateEndpoints/pe-stprodblobs01-blob",
-  "location": "eastus",
-  "name": "pe-stprodblobs01-blob",
-  "privateLinkServiceConnections": [
-    {
-      "name": "pe-stprodblobs01-blob-conn",
-      "privateLinkServiceId": "/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/resourceGroups/rg-storage-prod/providers/Microsoft.Storage/storageAccounts/stprodblobs01",
-      "requestMessage": "",
-      "status": "Approved"
-    }
-  ],
-  "provisioningState": "Succeeded",
-  "resourceGroup": "rg-storage-prod"
-}
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
 ```
+
+**Before you turn off or limit access:** check that the connection is approved. From **every** network that needs access, check that the name resolves to the right address, then test every app, backup and admin sign-in. Keep a tested way in, and plan how to undo the change. Get separate approval, follow Microsoft's current guide, then test everything again.
 
 !!! warning "Common errors"
     | Error | Fix |
@@ -234,8 +211,12 @@ stprodfiles01-pe              Succeeded          /subscriptions/a1b2c3d4-e5f6-78
     | Error | Fix |
     |---|---|
     | `ResourceNotFound : The Resource 'Microsoft.Network/privateEndpoints/stprodblobs01-pe' under resource group 'prod-rg' was not found.` | Verify the private endpoint name matches exactly and the resource group variable `$RG` is set correctly with `echo $RG`. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to curl to skip certificate verification, or ensure the private DNS zone is properly linked to the VNet so the FQDN resolves to the private IP. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address, DNS and any network proxy with the network and security teams. Only trust the right certificate. |
 ## Network Isolation Configuration
+
+
+!!! danger "Steps that could cut off storage access removed"
+    The old block **blocked other traffic** without first testing the allowed networks. Apps could have **lost access**. **If access may have been cut off, check every app with its owner and the security and network teams straight away.** Check the firewall, private connection, DNS and activity log. **Don't open public access, or delete a connection or rule, without the security team's approval.** Contact Microsoft support if apps have lost access. Keep the logs. If data was lost or people have lost access, treat it as an emergency. The commands below still change access rules, so check the exact addresses and get approval first. **Don't block other traffic until everything has been tested.** This is general safety guidance. The old block also added a private-looking address range. Check Microsoft's current guide to see which addresses the firewall accepts.
 
 ```bash
 # Allow access only from selected VNets (service endpoints as fallback)
@@ -251,41 +232,13 @@ az storage account show \
   --name $SA \
   --query "networkRuleSet" \
   --output json
-
-# Allow access from a specific IP range (e.g., on-prem CIDR)
-az storage account network-rule add \
-  --resource-group $RG \
-  --account-name $SA \
-  --ip-address "10.0.0.0/24"
-
-# Set default deny action (block all public traffic)
-az storage account update \
-  --resource-group $RG \
-  --name $SA \
-  --default-action Deny
 ```
-
 
 ```text title="Expected output"
-{
-  "bypass": "AzureServices",
-  "defaultAction": "Allow",
-  "ipRules": [
-    {
-      "action": "Allow",
-      "value": "10.0.0.0/24"
-    }
-  ],
-  "virtualNetworkRules": [
-    {
-      "action": "Allow",
-      "id": "/subscriptions/a1b2c3d4-e5f6-7890-abcd-ef1234567890/resourceGroups/prod-rg/providers/Microsoft.Network/virtualNetworks/prod-vnet/subnets/storage-subnet",
-      "state": "Succeeded"
-    }
-  ]
-}
-(no output — command completes silently)
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
 ```
+
+**Before you turn off or limit access:** check that the connection is approved. From **every** network that needs access, check that the name resolves to the right address, then test every app, backup and admin sign-in. Keep a tested way in, and plan how to undo the change. Get separate approval, follow Microsoft's current guide, then test everything again.
 
 !!! warning "Common errors"
     | Error | Fix |

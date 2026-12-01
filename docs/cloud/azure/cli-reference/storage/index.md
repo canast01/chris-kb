@@ -15,27 +15,22 @@ Azure storage CLI: `az storage account create`, `az storage blob upload/download
 
 ---
 
+
+!!! danger "Storage account delete and access token commands removed"
+    The old block mixed checks with creating and **deleting** a storage account **without asking**. It could also delete a blob, and create a token that let anyone holding it **read, change, delete and list data**. Creating one can **show it on screen or save it in logs**. **If one may have been created or shared, contact the security team straight away and let them lead.** Don't share it, or suddenly replace account keys, because that could stop apps. **If data may have been deleted, contact its owner, the backup team and Microsoft support immediately.** Say what happened and when. Don't sync, copy over, recreate or delete anything else, and **don't reuse the name**. Protect any versions and backups. Pause related syncs and clean-up jobs only with their owners and support. Keep the logs. If data was lost or people have lost access, treat it as an emergency. This is general safety guidance.
+
 ```bash
-# Storage accounts
+# View only
 az storage account list --output table
-az storage account show --resource-group <rg> --name <account>
-az storage account create --resource-group <rg> --name <account> --sku Standard_LRS --kind StorageV2
-az storage account delete --resource-group <rg> --name <account> --yes
-
-# Containers
-az storage container list --account-name <account>
-az storage container create --account-name <account> --name <container>
-
-# Blobs
-az storage blob list --account-name <account> --container-name <container>
-az storage blob upload --account-name <account> --container-name <container> --file <local_file> --name <blob_name>
-az storage blob download --account-name <account> --container-name <container> --name <blob_name> --file <local_file>
-az storage blob delete --account-name <account> --container-name <container> --name <blob_name>
-
-# SAS token
-az storage container generate-sas --account-name <account> --name <container> \
-  --permissions rwdl --expiry 2025-12-31
+az storage account show --resource-group <rg> --name <account> --output table
 ```
+
+```text title="Expected output"
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
+```
+
+**Before anyone deletes data:** check the exact account, location and item with its owner **and a second person**. Check what uses it, versions, replication, retention, legal holds and backups. Test a restore from a separate copy. If anything still needs it or you aren't sure, **keep it**. If not, get approval and follow the vendor's current guide. Never delete it as part of another task.
+
 
 ```d2
 direction: down

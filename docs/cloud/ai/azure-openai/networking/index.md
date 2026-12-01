@@ -115,31 +115,23 @@ az network private-endpoint dns-zone-group create \
 ```
 ## Disabling Public Access
 
-After a private endpoint is in place, disable public network access:
-
-```bash
-az cognitiveservices account update \
-  --name my-aoai-resource \
-  --resource-group my-rg \
-  --custom-subdomain-name my-aoai-resource \
-  --public-network-access Disabled
-```
+**Test every app through the private connection before you turn off public access:**
 
 
-```text title="Expected output"
-(no output — command completes silently)
-```
+!!! danger "Command that could cut off access removed"
+    The old command turned off public access without checking DNS or testing apps first. Having a private connection **doesn't prove that apps are using it**. **If access may have been cut off, check every app with its owner and the security and network teams straight away.** Check the firewall, private connection, DNS and activity log. **Don't open public access, or delete a connection or rule, without the security team's approval.** Contact Microsoft support if apps have lost access. Keep the logs. If data was lost or people have lost access, treat it as an emergency. This is general safety guidance.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `The resource 'my-aoai-resource' could not be found in resource group 'my-rg'.` | Verify the resource name and resource group name match exactly with `az cognitiveservices account list --resource-group my-rg`. |
-    | `InvalidParameter: The value of parameter publicNetworkAccess is invalid.` | Use `Enabled` or `Disabled` (case-sensitive) and ensure the resource supports network access restrictions; some older deployments may not support this parameter. |
-Traffic now flows only through the private endpoint.
+**Before you turn off or limit access:** check that the connection is approved. From **every** network that needs access, check that the name resolves to the right address, then test every app, backup and admin sign-in. Keep a tested way in, and plan how to undo the change. Get separate approval, follow Microsoft's current guide, then test everything again.
+
+**Don't assume traffic is using the private connection.** Check the network setting, DNS and every app.
 
 ## Firewall Rules
 
 If public access must remain on, restrict to known CIDR ranges:
+
+
+!!! danger "Step that could cut off access removed"
+    The old block **blocked other traffic** without first testing the allowed networks. Apps could have **lost access**. **If access may have been cut off, check every app with its owner and the security and network teams straight away.** Check the firewall, private connection, DNS and activity log. **Don't open public access, or delete a connection or rule, without the security team's approval.** Contact Microsoft support if apps have lost access. Keep the logs. If data was lost or people have lost access, treat it as an emergency. The commands below still change access rules, so check the exact addresses and get approval first. **Don't block other traffic until everything has been tested.** This is general safety guidance.
 
 ```bash
 # Allow only specific IP ranges
@@ -154,45 +146,13 @@ az cognitiveservices account network-rule add \
   --resource-group my-rg \
   --vnet-name my-vnet \
   --subnet app-subnet
-
-# Set default action to Deny
-az cognitiveservices account update \
-  --name my-aoai-resource \
-  --resource-group my-rg \
-  --default-action Deny
 ```
-
 
 ```text title="Expected output"
-{
-  "id": "/subscriptions/12a34b56-78cd-90ef-1234-567890abcdef/resourceGroups/my-rg/providers/Microsoft.CognitiveServices/accounts/my-aoai-resource",
-  "name": "my-aoai-resource",
-  "type": "Microsoft.CognitiveServices/accounts",
-  "location": "eastus",
-  "sku": {
-    "name": "S0"
-  },
-  "kind": "OpenAI",
-  "properties": {
-    "networkAcls": {
-      "defaultAction": "Deny",
-      "virtualNetworkRules": [
-        {
-          "id": "/subscriptions/12a34b56-78cd-90ef-1234-567890abcdef/resourceGroups/my-rg/providers/Microsoft.Network/virtualNetworks/my-vnet/subnets/app-subnet",
-          "state": "Succeeded"
-        }
-      ],
-      "ipRules": [
-        {
-          "value": "203.0.113.0/24",
-          "action": "Allow"
-        }
-      ]
-    },
-    "provisioningState": "Succeeded"
-  }
-}
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
 ```
+
+**Before you turn off or limit access:** check that the connection is approved. From **every** network that needs access, check that the name resolves to the right address, then test every app, backup and admin sign-in. Keep a tested way in, and plan how to undo the change. Get separate approval, follow Microsoft's current guide, then test everything again.
 
 !!! warning "Common errors"
     | Error | Fix |

@@ -68,16 +68,26 @@ az monitor diagnostic-settings create \
     |---|---|
     | `ResourceNotFound: The resource '/subscriptions/<ire-sub-id>/resourceGroups/ire-rg' could not be found.` | Replace `<ire-sub-id>` with the actual subscription ID and verify the resource group exists with `az group show -n ire-rg`. |
     | `InvalidWorkspaceId: The workspace ID provided is invalid or the workspace does not exist in the specified resource group.` | Confirm the Log Analytics workspace ID is correct and in the same subscription by running `az monitor log-analytics workspace show --resource-group ire-rg --workspace-name <workspace-name>`. |
-```bash
-# Azure: deallocate and delete IRE VMs after sign-off
-az vm list --resource-group ire-rg --output table
-az vm delete --resource-group ire-rg --name <ire-vm> --yes --no-wait
 
-# Rotate break-glass account passwords
-$newPass = [System.Web.Security.Membership]::GeneratePassword(32, 6)
-Set-ADAccountPassword -Identity ire-breakglass -NewPassword (ConvertTo-SecureString $newPass -AsPlainText -Force)
-# Print and seal in envelope — never store in digital form
+!!! danger "VM delete and emergency password reset removed"
+    The old block could start deleting a recovery VM **without asking or waiting**. The VM could hold evidence or the only clean copy of your data. It also tried to reset the emergency account to a random password that was **never shown or saved**. **If someone used it, contact the security and recovery teams straight away.** Keep any PowerShell session that ran it open, along with any other admin sessions. **Don't reset the account again, and don't show, copy or share the password.** Let the security team lead on regaining access and keeping evidence. If a VM delete was started, contact Microsoft support immediately. Don't delete or recreate anything else. Keep the logs. If data was lost or people have lost access, treat it as an emergency. This is general safety guidance.
+
+```bash
+# List recovery VMs only. This doesn't show whether one is safe to delete
+az vm list --resource-group ire-rg --output table
 ```
+
+```text title="Expected output"
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
+```
+
+**Treat emergency access and VM removal as separate tasks:**
+
+1. **Emergency access:** have the security team manage the password with approved tools. Keep another tested admin sign-in open. Store the new password securely, then test it from a **separate** session **before you close anything**.
+2. **Evidence:** before any VM is removed, have the security, legal and recovery teams confirm in writing that evidence is safe and nothing needs the VM. Check its disks, snapshots and backups too.
+3. **Recovery:** have the app and backup teams confirm that the recovered systems work. Test a restore from another clean copy.
+4. **VM removal:** check the exact VM with a second person, get approval, and follow Microsoft's current guide. **Keep it if you aren't sure.**
+
 
 ```d2
 direction: down

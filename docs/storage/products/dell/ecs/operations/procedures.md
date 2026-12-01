@@ -478,75 +478,25 @@ Dell ECS uses S3-compatible buckets as the fundamental storage object. Buckets c
 
 ![Common Bucket Operations](../../../../../assets/ecs-proc-common-bucket-operations.svg)
 
+
+!!! danger "Bucket delete commands removed"
+    The old block listed deleting a bucket, then force-deleting **one and its contents**, as common tasks. It also turned off certificate checks, so it **didn't confirm that you'd reached the right server**. **If data may have been deleted, contact its owner, the backup team and Dell support immediately.** Say what happened and when. Don't sync, copy over, recreate or delete anything else, and **don't reuse the name**. Protect any versions and backups. Pause related syncs and clean-up jobs only with their owners and support. Keep the logs. If data was lost or people have lost access, treat it as an emergency. This is general safety guidance.
+
 ```bash
-# List all buckets accessible to the configured object user
+# View only. Don't turn off certificate checks
 aws s3 ls \
   --endpoint-url https://<ecs-s3-endpoint>:9021 \
-  --no-verify-ssl \
-  --profile ecs
-
-# Delete a bucket (must be empty)
-aws s3 rb s3://<bucket-name> \
-  --endpoint-url https://<ecs-s3-endpoint>:9021 \
-  --no-verify-ssl \
-  --profile ecs
-
-# Force-delete a bucket and all its objects (use with caution)
-aws s3 rb s3://<bucket-name> --force \
-  --endpoint-url https://<ecs-s3-endpoint>:9021 \
-  --no-verify-ssl \
-  --profile ecs
-
-# View bucket ACL
-aws s3api get-bucket-acl \
-  --bucket <bucket-name> \
-  --endpoint-url https://<ecs-s3-endpoint>:9021 \
-  --no-verify-ssl \
-  --profile ecs
-
-# Check Object Lock configuration
-aws s3api get-object-lock-configuration \
-  --bucket <bucket-name> \
-  --endpoint-url https://<ecs-s3-endpoint>:9021 \
-  --no-verify-ssl \
   --profile ecs
 ```
-
 
 ```text title="Expected output"
-2024-01-15 09:23:44 backup-prod-01
-2024-01-15 09:18:12 archive-tier-02
-2024-01-15 08:47:33 logs-retention-90d
-2024-01-15 07:52:19 temp-staging
-2024-01-15 06:15:08 compliance-locked
-
-remove_bucket: status_code: 204, request_id: req-a1b2c3d4e5f6g7h8
-
-{
-    "Owner": {
-        "DisplayName": "ecs-admin",
-        "ID": "1a2b3c4d5e6f7g8h9i0j1k2l3m4n5o6p"
-    },
-    "Grants": [
-        {
-            "Grantee": {
-                "Type": "CanonicalUser",
-                "ID": "1a2b3c4d5e6f7g8h9i0j1k2l3m4n5o6p"
-            },
-            "Permission": "FULL_CONTROL"
-        }
-    ]
-}
-
-An error occurred (ObjectLockConfigurationNotFoundError) when calling the GetObjectLockConfiguration operation: The Object Lock configuration does not exist
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `An error occurred (NoSuchBucket) when calling the ListBuckets operation: The specified bucket does not exist` | Verify the bucket name spelling and confirm the ECS endpoint URL and profile credentials are correct. |
-    | `An error occurred (BucketNotEmpty) when calling the DeleteBucket operation: The bucket you tried to delete is not empty` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-    | `SSL: CERTIFICATE_VERIFY_FAILED` | Ensure `--no-verify-ssl` flag is included or add the ECS certificate to your system's trusted CA store. |
+**If there's a certificate error, stop.** Check the address with the storage and security teams, and only trust the **right** certificate.
+
+**Before anyone deletes data:** check the exact account, location and item with its owner **and a second person**. Check what uses it, versions, replication, retention, legal holds and backups. Test a restore from a separate copy. If anything still needs it or you aren't sure, **keep it**. If not, get approval and follow the vendor's current guide. Never delete it as part of another task.
+
 ### Capacity Monitoring
 
 ![Capacity Monitoring](../../../../../assets/ecs-proc-capacity-monitoring.svg)

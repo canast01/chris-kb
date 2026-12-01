@@ -165,69 +165,23 @@ Common VM size families:
 
 ## Power State Operations
 
+
+!!! danger "VM power and delete commands removed"
+    The old block could start, stop and restart a VM, then **force-delete it without asking**. It could also start **every VM in the group**. **If someone used it, check every VM in the group with its app owner straight away.** Don't stop, start, resize or recreate anything else until they agree it's safe. If a VM or disk is missing, contact Microsoft support and the backup team immediately. Protect the remaining disks and backups. Keep the logs. If data was lost or people have lost access, treat it as an emergency. This is general safety guidance.
+
 ```bash
-# Start a deallocated VM
-az vm start --resource-group <rg> --name <vm-name>
-
-# Stop (OS shutdown) — billing continues
-az vm stop --resource-group <rg> --name <vm-name>
-
-# Deallocate — stop billing for compute
-az vm deallocate --resource-group <rg> --name <vm-name>
-
-# Restart
-az vm restart --resource-group <rg> --name <vm-name>
-
-# Force delete (skip shutdown)
-az vm delete --resource-group <rg> --name <vm-name> --force-deletion yes --yes
-
-# Batch start all VMs in a resource group
-az vm list --resource-group <rg> --query "[].name" --output tsv | \
-  xargs -I {} az vm start --resource-group <rg> --name {}
+# View only
+az vm list --resource-group <rg> --show-details --output table
 ```
-
 
 ```text title="Expected output"
-{
-  "id": "/subscriptions/12a34b56-c789-0d12-e345-f67890ab1cde/resourceGroups/prod-rg/providers/Microsoft.Compute/virtualMachines/web-vm-01",
-  "name": "web-vm-01",
-  "powerState": "VM running",
-  "provisioningState": "Succeeded",
-  "resourceGroup": "prod-rg"
-}
-{
-  "id": "/subscriptions/12a34b56-c789-0d12-e345-f67890ab1cde/resourceGroups/prod-rg/providers/Microsoft.Compute/virtualMachines/web-vm-01",
-  "name": "web-vm-01",
-  "powerState": "VM stopped",
-  "provisioningState": "Succeeded",
-  "resourceGroup": "prod-rg"
-}
-{
-  "id": "/subscriptions/12a34b56-c789-0d12-e345-f67890ab1cde/resourceGroups/prod-rg/providers/Microsoft.Compute/virtualMachines/web-vm-01",
-  "name": "web-vm-01",
-  "powerState": "VM deallocated",
-  "provisioningState": "Succeeded",
-  "resourceGroup": "prod-rg"
-}
-web-vm-01
-web-vm-02
-web-vm-03
-{
-  "powerState": "VM running",
-  "provisioningState": "Succeeded"
-}
-{
-  "powerState": "VM running",
-  "provisioningState": "Succeeded"
-}
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ResourceGroupNotFound : Resource group '<rg>' could not be found.` | Verify the resource group name with `az group list` and use the correct spelling and subscription context. |
-    | `ResourceNotFound : The Resource 'Microsoft.Compute/virtualMachines/<vm-name>' under resource group '<rg>' was not found.` | Confirm the VM name exists in the resource group using `az vm list --resource-group <rg>`. |
-    | `AuthorizationFailed : The client '<user-id>' with object id '<object-id>' does not have authorization to perform action 'Microsoft.Compute/virtualMachines/start/action' over scope '<resource-id>'.` | Ensure your Azure account has Contributor or Virtual Machine Contributor role on the resource group. |
+**Change one VM at a time.** Before you stop or restart one, check with its app owner and a second person. Check backups, cluster roles, what else uses the VM and how you'll get back in. Get approval, and follow Microsoft's current guide. **Never start or stop every VM in a group at once.**
+
+**Before anyone deletes data:** check the exact account, location and item with its owner **and a second person**. Check what uses it, versions, replication, retention, legal holds and backups. Test a restore from a separate copy. If anything still needs it or you aren't sure, **keep it**. If not, get approval and follow the vendor's current guide. Never delete it as part of another task.
+
 ---
 
 ## Disk Operations

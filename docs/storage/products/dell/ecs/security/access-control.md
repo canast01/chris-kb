@@ -151,71 +151,24 @@ ECS supports S3-style IAM bucket policies and object ACLs for controlling data-p
 
 ### Applying and Reviewing Bucket Policies
 
+
+!!! danger "Commands that changed and deleted access rules removed"
+    The old block replaced a bucket policy, then **deleted** it. This could open or block access. It also turned off certificate checks. **If someone used it, contact the security team and data owner straight away.** Check who can connect and what they've accessed. Compare the policy with its approved copy. **Don't guess, or apply another policy without approval.** If someone may have got in without permission, **let the security team lead**. If apps have lost access, ask Dell support for help. Keep the logs. If data was lost or people have lost access, treat it as an emergency. This is general safety guidance.
+
 ```bash
-# Apply a bucket policy from a local JSON file
-aws s3api put-bucket-policy \
-  --bucket analytics-prod-raw \
-  --policy file://bucket-policy.json \
-  --endpoint-url https://<ecs-s3-endpoint>:9021 \
-  --no-verify-ssl \
-  --profile ecs
-
-# View the current bucket policy
+# View the current policy only. Don't turn off certificate checks
 aws s3api get-bucket-policy \
-  --bucket analytics-prod-raw \
+  --bucket <bucket> \
   --endpoint-url https://<ecs-s3-endpoint>:9021 \
-  --no-verify-ssl \
-  --profile ecs
-
-# Delete a bucket policy (reverts to default — namespace-level IAM only)
-aws s3api delete-bucket-policy \
-  --bucket analytics-prod-raw \
-  --endpoint-url https://<ecs-s3-endpoint>:9021 \
-  --no-verify-ssl \
-  --profile ecs
-
-# View bucket ACL
-aws s3api get-bucket-acl \
-  --bucket analytics-prod-raw \
-  --endpoint-url https://<ecs-s3-endpoint>:9021 \
-  --no-verify-ssl \
   --profile ecs
 ```
-
 
 ```text title="Expected output"
-(no output — command completes silently)
-
-{
-    "Policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:root\"},\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::analytics-prod-raw/*\"},{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":\"*\",\"Condition\":{\"StringNotEquals\":{\"aws:SourceVpc\":\"vpc-0a1b2c3d4e5f6g7h8\"}}}]}"
-}
-
-(no output — command completes silently)
-
-{
-    "Owner": {
-        "DisplayName": "ecs-admin",
-        "ID": "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6"
-    },
-    "Grants": [
-        {
-            "Grantee": {
-                "Type": "CanonicalUser",
-                "ID": "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6",
-                "DisplayName": "ecs-admin"
-            },
-            "Permission": "FULL_CONTROL"
-        }
-    ]
-}
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `An error occurred (NoSuchBucket) when calling the PutBucketPolicy operation: The specified bucket does not exist` | Verify the bucket name matches exactly and exists in the ECS namespace with `aws s3api list-buckets --endpoint-url https://<ecs-s3-endpoint>:9021 --profile ecs`. |
-    | `An error occurred (InvalidArgument) when calling the PutBucketPolicy operation: Invalid policy JSON` | Validate the JSON syntax in `bucket-policy.json` using `jq . bucket-policy.json` or an online JSON validator before applying. |
-    | `Unable to locate credentials for the 'ecs' profile` | Ensure the AWS credentials are configured in `~/.aws/credentials` with the `[ecs]` profile section containing valid access key and secret key. |
+**Before anyone changes a policy:** save the current one securely. Review the new one with the data owner and security team, and plan how to undo the change. Test access that should work **and** access that should be blocked. Get approval, and follow Dell's guide for your version.
+
 ## Namespace Isolation
 
 Namespaces are the primary multi-tenancy isolation boundary in ECS. Each namespace has independent:

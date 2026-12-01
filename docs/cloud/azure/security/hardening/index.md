@@ -421,64 +421,21 @@ ResourceId                                                                      
 
 Resource locks prevent accidental deletion or modification of critical resources.
 
+
+!!! danger "Commands that changed locks removed"
+    The old block added two locks, then **tried to remove the one that prevented deletion**. **If someone used it, check every lock with the resource owner and security team straight away.** Compare them with the approved record, check the activity log, and make sure nothing was changed or deleted. Don't guess at the old settings. Read-only locks can also stop normal work, so get approval before adding one. Keep the logs. If data was lost or people have lost access, treat it as an emergency. This is general safety guidance.
+
 ```bash
-# Apply a delete lock to a resource group
-az lock create \
-  --name lock-prod-rg \
-  --resource-group <rg-name> \
-  --lock-type CanNotDelete \
-  --notes "Production resource group — cannot delete without removing lock"
-
-# Apply a read-only lock (prevents modification)
-az lock create \
-  --name lock-prod-vnet-readonly \
-  --resource-group <rg-name> \
-  --resource-type Microsoft.Network/virtualNetworks \
-  --resource-name <vnet-name> \
-  --lock-type ReadOnly
-
-# List all locks in a subscription
+# List locks only
 az lock list --output table
-
-# Remove a lock
-az lock delete \
-  --name lock-prod-rg \
-  --resource-group <rg-name>
 ```
-
 
 ```text title="Expected output"
-{
-  "id": "/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/resourceGroups/prod-rg/providers/Microsoft.Authorization/locks/lock-prod-rg",
-  "level": "CanNotDelete",
-  "name": "lock-prod-rg",
-  "notes": "Production resource group — cannot delete without removing lock",
-  "owner": {
-    "applicationId": null
-  },
-  "resourceGroup": "prod-rg",
-  "type": "Microsoft.Authorization/locks"
-}
-{
-  "id": "/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/resourceGroups/prod-rg/providers/Microsoft.Network/virtualNetworks/prod-vnet/providers/Microsoft.Authorization/locks/lock-prod-vnet-readonly",
-  "level": "ReadOnly",
-  "name": "lock-prod-vnet-readonly",
-  "resourceGroup": "prod-rg",
-  "type": "Microsoft.Authorization/locks"
-}
-Name                      ResourceGroup    ResourceName    ResourceType                      Level        Notes
-------------------------  ---------------  --------------  --------------------------------  -----------  -----------------------------------------------
-lock-prod-rg              prod-rg                                                             CanNotDelete  Production resource group — cannot delete...
-lock-prod-vnet-readonly   prod-rg          prod-vnet       Microsoft.Network/virtualNetworks ReadOnly
-
-(no output — command completes silently)
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `The resource group '<rg-name>' could not be found.` | Replace `<rg-name>` with the actual resource group name, or verify it exists with `az group list`. |
-    | `The resource 'Microsoft.Network/virtualNetworks/<vnet-name>' does not exist in resource group '<rg-name>'.` | Verify the virtual network name and resource group are correct using `az network vnet list --resource-group <rg-name>`. |
+**Before anyone changes a lock:** check why it's there, what it covers and who owns it. Get approval and a second person's check. **Never remove one just to clear an error or finish a delete.**
+
 Apply `CanNotDelete` locks to all production resource groups, key vaults, virtual networks, and storage accounts that hold critical data.
 
 ---

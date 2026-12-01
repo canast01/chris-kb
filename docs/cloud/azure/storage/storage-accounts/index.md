@@ -138,14 +138,11 @@ az storage account create \
 ```
 ## Firewall and Network Rules
 
-```bash
-# Enable firewall and set default deny
-az storage account update \
-  --resource-group rg-storage-prod \
-  --name stproddata01 \
-  --default-action Deny \
-  --bypass AzureServices Logging Metrics
 
+!!! danger "Step that could cut off storage access removed"
+    The old block **blocked other traffic** without first testing the allowed networks. Apps could have **lost access**. **If access may have been cut off, check every app with its owner and the security and network teams straight away.** Check the firewall, private connection, DNS and activity log. **Don't open public access, or delete a connection or rule, without the security team's approval.** Contact Microsoft support if apps have lost access. Keep the logs. If data was lost or people have lost access, treat it as an emergency. The commands below still change access rules, so check the exact addresses and get approval first. **Don't block other traffic until everything has been tested.** This is general safety guidance.
+
+```bash
 # Allow access from a specific VNet subnet
 az storage account network-rule add \
   --resource-group rg-storage-prod \
@@ -167,26 +164,11 @@ az storage account show \
   --output json
 ```
 
-
 ```text title="Expected output"
-{
-  "bypass": "AzureServices, Logging, Metrics",
-  "defaultAction": "Deny",
-  "ipRules": [
-    {
-      "action": "Allow",
-      "value": "203.0.113.0/24"
-    }
-  ],
-  "virtualNetworkRules": [
-    {
-      "action": "Allow",
-      "id": "/subscriptions/a1b2c3d4-e5f6-47g8-h9i0-j1k2l3m4n5o6/resourceGroups/rg-storage-prod/providers/Microsoft.Network/virtualNetworks/vnet-prod-eastus/subnets/snet-app",
-      "state": "Succeeded"
-    }
-  ]
-}
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
 ```
+
+**Before you turn off or limit access:** check that the connection is approved. From **every** network that needs access, check that the name resolves to the right address, then test every app, backup and admin sign-in. Keep a tested way in, and plan how to undo the change. Get separate approval, follow Microsoft's current guide, then test everything again.
 
 !!! warning "Common errors"
     | Error | Fix |

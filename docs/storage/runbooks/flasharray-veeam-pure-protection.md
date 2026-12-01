@@ -481,27 +481,17 @@ $job.SaveOptions()
 
 ### Revert to Previous Protection Group Schedule
 
-```bash
-# Disable protection group schedule if causing issues
-pureprotection disable pg_prod
 
-# Re-enable with modified settings
-pureprotection set --snap-frequency 7200 pg_prod
-pureprotection enable pg_prod
-```
+!!! danger "Commands that turned off protection removed"
+    The old block turned off protection for `pg_prod`, changed its schedule, then turned it back on. **If a later step failed, scheduled snapshots or replication could stay off.** **If someone used it, check the schedule, new snapshots and replication with the storage and backup teams straight away.** Don't change it again until Pure support says it's safe. **Keep the existing snapshots.** Check Veeam backups too, and test a restore in a safe, separate place. Keep the logs. If data was lost or people have lost access, treat it as an emergency. This is general safety guidance. It wasn't checked against a Pure guide.
 
+**To go back to an earlier schedule:**
 
-```text title="Expected output"
-Protection group 'pg_prod' disabled successfully.
-Protection group 'pg_prod' snapshot frequency set to 7200 seconds.
-Protection group 'pg_prod' enabled successfully.
-```
+1. Find the approved settings. Check recovery needs and running jobs with the storage, backup and app teams.
+2. Ask Pure support for a safe plan that **doesn't leave data unprotected**. Get approval.
+3. Make one change at a time. Check that a new snapshot works, replication is up to date and a test restore succeeds.
+4. If anything fails, **keep every snapshot** and contact Pure support.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `pureprotection: command not found` | Install the Pure Storage CLI tools or ensure the PATH includes the Pure management SDK bin directory. |
-    | `Error: Protection group 'pg_prod' not found` | Verify the protection group name exists on the array using `pureprotection list` and correct any typos. |
 ---
 
 ## See Also

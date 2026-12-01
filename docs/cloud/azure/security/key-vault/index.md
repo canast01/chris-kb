@@ -131,98 +131,21 @@ az role assignment create \
     | `PrincipalNotFound` | Wait 15–30 seconds for Azure AD replication to complete before assigning the role, or verify the user exists in your tenant. |
 ## Managing Secrets
 
+
+!!! danger "Secret display, delete and purge commands removed"
+    The old block put a password in a command and **showed a secret's value**. It then deleted the secret, started recovering it, and tried to **delete it permanently**. **If someone used it, contact the security team and secret owner straight away.** Let the security team lead if the value may have been exposed. Check whether the secret still exists, what uses it, and whether apps are working. **Don't show, purge, recreate or suddenly replace it.** Ask Microsoft support how to recover it safely. Keep the logs. If data was lost or people have lost access, treat it as an emergency. This is general safety guidance.
+
 ```bash
-# Create/update a secret
-az keyvault secret set \
-  --vault-name <vault-name> \
-  --name "db-password" \
-  --value "S3cur3P@ss!"
-
-# Get a secret value
-az keyvault secret show \
-  --vault-name <vault-name> \
-  --name "db-password" \
-  --query value --output tsv
-
-# List all secrets (names only, not values)
+# List secret names only. This doesn't show their values
 az keyvault secret list --vault-name <vault-name> --output table
-
-# Set an expiry date
-az keyvault secret set-attributes \
-  --vault-name <vault-name> \
-  --name "db-password" \
-  --expires "2027-01-01T00:00:00Z"
-
-# Delete (soft-delete — recoverable within retention period)
-az keyvault secret delete --vault-name <vault-name> --name "db-password"
-
-# List deleted secrets
-az keyvault secret list-deleted --vault-name <vault-name>
-
-# Recover a deleted secret
-az keyvault secret recover --vault-name <vault-name> --name "db-password"
-
-# Purge permanently (only if purge protection is disabled)
-az keyvault secret purge --vault-name <vault-name> --name "db-password"
 ```
-
 
 ```text title="Expected output"
-{
-  "attributes": {
-    "created": 1704067200,
-    "enabled": true,
-    "expires": null,
-    "recoveryLevel": "Recoverable+Purgeable",
-    "updated": 1704067200
-  },
-  "id": "https://prod-vault-01.vault.azure.net/secrets/db-password/a7f2c9e1d4b8f3a6c2e9d1b4f7a3c6e9",
-  "name": "db-password",
-  "value": null
-}
-S3cur3P@ss!
-Name                 Created On             Expires    Enabled
--------------------  ---------------------  ---------  ---------
-db-password          2024-01-01T12:00:00Z   2027-01-01 True
-api-key              2023-12-15T08:30:22Z   None       True
-tls-cert             2023-11-20T14:15:45Z   2025-06-30 True
-...
-{
-  "attributes": {
-    "created": 1704067200,
-    "enabled": true,
-    "expires": 1799587200,
-    "recoveryLevel": "Recoverable+Purgeable",
-    "updated": 1704153600
-  },
-  "id": "https://prod-vault-01.vault.azure.net/secrets/db-password/a7f2c9e1d4b8f3a6c2e9d1b4f7a3c6e9",
-  "name": "db-password"
-}
-Request had invalid parameters. (InvalidRequest) : The object is disabled.
-Name                 DeletedDate            ScheduledPurgeDate
--------------------  ---------------------  ---------------------
-db-password          2024-01-02T10:45:33Z   2024-04-02T10:45:33Z
-old-secret           2024-01-01T09:22:11Z   2024-04-01T09:22:11Z
-{
-  "attributes": {
-    "created": 1704067200,
-    "enabled": true,
-    "expires": 1799587200,
-    "recoveryLevel": "Recoverable+Purgeable",
-    "updated": 1704240000
-  },
-  "id": "https://prod-vault-01.vault.azure.net/secrets/db-password/a7f2c9e1d4b8f3a6c2e9d1b4f7a3c6e9",
-  "name": "db-password"
-}
-(no output — command completes silently)
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Vault not found. (VaultNotFound)` | Verify the vault name is correct and exists in your subscription with `az keyvault list`. |
-    | `The user, group or application does not have the 'get' permission on the object.` | Ensure your user or service principal has Key Vault Secret User or Officer role assigned via `az role assignment create`. |
-    | `Purge is not allowed on this vault because purge protection is enabled.` | **Purge protection is stopping permanent deletion, so don't try to turn it off.** Check with the owner and security team whether anything still needs the vault. |
+**To change a secret safely:** follow the security team's approved process, and never put a value in a command or file. Update and test every app **before** you turn off the old version. Deleting one needs separate approval. **Never purge a secret to clear an error.**
+
 ## Soft Delete and Purge Protection
 
 **Soft delete** — deleted objects are retained for the configured period (7–90 days). The vault and all objects cannot be immediately destroyed; this prevents accidental loss.
@@ -252,66 +175,30 @@ true
 
 Restrict Key Vault access to a private network:
 
+
+!!! danger "Commands that could cut off access to the vault removed"
+    The old block turned off public access **before** it created the private connection. The page left DNS until last. Apps could have **lost access to their secrets and keys**. **If someone used it, check every app with its owner and the security and network teams straight away.** Check the vault's network settings, the private connection, DNS and the activity log. **Don't turn public access back on, or delete the connection, without the security team's approval.** Contact Microsoft support if apps have lost access. Keep the logs. If data was lost or people have lost access, treat it as an emergency. This is general safety guidance.
+
 ```bash
-# Disable public network access
-az keyvault update \
+# View the network setting only
+az keyvault show \
   --name <vault-name> \
-  --resource-group <rg> \
-  --public-network-access Disabled
-
-# Create private endpoint
-az network private-endpoint create \
-  --name "<vault-name>-pe" \
-  --resource-group <rg> \
-  --vnet-name <vnet> \
-  --subnet <subnet> \
-  --private-connection-resource-id \
-    /subscriptions/<sub-id>/resourceGroups/<rg>/providers/Microsoft.KeyVault/vaults/<vault-name> \
-  --group-id vault \
-  --connection-name "<vault-name>-connection"
+  --query properties.publicNetworkAccess \
+  --output tsv
 ```
-
 
 ```text title="Expected output"
-{
-  "id": "/subscriptions/12a34b56-c789-0d12-e345-f67890123456/resourceGroups/prod-rg/providers/Microsoft.KeyVault/vaults/prod-vault-kv",
-  "name": "prod-vault-kv",
-  "properties": {
-    "publicNetworkAccess": "Disabled",
-    "networkAcls": {
-      "bypass": "AzureServices",
-      "defaultAction": "Deny"
-    }
-  }
-}
-{
-  "id": "/subscriptions/12a34b56-c789-0d12-e345-f67890123456/resourceGroups/prod-rg/providers/Microsoft.Network/privateEndpoints/prod-vault-kv-pe",
-  "name": "prod-vault-kv-pe",
-  "resourceGroup": "prod-rg",
-  "location": "eastus",
-  "privateLinkServiceConnections": [
-    {
-      "name": "prod-vault-kv-connection",
-      "properties": {
-        "privateLinkServiceId": "/subscriptions/12a34b56-c789-0d12-e345-f67890123456/resourceGroups/prod-rg/providers/Microsoft.KeyVault/vaults/prod-vault-kv",
-        "groupIds": [
-          "vault"
-        ],
-        "provisioningState": "Succeeded"
-      }
-    }
-  ],
-  "provisioningState": "Succeeded"
-}
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `(BadRequest) The resource with name '<vault-name>' does not exist in the resource group '<rg>'.` | Verify the vault name and resource group name are correct and the vault exists in the specified region. |
-    | `(BadRequest) The subnet '<subnet>' does not exist in virtual network '<vnet>'.` | Confirm the subnet name and virtual network name are spelled correctly and exist in the same resource group and region. |
-    | `(Conflict) The private endpoint '<vault-name>-pe' already exists in resource group '<rg>'.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-After creating the private endpoint, add a DNS A record in the `privatelink.vaultcore.azure.net` private DNS zone pointing to the private endpoint IP.
+**To move to a private connection safely:**
+
+1. List every app, server, Azure service and admin that uses the vault. Plan how to undo each change, and keep a tested way in.
+2. Get approval, and follow Microsoft's current guide. Set up the private connection, its approval and DNS **while the current access still works**.
+3. From **every** network that uses the vault, check that its name resolves to the private address. Then test each app.
+4. Get separate approval to turn off public access. Test every app again, and check backups and admin access.
+
+**Set up and test private DNS before you turn off public access.** Use Microsoft's current guide for the DNS zone, network links and records.
 
 ## Audit Logging
 

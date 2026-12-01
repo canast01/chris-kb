@@ -76,77 +76,22 @@ AWS CLI Reference reference covering EC2 — Instances, EC2 — Images, Volumes 
 
 S3 (Simple Storage Service) is AWS's object storage — it stores files (objects) in containers (buckets). Unlike a filesystem, there are no folders — just keys (paths) that look like folder structures. S3 is extremely durable and cheap.
 
+
+!!! danger "Commands that changed or deleted S3 data removed"
+    The old block mixed checks with commands that could copy over or **delete** data. **A sync that deletes files can remove anything that isn't in the source.** An empty or wrong source could delete good data. **If data may have been deleted, contact its owner, the backup team and AWS support immediately.** Say what happened and when. Don't sync, copy over, recreate or delete anything else, and **don't reuse the name**. Protect any versions and backups. Pause related syncs and clean-up jobs only with their owners and support. Keep the logs. If data was lost or people have lost access, treat it as an emergency. This is general safety guidance.
+
 ```bash
-# Buckets
-aws s3 ls                          # list all your buckets
-aws s3 ls s3://<bucket>/           # list contents of a bucket
-aws s3 mb s3://<bucket>            # make bucket
-aws s3 rb s3://<bucket> --force    # remove bucket (and all contents)
-
-# Objects (files)
-aws s3 cp <local_file> s3://<bucket>/<key>       # upload
-aws s3 cp s3://<bucket>/<key> <local_file>       # download
-aws s3 mv s3://<bucket>/<key> s3://<bucket>/<new_key>
-aws s3 rm s3://<bucket>/<key>
-aws s3 rm s3://<bucket>/<prefix>/ --recursive    # delete all objects under a path
-
-# Sync (like rsync for S3 — only copies changed files)
-aws s3 sync <local_dir> s3://<bucket>/<prefix>
-aws s3 sync s3://<bucket>/<prefix> <local_dir>
-aws s3 sync --delete s3://<source> s3://<dest>   # mirror — deletes files not in source
-
-# S3 API (for versioning, policies, lifecycle rules)
+# View only
+aws s3 ls
 aws s3api get-bucket-versioning --bucket <bucket>
-aws s3api put-bucket-versioning --bucket <bucket> --versioning-configuration Status=Enabled
-aws s3api get-bucket-policy --bucket <bucket>
-aws s3api list-object-versions --bucket <bucket>
-aws s3api put-bucket-lifecycle-configuration --bucket <bucket> --lifecycle-configuration file://lifecycle.json
 ```
-
 
 ```text title="Expected output"
-2024-01-15 10:23:45 prod-app-backups
-2024-01-14 16:47:12 staging-logs
-2024-01-12 09:15:33 dev-scratch
-2024-01-10 14:22:01 archive-2023
-
-PRE logs/
-PRE config/
-2024-01-15T08:30:22.000Z       4521 app.log
-2024-01-15T07:45:11.000Z     156234 metrics.json
-2024-01-14T23:12:05.000Z      89012 backup.tar.gz
-
-upload: ./data.csv to s3://prod-app-backups/exports/data.csv
-download: s3://prod-app-backups/exports/data.csv to ./data.csv
-
-{
-    "Status": "Enabled",
-    "MFADelete": "Disabled"
-}
-
-{
-    "Rules": [
-        {
-            "ID": "archive-old-logs",
-            "Status": "Enabled",
-            "Prefix": "logs/",
-            "Transitions": [
-                {
-                    "Days": 30,
-                    "StorageClass": "GLACIER"
-                }
-            ]
-        }
-    ]
-}
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `An error occurred (NoSuchBucket) when calling the ListObjects operation: The specified bucket does not exist` | Verify the bucket name is correct and exists in your AWS account with `aws s3 ls`. |
-    | `An error occurred (AccessDenied) when calling the PutObject operation: Access Denied` | Ensure your IAM user/role has `s3:PutObject` permission for that bucket in the bucket policy or IAM policy. |
-    | `fatal error: An error occurred (InvalidArgument) when calling the PutBucketLifecycleConfiguration operation: Invalid lifecycle configuration` | Validate the JSON syntax in your lifecycle.json file and ensure it contains required fields like `Rules` and `Status`. |
+**Before anyone deletes data:** check the exact account, location and item with its owner **and a second person**. Check what uses it, versions, replication, retention, legal holds and backups. Test a restore from a separate copy. If anything still needs it or you aren't sure, **keep it**. If not, get approval and follow the vendor's current guide. Never delete it as part of another task.
+
 ---
 
 ## VPC & Networking

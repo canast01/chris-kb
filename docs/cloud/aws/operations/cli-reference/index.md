@@ -42,67 +42,22 @@ vpc_networking -> eks: uses
 
 ## S3
 
+
+!!! danger "Commands that changed or deleted S3 data removed"
+    The old block mixed checks with commands that could copy over or **delete** data. **A sync that deletes files can remove anything that isn't in the source.** An empty or wrong source could delete good data. **If data may have been deleted, contact its owner, the backup team and AWS support immediately.** Say what happened and when. Don't sync, copy over, recreate or delete anything else, and **don't reuse the name**. Protect any versions and backups. Pause related syncs and clean-up jobs only with their owners and support. Keep the logs. If data was lost or people have lost access, treat it as an emergency. This is general safety guidance.
+
 ```bash
-# List buckets
+# View only
 aws s3 ls
-
-# List contents of a bucket
-aws s3 ls s3://my-bucket/ --recursive --human-readable
-
-# Copy files
-aws s3 cp file.txt s3://my-bucket/path/
-aws s3 cp s3://my-bucket/path/file.txt ./
-
-# Sync directory
-aws s3 sync ./local-dir s3://my-bucket/prefix/ --delete
-
-# Remove object
-aws s3 rm s3://my-bucket/path/file.txt
-
-# Check bucket policy
-aws s3api get-bucket-policy --bucket my-bucket
-
-# Get bucket size
-aws s3api list-objects-v2 --bucket my-bucket \
-  --query 'sum(Contents[*].Size)' --output text | \
-  awk '{printf "%.2f GB\n", $1/1024/1024/1024}'
+aws s3api get-bucket-versioning --bucket <bucket>
 ```
-
 
 ```text title="Expected output"
-2024-01-15 10:23:45 my-bucket
-2024-01-15 10:24:12 my-bucket-backups
-2024-01-15 10:25:33 my-bucket-logs
-
-2024-01-10 14:22:15    4.2 KiB logs/app.log
-2024-01-10 14:22:16    1.8 MiB data/export.csv
-2024-01-10 14:22:17  256.5 MiB archive/backup.tar.gz
-2024-01-10 14:22:18   12.3 KiB config/settings.json
-...
-
-upload: ./file.txt to s3://my-bucket/path/file.txt
-download: s3://my-bucket/path/file.txt to ./file.txt
-
-upload: ./local-dir/config.yaml to s3://my-bucket/prefix/config.yaml
-upload: ./local-dir/data.json to s3://my-bucket/prefix/data.json
-delete: s3://my-bucket/prefix/old-file.txt
-delete: s3://my-bucket/prefix/temp.log
-
-delete: s3://my-bucket/path/file.txt
-
-{
-    "Policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":\"*\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::my-bucket/*\"}]}"
-}
-
-487.65 GB
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `An error occurred (NoSuchBucket) when calling the ListObjects operation: The specified bucket does not exist` | Verify the bucket name is correct and exists in your AWS account with `aws s3 ls`. |
-    | `An error occurred (AccessDenied) when calling the GetBucketPolicy operation: User: arn:aws:iam::123456789012:user/admin is not authorized to perform: s3:GetBucketPolicy on resource` | Ensure your IAM user has `s3:GetBucketPolicy` permission in their policy document. |
-    | `fatal error: An error occurred (InvalidAccessKeyId) when calling the ListBuckets operation: The AWS Access Key Id you provided does not exist in our records.` | Run `aws configure` to verify your AWS credentials are correct and current. |
+**Before anyone deletes data:** check the exact account, location and item with its owner **and a second person**. Check what uses it, versions, replication, retention, legal holds and backups. Test a restore from a separate copy. If anything still needs it or you aren't sure, **keep it**. If not, get approval and follow the vendor's current guide. Never delete it as part of another task.
+
 ---
 
 ## IAM

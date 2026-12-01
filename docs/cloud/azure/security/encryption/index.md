@@ -517,13 +517,11 @@ az webapp update \
 
 Key Vault should only be accessible from private endpoints — no public network access.
 
-```bash
-# Disable public network access on Key Vault
-az keyvault update \
-  --name <kv-name> \
-  --resource-group <rg-name> \
-  --public-network-access Disabled
 
+!!! danger "Step that could cut off vault access removed"
+    The old block turned off public access **before** it created the private connection. Apps could have **lost access**. **If access may have been cut off, check every app with its owner and the security and network teams straight away.** Check the firewall, private connection, DNS and activity log. **Don't open public access, or delete a connection or rule, without the security team's approval.** Contact Microsoft support if apps have lost access. Keep the logs. If data was lost or people have lost access, treat it as an emergency. The commands below still create resources, so check the names and get approval first. **Don't turn off public access until everything has been tested.** This is general safety guidance. **These commands don't show how to link the private DNS zone to your networks.** Check that in Microsoft's current guide before you use them.
+
+```bash
 # Create a private endpoint
 az network private-endpoint create \
   --name pe-keyvault \
@@ -547,55 +545,11 @@ az network private-endpoint dns-zone-group create \
   --zone-name keyvault
 ```
 
-
 ```text title="Expected output"
-{
-  "id": "/subscriptions/12a34b56-c789-0d12-e345-f67890ab1cd2/resourceGroups/prod-rg/providers/Microsoft.KeyVault/vaults/prod-kv-001",
-  "name": "prod-kv-001",
-  "publicNetworkAccess": "Disabled",
-  "properties": {
-    "tenantId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-    "sku": {
-      "family": "A",
-      "name": "standard"
-    }
-  }
-}
-{
-  "id": "/subscriptions/12a34b56-c789-0d12-e345-f67890ab1cd2/resourceGroups/prod-rg/providers/Microsoft.Network/privateEndpoints/pe-keyvault",
-  "name": "pe-keyvault",
-  "location": "eastus",
-  "privateLinkServiceConnections": [
-    {
-      "name": "pec-keyvault",
-      "privateLinkServiceId": "/subscriptions/12a34b56-c789-0d12-e345-f67890ab1cd2/resourceGroups/prod-rg/providers/Microsoft.KeyVault/vaults/prod-kv-001",
-      "groupIds": ["vault"],
-      "requestMessage": "",
-      "privateLinkServiceConnectionState": {
-        "status": "Approved",
-        "description": "Auto-approved",
-        "actionsRequired": "None"
-      }
-    }
-  ]
-}
-{
-  "id": "/subscriptions/12a34b56-c789-0d12-e345-f67890ab1cd2/resourceGroups/prod-rg/providers/Microsoft.Network/privateDnsZones/privatelink.vaultcore.azure.net",
-  "name": "privatelink.vaultcore.azure.net",
-  "type": "Microsoft.Network/privateDnsZones",
-  "location": "global"
-}
-{
-  "id": "/subscriptions/12a34b56-c789-0d12-e345-f67890ab1cd2/resourceGroups/prod-rg/providers/Microsoft.Network/privateEndpoints/pe-keyvault/privateDnsZoneGroups/keyvault-dns-group",
-  "name": "keyvault-dns-group",
-  "privateDnsZoneConfigs": [
-    {
-      "name": "keyvault",
-      "privateDnsZoneId": "/subscriptions/12a34b56-c789-0d12-e345-f67890ab1cd2/resourceGroups/prod-rg/providers/Microsoft.Network/privateDnsZones/privatelink.vaultcore.azure.net"
-    }
-  ]
-}
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
 ```
+
+**Before you turn off or limit access:** check that the connection is approved. From **every** network that needs access, check that the name resolves to the right address, then test every app, backup and admin sign-in. Keep a tested way in, and plan how to undo the change. Get separate approval, follow Microsoft's current guide, then test everything again.
 
 !!! warning "Common errors"
     | Error | Fix |

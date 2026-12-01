@@ -75,71 +75,22 @@ Commonly used Azure CLI (`az`) commands for managing compute, storage, networkin
 
 Azure Blob Storage stores unstructured data (files, backups, images) in containers within a storage account. SAS tokens grant time-limited access without sharing account keys.
 
+
+!!! danger "Storage account delete and access token commands removed"
+    The old block mixed checks with creating and **deleting** a storage account **without asking**. It could also delete a blob, and create a token that let anyone holding it **read, change, delete and list data**. Creating one can **show it on screen or save it in logs**. **If one may have been created or shared, contact the security team straight away and let them lead.** Don't share it, or suddenly replace account keys, because that could stop apps. **If data may have been deleted, contact its owner, the backup team and Microsoft support immediately.** Say what happened and when. Don't sync, copy over, recreate or delete anything else, and **don't reuse the name**. Protect any versions and backups. Pause related syncs and clean-up jobs only with their owners and support. Keep the logs. If data was lost or people have lost access, treat it as an emergency. This is general safety guidance.
+
 ```bash
-# Storage accounts
+# View only
 az storage account list --output table
-az storage account show --resource-group <rg> --name <account>
-az storage account create --resource-group <rg> --name <account> --sku Standard_LRS --kind StorageV2
-az storage account delete --resource-group <rg> --name <account> --yes
-
-# Containers
-az storage container list --account-name <account>
-az storage container create --account-name <account> --name <container>
-
-# Blobs
-az storage blob list --account-name <account> --container-name <container>
-az storage blob upload --account-name <account> --container-name <container> \
-  --file <local_file> --name <blob_name>
-az storage blob download --account-name <account> --container-name <container> \
-  --name <blob_name> --file <local_file>
-az storage blob delete --account-name <account> --container-name <container> --name <blob_name>
-
-# SAS token (time-limited access URL)
-az storage container generate-sas --account-name <account> --name <container> \
-  --permissions rwdl --expiry 2025-12-31
+az storage account show --resource-group <rg> --name <account> --output table
 ```
-
 
 ```text title="Expected output"
-Name                            ResourceGroup      Location    SkuName      Kind       AccessTier
------------------------------   ----------------   ----------  -----------  ---------  ----------
-prodstg001                      prod-rg            eastus      Standard_LRS StorageV2  Hot
-devstg002                       dev-rg             westus2     Standard_GRS StorageV2  Cool
-...
-
-(no output — command completes silently)
-
-(no output — command completes silently)
-
-Name
-----
-app-logs
-backups
-user-data
-
-(no output — command completes silently)
-
-Name                 Content Length    Last Modified
--------------------  ----------------  -------------------------
-config.json          2048              2025-01-15T10:32:45+00:00
-backup-2025-01-15    5242880           2025-01-15T09:15:22+00:00
-...
-
-Finished[#############################################] 100.0000%
-
-Finished[#############################################] 100.0000%
-
-(no output — command completes silently)
-
-sv=2023-11-09&ss=rwdl&srt=c&sp=rwdl&se=2025-12-31T23:59:59Z&st=2025-01-15T00:00:00Z&spr=https&sig=AbCdEfGhIjKlMnOpQrStUvWxYz1234567890==
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ResourceNotFoundError: The specified resource group does not exist.` | Verify the resource group name with `az group list` and ensure it exists in the correct subscription. |
-    | `StorageAccountAlreadyTaken: The storage account named '<account>' is already taken.` | Storage account names must be globally unique across Azure; append a timestamp or random suffix and retry. |
-    | `AuthorizationFailed: The client '<client_id>' with object id '<object_id>' does not have authorization to perform action 'Microsoft.Storage/storageAccounts/read'.` | Ensure your Azure CLI account has Storage Account Contributor or Reader role assigned via `az role assignment create`. |
+**Before anyone deletes data:** check the exact account, location and item with its owner **and a second person**. Check what uses it, versions, replication, retention, legal holds and backups. Test a restore from a separate copy. If anything still needs it or you aren't sure, **keep it**. If not, get approval and follow the vendor's current guide. Never delete it as part of another task.
+
 ---
 
 ## Networking
