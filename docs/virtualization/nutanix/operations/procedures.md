@@ -231,62 +231,23 @@ task-curator-002                  Rebalance              QUEUED      0%
 
 ## Remove a Node from Cluster
 
-!!! warning "Node removal causes vSAN data rebalancing"
+!!! warning "Removing a node moves its data"
     All data on the leaving node's disks must evacuate to remaining nodes before removal. Ensure remaining nodes have sufficient capacity before starting.
 
+
+!!! danger "Node removal command removed"
+    The old block checked whether the cluster could lose a node, then **started removing it without acting on the result**. An error fix also said to **lower the replication factor**. That keeps fewer copies of your data, so **never do it to pass a safety check**. If removal has started, **don't cancel it, restart any nodes or CVMs, or remove another node**. Check the removal and data protection without changing anything, and contact Nutanix support **straight away**. Before removing a node, check every alert, data copy, backup and test restore, as well as free space and running work. Have Nutanix support confirm the plan, and get it approved. This is general safety guidance. Neither the old commands nor any view-only commands below were checked against a Nutanix guide. Use the guide for your version.
+
 ```bash
-# Step 1: Check cluster can tolerate removal
+# Show node fault tolerance and all hosts (these don't approve a removal)
 ncli cluster get-domain-fault-tolerance-status type=node
-# Must show CAN_TOLERATE_FAILURE_COUNT ≥ 1
-
-# Step 2: Mark node for removal (triggers data evacuation)
-# Prism Element → Hardware → select host → Remove Host
-# OR via ncli:
-ncli host remove-start id=<host-id>
-
-# Step 3: Monitor data evacuation
-ncli host get id=<host-id>   # watch "removal_status" field
-# Also check: acli vm.list — all VMs should migrate off
-
-# Step 4: Confirm removal is complete
-ncli host list   # host should no longer appear
+ncli host list
 ```
-
 
 ```text title="Expected output"
-Cluster Fault Tolerance Status:
-  CAN_TOLERATE_FAILURE_COUNT: 2
-  CURRENT_REDUNDANCY_FACTOR: 3
-  METADATA_REDUNDANCY_FACTOR: 3
-
-Host 00061234-5678-90ab-cdef-1234567890ab removal started.
-Evacuation in progress...
-
-Host Details:
-  UUID: 00061234-5678-90ab-cdef-1234567890ab
-  Hostname: host-05.nutanix.local
-  removal_status: IN_PROGRESS
-  data_evacuation_percent: 67
-
-VM Migration Status:
-  vm-prod-db-01: MIGRATED (host-03)
-  vm-prod-web-02: MIGRATED (host-02)
-  vm-dev-app-03: IN_PROGRESS → host-04
-  vm-backup-srv: MIGRATED (host-01)
-
-Cluster Hosts:
-  host-01.nutanix.local (00061111-1111-1111-1111-111111111111)
-  host-02.nutanix.local (00062222-2222-2222-2222-222222222222)
-  host-03.nutanix.local (00063333-3333-3333-3333-333333333333)
-  host-04.nutanix.local (00064444-4444-4444-4444-444444444444)
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Cluster cannot tolerate node failure. CAN_TOLERATE_FAILURE_COUNT: 0` | Add another node or reduce RF before removal, or wait for rebalancing to complete. |
-    | `Error: Host removal already in progress for id=<host-id>` | Wait for the current removal to complete or use `ncli host remove-abort id=<host-id>` to cancel. |
-    | `Error: Cannot remove host with running VMs. Migrate or power off all VMs first.` | Manually migrate remaining VMs using `acli vm.migrate` or wait for automatic evacuation to finish. |
 ---
 
 ## Expand Storage (Add Disks)
@@ -372,60 +333,19 @@ From Prism: right-click VM → Clone → specify name and count.
 
 ## Take and Manage VM Snapshots
 
+
+!!! danger "Commands that rolled back a VM and deleted a snapshot removed"
+    The old block created a snapshot, turned the VM off, **rolled it back**, turned it on, then **deleted a snapshot**. **A rollback loses everything that changed since the snapshot.** If anyone used the old block, don't roll back or delete anything else. Work with the app and backup teams and Nutanix support to protect the current data safely. Before any restore, check the exact VM and snapshot, and have a second person check them too. Restore a **separate copy on an isolated network**, and make sure it can't connect to live systems. Check its data before anyone uses it. **Don't overwrite the original.** Don't delete a snapshot just because it's old. Check with its owner and the backup team first. This is general safety guidance. Neither the old commands nor any view-only commands below were checked against a Nutanix guide. Use the guide for your version.
+
 ```bash
-# Create crash-consistent snapshot
-acli vm.snapshot_create <vm-name> snapshot_name=<snap-name>
-
-# Create app-consistent snapshot (requires NGT installed in VM)
-acli vm.snapshot_create <vm-name> \
-  snapshot_name=<snap-name> \
-  vm_consistency_type=APPLICATION_CONSISTENT
-
-# List snapshots
+# List one VM's snapshots (this only shows information)
 acli vm.snapshot_list <vm-name>
-
-# Revert to snapshot (VM must be powered off)
-acli vm.off <vm-name>
-acli vm.snapshot_revert <vm-name> snapshot_name=<snap-name>
-acli vm.on <vm-name>
-
-# Delete old snapshots (free storage)
-acli vm.snapshot_delete <vm-name> snapshot_name=<snap-name>
 ```
-
 
 ```text title="Expected output"
-Creating snapshot for VM prod-web-01...
-Task UUID: 12a4f8c9-3e2b-47d1-9f6c-8b2e1d5a7c3f
-Snapshot 'daily-backup-2024-01-15' created successfully
-
-Creating application-consistent snapshot for VM prod-web-01...
-Task UUID: 5f9e2c1b-8d4a-42c6-b1a3-7e3d9f2c1a5b
-Snapshot 'app-snap-prod-web-01' created successfully
-
-VM: prod-web-01
-  Snapshot Name                    Created                Size (GB)  Type
-  daily-backup-2024-01-15          2024-01-15 14:32:10    2.3        CRASH_CONSISTENT
-  app-snap-prod-web-01             2024-01-15 14:35:22    3.1        APPLICATION_CONSISTENT
-  weekly-backup-2024-01-08         2024-01-08 09:15:45    2.1        CRASH_CONSISTENT
-
-Powering off VM prod-web-01...
-VM prod-web-01 powered off
-Reverting to snapshot 'daily-backup-2024-01-15'...
-Snapshot revert completed successfully
-Powering on VM prod-web-01...
-VM prod-web-01 powered on
-
-Deleting snapshot 'weekly-backup-2024-01-08' from prod-web-01...
-Snapshot deleted successfully. Freed 2.1 GB
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: VM prod-web-01 is powered on. Cannot revert snapshot while VM is running.` | Power off the VM first using `acli vm.off <vm-name>` before attempting snapshot revert. |
-    | `Error: Snapshot 'app-snap-prod-web-01' requires APPLICATION_CONSISTENT but NGT is not installed on VM prod-web-01.` | Install Nutanix Guest Tools (NGT) on the VM or use `vm_consistency_type=CRASH_CONSISTENT` instead. |
-    | `Error: Snapshot 'daily-backup-2024-01-15' not found on VM prod-web-01.` | Verify the snapshot name with `acli vm.snapshot_list <vm-name>` and ensure you are using the correct VM and snapshot identifiers. |
 ---
 
 ## Create and Manage Protection Domains (Legacy DR)

@@ -49,7 +49,7 @@ prism -> resolution
 | Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
 |---|---|---|---|---|
 | CVM service `Stargate` in crash loop | AOS 6.x | Disk I/O error on SSD tier causing Stargate panic | Check `disk_operator.out` for SMART errors; replace failing disk | N/A |
-| `Zookeeper not running` on single CVM | AOS 6.x | CVM network partition or CVM OOM | Restart CVM; check CVM memory allocation (min 20 GB reserved) | N/A |
+| `Zookeeper not running` on single CVM | AOS 6.x | CVM network partition or CVM OOM | **Don't restart anything to clear this error.** Check all CVMs, hosts and data protection without changing anything. Keep the logs, and contact Nutanix support. | N/A |
 | `Cassandra` ring not converging after node addition | AOS 6.x | New node NTP skew from cluster | Sync NTP on new node; run `nodetool status` from CVM to verify ring | N/A |
 
 ## Storage

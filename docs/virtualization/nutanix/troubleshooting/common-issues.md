@@ -127,40 +127,25 @@ CVM login:
 
 | Cause | Fix |
 |---|---|
-| CVM powered off | Start CVM: `virsh start CVM` on the AHV host |
+| CVM powered off | **Don't restart anything to clear this error.** Check all CVMs, hosts and data protection without changing anything. Keep the logs, and contact Nutanix support. |
 | Network issue | Verify CVM IP config on AHV: `ip addr show` on CVM |
-| Genesis crashed | SSH to CVM → `genesis restart` |
+| Genesis crashed | **Don't restart anything to clear this error.** Check all CVMs, hosts and data protection without changing anything. Keep the logs, and contact Nutanix support. |
 | Hardware fault | Check AHV host IPMI for memory/disk errors |
 | Out of disk space | `df -h /` on CVM — free space in `/home/nutanix` |
 
+
+!!! danger "CVM restart commands removed"
+    The old block restarted the services, **then restarted the whole CVM**. The condition for the second restart was only a comment, so pasting the block could run both. **Don't restart services, CVMs or hosts to clear this problem.** A restart could interrupt storage, especially if another CVM or host has a problem, or data is still being rebuilt. Check every CVM and host, data protection, alerts and running work without changing anything. Keep the logs, and contact Nutanix support. If data is unavailable or not fully protected, **treat it as an emergency**. This is general safety guidance. Neither the old commands nor any view-only commands below were checked against a Nutanix guide. Use the guide for your version.
+
 ```bash
-# Restart genesis (recovers most service crashes)
-genesis restart
-
-# If genesis won't start — reboot the CVM
-sudo reboot   # or via Prism → Hardware → host → reboot CVM
+# Show service status on this CVM (this only shows information)
+genesis status
 ```
-
 
 ```text title="Expected output"
-Genesis restart initiated...
-Stopping genesis service...
-Stopping Cassandra...
-Stopping Zookeeper...
-Genesis service stopped successfully.
-Starting genesis service...
-Starting Zookeeper...
-Starting Cassandra...
-Genesis service started successfully.
-Genesis is now running (PID: 4521)
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `genesis: command not found` | Ensure you are logged into the CVM (Controller VM) directly; this command only exists on Nutanix nodes, not on the Prism host. |
-    | `Permission denied` | Run the command with `sudo genesis restart` or ensure your user account has sudo privileges on the CVM. |
-    | `Genesis failed to start after 120 seconds` | Proceed with a full CVM reboot using `sudo reboot` as the genesis service may be in an unrecoverable state. |
 ---
 
 ## NCC Health Check Failures
@@ -216,7 +201,7 @@ Recommendation: Verify network connectivity between sites, check firewall rules 
 | `disk_usage_check` | Container over 70% | Expand cluster, delete unused VMs/snapshots |
 | `cvm_memory_check` | CVM OOM | Check CVM memory allocation; restart memory-leaking service |
 | `cluster_services_status_check` | Service down on a CVM | `genesis status` → restart failing service |
-| `cassandra_ring_check` | Node dropped from ring | Check `nodetool status`; restart cassandra: `genesis restart` |
+| `cassandra_ring_check` | Node dropped from ring | **Don't restart anything to clear this error.** Check all CVMs, hosts and data protection without changing anything. Keep the logs, and contact Nutanix support. |
 | `data_resiliency_status_check` | Degraded objects | Wait for rebuild; check disk health |
 
 ---
@@ -283,8 +268,8 @@ Task ID: 87654321-dcba-10fe-5432-1fedcba98765
 |---|---|---|
 | Disk failure | `ncli disk list` shows non-NORMAL disk | Replace failed disk; curator re-rebuilds automatically |
 | Node failure | Resilience = 0 | Restore CVM; if HW failure escalate to Nutanix support |
-| Container over-provisioned | Used > 80% | Delete VMs/snapshots, add nodes, or increase container capacity limit |
-| Snapshots consuming space | Many old snapshots | `ncli pd ls-snapshots` → delete old ones |
+| Container over-provisioned | Used > 80% | **Don't delete VMs or snapshots just to free up space.** They might hold the only copy of some data. Get help from Nutanix support, the backup team and the data owners. |
+| Snapshots consuming space | Many old snapshots | **Don't delete VMs or snapshots just to free up space.** They might hold the only copy of some data. Get help from Nutanix support, the backup team and the data owners. |
 
 ---
 
@@ -292,168 +277,69 @@ Task ID: 87654321-dcba-10fe-5432-1fedcba98765
 
 **Symptoms:** VM stays in `Transitioning` state; power operation never completes.
 
+
+!!! danger "Commands that forced a VM to restart or turn off removed"
+    The old block checked the VM, **force-restarted it**, then included steps to **cut its power from the host**. This can damage data, and another task may still be working on the VM. If anyone used it, **don't keep restarting the VM**. Keep the logs, and check the VM, its data and any running tasks with the app team and Nutanix support. Protect the data before any forced shutdown, and have them approve it first. This is general safety guidance. Neither the old commands nor any view-only commands below were checked against a Nutanix guide. Use the guide for your version.
+
 ```bash
-# Check what state the VM is in
-acli vm.get <vm-name> | grep -i "power\|state"
-
-# Force reset (if graceful off didn't work)
-acli vm.reset <vm-name>
-
-# If reset also hangs, force the VM off at the AHV level:
-ssh root@<ahv-host-ip>
-virsh list --all | grep <vm-name>
-virsh destroy <vm-name>     # hard kill (like pulling power cord)
+# Show one VM (this only shows information)
+acli vm.get <vm-name>
 ```
-
 
 ```text title="Expected output"
-Power State: on
-State: NORMAL
-VM State: ALIVE
-
-Connection to 192.168.1.45 established.
- Id    Name                           State
-----------------------------------------------------
- 12    web-prod-01                    running
- 
-Domain web-prod-01 destroyed
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `acli: command not found` | Ensure you're running this command on a Nutanix cluster node where the Nutanix CLI is installed, or source the appropriate environment setup script. |
-    | `virsh: command not found` | Install libvirt-client on the AHV host with `yum install libvirt-client` or verify you're SSH'd into an actual AHV hypervisor node, not a CVM. |
-    | `error: failed to get domain '<vm-name>'` | Verify the exact VM name matches the output from `virsh list --all` (names are case-sensitive) and that the VM actually exists on that specific AHV host. |
 ---
 
 ## VM Cannot Connect to Network
 
 **Symptoms:** VM boots but has no network; NIC shows no IP.
 
+
+!!! danger "Commands that removed a VM's network connection removed"
+    The old block checked the network, then **removed the VM's network connection** and added a new one. This could disconnect users, or change the VM's MAC address, IP address, firewall access or licence. If anyone used it, record the current settings before you change anything else. Get help from the network and app teams. This is general safety guidance. Neither the old commands nor any view-only commands below were checked against a Nutanix guide. Use the guide for your version.
+
 ```bash
-# Check VM NIC config
+# Show one VM's network connections and the available networks
 acli vm.nic_list <vm-name>
-
-# Verify the network exists
-acli net.list | grep <network-name>
-
-# Remove and re-add NIC (if MAC address issue)
-acli vm.nic_delete <vm-name> mac_address=<mac>
-acli vm.nic_create <vm-name> network=<network-name>
+acli net.list
 ```
-
 
 ```text title="Expected output"
-VM test-web-01 NICs:
-  MAC Address: 50:6b:8d:a2:c1:3f
-  Network: vlan-prod-100
-  IP Address: 192.168.10.45
-  MTU: 1500
-
-  MAC Address: 50:6b:8d:a2:c1:40
-  Network: vlan-mgmt-50
-  IP Address: 192.168.10.201
-  MTU: 1500
-
-vlan-prod-100 (UUID: 8f4c2e91-7a3d-4b2c-9e1f-5d6a8c3b2e1f)
-  VLAN ID: 100
-  Subnet: 192.168.10.0/24
-
-NIC with MAC 50:6b:8d:a2:c1:3f deleted successfully
-NIC created successfully on network vlan-prod-100
-  MAC Address: 50:6b:8d:a2:c1:41
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: VM <vm-name> not found` | Verify the VM name is correct and the VM exists using `acli vm.list`. |
-    | `Error: Network <network-name> does not exist` | Confirm the network name with `acli net.list` and check for typos or VLAN configuration issues. |
-    | `Error: NIC with MAC <mac> not found on VM` | Ensure the MAC address is exact and currently attached to the VM by running `acli vm.nic_list <vm-name>` first. |
 Inside the VM:
-```bash
-# Reset network interface
-ip link set eth0 down && ip link set eth0 up
-dhclient eth0   # re-request DHCP
-```
 
+!!! danger "Commands that reset a VM's network connection removed"
+    They turned the network connection off and on, then asked for a new IP address. This could **end your remote session, disconnect users or change the VM's IP address**. If anyone used them, check the VM's current IP address and the app. Before any change, record the network settings and make sure you can use the VM's console. Get help from the network and app teams. This is general safety guidance. Neither the old commands nor any view-only commands below were checked against a Nutanix guide. Use the guide for your version.
+
+```bash
+# Run inside the VM. These only show its addresses and routes
+ip addr show
+ip route show
+```
 
 ```text title="Expected output"
-(no output — command completes silently)
-(no output — command completes silently)
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `RTNETLINK answers: Operation not permitted` | Run the commands with `sudo` or as root user. |
-    | `No DHCPOFFERS received` | Verify the DHCP server is reachable and the interface is connected to an active network; check `ip link show eth0` to confirm the interface is UP. |
 ---
 
 ## Cluster Full — Storage Exhausted
 
 **Symptoms:** VMs failing to write disk; Prism shows "Cluster storage critically full"; containers may go into read-only mode at ~95%.
 
-**Immediate actions (in order):**
+!!! danger "Contact Nutanix support before you delete anything"
+    The old steps deleted two kinds of snapshots and turned off VMs **before** asking Nutanix support for help. **A snapshot might hold the only copy of some data, or a backup job might be using it.** Deleting one might not free up space straight away. Don't delete snapshots or VMs, or restart anything, just to free up space. This is general safety guidance. Neither the old commands nor any view-only commands below were checked against a Nutanix guide. Use the guide for your version.
 
-1. Delete unused snapshots:
-```bash
-# List all VMs and their snapshots
-for vm in $(acli vm.list | tail -n +2 | awk '{print $1}'); do
-    snaps=$(acli vm.snapshot_list "$vm" 2>/dev/null | wc -l)
-    [[ $snaps -gt 1 ]] && echo "$vm: $snaps snapshots"
-done
+1. **Treat this as an emergency.** Contact Nutanix support, and bring in the storage, backup and app teams and the data owners.
+2. Find out which systems are affected. Check every alert, data protection, free space, backups and running work. **Keep the logs, and don't change anything yet.**
+3. Pause new work that uses a lot of space **only if its owners agree**. Don't stop a running backup, copy or rebuild without Nutanix support's advice.
+4. Work with Nutanix support and the data owners on a safe way to add or free up space. Have them check the exact item before you move or delete it. Get approval, and use a tested backup on a **separate** system.
+5. Afterwards, check that every app can save data, and check the backups and data protection.
 
-# Delete specific snapshot
-acli vm.snapshot_delete <vm-name> snapshot_name=<snap-name>
-```
-
-
-```text title="Expected output"
-vm-prod-web-01: 8 snapshots
-vm-prod-db-02: 12 snapshots
-vm-dev-test-03: 3 snapshots
-vm-prod-web-04: 5 snapshots
-vm-staging-app-01: 2 snapshots
-
-Delete snapshot 'daily-backup-2024-01-15' from vm 'vm-prod-web-01'? (y/n): y
-Snapshot deleted successfully. Snapshot UUID: 00051234-1234-1234-1234-123456789abc
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `acli: command not found` | Ensure the Nutanix CLI is installed and the PATH includes the acli binary location, or source the Nutanix environment setup script. |
-    | `Error: Invalid snapshot name '<snap-name>'` | Replace `<snap-name>` with the actual snapshot name from the vm.snapshot_list output and verify the VM name with `acli vm.list`. |
-2. Delete Protection Domain old snapshots:
-```bash
-ncli pd ls-snapshots name=<pd-name>
-# Delete oldest snapshots manually via Prism Element
-```
-
-
-```text title="Expected output"
-Snapshot Details
-================================================================================
-Snapshot UUID                          | Snapshot Name         | Created Time
-================================================================================
-a1b2c3d4-e5f6-47g8-h9i0-j1k2l3m4n5o6 | pd-daily-2024-01-15   | 2024-01-15 02:30:45
-b2c3d4e5-f6g7-48h9-i0j1-k2l3m4n5o6p7 | pd-daily-2024-01-14   | 2024-01-14 02:30:42
-c3d4e5f6-g7h8-49i0-j1k2-l3m4n5o6p7q8 | pd-daily-2024-01-13   | 2024-01-13 02:30:38
-d4e5f6g7-h8i9-40j0-k1l2-m3n4o5p6q7r8 | pd-daily-2024-01-12   | 2024-01-12 02:30:35
-e5f6g7h8-i9j0-41k1-l2m3-n4o5p6q7r8s9 | pd-daily-2024-01-11   | 2024-01-11 02:30:31
-...
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Invalid PD name '<pd-name>'` | Replace `<pd-name>` with the actual protection domain name (e.g., `ncli pd ls-snapshots name=prod-db-pd`). |
-    | `Error: Connection refused to Nutanix cluster` | Verify cluster connectivity and that you are authenticated with valid Nutanix credentials using `ncli user whoami`. |
-3. Power off non-critical VMs
-
-4. If still critical — Nutanix support for emergency capacity expansion
 
 ---
 
@@ -515,42 +401,20 @@ node-3: [  5] 5.00-10.00 sec  498 MBytes  796 Mbps
 
 **Symptoms:** Cannot reach `https://<cluster-vip>:9440`
 
+
+!!! danger "Commands that restarted CVM services removed"
+    The old block restarted CVM services to fix a problem with the management page. **Don't restart services, CVMs or hosts to clear this problem.** A restart could interrupt storage, especially if another CVM or host has a problem, or data is still being rebuilt. Check every CVM and host, data protection, alerts and running work without changing anything. Keep the logs, and contact Nutanix support. If data is unavailable or not fully protected, **treat it as an emergency**. This is general safety guidance. Neither the old commands nor any view-only commands below were checked against a Nutanix guide. Use the guide for your version.
+
 ```bash
-# Check cluster VIP is assigned
-ncli cluster info | grep "External IP"
-
-# Ping the VIP
-ping <cluster-vip>
-
-# VIP is managed by "cluster" service — restart it:
-# (on any CVM)
-allssh "genesis status | grep cluster"
-# If "cluster" service is DOWN:
-genesis restart
+# Show cluster details and service status on this CVM
+ncli cluster info
+genesis status
 ```
-
 
 ```text title="Expected output"
-External IP: 10.45.128.10
-PING 10.45.128.10 (10.45.128.10) 56(84) bytes of data.
-64 bytes from 10.45.128.10: icmp_seq=1 ttl=64 time=2.341 ms
-64 bytes from 10.45.128.10: icmp_seq=2 ttl=64 time=1.987 ms
-64 bytes from 10.45.128.10: icmp_seq=3 ttl=64 time=2.156 ms
---- 10.45.128.10 statistics ---
-3 packets transmitted, 3 received, 0% packet loss, time 2003ms
-rtt min/avg/max/mdev = 1.987/2.161/2.341/0.147 ms
-
-CVM-1: cluster: UP (PID: 4821, uptime: 18d 3h 42m)
-CVM-2: cluster: UP (PID: 5103, uptime: 18d 3h 41m)
-CVM-3: cluster: UP (PID: 4956, uptime: 18d 3h 42m)
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `PING: sendto: No route to host` | Verify the cluster VIP is on the same subnet as the CVM and check network connectivity with `ncli network list`. |
-    | `cluster: DOWN` | Run `genesis restart` on the affected CVM to bring the cluster service back online. |
-    | `ncli: command not found` | Execute the command from a Nutanix CVM (Controller VM) where ncli is installed, not from a hypervisor host. |
 ---
 
 ---

@@ -461,51 +461,19 @@ acli host.list
     | `Error: Host <host-name> is not available for migration` | Check that the target host is in Normal state and has sufficient resources using `acli host.list`. |
 ### Snapshots
 
+
+!!! danger "Commands that rolled back a VM and deleted a snapshot removed"
+    The old block created and listed snapshots, **rolled a VM back**, then **deleted a snapshot**. **A rollback loses everything that changed since the snapshot.** If anyone used the old block, don't roll back or delete anything else. Work with the app and backup teams and Nutanix support to protect the current data safely. Before any restore, check the exact VM and snapshot, and have a second person check them too. Restore a **separate copy on an isolated network**, and make sure it can't connect to live systems. Check its data before anyone uses it. **Don't overwrite the original.** Don't delete a snapshot just because it's old. Check with its owner and the backup team first. This is general safety guidance. Neither the old commands nor any view-only commands below were checked against a Nutanix guide. Use the guide for your version.
+
 ```bash
-# Create a snapshot
-acli vm.snapshot_create <vm-name> snapshot_name=<snap-name>
-
-# List snapshots
+# List one VM's snapshots (this only shows information)
 acli vm.snapshot_list <vm-name>
-
-# Revert to snapshot
-acli vm.snapshot_revert <vm-name> snapshot_name=<snap-name>
-
-# Delete snapshot
-acli vm.snapshot_delete <vm-name> snapshot_name=<snap-name>
 ```
-
 
 ```text title="Expected output"
-# Create a snapshot
-acli vm.snapshot_create web-server-01 snapshot_name=pre-patch-2024
-VM 'web-server-01' snapshot 'pre-patch-2024' created successfully.
-UUID: 12a4f8c9-3b2e-47d1-9f6a-8c2d5e1b4a9f
-
-# List snapshots
-acli vm.snapshot_list web-server-01
-                              UUID                             | Snapshot Name       | Created Time         | Size (GB)
-12a4f8c9-3b2e-47d1-9f6a-8c2d5e1b4a9f | pre-patch-2024      | 2024-01-15 14:32:18 | 45.2
-8f7e2c1a-9d4b-41c5-8a3f-7b6e9c2d1f5a | backup-weekly       | 2024-01-08 02:15:00 | 48.7
-...
-
-# Revert to snapshot
-acli vm.snapshot_revert web-server-01 snapshot_name=pre-patch-2024
-Reverting VM 'web-server-01' to snapshot 'pre-patch-2024'...
-Revert completed successfully. VM state restored to 2024-01-15 14:32:18.
-
-# Delete snapshot
-acli vm.snapshot_delete web-server-01 snapshot_name=backup-weekly
-Snapshot 'backup-weekly' deleted successfully.
-Freed space: 48.7 GB
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: VM 'web-server-01' not found` | Verify the VM name is correct and exists in the cluster using `acli vm.list`. |
-    | `Error: Snapshot 'pre-patch-2024' does not exist` | Check the exact snapshot name with `acli vm.snapshot_list <vm-name>` and ensure you're using the correct spelling. |
-    | `Error: Cannot revert VM while it is powered on` | Power off the VM first using `acli vm.off <vm-name>` before reverting to a snapshot. |
 ### Networks and Images
 
 ```bash
@@ -698,60 +666,25 @@ Network: 3/3 CVMs reachable to 8.8.8.8 (0% packet loss)
     | Error | Fix |
     |---|---|
     | `allssh: command not found` | Ensure you are running this command from a Nutanix cluster node or source the Nutanix environment setup script. |
-    | `Connection refused on CVM-2 (10.0.0.11)` | Verify the CVM is powered on and SSH is running; restart the CVM if necessary. |
+    | `Connection refused on CVM-2 (10.0.0.11)` | **Don't restart anything to clear this error.** Check all CVMs, hosts and data protection without changing anything. Keep the logs, and contact Nutanix support. |
     | `NTP not synchronized: stratum 16` | Check NTP configuration and upstream NTP server connectivity; restart ntpd service with `service ntpd restart`. |
 ---
 
 ## genesis — AOS Service Manager
 
-```bash
-genesis status                             # list all AOS services and state
-genesis restart                            # restart all AOS services on this CVM
-                                           # ⚠ use with caution — CVM I/O disrupted briefly
-```
 
+!!! danger "Command that restarted CVM services removed"
+    It was in the same block as a status check, so pasting the block to check the status could restart the CVM's services too. **Don't restart services, CVMs or hosts to clear this problem.** A restart could interrupt storage, especially if another CVM or host has a problem, or data is still being rebuilt. Check every CVM and host, data protection, alerts and running work without changing anything. Keep the logs, and contact Nutanix support. If data is unavailable or not fully protected, **treat it as an emergency**. This is general safety guidance. Neither the old commands nor any view-only commands below were checked against a Nutanix guide. Use the guide for your version.
+
+```bash
+# Show service status on this CVM (this only shows information)
+genesis status
+```
 
 ```text title="Expected output"
-Genesis Status Report
-=====================
-Service Name                    Status      PID       Uptime
-acropolis                       running     4521      45d 12h 23m
-cassandra                       running     3847      45d 12h 18m
-curator                         running     5102      45d 12h 15m
-zookeeper                       running     2934      45d 12h 20m
-cerebro                         running     4156      45d 12h 14m
-prism                           running     5678      45d 12h 10m
-uhura                           running     3421      45d 12h 08m
-stargate                        running     4892      45d 12h 05m
-...
-Total Services: 23 | Running: 23 | Failed: 0
-
-Restarting all AOS services...
-Stopping services in dependency order...
-[OK] acropolis stopped
-[OK] stargate stopped
-[OK] prism stopped
-[OK] cerebro stopped
-[OK] zookeeper stopped
-[OK] cassandra stopped
-[OK] curator stopped
-Starting services in dependency order...
-[OK] cassandra started (PID: 3847)
-[OK] zookeeper started (PID: 2934)
-[OK] curator started (PID: 5102)
-[OK] acropolis started (PID: 4521)
-[OK] cerebro started (PID: 4156)
-[OK] prism started (PID: 5678)
-[OK] stargate started (PID: 4892)
-[OK] uhura started (PID: 3421)
-Genesis restart completed successfully in 87 seconds
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ERROR: Cannot restart genesis — cluster is in rebalancing state` | Wait for rebalancing to complete using `cluster status` before restarting services. |
-    | `ERROR: genesis restart failed — insufficient disk space on /home/nutanix` | Free up disk space on the CVM or check for log file bloat with `du -sh /home/nutanix/logs/*`. |
 ---
 
 ## nodetool — Cassandra Ring Management

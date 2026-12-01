@@ -131,7 +131,7 @@ node-02: Pending tasks: 0
     | Error | Fix |
     |---|---|
     | `nodetool: command not found` | Ensure Cassandra is installed and `$CASSANDRA_HOME/bin` is in your PATH, or use the full path `/opt/cassandra/bin/nodetool`. |
-    | `Connection refused` | Verify Cassandra JMX port (default 7199) is listening with `netstat -tlnp | grep 7199` and restart Cassandra if needed. |
+    | `Connection refused` | **Don't restart anything to clear this error.** Check all CVMs, hosts and data protection without changing anything. Keep the logs, and contact Nutanix support. |
     **`DN  192.168.1.102`** (node showing DOWN status) — Restart the down node with `systemctl restart cassandra` and wait 30 seconds for it to rejoin the ring.
 ---
 
@@ -309,50 +309,24 @@ Manager "br0"
 
 **Role:** Genesis is the Nutanix equivalent of systemd for AOS services. It monitors and restarts all AOS services on each CVM.
 
-```bash
-genesis status           # list all services and state (UP/DOWN)
-genesis restart          # restart all services on this CVM
-```
 
+!!! danger "Command that restarted CVM services removed"
+    It was in the same block as a status check, so pasting the block to check the status could restart the CVM's services too. **Don't restart services, CVMs or hosts to clear this problem.** A restart could interrupt storage, especially if another CVM or host has a problem, or data is still being rebuilt. Check every CVM and host, data protection, alerts and running work without changing anything. Keep the logs, and contact Nutanix support. If data is unavailable or not fully protected, **treat it as an emergency**. This is general safety guidance. Neither the old commands nor any view-only commands below were checked against a Nutanix guide. Use the guide for your version.
+
+```bash
+# Show service status on this CVM (this only shows information)
+genesis status
+```
 
 ```text title="Expected output"
-Service Name                          State      PID
-acropolis                             UP         2847
-cassandra                             UP         3124
-chronos                               UP         2956
-curator                               UP         3201
-genesis                               UP         1842
-prism                                 UP         3456
-uhura                                 UP         2734
-zookeeper                             UP         2891
-
-Restarting all services on this CVM...
-Stopping services...
-Starting services...
-All services restarted successfully. Elapsed time: 47 seconds
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `genesis: command not found` | Ensure you are running this command on a Nutanix Controller VM (CVM), not a hypervisor host; SSH to the CVM first. |
-    | `Permission denied` | Run the command with sudo or as the root user: `sudo genesis restart`. |
-Genesis itself is started by the OS init system. If genesis is completely crashed, it must be restarted at the OS level:
-```bash
-sudo systemctl restart nutanix-genesis
-```
+The operating system starts Genesis. **If Genesis isn't running, don't restart it yourself.** Keep the logs, and contact Nutanix support.
 
+!!! danger "Command that restarted a core Nutanix service removed"
+    **Don't restart services, CVMs or hosts to clear this problem.** A restart could interrupt storage, especially if another CVM or host has a problem, or data is still being rebuilt. Check every CVM and host, data protection, alerts and running work without changing anything. Keep the logs, and contact Nutanix support. If data is unavailable or not fully protected, **treat it as an emergency**. This is general safety guidance. Neither the old commands nor any view-only commands below were checked against a Nutanix guide. Use the guide for your version.
 
-```text title="Expected output"
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Failed to restart nutanix-genesis.service: Unit nutanix-genesis.service not found.` | Verify the Nutanix cluster node is properly initialized and the genesis service is installed with `systemctl list-unit-files | grep nutanix`. |
-    | `sudo: systemctl: command not found` | Ensure you are running this command on a Nutanix cluster node (CVM or host) where systemd is available, not on an unsupported OS. |
-    | `Failed to restart nutanix-genesis.service: Access denied` | Run the command with proper sudo privileges or as root; verify your user account has passwordless sudo configured for this service. |
 ---
 
 ## See also

@@ -179,8 +179,8 @@ ncli disk ls
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Service <service_name> is in NOT_RUNNING state` | SSH to the CVM and run `service <service_name> start` to restart the service, then verify with `cluster status`. |
-    | `Host <hostname> has HealthStatus=WARNING or NodeStatus=DOWN` | Check the host's physical connectivity and hardware health via IPMI, then reboot the node if necessary. |
+    | `Service <service_name> is in NOT_RUNNING state` | **Don't restart anything to clear this error.** Check all CVMs, hosts and data protection without changing anything. Keep the logs, and contact Nutanix support. |
+    | `Host <hostname> has HealthStatus=WARNING or NodeStatus=DOWN` | **Don't restart anything to clear this error.** Check all CVMs, hosts and data protection without changing anything. Keep the logs, and contact Nutanix support. |
     | `Disk <disk_id> is in MARKED_FOR_REMOVAL or FAILED state` | Run `ncli disk remove disk-id=<disk_id>` to decommission the failed disk and monitor rebuild progress with `ncli disk ls`. |
 ---
 

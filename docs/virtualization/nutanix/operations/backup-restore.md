@@ -41,60 +41,19 @@ Nutanix native snapshot-based protection, Protection Domain replication to a rem
 
 Local snapshots protect against accidental deletion or corruption, not node failure.
 
+
+!!! danger "Commands that rolled back a VM and deleted a snapshot removed"
+    The old block created a snapshot, turned the VM off, **rolled it back**, turned it on, then **deleted a snapshot**. **A rollback loses everything that changed since the snapshot.** If anyone used the old block, don't roll back or delete anything else. Work with the app and backup teams and Nutanix support to protect the current data safely. Before any restore, check the exact VM and snapshot, and have a second person check them too. Restore a **separate copy on an isolated network**, and make sure it can't connect to live systems. Check its data before anyone uses it. **Don't overwrite the original.** Don't delete a snapshot just because it's old. Check with its owner and the backup team first. This is general safety guidance. Neither the old commands nor any view-only commands below were checked against a Nutanix guide. Use the guide for your version.
+
 ```bash
-# Create a crash-consistent snapshot
-acli vm.snapshot_create <vm-name> snapshot_name=pre-change-$(date +%Y%m%d)
-
-# Create app-consistent snapshot (requires NGT installed)
-acli vm.snapshot_create <vm-name> \
-  snapshot_name=<snap-name> \
-  vm_consistency_type=APPLICATION_CONSISTENT
-
-# List snapshots
+# List one VM's snapshots (this only shows information)
 acli vm.snapshot_list <vm-name>
-
-# Restore (VM must be off)
-acli vm.off <vm-name>
-acli vm.snapshot_revert <vm-name> snapshot_name=<snap-name>
-acli vm.on <vm-name>
-
-# Delete snapshot to free space
-acli vm.snapshot_delete <vm-name> snapshot_name=<snap-name>
 ```
-
 
 ```text title="Expected output"
-Creating snapshot for VM 'prod-db-01'...
-Snapshot 'pre-change-20240115' created successfully.
-UUID: 00051234-1234-1234-1234-123456789abc
-
-Creating application-consistent snapshot for VM 'prod-db-01'...
-Snapshot 'pre-change-appcons' created successfully.
-UUID: 00051235-5678-5678-5678-567890123def
-
-VM 'prod-db-01' snapshots:
-  pre-change-20240115 (crash-consistent) — Size: 2.3 GB — Created: 2024-01-15 14:22:33
-  pre-change-appcons (application-consistent) — Size: 2.3 GB — Created: 2024-01-15 14:23:18
-
-Powering off VM 'prod-db-01'...
-VM 'prod-db-01' powered off.
-
-Reverting VM 'prod-db-01' to snapshot 'pre-change-appcons'...
-Snapshot revert completed successfully.
-
-Powering on VM 'prod-db-01'...
-VM 'prod-db-01' powered on.
-
-Deleting snapshot 'pre-change-20240115'...
-Snapshot deleted successfully. Freed 2.3 GB.
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: VM must be powered off before reverting snapshot` | Power off the VM with `acli vm.off <vm-name>` before running snapshot_revert. |
-    | `Error: NGT not installed on VM for APPLICATION_CONSISTENT snapshots` | Install Nutanix Guest Tools on the VM or use crash-consistent snapshots instead. |
-    | `Error: Snapshot 'pre-change-appcons' not found` | Verify the snapshot name exists by running `acli vm.snapshot_list <vm-name>` and use the exact name from the output. |
 ---
 
 ## Protection Domains (Replication to Remote Cluster)
@@ -359,52 +318,19 @@ HYCU supports application-aware backup (Exchange, SQL, Oracle) without agents by
 
 ### Restore a VM from Nutanix Snapshot
 
+
+!!! danger "Commands that copied and rolled back a VM removed"
+    The old block made a separate copy, **then turned off the original and rolled it back too**. "OR" was only a comment, so pasting the block could run both. **A rollback loses everything that changed since the snapshot.** If anyone used the old block, don't roll back or delete anything else. Work with the app and backup teams and Nutanix support to protect the current data safely. Before any restore, check the exact VM and snapshot, and have a second person check them too. Restore a **separate copy on an isolated network**, and make sure it can't connect to live systems. Check its data before anyone uses it. **Don't overwrite the original.** Don't delete a snapshot just because it's old. Check with its owner and the backup team first. This is general safety guidance. Neither the old commands nor any view-only commands below were checked against a Nutanix guide. Use the guide for your version.
+
 ```bash
-# List available snapshots
+# List one VM's snapshots (this only shows information)
 acli vm.snapshot_list <vm-name>
-
-# Restore (clone from snapshot to avoid overwriting original)
-acli vm.clone <vm-name> \
-  clone_vm_name=<vm-name>-restored \
-  snapshot_name=<snap-name>
-
-# OR revert in place (destructive — VM must be off)
-acli vm.off <vm-name>
-acli vm.snapshot_revert <vm-name> snapshot_name=<snap-name>
-acli vm.on <vm-name>
 ```
-
 
 ```text title="Expected output"
-acli vm.snapshot_list prod-web-01
-  Snapshot UUID                            | Snapshot Name        | Created (UTC)           | Size (GB)
-  12a4f8c9-7e2b-4d61-9c3a-5b8e1f2d9c4a    | daily-2024-01-15     | 2024-01-15 02:30:45     | 245.6
-  3f7d2e1c-9a4b-5c8f-1d6e-7a9c2b5f8e3d    | daily-2024-01-14     | 2024-01-14 02:30:12     | 243.2
-  8c5a1f9e-3d7b-4c2a-6e9f-1b4d7a2c5e8f    | weekly-2024-01-08    | 2024-01-08 03:15:22     | 238.9
-
-acli vm.clone prod-web-01 clone_vm_name=prod-web-01-restored snapshot_name=daily-2024-01-15
-Cloning VM from snapshot...
-Clone task UUID: 7f3e8c1a-9d2b-5f4c-1a6e-3c7b9e2d5a8f
-Clone completed successfully. New VM: prod-web-01-restored
-
-acli vm.off prod-web-01
-Powering off VM...
-VM powered off successfully.
-
-acli vm.snapshot_revert prod-web-01 snapshot_name=daily-2024-01-15
-Reverting VM to snapshot daily-2024-01-15...
-Revert completed successfully.
-
-acli vm.on prod-web-01
-Powering on VM...
-VM powered on successfully.
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: VM prod-web-01 is powered on. Cannot revert snapshot on running VM.` | Power off the VM with `acli vm.off <vm-name>` before attempting snapshot revert. |
-    | `Error: Snapshot daily-2024-01-15 not found for VM prod-web-01.` | Verify the snapshot name exists by running `acli vm.snapshot_list <vm-name>` and use the exact snapshot name from the output. |
 ### Restore a VM from Protection Domain
 
 

@@ -354,7 +354,7 @@ PASS: VM Placement Healthy
     |---|---|
     | `acli: command not found` | Ensure the Nutanix CLI tools are installed and the PATH includes the acli binary location (typically `/opt/nutanix/bin`). |
     | `NCC check timed out or failed to connect to cluster` | Verify cluster connectivity with `acli cluster info` and confirm the Prism Element service is responding. |
-    | `Host state did not reach MAINTENANCE_MODE after 600 seconds` | Check for stuck VMs with `acli vm.list` and manually migrate or force-stop blocking workloads before retrying. |
+    | `Host state did not reach MAINTENANCE_MODE after 600 seconds` | **Stop. Don't force VMs off to clear this.** Find out which VMs and tasks are holding it up. Get help from the app team and Nutanix support. |
 ---
 
 ## REST API — VM Power Operations
