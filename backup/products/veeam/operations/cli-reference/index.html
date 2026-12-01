@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Veeam — CLI Reference", "url": "https://chrisanastasiadis.com/backup/products/veeam/operations/cli-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "CLI Reference reference covering Backup Infrastructure Topology, Sessions & History, Restore Points, VM Restore, Infrastructure and 1 more sections.", "dateModified": "2026-11-29", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Veeam — CLI Reference", "url": "https://chrisanastasiadis.com/backup/products/veeam/operations/cli-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "CLI Reference reference covering Backup Infrastructure Topology, Sessions & History, Restore Points, VM Restore, Infrastructure and 1 more sections.", "dateModified": "2026-12-01", "datePublished": "2026-05-06"}</script>
   
 
   
@@ -7907,17 +7907,11 @@ CLI Reference reference covering Backup Infrastructure Topology, Sessions & Hist
 </code></pre></div>
 <hr />
 <h2 id="vm-restore">VM Restore<a class="headerlink" href="#vm-restore" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">Restore commands removed: never use them as a test</p>
+<p>One restore labelled "DR test" could overwrite the live VM. The Instant Recovery example didn't use an isolated network. <strong>Don't use saved copies.</strong> See <a href="../backup-restore/#restore-type-decision-tree">Backup and Restore</a>, then use Veeam's guide for your exact version. The command below only finds the newest restore point. It doesn't prove that it's the right one. This is a general safety rule, not a vendor procedure.</p>
+</div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">$rp</span> <span class="p">=</span> <span class="nb">Get-VBRRestorePoint</span> <span class="n">-Name</span> <span class="s2">"vm01"</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">CreationTime</span> <span class="n">-Descending</span> <span class="p">|</span> <span class="nb">Select </span><span class="n">-First</span> <span class="n">1</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c"># Instant VM Recovery to an ESXi host (-Server is mandatory)</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="nv">$esxi</span> <span class="p">=</span> <span class="nb">Get-VBRServer</span> <span class="n">-Name</span> <span class="s2">"&lt;esxi-host&gt;"</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nb">Start-VBRInstantRecovery</span> <span class="n">-RestorePoint</span> <span class="nv">$rp</span> <span class="n">-Server</span> <span class="nv">$esxi</span> <span class="n">-Reason</span> <span class="s2">"DR test"</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c"># Full VM restore to the original location</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="nb">Start-VBRRestoreVM</span> <span class="n">-RestorePoint</span> <span class="nv">$rp</span> <span class="n">-ToOriginalLocation</span> <span class="n">-Reason</span> <span class="s2">"DR test"</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c"># File-level restore (Windows)</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="nb">Start-VBRWindowsFileRestore</span> <span class="n">-RestorePoint</span> <span class="nv">$rp</span>
 </code></pre></div>
 <hr />
 <h2 id="infrastructure">Infrastructure<a class="headerlink" href="#infrastructure" title="Permanent link">&para;</a></h2>
@@ -7977,7 +7971,7 @@ CLI Reference reference covering Backup Infrastructure Topology, Sessions & Hist
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 01:52:41 UTC"><span class="timeago" datetime="2026-12-01T01:52:41+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 01:52:41 UTC">2026-12-01</span>
   </span>
 
     

@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Conditional Access", "url": "https://chrisanastasiadis.com/cloud/azure/identity/conditional-access/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Conditional Access (CA) policies are the enforcement engine of Zero Trust in Microsoft Entra ID. They evaluate signals (user, location, device, app, risk)...", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Conditional Access", "url": "https://chrisanastasiadis.com/cloud/azure/identity/conditional-access/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Conditional Access (CA) policies are the enforcement engine of Zero Trust in Microsoft Entra ID. They evaluate signals (user, location, device, app, risk)...", "dateModified": "2026-12-01", "datePublished": "2026-05-05"}</script>
   
 
   
@@ -8353,9 +8353,14 @@ Conditional Access (CA) policies are the enforcement engine of Zero Trust in Mic
 </div>
 
 <h2 id="conditional-access-evaluation-flow">Conditional Access Evaluation Flow<a class="headerlink" href="#conditional-access-evaluation-flow" title="Permanent link">&para;</a></h2>
-<p><img alt="Conditional Access Evaluation Flow diagram: Sign-in Attempt, Signals Evaluated user · location · device · app · risk, All matching CA policies evaluated, block" src="kroki-generated-cac420e6-e5c4-36d0-a7f9-ef33477bd9e5.svg" /></p>
+<p><img alt="Conditional Access Evaluation Flow diagram: Sign-in starts, Phase 2: check every enabled policy that applies, Does any of them block access?, Access is blocked" src="kroki-generated-9c5755f4-b9b8-35a4-ac8b-b159dfdb12a3.svg" /></p>
+<p><em>Simplified. Report-only policies are checked in phase 1 but aren't enforced. Every policy that applies must be satisfied. Source: <a href="https://learn.microsoft.com/entra/identity/conditional-access/concept-conditional-access-policies">Microsoft: build a Conditional Access policy</a>.</em></p>
 <h2 id="ca-policy-creation">CA Policy Creation<a class="headerlink" href="#ca-policy-creation" title="Permanent link">&para;</a></h2>
 <p>Conditional Access policies are primarily managed through the Entra ID portal or Microsoft Graph API. The <code>az</code> CLI covers some operations via the <code>az ad</code> extension and <code>az rest</code>.</p>
+<div class="admonition danger">
+<p class="admonition-title">These policies can lock everyone out</p>
+<p>The example below applies to <strong>all users</strong>, and the command after it turns a policy on. Before you turn one on, exclude your emergency access accounts and test that they can sign in. Check the report-only results, test with a small group, and have an approved way to undo the change. This is a general safety rule.</p>
+</div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># List all Conditional Access policies via Microsoft Graph</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>rest<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--method<span class="w"> </span>GET<span class="w"> </span><span class="se">\</span>
@@ -8809,7 +8814,7 @@ Conditional Access (CA) policies are the enforcement engine of Zero Trust in Mic
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 01:52:41 UTC"><span class="timeago" datetime="2026-12-01T01:52:41+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 01:52:41 UTC">2026-12-01</span>
   </span>
 
     

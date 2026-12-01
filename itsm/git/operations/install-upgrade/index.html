@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Git — Install and Upgrade", "url": "https://chrisanastasiadis.com/itsm/git/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Git — Install and Upgrade", "url": "https://chrisanastasiadis.com/itsm/git/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-01", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -7991,99 +7991,11 @@
 </tbody>
 </table>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># 1. Stop GitLab</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>sudo<span class="w"> </span>gitlab-ctl<span class="w"> </span>stop
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="c1"># 2. Install previous package version</span>
-<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>gitlab-ee<span class="o">=</span>&lt;previous-version&gt;
-<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a>
-<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a><span class="c1"># 3. Restore database from backup</span>
-<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a>sudo<span class="w"> </span>gitlab-backup<span class="w"> </span>restore<span class="w"> </span><span class="nv">BACKUP</span><span class="o">=</span>&lt;timestamp_label&gt;
-<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a>
-<a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a><span class="c1"># 4. Restore configuration</span>
-<a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a>sudo<span class="w"> </span>cp<span class="w"> </span>/secure/gitlab-secrets.json<span class="w"> </span>/etc/gitlab/
-<a id="__codelineno-18-12" name="__codelineno-18-12" href="#__codelineno-18-12"></a>sudo<span class="w"> </span>cp<span class="w"> </span>/secure/gitlab.rb<span class="w"> </span>/etc/gitlab/
-<a id="__codelineno-18-13" name="__codelineno-18-13" href="#__codelineno-18-13"></a>
-<a id="__codelineno-18-14" name="__codelineno-18-14" href="#__codelineno-18-14"></a><span class="c1"># 5. Reconfigure and restart</span>
-<a id="__codelineno-18-15" name="__codelineno-18-15" href="#__codelineno-18-15"></a>sudo<span class="w"> </span>gitlab-ctl<span class="w"> </span>reconfigure
-<a id="__codelineno-18-16" name="__codelineno-18-16" href="#__codelineno-18-16"></a>sudo<span class="w"> </span>gitlab-ctl<span class="w"> </span>restart
-<a id="__codelineno-18-17" name="__codelineno-18-17" href="#__codelineno-18-17"></a>
-<a id="__codelineno-18-18" name="__codelineno-18-18" href="#__codelineno-18-18"></a><span class="c1"># 6. Verify</span>
-<a id="__codelineno-18-19" name="__codelineno-18-19" href="#__codelineno-18-19"></a>sudo<span class="w"> </span>gitlab-rake<span class="w"> </span>gitlab:check<span class="w"> </span><span class="nv">SANITIZE</span><span class="o">=</span><span class="nb">true</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>ok: run: alertmanager: (pid 12847) 0s
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>ok: run: gitaly: (pid 12851) 1s
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>ok: run: gitlab-workhorse: (pid 12849) 0s
-<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>ok: run: logrotate: (pid 12853) 1s
-<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>ok: run: nginx: (pid 12850) 0s
-<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>ok: run: postgres: (pid 12848) 0s
-<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a>ok: run: redis: (pid 12852) 0s
-<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a>ok: run: sidekiq: (pid 12854) 2s
-<a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a>Setting up gitlab-ee (14.10.5-ee.0) ...
-<a id="__codelineno-19-10" name="__codelineno-19-10" href="#__codelineno-19-10"></a>Restoring database from backup 1687432891_2023_06_21_14.10.5-ee_gitlab_backup.tar...
-<a id="__codelineno-19-11" name="__codelineno-19-11" href="#__codelineno-19-11"></a>Unpacking backup...
-<a id="__codelineno-19-12" name="__codelineno-19-12" href="#__codelineno-19-12"></a>Restoring database...
-<a id="__codelineno-19-13" name="__codelineno-19-13" href="#__codelineno-19-13"></a>[DONE]
-<a id="__codelineno-19-14" name="__codelineno-19-14" href="#__codelineno-19-14"></a>Restoring uploads...
-<a id="__codelineno-19-15" name="__codelineno-19-15" href="#__codelineno-19-15"></a>[DONE]
-<a id="__codelineno-19-16" name="__codelineno-19-16" href="#__codelineno-19-16"></a>Restoring repositories...
-<a id="__codelineno-19-17" name="__codelineno-19-17" href="#__codelineno-19-17"></a>[DONE]
-<a id="__codelineno-19-18" name="__codelineno-19-18" href="#__codelineno-19-18"></a>gitlab-secrets.json restored to /etc/gitlab/
-<a id="__codelineno-19-19" name="__codelineno-19-19" href="#__codelineno-19-19"></a>gitlab.rb restored to /etc/gitlab/
-<a id="__codelineno-19-20" name="__codelineno-19-20" href="#__codelineno-19-20"></a>Running reconfigure...
-<a id="__codelineno-19-21" name="__codelineno-19-21" href="#__codelineno-19-21"></a>gitlab Reconfigured!
-<a id="__codelineno-19-22" name="__codelineno-19-22" href="#__codelineno-19-22"></a>ok: run: alertmanager: (pid 12901) 0s
-<a id="__codelineno-19-23" name="__codelineno-19-23" href="#__codelineno-19-23"></a>ok: run: gitaly: (pid 12905) 1s
-<a id="__codelineno-19-24" name="__codelineno-19-24" href="#__codelineno-19-24"></a>ok: run: gitlab-workhorse: (pid 12903) 0s
-<a id="__codelineno-19-25" name="__codelineno-19-25" href="#__codelineno-19-25"></a>ok: run: nginx: (pid 12904) 0s
-<a id="__codelineno-19-26" name="__codelineno-19-26" href="#__codelineno-19-26"></a>ok: run: postgres: (pid 12902) 0s
-<a id="__codelineno-19-27" name="__codelineno-19-27" href="#__codelineno-19-27"></a>ok: run: redis: (pid 12906) 0s
-<a id="__codelineno-19-28" name="__codelineno-19-28" href="#__codelineno-19-28"></a>ok: run: sidekiq: (pid 12907) 2s
-<a id="__codelineno-19-29" name="__codelineno-19-29" href="#__codelineno-19-29"></a>Checking GitLab Shell ... ok
-<a id="__codelineno-19-30" name="__codelineno-19-30" href="#__codelineno-19-30"></a>Checking Gitaly ... ok
-<a id="__codelineno-19-31" name="__codelineno-19-31" href="#__codelineno-19-31"></a>Checking Postgres ... ok
-<a id="__codelineno-19-32" name="__codelineno-19-32" href="#__codelineno-19-32"></a>Checking Redis ... ok
-<a id="__codelineno-19-33" name="__codelineno-19-33" href="#__codelineno-19-33"></a>Checking RabbitMQ ... ok
-<a id="__codelineno-19-34" name="__codelineno-19-34" href="#__codelineno-19-34"></a>Checking Elasticsearch ... ok
-<a id="__codelineno-19-35" name="__codelineno-19-35" href="#__codelineno-19-35"></a>Checking GitLab API ... ok
-<a id="__codelineno-19-36" name="__codelineno-19-36" href="#__codelineno-19-36"></a>Checking GitLab includes API ... ok
-<a id="__codelineno-19-37" name="__codelineno-19-37" href="#__codelineno-19-37"></a>Checking GitLab Shell API ... ok
-<a id="__codelineno-19-38" name="__codelineno-19-38" href="#__codelineno-19-38"></a>System information
-<a id="__codelineno-19-39" name="__codelineno-19-39" href="#__codelineno-19-39"></a>System uptime ... 45 days
-<a id="__codelineno-19-40" name="__codelineno-19-40" href="#__codelineno-19-40"></a>Active users ... 287
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>BACKUP=&lt;timestamp_label&gt; does not exist</code></td>
-<td>Verify the backup filename exists in /var/opt/gitlab/backups/ using <code>ls -la /var/opt/gitlab/backups/</code> and use the correct timestamp.</td>
-</tr>
-<tr>
-<td><code>FATAL: permission denied for database "gitlabhq_production"</code></td>
-<td>Ensure the postgres user has proper permissions by running <code>sudo gitlab-ctl reconfigure</code> before restore, or check that the backup was created from the same GitLab version.</td>
-</tr>
-<tr>
-<td><code>ERROR: pg_restore: [archiver] unsupported version number in file header</code></td>
-<td>Confirm the backup file is not corrupted and matches the target GitLab version; download a fresh backup if necessary.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Downgrade and restore commands removed</p>
+<p>A restore or rollback can erase everything added since the backup or snapshot was taken. The GitLab steps installed an older version and restored over the live data. The GitHub Enterprise Server downgrade command wasn't verified. <strong>Don't use saved copies.</strong> Use the guide for your exact product and version, and contact the vendor first. This is a general safety rule, not a vendor procedure.</p>
 </div>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="c1"># GHES supports rollback to previous upgrade package if within the same minor version</span>
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>ssh<span class="w"> </span>-p<span class="w"> </span><span class="m">122</span><span class="w"> </span>admin@github.example.com<span class="w"> </span><span class="s2">"ghe-upgrade --allow-downgrade /home/admin/ghes-3.12.5.pkg"</span>
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>
-<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a><span class="c1"># For major version rollback — restore from backup-utils snapshot</span>
-<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a>/opt/github-backup-utils/bin/ghe-restore<span class="w"> </span>-s<span class="w"> </span>/backup/ghes/&lt;snapshot-dir&gt;<span class="w"> </span>github-restored.example.com
-</code></pre></div>
-<img alt="Git — Install and Upgrade diagram: ASSESS, Tune config Adjust resources, ROLLBACK, Reinstall previous package version, Full restore from pre-upgrade backup" src="kroki-generated-69b4f059-b6e8-309e-a2c8-0c62dd1a2134.svg" /></p>
+<p><img alt="Git — Install and Upgrade diagram: A change, upgrade or system has failed, Stop making changes Record the errors and what&#x27;s affected" src="kroki-generated-99e7f78d-3c89-3416-a600-088fcd581c56.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Access:</strong> Admin credentials on all affected systems</li>
@@ -8126,7 +8038,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 01:52:41 UTC"><span class="timeago" datetime="2026-12-01T01:52:41+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 01:52:41 UTC">2026-12-01</span>
   </span>
 
     
