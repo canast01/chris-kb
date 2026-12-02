@@ -31,7 +31,7 @@ AWS CLI commands for EVS cluster and host management, PowerCLI for vSphere opera
 | List hosts in environment | `aws evs list-environment-hosts --environment-id env-xxx --output table` |
 | Show one host (there is no get-host command) | `aws evs list-environment-hosts --environment-id env-xxx --query "environmentHosts[?hostName=='esxi-host-05']"` |
 | Add a host | `aws evs create-environment-host --environment-id env-xxx --host hostName=esxi-host-05,keyName=my-key,instanceType=i4i.metal` |
-| Remove a host | `aws evs delete-environment-host --environment-id env-xxx --host-name esxi-host-05` |
+| Remove a host | **Decommission it in SDDC Manager first.** See [delete-environment-host](#delete-environment-host) |
 | List environment VLANs | `aws evs list-environment-vlans --environment-id env-xxx` |
 | List VCF/ESX versions and instance types | `aws evs get-versions` |
 | Create new environment | `aws evs create-environment --cli-input-json file://evs-env.json` |
@@ -328,20 +328,10 @@ Get-VsanResyncDashboard -Cluster (Get-Cluster "EVS-Management-Cluster") | `
 
 ### vMotion and Maintenance Mode
 
-```powershell
-# Move VM to a specific host (vMotion)
-Move-VM -VM "myvm" -Destination (Get-VMHost "evs-host-02.vcf.internal")
+!!! danger "Maintenance mode commands removed"
+    A comment said the command did **vSAN full data evacuation**, but `-Evacuate` moves VMs. **It doesn't set how vSAN data is moved.** Another command moved every VM on a host. Amazon EVS clusters use vSAN, so the wrong choice could make data unavailable. If a change may have started, don't repeat or undo it. Check vSAN health and every VM in vCenter, and contact the VMware team and Broadcom support. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. The safety steps are general guidance.
 
-# Move all VMs from a host to the cluster (DRS-based placement)
-$src = Get-VMHost "evs-host-01.vcf.internal"
-Get-VM -Location $src | Move-VM -Destination (Get-Cluster "EVS-Management-Cluster")
-
-# Put host in maintenance mode with vSAN full data evacuation
-Set-VMHost -VMHost "evs-host-01.vcf.internal" -State Maintenance -Evacuate $true
-
-# Exit maintenance mode
-Set-VMHost -VMHost "evs-host-01.vcf.internal" -State Connected
-```
+For maintenance mode, follow the checked steps on the [PowerCLI procedures page](../../../../virtualization/vmware/products/powercli/operations/procedures.md#put-host-in-maintenance-mode). **Choose the vSAN data migration option with the VMware team, using Broadcom's vSAN guide.** To remove a host, see the [procedures page](procedures.md#remove-a-host).
 
 ## NSX-T API
 

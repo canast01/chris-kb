@@ -24,60 +24,56 @@ EVS operational procedures: adding and removing hosts, host replacement, vSAN re
 ## Remove a Host
 
 ```d2
-direction: right
+direction: down
 
-A: "Pre-check: verify ≥4 hosts remain after removal" {shape: rectangle}
-B: "vSphere Maintenance Mode\nwith vSAN full data evacuation" {shape: rectangle}
-C: "vSAN Evacuate Data\nfrom host disk groups" {shape: rectangle}
-E: "AWS: delete-environment-host" {shape: rectangle}
-F: "Verify host removed\nfrom EVS host list" {shape: rectangle}
-G: "Verify vSAN rebalance\ncompletes on remaining hosts" {shape: rectangle}
-H: "Done — cluster healthy" {shape: rectangle}
-D: "D" {shape: rectangle}
+plan: "Check the plan, host count, vSAN health\nand free space with the VMware team" {shape: rectangle}
+remove: "In SDDC Manager: remove the host\nfrom its cluster" {shape: rectangle}
+ok: "Did it finish, with vSAN healthy\nand every VM and object safe?" {shape: diamond}
+decom: "In SDDC Manager:\ndecommission the host" {shape: rectangle}
+dok: "Did decommissioning finish?" {shape: diamond}
+delete: "Delete the host in Amazon EVS\n(console or CLI)" {shape: rectangle}
+check: "Check it's gone from Amazon EVS\nand SDDC Manager" {shape: rectangle}
+stop: "Stop and get help\nDon't delete the host\nNever use the EC2 console" {shape: rectangle}
 
-A -> B
-B -> C
-E -> F
-F -> G
-G -> H
+plan -> remove
+remove -> ok
+ok -> stop: "No or not sure"
+ok -> decom: "Yes"
+decom -> dok
+dok -> stop: "No or not sure "
+dok -> delete: "Yes "
+delete -> check
 ```
+
+!!! danger "Old host removal steps removed"
+    The old diagram went from evacuating the host straight to deleting it, **with no decommission step**. The commands put the host into maintenance mode without setting how vSAN data should be moved. They checked resync on **every cluster PowerCLI found**, and only mentioned decommissioning in a comment just before the delete command. **If a host may have been deleted, or a removal has started, don't stop, repeat or undo anything.** Don't delete, stop, start or restart other hosts, or use the EC2 console. Contact the VMware team, Broadcom support and AWS support straight away. Say which host, environment and cluster were affected, and when. Check vSAN health and every VM in vCenter. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. The safety steps are general guidance.
+
+**What AWS says** ([AWS's guide to deleting a host](https://docs.aws.amazon.com/evs/latest/userguide/evs-env-delete-host.html), for EVS-deployed VCF 5.2.x environments):
+
+1. **In SDDC Manager, remove the host from its cluster, then decommission it.** Follow Broadcom's *Decommission Hosts* guide.
+2. **Only then**, delete the host in the Amazon EVS console or with `aws evs delete-environment-host`.
+3. Check that the host is gone from Amazon EVS (or shows `DELETED`), and from SDDC Manager's host list.
+
+AWS also says:
+
+- Keep enough hosts for your VCF deployment. Broadcom's guides give the minimum host counts.
+- If you delete a host without decommissioning it, stale data stays in vCenter Server and SDDC Manager.
+- **Never use the EC2 console to stop, start or terminate Amazon EVS hosts.** On hosts with local storage, that **loses the vSAN data** on them.
+
+For self-deployed VCF 9.x environments, follow AWS's *Manage hosts* guide instead.
+
+**Before step 1 (general safety guidance):** check the exact host, cluster and environment with a second person. With the VMware team, check vSAN health, storage policies and free space on the remaining hosts. **A resync count of zero doesn't prove that a host's data has moved.** Check backups, and get approval. If anything fails or isn't clear, stop and get help.
 
 ```bash
-# 1. Verify vSAN has enough hosts remaining (keep the VCF topology minimum; Broadcom recommends 4+ for production)
-aws evs list-environment-hosts --environment-id $ENV_ID --query 'length(environmentHosts)'
-
-# 2. Put host in maintenance mode with full data evacuation (PowerCLI)
-Set-VMHost -VMHost "evs-host-01.vcf.internal" -State Maintenance -Evacuate $true
-# Wait for VMs to vMotion off and vSAN to resync — check: Get-VMHost | Select Name, State
-
-# 3. Wait for vSAN resync to complete (BytesToSync = 0)
-Get-VsanResyncDashboard -Cluster (Get-Cluster) | Select BytesToSync, ActiveTasks
-
-# 4. Decommission the host in SDDC Manager (remove from cluster, then decommission),
-#    then delete it via the EVS API (the command takes the host name)
-aws evs delete-environment-host --environment-id $ENV_ID --host-name evs-host-01
-
-# 5. Verify host is gone from host list
-aws evs list-environment-hosts --environment-id $ENV_ID \
-  --query 'environmentHosts[*].[hostName,hostState]' --output table
-
-# 6. Verify vSAN rebalance on remaining hosts
-Get-VsanResyncDashboard -Cluster (Get-Cluster) | Select BytesToSync, RecoveryETA
+# View only: list this environment's hosts and their states
+aws evs list-environment-hosts --environment-id <environment-id> \
+  --query 'environmentHosts[].[hostName,hostState]' --output table
 ```
 
-
-```text
-Output varies; see https://docs.aws.amazon.com/evs/latest/userguide/evs-env-delete-host.html
-(step 1 prints the host count; after step 4 the host is no longer listed or shows hostState DELETED;
- BytesToSync must read 0 before and after the removal)
+```text title="Expected output"
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | vSAN cannot evacuate data (too few remaining hosts for the storage policy) | Verify cluster size before removal or adjust FTT policy; use `aws evs list-environment-hosts --environment-id $ENV_ID` to confirm host count. |
-    | `Set-VMHost : The object 'evs-host-01.vcf.internal' cannot be found.` | Verify the exact hostname with `Get-VMHost | Select Name` and ensure vCenter connectivity with `Test-VcenterConnection`. |
-    | `ResourceNotFoundException` from DeleteEnvironmentHost | Confirm the exact `hostName` from `aws evs list-environment-hosts` output and ensure the host is in maintenance mode and decommissioned before deletion. |
 ## Add a Host
 
 ```bash
