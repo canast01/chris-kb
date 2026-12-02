@@ -9988,7 +9988,7 @@ End-to-end deployment guide for a new VxRail cluster. Covers pre-deployment read
 </tr>
 <tr>
 <td><code>SSL_ERROR_BAD_CERT_DOMAIN</code></td>
-<td>The certificate is self-signed during bootstrap; add a security exception in your browser or use <code>curl -k</code> if testing via CLI.</td>
+<td>The certificate is self-signed during bootstrap; add a security exception in your browser or use <code>curl --cacert "$CA"</code> if testing via CLI.</td>
 </tr>
 <tr>
 <td><code>ERR_NAME_NOT_RESOLVED</code> or <code>nodename nor servname provided</code></td>
@@ -10179,7 +10179,9 @@ End-to-end deployment guide for a new VxRail cluster. Covers pre-deployment read
 </code></pre></div>
 <p>Expected output: <code>green</code></p>
 <p><strong>Check VxRail Manager version and cluster status</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-u<span class="w"> </span><span class="s1">'mystic:password'</span><span class="w"> </span>https://&lt;vxm-ip&gt;/rest/vxm/v1/system<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/vxm-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="c1"># curl asks for the password (-u with a user name only), so it stays out of the command and history</span>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>mystic<span class="w"> </span>https://&lt;vxm-ip&gt;/rest/vxm/v1/system<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>{
 <a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>  "id": "vxm-01.lab.local",
@@ -10383,9 +10385,10 @@ End-to-end deployment guide for a new VxRail cluster. Covers pre-deployment read
 </ol>
 <p><strong>Configure Dell Connect (outbound HTTPS only)</strong></p>
 <p>SupportAssist requires outbound HTTPS (port 443) from VxRail Manager to <code>esrs.emc.com</code> and <code>supportassist.emc.com</code>. No inbound connections are required.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="c1"># Verify outbound connectivity from VxRail Manager VM SSH</span>
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>curl<span class="w"> </span>-sk<span class="w"> </span>https://esrs.emc.com
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>curl<span class="w"> </span>-sk<span class="w"> </span>https://supportassist.emc.com
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/esrs-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
+<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="c1"># Verify outbound connectivity from VxRail Manager VM SSH</span>
+<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>https://esrs.emc.com
+<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>https://supportassist.emc.com
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>&lt;!DOCTYPE html&gt;
 <a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>&lt;html&gt;
@@ -10568,7 +10571,7 @@ End-to-end deployment guide for a new VxRail cluster. Covers pre-deployment read
 </tr>
 <tr>
 <td>VxRail Manager version</td>
-<td><code>curl -sk -u mystic:pw https://&lt;vxm-ip&gt;/rest/vxm/v1/system</code></td>
+<td><code>curl -s --cacert "$CA" -u mystic https://&lt;vxm-ip&gt;/rest/vxm/v1/system</code></td>
 <td>Current release</td>
 </tr>
 <tr>
@@ -10663,7 +10666,7 @@ End-to-end deployment guide for a new VxRail cluster. Covers pre-deployment read
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 00:21:01 UTC"><span class="timeago" datetime="2026-12-02T00:21:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 00:21:01 UTC">2026-12-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 12:07:52 UTC"><span class="timeago" datetime="2026-12-02T12:07:52+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 12:07:52 UTC">2026-12-02</span>
   </span>
 
     

@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VMware Horizon — Health Checks", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/horizon/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Health checks for Horizon — Connection Server status, desktop pool availability, UAG gateway health, session counts vs licensed capacity, certificate...", "dateModified": "2026-12-01", "datePublished": "2026-05-16"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VMware Horizon — Health Checks", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/horizon/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Health checks for Horizon — Connection Server status, desktop pool availability, UAG gateway health, session counts vs licensed capacity, certificate...", "dateModified": "2026-12-02", "datePublished": "2026-05-16"}</script>
   
 
   
@@ -9265,7 +9265,8 @@ Health checks for Horizon — Connection Server status, desktop pool availabilit
 <li><strong>vCenter connectivity</strong> — Horizon Console → Settings → Servers → vCenter → confirm status shows <strong>Connected</strong>.</li>
 <li><strong>Composer/Instant Clone health</strong> — Horizon Console → Monitor → Events → filter by Error/Warning → confirm no provisioning errors.</li>
 <li><strong>Blast gateway reachability</strong> — from a client network:
-    <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>curl<span class="w"> </span>-sk<span class="w"> </span>https://&lt;uag-external&gt;:443/
+    <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/uag-external-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>https://&lt;uag-external&gt;:443/
 </code></pre></div>
     Expect an HTTP redirect (3xx) response; a connection refused or timeout indicates a gateway issue.</li>
 </ol>
@@ -9292,25 +9293,26 @@ Health checks for Horizon — Connection Server status, desktop pool availabilit
 </code></pre></div>
 <h2 id="uag-health-and-port-checks">UAG Health and Port Checks<a class="headerlink" href="#uag-health-and-port-checks" title="Permanent link">&para;</a></h2>
 <p><img alt="UAG Health and Port Checks" src="../../../../../../assets/virtualization-vmware-horizon-hc-uag-health-and-port-checks.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># UAG exposes a health API endpoint</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>curl<span class="w"> </span>-sk<span class="w"> </span>https://uag.example.local/favicon.ico<span class="w">  </span><span class="c1"># should return 200</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>curl<span class="w"> </span>-sk<span class="w"> </span>https://uag.example.local:9443/rest/v1/monitor/health<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span>-u<span class="w"> </span>admin:&lt;password&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1">## Look for "RUNNING" status on all services</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>!<span class="o">[</span>Look<span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="s2">"RUNNING"</span><span class="w"> </span>status<span class="w"> </span>on<span class="w"> </span>all<span class="w"> </span>services<span class="o">](</span>../../../../../assets/virtualization-vmware-horizon-hc-look-for-running-status-on-all-services.svg<span class="o">)</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="c1">## Test Blast gateway reachability from external network</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>!<span class="o">[</span>Test<span class="w"> </span>Blast<span class="w"> </span>gateway<span class="w"> </span>reachability<span class="w"> </span>from<span class="w"> </span>external<span class="w"> </span>network<span class="o">](</span>../../../../../assets/virtualization-vmware-horizon-hc-test-blast-gateway-reachability-from-extern.svg<span class="o">)</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="c1">## Blast: TCP 8443 (HTTPS)</span>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>!<span class="o">[</span>Blast:<span class="w"> </span>TCP<span class="w"> </span><span class="m">8443</span><span class="w"> </span><span class="o">(</span>HTTPS<span class="o">)](</span>../../../../../assets/virtualization-vmware-horizon-hc-blast-tcp-8443-https.svg<span class="o">)</span>
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="c1">## PCoIP: TCP/UDP 4172</span>
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>!<span class="o">[</span>PCoIP:<span class="w"> </span>TCP/UDP<span class="w"> </span><span class="m">4172</span><span class="o">](</span>../../../../../assets/virtualization-vmware-horizon-hc-pcoip-tcp-udp-4172.svg<span class="o">)</span>
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>nc<span class="w"> </span>-vz<span class="w"> </span>uag.example.local<span class="w"> </span><span class="m">8443</span>
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>nc<span class="w"> </span>-vz<span class="w"> </span>uag.example.local<span class="w"> </span><span class="m">4172</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/uag-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="c1"># UAG exposes a health API endpoint</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>https://uag.example.local/favicon.ico<span class="w">  </span><span class="c1"># should return 200</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>https://uag.example.local:9443/rest/v1/monitor/health<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">  </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="c1">## Look for "RUNNING" status on all services</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>!<span class="o">[</span>Look<span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="s2">"RUNNING"</span><span class="w"> </span>status<span class="w"> </span>on<span class="w"> </span>all<span class="w"> </span>services<span class="o">](</span>../../../../../assets/virtualization-vmware-horizon-hc-look-for-running-status-on-all-services.svg<span class="o">)</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="c1">## Test Blast gateway reachability from external network</span>
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>
+<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>!<span class="o">[</span>Test<span class="w"> </span>Blast<span class="w"> </span>gateway<span class="w"> </span>reachability<span class="w"> </span>from<span class="w"> </span>external<span class="w"> </span>network<span class="o">](</span>../../../../../assets/virtualization-vmware-horizon-hc-test-blast-gateway-reachability-from-extern.svg<span class="o">)</span>
+<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="c1">## Blast: TCP 8443 (HTTPS)</span>
+<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>
+<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>!<span class="o">[</span>Blast:<span class="w"> </span>TCP<span class="w"> </span><span class="m">8443</span><span class="w"> </span><span class="o">(</span>HTTPS<span class="o">)](</span>../../../../../assets/virtualization-vmware-horizon-hc-blast-tcp-8443-https.svg<span class="o">)</span>
+<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="c1">## PCoIP: TCP/UDP 4172</span>
+<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>
+<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>!<span class="o">[</span>PCoIP:<span class="w"> </span>TCP/UDP<span class="w"> </span><span class="m">4172</span><span class="o">](</span>../../../../../assets/virtualization-vmware-horizon-hc-pcoip-tcp-udp-4172.svg<span class="o">)</span>
+<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>nc<span class="w"> </span>-vz<span class="w"> </span>uag.example.local<span class="w"> </span><span class="m">8443</span>
+<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>nc<span class="w"> </span>-vz<span class="w"> </span>uag.example.local<span class="w"> </span><span class="m">4172</span>
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>HTTP/1.1 200 OK
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>Server: Apache-Coyote/1.1
@@ -9375,8 +9377,9 @@ Health checks for Horizon — Connection Server status, desktop pool availabilit
 <p><img alt="App Volumes Health" src="../../../../../../assets/virtualization-vmware-horizon-hc-app-volumes-health.svg" /></p>
 <p>App Volumes Manager UI → <strong>Activity → Current Activity</strong> — no stuck attachments or detachments.
 App Volumes Manager UI → <strong>Infrastructure → Managers</strong> — all managers show Healthy.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Test App Volumes Manager API</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>curl<span class="w"> </span>-sk<span class="w"> </span>https://appvol-mgr.example.local/cv_api/status
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/appvol-mgr-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="c1"># Test App Volumes Manager API</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>https://appvol-mgr.example.local/cv_api/status
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>{"status":"ok","version":"4.10.0.2","build":"21234567","timestamp":"2024-01-15T14:32:18Z","database":"connected","storage":"healthy","manager_id":"avm-prod-01.example.local"}
 </code></pre></div>
@@ -9560,7 +9563,7 @@ App Volumes Manager UI → <strong>Infrastructure → Managers</strong> — all 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 20:20:46 UTC"><span class="timeago" datetime="2026-12-01T20:20:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 20:20:46 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 12:07:52 UTC"><span class="timeago" datetime="2026-12-02T12:07:52+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 12:07:52 UTC">2026-12-02</span>
   </span>
 
     

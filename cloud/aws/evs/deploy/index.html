@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Amazon EVS — Deploy", "url": "https://chrisanastasiadis.com/cloud/aws/evs/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "EVS cluster deployment: prerequisites, VPC setup, cluster creation via AWS console or CLI, initial VCF configuration, HCX deployment, network extension...", "dateModified": "2026-12-01", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Amazon EVS — Deploy", "url": "https://chrisanastasiadis.com/cloud/aws/evs/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "EVS cluster deployment: prerequisites, VPC setup, cluster creation via AWS console or CLI, initial VCF configuration, HCX deployment, network extension...", "dateModified": "2026-12-02", "datePublished": "2026-06-07"}</script>
   
 
   
@@ -9044,10 +9044,12 @@ EVS cluster deployment: prerequisites, VPC setup, cluster creation via AWS conso
 <li>Submit — the extension deploys in 3-5 minutes</li>
 </ol>
 <p>Verify the extension status from HCX Manager:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a><span class="c1"># HCX Manager REST API — retrieve NE status</span>
-<a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-u<span class="w"> </span><span class="s2">"admin:&lt;password&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-33-3" name="__codelineno-33-3" href="#__codelineno-33-3"></a><span class="w">  </span><span class="s2">"https://&lt;hcx-manager-ip&gt;/hybridity/api/networks/extension"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-33-4" name="__codelineno-33-4" href="#__codelineno-33-4"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Accept: application/json"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.data[] | {network: .displayName, state: .state}'</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/hcx-manager-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
+<a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a><span class="c1"># curl asks for the password (-u with a user name only), so it stays out of the command and history</span>
+<a id="__codelineno-33-3" name="__codelineno-33-3" href="#__codelineno-33-3"></a><span class="c1"># HCX Manager REST API — retrieve NE status</span>
+<a id="__codelineno-33-4" name="__codelineno-33-4" href="#__codelineno-33-4"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-33-5" name="__codelineno-33-5" href="#__codelineno-33-5"></a><span class="w">  </span><span class="s2">"https://&lt;hcx-manager-ip&gt;/hybridity/api/networks/extension"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-33-6" name="__codelineno-33-6" href="#__codelineno-33-6"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Accept: application/json"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.data[] | {network: .displayName, state: .state}'</span>
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a>{
 <a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a>  "network": "Production-VLAN-101",
@@ -9086,7 +9088,7 @@ EVS cluster deployment: prerequisites, VPC setup, cluster creation via AWS conso
 </tr>
 <tr>
 <td><code>curl: (401) Unauthorized</code></td>
-<td>Verify the admin password is correct and URL-encoded if it contains special characters; test credentials directly in HCX Manager UI first.</td>
+<td>Verify the admin password is correct; test credentials directly in HCX Manager UI first.</td>
 </tr>
 </tbody>
 </table>
@@ -9204,7 +9206,7 @@ EVS cluster deployment: prerequisites, VPC setup, cluster creation via AWS conso
 </tr>
 <tr>
 <td><code>curl: (60) SSL certificate problem: unable to get local issuer certificate</code></td>
-<td>Update the CA certificate bundle with <code>apt-get install ca-certificates</code> or use <code>curl -k</code> to skip verification for testing only.</td>
+<td><strong>Stop. Don't skip the certificate check.</strong> Get the CA certificate that signed the server certificate and pass it with <code>--cacert</code>.</td>
 </tr>
 </tbody>
 </table>
@@ -9238,15 +9240,16 @@ EVS cluster deployment: prerequisites, VPC setup, cluster creation via AWS conso
 </div>
 <h3 id="check-8-bidirectional-dns-resolution">Check 8: Bidirectional DNS Resolution<a class="headerlink" href="#check-8-bidirectional-dns-resolution" title="Permanent link">&para;</a></h3>
 <p>Verify DNS works in both directions: from a VM inside EVS to on-premises hostnames, and from on-premises hosts to EVS component names.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-43-1" name="__codelineno-43-1" href="#__codelineno-43-1"></a><span class="c1"># From a test VM inside EVS — resolve on-premises hostname</span>
-<a id="__codelineno-43-2" name="__codelineno-43-2" href="#__codelineno-43-2"></a>nslookup<span class="w"> </span>&lt;on-prem-hostname&gt;<span class="w"> </span>&lt;on-prem-dns-server-ip&gt;
-<a id="__codelineno-43-3" name="__codelineno-43-3" href="#__codelineno-43-3"></a>
-<a id="__codelineno-43-4" name="__codelineno-43-4" href="#__codelineno-43-4"></a><span class="c1"># From on-premises jump host — resolve EVS components</span>
-<a id="__codelineno-43-5" name="__codelineno-43-5" href="#__codelineno-43-5"></a>nslookup<span class="w"> </span>vcenter.vcf.internal<span class="w"> </span>&lt;evs-dns-server-ip&gt;
-<a id="__codelineno-43-6" name="__codelineno-43-6" href="#__codelineno-43-6"></a>nslookup<span class="w"> </span>sddc-manager.vcf.internal<span class="w"> </span>&lt;evs-dns-server-ip&gt;
-<a id="__codelineno-43-7" name="__codelineno-43-7" href="#__codelineno-43-7"></a>
-<a id="__codelineno-43-8" name="__codelineno-43-8" href="#__codelineno-43-8"></a><span class="c1"># Verify vCenter is reachable from on-premises over Direct Connect</span>
-<a id="__codelineno-43-9" name="__codelineno-43-9" href="#__codelineno-43-9"></a>curl<span class="w"> </span>-k<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code}"</span><span class="w"> </span>https://vcenter.vcf.internal/ui/
+<div class="highlight"><pre><span></span><code><a id="__codelineno-43-1" name="__codelineno-43-1" href="#__codelineno-43-1"></a><span class="c1"># These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert &lt;ca-file&gt;. Never skip the check with -k</span>
+<a id="__codelineno-43-2" name="__codelineno-43-2" href="#__codelineno-43-2"></a><span class="c1"># From a test VM inside EVS — resolve on-premises hostname</span>
+<a id="__codelineno-43-3" name="__codelineno-43-3" href="#__codelineno-43-3"></a>nslookup<span class="w"> </span>&lt;on-prem-hostname&gt;<span class="w"> </span>&lt;on-prem-dns-server-ip&gt;
+<a id="__codelineno-43-4" name="__codelineno-43-4" href="#__codelineno-43-4"></a>
+<a id="__codelineno-43-5" name="__codelineno-43-5" href="#__codelineno-43-5"></a><span class="c1"># From on-premises jump host — resolve EVS components</span>
+<a id="__codelineno-43-6" name="__codelineno-43-6" href="#__codelineno-43-6"></a>nslookup<span class="w"> </span>vcenter.vcf.internal<span class="w"> </span>&lt;evs-dns-server-ip&gt;
+<a id="__codelineno-43-7" name="__codelineno-43-7" href="#__codelineno-43-7"></a>nslookup<span class="w"> </span>sddc-manager.vcf.internal<span class="w"> </span>&lt;evs-dns-server-ip&gt;
+<a id="__codelineno-43-8" name="__codelineno-43-8" href="#__codelineno-43-8"></a>
+<a id="__codelineno-43-9" name="__codelineno-43-9" href="#__codelineno-43-9"></a><span class="c1"># Verify vCenter is reachable from on-premises over Direct Connect</span>
+<a id="__codelineno-43-10" name="__codelineno-43-10" href="#__codelineno-43-10"></a>curl<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code}"</span><span class="w"> </span>https://vcenter.vcf.internal/ui/
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-44-1" name="__codelineno-44-1" href="#__codelineno-44-1"></a>Server:     10.50.20.10
 <a id="__codelineno-44-2" name="__codelineno-44-2" href="#__codelineno-44-2"></a>Address:    10.50.20.10#53
@@ -9329,7 +9332,7 @@ EVS cluster deployment: prerequisites, VPC setup, cluster creation via AWS conso
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 20:20:46 UTC"><span class="timeago" datetime="2026-12-01T20:20:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 20:20:46 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 12:07:52 UTC"><span class="timeago" datetime="2026-12-02T12:07:52+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 12:07:52 UTC">2026-12-02</span>
   </span>
 
     
