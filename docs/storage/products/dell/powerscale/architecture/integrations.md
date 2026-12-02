@@ -79,26 +79,31 @@ Output varies by system. If it is blank, incomplete or shows an error, the check
 PowerScale OneFS exposes a REST API (PAPI):
 
 ```bash
+CA=/path/to/cluster-node-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+read -rsp 'admin password: ' PW; echo   # typed, not saved in shell history
+# api = curl with the password sent through a curl config, not the command line
+api() { curl -s --cacert "$CA" -K <(printf 'user = "admin:%s"\n' "$PW") "$@"; }
 # Base URL
 https://<cluster-node>:8080/platform/<version>/
 
 # List cluster nodes
-curl -k -u admin:password \
+api \
   https://<cluster-node>:8080/platform/1/cluster/nodes
 
 # Get quota information for a path
-curl -k -u admin:password \
+api \
   "https://<cluster-node>:8080/platform/1/quota/quotas?path=/ifs/data/project"
 
 # Create an NFS export
-curl -k -u admin:password -X POST \
+api -X POST \
   -H "Content-Type: application/json" \
   -d '{"paths":["/ifs/data/newproject"],"clients":["10.0.0.0/24"],"map_root":{"user":"nobody"}}' \
   https://<cluster-node>:8080/platform/2/protocols/nfs/exports
 
 # List SyncIQ policies
-curl -k -u admin:password \
+api \
   https://<cluster-node>:8080/platform/3/sync/policies
+unset PW
 ```
 
 

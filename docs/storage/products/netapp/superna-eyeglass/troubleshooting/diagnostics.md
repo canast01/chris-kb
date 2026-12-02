@@ -276,15 +276,17 @@ dr-cluster.local   repl-finance-data        2024-01-15 14:15:22  Active
 Eyeglass communicates with PowerScale clusters via the OneFS REST API (HTTPS port 8080).
 
 ```bash
+CA=/path/to/production-cluster-smartconnect-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # From the Eyeglass appliance — test API reachability
-curl -sk https://<production-cluster-smartconnect>:8080/
+curl -s --cacert "$CA" https://<production-cluster-smartconnect>:8080/
 # Expected: HTTP 200 or redirect to API root (not connection refused)
 
-curl -sk https://<dr-cluster-smartconnect>:8080/
+curl -s --cacert "$CA" https://<dr-cluster-smartconnect>:8080/
 # Same check for DR cluster
 
 # Test with credentials (basic auth)
-curl -sk -u admin:<password> "https://<cluster>:8080/platform/1/cluster/config"
+curl -s --cacert "$CA" -u admin "https://<cluster>:8080/platform/1/cluster/config"
 # Expected: JSON with cluster name, nodes list, OneFS version
 
 # Verify DNS resolution of SmartConnect zone from the appliance

@@ -7,10 +7,12 @@ tags:
 
 ```bash
 # Password must be Base64 UTF-8 encoded; since Platform Release 2024E use commandcenter/api
+read -rsp 'admin password: ' PW; echo   # typed, not saved in shell history or the command line
 curl -s -X POST "https://commandcenter.example.com/commandcenter/api/Login" \
   -H "Accept: application/json" \
   -H "Content-Type: application/json" \
-  -d '{"username":"admin","password":"<base64-password>"}' | jq '.token'
+  --data @<(printf '{"username":"admin","password":"%s"}' "$PW") | jq '.token'
+unset PW
 ```
 
 ```text title="Expected output"

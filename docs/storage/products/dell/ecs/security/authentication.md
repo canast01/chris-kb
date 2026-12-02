@@ -51,17 +51,19 @@ ECS provides built-in local management accounts:
 | Break-glass accounts | `sysadmin` stored in a physical vault or privileged access workstation (PAW); audited on each use |
 
 ```bash
+CA=/path/to/ecs-node-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Authenticate to the Management REST API with a named service account
-TOKEN=$(curl -sk -u "svc-ecs-mgmt:<password>" \
+TOKEN=$(curl -s --cacert "$CA" -u svc-ecs-mgmt \
   -D - "https://<ecs-node>:4443/login" \
   | grep "X-SDS-AUTH-TOKEN" | awk '{print $2}' | tr -d '\r')
 
 # Verify which user the token belongs to
-curl -s -k -H "X-SDS-AUTH-TOKEN: $TOKEN" \
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $TOKEN" \
   "https://<ecs-node>:4443/user/whoami" | python3 -m json.tool
 
 # Invalidate the session token when done
-curl -s -k -H "X-SDS-AUTH-TOKEN: $TOKEN" \
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $TOKEN" \
   "https://<ecs-node>:4443/logout"
 ```
 

@@ -179,7 +179,7 @@ curl -X POST https://vcenter.corp.local/api/vcenter/lcm/update/pending \
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"error":{"messages":[{"default_message":"Invalid session token"}]}}` | Obtain a valid session token by authenticating first with `curl -X POST https://vcenter.corp.local/api/com/vmware/cis/session -u administrator@vsphere.local:<password>`. |
+    | `{"error":{"messages":[{"default_message":"Invalid session token"}]}}` | Obtain a valid session token by authenticating first with `curl --cacert "$CA" -X POST https://vcenter.corp.local/api/com/vmware/cis/session -u administrator@vsphere.local`. |
     | `curl: (7) Failed to connect to vcenter.corp.local port 443: Connection refused` | Verify vCenter hostname/IP is correct and the HTTPS service is running with `systemctl status vmware-vpxd` on the VCSA appliance. |
 **Pre-check results are categorized as:**
 - **Error** — must be resolved before upgrade can proceed

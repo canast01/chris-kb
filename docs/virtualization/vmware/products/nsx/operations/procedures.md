@@ -90,6 +90,7 @@ VNI                 : 5001
     | `error: unknown command 'get'` | Ensure you are in the NSX Manager CLI context; if using a shell script, prefix with `nsxcli` or connect to NSX Manager first via SSH. |
     | `error: logical-switch not found` | Verify the logical switch ID exists by running `list logical-switches` first to confirm the correct ID. |
 ```bash
+CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Segment ports (Policy API)
@@ -120,6 +121,7 @@ Creates or updates a T1 gateway and configures route advertisement so that conne
 5. Optionally apply a DNS and DHCP profile.
 
 ```bash
+CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Verify existing route advertisement config (route_advertisement_types field)
@@ -160,6 +162,7 @@ Adds or updates a BGP neighbor on the T0 gateway so NSX can exchange routes with
 5. Verify BGP state from the Edge node CLI.
 
 ```bash
+CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Via Policy API. This changes BGP peering on a live Tier-0 gateway: get change approval and a
@@ -281,6 +284,7 @@ Creates a new Distributed Firewall security policy container. Policies group rel
 4. Publish to push to the dataplane.
 
 ```bash
+CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # curl asks for the password (-u with a user name only), so it stays out of the command and history
 curl -s --cacert "$CA" -u admin \
@@ -336,6 +340,7 @@ Adds a firewall rule to an existing security policy. Run when opening a new appl
 5. Publish changes.
 
 ```bash
+CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # curl asks for the password (-u with a user name only), so it stays out of the command and history
 curl -s --cacert "$CA" -u admin \
@@ -388,6 +393,7 @@ curl -s --cacert "$CA" -u admin \
 After adding rules, publish the policy:
 
 ```bash
+CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # curl asks for the password (-u with a user name only), so it stays out of the command and history
 curl -s --cacert "$CA" -u admin \
@@ -453,6 +459,7 @@ Removes a specific firewall rule from a security policy. Run when a rule is no l
 To see which rules remain, **then test access separately**:
 
 ```bash
+CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # curl asks for the password (-u with a user name only), so it stays out of the command and history
 curl -s --cacert "$CA" -u admin \
@@ -488,6 +495,7 @@ Creates a dynamic security group whose membership is determined by NSX tags appl
 3. Create the group with a tag-based membership condition.
 
 ```bash
+CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Via API — create a group by tag
@@ -544,6 +552,7 @@ curl -s --cacert "$CA" -u admin \
 Verify membership after tagging VMs:
 
 ```bash
+CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # curl asks for the password (-u with a user name only), so it stays out of the command and history
 curl -s --cacert "$CA" -u admin \
@@ -614,6 +623,7 @@ New-TagAssignment -Tag (Get-Tag -Name "app-tier") -Entity $vm
 **NSX Fabric API method** (requires the VM MoRef ID, e.g. `vm-123`):
 
 ```bash
+CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # curl asks for the password (-u with a user name only), so it stays out of the command and history
 curl -s --cacert "$CA" -u admin \
@@ -654,6 +664,7 @@ curl -s --cacert "$CA" -u admin \
 After tagging, verify the VM appears in the target group:
 
 ```bash
+CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # curl asks for the password (-u with a user name only), so it stays out of the command and history
 curl -s --cacert "$CA" -u admin \
@@ -748,6 +759,7 @@ curl -v https://<dest-vm-ip>/
 For automated traceflow via API:
 
 ```bash
+CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Policy API: create (PUT) a traceflow from a segment port
@@ -789,6 +801,7 @@ Configures Source NAT (SNAT) or Destination NAT (DNAT) rules on a T1 or T0 gatew
 **SNAT — translate outbound traffic from a subnet to a public IP:**
 
 ```bash
+CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # curl asks for the password (-u with a user name only), so it stays out of the command and history
 curl -s --cacert "$CA" -u admin \
@@ -841,6 +854,7 @@ curl -s --cacert "$CA" -u admin \
 **DNAT — redirect inbound traffic from a public IP to a private VM:**
 
 ```bash
+CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # curl asks for the password (-u with a user name only), so it stays out of the command and history
 curl -s --cacert "$CA" -u admin \
@@ -887,6 +901,7 @@ curl -s --cacert "$CA" -u admin \
 Verify NAT rules are active:
 
 ```bash
+CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # curl asks for the password (-u with a user name only), so it stays out of the command and history
 curl -s --cacert "$CA" -u admin \
@@ -940,6 +955,7 @@ Replaces the TLS certificate presented by NSX Manager. Run when the existing cer
 4. Verify the new certificate is served.
 
 ```bash
+CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Step 1 — Generate a CSR on NSX Manager
@@ -996,6 +1012,7 @@ curl -s --cacert "$CA" -u admin \
     | `{"error_code":400,"error_message":"Invalid subject attributes"}` | Ensure all required subject attributes (CN, O, C) are present and use valid ISO country codes. |
     | `{"error_code":401,"error_message":"Unauthorized"}` | Verify the admin credentials are correct and the user has certificate management permissions in NSX Manager. |
 ```bash
+CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Step 2 — Import the signed certificate (PEM format)
@@ -1039,6 +1056,7 @@ curl -s --cacert "$CA" -u admin \
     | `jq: parse error: Invalid JSON at line 1` | Ensure the certificate and key PEM files contain valid content without line breaks; use `cat -A` to check for hidden characters and re-export if needed. |
     | `{"error_code": 400, "error_message": "Invalid certificate format"}` | Verify the PEM file starts with `-----BEGIN CERTIFICATE-----` and ends with `-----END CERTIFICATE-----` with no extra whitespace or encoding issues. |
 ```bash
+CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Step 3 — Apply the certificate to the NSX Manager node
@@ -1090,7 +1108,7 @@ subject=CN = nsx-manager.corp.local, O = Acme Corp, C = US
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `unable to load certificate` | Ensure the NSX Manager API is responding on port 443 by running `curl -k https://<nsx-manager>:443/api/v1/cluster` first. |
+    | `unable to load certificate` | Ensure the NSX Manager API is responding on port 443 by running `curl --cacert "$CA" https://<nsx-manager>:443/api/v1/cluster` first. |
     | `connect: Connection refused` | Verify NSX Manager hostname resolves and is reachable; check firewall rules and confirm the management interface IP with `show interface management0`. |
     | `certificate verify failed` | This is expected behavior with self-signed certificates; the command uses `-noout` to display dates without validation, so re-run the exact command above. |
 ---
@@ -1105,6 +1123,7 @@ Configures automated backups of NSX Manager configuration to an SFTP server. Run
 4. Trigger an on-demand backup to confirm the connection.
 
 ```bash
+CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Configure SFTP backup target
@@ -1159,6 +1178,7 @@ curl -s --cacert "$CA" -u admin \
     | `{"httpStatus":401,"error_code":401,"module_name":"api_client","error_message":"Invalid credentials"}` | Verify the NSX Manager admin username and password are correct and the account has backup configuration privileges. |
     | `curl: (7) Failed to connect to <nsx-manager> port 443: Connection refused` | Confirm the NSX Manager hostname/IP is correct and reachable, and that the API service is running with `nsxcli -c "get service api"`. |
 ```bash
+CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Set backup schedule — daily at 02:00
@@ -1202,6 +1222,7 @@ curl -s --cacert "$CA" -u admin \
     | `{"httpStatus":"UNAUTHORIZED","error_code":401,"module_name":"common-services","error_message":"Invalid credentials"}` | Verify the admin username and password are correct and the user has backup configuration privileges. |
     | `{"httpStatus":"NOT_FOUND","error_code":404,"module_name":"api-common","error_message":"The requested resource could not be found"}` | Confirm the NSX Manager hostname/IP is correct and the cluster backups API endpoint is available on this NSX version. |
 ```bash
+CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Trigger an on-demand backup immediately
@@ -1221,6 +1242,7 @@ Output varies by environment; see the NSX 9.1 REST API reference: https://develo
     | `{"httpStatus":401,"errorCode":"UNAUTHORIZED","message":"Invalid credentials"}` | Verify the admin username and password are correct and URL-encoded if they contain special characters. |
     | `curl: (7) Failed to connect to <nsx-manager> port 443: Connection refused` | Confirm the NSX Manager hostname/IP is correct, reachable from your network, and the management service is running. |
 ```bash
+CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # curl asks for the password (-u with a user name only), so it stays out of the command and history
 # List available backups to confirm success
@@ -1294,6 +1316,7 @@ Collects diagnostic logs and system state from all NSX Manager and Edge nodes in
 4. Save the archive: the API call returns the bundle as the response body (or set `remote_file_server` in the request to copy it to an SFTP server).
 
 ```bash
+CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Collect a support bundle for the listed node UUIDs (logs from the last 7 days)
@@ -1333,6 +1356,7 @@ Documents the pre-change and post-change verification steps required for any NSX
 4. Capture existing DFW rule counts as a baseline.
 
 ```bash
+CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Pre-change — capture BGP state
@@ -1388,6 +1412,7 @@ quarantine-policy 8
 4. Record pass/fail evidence in the CR and close.
 
 ```bash
+CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Post-change — verify BGP neighbours still Established
@@ -1446,7 +1471,7 @@ BGP neighbor summary:
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `401 Unauthorized` | Verify NSX Manager credentials in the `-u 'admin:password'` parameter match current admin account and are URL-encoded if they contain special characters. |
+    | `401 Unauthorized` | Verify NSX Manager credentials in the `-u admin` parameter match current admin account and are URL-encoded if they contain special characters. |
     | `vrf: command not found` | Execute this command from the NSX Edge CLI (SSH to edge node IP), not from the NSX Manager appliance shell. |
 Connectivity test from a workload VM:
 
@@ -1490,6 +1515,7 @@ curl -v https://<dest-vm-ip>/
 NSX load balancer supports L4 (TCP/UDP) and L7 (HTTP/HTTPS) with virtual servers, server pools, and health monitors. The Manager API load balancer paths (`loadbalancer/...`) are not in the NSX 9.1 API; use the Policy API (PATCH creates or updates an object with the ID in the URL).
 
 ```bash
+CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # curl asks for the password (-u with a user name only), so it stays out of the command and history
 # 1. Create a server pool
@@ -1547,6 +1573,7 @@ Output varies by environment; see the NSX 9.1 REST API reference: https://develo
 Health monitor for HTTPS:
 
 ```bash
+CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # curl asks for the password (-u with a user name only), so it stays out of the command and history
 curl -s --cacert "$CA" -u admin -X PATCH \
@@ -1580,6 +1607,7 @@ Output varies by environment; see the NSX 9.1 REST API reference: https://develo
 Policy-based IPsec VPN between NSX T0 and a remote peer (on-prem firewall or cloud gateway). The Manager API IPsec paths (`vpn/ipsec/...`) are not in the NSX 9.1 API; use the Policy API.
 
 ```bash
+CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # curl asks for the password (-u with a user name only), so it stays out of the command and history
 # 1. Create IKE profile (IKEv2 recommended)
@@ -1648,6 +1676,7 @@ Output varies by environment; see the NSX 9.1 REST API reference: https://develo
 Transport zones define the scope of logical switching and routing across NSX transport nodes.
 
 ```bash
+CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Create an overlay transport zone (for GENEVE-encapsulated segments)
@@ -1763,6 +1792,7 @@ Output varies by environment. If it is blank, incomplete or shows an error, the 
 4. Monitor via the Upgrade Coordinator status panel; all Manager nodes must show the new version before proceeding
 
 ```bash
+CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Verify all Manager nodes are on the new version
@@ -1802,6 +1832,7 @@ curl -s --cacert "$CA" -u admin \
 3. Click **Upgrade** — monitor per-node progress in the Upgrade Coordinator
 
 ```bash
+CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Verify Edge node versions post-upgrade
@@ -1829,6 +1860,7 @@ Output varies by environment; see the NSX 9.1 REST API reference: https://develo
 3. Click **Upgrade** — NSX places each ESXi host in maintenance mode, upgrades the NSX VIBs, reboots the host, and exits maintenance mode before starting the next host
 
 ```bash
+CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Monitor host upgrade status
@@ -1953,6 +1985,7 @@ The host must be in the target vSphere cluster and visible in vCenter before pro
 ![Step 3 — Monitor Preparation](../../../../../assets/nsx-proc-step-3-monitor-preparation.svg)
 
 ```bash
+CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Poll transport node preparation status
@@ -1988,6 +2021,7 @@ Or monitor in UI: **System → Fabric → Hosts** — host status changes from "
 ![Step 4 — Validate Transport Node](../../../../../assets/nsx-proc-step-4-validate-transport-node.svg)
 
 ```bash
+CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Confirm the host is in the transport zone

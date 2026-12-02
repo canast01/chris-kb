@@ -103,18 +103,21 @@ flashblade-backup-04          Online    Enabled    FB60012        4.10.5
     | `Error: Invalid credentials or unable to connect to management IP` | Verify the FlashBlade management IP is reachable and your API token is valid via `purefb list --help` to confirm authentication setup. |
     | `Error: Command 'purefb' not found` | Install the Pure Storage Python SDK with `pip install purestorage` and ensure it is in your system PATH. |
 ```bash
+CA=/path/to/fb-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 ## Log in and obtain a session token
-curl -s -k -X POST "https://<fb_ip>/api/login" \
+read -rsp 'pureuser password: ' PW; echo   # typed, not saved in shell history or the command line
+curl -s --cacert "$CA" -X POST "https://<fb_ip>/api/login" \
   -H "Content-Type: application/json" \
-  -d '{"username":"pureuser","password":"<password>"}' \
+  --data @<(printf '{"username":"pureuser","password":"%s"}' "$PW") \
   -c /tmp/fb_cookies.txt
+unset PW
 
 ## Use the session cookie for subsequent requests
-curl -s -k -X GET "https://<fb_ip>/api/2.x/arrays" \
+curl -s --cacert "$CA" -X GET "https://<fb_ip>/api/2.x/arrays" \
   -b /tmp/fb_cookies.txt | jq .
 
 ## Alternatively, use an API token (preferred for automation)
-curl -s -k -X GET "https://<fb_ip>/api/2.x/arrays" \
+curl -s --cacert "$CA" -X GET "https://<fb_ip>/api/2.x/arrays" \
   -H "x-auth-token: <api_token>" | jq .
 ```
 
@@ -140,7 +143,7 @@ curl -s -k -X GET "https://<fb_ip>/api/2.x/arrays" \
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: parse error: Invalid JSON text at line 1` | Verify the API endpoint is correct and the authentication token/cookie is valid; test with `curl -s -k -X GET "https://<fb_ip>/api/2.x/arrays" -H "x-auth-token: <api_token>"` without piping to jq first. |
+    | `jq: parse error: Invalid JSON text at line 1` | Verify the API endpoint is correct and the authentication token/cookie is valid; test with `curl -s --cacert "$CA" -X GET "https://<fb_ip>/api/2.x/arrays" -H "x-auth-token: <api_token>"` without piping to jq first. |
     | `curl: (401) Unauthorized` | Confirm the API token or username/password credentials are correct and the user has sufficient permissions on the FlashBlade system. |
 
 !!! danger "Command that showed a token removed"

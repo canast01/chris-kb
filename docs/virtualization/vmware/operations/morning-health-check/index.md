@@ -263,7 +263,9 @@ Check BGP sessions (NSX UI or API):
 Spot-check DFW rule count (should not have changed overnight):
 
 ```bash
-curl -sk -u admin:<password> https://<nsx-mgr>/api/v1/firewall/sections \
+CA=/path/to/nsx-mgr-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
+curl -s --cacert "$CA" -u admin https://<nsx-mgr>/api/v1/firewall/sections \
   | python3 -c "import sys,json; d=json.load(sys.stdin); print(f'DFW sections: {d[\"result_count\"]}')"
 ```
 

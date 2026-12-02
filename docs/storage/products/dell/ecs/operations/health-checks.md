@@ -29,7 +29,7 @@ Health Checks reference covering Health Check Layers, Daily Checks, Pre-Change H
 4. **Bucket capacity:** `ecscli bucket list` — check used vs quota per bucket
 5. **Data protection status:** check Erasure Coding health in Dashboard
 6. **Active alerts:** Dashboard → Alerts — resolve any critical alerts
-7. **API endpoint health:** `curl -sk https://<ecs-node>:9101/diagnostic/` — expect HTTP 200
+7. **API endpoint health:** `curl -s --cacert "$CA" https://<ecs-node>:9101/diagnostic/` — expect HTTP 200
 
 ## Health Check Layers
 
@@ -74,9 +74,11 @@ Run these checks before any planned change — node additions, software upgrades
 ![Health Check Commands](../../../../../assets/storage-dell-ecs-hc-health-check-commands.svg)
 
 ```bash
+CA=/path/to/ecs-node-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # --- Authenticate to the ECS Management REST API ---
 # Returns X-SDS-AUTH-TOKEN in response headers
-TOKEN=$(curl -s -k -u "sysadmin:<password>" \
+TOKEN=$(curl -s --cacert "$CA" -u sysadmin \
   "https://<ecs-node>:4443/login" -D - \
   | grep "X-SDS-AUTH-TOKEN" | awk '{print $2}' | tr -d '\r')
 
@@ -84,25 +86,25 @@ ECS="https://<ecs-node>:4443"
 
 # --- Node health ---
 # All nodes should show nodestatus: GOOD
-curl -s -k -H "X-SDS-AUTH-TOKEN: $TOKEN" \
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $TOKEN" \
   "$ECS/vdc/nodes" | python3 -m json.tool
 
 # --- Capacity ---
 # Fields: totalProvisioned_gb, usedCapacity_gb, availableCapacity_gb
-curl -s -k -H "X-SDS-AUTH-TOKEN: $TOKEN" \
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $TOKEN" \
   "$ECS/vdc/capacity" | python3 -m json.tool
 
 # --- Active alerts ---
 # No alerts should be present before a planned change
-curl -s -k -H "X-SDS-AUTH-TOKEN: $TOKEN" \
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $TOKEN" \
   "$ECS/vdc/alerts" | python3 -m json.tool
 
 # --- Geo-replication status ---
-curl -s -k -H "X-SDS-AUTH-TOKEN: $TOKEN" \
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $TOKEN" \
   "$ECS/vdc/geo-replication/status" | python3 -m json.tool
 
 # --- Replication group (vpool) status ---
-curl -s -k -H "X-SDS-AUTH-TOKEN: $TOKEN" \
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $TOKEN" \
   "$ECS/vdc/data-service/vpools" | python3 -m json.tool
 
 # --- S3 endpoint functional test ---
@@ -321,8 +323,9 @@ Heap Memory (MB)        : 4
 Run these checks weekly or integrate into capacity reporting.
 
 ```bash
+CA=/path/to/appliance-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Get cluster capacity and compute percent used
-curl -s -k -H "X-SDS-AUTH-TOKEN: $TOKEN" \
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $TOKEN" \
   "$ECS/vdc/capacity" | python3 -c "
 import sys, json
 d = json.load(sys.stdin)
@@ -337,7 +340,7 @@ ecscli namespace list
 
 # Per-bucket usage (requires iterating via API)
 # Get all buckets in a namespace and their reported sizes
-curl -s -k -H "X-SDS-AUTH-TOKEN: $TOKEN" \
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $TOKEN" \
   "$ECS/object/bucket?namespace=<namespace>" | python3 -m json.tool
 ```
 
@@ -379,7 +382,7 @@ archive-cold                       urn:storageos:NamespaceId:i9j0k1l2   2023-08-
     |---|---|
     | `curl: (7) Failed to connect to <ECS_IP>: Connection refused` | Verify the $ECS variable is set correctly and the ECS management API endpoint is reachable on port 443. |
     | `error: Invalid authentication token` | Regenerate the authentication token using `ecscli authenticate` and ensure $TOKEN is exported in the current shell session. |
-    | `jq: error (at <stdin>:1): Cannot index number with string "totalProvisioned_gb"` | Check that the API response is valid JSON and the ECS version supports the capacity endpoint; use `curl -s -k -H "X-SDS-AUTH-TOKEN: $TOKEN" "$ECS/vdc/capacity" | python3 -m json.tool` to inspect the actual response structure. |
+    | `jq: error (at <stdin>:1): Cannot index number with string "totalProvisioned_gb"` | Check that the API response is valid JSON and the ECS version supports the capacity endpoint; use `curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $TOKEN" "$ECS/vdc/capacity" | python3 -m json.tool` to inspect the actual response structure. |
 ## Pre-Change Checklist
 
 Complete all items before any planned maintenance. Do not proceed if any item is unresolved.

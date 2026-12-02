@@ -353,24 +353,26 @@ Do not modify the vCenter database directly unless directed by VMware Support.
 ## REST API Quick Reference
 
 ```bash
+CA=/path/to/vcenter-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Authenticate
-TOKEN=$(curl -sk -u 'administrator@vsphere.local:<password>' \
+TOKEN=$(curl -s --cacert "$CA" -u administrator@vsphere.local \
     -X POST https://vcenter.example.local/api/session | tr -d '"')
 
 # Host inventory
-curl -sk -H "vmware-api-session-id: $TOKEN" \
+curl -s --cacert "$CA" -H "vmware-api-session-id: $TOKEN" \
     "https://vcenter.example.local/api/vcenter/host" | python3 -m json.tool
 
 # VM inventory
-curl -sk -H "vmware-api-session-id: $TOKEN" \
+curl -s --cacert "$CA" -H "vmware-api-session-id: $TOKEN" \
     "https://vcenter.example.local/api/vcenter/vm" | python3 -m json.tool
 
 # Appliance system health (returns green / yellow / orange / red / gray)
-curl -sk -H "vmware-api-session-id: $TOKEN" \
+curl -s --cacert "$CA" -H "vmware-api-session-id: $TOKEN" \
     "https://vcenter.example.local/api/appliance/health/system"
 
 # Delete session
-curl -sk -H "vmware-api-session-id: $TOKEN" \
+curl -s --cacert "$CA" -H "vmware-api-session-id: $TOKEN" \
     -X DELETE https://vcenter.example.local/api/session
 ```
 

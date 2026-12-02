@@ -40,10 +40,11 @@ Backup and Restore reference covering What to Back Up, Back Up vCenter VCSA (Sup
 ## Back Up vCenter VCSA (Supervisor)
 
 ```bash
+CA=/path/to/vcenter-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # VCSA file-based backup via VAMI API
-curl -sk -X POST \
+curl -s --cacert "$CA" -X POST \
   "https://vcenter.example.local/api/appliance/recovery/backup/job" \
-  -u "administrator@vsphere.local:<password>" \
+  -u administrator@vsphere.local \
   -H "Content-Type: application/json" \
   -d '{
     "parts": ["seat", "common"],

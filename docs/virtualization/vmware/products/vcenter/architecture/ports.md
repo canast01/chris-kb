@@ -102,8 +102,10 @@ All three VCSA nodes must reach each other. Recommended: dedicated HA network (s
 ## Verify
 
 ```bash
+CA=/path/to/vcenter-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # From a client workstation — test vCenter API reachability
-curl -sk https://<vcenter-fqdn>/rest/com/vmware/cis/session -X POST -u 'administrator@vsphere.local:<pass>' | head -c 100
+curl -s --cacert "$CA" https://<vcenter-fqdn>/rest/com/vmware/cis/session -X POST -u administrator@vsphere.local | head -c 100
 
 # From vCenter VCSA shell — test AD connectivity
 nc -zv dc.corp.local 389

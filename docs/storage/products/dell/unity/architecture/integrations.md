@@ -75,19 +75,21 @@ For CIFS/SMB, each NAS server must be independently joined to the AD domain with
 Unisphere for Unity exposes a REST API for all management operations. Use it for automation and integration with ITSM and monitoring tools.
 
 ```bash
+CA=/path/to/sp-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Base URL
 https://<sp-ip>/api/types/
 
 # Authenticate (session-based — returns a cookie for subsequent requests)
-curl -c cookie.txt -b cookie.txt -k -u admin:<password> \
+curl -c cookie.txt -b cookie.txt --cacert "$CA" -u admin \
   -X GET "https://<sp-ip>/api/instances/system/0"
 
 # List all storage pools
-curl -c cookie.txt -b cookie.txt -k \
+curl -c cookie.txt -b cookie.txt --cacert "$CA" \
   -X GET "https://<sp-ip>/api/types/pool/instances?fields=name,sizeTotal,sizeUsed,health"
 
 # List all LUNs
-curl -c cookie.txt -b cookie.txt -k \
+curl -c cookie.txt -b cookie.txt --cacert "$CA" \
   -X GET "https://<sp-ip>/api/types/lun/instances?fields=name,sizeTotal,pool,health"
 ```
 

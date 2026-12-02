@@ -127,18 +127,20 @@ Disconnect-VIServer -Confirm:$false
 For REST API automation:
 
 ```bash
+CA=/path/to/vcenter-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Authenticate and get a session token
-TOKEN=$(curl -s -u "administrator@vsphere.local:password" \
+TOKEN=$(curl --cacert "$CA" -s -u administrator@vsphere.local \
     -X POST "https://vcenter/api/session" \
-    -k | tr -d '"')
+    | tr -d '"')
 
 # Use the token in subsequent calls
-curl -s -H "vmware-api-session-id: $TOKEN" \
-    "https://vcenter/api/vcenter/cluster" -k | jq '.'
+curl --cacert "$CA" -s -H "vmware-api-session-id: $TOKEN" \
+    "https://vcenter/api/vcenter/cluster" | jq '.'
 
 # Terminate the session when done
-curl -s -H "vmware-api-session-id: $TOKEN" \
-    -X DELETE "https://vcenter/api/session" -k
+curl --cacert "$CA" -s -H "vmware-api-session-id: $TOKEN" \
+    -X DELETE "https://vcenter/api/session"
 ```
 
 

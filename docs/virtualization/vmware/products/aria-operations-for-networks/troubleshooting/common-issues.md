@@ -62,15 +62,16 @@ ldap_ad_login_failure -> resolution
 **Symptoms:** Data source shows red status or "Collection Failed" in AON UI → Settings → Data Sources.
 
 ```bash
+CA=/path/to/vcenter-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # From the collector VM — test API connectivity to the data source
 # vCenter:
-curl -sk https://vcenter.corp.local/rest/com/vmware/cis/session \
-  -X POST -u 'svc-aon:PASSWORD' -o /dev/null -w "HTTP %{http_code}\n"
+curl -s --cacert "$CA" https://vcenter.corp.local/rest/com/vmware/cis/session \
+  -X POST -u svc-aon -o /dev/null -w "HTTP %{http_code}\n"
 # Expected: HTTP 200
 
 # NSX-T:
-curl -sk https://nsxmgr.corp.local/api/v1/cluster \
-  -u 'svc-aon:PASSWORD' -o /dev/null -w "HTTP %{http_code}\n"
+curl -s --cacert "$CA" https://nsxmgr.corp.local/api/v1/cluster \
+  -u svc-aon -o /dev/null -w "HTTP %{http_code}\n"
 # Expected: HTTP 200
 ```
 
@@ -98,10 +99,11 @@ HTTP 200
 
 **Re-test after fixing:**
 ```bash
+CA=/path/to/appliance-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Use AON UI built-in test:
 # Settings → Data Sources → select source → Test Connection
 # Or trigger re-sync via REST:
-curl -sk -X POST "${AON_URL}/api/ni/datasources/${DS_ID}/sync" \
+curl -s --cacert "$CA" -X POST "${AON_URL}/api/ni/datasources/${DS_ID}/sync" \
   -H "Authorization: NetworkInsight ${AON_TOKEN}"
 ```
 
@@ -302,8 +304,9 @@ Vacuumed journals from /var/log/journal/abc123def456 to 1.0G.
 - Physical switches not added via SNMP
 
 ```bash
+CA=/path/to/appliance-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Check which data sources are configured
-curl -sk -H "Authorization: NetworkInsight ${AON_TOKEN}" \
+curl -s --cacert "$CA" -H "Authorization: NetworkInsight ${AON_TOKEN}" \
   "${AON_URL}/api/ni/datasources" \
   | python3 -c "
 import sys, json

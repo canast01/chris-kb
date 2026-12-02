@@ -61,11 +61,12 @@ vxm-prod-01:~>
 **Authentication:** HTTP Basic auth. Use the `mystic` account (or a dedicated service account created in VxRail Manager). Base64-encode credentials for `curl`:
 
 ```bash
+CA=/path/to/vxm-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Encode credentials for curl
-AUTH=$(echo -n 'mystic:YourPassword' | base64)
+# curl asks for the mystic password (-u with a user name only), so it stays out of the command and history
 
 # Use in every API call
-curl -sk -H "Authorization: Basic $AUTH" "https://<vxm-ip>/rest/vxm/v1/cluster"
+curl -s --cacert "$CA" -u mystic "https://<vxm-ip>/rest/vxm/v1/cluster"
 ```
 
 
@@ -88,7 +89,7 @@ curl -sk -H "Authorization: Basic $AUTH" "https://<vxm-ip>/rest/vxm/v1/cluster"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `curl: (401) Unauthorized` | Verify credentials are correct and base64-encoded properly with `echo -n 'username:password' | base64`. |
+    | `curl: (401) Unauthorized` | Check the user name and password. With `-u mystic`, curl asks for the password; type it again carefully. |
     | `curl: (7) Failed to connect to <vxm-ip> port 443: Connection refused` | Confirm the VxM IP address is correct and the management cluster is reachable on port 443. |
 ---
 
@@ -109,19 +110,20 @@ curl -sk -H "Authorization: Basic $AUTH" "https://<vxm-ip>/rest/vxm/v1/cluster"
 ### Cluster Info
 
 ```bash
+CA=/path/to/vxm-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Get cluster summary
-curl -sk \
-  -H "Authorization: Basic $(echo -n 'mystic:password' | base64)" \
+curl -s --cacert "$CA" \
+  -u mystic \
   "https://<vxm-ip>/rest/vxm/v1/cluster" | python3 -m json.tool
 
 # List all hosts with health status
-curl -sk \
-  -H "Authorization: Basic $(echo -n 'mystic:password' | base64)" \
+curl -s --cacert "$CA" \
+  -u mystic \
   "https://<vxm-ip>/rest/vxm/v1/hosts" | python3 -m json.tool
 
 # Get VxRail Manager version and build
-curl -sk \
-  -H "Authorization: Basic $(echo -n 'mystic:password' | base64)" \
+curl -s --cacert "$CA" \
+  -u mystic \
   "https://<vxm-ip>/rest/vxm/v1/system" | python3 -m json.tool
 ```
 
@@ -183,7 +185,7 @@ curl -sk \
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (7) Failed to connect to <vxm-ip> port 443: Connection refused` | Verify the VxRail Manager IP address is correct and the management network is reachable with `ping <vxm-ip>`. |
-    | `Authorization header missing or invalid` | Ensure credentials are base64-encoded correctly by testing `echo -n 'mystic:password' | base64` separately before using in the curl command. |
+    | `Authorization header missing or invalid` | Use `curl -u mystic` and let curl ask for the password. curl builds the Authorization header itself. |
 ### LCM Endpoints
 
 

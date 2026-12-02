@@ -598,8 +598,10 @@ Create a Network Extension from the HCX Manager UI:
 Verify the extension status from HCX Manager:
 
 ```bash
+CA=/path/to/hcx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # HCX Manager REST API — retrieve NE status
-curl -sk -u "admin:<password>" \
+curl -s --cacert "$CA" -u admin \
   "https://<hcx-manager-ip>/hybridity/api/networks/extension" \
   -H "Accept: application/json" | jq '.data[] | {network: .displayName, state: .state}'
 ```
@@ -629,7 +631,7 @@ curl -sk -u "admin:<password>" \
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: parse error: Cannot index number with string "displayName"` | The API response structure differs from expected; run the curl command without `jq` to inspect raw JSON and confirm `.data[]` contains objects with `displayName` and `state` fields. |
-    | `curl: (401) Unauthorized` | Verify the admin password is correct and URL-encoded if it contains special characters; test credentials directly in HCX Manager UI first. |
+    | `curl: (401) Unauthorized` | Verify the admin password is correct; test credentials directly in HCX Manager UI first. |
 Expected state: `UP`. A state of `DEGRADED` indicates a connectivity issue between the NE appliances. Check that UDP 4500 (IPSEC NAT-T) and TCP 443 are open between the on-premises HCX appliance and the EVS HCX Cloud appliance.
 
 ## Post-Deploy Validation Checklist
@@ -722,7 +724,7 @@ rtt min/avg/max/stddev = 23.8/24.0/24.3/0.2 ms
     |---|---|
     | `ping: connect: Network is unreachable` | Verify the test VM has a default route configured with `ip route show` and the security group allows outbound traffic. |
     | `curl: (7) Failed to connect to ifconfig.me port 443: Connection timed out` | Check that DNS resolution works with `nslookup ifconfig.me` and that the security group permits HTTPS outbound on port 443. |
-    | `curl: (60) SSL certificate problem: unable to get local issuer certificate` | Update the CA certificate bundle with `apt-get install ca-certificates` or use `curl -k` to skip verification for testing only. |
+    | `curl: (60) SSL certificate problem: unable to get local issuer certificate` | **Stop. Don't skip the certificate check.** Get the CA certificate that signed the server certificate and pass it with `--cacert`. |
 ### Check 6: HCX Service Mesh Status
 
 HCX Manager → Interconnect → Service Mesh. All appliances (IX, WAN Opt, NE) must show `Green` under the Status column. A yellow or red status requires checking the HCX system events log.
@@ -751,6 +753,7 @@ Output varies; see https://docs.aws.amazon.com/cli/latest/reference/secretsmanag
 Verify DNS works in both directions: from a VM inside EVS to on-premises hostnames, and from on-premises hosts to EVS component names.
 
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 # From a test VM inside EVS — resolve on-premises hostname
 nslookup <on-prem-hostname> <on-prem-dns-server-ip>
 
@@ -759,7 +762,7 @@ nslookup vcenter.vcf.internal <evs-dns-server-ip>
 nslookup sddc-manager.vcf.internal <evs-dns-server-ip>
 
 # Verify vCenter is reachable from on-premises over Direct Connect
-curl -k -o /dev/null -w "%{http_code}" https://vcenter.vcf.internal/ui/
+curl -o /dev/null -w "%{http_code}" https://vcenter.vcf.internal/ui/
 ```
 
 

@@ -134,18 +134,22 @@ The DD REST API enables programmatic management of MTrees, replication, and syst
 Base URL: `https://<dd-hostname>:3009/rest/v3.0`
 
 ```bash
+CA=/path/to/dd-hostname-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Authenticate and get session token
-curl -sk -u sysadmin:<password> -X POST \
+read -rsp 'sysadmin password: ' PW; echo   # typed, not saved in shell history or the command line
+curl -s --cacert "$CA" -u sysadmin -X POST \
   https://<dd-hostname>:3009/rest/v3.0/auth \
   -H "Content-Type: application/json" \
-  -d '{"auth-info":{"user":"sysadmin","password":"<password>"}}' | jq .
+  --data @<(printf '{"auth-info":{"user":"sysadmin","password":"%s"}}' "$PW") | jq .
+unset PW
 
 # Get filesystem status
-curl -sk -H "x-dd-auth-token: <token>" \
+curl -s --cacert "$CA" -H "x-dd-auth-token: <token>" \
   https://<dd-hostname>:3009/rest/v3.0/dd-systems/0/filesystems | jq .
 
 # List MTrees
-curl -sk -H "x-dd-auth-token: <token>" \
+curl -s --cacert "$CA" -H "x-dd-auth-token: <token>" \
   https://<dd-hostname>:3009/rest/v3.0/dd-systems/0/mtrees | jq .
 ```
 

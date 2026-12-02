@@ -169,9 +169,10 @@ rolebinding.rbac.authorization.k8s.io/team-alpha-developers created
 ## Configure Harbor Project with Vulnerability Scanning
 
 ```bash
+CA=/path/to/harbor-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Create project via Harbor API
-curl -sk -X POST "https://harbor.example.local/api/v2.0/projects" \
-  -u admin:<password> \
+curl -s --cacert "$CA" -X POST "https://harbor.example.local/api/v2.0/projects" \
+  -u admin \
   -H "Content-Type: application/json" \
   -d '{
     "project_name": "team-alpha",
@@ -184,8 +185,8 @@ curl -sk -X POST "https://harbor.example.local/api/v2.0/projects" \
   }'
 
 # Create user membership in project
-curl -sk -X POST "https://harbor.example.local/api/v2.0/projects/team-alpha/members" \
-  -u admin:<password> \
+curl -s --cacert "$CA" -X POST "https://harbor.example.local/api/v2.0/projects/team-alpha/members" \
+  -u admin \
   -H "Content-Type: application/json" \
   -d '{
     "role_id": 2,

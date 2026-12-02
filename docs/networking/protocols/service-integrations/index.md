@@ -5,6 +5,8 @@ tags:
 # Integration — Service Integrations
 
 ```bash
+CA=/path/to/appliance-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Prometheus: check scrape targets
 curl -s http://prometheus:9090/api/v1/targets | jq '.data.activeTargets[] | {job:.labels.job, health:.health, error:.lastError}'
 
@@ -12,7 +14,7 @@ curl -s http://prometheus:9090/api/v1/targets | jq '.data.activeTargets[] | {job
 curl -s http://alertmanager:9093/api/v2/alerts | jq '.[] | {alertname:.labels.alertname, state:.status.state}'
 
 # Grafana datasource health
-curl -s -u admin:pass http://grafana:3000/api/datasources | jq '.[] | {name:.name, type:.type, url:.url}'
+curl --cacert "$CA" -s -u admin http://grafana:3000/api/datasources | jq '.[] | {name:.name, type:.type, url:.url}'
 ```
 
 

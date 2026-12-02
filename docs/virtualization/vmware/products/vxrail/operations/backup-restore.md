@@ -173,9 +173,10 @@ drwxr-xr-x 4 root root 4096 May 25 02:00 2026-05-25_02-00-00
 4. **After restore** — log in to VxRail Manager and verify the plugin reconnects to vCenter. Check that node inventory is populated and LCM shows the correct current version.
 
 ```bash
+CA=/path/to/vxm-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Verify VxRail Manager has reconnected after restore
-curl -sk \
-  -H "Authorization: Basic $(echo -n 'mystic:password' | base64)" \
+curl -s --cacert "$CA" \
+  -u mystic \
   "https://<vxm-ip>/rest/vxm/v1/cluster" | python3 -m json.tool
 ```
 

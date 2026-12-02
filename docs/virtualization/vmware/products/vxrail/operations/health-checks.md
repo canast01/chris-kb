@@ -59,9 +59,10 @@ Check:
 - SupportAssist connectivity status is **Connected**
 
 ```bash
+CA=/path/to/vxm-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # API check — all hosts healthy
-curl -sk \
-  -H "Authorization: Basic $(echo -n 'mystic:password' | base64)" \
+curl -s --cacert "$CA" \
+  -u mystic \
   "https://<vxm-ip>/rest/vxm/v1/hosts" | \
   python3 -c "
 import sys, json
@@ -84,7 +85,7 @@ vxrail-esx-04.lab.local - green
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (7) Failed to connect to <vxm-ip> port 443: Connection refused` | Confirm VXM appliance is running and the IP address is correct; check network connectivity with `ping <vxm-ip>`. |
-    | `error: 401 Unauthorized` | Verify the VXM credentials (username:password) are correct and base64-encoded properly by testing `echo -n 'mystic:password' | base64` independently. |
+    | `error: 401 Unauthorized` | Check the user name and password. Use `curl -u mystic` and let curl ask for the password; curl builds the Authorization header itself. |
 ### 2. vSAN Health
 
 ![2. vSAN Health](../../../../../assets/virtualization-vmware-vxrail-hc-2-vsan-health.svg)

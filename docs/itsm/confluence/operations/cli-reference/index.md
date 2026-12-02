@@ -127,7 +127,7 @@ curl -s -H "$CF_AUTH" \
     | Error | Fix |
     |---|---|
     | `curl: (7) Failed to connect to confluence.example.com port 443: Connection refused` | Verify `$CF_URL` is correct and the Confluence instance is running and accessible from your network. |
-    | `{"statusCode":401,"message":"Unauthorized"}` | Ensure `$CF_AUTH` is set correctly (e.g., `"Authorization: Bearer $TOKEN"` or `"Authorization: Basic $(echo -n user:pass | base64)"`) and the token/credentials have not expired. |
+    | `{"statusCode":401,"message":"Unauthorized"}` | Ensure `$CF_AUTH` is set correctly (e.g., `"Authorization: Bearer $TOKEN"` or `curl -u user` (curl then asks for the token)) and the token/credentials have not expired. |
     | `jq: parse error: Cannot index number with string "results"` | Check that the API response is valid JSON; the endpoint may have returned an error code instead of the expected data structure. |
 ```bash
 #!/bin/bash

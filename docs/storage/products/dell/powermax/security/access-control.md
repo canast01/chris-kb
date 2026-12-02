@@ -60,8 +60,10 @@ Unisphere → Settings → Security → Users → Add User
 ```
 
 ```bash
+CA=/path/to/unisphere-host-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # List users and roles via REST API
-curl -sk -u admin:password \
+curl -s --cacert "$CA" -u admin \
   https://<unisphere-host>:8443/univmax/restapi/100/system/user \
   | python3 -m json.tool
 

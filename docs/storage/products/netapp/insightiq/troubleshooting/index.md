@@ -8,12 +8,13 @@ search:
 # InsightIQ — Troubleshooting
 
 ```bash
+CA=/path/to/powerscale-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Verify InsightIQ can reach the PowerScale API from the appliance
 ssh admin@insightiq.example.com
 
 # Test connectivity to PowerScale platform API
-curl -sk https://powerscale.example.com:8080/platform/1/protocols/nfs/exports \
-  -u "insightiq-svc:password" | jq '.total'
+curl -s --cacert "$CA" https://powerscale.example.com:8080/platform/1/protocols/nfs/exports \
+  -u insightiq-svc | jq '.total'
 
 # Check InsightIQ collector service status
 sudo systemctl status iiq-collector

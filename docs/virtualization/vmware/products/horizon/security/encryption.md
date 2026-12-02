@@ -10,6 +10,7 @@ tags:
 ![VMware Horizon — Encryption](../../../../../assets/virtualization-vmware-horizon-security-encryption.svg)
 
 ```bash
+CA=/path/to/uag-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 
 ## Before you begin
 
@@ -24,8 +25,8 @@ tags:
 ## Upload PKCS12 (.pfx) or PEM (cert + key)
 
 ## Option 2: Via UAG REST API
-curl -sk -X PUT "https://uag.example.local:9443/rest/v1/config/certs/ssl" \
-  -u admin:<password> \
+curl -s --cacert "$CA" -X PUT "https://uag.example.local:9443/rest/v1/config/certs/ssl" \
+  -u admin \
   -F "file=@/path/to/uag.pfx" \
   -F "password=pfxpassword"
 ```

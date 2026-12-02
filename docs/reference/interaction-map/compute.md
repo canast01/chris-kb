@@ -60,7 +60,7 @@ https://esxi-host/sdk                         # hostd API
     |---|---|
     | `curl: (7) Failed to connect to vcenter port 443: Connection refused` | Verify vCenter is running and accessible on the network; check firewall rules and DNS resolution with `nslookup vcenter`. |
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `HTTP/1.1 401 Unauthorized` | Authenticate with valid vCenter credentials using `-u username:password` or by obtaining a session token via the `/api/session` endpoint first. |
+    | `HTTP/1.1 401 Unauthorized` | Authenticate with valid vCenter credentials using `-u username` or by obtaining a session token via the `/api/session` endpoint first. |
 ## See also
 
 - [ESXi Cheat Sheet](../../cheat-sheets/esxi/)

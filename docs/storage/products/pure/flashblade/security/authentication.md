@@ -399,18 +399,21 @@ This is general safety guidance, not a Pure procedure.
 **Authenticating with an API token (REST API example):**
 
 ```bash
+CA=/path/to/fb-management-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Use x-auth-token header for API calls
-curl -s -k \
+curl -s --cacert "$CA" \
     -X GET "https://<fb-management-ip>/api/2.12/arrays" \
     -H "x-auth-token: <api_token>" | jq .
 
 # Or log in with username/password to get a session token, then use it
-curl -s -k -X POST "https://<fb-management-ip>/api/login" \
+read -rsp 'pureuser password: ' PW; echo   # typed, not saved in shell history or the command line
+curl -s --cacert "$CA" -X POST "https://<fb-management-ip>/api/login" \
     -H "Content-Type: application/json" \
-    -d '{"username":"pureuser","password":"<password>"}' \
+    --data @<(printf '{"username":"pureuser","password":"%s"}' "$PW") \
     -c /tmp/fb_session.txt
+unset PW
 
-curl -s -k "https://<fb-management-ip>/api/2.12/filesystems" \
+curl -s --cacert "$CA" "https://<fb-management-ip>/api/2.12/filesystems" \
     -b /tmp/fb_session.txt | jq .
 ```
 

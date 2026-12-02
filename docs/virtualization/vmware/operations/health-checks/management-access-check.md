@@ -82,8 +82,10 @@ services:
 ## SDDC Manager Access (VCF)
 
 ```bash
+CA=/path/to/sddc-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # SDDC Manager API health check
-curl -k -u admin@local:password https://sddc-manager.example.local/v1/health-summary | python3 -m json.tool
+curl --cacert "$CA" -u admin@local https://sddc-manager.example.local/v1/health-summary | python3 -m json.tool
 ```
 
 

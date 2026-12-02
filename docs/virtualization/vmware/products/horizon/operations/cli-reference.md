@@ -197,12 +197,14 @@ Authenticated Sessions: 403
 ### UAG REST API (health check endpoint)
 
 ```bash
+CA=/path/to/uag-prod-01-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # From any machine — no authentication required for health endpoint
-curl -sk https://uag-prod-01.corp.example.com/favicon.ico -o /dev/null -w "%{http_code}"
+curl -s https://uag-prod-01.corp.example.com/favicon.ico -o /dev/null -w "%{http_code}"
 # Expect: 200
 
 # Full UAG REST API health check (requires admin credentials)
-curl -sk -u admin:<password> https://uag-prod-01.corp.example.com:9443/rest/v1/monitor/stats
+curl -s --cacert "$CA" -u admin https://uag-prod-01.corp.example.com:9443/rest/v1/monitor/stats
 ```
 
 
@@ -216,7 +218,7 @@ curl -sk -u admin:<password> https://uag-prod-01.corp.example.com:9443/rest/v1/m
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (7) Failed to connect to uag-prod-01.corp.example.com port 9443: Connection refused` | Verify the UAG service is running with `systemctl status vmware-uag` and confirm the hostname/port are correct. |
-    | `{"error":"Unauthorized","code":401}` | Ensure the admin credentials are correct and use the format `-u admin:password` without extra spaces or special characters that need escaping. |
+    | `{"error":"Unauthorized","code":401}` | Ensure the admin credentials are correct and use the format `-u admin` without extra spaces or special characters that need escaping. |
 ---
 
 ## PowerShell — VMware.Hv.Helper

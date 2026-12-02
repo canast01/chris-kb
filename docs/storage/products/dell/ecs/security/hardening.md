@@ -200,6 +200,7 @@ aws s3 ls s3://analytics-prod-raw \
 Run these checks at each quarterly security review and after any security-relevant configuration change:
 
 ```bash
+CA=/path/to/ecs-node-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Confirm TLS version on S3 endpoint (should reject TLS 1.0 and 1.1)
 openssl s_client -connect <ecs-node>:9021 -tls1 </dev/null 2>&1 \
   | grep -E "handshake failure|alert"  # Should show failure
@@ -227,7 +228,7 @@ ecscli namespace list
 # Review each namespace output for quota values — alert on any with no quota
 
 # Review active management users
-curl -s -k -H "X-SDS-AUTH-TOKEN: $TOKEN" \
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $TOKEN" \
   "https://<ecs-node>:4443/user/users.json" | python3 -m json.tool
 ```
 
@@ -264,7 +265,7 @@ Namespace: ns-archive
     |---|---|
     | `curl: (7) Failed to connect to <ecs-node>:4443: Connection refused` | Verify the management API port is open and the ECS node is reachable; check firewall rules and node status with `ecscli node list`. |
     | `error:14090086:SSL routines:SSL3_GET_SERVER_CERTIFICATE:certificate verify failed` | Add the corporate CA certificate to your system trust store with `sudo cp ca-cert.pem /etc/pki/ca-trust/source/anchors/ && sudo update-ca-trust`. |
-    | `error: invalid token` | Regenerate the authentication token by running `curl -k -u admin:password https://<ecs-node>:4443/login` and export the returned token to `$TOKEN`. |
+    | `error: invalid token` | Regenerate the authentication token by running `curl --cacert "$CA" -u admin https://<ecs-node>:4443/login` and export the returned token to `$TOKEN`. |
 ---
 
 ## See also

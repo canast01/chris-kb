@@ -47,12 +47,14 @@ vCenter can act as a SAML service provider for external IdPs (ADFS, Okta, Azure 
 vCenter exposes a modern REST API at `https://<vcenter>/api` (vSphere 7.0+). The legacy vSphere Automation SDK endpoint is at `https://<vcenter>/rest`.
 
 ```bash
+CA=/path/to/vcenter-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Authenticate and get session token
-curl -sk -u 'administrator@vsphere.local:password' \
+curl -s --cacert "$CA" -u administrator@vsphere.local \
   -X POST https://<vcenter>/api/session
 
 # List VMs
-curl -sk -H "vmware-api-session-id: <token>" \
+curl -s --cacert "$CA" -H "vmware-api-session-id: <token>" \
   https://<vcenter>/api/vcenter/vm
 ```
 

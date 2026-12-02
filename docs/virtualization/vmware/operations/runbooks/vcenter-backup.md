@@ -77,12 +77,14 @@ B --> A: OK
 ### Ad-hoc backup via API
 
 ```bash
+CA=/path/to/vcenter-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Trigger backup via REST API
 VCENTER="vcenter.example.local"
-TOKEN=$(curl -sk -X POST -u "administrator@vsphere.local:<password>" \
+TOKEN=$(curl -s --cacert "$CA" -X POST -u administrator@vsphere.local \
   "https://$VCENTER/rest/com/vmware/cis/session" | jq -r '.value')
 
-curl -sk -X POST \
+curl -s --cacert "$CA" -X POST \
   -H "vmware-api-session-id: $TOKEN" \
   -H "Content-Type: application/json" \
   "https://$VCENTER/rest/appliance/recovery/backup/job" \

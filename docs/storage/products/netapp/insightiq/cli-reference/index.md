@@ -55,11 +55,13 @@ Filesystem      Size  Used Avail Use% Mounted on
     | `Permission denied (publickey,password)` | Verify the administrator account credentials and ensure SSH key-based authentication is configured if password auth is disabled. |
     | `tail: cannot open '/var/log/insightiq/insightiq.log' for reading: No such file or directory` | Confirm the InsightIQ service is running and check the actual log path with `sudo find /var/log -name "*insightiq*"`. |
 ```bash
+CA=/path/to/insightiq-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Get capacity summary for a cluster
-curl -k -u "admin:<pass>"   "https://<insightiq_fqdn>/api/json/v2/clusters/<guid>/capacity"
+curl --cacert "$CA" -u admin   "https://<insightiq_fqdn>/api/json/v2/clusters/<guid>/capacity"
 
 # Get per-node capacity
-curl -k -u "admin:<pass>"   "https://<insightiq_fqdn>/api/json/v2/clusters/<guid>/nodes/<node_id>/capacity"
+curl --cacert "$CA" -u admin   "https://<insightiq_fqdn>/api/json/v2/clusters/<guid>/nodes/<node_id>/capacity"
 ```
 
 ```text title="Expected output"
@@ -98,11 +100,13 @@ curl -k -u "admin:<pass>"   "https://<insightiq_fqdn>/api/json/v2/clusters/<guid
     | `curl: (401) Unauthorized` | Verify the admin credentials are correct and URL-encoded if they contain special characters; use `-u "admin:$(echo -n 'password' | jq -sRr @uri)"` for special chars. |
     | `curl: (404) Not Found` | Confirm the cluster GUID and node_id are correct by listing clusters with `/api/json/v2/clusters` endpoint first. |
 ```bash
+CA=/path/to/insightiq-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # List available reports
-curl -k -u "admin:<pass>"   https://<insightiq_fqdn>/api/json/v2/reports
+curl --cacert "$CA" -u admin   https://<insightiq_fqdn>/api/json/v2/reports
 
 # Download a report
-curl -k -u "admin:<pass>"   "https://<insightiq_fqdn>/api/json/v2/reports/<report_id>/download"   -o report.csv
+curl --cacert "$CA" -u admin   "https://<insightiq_fqdn>/api/json/v2/reports/<report_id>/download"   -o report.csv
 ```
 
 ```d2

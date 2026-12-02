@@ -170,10 +170,12 @@ Most operations are also available via the REST API. Since Platform Release 2024
 
 ```bash
 # Authenticate and get a token (password must be Base64 UTF-8 encoded)
+read -rsp 'admin password: ' PW; echo   # typed, not saved in shell history or the command line
 curl -X POST "https://<CommandCenterHost>/commandcenter/api/Login" \
   -H "Accept: application/json" \
   -H "Content-Type: application/json" \
-  -d '{"username":"admin","password":"<base64-password>"}'
+  --data @<(printf '{"username":"admin","password":"%s"}' "$PW")
+unset PW
 
 # List all clients
 curl -X GET "https://<CommandCenterHost>/commandcenter/api/Client" \

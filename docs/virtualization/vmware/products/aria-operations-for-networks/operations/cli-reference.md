@@ -258,15 +258,16 @@ Vacuumed journals from 2.3G down to 1.0G.
 ## Network Connectivity Diagnostics
 
 ```bash
+CA=/path/to/vcenter-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Test TCP 443 connectivity to a collector from the platform VM
 nc -zv aon-collector.corp.local 443
 
 # Test connectivity to data sources
-curl -sk https://vcenter.corp.local/rest/com/vmware/cis/session \
-  -X POST -u 'svc-aon:PASSWORD' -o /dev/null -w "HTTP %{http_code}\n"
+curl -s --cacert "$CA" https://vcenter.corp.local/rest/com/vmware/cis/session \
+  -X POST -u svc-aon -o /dev/null -w "HTTP %{http_code}\n"
 
-curl -sk https://nsxmgr.corp.local/api/v1/cluster \
-  -u 'svc-aon:PASSWORD' -o /dev/null -w "HTTP %{http_code}\n"
+curl -s --cacert "$CA" https://nsxmgr.corp.local/api/v1/cluster \
+  -u svc-aon -o /dev/null -w "HTTP %{http_code}\n"
 
 # Check which ports are listening on platform VM
 ss -tlnp | grep -E '443|8080|9042|2181|9200'
@@ -365,8 +366,9 @@ listening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes
 ## REST API — Data Sources
 
 ```bash
+CA=/path/to/appliance-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # List all configured data sources with sync status
-curl -sk -X GET "${AON_URL}/api/ni/datasources" \
+curl -s --cacert "$CA" -X GET "${AON_URL}/api/ni/datasources" \
   -H "Authorization: NetworkInsight ${AON_TOKEN}" \
   | python3 -c "
 import sys, json
@@ -376,11 +378,11 @@ for d in ds.get('results', []):
 
 # Get details of a specific data source
 DS_ID="datasource-vcenter-001"
-curl -sk -X GET "${AON_URL}/api/ni/datasources/${DS_ID}" \
+curl -s --cacert "$CA" -X GET "${AON_URL}/api/ni/datasources/${DS_ID}" \
   -H "Authorization: NetworkInsight ${AON_TOKEN}" | python3 -m json.tool
 
 # Trigger a manual re-sync on a data source
-curl -sk -X POST "${AON_URL}/api/ni/datasources/${DS_ID}/sync" \
+curl -s --cacert "$CA" -X POST "${AON_URL}/api/ni/datasources/${DS_ID}/sync" \
   -H "Authorization: NetworkInsight ${AON_TOKEN}"
 ```
 
@@ -417,8 +419,9 @@ netflow-collector-01           NetFlow              true
 ## REST API — Flow Queries
 
 ```bash
+CA=/path/to/appliance-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Get flows from a specific VM in the last hour
-curl -sk -X POST "${AON_URL}/api/ni/search" \
+curl -s --cacert "$CA" -X POST "${AON_URL}/api/ni/search" \
   -H "Authorization: NetworkInsight ${AON_TOKEN}" \
   -H "Content-Type: application/json" \
   -d '{
@@ -427,7 +430,7 @@ curl -sk -X POST "${AON_URL}/api/ni/search" \
   }' | python3 -m json.tool
 
 # Get all East-West flows on port 3306 (MySQL)
-curl -sk -X POST "${AON_URL}/api/ni/search" \
+curl -s --cacert "$CA" -X POST "${AON_URL}/api/ni/search" \
   -H "Authorization: NetworkInsight ${AON_TOKEN}" \
   -H "Content-Type: application/json" \
   -d '{
@@ -436,7 +439,7 @@ curl -sk -X POST "${AON_URL}/api/ni/search" \
   }' | python3 -m json.tool
 
 # List open problems/anomalies
-curl -sk -X GET "${AON_URL}/api/ni/problems?status=OPEN" \
+curl -s --cacert "$CA" -X GET "${AON_URL}/api/ni/problems?status=OPEN" \
   -H "Authorization: NetworkInsight ${AON_TOKEN}" \
   | python3 -c "
 import sys, json
@@ -502,15 +505,16 @@ MEDIUM     Unusual East-West traffic spike on port 445
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: error (at <stdin>:1): Cannot index string with string "results"` | Ensure the API response is valid JSON by checking AON_TOKEN is correct and the endpoint is accessible; verify with `curl -sk "${AON_URL}/api/ni/search" -H "Authorization: NetworkInsight ${AON_TOKEN}"` first. |
+    | `jq: error (at <stdin>:1): Cannot index string with string "results"` | Ensure the API response is valid JSON by checking AON_TOKEN is correct and the endpoint is accessible; verify with `curl -s --cacert "$CA" "${AON_URL}/api/ni/search" -H "Authorization: NetworkInsight ${AON_TOKEN}"` first. |
     | `bash: AON_URL: unbound variable` | Export the environment variables before running the script: `export AON_URL="https://aria-ops.example.com" AON_TOKEN="your-api-token"`. |
 ---
 
 ## REST API — Applications and Security Groups
 
 ```bash
+CA=/path/to/appliance-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # List all defined applications
-curl -sk -X GET "${AON_URL}/api/ni/groups/applications" \
+curl -s --cacert "$CA" -X GET "${AON_URL}/api/ni/groups/applications" \
   -H "Authorization: NetworkInsight ${AON_TOKEN}" \
   | python3 -c "
 import sys, json
@@ -520,12 +524,12 @@ for app in data.get('results', []):
 
 # Get NSX-T security group recommendations for an application
 APP_ID="application-12345"
-curl -sk -X GET "${AON_URL}/api/ni/applications/${APP_ID}/security-groups" \
+curl -s --cacert "$CA" -X GET "${AON_URL}/api/ni/applications/${APP_ID}/security-groups" \
   -H "Authorization: NetworkInsight ${AON_TOKEN}" | python3 -m json.tool
 
 # Push security group recommendations to NSX-T
 NSX_DS_ID="datasource-nsx-001"
-curl -sk -X POST "${AON_URL}/api/ni/applications/${APP_ID}/security-groups/export" \
+curl -s --cacert "$CA" -X POST "${AON_URL}/api/ni/applications/${APP_ID}/security-groups/export" \
   -H "Authorization: NetworkInsight ${AON_TOKEN}" \
   -H "Content-Type: application/json" \
   -d "{\"nsx_manager_id\": \"${NSX_DS_ID}\"}" | python3 -m json.tool
@@ -569,15 +573,16 @@ app-uuid-6ba7b812-9dad-11d1-80b4-00c04fd430c8 API-Gateway
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: parse error: Invalid JSON text at line 1` | Verify `${AON_TOKEN}` and `${AON_URL}` are set correctly and the API endpoint is accessible by running `curl -sk -I "${AON_URL}/api/ni/groups/applications"` first. |
+    | `jq: parse error: Invalid JSON text at line 1` | Verify `${AON_TOKEN}` and `${AON_URL}` are set correctly and the API endpoint is accessible by running `curl -s --cacert "$CA" -I "${AON_URL}/api/ni/groups/applications"` first. |
     | `{"error": "Unauthorized", "code": 401}` | Ensure the NetworkInsight token has not expired and includes the correct `Authorization: NetworkInsight` header format. |
 ---
 
 ## REST API — Collectors and Alerts
 
 ```bash
+CA=/path/to/appliance-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # List all collectors and their status
-curl -sk -X GET "${AON_URL}/api/ni/collectors" \
+curl -s --cacert "$CA" -X GET "${AON_URL}/api/ni/collectors" \
   -H "Authorization: NetworkInsight ${AON_TOKEN}" \
   | python3 -c "
 import sys, json
@@ -586,12 +591,12 @@ for c in data.get('results', []):
     print(f\"{c.get('nickname',''):<30} {c.get('status',''):<15} {c.get('ip_address','')}\")"
 
 # List all active alerts
-curl -sk -X GET "${AON_URL}/api/ni/alerts" \
+curl -s --cacert "$CA" -X GET "${AON_URL}/api/ni/alerts" \
   -H "Authorization: NetworkInsight ${AON_TOKEN}" | python3 -m json.tool
 
 # Acknowledge an alert
 ALERT_ID="alert-789"
-curl -sk -X PUT "${AON_URL}/api/ni/alerts/${ALERT_ID}/acknowledge" \
+curl -s --cacert "$CA" -X PUT "${AON_URL}/api/ni/alerts/${ALERT_ID}/acknowledge" \
   -H "Authorization: NetworkInsight ${AON_TOKEN}" \
   -H "Content-Type: application/json" \
   -d '{"comment": "Acknowledged by ops team"}' | python3 -m json.tool
@@ -652,4 +657,4 @@ collector-apac-01         ACTIVE          192.168.1.48
 
 - **Service status:** `sudo systemctl status vrni-platform` shows `active (running)`
 - **Flow data:** AON UI → Flow Map — flows visible for known workloads
-- **API test:** `curl -sk -H "Authorization: NetworkInsight $AON_TOKEN" "$AON_URL/api/ni/datasources" | python3 -m json.tool` returns datasource list
+- **API test:** `curl -s --cacert "$CA" -H "Authorization: NetworkInsight $AON_TOKEN" "$AON_URL/api/ni/datasources" | python3 -m json.tool` returns datasource list

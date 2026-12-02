@@ -127,8 +127,9 @@ Get-WinEvent -LogName "Application" |
 ## Step 4 — Test UAG health and display protocol ports
 
 ```bash
+CA=/path/to/uag-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # From a host that can reach the UAG — test the health endpoint
-curl -sk https://<uag-fqdn>:9443/rest/healthcheck
+curl -s --cacert "$CA" https://<uag-fqdn>:9443/rest/healthcheck
 # Expected: HTTP 200 OK; JSON with "ok":true
 
 # Test display protocol ports from a client or jump host
@@ -145,8 +146,8 @@ tail -100 /opt/vmware/gateway/logs/esmanager.log
 tail -100 /opt/vmware/gateway/logs/gateway.log
 
 # Collect UAG log bundle via REST API
-curl -sk -X GET "https://<uag-fqdn>:9443/rest/v1/config/logs/collect" \
-  -u admin:<password> -o uag-logs-$(date +%Y%m%d).zip
+curl -s --cacert "$CA" -X GET "https://<uag-fqdn>:9443/rest/v1/config/logs/collect" \
+  -u admin -o uag-logs-$(date +%Y%m%d).zip
 ```
 
 
@@ -266,7 +267,7 @@ Get-ChildItem "C:\ProgramData\VMware\VDM\logs\*bundle*" |
 
 ## Verify resolution
 
-- `curl -sk https://<uag-fqdn>:9443/rest/healthcheck` returns `{"ok":true}` for all UAGs
+- `curl -s --cacert "$CA" https://<uag-fqdn>:9443/rest/healthcheck` returns `{"ok":true}` for all UAGs
 - The previously failing user can log in and reach a desktop without errors
 - Horizon Admin UI → Events shows no new ERROR-level events for the affected pool or user
 - Blast display protocol connectivity test (`nc -vz uag 8443`) succeeds from the affected client network

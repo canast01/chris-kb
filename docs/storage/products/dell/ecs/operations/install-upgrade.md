@@ -48,17 +48,19 @@ Before initiating any software upgrade, confirm all of the following. Do not pro
 - [ ] A maintenance window has been opened and all application teams consuming S3/Swift/CAS endpoints have been notified
 
 ```bash
+CA=/path/to/ecs-node-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Capture pre-upgrade baseline (store in the change record)
-TOKEN=$(curl -sk -u "sysadmin:<password>" \
+TOKEN=$(curl -s --cacert "$CA" -u sysadmin \
   -D - "https://<ecs-node>:4443/login" \
   | grep "X-SDS-AUTH-TOKEN" | awk '{print $2}' | tr -d '\r')
 
 ECS="https://<ecs-node>:4443"
 
-curl -sk -H "X-SDS-AUTH-TOKEN: $TOKEN" "$ECS/vdc/version"  | python3 -m json.tool
-curl -sk -H "X-SDS-AUTH-TOKEN: $TOKEN" "$ECS/vdc/nodes"    | python3 -m json.tool
-curl -sk -H "X-SDS-AUTH-TOKEN: $TOKEN" "$ECS/vdc/capacity" | python3 -m json.tool
-curl -sk -H "X-SDS-AUTH-TOKEN: $TOKEN" "$ECS/vdc/alerts"   | python3 -m json.tool
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $TOKEN" "$ECS/vdc/version"  | python3 -m json.tool
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $TOKEN" "$ECS/vdc/nodes"    | python3 -m json.tool
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $TOKEN" "$ECS/vdc/capacity" | python3 -m json.tool
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $TOKEN" "$ECS/vdc/alerts"   | python3 -m json.tool
 ```
 
 
@@ -143,24 +145,26 @@ ECS upgrades are rolling — the cluster remains online throughout. The ECS Port
 **Supported upgrade paths**: Single-version minor upgrades are always supported. Major version jumps may require an intermediate stop — verify in the release notes before proceeding.
 
 ```bash
+CA=/path/to/ecs-node-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Post-upgrade validation commands
-TOKEN=$(curl -sk -u "sysadmin:<password>" \
+TOKEN=$(curl -s --cacert "$CA" -u sysadmin \
   -D - "https://<ecs-node>:4443/login" \
   | grep "X-SDS-AUTH-TOKEN" | awk '{print $2}' | tr -d '\r')
 
 ECS="https://<ecs-node>:4443"
 
 # Confirm new software version
-curl -sk -H "X-SDS-AUTH-TOKEN: $TOKEN" "$ECS/vdc/version" | python3 -m json.tool
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $TOKEN" "$ECS/vdc/version" | python3 -m json.tool
 
 # Confirm all nodes are healthy
-curl -sk -H "X-SDS-AUTH-TOKEN: $TOKEN" "$ECS/vdc/nodes" | python3 -m json.tool
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $TOKEN" "$ECS/vdc/nodes" | python3 -m json.tool
 
 # Confirm no new alerts
-curl -sk -H "X-SDS-AUTH-TOKEN: $TOKEN" "$ECS/vdc/alerts" | python3 -m json.tool
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $TOKEN" "$ECS/vdc/alerts" | python3 -m json.tool
 
 # Confirm geo-replication is healthy
-curl -sk -H "X-SDS-AUTH-TOKEN: $TOKEN" "$ECS/vdc/geo-replication/status" | python3 -m json.tool
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $TOKEN" "$ECS/vdc/geo-replication/status" | python3 -m json.tool
 
 # Functional S3 test
 aws s3 ls --endpoint-url https://<ecs-s3-endpoint>:9021 --no-verify-ssl --profile ecs

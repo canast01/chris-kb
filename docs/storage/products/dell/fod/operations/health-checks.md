@@ -48,21 +48,24 @@ Dell FoD health checks: SCG connectivity status, entitlement consumption review 
 ![Health Check Commands](../../../../../assets/storage-dell-fod-hc-health-check-commands.svg)
 
 ```bash
+CA=/path/to/unisphere-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Authenticate to Unisphere REST API
-TOKEN=$(curl -s -k -X POST \
+read -rsp '<user> password: ' PW; echo   # typed, not saved in shell history or the command line
+TOKEN=$(curl -s --cacert "$CA" -X POST \
   "https://<unisphere_ip>:8443/univmax/restapi/version/system/login" \
   -H "Content-Type: application/json" \
-  -d '{"username":"<user>","password":"<password>"}' | jq -r '.token')
+  --data @<(printf '{"username":"<user>","password":"%s"}' "$PW") | jq -r '.token')
+unset PW
 
 # Get FOD/flex capacity status for the array
-curl -s -k \
+curl -s --cacert "$CA" \
   -H "Authorization: ${TOKEN}" \
   -H "Content-Type: application/json" \
   "https://<unisphere_ip>:8443/univmax/restapi/100/sloprovisioning/symmetrix/<sid>" | \
   jq '{sid: .symmetrixId, total_usable_cap_gb: .total_usable_cap_gb, total_subscribed_cap_gb: .total_subscribed_cap_gb}'
 
 # Get SRP details to review burst and allocated capacity
-curl -s -k \
+curl -s --cacert "$CA" \
   -H "Authorization: ${TOKEN}" \
   -H "Content-Type: application/json" \
   "https://<unisphere_ip>:8443/univmax/restapi/100/sloprovisioning/symmetrix/<sid>/srp/<srp_id>" | \

@@ -37,7 +37,7 @@ ECS administration is split across three interfaces: the **ECS Management Shell*
 | `ecscli login -u sysadmin -p <pass> -e <ecs-node>` | Authenticate ecscli session |
 | `ecscli namespace list` | List all namespaces |
 | `ecscli bucket list --namespace <ns>` | List buckets in a namespace |
-| `curl -s -k -u sysadmin:<pass> https://<node>:4443/login -D -` | Get REST API auth token |
+| `curl -s --cacert "$CA" -u sysadmin https://<node>:4443/login -D -` | Get REST API auth token |
 | `curl ... GET /vdc/capacity` | VDC total/used/available capacity |
 | `curl ... GET /vdc/nodes` | All nodes and health status |
 | `curl ... GET /vdc/alerts` | Active alerts |
@@ -219,38 +219,39 @@ Output varies by environment. If it is blank, incomplete or shows an error, the 
 The ECS Management REST API runs on port 4443. All requests after login require the `X-SDS-AUTH-TOKEN` header.
 
 ```bash
+CA=/path/to/ecs-node-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 ECS="https://<ecs-node>:4443"
 PASS="<sysadmin_password>"
 
 # --- Authentication ---
 # Get auth token (returned in response header X-SDS-AUTH-TOKEN)
-TOKEN=$(curl -s -k -u "sysadmin:${PASS}" \
+TOKEN=$(curl -s --cacert "$CA" -u "sysadmin:${PASS}" \
   "${ECS}/login" -D - | grep "X-SDS-AUTH-TOKEN" | awk '{print $2}' | tr -d '\r')
 
 AUTH="-H \"X-SDS-AUTH-TOKEN: ${TOKEN}\""
 
 # --- Capacity ---
 # Get VDC capacity (totalProvisioned_GB, totalFree_GB, usedStorageCapacity_GB)
-curl -s -k -H "X-SDS-AUTH-TOKEN: ${TOKEN}" \
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: ${TOKEN}" \
   "${ECS}/vdc/capacity" | python3 -m json.tool
 
 # --- Node status ---
 # List all nodes with health state
-curl -s -k -H "X-SDS-AUTH-TOKEN: ${TOKEN}" \
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: ${TOKEN}" \
   "${ECS}/vdc/nodes" | python3 -m json.tool
 
 # Get details for a specific node
-curl -s -k -H "X-SDS-AUTH-TOKEN: ${TOKEN}" \
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: ${TOKEN}" \
   "${ECS}/vdc/nodes/<node-id>" | python3 -m json.tool
 
 # --- Alerts ---
 # List active alerts
-curl -s -k -H "X-SDS-AUTH-TOKEN: ${TOKEN}" \
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: ${TOKEN}" \
   "${ECS}/vdc/alerts" | python3 -m json.tool
 
 # --- Namespaces ---
 # Create a namespace
-curl -s -k -X POST \
+curl -s --cacert "$CA" -X POST \
   -H "X-SDS-AUTH-TOKEN: ${TOKEN}" \
   -H "Content-Type: application/json" \
   "${ECS}/object/namespaces/namespace" \
@@ -262,25 +263,25 @@ curl -s -k -X POST \
   }' | python3 -m json.tool
 
 # List all namespaces
-curl -s -k -H "X-SDS-AUTH-TOKEN: ${TOKEN}" \
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: ${TOKEN}" \
   "${ECS}/object/namespaces" | python3 -m json.tool
 
 # --- Buckets ---
 # List buckets in a namespace
-curl -s -k -H "X-SDS-AUTH-TOKEN: ${TOKEN}" \
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: ${TOKEN}" \
   "${ECS}/object/bucket?namespace=app_team_ns" | python3 -m json.tool
 
 # Get bucket details
-curl -s -k -H "X-SDS-AUTH-TOKEN: ${TOKEN}" \
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: ${TOKEN}" \
   "${ECS}/object/bucket/app-data-bucket/info?namespace=app_team_ns" | python3 -m json.tool
 
 # --- Replication groups ---
 # List replication groups (Virtual Data Center pools)
-curl -s -k -H "X-SDS-AUTH-TOKEN: ${TOKEN}" \
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: ${TOKEN}" \
   "${ECS}/vdc/data-service/vpools" | python3 -m json.tool
 
 # --- Logout ---
-curl -s -k -H "X-SDS-AUTH-TOKEN: ${TOKEN}" \
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: ${TOKEN}" \
   "${ECS}/logout"
 ```
 
@@ -464,6 +465,7 @@ ecs-node-03: ● storageos.service - EMC ECS StorageOS
 ## Common Troubleshooting Commands
 
 ```bash
+CA=/path/to/ecs-node-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # --- dtquery: check data table / chunk health ---
 # Run from any ECS node as root (internal diagnostic tool)
 ssh root@<ecs-node>
@@ -495,7 +497,7 @@ echo "conf" | nc localhost 2181
 echo "srvr" | nc localhost 2181 | grep Mode
 
 # --- Geo-replication lag (REST API) ---
-curl -s -k -H "X-SDS-AUTH-TOKEN: ${TOKEN}" \
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: ${TOKEN}" \
   "${ECS}/vdc/geo-replication/status" | python3 -m json.tool
 
 # --- Check S3 endpoint responsiveness ---
@@ -505,7 +507,7 @@ curl -sv --max-time 10 \
 
 # --- ECS log collection (for Dell Support) ---
 # Trigger diagnostic bundle from Management API
-curl -s -k -X POST \
+curl -s --cacert "$CA" -X POST \
   -H "X-SDS-AUTH-TOKEN: ${TOKEN}" \
   "${ECS}/vdc/support-bundle" | python3 -m json.tool
 ```
@@ -557,7 +559,7 @@ server.3=ecs-zk-03:2888:3888
 root@ecs-node-01:~# echo "srvr" | nc localhost 2181 | grep Mode
 Mode: follower
 
-root@ecs-node-01:~# curl -s -k -H "X-SDS-AUTH-TOKEN: ${TOKEN}" "${ECS
+root@ecs-node-01:~# curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: ${TOKEN}" "${ECS
 ```
 ---
 

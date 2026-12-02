@@ -86,8 +86,10 @@ verify_resolution -> resolution
 
 2. **vSphere credentials wrong**:
    ```bash
+   CA=/path/to/vcenter-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+   # curl asks for the password (-u with a user name only), so it stays out of the command and history
    # Check cluster config credentials by testing vCenter API:
-   curl -sk -u "svc-tanzu@corp.local:<password>" \
+   curl -s --cacert "$CA" -u svc-tanzu@corp.local \
      "https://vcenter.example.local/rest/com/vmware/cis/session" -X POST
    ```
 
@@ -193,6 +195,7 @@ Events:
     | `Error syncing load balancer: failed to ensure load balancer: no IPs available in NSX IP pool` | Expand the NSX-T IP pool size or release unused LoadBalancer service IPs by deleting idle services. |
     | `There are no available nodes for LoadBalancer` | Verify worker nodes are in Ready state with `kubectl get nodes` and check NSX segment connectivity to those nodes. |
 ```bash
+CA=/path/to/envoy-lb-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Check Contour pods are running:
 kubectl get pods -n projectcontour
 
@@ -206,7 +209,7 @@ kubectl get pods -n projectcontour -l app=envoy
 
 # Test: curl the Envoy service directly
 kubectl get svc -n projectcontour
-curl -k https://<envoy-LB-IP>/ -H "Host: myapp.example.local"
+curl --cacert "$CA" https://<envoy-LB-IP>/ -H "Host: myapp.example.local"
 ```
 
 

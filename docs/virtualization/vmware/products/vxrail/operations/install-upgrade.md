@@ -120,9 +120,10 @@ The pre-check validates:
 - Sufficient disk space on VxRail Manager for the upgrade process
 
 ```bash
+CA=/path/to/vxm-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Check pre-check results via API
-curl -sk \
-  -H "Authorization: Basic $(echo -n 'mystic:password' | base64)" \
+curl -s --cacert "$CA" \
+  -u mystic \
   "https://<vxm-ip>/rest/vxm/v1/lcm/precheck/status" | python3 -m json.tool
 ```
 
@@ -239,9 +240,10 @@ Get-VM | Get-SpbmEntityConfiguration |
 ```
 
 ```bash
+CA=/path/to/vxm-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Verify VxRail Manager version via API
-curl -sk \
-  -H "Authorization: Basic $(echo -n 'mystic:password' | base64)" \
+curl -s --cacert "$CA" \
+  -u mystic \
   "https://<vxm-ip>/rest/vxm/v1/system" | python3 -c "
 import sys, json
 d = json.load(sys.stdin)
@@ -268,7 +270,7 @@ BIOS Version: 2.14.3 (Release Date: 04/15/2024)
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `bash: racadm: command not found` | Install Dell OMECLI tools or run this command directly on the iDRAC host; `racadm` is not available on VxRail Manager nodes. |
-    | `Authorization header invalid or credentials incorrect` | Verify the base64-encoded credentials are correct by testing `echo -n 'mystic:password' | base64` and confirm the VxRail Manager user has API access permissions. |
+    | `Authorization header invalid or credentials incorrect` | Check the user name and password. Use `curl -u mystic` and let curl ask for the password; curl builds the Authorization header itself. |
 Post-upgrade checklist:
 
 - [ ] All nodes Online in VxRail Plugin

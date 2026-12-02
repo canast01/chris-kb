@@ -67,8 +67,10 @@ Install from Aria Marketplace: Solutions → Browse → "RecoverPoint" → Deplo
 RecoverPoint REST API for automation:
 
 ```bash
+CA=/path/to/rpa-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Authenticate
-curl -k -u admin:password -X POST https://<rpa-ip>/rest/users/sessions
+curl --cacert "$CA" -u admin -X POST https://<rpa-ip>/rest/users/sessions
 
 # List consistency groups
 GET /rest/consistency_groups

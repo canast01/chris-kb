@@ -286,8 +286,10 @@ The Unisphere REST API supports two authentication methods:
 **Basic Authentication** — Suitable for single requests:
 
 ```bash
+CA=/path/to/sp-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # GET with Basic auth (authenticate on every request)
-curl -k -u admin:<password> \
+curl --cacert "$CA" -u admin \
     -H "X-EMC-REST-CLIENT: true" \
     "https://<sp-ip>/api/types/system/instances"
 ```
@@ -321,21 +323,22 @@ curl -k -u admin:<password> \
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `curl: (401) Unauthorized` | Verify the admin password is correct and URL-encoded if it contains special characters; use `-u admin:$(echo -n 'password' | jq -sRr @uri)` for special chars. |
+    | `curl: (401) Unauthorized` | Verify the admin password is correct; use `-u admin:$(echo -n 'password' | jq -sRr @uri)` for special chars. |
     | `curl: (7) Failed to connect to <sp-ip> port 443: Connection refused` | Confirm the Storage Processor IP is correct and reachable; test with `ping <sp-ip>` or verify the management network is configured. |
 **Session Authentication** — Recommended for scripts making multiple requests:
 
 ```bash
+CA=/path/to/sp-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Step 1 — authenticate and save session cookie
-curl -c cookie.txt -k \
-    -u admin:<password> \
+curl -c cookie.txt --cacert "$CA" \
+    -u admin \
     -H "X-EMC-REST-CLIENT: true" \
     "https://<sp-ip>/api/types/loginSessionInfo/instances"
 
 # Step 2 — extract CSRF token from cookie and use for subsequent requests
 CSRF=$(grep "EMC-CSRF-TOKEN" cookie.txt | awk '{print $7}')
 
-curl -b cookie.txt -k \
+curl -b cookie.txt --cacert "$CA" \
     -H "X-EMC-REST-CLIENT: true" \
     -H "EMC-CSRF-TOKEN: $CSRF" \
     "https://<sp-ip>/api/types/pool/instances?fields=name,sizeTotal,health"

@@ -56,56 +56,58 @@ log_locations -> resolution
 ## Step 1 — Management API health check
 
 ```bash
+CA=/path/to/ecs-node-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Authenticate to the ECS Management REST API
-TOKEN=$(curl -sk -u "sysadmin:<password>" \
+TOKEN=$(curl -s --cacert "$CA" -u sysadmin \
   -D - "https://<ecs-node>:4443/login" \
   | grep "X-SDS-AUTH-TOKEN" | awk '{print $2}' | tr -d '\r')
 
 ECS="https://<ecs-node>:4443"
 
 # VDC capacity — fields: totalProvisioned_gb, usedCapacity_gb, availableCapacity_gb
-curl -s -k -H "X-SDS-AUTH-TOKEN: $TOKEN" \
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $TOKEN" \
   "$ECS/vdc/capacity" | python3 -m json.tool
 
 # Node health — nodestatus: GOOD | DEGRADED | UNKNOWN
 # All nodes must show GOOD before any planned change
-curl -s -k -H "X-SDS-AUTH-TOKEN: $TOKEN" \
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $TOKEN" \
   "$ECS/vdc/nodes" | python3 -m json.tool
 
 # Specific node details
-curl -s -k -H "X-SDS-AUTH-TOKEN: $TOKEN" \
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $TOKEN" \
   "$ECS/vdc/nodes/<node-id>" | python3 -m json.tool
 
 # Active alerts
-curl -s -k -H "X-SDS-AUTH-TOKEN: $TOKEN" \
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $TOKEN" \
   "$ECS/vdc/alerts" | python3 -m json.tool
 
 # ECS software version
-curl -s -k -H "X-SDS-AUTH-TOKEN: $TOKEN" \
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $TOKEN" \
   "$ECS/vdc/version" | python3 -m json.tool
 
 # Geo-replication status
-curl -s -k -H "X-SDS-AUTH-TOKEN: $TOKEN" \
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $TOKEN" \
   "$ECS/vdc/geo-replication/status" | python3 -m json.tool
 
 # Replication groups (vpools)
-curl -s -k -H "X-SDS-AUTH-TOKEN: $TOKEN" \
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $TOKEN" \
   "$ECS/vdc/data-service/vpools" | python3 -m json.tool
 
 # Dashboard zone health
-curl -s -k -H "X-SDS-AUTH-TOKEN: $TOKEN" \
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $TOKEN" \
   "$ECS/dashboard/zones/localzone" | python3 -m json.tool
 
 # Namespace list
-curl -s -k -H "X-SDS-AUTH-TOKEN: $TOKEN" \
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $TOKEN" \
   "$ECS/object/namespaces" | python3 -m json.tool
 
 # Bucket list for a namespace
-curl -s -k -H "X-SDS-AUTH-TOKEN: $TOKEN" \
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $TOKEN" \
   "$ECS/object/bucket?namespace=<namespace>" | python3 -m json.tool
 
 # Invalidate session
-curl -sk -H "X-SDS-AUTH-TOKEN: $TOKEN" "$ECS/logout" > /dev/null
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $TOKEN" "$ECS/logout" > /dev/null
 ```
 
 
@@ -538,12 +540,13 @@ Connection to 203.0.113.54 5696 port [tcp] succeeded!
 ## Step 4 — Geo-replication diagnostics
 
 ```bash
+CA=/path/to/appliance-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Current geo-replication status (all replication groups)
-curl -s -k -H "X-SDS-AUTH-TOKEN: $TOKEN" \
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $TOKEN" \
   "$ECS/vdc/geo-replication/status" | python3 -m json.tool
 
 # Replication groups (vpools)
-curl -s -k -H "X-SDS-AUTH-TOKEN: $TOKEN" \
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $TOKEN" \
   "$ECS/vdc/data-service/vpools" | python3 -m json.tool
 ```
 
@@ -600,7 +603,7 @@ curl -s -k -H "X-SDS-AUTH-TOKEN: $TOKEN" \
     |---|---|
     | `curl: (7) Failed to connect to 10.20.30.40 port 443: Connection refused` | Verify the ECS management endpoint is running and accessible; check `curl -v https://$ECS:4443/` to confirm connectivity. |
     | `error: 401 Unauthorized` | Ensure the authentication token in `$TOKEN` is valid and not expired; regenerate it with the login endpoint. |
-    | `json.tool: No JSON object could be decoded` | Confirm the API endpoint URL is correct and the response is valid JSON; test with `curl -s -k -H "X-SDS-AUTH-TOKEN: $TOKEN" "$ECS/vdc/geo-replication/status"` without piping to verify raw output. |
+    | `json.tool: No JSON object could be decoded` | Confirm the API endpoint URL is correct and the response is valid JSON; test with `curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $TOKEN" "$ECS/vdc/geo-replication/status"` without piping to verify raw output. |
 ### Workflow: Geo-Replication Lag Growing
 
 1. **ECS Portal → Geo Monitoring** — identify which replication group has growing lag and which VDC is behind
@@ -656,24 +659,25 @@ Leap status     : Normal
 ## Step 5 — Support bundle collection
 
 ```bash
+CA=/path/to/appliance-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # ECS software version
-curl -s -k -H "X-SDS-AUTH-TOKEN: $TOKEN" \
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $TOKEN" \
   "$ECS/vdc/version" | python3 -m json.tool
 
 # Node list and health status
-curl -s -k -H "X-SDS-AUTH-TOKEN: $TOKEN" \
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $TOKEN" \
   "$ECS/vdc/nodes" | python3 -m json.tool
 
 # Active alerts
-curl -s -k -H "X-SDS-AUTH-TOKEN: $TOKEN" \
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $TOKEN" \
   "$ECS/vdc/alerts" | python3 -m json.tool
 
 # VDC capacity
-curl -s -k -H "X-SDS-AUTH-TOKEN: $TOKEN" \
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $TOKEN" \
   "$ECS/vdc/capacity" | python3 -m json.tool
 
 # Replication group status
-curl -s -k -H "X-SDS-AUTH-TOKEN: $TOKEN" \
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $TOKEN" \
   "$ECS/vdc/data-service/vpools" | python3 -m json.tool
 
 # Namespace and bucket inventory
@@ -682,7 +686,7 @@ ecscli bucket list --namespace <affected-namespace>
 ecscli bucket get --namespace <affected-namespace> --name <affected-bucket>
 
 # Generate support bundle (mandatory for Sev1/Sev2)
-curl -s -k -X POST \
+curl -s --cacert "$CA" -X POST \
   -H "X-SDS-AUTH-TOKEN: $TOKEN" \
   "$ECS/vdc/support-bundle" | python3 -m json.tool
 # Alternatively: ECS Portal → Support → Collect Logs

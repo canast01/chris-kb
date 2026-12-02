@@ -150,8 +150,9 @@ Encryption at rest is configured per namespace. Enable it at namespace creation 
 **Via Management REST API:**
 
 ```bash
+CA=/path/to/ecs-node-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Enable encryption on a new namespace
-curl -s -k -X POST \
+curl -s --cacert "$CA" -X POST \
   -H "X-SDS-AUTH-TOKEN: $TOKEN" \
   -H "Content-Type: application/json" \
   "https://<ecs-node>:4443/object/namespaces/namespace" \
@@ -187,8 +188,8 @@ curl -s -k -X POST \
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"error_code":401,"error_message":"Invalid or expired authentication token"}` | Regenerate the authentication token with `curl -s -k -X GET -H "Authorization: Basic $(echo -n 'root:PASSWORD' | base64)" https://<ecs-node>:4443/login` and export it to `$TOKEN`. |
-    | `{"error_code":400,"error_message":"Invalid replication group ID"}` | Verify the replication group ID exists by running `curl -s -k -H "X-SDS-AUTH-TOKEN: $TOKEN" https://<ecs-node>:4443/object/replication-groups | python3 -m json.tool` and use a valid `id` from the output. |
+    | `{"error_code":401,"error_message":"Invalid or expired authentication token"}` | Regenerate the authentication token with `curl -s --cacert "$CA" -X GET -u root https://<ecs-node>:4443/login` and export it to `$TOKEN`. |
+    | `{"error_code":400,"error_message":"Invalid replication group ID"}` | Verify the replication group ID exists by running `curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $TOKEN" https://<ecs-node>:4443/object/replication-groups | python3 -m json.tool` and use a valid `id` from the output. |
 ### Key Management
 
 **Internal ECS KMS:**

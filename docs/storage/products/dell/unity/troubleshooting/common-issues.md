@@ -120,7 +120,7 @@ verify_resolution -> resolution
 |---|---|---|---|
 | Unisphere GUI unreachable | SP management NIC fault, management service crash, or network change | Try the peer SP's management IP; ping the management IP; check management VLAN | Try the other approved management address, and check the network. Don't restart services or storage processors. Check that hosts can still reach their storage, then contact Dell support. |
 | uemcli connection refused | Wrong IP, wrong port, or management service down | Verify the IP; try HTTPS to port 443 from a browser | Confirm management IP with `ping`; try the peer SP IP; check management network VLAN |
-| REST API returns 401 Unauthorized | Incorrect credentials or expired session | Test with Basic auth: `curl -k -u admin:<pass> -H "X-EMC-REST-CLIENT: true" https://<ip>/api/types/system/instances` | Verify credentials; re-authenticate and get a new session cookie |
+| REST API returns 401 Unauthorized | Incorrect credentials or expired session | Test with Basic auth: `curl --cacert "$CA" -u admin -H "X-EMC-REST-CLIENT: true" https://<ip>/api/types/system/instances` | Verify credentials; re-authenticate and get a new session cookie |
 | SupportAssist not calling home | Network path from Unity to Dell blocked at firewall | `uemcli /sys/esrs show` — check connectivity status; try `uemcli /sys/esrs callhome -type heartbeat` | Allow outbound HTTPS (port 443) from the Unity management IP to `*.dell.com` at the firewall |
 
 ## Incident Triage Sequence

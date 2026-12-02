@@ -89,6 +89,7 @@ Commissioning prepares a bare-metal server for use by VCF by registering it with
 
     ```bash
     CA=/path/to/sddc-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+    CA=/path/to/sddc-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
     # Query host status via SDDC Manager API (optional verification)
     curl -s --cacert "$CA" -u admin@local \
       https://sddc-manager.domain.local/v1/hosts \
@@ -117,6 +118,7 @@ A workload domain is an isolated logical unit within VCF consisting of a vCenter
 8. Review the generated JSON specification. Validate all IP addresses, FQDNs, and VLANs before submitting.
 
     ```bash
+    CA=/path/to/sddc-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
     CA=/path/to/sddc-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
     # Export the draft spec for offline review (SDDC Mgr API)
     curl -s --cacert "$CA" -u admin@local \
@@ -154,6 +156,7 @@ Expanding a workload domain adds capacity to an existing cluster by pulling comm
 8. Post-expansion validation:
 
     ```bash
+    CA=/path/to/vcenter-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
     CA=/path/to/vcenter-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
     # Verify host count in cluster via ESXi CLI (run from any host in the cluster)
     esxcli hardware platform get
@@ -309,6 +312,7 @@ The Lifecycle Management (LCM) Precheck validates the environment against a set 
 
     ```bash
     CA=/path/to/sddc-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+    CA=/path/to/sddc-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
     # Retrieve precheck results via API for export to change ticket
     curl -s --cacert "$CA" -u admin@local \
       "https://sddc-manager.domain.local/v1/upgradables/prechecks" \
@@ -343,6 +347,7 @@ VCF upgrades are applied via the LCM module in SDDC Manager. The upgrade order i
 2. SDDC Manager contacts the VMware depot and lists available bundles. If the environment is air-gapped, upload the bundle manually:
 
     ```bash
+    CA=/path/to/sddc-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
     CA=/path/to/sddc-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
     # Copy bundle to SDDC Manager (from a jump host with access)
     scp vcf-bundle-4.x.x.x.tar.gz vcf@sddc-manager.domain.local:/nfs/vmware/vcf/nfs-mount/bundles/
@@ -403,6 +408,7 @@ Network pools define the IP address ranges and VLAN assignments that SDDC Manage
 6. Click **Save**. The pool appears in the network pool inventory.
 
     ```bash
+    CA=/path/to/sddc-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
     CA=/path/to/sddc-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
     # List configured network pools via API
     curl -s --cacert "$CA" -u admin@local \
@@ -470,6 +476,7 @@ grep -i "ROTATE\|COMMISSION\|CREATE_DOMAIN" /var/log/vmware/vcf/commonsvcs/audit
 
 ```bash
 CA=/path/to/sddc-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+CA=/path/to/sddc-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Configure syslog target via SDDC Manager API
 curl -s --cacert "$CA" -u admin@local -X POST \
   "https://sddc-manager.domain.local/v1/syslog-configuration" \
@@ -494,7 +501,7 @@ curl -s --cacert "$CA" -u admin@local -X POST \
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"error":"Unauthorized","status":401}` | Ensure credentials are correct and the admin@local user has API permissions; use `-u admin@local:password` with explicit password if needed. |
+    | `{"error":"Unauthorized","status":401}` | Ensure credentials are correct and the admin@local user has API permissions; use `-u admin@local` with explicit password if needed. |
     | `{"error":"Invalid request","status":400,"message":"port must be between 514 and 65535"}` | Change the port value to a valid syslog port (514 is standard for UDP syslog; use 601 or higher for TCP). |
 **Key audit log fields:**
 
@@ -527,6 +534,7 @@ SDDC Manager backup captures its own database and configuration — not the mana
 To trigger an immediate backup:
 ```bash
 CA=/path/to/sddc-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+CA=/path/to/sddc-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Via SDDC Manager API
 curl -s --cacert "$CA" -u admin@local -X POST \
@@ -556,7 +564,7 @@ curl -s --cacert "$CA" -u admin@local -X POST \
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"error":"Unauthorized","message":"Invalid credentials"}` | Verify the admin password is correct and URL-encoded if it contains special characters; use `curl -u admin@local` with proper escaping. |
+    | `{"error":"Unauthorized","message":"Invalid credentials"}` | Verify the admin password is correct; use `curl -u admin@local` with proper escaping. |
     | `curl: (7) Failed to connect to sddc-manager.example.local port 443: Name or service not known` | Ensure the SDDC Manager hostname resolves correctly by testing with `nslookup sddc-manager.example.local` or update your `/etc/hosts` file. |
 ---
 
@@ -574,6 +582,7 @@ Hosts must be in the free pool before they can be assigned to a workload domain.
 4. Confirm and submit — host moves from **Unassigned** to **Unallocated** (free pool)
 
 ```bash
+CA=/path/to/sddc-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 CA=/path/to/sddc-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Verify host is in the free pool via API
@@ -621,6 +630,7 @@ VCF supports replacing VMCA-signed certificates with CA-signed certificates for 
 7. SDDC Manager orchestrates the certificate push to each component — monitor via **Tasks**
 
 ```bash
+CA=/path/to/sddc-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 CA=/path/to/sddc-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Check current certificate expiry for all VCF components
@@ -741,6 +751,7 @@ Use when SDDC Manager is unrecoverable (VM deleted, disk corruption, failed upgr
 
 ```bash
 CA=/path/to/sddc-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+CA=/path/to/sddc-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Confirm SDDC Manager service health after restore
 curl -s --cacert "$CA" -u admin \
@@ -818,6 +829,7 @@ SDDC Manager orchestrates:
 4. Return host to the VCF Free Pool
 
 ```bash
+CA=/path/to/sddc-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 CA=/path/to/sddc-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Monitor via SDDC Manager API

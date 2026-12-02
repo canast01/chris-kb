@@ -455,6 +455,7 @@ Orphaned or old snapshots are a common cause of unexpected capacity consumption.
 Work through these steps in order — each confirms a layer of reachability.
 
 ```bash
+CA=/path/to/localhost-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Step 1: Can you reach the node's iDRAC (OOB management)?
 ping <node-idrac-ip>
 # If no ping: check OOB network; verify node is physically powered on
@@ -466,8 +467,8 @@ ping <node-mgmt-vmk0-ip>
 # Step 3: SSH to VxRail Manager and query VxRail API for node status
 ssh mystic@<vxrail-manager-ip>
 
-curl -sk \
-  -H "Authorization: Basic $(echo -n 'mystic:password' | base64)" \
+curl -s --cacert "$CA" \
+  -u mystic \
   "https://localhost/rest/vxm/v1/hosts" | python3 -c "
 import sys, json
 d = json.load(sys.stdin)

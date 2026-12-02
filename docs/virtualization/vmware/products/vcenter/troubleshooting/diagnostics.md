@@ -373,17 +373,19 @@ Output varies by environment and build; see https://knowledge.broadcom.com/exter
 ## Step 6 — Query vCenter REST API health
 
 ```bash
+CA=/path/to/vcenter-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Authenticate
-TOKEN=$(curl -sk -u 'administrator@vsphere.local:<password>' \
+TOKEN=$(curl -s --cacert "$CA" -u administrator@vsphere.local \
     -X POST https://vcenter.example.local/api/session | tr -d '"')
 
 # Appliance system health (GET /api/appliance/health/system)
-curl -sk -H "vmware-api-session-id: $TOKEN" \
+curl -s --cacert "$CA" -H "vmware-api-session-id: $TOKEN" \
     https://vcenter.example.local/api/appliance/health/system
 # Expected: "green" (other values: yellow, orange, red, gray)
 
 # List all hosts and their connection state
-curl -sk -H "vmware-api-session-id: $TOKEN" \
+curl -s --cacert "$CA" -H "vmware-api-session-id: $TOKEN" \
     https://vcenter.example.local/api/vcenter/host | \
     python3 -c "
 import json,sys
@@ -393,7 +395,7 @@ for h in json.load(sys.stdin):
 "
 
 # Delete session when done
-curl -sk -H "vmware-api-session-id: $TOKEN" \
+curl -s --cacert "$CA" -H "vmware-api-session-id: $TOKEN" \
     -X DELETE https://vcenter.example.local/api/session
 ```
 

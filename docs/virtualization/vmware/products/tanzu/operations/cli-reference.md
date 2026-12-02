@@ -332,6 +332,8 @@ Synced 2 directories successfully
 ## Harbor CLI
 
 ```bash
+CA=/path/to/harbor-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Push an image to Harbor
 docker login harbor.example.local -u admin   # enter the password when asked
 docker tag myapp:v1.0 harbor.example.local/myproject/myapp:v1.0
@@ -341,11 +343,11 @@ docker push harbor.example.local/myproject/myapp:v1.0
 docker pull harbor.example.local/myproject/myapp:v1.0
 
 # Harbor API — list projects
-curl -sk -u admin:<password> \
+curl -s --cacert "$CA" -u admin \
   "https://harbor.example.local/api/v2.0/projects" | python3 -m json.tool
 
 # Harbor API — list repositories in a project
-curl -sk -u admin:<password> \
+curl -s --cacert "$CA" -u admin \
   "https://harbor.example.local/api/v2.0/projects/myproject/repositories" | python3 -m json.tool
 ```
 

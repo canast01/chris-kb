@@ -247,8 +247,9 @@ Get-VsanDiskGroup | ForEach-Object {
 ## HCX Service Mesh Down
 
 ```bash
+CA=/path/to/hcx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Verify HCX interconnect status
-curl -sk -u "admin:$HCX_PASSWORD" \
+curl -s --cacert "$CA" -u "admin:$HCX_PASSWORD" \
   "https://$HCX_MANAGER_IP/hybridity/api/interconnect/links" | \
   python3 -c "
 import sys, json
@@ -300,6 +301,7 @@ link-03: DOWN
 To restart individual HCX appliances without redeploying the entire service mesh:
 
 ```bash
+CA=/path/to/hcx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # From vCenter, power cycle the specific HCX appliance VM
 # HCX appliance VMs are named: HCX-IX-*, HCX-NE-*, HCX-WO-*
 
@@ -310,7 +312,7 @@ Start-Sleep -Seconds 30
 Start-VM -VM $hcxVm
 
 # Monitor HCX service mesh recovery (takes 3-5 min after appliance restart)
-watch -n 30 "curl -sk -u admin:$HCX_PASSWORD https://$HCX_MANAGER_IP/hybridity/api/interconnect/links | python3 -c \"import sys,json; [print(f'{l[\\\"label\\\"]}: {l[\\\"status\\\"]}') for l in json.load(sys.stdin).get('items',[])]\" "
+watch -n 30 "curl -s --cacert "$CA" -u admin:$HCX_PASSWORD https://$HCX_MANAGER_IP/hybridity/api/interconnect/links | python3 -c \"import sys,json; [print(f'{l[\\\"label\\\"]}: {l[\\\"status\\\"]}') for l in json.load(sys.stdin).get('items',[])]\" "
 ```
 
 
@@ -319,7 +321,7 @@ Stopping VM HCX-IX-01...
 VM HCX-IX-01 stopped successfully.
 Starting VM HCX-IX-01...
 VM HCX-IX-01 started successfully.
-Every 30s: curl -sk -u admin:*** https://192.168.1.45/hybridity/api/interconnect/links | python3 -c "import sys,json; [print(f'{l[\"label\"]}: {l[\"status\"]}') for l in json.load(sys.stdin).get('items',[])]"
+Every 30s: curl -s --cacert "$CA" -u admin https://192.168.1.45/hybridity/api/interconnect/links | python3 -c "import sys,json; [print(f'{l[\"label\"]}: {l[\"status\"]}') for l in json.load(sys.stdin).get('items',[])]"
 
 HCX-Link-01: CONNECTING
 HCX-Link-02: CONNECTING
@@ -347,15 +349,16 @@ Common HCX outage causes:
 ## NSX-T Routing Failure (VM Connectivity)
 
 ```bash
+CA=/path/to/appliance-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Symptoms: VMs on NSX-T segments can't communicate with VPC resources or on-premises
 
 # 1. Check T0 router BGP status (peers are the two VPC Route Server endpoints; should be Established)
-curl -sk -u "admin:$NSX_PASSWORD" \
+curl -s --cacert "$CA" -u "admin:$NSX_PASSWORD" \
   "$NSX_URL/api/v1/logical-routers?router_type=TIER0" | \
   python3 -c "import sys,json; [print(f\"{r['display_name']}: {r['id']}\") for r in json.load(sys.stdin)['results']]"
 
 # Get T0 BGP neighbors
-curl -sk -u "admin:$NSX_PASSWORD" \
+curl -s --cacert "$CA" -u "admin:$NSX_PASSWORD" \
   "$NSX_URL/api/v1/logical-routers/<t0-id>/routing/bgp/neighbors/status" | \
   python3 -c "
 import sys,json
@@ -411,13 +414,14 @@ T0-Router-Secondary: 7f3a2b1c-9d8e-4f5a-1b2c-3d4e5f6a7b8c
 Check T0 BGP neighbor state via the NSX-T Policy API (preferred for NSX-T 3.x+):
 
 ```bash
+CA=/path/to/appliance-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # List T0 gateways
-curl -sk -u "admin:$NSX_PASSWORD" \
+curl -s --cacert "$CA" -u "admin:$NSX_PASSWORD" \
   "$NSX_URL/policy/api/v1/infra/tier-0s" | \
   python3 -c "import sys,json; [print(f\"{g['id']}: {g['display_name']}\") for g in json.load(sys.stdin)['results']]"
 
 # Get BGP neighbor state for a T0 gateway
-curl -sk -u "admin:$NSX_PASSWORD" \
+curl -s --cacert "$CA" -u "admin:$NSX_PASSWORD" \
   "$NSX_URL/policy/api/v1/infra/tier-0s/<t0-id>/locale-services/<locale-svc-id>/bgp/neighbors/status" | \
   python3 -c "
 import sys, json

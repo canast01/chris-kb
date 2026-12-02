@@ -388,9 +388,10 @@ Dell SupportAssist provides proactive monitoring and automated case creation for
 **Enable SupportAssist:** VxRail Plugin → Support → SupportAssist → Enable
 
 ```bash
+CA=/path/to/vxrail-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Check SupportAssist status via VxRail Manager API
-curl -sk \
-  -H "Authorization: Basic $(echo -n 'mystic:password' | base64)" \
+curl -s --cacert "$CA" \
+  -u mystic \
   "https://<vxrail-manager-ip>/rest/vxm/v1/support-assist/status"
 ```
 
@@ -416,7 +417,7 @@ curl -sk \
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"error": "Unauthorized", "code": 401}` | Verify the base64-encoded credentials are correct by running `echo -n 'username:password' | base64` and comparing the output to your Authorization header. |
+    | `{"error": "Unauthorized", "code": 401}` | Check the user name and password. Use `curl -u mystic` and let curl ask for the password; curl builds the Authorization header itself. |
     | `curl: (7) Failed to connect to <vxrail-manager-ip> port 443: Connection refused` | Confirm the VxRail Manager IP address is correct and the HTTPS service is running with `curl -v https://<vxrail-manager-ip>:443`. |
 ### Hardening Actions
 

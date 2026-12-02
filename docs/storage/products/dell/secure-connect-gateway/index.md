@@ -44,6 +44,8 @@ Dell Secure Connect Gateway (SCG) is the outbound-only connectivity appliance th
 ## Health Commands
 
 ```bash
+CA=/path/to/esrs-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Test outbound connectivity from the SCG appliance to Dell support endpoints
 curl -sv --max-time 10 https://esrs.emc.com/esrs/v2/device/heartbeat 2>&1 | grep -E "(connected|SSL|error|timeout)"
 
@@ -53,10 +55,10 @@ curl -sv --max-time 10 https://cloudiq.dell.com 2>&1 | grep -E "(connected|SSL|e
 systemctl status dell-scg 2>/dev/null || service dell-scg status 2>/dev/null
 
 # Check SCG version via REST API (local)
-curl -sk https://localhost:9443/scg/api/v1/system/version | python3 -m json.tool
+curl -s --cacert "$CA" https://localhost:9443/scg/api/v1/system/version | python3 -m json.tool
 
 # List registered devices via SCG REST API
-curl -sk -u "admin:<password>" \
+curl -s --cacert "$CA" -u admin \
   https://localhost:9443/scg/api/v1/devices | python3 -m json.tool
 
 # Check SCG log for recent errors

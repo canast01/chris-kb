@@ -163,27 +163,32 @@ UNI --> Client : 201 Created
 ```
 
 ```bash
+CA=/path/to/unisphere-host-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+read -rsp 'admin password: ' PW; echo   # typed, not saved in shell history
+# api = curl with the password sent through a curl config, not the command line
+api() { curl -s --cacert "$CA" -K <(printf 'user = "admin:%s"\n' "$PW") "$@"; }
 # Base URL format
 https://<unisphere-host>:8443/univmax/restapi/<version>/
 
 # Authentication: HTTP Basic or session token
 # Obtain a session token
-curl -k -u admin:password -X POST \
+api -X POST \
   https://<unisphere-host>:8443/univmax/restapi/system/Version
 
 # List all arrays visible to this Unisphere instance
-curl -k -u admin:password \
+api \
   https://<unisphere-host>:8443/univmax/restapi/91/system/symmetrix
 
 # Get storage group details
-curl -k -u admin:password \
+api \
   https://<unisphere-host>:8443/univmax/restapi/91/sloprovisioning/symmetrix/<SID>/storagegroup/<sg-name>
 
 # Create a new storage group (POST with JSON body)
-curl -k -u admin:password -X POST \
+api -X POST \
   -H "Content-Type: application/json" \
   -d '{"storageGroupId":"<sg-name>","slo":"Diamond","srp":"SRP_1"}' \
   https://<unisphere-host>:8443/univmax/restapi/91/sloprovisioning/symmetrix/<SID>/storagegroup
+unset PW
 ```
 
 

@@ -128,7 +128,12 @@ Authentication: HTTP Basic (admin credentials).
 
 ```bash
 RP="https://recoverpoint.example.com/fapi/rest/5_1"
-AUTH="-u admin:password --insecure"
+CA=/path/to/recoverpoint-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+read -rsp 'RecoverPoint admin password: ' PW; echo   # typed, not saved in shell history
+# Private curl config file: user, password and CA. Only you can read it. Delete it when done: rm -f "$CFG"
+CFG=$(mktemp); chmod 600 "$CFG"
+printf 'user = "admin:%s"\ncacert = "%s"\n' "$PW" "$CA" > "$CFG"; unset PW
+AUTH="-K $CFG"   # the commands below use curl -s $AUTH
 ```
 
 
@@ -284,7 +289,7 @@ CG=app-tier-cg-02               enabled=False  copies=['app-copy-local']
     | Error | Fix |
     |---|---|
     | `curl: (7) Failed to connect to 192.168.1.100 port 443: Connection refused` | Verify the RecoverPoint appliance IP in `$RP` variable and confirm the management interface is reachable and the API service is running. |
-    | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)` | Ensure `$AUTH` contains valid credentials (e.g., `-H "Authorization: Bearer <token>"`) and the API endpoint is correct; test with `curl -v` to inspect the response. |
+    | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)` | Ensure `$AUTH` points to the curl config file from the setup block (`echo $AUTH`, then check the file exists) and the API endpoint is correct; test with `curl -v` to inspect the response. |
     | `KeyError: 'innerSet'` | Confirm the RecoverPoint API version matches your script; older versions may use different JSON structure keys—check API documentation for your RP version. |
 ### CG Operations via REST
 
@@ -426,7 +431,7 @@ CG=backup-cg                  copy=remote-vault           journal_vols=4
     | Error | Fix |
     |---|---|
     | `curl: (7) Failed to connect to <ip>: Connection refused` | Verify the RecoverPoint appliance IP in `$RP` is reachable and the REST API service is running. |
-    | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1` | Confirm `$AUTH` contains valid credentials (e.g., `-u admin:password`) and the endpoint `/group/all_groups_details` exists on this RP version. |
+    | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1` | Confirm `$AUTH` contains valid credentials (e.g., `-u admin`) and the endpoint `/group/all_groups_details` exists on this RP version. |
     | `KeyError: 'innerSet'` | The API response structure differs from expected; check RecoverPoint firmware version compatibility and validate the JSON schema with `curl -s $AUTH "$RP/group/all_groups_details" | python3 -m json.tool`. |
 ---
 

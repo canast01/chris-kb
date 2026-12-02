@@ -225,7 +225,7 @@ The VxRail bootstrap wizard loads in your browser at:
     | Error | Fix |
     |---|---|
     | `curl: (7) Failed to connect to 192.168.1.100 port 443: Connection refused` | Verify node 1 is powered on, bootstrap agent is running, and the management VLAN network is correctly configured on your client. |
-    | `SSL_ERROR_BAD_CERT_DOMAIN` | The certificate is self-signed during bootstrap; add a security exception in your browser or use `curl -k` if testing via CLI. |
+    | `SSL_ERROR_BAD_CERT_DOMAIN` | The certificate is self-signed during bootstrap; add a security exception in your browser or use `curl --cacert "$CA"` if testing via CLI. |
     | `ERR_NAME_NOT_RESOLVED` or `nodename nor servname provided` | Ensure the node1 management IP is reachable from your client and DNS/hosts file is configured if using a hostname instead of an IP address. |
 Accept the self-signed certificate warning. Default credentials at first access: no login required — the wizard prompts for all passwords as part of setup.
 
@@ -335,7 +335,9 @@ Expected output: `green`
 **Check VxRail Manager version and cluster status**
 
 ```bash
-curl -sk -u 'mystic:password' https://<vxm-ip>/rest/vxm/v1/system | python3 -m json.tool
+CA=/path/to/vxm-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
+curl -s --cacert "$CA" -u mystic https://<vxm-ip>/rest/vxm/v1/system | python3 -m json.tool
 ```
 
 
@@ -493,9 +495,10 @@ The OMIVV OVA is available from the Dell support portal. Deploy via vCenter:
 SupportAssist requires outbound HTTPS (port 443) from VxRail Manager to `esrs.emc.com` and `supportassist.emc.com`. No inbound connections are required.
 
 ```bash
+CA=/path/to/esrs-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Verify outbound connectivity from VxRail Manager VM SSH
-curl -sk https://esrs.emc.com
-curl -sk https://supportassist.emc.com
+curl -s --cacert "$CA" https://esrs.emc.com
+curl -s --cacert "$CA" https://supportassist.emc.com
 ```
 
 
@@ -648,7 +651,7 @@ Also integrate VxRail Manager VM into any existing VM backup solution (Avamar, V
 | vSAN MTU test | `vmkping -I vmk2 -d -s 8972 <peer>` | 0% packet loss |
 | VMkernel ports present | `esxcli network ip interface list` | vmk0, vmk1, vmk2 on all nodes |
 | VxRail Manager accessible | `https://<vxm-ip>` → cluster health | Healthy |
-| VxRail Manager version | `curl -sk -u mystic:pw https://<vxm-ip>/rest/vxm/v1/system` | Current release |
+| VxRail Manager version | `curl -s --cacert "$CA" -u mystic https://<vxm-ip>/rest/vxm/v1/system` | Current release |
 | OMIVV hardware health | vCenter → Menu → OpenManage Integration | All nodes green |
 | SupportAssist status | vCenter → Menu → VxRail → Support | Connected |
 | mystic password changed | VxRail Manager → Settings → Credentials | Non-default |

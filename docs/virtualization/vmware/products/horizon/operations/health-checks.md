@@ -45,7 +45,8 @@ Health checks for Horizon — Connection Server status, desktop pool availabilit
 9. **Composer/Instant Clone health** — Horizon Console → Monitor → Events → filter by Error/Warning → confirm no provisioning errors.
 10. **Blast gateway reachability** — from a client network:
     ```bash
-    curl -sk https://<uag-external>:443/
+    CA=/path/to/uag-external-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+    curl -s --cacert "$CA" https://<uag-external>:443/
     ```
     Expect an HTTP redirect (3xx) response; a connection refused or timeout indicates a gateway issue.
 
@@ -79,10 +80,11 @@ Write-Host "Active sessions: $($sessions.Count)"
 ![UAG Health and Port Checks](../../../../../assets/virtualization-vmware-horizon-hc-uag-health-and-port-checks.svg)
 
 ```bash
+CA=/path/to/uag-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # UAG exposes a health API endpoint
-curl -sk https://uag.example.local/favicon.ico  # should return 200
-curl -sk https://uag.example.local:9443/rest/v1/monitor/health \
-  -u admin:<password> | python3 -m json.tool
+curl -s --cacert "$CA" https://uag.example.local/favicon.ico  # should return 200
+curl -s --cacert "$CA" https://uag.example.local:9443/rest/v1/monitor/health \
+  -u admin | python3 -m json.tool
 ## Look for "RUNNING" status on all services
 
 ![Look for "RUNNING" status on all services](../../../../../assets/virtualization-vmware-horizon-hc-look-for-running-status-on-all-services.svg)
@@ -150,8 +152,9 @@ App Volumes Manager UI → **Activity → Current Activity** — no stuck attach
 App Volumes Manager UI → **Infrastructure → Managers** — all managers show Healthy.
 
 ```bash
+CA=/path/to/appvol-mgr-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Test App Volumes Manager API
-curl -sk https://appvol-mgr.example.local/cv_api/status
+curl -s --cacert "$CA" https://appvol-mgr.example.local/cv_api/status
 ```
 
 ```text title="Expected output"

@@ -373,11 +373,12 @@ MainProcessId: 6142
 vCenter file-based backups (VAMI on port 5480 or the Appliance Recovery Backup API) can target FTP, FTPS, HTTP, HTTPS, SFTP, NFS or SMB locations (SCP on 6.5/6.7 only) — see [KB 322371](https://knowledge.broadcom.com/external/article/322371/common-ports-for-protocols-used-in-vami.html) for ports and the backup API `LocationType` enumeration.
 
 ```bash
+CA=/path/to/vcenter-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Configure backup via VAMI: https://<vcenter-fqdn>:5480
 # Backup → Configure → set protocol, location, credentials, schedule, retention
 
 # Trigger a manual backup via API (Appliance Recovery Backup Job create)
-curl -sk -X POST "https://<vcenter-fqdn>/api/appliance/recovery/backup/job" \
+curl -s --cacert "$CA" -X POST "https://<vcenter-fqdn>/api/appliance/recovery/backup/job" \
   -H "vmware-api-session-id: <session-id>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -456,8 +457,9 @@ Required before AD accounts/groups can authenticate to vCenter.
 7. Assign vCenter roles to AD groups: Administration → **Access Control** → **Global Permissions** or per-object permissions
 
 ```bash
+CA=/path/to/vcenter-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Verify AD identity source via SSO API
-curl -sk -X GET "https://<vcenter-fqdn>/api/vcenter/identity/providers" \
+curl -s --cacert "$CA" -X GET "https://<vcenter-fqdn>/api/vcenter/identity/providers" \
   -H "vmware-api-session-id: <session-id>"
 ```
 
@@ -491,7 +493,7 @@ curl -sk -X GET "https://<vcenter-fqdn>/api/vcenter/identity/providers" \
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"type":"com.vmware.vapi.std.errors.unauthenticated","messages":["Invalid session."]}` | Obtain a valid session ID by running `curl -sk -X POST "https://<vcenter-fqdn>/api/session" -u "administrator@vsphere.local:password"` first. |
+    | `{"type":"com.vmware.vapi.std.errors.unauthenticated","messages":["Invalid session."]}` | Obtain a valid session ID by running `curl -s --cacert "$CA" -X POST "https://<vcenter-fqdn>/api/session" -u administrator@vsphere.local` first. |
     | `curl: (7) Failed to connect to <vcenter-fqdn> port 443: Connection refused` | Verify vCenter is running and accessible on the network; check firewall rules and confirm the FQDN resolves correctly with `nslookup <vcenter-fqdn>`. |
 ---
 
@@ -584,9 +586,10 @@ vCenter upgrades use the VCSA installer ISO and run a 2-phase migration: deploy 
 
 **Post-upgrade validation:**
 ```bash
+CA=/path/to/new-vcenter-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Verify vCenter version from VAMI
-curl -sk "https://<new-vcenter-fqdn>:5480/rest/appliance/system/version" \
-  -u "administrator@vsphere.local:<password>"
+curl -s --cacert "$CA" "https://<new-vcenter-fqdn>:5480/rest/appliance/system/version" \
+  -u administrator@vsphere.local
 
 # Check all services running (KB 344633)
 ssh root@<new-vcenter-fqdn>

@@ -30,14 +30,17 @@ Run these steps at the start of any virtualization operations shift or before a 
 
 1. **vCenter connectivity** — confirm the UI is reachable and returning HTTP 200:
    ```bash
-   curl -sk -o /dev/null -w "%{http_code}" https://<vcenter>/ui
+   # These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
+   curl -s -o /dev/null -w "%{http_code}" https://<vcenter>/ui
    ```
    **Expected output:** `200` — any other code (401, 5xx, or no response) indicates a vCenter problem.
 2. **ESXi host count** — vCenter → **Hosts and Clusters** → verify expected host count; investigate any hosts showing as disconnected or not responding.
 3. **vSAN health** — vCenter → **Cluster → Monitor → vSAN Health** → all checks should show green; flag any WARN or ERROR status and check the detail pane for the affected component.
 4. **NSX Manager cluster** — confirm all NSX Manager nodes report as Up:
    ```bash
-   curl -sk -u 'admin:pw' https://<nsx>/api/v1/cluster/status
+   CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+   # curl asks for the password (-u with a user name only), so it stays out of the command and history
+   curl -s --cacert "$CA" -u admin https://<nsx>/api/v1/cluster/status
    ```
    **Expected output:** JSON with `"mgmt_cluster_status": {"status": "STABLE"}` and all member nodes showing `"status": "UP"`.
 5. **VM alarm count** — vCenter → **Alarms → Active Alarms** → review count by severity; investigate any P1 (red) or P2 (yellow) alarms before proceeding with any change work.

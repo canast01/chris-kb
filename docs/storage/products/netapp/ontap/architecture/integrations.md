@@ -91,11 +91,13 @@ https://<cluster-mgmt-lif>/api
 - Use service accounts with minimum required RBAC roles for automation
 
 ```bash
+CA=/path/to/cluster-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Example: list SVMs via REST API using curl
-curl -sk -u admin:<password> https://<cluster>/api/svm/svms | python3 -m json.tool
+curl -s --cacert "$CA" -u admin https://<cluster>/api/svm/svms | python3 -m json.tool
 
 # Example: list volumes
-curl -sk -u admin:<password> "https://<cluster>/api/storage/volumes?fields=name,used,size" | python3 -m json.tool
+curl -s --cacert "$CA" -u admin "https://<cluster>/api/storage/volumes?fields=name,used,size" | python3 -m json.tool
 ```
 
 
@@ -144,7 +146,7 @@ curl -sk -u admin:<password> "https://<cluster>/api/storage/volumes?fields=name,
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (7) Failed to connect to <cluster>: Name or service not known` | Verify the cluster hostname or IP is correct and reachable from your network; check DNS resolution with `nslookup <cluster>`. |
-    | `jq: parse error: Invalid JSON text at line 1` | Ensure the API endpoint is correct and the cluster is responding with valid JSON; test connectivity with `curl -sk -u admin:<password> https://<cluster>/api/cluster` first. |
+    | `jq: parse error: Invalid JSON text at line 1` | Ensure the API endpoint is correct and the cluster is responding with valid JSON; test connectivity with `curl -s --cacert "$CA" -u admin https://<cluster>/api/cluster` first. |
 Python SDK (`netapp-ontap` package) and Ansible (`netapp.ontap` collection) provide higher-level abstractions for automation.
 
 ## Cloud Volumes ONTAP Integration

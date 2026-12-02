@@ -189,6 +189,8 @@ no_proxy=localhost,127.0.0.1,.corp.local
 ## Step 3 — List and test devices
 
 ```bash
+CA=/path/to/array-management-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # List all devices registered with SCG
 scg device list
 # Output columns: Device ID, Name, Type, Status, Last Poll Time
@@ -200,12 +202,12 @@ scg device test --id <device_id>
 # Failure output includes: the specific error (auth failed, connection refused, TLS error)
 
 # For arrays with management interfaces — test directly from SCG
-curl -sk https://<array-management-ip>/
+curl -s --cacert "$CA" https://<array-management-ip>/
 # Expected: HTTP 200 (or redirect to login) from the array management API
 # If connection refused: the SCG cannot reach the array management interface
 
 # For PowerStore / Unity — test specific API
-curl -sk -u admin:<password> "https://<array-ip>/api/rest/system?fields=name,model"
+curl -s --cacert "$CA" -u admin "https://<array-ip>/api/rest/system?fields=name,model"
 # Expected: JSON with system name and model
 
 # Verify SCG polling interval
@@ -227,13 +229,13 @@ Authentication: FAILED - Invalid credentials
 API Reachability: UNREACHABLE
 Connection Status: TLS handshake failed
 
-$ curl -sk https://192.168.1.45/
+$ curl -s --cacert "$CA" https://192.168.1.45/
 HTTP/1.1 200 OK
 Content-Type: text/html
 Set-Cookie: sessionid=abc123def456; Path=/
 <html><head><title>Dell EMC Unity - Login</title>...
 
-$ curl -sk -u admin:MyP@ssw0rd "https://192.168.1.50/api/rest/system?fields=name,model"
+$ curl -s --cacert "$CA" -u admin "https://192.168.1.50/api/rest/system?fields=name,model"
 {
   "content": {
     "name": "array-prod-01",

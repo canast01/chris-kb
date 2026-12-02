@@ -32,25 +32,28 @@ VCF CLI Tool Map — Where to Run What
 The SDDC Manager API runs at `https://<sddc-mgr>/v1`. Authenticate with the `vcf` admin account.
 
 ```bash
+CA=/path/to/sddc-mgr-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Authenticate and get token
-curl -k -X POST https://<sddc-mgr>/v1/tokens \
+read -rsp 'administrator@vsphere.local password: ' PW; echo   # typed, not saved in shell history or the command line
+curl --cacert "$CA" -X POST https://<sddc-mgr>/v1/tokens \
   -H "Content-Type: application/json" \
-  -d '{"username":"administrator@vsphere.local","password":"<pass>"}'
+  --data @<(printf '{"username":"administrator@vsphere.local","password":"%s"}' "$PW")
+unset PW
 
 # List all domains
-curl -k -X GET https://<sddc-mgr>/v1/domains \
+curl --cacert "$CA" -X GET https://<sddc-mgr>/v1/domains \
   -H "Authorization: Bearer <token>"
 
 # List all clusters
-curl -k -X GET https://<sddc-mgr>/v1/clusters \
+curl --cacert "$CA" -X GET https://<sddc-mgr>/v1/clusters \
   -H "Authorization: Bearer <token>"
 
 # List hosts
-curl -k -X GET https://<sddc-mgr>/v1/hosts \
+curl --cacert "$CA" -X GET https://<sddc-mgr>/v1/hosts \
   -H "Authorization: Bearer <token>"
 
 # List workload domains
-curl -k -X GET https://<sddc-mgr>/v1/domains \
+curl --cacert "$CA" -X GET https://<sddc-mgr>/v1/domains \
   -H "Authorization: Bearer <token>"
 ```
 

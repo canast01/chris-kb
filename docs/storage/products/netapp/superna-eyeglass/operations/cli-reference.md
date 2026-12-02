@@ -155,17 +155,20 @@ SyncIQ Service Status
 The Eyeglass REST API is available at `https://<eyeglass_ip>/eca/api/v1`.
 
 ```bash
+CA=/path/to/eyeglass-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Authenticate
-curl -k -X POST https://<eyeglass_ip>/eca/api/v1/auth/login \
+read -rsp 'admin password: ' PW; echo   # typed, not saved in shell history or the command line
+curl --cacert "$CA" -X POST https://<eyeglass_ip>/eca/api/v1/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"username":"admin","password":"<pass>"}'
+  --data @<(printf '{"username":"admin","password":"%s"}' "$PW")
+unset PW
 
 # List sync jobs
-curl -k -X GET https://<eyeglass_ip>/eca/api/v1/jobs/sync \
+curl --cacert "$CA" -X GET https://<eyeglass_ip>/eca/api/v1/jobs/sync \
   -H "Authorization: Bearer <token>"
 
 # List failover jobs
-curl -k -X GET https://<eyeglass_ip>/eca/api/v1/jobs/failover \
+curl --cacert "$CA" -X GET https://<eyeglass_ip>/eca/api/v1/jobs/failover \
   -H "Authorization: Bearer <token>"
 ```
 

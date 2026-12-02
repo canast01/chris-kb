@@ -65,20 +65,22 @@ Dell ECS (Enterprise Content Storage) is a scale-out, software-defined object st
 ## Health Commands
 
 ```bash
+CA=/path/to/ecs-node-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Authenticate to the ECS Management REST API (returns X-SDS-AUTH-TOKEN header)
-curl -s -k -u "sysadmin:<password>" \
+curl -s --cacert "$CA" -u sysadmin \
   "https://<ecs-node>:4443/login" -D -
 
 # Retrieve VDC capacity (total, used, available, percent full)
-curl -s -k -H "X-SDS-AUTH-TOKEN: <token>" \
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: <token>" \
   "https://<ecs-node>:4443/vdc/capacity"
 
 # List all nodes and their health status
-curl -s -k -H "X-SDS-AUTH-TOKEN: <token>" \
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: <token>" \
   "https://<ecs-node>:4443/vdc/nodes"
 
 # Retrieve active alerts for the VDC
-curl -s -k -H "X-SDS-AUTH-TOKEN: <token>" \
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: <token>" \
   "https://<ecs-node>:4443/vdc/alerts"
 
 # List namespaces (ecscli)

@@ -28,6 +28,8 @@ Health Checks reference covering Disk Partition Usage, SSO and Lookup Service He
 Run these commands in sequence for a complete vCenter health snapshot. Each block can be pasted directly into an SSH session on the VCSA appliance shell.
 
 ```bash
+CA=/path/to/vcenter-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # 1. VCSA service health — status of all services (KB 344633)
 service-control --status --all
 
@@ -52,9 +54,9 @@ timedatectl status
 
 # 8. Connected host count via REST API — create a session first (POST /api/session)
 # Replace credentials before running
-TOKEN=$(curl -sk -u 'administrator@vsphere.local:<password>' \
+TOKEN=$(curl -s --cacert "$CA" -u administrator@vsphere.local \
   -X POST https://localhost/api/session | tr -d '"')
-curl -sk -H "vmware-api-session-id: $TOKEN" \
+curl -s --cacert "$CA" -H "vmware-api-session-id: $TOKEN" \
   https://localhost/api/vcenter/host | python3 -m json.tool | grep -c connection_state
 
 # 9. Recent vpxd errors — last 100 lines of the main vCenter log
@@ -62,7 +64,7 @@ tail -100 /var/log/vmware/vpxd/vpxd.log | grep -i error
 
 # 10. Backup schedule — file-based backups are scheduled in VAMI (https://<vcenter>:5480 → Backup)
 # (KB 318731 recommends VAMI) or with the Appliance Recovery Backup Schedules API
-curl -sk -H "vmware-api-session-id: $TOKEN" \
+curl -s --cacert "$CA" -H "vmware-api-session-id: $TOKEN" \
   https://localhost/api/appliance/recovery/backup/schedules
 ```
 
@@ -169,7 +171,7 @@ Get-VM | Get-Snapshot | Where-Object {$_.Created -lt (Get-Date).AddDays(-3)} | S
 
 # Appliance health via REST API (returns green / yellow / orange / red / gray)
 # Session token from POST /api/session; reference: https://developer.broadcom.com/xapis/vsphere-automation-api/latest/api/appliance/health/system/get/
-curl -sk -H "vmware-api-session-id: <session-id>" https://<vcenter>/api/appliance/health/system
+curl -s --cacert "$CA" -H "vmware-api-session-id: <session-id>" https://<vcenter>/api/appliance/health/system
 ```
 
 ## Daily Checks
