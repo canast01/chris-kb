@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Amazon EVS — Procedures", "url": "https://chrisanastasiadis.com/cloud/aws/evs/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "EVS operational procedures: adding and removing hosts, host replacement, vSAN rebalance, NSX-T segment and edge cluster management, VCF password rotation...", "dateModified": "2026-12-01", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Amazon EVS — Procedures", "url": "https://chrisanastasiadis.com/cloud/aws/evs/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "EVS operational procedures: adding and removing hosts, host replacement, vSAN rebalance, NSX-T segment and edge cluster management, VCF password rotation...", "dateModified": "2026-12-02", "datePublished": "2026-06-07"}</script>
   
 
   
@@ -8753,57 +8753,31 @@ EVS operational procedures: adding and removing hosts, host replacement, vSAN re
 </ul>
 <hr />
 <h2 id="remove-a-host">Remove a Host<a class="headerlink" href="#remove-a-host" title="Permanent link">&para;</a></h2>
-<p><img alt="Remove a Host diagram: Pre-check: verify ≥4 hosts remain after removal, vSphere Maintenance Mode with vSAN full data evacuation" src="kroki-generated-3f9b6b37-877d-361b-bb56-dd0dd3e2e7c9.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># 1. Verify vSAN has enough hosts remaining (keep the VCF topology minimum; Broadcom recommends 4+ for production)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>aws<span class="w"> </span>evs<span class="w"> </span>list-environment-hosts<span class="w"> </span>--environment-id<span class="w"> </span><span class="nv">$ENV_ID</span><span class="w"> </span>--query<span class="w"> </span><span class="s1">'length(environmentHosts)'</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># 2. Put host in maintenance mode with full data evacuation (PowerCLI)</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>Set-VMHost<span class="w"> </span>-VMHost<span class="w"> </span><span class="s2">"evs-host-01.vcf.internal"</span><span class="w"> </span>-State<span class="w"> </span>Maintenance<span class="w"> </span>-Evacuate<span class="w"> </span><span class="nv">$true</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># Wait for VMs to vMotion off and vSAN to resync — check: Get-VMHost | Select Name, State</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># 3. Wait for vSAN resync to complete (BytesToSync = 0)</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>Get-VsanResyncDashboard<span class="w"> </span>-Cluster<span class="w"> </span><span class="o">(</span>Get-Cluster<span class="o">)</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>Select<span class="w"> </span>BytesToSync,<span class="w"> </span>ActiveTasks
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># 4. Decommission the host in SDDC Manager (remove from cluster, then decommission),</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1">#    then delete it via the EVS API (the command takes the host name)</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>aws<span class="w"> </span>evs<span class="w"> </span>delete-environment-host<span class="w"> </span>--environment-id<span class="w"> </span><span class="nv">$ENV_ID</span><span class="w"> </span>--host-name<span class="w"> </span>evs-host-01
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># 5. Verify host is gone from host list</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>aws<span class="w"> </span>evs<span class="w"> </span>list-environment-hosts<span class="w"> </span>--environment-id<span class="w"> </span><span class="nv">$ENV_ID</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'environmentHosts[*].[hostName,hostState]'</span><span class="w"> </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="c1"># 6. Verify vSAN rebalance on remaining hosts</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>Get-VsanResyncDashboard<span class="w"> </span>-Cluster<span class="w"> </span><span class="o">(</span>Get-Cluster<span class="o">)</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>Select<span class="w"> </span>BytesToSync,<span class="w"> </span>RecoveryETA
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies; see https://docs.aws.amazon.com/evs/latest/userguide/evs-env-delete-host.html
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>(step 1 prints the host count; after step 4 the host is no longer listed or shows hostState DELETED;
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a> BytesToSync must read 0 before and after the removal)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>vSAN cannot evacuate data (too few remaining hosts for the storage policy)</td>
-<td>Verify cluster size before removal or adjust FTT policy; use <code>aws evs list-environment-hosts --environment-id $ENV_ID</code> to confirm host count.</td>
-</tr>
-<tr>
-<td><code>Set-VMHost : The object 'evs-host-01.vcf.internal' cannot be found.</code></td>
-<td>Verify the exact hostname with <code>Get-VMHost | Select Name</code> and ensure vCenter connectivity with <code>Test-VcenterConnection</code>.</td>
-</tr>
-<tr>
-<td><code>ResourceNotFoundException</code> from DeleteEnvironmentHost</td>
-<td>Confirm the exact <code>hostName</code> from <code>aws evs list-environment-hosts</code> output and ensure the host is in maintenance mode and decommissioned before deletion.</td>
-</tr>
-</tbody>
-</table>
+<p><img alt="Remove a Host diagram: In SDDC Manager: remove the host from its cluster, In SDDC Manager: decommission the host, Did decommissioning finish?" src="kroki-generated-e9cdea4c-4f5d-380f-8019-6e4f85feef42.svg" /></p>
+<div class="admonition danger">
+<p class="admonition-title">Old host removal steps removed</p>
+<p>The old diagram went from evacuating the host straight to deleting it, <strong>with no decommission step</strong>. The commands put the host into maintenance mode without setting how vSAN data should be moved. They checked resync on <strong>every cluster PowerCLI found</strong>, and only mentioned decommissioning in a comment just before the delete command. <strong>If a host may have been deleted, or a removal has started, don't stop, repeat or undo anything.</strong> Don't delete, stop, start or restart other hosts, or use the EC2 console. Contact the VMware team, Broadcom support and AWS support straight away. Say which host, environment and cluster were affected, and when. Check vSAN health and every VM in vCenter. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. The safety steps are general guidance.</p>
 </div>
+<p><strong>What AWS says</strong> (<a href="https://docs.aws.amazon.com/evs/latest/userguide/evs-env-delete-host.html">AWS's guide to deleting a host</a>, for EVS-deployed VCF 5.2.x environments):</p>
+<ol>
+<li><strong>In SDDC Manager, remove the host from its cluster, then decommission it.</strong> Follow Broadcom's <em>Decommission Hosts</em> guide.</li>
+<li><strong>Only then</strong>, delete the host in the Amazon EVS console or with <code>aws evs delete-environment-host</code>.</li>
+<li>Check that the host is gone from Amazon EVS (or shows <code>DELETED</code>), and from SDDC Manager's host list.</li>
+</ol>
+<p>AWS also says:</p>
+<ul>
+<li>Keep enough hosts for your VCF deployment. Broadcom's guides give the minimum host counts.</li>
+<li>If you delete a host without decommissioning it, stale data stays in vCenter Server and SDDC Manager.</li>
+<li><strong>Never use the EC2 console to stop, start or terminate Amazon EVS hosts.</strong> On hosts with local storage, that <strong>loses the vSAN data</strong> on them.</li>
+</ul>
+<p>For self-deployed VCF 9.x environments, follow AWS's <em>Manage hosts</em> guide instead.</p>
+<p><strong>Before step 1 (general safety guidance):</strong> check the exact host, cluster and environment with a second person. With the VMware team, check vSAN health, storage policies and free space on the remaining hosts. <strong>A resync count of zero doesn't prove that a host's data has moved.</strong> Check backups, and get approval. If anything fails or isn't clear, stop and get help.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># View only: list this environment's hosts and their states</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>aws<span class="w"> </span>evs<span class="w"> </span>list-environment-hosts<span class="w"> </span>--environment-id<span class="w"> </span>&lt;environment-id&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'environmentHosts[].[hostName,hostState]'</span><span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
+</code></pre></div>
 <h2 id="add-a-host">Add a Host<a class="headerlink" href="#add-a-host" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># 1. Verify current cluster capacity before adding</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>aws<span class="w"> </span>evs<span class="w"> </span>list-environment-hosts<span class="w"> </span>--environment-id<span class="w"> </span><span class="nv">$ENV_ID</span><span class="w"> </span><span class="se">\</span>
@@ -9192,7 +9166,7 @@ EVS operational procedures: adding and removing hosts, host replacement, vSAN re
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 20:20:46 UTC"><span class="timeago" datetime="2026-12-01T20:20:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 20:20:46 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 06:24:04 UTC"><span class="timeago" datetime="2026-12-02T06:24:04+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 06:24:04 UTC">2026-12-02</span>
   </span>
 
     

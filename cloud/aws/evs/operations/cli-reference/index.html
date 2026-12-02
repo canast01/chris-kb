@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Amazon EVS — CLI Reference", "url": "https://chrisanastasiadis.com/cloud/aws/evs/operations/cli-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS CLI commands for EVS cluster and host management, PowerCLI for vSphere operations, NSX-T REST API for network queries, and HCX API for migration...", "dateModified": "2026-12-01", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Amazon EVS — CLI Reference", "url": "https://chrisanastasiadis.com/cloud/aws/evs/operations/cli-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS CLI commands for EVS cluster and host management, PowerCLI for vSphere operations, NSX-T REST API for network queries, and HCX API for migration...", "dateModified": "2026-12-02", "datePublished": "2026-06-07"}</script>
   
 
   
@@ -8966,7 +8966,7 @@ AWS CLI commands for EVS cluster and host management, PowerCLI for vSphere opera
 </tr>
 <tr>
 <td>Remove a host</td>
-<td><code>aws evs delete-environment-host --environment-id env-xxx --host-name esxi-host-05</code></td>
+<td><strong>Decommission it in SDDC Manager first.</strong> See <a href="#delete-environment-host">delete-environment-host</a></td>
 </tr>
 <tr>
 <td>List environment VLANs</td>
@@ -9365,26 +9365,18 @@ AWS CLI commands for EVS cluster and host management, PowerCLI for vSphere opera
 <a id="__codelineno-22-14" name="__codelineno-22-14" href="#__codelineno-22-14"></a>  <span class="nb">Select </span><span class="n">BytesToSync</span><span class="p">,</span> <span class="n">RecoveryETA</span>
 </code></pre></div>
 <h3 id="vmotion-and-maintenance-mode">vMotion and Maintenance Mode<a class="headerlink" href="#vmotion-and-maintenance-mode" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="c"># Move VM to a specific host (vMotion)</span>
-<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a><span class="nb">Move-VM</span> <span class="n">-VM</span> <span class="s2">"myvm"</span> <span class="n">-Destination</span> <span class="p">(</span><span class="nb">Get-VMHost</span> <span class="s2">"evs-host-02.vcf.internal"</span><span class="p">)</span>
-<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>
-<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a><span class="c"># Move all VMs from a host to the cluster (DRS-based placement)</span>
-<a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a><span class="nv">$src</span> <span class="p">=</span> <span class="nb">Get-VMHost</span> <span class="s2">"evs-host-01.vcf.internal"</span>
-<a id="__codelineno-23-6" name="__codelineno-23-6" href="#__codelineno-23-6"></a><span class="nb">Get-VM</span> <span class="n">-Location</span> <span class="nv">$src</span> <span class="p">|</span> <span class="nb">Move-VM</span> <span class="n">-Destination</span> <span class="p">(</span><span class="nb">Get-Cluster</span> <span class="s2">"EVS-Management-Cluster"</span><span class="p">)</span>
-<a id="__codelineno-23-7" name="__codelineno-23-7" href="#__codelineno-23-7"></a>
-<a id="__codelineno-23-8" name="__codelineno-23-8" href="#__codelineno-23-8"></a><span class="c"># Put host in maintenance mode with vSAN full data evacuation</span>
-<a id="__codelineno-23-9" name="__codelineno-23-9" href="#__codelineno-23-9"></a><span class="nb">Set-VMHost</span> <span class="n">-VMHost</span> <span class="s2">"evs-host-01.vcf.internal"</span> <span class="n">-State</span> <span class="n">Maintenance</span> <span class="n">-Evacuate</span> <span class="nv">$true</span>
-<a id="__codelineno-23-10" name="__codelineno-23-10" href="#__codelineno-23-10"></a>
-<a id="__codelineno-23-11" name="__codelineno-23-11" href="#__codelineno-23-11"></a><span class="c"># Exit maintenance mode</span>
-<a id="__codelineno-23-12" name="__codelineno-23-12" href="#__codelineno-23-12"></a><span class="nb">Set-VMHost</span> <span class="n">-VMHost</span> <span class="s2">"evs-host-01.vcf.internal"</span> <span class="n">-State</span> <span class="n">Connected</span>
-</code></pre></div>
+<div class="admonition danger">
+<p class="admonition-title">Maintenance mode commands removed</p>
+<p>A comment said the command did <strong>vSAN full data evacuation</strong>, but <code>-Evacuate</code> moves VMs. <strong>It doesn't set how vSAN data is moved.</strong> Another command moved every VM on a host. Amazon EVS clusters use vSAN, so the wrong choice could make data unavailable. If a change may have started, don't repeat or undo it. Check vSAN health and every VM in vCenter, and contact the VMware team and Broadcom support. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. The safety steps are general guidance.</p>
+</div>
+<p>For maintenance mode, follow the checked steps on the <a href="../../../../../virtualization/vmware/products/powercli/operations/procedures/#put-host-in-maintenance-mode">PowerCLI procedures page</a>. <strong>Choose the vSAN data migration option with the VMware team, using Broadcom's vSAN guide.</strong> To remove a host, see the <a href="../procedures/#remove-a-host">procedures page</a>.</p>
 <h2 id="nsx-t-api">NSX-T API<a class="headerlink" href="#nsx-t-api" title="Permanent link">&para;</a></h2>
 <p>Set variables before running curl commands:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="nv">NSX_MANAGER</span><span class="o">=</span><span class="s2">"https://nsx-manager.vcf.internal"</span>
-<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a><span class="nv">NSX_USER</span><span class="o">=</span><span class="s2">"admin"</span>
-<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a><span class="nv">NSX_PASS</span><span class="o">=</span><span class="s2">"VMware1!VMware1!"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="nv">NSX_MANAGER</span><span class="o">=</span><span class="s2">"https://nsx-manager.vcf.internal"</span>
+<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a><span class="nv">NSX_USER</span><span class="o">=</span><span class="s2">"admin"</span>
+<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a><span class="nv">NSX_PASS</span><span class="o">=</span><span class="s2">"VMware1!VMware1!"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>(no output — command completes silently)
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>(no output — command completes silently)
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9408,13 +9400,13 @@ AWS CLI commands for EVS cluster and host management, PowerCLI for vSphere opera
 </table>
 </div>
 <h3 id="cluster-status">Cluster Status<a class="headerlink" href="#cluster-status" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">NSX_USER</span><span class="si">}</span><span class="s2">:</span><span class="si">${</span><span class="nv">NSX_PASS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">NSX_MANAGER</span><span class="si">}</span><span class="s2">/api/v1/cluster/status"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a><span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import sys,json; d=json.load(sys.stdin); \</span>
-<a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a><span class="s2">  [print(f'{k}: {v}') for k,v in d.items() if k in ['control_cluster_status','mgmt_cluster_status']]"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">NSX_USER</span><span class="si">}</span><span class="s2">:</span><span class="si">${</span><span class="nv">NSX_PASS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">NSX_MANAGER</span><span class="si">}</span><span class="s2">/api/v1/cluster/status"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a><span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import sys,json; d=json.load(sys.stdin); \</span>
+<a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a><span class="s2">  [print(f'{k}: {v}') for k,v in d.items() if k in ['control_cluster_status','mgmt_cluster_status']]"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>control_cluster_status: STABLE
-<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>mgmt_cluster_status: STABLE
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>control_cluster_status: STABLE
+<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>mgmt_cluster_status: STABLE
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9442,46 +9434,46 @@ AWS CLI commands for EVS cluster and host management, PowerCLI for vSphere opera
 </table>
 </div>
 <h3 id="transport-nodes">Transport Nodes<a class="headerlink" href="#transport-nodes" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="c1"># List all transport nodes</span>
-<a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">NSX_USER</span><span class="si">}</span><span class="s2">:</span><span class="si">${</span><span class="nv">NSX_PASS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">NSX_MANAGER</span><span class="si">}</span><span class="s2">/api/v1/transport-nodes"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a><span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
-<a id="__codelineno-28-5" name="__codelineno-28-5" href="#__codelineno-28-5"></a><span class="s2">import sys, json</span>
-<a id="__codelineno-28-6" name="__codelineno-28-6" href="#__codelineno-28-6"></a><span class="s2">d = json.load(sys.stdin)</span>
-<a id="__codelineno-28-7" name="__codelineno-28-7" href="#__codelineno-28-7"></a><span class="s2">for n in d.get('results', []):</span>
-<a id="__codelineno-28-8" name="__codelineno-28-8" href="#__codelineno-28-8"></a><span class="s2">    print(n['display_name'], n.get('resource_type',''), n.get('state',''))</span>
-<a id="__codelineno-28-9" name="__codelineno-28-9" href="#__codelineno-28-9"></a><span class="s2">"</span>
-<a id="__codelineno-28-10" name="__codelineno-28-10" href="#__codelineno-28-10"></a>
-<a id="__codelineno-28-11" name="__codelineno-28-11" href="#__codelineno-28-11"></a><span class="c1"># Filter Edge Nodes only</span>
-<a id="__codelineno-28-12" name="__codelineno-28-12" href="#__codelineno-28-12"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">NSX_USER</span><span class="si">}</span><span class="s2">:</span><span class="si">${</span><span class="nv">NSX_PASS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-28-13" name="__codelineno-28-13" href="#__codelineno-28-13"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">NSX_MANAGER</span><span class="si">}</span><span class="s2">/api/v1/transport-nodes?node_types=EdgeNode"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-28-14" name="__codelineno-28-14" href="#__codelineno-28-14"></a><span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
-<a id="__codelineno-28-15" name="__codelineno-28-15" href="#__codelineno-28-15"></a><span class="s2">import sys, json</span>
-<a id="__codelineno-28-16" name="__codelineno-28-16" href="#__codelineno-28-16"></a><span class="s2">d = json.load(sys.stdin)</span>
-<a id="__codelineno-28-17" name="__codelineno-28-17" href="#__codelineno-28-17"></a><span class="s2">for n in d.get('results', []):</span>
-<a id="__codelineno-28-18" name="__codelineno-28-18" href="#__codelineno-28-18"></a><span class="s2">    print(n['display_name'], n.get('state',''))</span>
-<a id="__codelineno-28-19" name="__codelineno-28-19" href="#__codelineno-28-19"></a><span class="s2">"</span>
-<a id="__codelineno-28-20" name="__codelineno-28-20" href="#__codelineno-28-20"></a>
-<a id="__codelineno-28-21" name="__codelineno-28-21" href="#__codelineno-28-21"></a><span class="c1"># Filter Host Nodes only</span>
-<a id="__codelineno-28-22" name="__codelineno-28-22" href="#__codelineno-28-22"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">NSX_USER</span><span class="si">}</span><span class="s2">:</span><span class="si">${</span><span class="nv">NSX_PASS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-28-23" name="__codelineno-28-23" href="#__codelineno-28-23"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">NSX_MANAGER</span><span class="si">}</span><span class="s2">/api/v1/transport-nodes?node_types=HostNode"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-28-24" name="__codelineno-28-24" href="#__codelineno-28-24"></a><span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
-<a id="__codelineno-28-25" name="__codelineno-28-25" href="#__codelineno-28-25"></a><span class="s2">import sys, json</span>
-<a id="__codelineno-28-26" name="__codelineno-28-26" href="#__codelineno-28-26"></a><span class="s2">d = json.load(sys.stdin)</span>
-<a id="__codelineno-28-27" name="__codelineno-28-27" href="#__codelineno-28-27"></a><span class="s2">for n in d.get('results', []):</span>
-<a id="__codelineno-28-28" name="__codelineno-28-28" href="#__codelineno-28-28"></a><span class="s2">    print(n['display_name'], n.get('state',''))</span>
-<a id="__codelineno-28-29" name="__codelineno-28-29" href="#__codelineno-28-29"></a><span class="s2">"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a><span class="c1"># List all transport nodes</span>
+<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">NSX_USER</span><span class="si">}</span><span class="s2">:</span><span class="si">${</span><span class="nv">NSX_PASS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">NSX_MANAGER</span><span class="si">}</span><span class="s2">/api/v1/transport-nodes"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-27-4" name="__codelineno-27-4" href="#__codelineno-27-4"></a><span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
+<a id="__codelineno-27-5" name="__codelineno-27-5" href="#__codelineno-27-5"></a><span class="s2">import sys, json</span>
+<a id="__codelineno-27-6" name="__codelineno-27-6" href="#__codelineno-27-6"></a><span class="s2">d = json.load(sys.stdin)</span>
+<a id="__codelineno-27-7" name="__codelineno-27-7" href="#__codelineno-27-7"></a><span class="s2">for n in d.get('results', []):</span>
+<a id="__codelineno-27-8" name="__codelineno-27-8" href="#__codelineno-27-8"></a><span class="s2">    print(n['display_name'], n.get('resource_type',''), n.get('state',''))</span>
+<a id="__codelineno-27-9" name="__codelineno-27-9" href="#__codelineno-27-9"></a><span class="s2">"</span>
+<a id="__codelineno-27-10" name="__codelineno-27-10" href="#__codelineno-27-10"></a>
+<a id="__codelineno-27-11" name="__codelineno-27-11" href="#__codelineno-27-11"></a><span class="c1"># Filter Edge Nodes only</span>
+<a id="__codelineno-27-12" name="__codelineno-27-12" href="#__codelineno-27-12"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">NSX_USER</span><span class="si">}</span><span class="s2">:</span><span class="si">${</span><span class="nv">NSX_PASS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-27-13" name="__codelineno-27-13" href="#__codelineno-27-13"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">NSX_MANAGER</span><span class="si">}</span><span class="s2">/api/v1/transport-nodes?node_types=EdgeNode"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-27-14" name="__codelineno-27-14" href="#__codelineno-27-14"></a><span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
+<a id="__codelineno-27-15" name="__codelineno-27-15" href="#__codelineno-27-15"></a><span class="s2">import sys, json</span>
+<a id="__codelineno-27-16" name="__codelineno-27-16" href="#__codelineno-27-16"></a><span class="s2">d = json.load(sys.stdin)</span>
+<a id="__codelineno-27-17" name="__codelineno-27-17" href="#__codelineno-27-17"></a><span class="s2">for n in d.get('results', []):</span>
+<a id="__codelineno-27-18" name="__codelineno-27-18" href="#__codelineno-27-18"></a><span class="s2">    print(n['display_name'], n.get('state',''))</span>
+<a id="__codelineno-27-19" name="__codelineno-27-19" href="#__codelineno-27-19"></a><span class="s2">"</span>
+<a id="__codelineno-27-20" name="__codelineno-27-20" href="#__codelineno-27-20"></a>
+<a id="__codelineno-27-21" name="__codelineno-27-21" href="#__codelineno-27-21"></a><span class="c1"># Filter Host Nodes only</span>
+<a id="__codelineno-27-22" name="__codelineno-27-22" href="#__codelineno-27-22"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">NSX_USER</span><span class="si">}</span><span class="s2">:</span><span class="si">${</span><span class="nv">NSX_PASS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-27-23" name="__codelineno-27-23" href="#__codelineno-27-23"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">NSX_MANAGER</span><span class="si">}</span><span class="s2">/api/v1/transport-nodes?node_types=HostNode"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-27-24" name="__codelineno-27-24" href="#__codelineno-27-24"></a><span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
+<a id="__codelineno-27-25" name="__codelineno-27-25" href="#__codelineno-27-25"></a><span class="s2">import sys, json</span>
+<a id="__codelineno-27-26" name="__codelineno-27-26" href="#__codelineno-27-26"></a><span class="s2">d = json.load(sys.stdin)</span>
+<a id="__codelineno-27-27" name="__codelineno-27-27" href="#__codelineno-27-27"></a><span class="s2">for n in d.get('results', []):</span>
+<a id="__codelineno-27-28" name="__codelineno-27-28" href="#__codelineno-27-28"></a><span class="s2">    print(n['display_name'], n.get('state',''))</span>
+<a id="__codelineno-27-29" name="__codelineno-27-29" href="#__codelineno-27-29"></a><span class="s2">"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>edge-node-01 EdgeNode UP
-<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>edge-node-02 EdgeNode UP
-<a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a>host-node-esx01.lab.local HostNode UP
-<a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a>host-node-esx02.lab.local HostNode UP
-<a id="__codelineno-29-5" name="__codelineno-29-5" href="#__codelineno-29-5"></a>host-node-esx03.lab.local HostNode UP
-<a id="__codelineno-29-6" name="__codelineno-29-6" href="#__codelineno-29-6"></a>edge-node-01 UP
-<a id="__codelineno-29-7" name="__codelineno-29-7" href="#__codelineno-29-7"></a>edge-node-02 UP
-<a id="__codelineno-29-8" name="__codelineno-29-8" href="#__codelineno-29-8"></a>host-node-esx01.lab.local UP
-<a id="__codelineno-29-9" name="__codelineno-29-9" href="#__codelineno-29-9"></a>host-node-esx02.lab.local UP
-<a id="__codelineno-29-10" name="__codelineno-29-10" href="#__codelineno-29-10"></a>host-node-esx03.lab.local UP
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a>edge-node-01 EdgeNode UP
+<a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a>edge-node-02 EdgeNode UP
+<a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a>host-node-esx01.lab.local HostNode UP
+<a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a>host-node-esx02.lab.local HostNode UP
+<a id="__codelineno-28-5" name="__codelineno-28-5" href="#__codelineno-28-5"></a>host-node-esx03.lab.local HostNode UP
+<a id="__codelineno-28-6" name="__codelineno-28-6" href="#__codelineno-28-6"></a>edge-node-01 UP
+<a id="__codelineno-28-7" name="__codelineno-28-7" href="#__codelineno-28-7"></a>edge-node-02 UP
+<a id="__codelineno-28-8" name="__codelineno-28-8" href="#__codelineno-28-8"></a>host-node-esx01.lab.local UP
+<a id="__codelineno-28-9" name="__codelineno-28-9" href="#__codelineno-28-9"></a>host-node-esx02.lab.local UP
+<a id="__codelineno-28-10" name="__codelineno-28-10" href="#__codelineno-28-10"></a>host-node-esx03.lab.local UP
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9509,17 +9501,17 @@ AWS CLI commands for EVS cluster and host management, PowerCLI for vSphere opera
 </table>
 </div>
 <h3 id="logical-routers">Logical Routers<a class="headerlink" href="#logical-routers" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">NSX_USER</span><span class="si">}</span><span class="s2">:</span><span class="si">${</span><span class="nv">NSX_PASS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">NSX_MANAGER</span><span class="si">}</span><span class="s2">/api/v1/logical-routers"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-30-3" name="__codelineno-30-3" href="#__codelineno-30-3"></a><span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
-<a id="__codelineno-30-4" name="__codelineno-30-4" href="#__codelineno-30-4"></a><span class="s2">import sys, json</span>
-<a id="__codelineno-30-5" name="__codelineno-30-5" href="#__codelineno-30-5"></a><span class="s2">d = json.load(sys.stdin)</span>
-<a id="__codelineno-30-6" name="__codelineno-30-6" href="#__codelineno-30-6"></a><span class="s2">for r in d.get('results', []):</span>
-<a id="__codelineno-30-7" name="__codelineno-30-7" href="#__codelineno-30-7"></a><span class="s2">    print(r['display_name'], r['router_type'], r.get('high_availability_mode',''))</span>
-<a id="__codelineno-30-8" name="__codelineno-30-8" href="#__codelineno-30-8"></a><span class="s2">"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">NSX_USER</span><span class="si">}</span><span class="s2">:</span><span class="si">${</span><span class="nv">NSX_PASS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">NSX_MANAGER</span><span class="si">}</span><span class="s2">/api/v1/logical-routers"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a><span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
+<a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a><span class="s2">import sys, json</span>
+<a id="__codelineno-29-5" name="__codelineno-29-5" href="#__codelineno-29-5"></a><span class="s2">d = json.load(sys.stdin)</span>
+<a id="__codelineno-29-6" name="__codelineno-29-6" href="#__codelineno-29-6"></a><span class="s2">for r in d.get('results', []):</span>
+<a id="__codelineno-29-7" name="__codelineno-29-7" href="#__codelineno-29-7"></a><span class="s2">    print(r['display_name'], r['router_type'], r.get('high_availability_mode',''))</span>
+<a id="__codelineno-29-8" name="__codelineno-29-8" href="#__codelineno-29-8"></a><span class="s2">"</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>Output varies; see https://docs.aws.amazon.com/evs/latest/userguide/plan-nsx-design.html
-<a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a>(an EVS environment has exactly one Tier-0 gateway, on a two-node Active/Standby Edge cluster)
+<div class="highlight"><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a>Output varies; see https://docs.aws.amazon.com/evs/latest/userguide/plan-nsx-design.html
+<a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a>(an EVS environment has exactly one Tier-0 gateway, on a two-node Active/Standby Edge cluster)
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9547,22 +9539,22 @@ AWS CLI commands for EVS cluster and host management, PowerCLI for vSphere opera
 </table>
 </div>
 <h3 id="firewall-sections">Firewall Sections<a class="headerlink" href="#firewall-sections" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">NSX_USER</span><span class="si">}</span><span class="s2">:</span><span class="si">${</span><span class="nv">NSX_PASS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">NSX_MANAGER</span><span class="si">}</span><span class="s2">/api/v1/firewall/sections"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-32-3" name="__codelineno-32-3" href="#__codelineno-32-3"></a><span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
-<a id="__codelineno-32-4" name="__codelineno-32-4" href="#__codelineno-32-4"></a><span class="s2">import sys, json</span>
-<a id="__codelineno-32-5" name="__codelineno-32-5" href="#__codelineno-32-5"></a><span class="s2">d = json.load(sys.stdin)</span>
-<a id="__codelineno-32-6" name="__codelineno-32-6" href="#__codelineno-32-6"></a><span class="s2">for s in d.get('results', []):</span>
-<a id="__codelineno-32-7" name="__codelineno-32-7" href="#__codelineno-32-7"></a><span class="s2">    rule_count = s.get('rule_count', 0)</span>
-<a id="__codelineno-32-8" name="__codelineno-32-8" href="#__codelineno-32-8"></a><span class="s2">    print(f\"{s['display_name']:&lt;40} rules={rule_count:&lt;5} type={s.get('section_type','')}\")</span>
-<a id="__codelineno-32-9" name="__codelineno-32-9" href="#__codelineno-32-9"></a><span class="s2">"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">NSX_USER</span><span class="si">}</span><span class="s2">:</span><span class="si">${</span><span class="nv">NSX_PASS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">NSX_MANAGER</span><span class="si">}</span><span class="s2">/api/v1/firewall/sections"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-31-3" name="__codelineno-31-3" href="#__codelineno-31-3"></a><span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
+<a id="__codelineno-31-4" name="__codelineno-31-4" href="#__codelineno-31-4"></a><span class="s2">import sys, json</span>
+<a id="__codelineno-31-5" name="__codelineno-31-5" href="#__codelineno-31-5"></a><span class="s2">d = json.load(sys.stdin)</span>
+<a id="__codelineno-31-6" name="__codelineno-31-6" href="#__codelineno-31-6"></a><span class="s2">for s in d.get('results', []):</span>
+<a id="__codelineno-31-7" name="__codelineno-31-7" href="#__codelineno-31-7"></a><span class="s2">    rule_count = s.get('rule_count', 0)</span>
+<a id="__codelineno-31-8" name="__codelineno-31-8" href="#__codelineno-31-8"></a><span class="s2">    print(f\"{s['display_name']:&lt;40} rules={rule_count:&lt;5} type={s.get('section_type','')}\")</span>
+<a id="__codelineno-31-9" name="__codelineno-31-9" href="#__codelineno-31-9"></a><span class="s2">"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a>Infrastructure                           rules=12   type=LAYER3
-<a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a>DMZ-Ingress                              rules=8    type=LAYER3
-<a id="__codelineno-33-3" name="__codelineno-33-3" href="#__codelineno-33-3"></a>Database-Protection                      rules=15   type=LAYER3
-<a id="__codelineno-33-4" name="__codelineno-33-4" href="#__codelineno-33-4"></a>Kubernetes-Egress                        rules=6    type=LAYER3
-<a id="__codelineno-33-5" name="__codelineno-33-5" href="#__codelineno-33-5"></a>Legacy-Systems                           rules=23   type=LAYER3
-<a id="__codelineno-33-6" name="__codelineno-33-6" href="#__codelineno-33-6"></a>Default-Drop                             rules=1    type=LAYER3
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a>Infrastructure                           rules=12   type=LAYER3
+<a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a>DMZ-Ingress                              rules=8    type=LAYER3
+<a id="__codelineno-32-3" name="__codelineno-32-3" href="#__codelineno-32-3"></a>Database-Protection                      rules=15   type=LAYER3
+<a id="__codelineno-32-4" name="__codelineno-32-4" href="#__codelineno-32-4"></a>Kubernetes-Egress                        rules=6    type=LAYER3
+<a id="__codelineno-32-5" name="__codelineno-32-5" href="#__codelineno-32-5"></a>Legacy-Systems                           rules=23   type=LAYER3
+<a id="__codelineno-32-6" name="__codelineno-32-6" href="#__codelineno-32-6"></a>Default-Drop                             rules=1    type=LAYER3
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9591,11 +9583,11 @@ AWS CLI commands for EVS cluster and host management, PowerCLI for vSphere opera
 </div>
 <h2 id="hcx-api">HCX API<a class="headerlink" href="#hcx-api" title="Permanent link">&para;</a></h2>
 <p>Set variables before running HCX commands:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a><span class="nv">HCX_MANAGER</span><span class="o">=</span><span class="s2">"https://hcx-cloud.vcf.internal"</span>
-<a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a><span class="nv">HCX_USER</span><span class="o">=</span><span class="s2">"administrator@vsphere.local"</span>
-<a id="__codelineno-34-3" name="__codelineno-34-3" href="#__codelineno-34-3"></a><span class="nv">HCX_PASS</span><span class="o">=</span><span class="s2">"P@ssw0rd"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a><span class="nv">HCX_MANAGER</span><span class="o">=</span><span class="s2">"https://hcx-cloud.vcf.internal"</span>
+<a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a><span class="nv">HCX_USER</span><span class="o">=</span><span class="s2">"administrator@vsphere.local"</span>
+<a id="__codelineno-33-3" name="__codelineno-33-3" href="#__codelineno-33-3"></a><span class="nv">HCX_PASS</span><span class="o">=</span><span class="s2">"P@ssw0rd"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a>(no output — command completes silently)
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a>(no output — command completes silently)
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9619,13 +9611,13 @@ AWS CLI commands for EVS cluster and host management, PowerCLI for vSphere opera
 </table>
 </div>
 <p>Authenticate and get a session token:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a><span class="nv">HCX_TOKEN</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-sk<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-36-2" name="__codelineno-36-2" href="#__codelineno-36-2"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">HCX_MANAGER</span><span class="si">}</span><span class="s2">/hybridity/api/sessions"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-36-3" name="__codelineno-36-3" href="#__codelineno-36-3"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-36-4" name="__codelineno-36-4" href="#__codelineno-36-4"></a><span class="w">  </span>-d<span class="w"> </span><span class="s2">"{\"username\":\"</span><span class="si">${</span><span class="nv">HCX_USER</span><span class="si">}</span><span class="s2">\",\"password\":\"</span><span class="si">${</span><span class="nv">HCX_PASS</span><span class="si">}</span><span class="s2">\"}"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-36-5" name="__codelineno-36-5" href="#__codelineno-36-5"></a><span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import sys,json; print(json.load(sys.stdin).get('data',{}).get('token',''))"</span><span class="k">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a><span class="nv">HCX_TOKEN</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-sk<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-35-2" name="__codelineno-35-2" href="#__codelineno-35-2"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">HCX_MANAGER</span><span class="si">}</span><span class="s2">/hybridity/api/sessions"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-35-3" name="__codelineno-35-3" href="#__codelineno-35-3"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-35-4" name="__codelineno-35-4" href="#__codelineno-35-4"></a><span class="w">  </span>-d<span class="w"> </span><span class="s2">"{\"username\":\"</span><span class="si">${</span><span class="nv">HCX_USER</span><span class="si">}</span><span class="s2">\",\"password\":\"</span><span class="si">${</span><span class="nv">HCX_PASS</span><span class="si">}</span><span class="s2">\"}"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-35-5" name="__codelineno-35-5" href="#__codelineno-35-5"></a><span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import sys,json; print(json.load(sys.stdin).get('data',{}).get('token',''))"</span><span class="k">)</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a>eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbiIsImV4cCI6MTcwOTMxNjgwMCwiaWF0IjoxNzA5MzAwNDAwLCJqdGkiOiI0ZjU4YTJjYy1lYzQyLTQ0ZDItOWY0Yi1hYzNmNWI2ZDc4OTAifQ.kX9mZ2pL8qR5vN3jW7sT4uY6bA9cD2eF1gH0jK4mN5o
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a>eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbiIsImV4cCI6MTcwOTMxNjgwMCwiaWF0IjoxNzA5MzAwNDAwLCJqdGkiOiI0ZjU4YTJjYy1lYzQyLTQ0ZDItOWY0Yi1hYzNmNWI2ZDc4OTAifQ.kX9mZ2pL8qR5vN3jW7sT4uY6bA9cD2eF1gH0jK4mN5o
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9653,20 +9645,20 @@ AWS CLI commands for EVS cluster and host management, PowerCLI for vSphere opera
 </table>
 </div>
 <h3 id="service-mesh-status">Service Mesh Status<a class="headerlink" href="#service-mesh-status" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-38-1" name="__codelineno-38-1" href="#__codelineno-38-1"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-H<span class="w"> </span><span class="s2">"x-hm-authorization: </span><span class="si">${</span><span class="nv">HCX_TOKEN</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-38-2" name="__codelineno-38-2" href="#__codelineno-38-2"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">HCX_MANAGER</span><span class="si">}</span><span class="s2">/hybridity/api/interconnect/links"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-38-3" name="__codelineno-38-3" href="#__codelineno-38-3"></a><span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
-<a id="__codelineno-38-4" name="__codelineno-38-4" href="#__codelineno-38-4"></a><span class="s2">import sys, json</span>
-<a id="__codelineno-38-5" name="__codelineno-38-5" href="#__codelineno-38-5"></a><span class="s2">d = json.load(sys.stdin)</span>
-<a id="__codelineno-38-6" name="__codelineno-38-6" href="#__codelineno-38-6"></a><span class="s2">for link in d.get('data', []):</span>
-<a id="__codelineno-38-7" name="__codelineno-38-7" href="#__codelineno-38-7"></a><span class="s2">    print(link.get('displayName',''), link.get('status',''), link.get('endpointType',''))</span>
-<a id="__codelineno-38-8" name="__codelineno-38-8" href="#__codelineno-38-8"></a><span class="s2">"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-H<span class="w"> </span><span class="s2">"x-hm-authorization: </span><span class="si">${</span><span class="nv">HCX_TOKEN</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-37-2" name="__codelineno-37-2" href="#__codelineno-37-2"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">HCX_MANAGER</span><span class="si">}</span><span class="s2">/hybridity/api/interconnect/links"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-37-3" name="__codelineno-37-3" href="#__codelineno-37-3"></a><span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
+<a id="__codelineno-37-4" name="__codelineno-37-4" href="#__codelineno-37-4"></a><span class="s2">import sys, json</span>
+<a id="__codelineno-37-5" name="__codelineno-37-5" href="#__codelineno-37-5"></a><span class="s2">d = json.load(sys.stdin)</span>
+<a id="__codelineno-37-6" name="__codelineno-37-6" href="#__codelineno-37-6"></a><span class="s2">for link in d.get('data', []):</span>
+<a id="__codelineno-37-7" name="__codelineno-37-7" href="#__codelineno-37-7"></a><span class="s2">    print(link.get('displayName',''), link.get('status',''), link.get('endpointType',''))</span>
+<a id="__codelineno-37-8" name="__codelineno-37-8" href="#__codelineno-37-8"></a><span class="s2">"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-39-1" name="__codelineno-39-1" href="#__codelineno-39-1"></a>HCX-Link-01 UP CLOUD
-<a id="__codelineno-39-2" name="__codelineno-39-2" href="#__codelineno-39-2"></a>HCX-Link-02 UP ON_PREMISES
-<a id="__codelineno-39-3" name="__codelineno-39-3" href="#__codelineno-39-3"></a>HCX-Link-03 DOWN ON_PREMISES
-<a id="__codelineno-39-4" name="__codelineno-39-4" href="#__codelineno-39-4"></a>HCX-Link-04 UP CLOUD
-<a id="__codelineno-39-5" name="__codelineno-39-5" href="#__codelineno-39-5"></a>HCX-Link-05 DEGRADED ON_PREMISES
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-38-1" name="__codelineno-38-1" href="#__codelineno-38-1"></a>HCX-Link-01 UP CLOUD
+<a id="__codelineno-38-2" name="__codelineno-38-2" href="#__codelineno-38-2"></a>HCX-Link-02 UP ON_PREMISES
+<a id="__codelineno-38-3" name="__codelineno-38-3" href="#__codelineno-38-3"></a>HCX-Link-03 DOWN ON_PREMISES
+<a id="__codelineno-38-4" name="__codelineno-38-4" href="#__codelineno-38-4"></a>HCX-Link-04 UP CLOUD
+<a id="__codelineno-38-5" name="__codelineno-38-5" href="#__codelineno-38-5"></a>HCX-Link-05 DEGRADED ON_PREMISES
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9694,21 +9686,21 @@ AWS CLI commands for EVS cluster and host management, PowerCLI for vSphere opera
 </table>
 </div>
 <h3 id="migration-job-status">Migration Job Status<a class="headerlink" href="#migration-job-status" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-40-1" name="__codelineno-40-1" href="#__codelineno-40-1"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-H<span class="w"> </span><span class="s2">"x-hm-authorization: </span><span class="si">${</span><span class="nv">HCX_TOKEN</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-40-2" name="__codelineno-40-2" href="#__codelineno-40-2"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">HCX_MANAGER</span><span class="si">}</span><span class="s2">/hybridity/api/vmotion/jobs"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-40-3" name="__codelineno-40-3" href="#__codelineno-40-3"></a><span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
-<a id="__codelineno-40-4" name="__codelineno-40-4" href="#__codelineno-40-4"></a><span class="s2">import sys, json</span>
-<a id="__codelineno-40-5" name="__codelineno-40-5" href="#__codelineno-40-5"></a><span class="s2">d = json.load(sys.stdin)</span>
-<a id="__codelineno-40-6" name="__codelineno-40-6" href="#__codelineno-40-6"></a><span class="s2">for job in d.get('data', []):</span>
-<a id="__codelineno-40-7" name="__codelineno-40-7" href="#__codelineno-40-7"></a><span class="s2">    print(job.get('displayName',''), job.get('state',''), job.get('progressPercent',''), '%')</span>
-<a id="__codelineno-40-8" name="__codelineno-40-8" href="#__codelineno-40-8"></a><span class="s2">"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-39-1" name="__codelineno-39-1" href="#__codelineno-39-1"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-H<span class="w"> </span><span class="s2">"x-hm-authorization: </span><span class="si">${</span><span class="nv">HCX_TOKEN</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-39-2" name="__codelineno-39-2" href="#__codelineno-39-2"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">HCX_MANAGER</span><span class="si">}</span><span class="s2">/hybridity/api/vmotion/jobs"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-39-3" name="__codelineno-39-3" href="#__codelineno-39-3"></a><span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
+<a id="__codelineno-39-4" name="__codelineno-39-4" href="#__codelineno-39-4"></a><span class="s2">import sys, json</span>
+<a id="__codelineno-39-5" name="__codelineno-39-5" href="#__codelineno-39-5"></a><span class="s2">d = json.load(sys.stdin)</span>
+<a id="__codelineno-39-6" name="__codelineno-39-6" href="#__codelineno-39-6"></a><span class="s2">for job in d.get('data', []):</span>
+<a id="__codelineno-39-7" name="__codelineno-39-7" href="#__codelineno-39-7"></a><span class="s2">    print(job.get('displayName',''), job.get('state',''), job.get('progressPercent',''), '%')</span>
+<a id="__codelineno-39-8" name="__codelineno-39-8" href="#__codelineno-39-8"></a><span class="s2">"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-41-1" name="__codelineno-41-1" href="#__codelineno-41-1"></a>vMotion-VM-prod-01 COMPLETED 100 %
-<a id="__codelineno-41-2" name="__codelineno-41-2" href="#__codelineno-41-2"></a>vMotion-VM-prod-02 COMPLETED 100 %
-<a id="__codelineno-41-3" name="__codelineno-41-3" href="#__codelineno-41-3"></a>vMotion-VM-staging-03 IN_PROGRESS 67 %
-<a id="__codelineno-41-4" name="__codelineno-41-4" href="#__codelineno-41-4"></a>vMotion-VM-dev-04 QUEUED 0 %
-<a id="__codelineno-41-5" name="__codelineno-41-5" href="#__codelineno-41-5"></a>vMotion-VM-prod-05 FAILED 45 %
-<a id="__codelineno-41-6" name="__codelineno-41-6" href="#__codelineno-41-6"></a>vMotion-VM-prod-06 COMPLETED 100 %
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-40-1" name="__codelineno-40-1" href="#__codelineno-40-1"></a>vMotion-VM-prod-01 COMPLETED 100 %
+<a id="__codelineno-40-2" name="__codelineno-40-2" href="#__codelineno-40-2"></a>vMotion-VM-prod-02 COMPLETED 100 %
+<a id="__codelineno-40-3" name="__codelineno-40-3" href="#__codelineno-40-3"></a>vMotion-VM-staging-03 IN_PROGRESS 67 %
+<a id="__codelineno-40-4" name="__codelineno-40-4" href="#__codelineno-40-4"></a>vMotion-VM-dev-04 QUEUED 0 %
+<a id="__codelineno-40-5" name="__codelineno-40-5" href="#__codelineno-40-5"></a>vMotion-VM-prod-05 FAILED 45 %
+<a id="__codelineno-40-6" name="__codelineno-40-6" href="#__codelineno-40-6"></a>vMotion-VM-prod-06 COMPLETED 100 %
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9736,51 +9728,51 @@ AWS CLI commands for EVS cluster and host management, PowerCLI for vSphere opera
 </table>
 </div>
 <h3 id="start-a-vmotion-migration">Start a vMotion Migration<a class="headerlink" href="#start-a-vmotion-migration" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-42-1" name="__codelineno-42-1" href="#__codelineno-42-1"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-42-2" name="__codelineno-42-2" href="#__codelineno-42-2"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"x-hm-authorization: </span><span class="si">${</span><span class="nv">HCX_TOKEN</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-42-3" name="__codelineno-42-3" href="#__codelineno-42-3"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-42-4" name="__codelineno-42-4" href="#__codelineno-42-4"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">HCX_MANAGER</span><span class="si">}</span><span class="s2">/hybridity/api/vmotion"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-42-5" name="__codelineno-42-5" href="#__codelineno-42-5"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-42-6" name="__codelineno-42-6" href="#__codelineno-42-6"></a><span class="s1">    "migrationType": "vMotion",</span>
-<a id="__codelineno-42-7" name="__codelineno-42-7" href="#__codelineno-42-7"></a><span class="s1">    "migrations": [</span>
-<a id="__codelineno-42-8" name="__codelineno-42-8" href="#__codelineno-42-8"></a><span class="s1">      {</span>
-<a id="__codelineno-42-9" name="__codelineno-42-9" href="#__codelineno-42-9"></a><span class="s1">        "srcVM": {</span>
-<a id="__codelineno-42-10" name="__codelineno-42-10" href="#__codelineno-42-10"></a><span class="s1">          "objectType": "VirtualMachine",</span>
-<a id="__codelineno-42-11" name="__codelineno-42-11" href="#__codelineno-42-11"></a><span class="s1">          "id": "vm-123",</span>
-<a id="__codelineno-42-12" name="__codelineno-42-12" href="#__codelineno-42-12"></a><span class="s1">          "name": "myvm"</span>
-<a id="__codelineno-42-13" name="__codelineno-42-13" href="#__codelineno-42-13"></a><span class="s1">        },</span>
-<a id="__codelineno-42-14" name="__codelineno-42-14" href="#__codelineno-42-14"></a><span class="s1">        "destNetworkMapping": [</span>
-<a id="__codelineno-42-15" name="__codelineno-42-15" href="#__codelineno-42-15"></a><span class="s1">          {</span>
-<a id="__codelineno-42-16" name="__codelineno-42-16" href="#__codelineno-42-16"></a><span class="s1">            "srcNetwork": { "name": "on-prem-pg" },</span>
-<a id="__codelineno-42-17" name="__codelineno-42-17" href="#__codelineno-42-17"></a><span class="s1">            "destNetwork": { "name": "evs-segment-prod" }</span>
-<a id="__codelineno-42-18" name="__codelineno-42-18" href="#__codelineno-42-18"></a><span class="s1">          }</span>
-<a id="__codelineno-42-19" name="__codelineno-42-19" href="#__codelineno-42-19"></a><span class="s1">        ],</span>
-<a id="__codelineno-42-20" name="__codelineno-42-20" href="#__codelineno-42-20"></a><span class="s1">        "destDatastore": { "name": "vsanDatastore" },</span>
-<a id="__codelineno-42-21" name="__codelineno-42-21" href="#__codelineno-42-21"></a><span class="s1">        "destFolder": { "name": "Migrated-VMs" },</span>
-<a id="__codelineno-42-22" name="__codelineno-42-22" href="#__codelineno-42-22"></a><span class="s1">        "destCluster": { "name": "EVS-Management-Cluster" }</span>
-<a id="__codelineno-42-23" name="__codelineno-42-23" href="#__codelineno-42-23"></a><span class="s1">      }</span>
-<a id="__codelineno-42-24" name="__codelineno-42-24" href="#__codelineno-42-24"></a><span class="s1">    ]</span>
-<a id="__codelineno-42-25" name="__codelineno-42-25" href="#__codelineno-42-25"></a><span class="s1">  }'</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-41-1" name="__codelineno-41-1" href="#__codelineno-41-1"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-41-2" name="__codelineno-41-2" href="#__codelineno-41-2"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"x-hm-authorization: </span><span class="si">${</span><span class="nv">HCX_TOKEN</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-41-3" name="__codelineno-41-3" href="#__codelineno-41-3"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-41-4" name="__codelineno-41-4" href="#__codelineno-41-4"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">HCX_MANAGER</span><span class="si">}</span><span class="s2">/hybridity/api/vmotion"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-41-5" name="__codelineno-41-5" href="#__codelineno-41-5"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{</span>
+<a id="__codelineno-41-6" name="__codelineno-41-6" href="#__codelineno-41-6"></a><span class="s1">    "migrationType": "vMotion",</span>
+<a id="__codelineno-41-7" name="__codelineno-41-7" href="#__codelineno-41-7"></a><span class="s1">    "migrations": [</span>
+<a id="__codelineno-41-8" name="__codelineno-41-8" href="#__codelineno-41-8"></a><span class="s1">      {</span>
+<a id="__codelineno-41-9" name="__codelineno-41-9" href="#__codelineno-41-9"></a><span class="s1">        "srcVM": {</span>
+<a id="__codelineno-41-10" name="__codelineno-41-10" href="#__codelineno-41-10"></a><span class="s1">          "objectType": "VirtualMachine",</span>
+<a id="__codelineno-41-11" name="__codelineno-41-11" href="#__codelineno-41-11"></a><span class="s1">          "id": "vm-123",</span>
+<a id="__codelineno-41-12" name="__codelineno-41-12" href="#__codelineno-41-12"></a><span class="s1">          "name": "myvm"</span>
+<a id="__codelineno-41-13" name="__codelineno-41-13" href="#__codelineno-41-13"></a><span class="s1">        },</span>
+<a id="__codelineno-41-14" name="__codelineno-41-14" href="#__codelineno-41-14"></a><span class="s1">        "destNetworkMapping": [</span>
+<a id="__codelineno-41-15" name="__codelineno-41-15" href="#__codelineno-41-15"></a><span class="s1">          {</span>
+<a id="__codelineno-41-16" name="__codelineno-41-16" href="#__codelineno-41-16"></a><span class="s1">            "srcNetwork": { "name": "on-prem-pg" },</span>
+<a id="__codelineno-41-17" name="__codelineno-41-17" href="#__codelineno-41-17"></a><span class="s1">            "destNetwork": { "name": "evs-segment-prod" }</span>
+<a id="__codelineno-41-18" name="__codelineno-41-18" href="#__codelineno-41-18"></a><span class="s1">          }</span>
+<a id="__codelineno-41-19" name="__codelineno-41-19" href="#__codelineno-41-19"></a><span class="s1">        ],</span>
+<a id="__codelineno-41-20" name="__codelineno-41-20" href="#__codelineno-41-20"></a><span class="s1">        "destDatastore": { "name": "vsanDatastore" },</span>
+<a id="__codelineno-41-21" name="__codelineno-41-21" href="#__codelineno-41-21"></a><span class="s1">        "destFolder": { "name": "Migrated-VMs" },</span>
+<a id="__codelineno-41-22" name="__codelineno-41-22" href="#__codelineno-41-22"></a><span class="s1">        "destCluster": { "name": "EVS-Management-Cluster" }</span>
+<a id="__codelineno-41-23" name="__codelineno-41-23" href="#__codelineno-41-23"></a><span class="s1">      }</span>
+<a id="__codelineno-41-24" name="__codelineno-41-24" href="#__codelineno-41-24"></a><span class="s1">    ]</span>
+<a id="__codelineno-41-25" name="__codelineno-41-25" href="#__codelineno-41-25"></a><span class="s1">  }'</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-43-1" name="__codelineno-43-1" href="#__codelineno-43-1"></a>{
-<a id="__codelineno-43-2" name="__codelineno-43-2" href="#__codelineno-43-2"></a>  "id": "migration-task-8f4a2c91-7e3d-4b9a-a1c2-5d8e9f2b3a4c",
-<a id="__codelineno-43-3" name="__codelineno-43-3" href="#__codelineno-43-3"></a>  "status": "QUEUED",
-<a id="__codelineno-43-4" name="__codelineno-43-4" href="#__codelineno-43-4"></a>  "migrationType": "vMotion",
-<a id="__codelineno-43-5" name="__codelineno-43-5" href="#__codelineno-43-5"></a>  "startTime": "2024-01-15T14:32:18.456Z",
-<a id="__codelineno-43-6" name="__codelineno-43-6" href="#__codelineno-43-6"></a>  "migrations": [
-<a id="__codelineno-43-7" name="__codelineno-43-7" href="#__codelineno-43-7"></a>    {
-<a id="__codelineno-43-8" name="__codelineno-43-8" href="#__codelineno-43-8"></a>      "id": "mig-001",
-<a id="__codelineno-43-9" name="__codelineno-43-9" href="#__codelineno-43-9"></a>      "srcVM": {
-<a id="__codelineno-43-10" name="__codelineno-43-10" href="#__codelineno-43-10"></a>        "id": "vm-123",
-<a id="__codelineno-43-11" name="__codelineno-43-11" href="#__codelineno-43-11"></a>        "name": "myvm"
-<a id="__codelineno-43-12" name="__codelineno-43-12" href="#__codelineno-43-12"></a>      },
-<a id="__codelineno-43-13" name="__codelineno-43-13" href="#__codelineno-43-13"></a>      "destCluster": "EVS-Management-Cluster",
-<a id="__codelineno-43-14" name="__codelineno-43-14" href="#__codelineno-43-14"></a>      "destDatastore": "vsanDatastore",
-<a id="__codelineno-43-15" name="__codelineno-43-15" href="#__codelineno-43-15"></a>      "status": "PENDING",
-<a id="__codelineno-43-16" name="__codelineno-43-16" href="#__codelineno-43-16"></a>      "progress": 0
-<a id="__codelineno-43-17" name="__codelineno-43-17" href="#__codelineno-43-17"></a>    }
-<a id="__codelineno-43-18" name="__codelineno-43-18" href="#__codelineno-43-18"></a>  ]
-<a id="__codelineno-43-19" name="__codelineno-43-19" href="#__codelineno-43-19"></a>}
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-42-1" name="__codelineno-42-1" href="#__codelineno-42-1"></a>{
+<a id="__codelineno-42-2" name="__codelineno-42-2" href="#__codelineno-42-2"></a>  "id": "migration-task-8f4a2c91-7e3d-4b9a-a1c2-5d8e9f2b3a4c",
+<a id="__codelineno-42-3" name="__codelineno-42-3" href="#__codelineno-42-3"></a>  "status": "QUEUED",
+<a id="__codelineno-42-4" name="__codelineno-42-4" href="#__codelineno-42-4"></a>  "migrationType": "vMotion",
+<a id="__codelineno-42-5" name="__codelineno-42-5" href="#__codelineno-42-5"></a>  "startTime": "2024-01-15T14:32:18.456Z",
+<a id="__codelineno-42-6" name="__codelineno-42-6" href="#__codelineno-42-6"></a>  "migrations": [
+<a id="__codelineno-42-7" name="__codelineno-42-7" href="#__codelineno-42-7"></a>    {
+<a id="__codelineno-42-8" name="__codelineno-42-8" href="#__codelineno-42-8"></a>      "id": "mig-001",
+<a id="__codelineno-42-9" name="__codelineno-42-9" href="#__codelineno-42-9"></a>      "srcVM": {
+<a id="__codelineno-42-10" name="__codelineno-42-10" href="#__codelineno-42-10"></a>        "id": "vm-123",
+<a id="__codelineno-42-11" name="__codelineno-42-11" href="#__codelineno-42-11"></a>        "name": "myvm"
+<a id="__codelineno-42-12" name="__codelineno-42-12" href="#__codelineno-42-12"></a>      },
+<a id="__codelineno-42-13" name="__codelineno-42-13" href="#__codelineno-42-13"></a>      "destCluster": "EVS-Management-Cluster",
+<a id="__codelineno-42-14" name="__codelineno-42-14" href="#__codelineno-42-14"></a>      "destDatastore": "vsanDatastore",
+<a id="__codelineno-42-15" name="__codelineno-42-15" href="#__codelineno-42-15"></a>      "status": "PENDING",
+<a id="__codelineno-42-16" name="__codelineno-42-16" href="#__codelineno-42-16"></a>      "progress": 0
+<a id="__codelineno-42-17" name="__codelineno-42-17" href="#__codelineno-42-17"></a>    }
+<a id="__codelineno-42-18" name="__codelineno-42-18" href="#__codelineno-42-18"></a>  ]
+<a id="__codelineno-42-19" name="__codelineno-42-19" href="#__codelineno-42-19"></a>}
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9809,14 +9801,14 @@ AWS CLI commands for EVS cluster and host management, PowerCLI for vSphere opera
 </div>
 <h2 id="esxcli-esxi-host-diagnostics">esxcli — ESXi Host Diagnostics<a class="headerlink" href="#esxcli-esxi-host-diagnostics" title="Permanent link">&para;</a></h2>
 <p>SSH to an ESXi host (enable SSH via vCenter or DCUI first):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-44-1" name="__codelineno-44-1" href="#__codelineno-44-1"></a>ssh<span class="w"> </span>root@evs-host-01.vcf.internal
+<div class="highlight"><pre><span></span><code><a id="__codelineno-43-1" name="__codelineno-43-1" href="#__codelineno-43-1"></a>ssh<span class="w"> </span>root@evs-host-01.vcf.internal
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-45-1" name="__codelineno-45-1" href="#__codelineno-45-1"></a>The authenticity of host 'evs-host-01.vcf.internal (10.42.18.15)' can't be established.
-<a id="__codelineno-45-2" name="__codelineno-45-2" href="#__codelineno-45-2"></a>ECDSA key fingerprint is SHA256:aBcD1EfGhIjKlMnOpQrStUvWxYz2A3B4C5D6E7F8G.
-<a id="__codelineno-45-3" name="__codelineno-45-3" href="#__codelineno-45-3"></a>Are you sure you want to continue connecting (yes/no)? yes
-<a id="__codelineno-45-4" name="__codelineno-45-4" href="#__codelineno-45-4"></a>Warning: Permanently added 'evs-host-01.vcf.internal,10.42.18.15' (ECDSA) to the list of known hosts.
-<a id="__codelineno-45-5" name="__codelineno-45-5" href="#__codelineno-45-5"></a>Last login: Wed Jan 15 14:32:18 2025 from 10.42.10.8
-<a id="__codelineno-45-6" name="__codelineno-45-6" href="#__codelineno-45-6"></a>[root@evs-host-01 ~]#
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-44-1" name="__codelineno-44-1" href="#__codelineno-44-1"></a>The authenticity of host 'evs-host-01.vcf.internal (10.42.18.15)' can't be established.
+<a id="__codelineno-44-2" name="__codelineno-44-2" href="#__codelineno-44-2"></a>ECDSA key fingerprint is SHA256:aBcD1EfGhIjKlMnOpQrStUvWxYz2A3B4C5D6E7F8G.
+<a id="__codelineno-44-3" name="__codelineno-44-3" href="#__codelineno-44-3"></a>Are you sure you want to continue connecting (yes/no)? yes
+<a id="__codelineno-44-4" name="__codelineno-44-4" href="#__codelineno-44-4"></a>Warning: Permanently added 'evs-host-01.vcf.internal,10.42.18.15' (ECDSA) to the list of known hosts.
+<a id="__codelineno-44-5" name="__codelineno-44-5" href="#__codelineno-44-5"></a>Last login: Wed Jan 15 14:32:18 2025 from 10.42.10.8
+<a id="__codelineno-44-6" name="__codelineno-44-6" href="#__codelineno-44-6"></a>[root@evs-host-01 ~]#
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9843,86 +9835,86 @@ AWS CLI commands for EVS cluster and host management, PowerCLI for vSphere opera
 </tbody>
 </table>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-46-1" name="__codelineno-46-1" href="#__codelineno-46-1"></a><span class="c1"># Storage adapter list</span>
-<a id="__codelineno-46-2" name="__codelineno-46-2" href="#__codelineno-46-2"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>adapter<span class="w"> </span>list
-<a id="__codelineno-46-3" name="__codelineno-46-3" href="#__codelineno-46-3"></a>
-<a id="__codelineno-46-4" name="__codelineno-46-4" href="#__codelineno-46-4"></a><span class="c1"># vSAN disk list on this host</span>
-<a id="__codelineno-46-5" name="__codelineno-46-5" href="#__codelineno-46-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>storage<span class="w"> </span>list
-<a id="__codelineno-46-6" name="__codelineno-46-6" href="#__codelineno-46-6"></a>
-<a id="__codelineno-46-7" name="__codelineno-46-7" href="#__codelineno-46-7"></a><span class="c1"># NVMe device list (hosts with local NVMe use it for vSAN ESA; r7i hosts are diskless)</span>
-<a id="__codelineno-46-8" name="__codelineno-46-8" href="#__codelineno-46-8"></a>esxcli<span class="w"> </span>nvme<span class="w"> </span>device<span class="w"> </span>list
-<a id="__codelineno-46-9" name="__codelineno-46-9" href="#__codelineno-46-9"></a>
-<a id="__codelineno-46-10" name="__codelineno-46-10" href="#__codelineno-46-10"></a><span class="c1"># VMkernel interface list</span>
-<a id="__codelineno-46-11" name="__codelineno-46-11" href="#__codelineno-46-11"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>list
-<a id="__codelineno-46-12" name="__codelineno-46-12" href="#__codelineno-46-12"></a>
-<a id="__codelineno-46-13" name="__codelineno-46-13" href="#__codelineno-46-13"></a><span class="c1"># VMkernel routing table</span>
-<a id="__codelineno-46-14" name="__codelineno-46-14" href="#__codelineno-46-14"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>route<span class="w"> </span>list
-<a id="__codelineno-46-15" name="__codelineno-46-15" href="#__codelineno-46-15"></a>
-<a id="__codelineno-46-16" name="__codelineno-46-16" href="#__codelineno-46-16"></a><span class="c1"># vSAN health check from host level</span>
-<a id="__codelineno-46-17" name="__codelineno-46-17" href="#__codelineno-46-17"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>health<span class="w"> </span>cluster<span class="w"> </span>list
-<a id="__codelineno-46-18" name="__codelineno-46-18" href="#__codelineno-46-18"></a>
-<a id="__codelineno-46-19" name="__codelineno-46-19" href="#__codelineno-46-19"></a><span class="c1"># Test VMkernel reachability (MTU-aware)</span>
-<a id="__codelineno-46-20" name="__codelineno-46-20" href="#__codelineno-46-20"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk0<span class="w"> </span>&lt;target-ip&gt;
-<a id="__codelineno-46-21" name="__codelineno-46-21" href="#__codelineno-46-21"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk1<span class="w"> </span>&lt;vtep-gateway-ip&gt;<span class="w">   </span><span class="c1"># NSX-T VTEP VMkernel</span>
-<a id="__codelineno-46-22" name="__codelineno-46-22" href="#__codelineno-46-22"></a>
-<a id="__codelineno-46-23" name="__codelineno-46-23" href="#__codelineno-46-23"></a><span class="c1"># Check NVMe device health</span>
-<a id="__codelineno-46-24" name="__codelineno-46-24" href="#__codelineno-46-24"></a>esxcli<span class="w"> </span>nvme<span class="w"> </span>device<span class="w"> </span>get<span class="w"> </span>-A<span class="w"> </span>vmhba1
-<a id="__codelineno-46-25" name="__codelineno-46-25" href="#__codelineno-46-25"></a>
-<a id="__codelineno-46-26" name="__codelineno-46-26" href="#__codelineno-46-26"></a><span class="c1"># List running VMs on this host</span>
-<a id="__codelineno-46-27" name="__codelineno-46-27" href="#__codelineno-46-27"></a>vim-cmd<span class="w"> </span>vmsvc/getallvms
+<div class="highlight"><pre><span></span><code><a id="__codelineno-45-1" name="__codelineno-45-1" href="#__codelineno-45-1"></a><span class="c1"># Storage adapter list</span>
+<a id="__codelineno-45-2" name="__codelineno-45-2" href="#__codelineno-45-2"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>adapter<span class="w"> </span>list
+<a id="__codelineno-45-3" name="__codelineno-45-3" href="#__codelineno-45-3"></a>
+<a id="__codelineno-45-4" name="__codelineno-45-4" href="#__codelineno-45-4"></a><span class="c1"># vSAN disk list on this host</span>
+<a id="__codelineno-45-5" name="__codelineno-45-5" href="#__codelineno-45-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>storage<span class="w"> </span>list
+<a id="__codelineno-45-6" name="__codelineno-45-6" href="#__codelineno-45-6"></a>
+<a id="__codelineno-45-7" name="__codelineno-45-7" href="#__codelineno-45-7"></a><span class="c1"># NVMe device list (hosts with local NVMe use it for vSAN ESA; r7i hosts are diskless)</span>
+<a id="__codelineno-45-8" name="__codelineno-45-8" href="#__codelineno-45-8"></a>esxcli<span class="w"> </span>nvme<span class="w"> </span>device<span class="w"> </span>list
+<a id="__codelineno-45-9" name="__codelineno-45-9" href="#__codelineno-45-9"></a>
+<a id="__codelineno-45-10" name="__codelineno-45-10" href="#__codelineno-45-10"></a><span class="c1"># VMkernel interface list</span>
+<a id="__codelineno-45-11" name="__codelineno-45-11" href="#__codelineno-45-11"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>list
+<a id="__codelineno-45-12" name="__codelineno-45-12" href="#__codelineno-45-12"></a>
+<a id="__codelineno-45-13" name="__codelineno-45-13" href="#__codelineno-45-13"></a><span class="c1"># VMkernel routing table</span>
+<a id="__codelineno-45-14" name="__codelineno-45-14" href="#__codelineno-45-14"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>route<span class="w"> </span>list
+<a id="__codelineno-45-15" name="__codelineno-45-15" href="#__codelineno-45-15"></a>
+<a id="__codelineno-45-16" name="__codelineno-45-16" href="#__codelineno-45-16"></a><span class="c1"># vSAN health check from host level</span>
+<a id="__codelineno-45-17" name="__codelineno-45-17" href="#__codelineno-45-17"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>health<span class="w"> </span>cluster<span class="w"> </span>list
+<a id="__codelineno-45-18" name="__codelineno-45-18" href="#__codelineno-45-18"></a>
+<a id="__codelineno-45-19" name="__codelineno-45-19" href="#__codelineno-45-19"></a><span class="c1"># Test VMkernel reachability (MTU-aware)</span>
+<a id="__codelineno-45-20" name="__codelineno-45-20" href="#__codelineno-45-20"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk0<span class="w"> </span>&lt;target-ip&gt;
+<a id="__codelineno-45-21" name="__codelineno-45-21" href="#__codelineno-45-21"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk1<span class="w"> </span>&lt;vtep-gateway-ip&gt;<span class="w">   </span><span class="c1"># NSX-T VTEP VMkernel</span>
+<a id="__codelineno-45-22" name="__codelineno-45-22" href="#__codelineno-45-22"></a>
+<a id="__codelineno-45-23" name="__codelineno-45-23" href="#__codelineno-45-23"></a><span class="c1"># Check NVMe device health</span>
+<a id="__codelineno-45-24" name="__codelineno-45-24" href="#__codelineno-45-24"></a>esxcli<span class="w"> </span>nvme<span class="w"> </span>device<span class="w"> </span>get<span class="w"> </span>-A<span class="w"> </span>vmhba1
+<a id="__codelineno-45-25" name="__codelineno-45-25" href="#__codelineno-45-25"></a>
+<a id="__codelineno-45-26" name="__codelineno-45-26" href="#__codelineno-45-26"></a><span class="c1"># List running VMs on this host</span>
+<a id="__codelineno-45-27" name="__codelineno-45-27" href="#__codelineno-45-27"></a>vim-cmd<span class="w"> </span>vmsvc/getallvms
 </code></pre></div>
-<h2 id="expected-outputname-driver-link-speed-duplex-mtu-description-vmhba0-ahci-up-unknown-unknown-1500-ahci-controller-vmhba1-nvme-up-unknown-unknown-1500-nvme-controller-vmhba2-nvme-up-unknown-unknown-1500-nvme-controller-host-uuid-5a3c8e2f-b1d4-4e9a-8c2b-7f9d1a4e6b3c-disk-uuid-6b4d9f3g-c2e5-5f0b-9d3c-8g0e2b5f7c4d-disk-group-uuid-7c5e0g4h-d3f6-6g1c-0e4d-9h1f3c6g8d5e-disk-group-health-healthy-disk-group-status-healthy-device-nvme0n1-model-samsung-pm1735-32tb-serial-s6gxnf0r900001-firmware-gxs7502q-health-status-ok-device-nvme1n1-model-samsung-pm1735-32tb-serial-s6gxnf0r900002-firmware-gxs7502q-health-status-ok-name-portset-ip-address-netmask-broadcast-mtu-mac-address-vmk0-0-10501245-2552552550-105012255-1500-000c29a45e2f-vmk1-0-1721610050-2552552550-17216100255-1500-000c29a45e30-destination-netmask-gateway-vmknic-mtu-metric-0000-0000-1050121-vmk0-1500-0-172161000-2552552550-0000-vmk1-1500-0-cluster-status-healthy-node-uuid-5a3c8e2f-b1d4-4e9a-8c2b-7f9d1a4e6b3c-node-health-healthy-disk-group-count-2-disk-count-4-ping-1050121-1050121-56-data-bytes-64-bytes-from-1050121-icmp_seq0-time0456-ms-64-bytes-from-1050121-icmp_seq1-time0412-ms-64-bytes-from-1050121-icmp_seq2-time0389-ms-1050121-statistics-3-packets-transmitted-3-packets-received-0-packet-loss-device-vmhba1-model-samsung-pm1735-32tb-serial-s6gxnf0r900001-firmware-gxs7502q-health-status-ok-temperature-42c-vmid-name"><div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-47-1" name="__codelineno-47-1" href="#__codelineno-47-1"></a>Name    Driver      Link  Speed  Duplex  MTU  Description
-<a id="__codelineno-47-2" name="__codelineno-47-2" href="#__codelineno-47-2"></a>vmhba0  ahci        Up    Unknown Unknown 1500 AHCI Controller
-<a id="__codelineno-47-3" name="__codelineno-47-3" href="#__codelineno-47-3"></a>vmhba1  nvme        Up    Unknown Unknown 1500 NVMe Controller
-<a id="__codelineno-47-4" name="__codelineno-47-4" href="#__codelineno-47-4"></a>vmhba2  nvme        Up    Unknown Unknown 1500 NVMe Controller
-<a id="__codelineno-47-5" name="__codelineno-47-5" href="#__codelineno-47-5"></a>
-<a id="__codelineno-47-6" name="__codelineno-47-6" href="#__codelineno-47-6"></a>Host UUID: 5a3c8e2f-b1d4-4e9a-8c2b-7f9d1a4e6b3c
-<a id="__codelineno-47-7" name="__codelineno-47-7" href="#__codelineno-47-7"></a>Disk UUID: 6b4d9f3g-c2e5-5f0b-9d3c-8g0e2b5f7c4d
-<a id="__codelineno-47-8" name="__codelineno-47-8" href="#__codelineno-47-8"></a>Disk Group UUID: 7c5e0g4h-d3f6-6g1c-0e4d-9h1f3c6g8d5e
-<a id="__codelineno-47-9" name="__codelineno-47-9" href="#__codelineno-47-9"></a>Disk Group Health: Healthy
-<a id="__codelineno-47-10" name="__codelineno-47-10" href="#__codelineno-47-10"></a>Disk Group Status: Healthy
-<a id="__codelineno-47-11" name="__codelineno-47-11" href="#__codelineno-47-11"></a>
-<a id="__codelineno-47-12" name="__codelineno-47-12" href="#__codelineno-47-12"></a>Device: nvme0n1
-<a id="__codelineno-47-13" name="__codelineno-47-13" href="#__codelineno-47-13"></a>Model: Samsung PM1735 3.2TB
-<a id="__codelineno-47-14" name="__codelineno-47-14" href="#__codelineno-47-14"></a>Serial: S6GXNF0R900001
-<a id="__codelineno-47-15" name="__codelineno-47-15" href="#__codelineno-47-15"></a>Firmware: GXS7502Q
-<a id="__codelineno-47-16" name="__codelineno-47-16" href="#__codelineno-47-16"></a>Health Status: OK
-<a id="__codelineno-47-17" name="__codelineno-47-17" href="#__codelineno-47-17"></a>
-<a id="__codelineno-47-18" name="__codelineno-47-18" href="#__codelineno-47-18"></a>Device: nvme1n1
-<a id="__codelineno-47-19" name="__codelineno-47-19" href="#__codelineno-47-19"></a>Model: Samsung PM1735 3.2TB
-<a id="__codelineno-47-20" name="__codelineno-47-20" href="#__codelineno-47-20"></a>Serial: S6GXNF0R900002
-<a id="__codelineno-47-21" name="__codelineno-47-21" href="#__codelineno-47-21"></a>Firmware: GXS7502Q
-<a id="__codelineno-47-22" name="__codelineno-47-22" href="#__codelineno-47-22"></a>Health Status: OK
-<a id="__codelineno-47-23" name="__codelineno-47-23" href="#__codelineno-47-23"></a>
-<a id="__codelineno-47-24" name="__codelineno-47-24" href="#__codelineno-47-24"></a>Name  Portset  IP Address      Netmask         Broadcast       MTU  MAC Address
-<a id="__codelineno-47-25" name="__codelineno-47-25" href="#__codelineno-47-25"></a>vmk0  0        10.50.12.45     255.255.255.0   10.50.12.255    1500 00:0c:29:a4:5e:2f
-<a id="__codelineno-47-26" name="__codelineno-47-26" href="#__codelineno-47-26"></a>vmk1  0        172.16.100.50   255.255.255.0   172.16.100.255  1500 00:0c:29:a4:5e:30
-<a id="__codelineno-47-27" name="__codelineno-47-27" href="#__codelineno-47-27"></a>
-<a id="__codelineno-47-28" name="__codelineno-47-28" href="#__codelineno-47-28"></a>Destination     Netmask         Gateway         VMknic  MTU  Metric
-<a id="__codelineno-47-29" name="__codelineno-47-29" href="#__codelineno-47-29"></a>0.0.0.0         0.0.0.0         10.50.12.1      vmk0    1500 0
-<a id="__codelineno-47-30" name="__codelineno-47-30" href="#__codelineno-47-30"></a>172.16.100.0    255.255.255.0   0.0.0.0         vmk1    1500 0
-<a id="__codelineno-47-31" name="__codelineno-47-31" href="#__codelineno-47-31"></a>
-<a id="__codelineno-47-32" name="__codelineno-47-32" href="#__codelineno-47-32"></a>Cluster Status: Healthy
-<a id="__codelineno-47-33" name="__codelineno-47-33" href="#__codelineno-47-33"></a>Node UUID: 5a3c8e2f-b1d4-4e9a-8c2b-7f9d1a4e6b3c
-<a id="__codelineno-47-34" name="__codelineno-47-34" href="#__codelineno-47-34"></a>Node Health: Healthy
-<a id="__codelineno-47-35" name="__codelineno-47-35" href="#__codelineno-47-35"></a>Disk Group Count: 2
-<a id="__codelineno-47-36" name="__codelineno-47-36" href="#__codelineno-47-36"></a>Disk Count: 4
-<a id="__codelineno-47-37" name="__codelineno-47-37" href="#__codelineno-47-37"></a>
-<a id="__codelineno-47-38" name="__codelineno-47-38" href="#__codelineno-47-38"></a>PING 10.50.12.1 (10.50.12.1): 56 data bytes
-<a id="__codelineno-47-39" name="__codelineno-47-39" href="#__codelineno-47-39"></a>64 bytes from 10.50.12.1: icmp_seq=0 time=0.456 ms
-<a id="__codelineno-47-40" name="__codelineno-47-40" href="#__codelineno-47-40"></a>64 bytes from 10.50.12.1: icmp_seq=1 time=0.412 ms
-<a id="__codelineno-47-41" name="__codelineno-47-41" href="#__codelineno-47-41"></a>64 bytes from 10.50.12.1: icmp_seq=2 time=0.389 ms
-<a id="__codelineno-47-42" name="__codelineno-47-42" href="#__codelineno-47-42"></a>--- 10.50.12.1 statistics ---
-<a id="__codelineno-47-43" name="__codelineno-47-43" href="#__codelineno-47-43"></a>3 packets transmitted, 3 packets received, 0% packet loss
-<a id="__codelineno-47-44" name="__codelineno-47-44" href="#__codelineno-47-44"></a>
-<a id="__codelineno-47-45" name="__codelineno-47-45" href="#__codelineno-47-45"></a>Device: vmhba1
-<a id="__codelineno-47-46" name="__codelineno-47-46" href="#__codelineno-47-46"></a>Model: Samsung PM1735 3.2TB
-<a id="__codelineno-47-47" name="__codelineno-47-47" href="#__codelineno-47-47"></a>Serial: S6GXNF0R900001
-<a id="__codelineno-47-48" name="__codelineno-47-48" href="#__codelineno-47-48"></a>Firmware: GXS7502Q
-<a id="__codelineno-47-49" name="__codelineno-47-49" href="#__codelineno-47-49"></a>Health Status: OK
-<a id="__codelineno-47-50" name="__codelineno-47-50" href="#__codelineno-47-50"></a>Temperature: 42C
-<a id="__codelineno-47-51" name="__codelineno-47-51" href="#__codelineno-47-51"></a>
-<a id="__codelineno-47-52" name="__codelineno-47-52" href="#__codelineno-47-52"></a>Vmid  Name
+<h2 id="expected-outputname-driver-link-speed-duplex-mtu-description-vmhba0-ahci-up-unknown-unknown-1500-ahci-controller-vmhba1-nvme-up-unknown-unknown-1500-nvme-controller-vmhba2-nvme-up-unknown-unknown-1500-nvme-controller-host-uuid-5a3c8e2f-b1d4-4e9a-8c2b-7f9d1a4e6b3c-disk-uuid-6b4d9f3g-c2e5-5f0b-9d3c-8g0e2b5f7c4d-disk-group-uuid-7c5e0g4h-d3f6-6g1c-0e4d-9h1f3c6g8d5e-disk-group-health-healthy-disk-group-status-healthy-device-nvme0n1-model-samsung-pm1735-32tb-serial-s6gxnf0r900001-firmware-gxs7502q-health-status-ok-device-nvme1n1-model-samsung-pm1735-32tb-serial-s6gxnf0r900002-firmware-gxs7502q-health-status-ok-name-portset-ip-address-netmask-broadcast-mtu-mac-address-vmk0-0-10501245-2552552550-105012255-1500-000c29a45e2f-vmk1-0-1721610050-2552552550-17216100255-1500-000c29a45e30-destination-netmask-gateway-vmknic-mtu-metric-0000-0000-1050121-vmk0-1500-0-172161000-2552552550-0000-vmk1-1500-0-cluster-status-healthy-node-uuid-5a3c8e2f-b1d4-4e9a-8c2b-7f9d1a4e6b3c-node-health-healthy-disk-group-count-2-disk-count-4-ping-1050121-1050121-56-data-bytes-64-bytes-from-1050121-icmp_seq0-time0456-ms-64-bytes-from-1050121-icmp_seq1-time0412-ms-64-bytes-from-1050121-icmp_seq2-time0389-ms-1050121-statistics-3-packets-transmitted-3-packets-received-0-packet-loss-device-vmhba1-model-samsung-pm1735-32tb-serial-s6gxnf0r900001-firmware-gxs7502q-health-status-ok-temperature-42c-vmid-name"><div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-46-1" name="__codelineno-46-1" href="#__codelineno-46-1"></a>Name    Driver      Link  Speed  Duplex  MTU  Description
+<a id="__codelineno-46-2" name="__codelineno-46-2" href="#__codelineno-46-2"></a>vmhba0  ahci        Up    Unknown Unknown 1500 AHCI Controller
+<a id="__codelineno-46-3" name="__codelineno-46-3" href="#__codelineno-46-3"></a>vmhba1  nvme        Up    Unknown Unknown 1500 NVMe Controller
+<a id="__codelineno-46-4" name="__codelineno-46-4" href="#__codelineno-46-4"></a>vmhba2  nvme        Up    Unknown Unknown 1500 NVMe Controller
+<a id="__codelineno-46-5" name="__codelineno-46-5" href="#__codelineno-46-5"></a>
+<a id="__codelineno-46-6" name="__codelineno-46-6" href="#__codelineno-46-6"></a>Host UUID: 5a3c8e2f-b1d4-4e9a-8c2b-7f9d1a4e6b3c
+<a id="__codelineno-46-7" name="__codelineno-46-7" href="#__codelineno-46-7"></a>Disk UUID: 6b4d9f3g-c2e5-5f0b-9d3c-8g0e2b5f7c4d
+<a id="__codelineno-46-8" name="__codelineno-46-8" href="#__codelineno-46-8"></a>Disk Group UUID: 7c5e0g4h-d3f6-6g1c-0e4d-9h1f3c6g8d5e
+<a id="__codelineno-46-9" name="__codelineno-46-9" href="#__codelineno-46-9"></a>Disk Group Health: Healthy
+<a id="__codelineno-46-10" name="__codelineno-46-10" href="#__codelineno-46-10"></a>Disk Group Status: Healthy
+<a id="__codelineno-46-11" name="__codelineno-46-11" href="#__codelineno-46-11"></a>
+<a id="__codelineno-46-12" name="__codelineno-46-12" href="#__codelineno-46-12"></a>Device: nvme0n1
+<a id="__codelineno-46-13" name="__codelineno-46-13" href="#__codelineno-46-13"></a>Model: Samsung PM1735 3.2TB
+<a id="__codelineno-46-14" name="__codelineno-46-14" href="#__codelineno-46-14"></a>Serial: S6GXNF0R900001
+<a id="__codelineno-46-15" name="__codelineno-46-15" href="#__codelineno-46-15"></a>Firmware: GXS7502Q
+<a id="__codelineno-46-16" name="__codelineno-46-16" href="#__codelineno-46-16"></a>Health Status: OK
+<a id="__codelineno-46-17" name="__codelineno-46-17" href="#__codelineno-46-17"></a>
+<a id="__codelineno-46-18" name="__codelineno-46-18" href="#__codelineno-46-18"></a>Device: nvme1n1
+<a id="__codelineno-46-19" name="__codelineno-46-19" href="#__codelineno-46-19"></a>Model: Samsung PM1735 3.2TB
+<a id="__codelineno-46-20" name="__codelineno-46-20" href="#__codelineno-46-20"></a>Serial: S6GXNF0R900002
+<a id="__codelineno-46-21" name="__codelineno-46-21" href="#__codelineno-46-21"></a>Firmware: GXS7502Q
+<a id="__codelineno-46-22" name="__codelineno-46-22" href="#__codelineno-46-22"></a>Health Status: OK
+<a id="__codelineno-46-23" name="__codelineno-46-23" href="#__codelineno-46-23"></a>
+<a id="__codelineno-46-24" name="__codelineno-46-24" href="#__codelineno-46-24"></a>Name  Portset  IP Address      Netmask         Broadcast       MTU  MAC Address
+<a id="__codelineno-46-25" name="__codelineno-46-25" href="#__codelineno-46-25"></a>vmk0  0        10.50.12.45     255.255.255.0   10.50.12.255    1500 00:0c:29:a4:5e:2f
+<a id="__codelineno-46-26" name="__codelineno-46-26" href="#__codelineno-46-26"></a>vmk1  0        172.16.100.50   255.255.255.0   172.16.100.255  1500 00:0c:29:a4:5e:30
+<a id="__codelineno-46-27" name="__codelineno-46-27" href="#__codelineno-46-27"></a>
+<a id="__codelineno-46-28" name="__codelineno-46-28" href="#__codelineno-46-28"></a>Destination     Netmask         Gateway         VMknic  MTU  Metric
+<a id="__codelineno-46-29" name="__codelineno-46-29" href="#__codelineno-46-29"></a>0.0.0.0         0.0.0.0         10.50.12.1      vmk0    1500 0
+<a id="__codelineno-46-30" name="__codelineno-46-30" href="#__codelineno-46-30"></a>172.16.100.0    255.255.255.0   0.0.0.0         vmk1    1500 0
+<a id="__codelineno-46-31" name="__codelineno-46-31" href="#__codelineno-46-31"></a>
+<a id="__codelineno-46-32" name="__codelineno-46-32" href="#__codelineno-46-32"></a>Cluster Status: Healthy
+<a id="__codelineno-46-33" name="__codelineno-46-33" href="#__codelineno-46-33"></a>Node UUID: 5a3c8e2f-b1d4-4e9a-8c2b-7f9d1a4e6b3c
+<a id="__codelineno-46-34" name="__codelineno-46-34" href="#__codelineno-46-34"></a>Node Health: Healthy
+<a id="__codelineno-46-35" name="__codelineno-46-35" href="#__codelineno-46-35"></a>Disk Group Count: 2
+<a id="__codelineno-46-36" name="__codelineno-46-36" href="#__codelineno-46-36"></a>Disk Count: 4
+<a id="__codelineno-46-37" name="__codelineno-46-37" href="#__codelineno-46-37"></a>
+<a id="__codelineno-46-38" name="__codelineno-46-38" href="#__codelineno-46-38"></a>PING 10.50.12.1 (10.50.12.1): 56 data bytes
+<a id="__codelineno-46-39" name="__codelineno-46-39" href="#__codelineno-46-39"></a>64 bytes from 10.50.12.1: icmp_seq=0 time=0.456 ms
+<a id="__codelineno-46-40" name="__codelineno-46-40" href="#__codelineno-46-40"></a>64 bytes from 10.50.12.1: icmp_seq=1 time=0.412 ms
+<a id="__codelineno-46-41" name="__codelineno-46-41" href="#__codelineno-46-41"></a>64 bytes from 10.50.12.1: icmp_seq=2 time=0.389 ms
+<a id="__codelineno-46-42" name="__codelineno-46-42" href="#__codelineno-46-42"></a>--- 10.50.12.1 statistics ---
+<a id="__codelineno-46-43" name="__codelineno-46-43" href="#__codelineno-46-43"></a>3 packets transmitted, 3 packets received, 0% packet loss
+<a id="__codelineno-46-44" name="__codelineno-46-44" href="#__codelineno-46-44"></a>
+<a id="__codelineno-46-45" name="__codelineno-46-45" href="#__codelineno-46-45"></a>Device: vmhba1
+<a id="__codelineno-46-46" name="__codelineno-46-46" href="#__codelineno-46-46"></a>Model: Samsung PM1735 3.2TB
+<a id="__codelineno-46-47" name="__codelineno-46-47" href="#__codelineno-46-47"></a>Serial: S6GXNF0R900001
+<a id="__codelineno-46-48" name="__codelineno-46-48" href="#__codelineno-46-48"></a>Firmware: GXS7502Q
+<a id="__codelineno-46-49" name="__codelineno-46-49" href="#__codelineno-46-49"></a>Health Status: OK
+<a id="__codelineno-46-50" name="__codelineno-46-50" href="#__codelineno-46-50"></a>Temperature: 42C
+<a id="__codelineno-46-51" name="__codelineno-46-51" href="#__codelineno-46-51"></a>
+<a id="__codelineno-46-52" name="__codelineno-46-52" href="#__codelineno-46-52"></a>Vmid  Name
 </code></pre></div><a class="headerlink" href="#expected-outputname-driver-link-speed-duplex-mtu-description-vmhba0-ahci-up-unknown-unknown-1500-ahci-controller-vmhba1-nvme-up-unknown-unknown-1500-nvme-controller-vmhba2-nvme-up-unknown-unknown-1500-nvme-controller-host-uuid-5a3c8e2f-b1d4-4e9a-8c2b-7f9d1a4e6b3c-disk-uuid-6b4d9f3g-c2e5-5f0b-9d3c-8g0e2b5f7c4d-disk-group-uuid-7c5e0g4h-d3f6-6g1c-0e4d-9h1f3c6g8d5e-disk-group-health-healthy-disk-group-status-healthy-device-nvme0n1-model-samsung-pm1735-32tb-serial-s6gxnf0r900001-firmware-gxs7502q-health-status-ok-device-nvme1n1-model-samsung-pm1735-32tb-serial-s6gxnf0r900002-firmware-gxs7502q-health-status-ok-name-portset-ip-address-netmask-broadcast-mtu-mac-address-vmk0-0-10501245-2552552550-105012255-1500-000c29a45e2f-vmk1-0-1721610050-2552552550-17216100255-1500-000c29a45e30-destination-netmask-gateway-vmknic-mtu-metric-0000-0000-1050121-vmk0-1500-0-172161000-2552552550-0000-vmk1-1500-0-cluster-status-healthy-node-uuid-5a3c8e2f-b1d4-4e9a-8c2b-7f9d1a4e6b3c-node-health-healthy-disk-group-count-2-disk-count-4-ping-1050121-1050121-56-data-bytes-64-bytes-from-1050121-icmp_seq0-time0456-ms-64-bytes-from-1050121-icmp_seq1-time0412-ms-64-bytes-from-1050121-icmp_seq2-time0389-ms-1050121-statistics-3-packets-transmitted-3-packets-received-0-packet-loss-device-vmhba1-model-samsung-pm1735-32tb-serial-s6gxnf0r900001-firmware-gxs7502q-health-status-ok-temperature-42c-vmid-name" title="Permanent link">&para;</a></h2>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -9958,7 +9950,7 @@ AWS CLI commands for EVS cluster and host management, PowerCLI for vSphere opera
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 20:20:46 UTC"><span class="timeago" datetime="2026-12-01T20:20:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 20:20:46 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 06:24:04 UTC"><span class="timeago" datetime="2026-12-02T06:24:04+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 06:24:04 UTC">2026-12-02</span>
   </span>
 
     
