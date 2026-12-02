@@ -119,11 +119,13 @@ az keyvault certificate create \
 
 ```bash
 # Import a PFX certificate
+read -rsp 'PFX password: ' PFX_PW; echo   # typed, not saved in shell history
 az keyvault certificate import \
   --vault-name myKeyVault \
   --name imported-cert \
   --file mycert.pfx \
-  --password "PfxP@ssword"
+  --password "$PFX_PW"
+unset PFX_PW
 
 # Import a PEM certificate
 az keyvault certificate import \

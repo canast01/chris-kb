@@ -147,12 +147,15 @@ Listeners define the frontend IP, port, and protocol. Multi-site listeners use h
 
 ```bash
 # Add an HTTPS listener with SSL certificate
+read -rsp 'PFX password: ' PFX_PW; echo   # typed, not saved in shell history
+# Or keep the certificate in Key Vault and use --key-vault-secret-id instead of --cert-file and --cert-password
 az network application-gateway ssl-cert create \
   --gateway-name myAppGW \
   --resource-group myRG \
   --name mySSLCert \
   --cert-file cert.pfx \
-  --cert-password "P@ssword123"
+  --cert-password "$PFX_PW"
+unset PFX_PW
 
 az network application-gateway http-listener create \
   --gateway-name myAppGW \

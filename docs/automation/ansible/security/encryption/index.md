@@ -71,8 +71,8 @@ group_vars/
 
 ```yaml
 # vault.yml (encrypted)
-vault_db_password: "prod-db-pass"
-vault_api_key: "sk-prod-abc123"
+vault_db_password: "<db-password>"   # placeholder: type real values only in the encrypted file
+vault_api_key: "<api-key>"
 
 # main.yml (plaintext)
 db_password: "{{ vault_db_password }}"

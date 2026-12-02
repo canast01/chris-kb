@@ -495,8 +495,8 @@ Confirm Vault password:
 Add secrets in the editor that opens:
 
 ```yaml
-vault_db_password: "SuperSecretPassword123"
-vault_api_key: "abc123xyz"
+vault_db_password: "<db-password>"   # placeholder: type real values only in the encrypted file
+vault_api_key: "<api-key>"
 ```
 
 Reference vault variables in playbooks or other variable files:
