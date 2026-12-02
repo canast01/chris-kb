@@ -829,7 +829,8 @@ Before decommissioning the host, disable syslog forwarding to Aria Logs to avoid
 **Linux (rsyslog):**
 
 ```bash
-# Remove or comment out the Aria Logs forwarding rule
+# First save a copy of the file and check what this matches. It comments out EVERY
+# line containing these words, which could include other rules
 sed -i '/aria-logs\|vrealize/s/^/#/' /etc/rsyslog.conf
 systemctl restart rsyslog
 ```
@@ -847,23 +848,11 @@ systemctl restart rsyslog
     | `sed: -i may not be used on stdin` | Ensure `/etc/rsyslog.conf` is a regular file and not a pipe; check file permissions with `ls -l /etc/rsyslog.conf` and verify you have write access. |
 **ESXi:**
 
-```bash
-# Remove syslog target
-esxcli system syslog config set --loghost=""
-esxcli system syslog reload
-```
+!!! danger "Command that cleared all log targets removed"
+    The old command set the host's log target to blank. **That removes every remote log target, including security log servers**, not just Aria Operations for Logs. **If a change may have started, contact the logging and security teams straight away.** Check that recent test events from **every affected host** reach each approved log server. Don't delete local logs, restart logging again or send another list of servers. **If logs may have been lost or gone to the wrong place, or an attack may be involved, let the security team lead.** Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. The safety steps are general guidance, not a vendor procedure.
 
+**Before decommissioning a host,** ask the security team how long its logs must be kept. Save its current log targets. If only the Aria Operations for Logs target should be removed, set the approved list of the **remaining** targets, using Broadcom's guide for your version. Send a test event, and check that it still reaches every approved server.
 
-```text title="Expected output"
-(no output — command completes silently)
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Unknown option or flag '--loghost'` | Use the correct flag syntax `--loghost=` with an equals sign instead of a space. |
-    | `Error: Permission denied` | Run the command with root privileges or as a user with ESXi administrative permissions using `sudo` or direct root login. |
 **Windows (Aria Logs agent):**
 
 ```powershell

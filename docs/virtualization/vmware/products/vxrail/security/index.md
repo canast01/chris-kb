@@ -220,13 +220,16 @@ Map these roles to AD groups — avoid assigning roles to individual AD user acc
 
 ## Syslog Forwarding
 
-```powershell
-# Configure syslog forwarding on all VxRail ESXi hosts
-Get-Cluster "VxRailCluster" | Get-VMHost | ForEach-Object {
-  Set-VMHostSysLogServer -VMHost $_ -SysLogServer "udp://<siem-ip>:514"
-  Restart-VMHostService -VMHost $_ -Key "syslog" -Confirm:$false
-}
 
-# Verify syslog is configured
-Get-VMHost | Get-VMHostSysLogServer
-```
+!!! danger "Command that changed every host in a cluster removed"
+    The old command replaced each host's log target with **one UDP server**, then restarted logging on **every host in a cluster**. It didn't save the old targets or check that logs arrived. Its check also listed **every host PowerCLI found**, not just this cluster. **If a change may have started, contact the logging and security teams straight away.** Check that recent test events from **every affected host** reach each approved log server. Don't delete local logs, restart logging again or send another list of servers. **If logs may have been lost or gone to the wrong place, or an attack may be involved, let the security team lead.** Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. The safety steps are general guidance, not a vendor procedure.
+
+**To change where hosts send their logs:**
+
+1. Save each host's current log targets in approved storage. **A new value may replace every existing target**, including security log servers.
+2. Get the complete approved list from the logging and security teams, including the protocol and port. Check that the firewall allows it. Ask whether UDP is acceptable, because it can drop logs without warning.
+3. Get approval. Change **one host**, using vCenter or Broadcom's guide for your version.
+4. Send a test event, and check that it reaches **every** approved log server. Check that security alerts still work.
+5. If anything fails or isn't clear, stop and get help. Change the next host only after the last one has passed.
+
+**For VxRail, also ask Dell support** whether VxRail Manager or its updates depend on these settings.

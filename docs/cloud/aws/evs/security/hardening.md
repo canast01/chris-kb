@@ -218,46 +218,12 @@ $settingMgr.UpdateValues(@($option))
 $settingMgr.QueryOptions("config.vpxd.sessionTimeout") | Select Key, Value
 ```
 
-```bash
-# Enable vCenter Audit Event Logging to syslog
-# vCenter UI → Administration → vCenter Server Settings → Syslog
 
-# Via vCenter REST API:
-curl -sk -u "administrator@vsphere.local:$PASS" \
-  -X PUT "https://$VCENTER/api/appliance/logging/forwarding" \
-  -H "Content-Type: application/json" \
-  -d '[{
-    "hostname": "syslog.internal.example.com",
-    "port": 514,
-    "protocol": "UDP"
-  }]'
+!!! danger "Command that replaced vCenter log forwarding removed"
+    The old command sent vCenter a list with **one log server, using UDP**. It didn't save the current list or check that logs arrived. We haven't confirmed whether this replaces the existing list. It also skipped the server identity check (`-k`) and put a password in the command. **If you used it with a real password, contact the security team.** Don't include the password in messages. **If a change may have started, contact the logging and security teams straight away.** Check that recent test events from **every affected host** reach each approved log server. Don't delete local logs, restart logging again or send another list of servers. **If logs may have been lost or gone to the wrong place, or an attack may be involved, let the security team lead.** Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. The safety steps are general guidance, not a vendor procedure.
 
-# Verify syslog forwarding configuration
-curl -sk -u "administrator@vsphere.local:$PASS" \
-  "https://$VCENTER/api/appliance/logging/forwarding" | python3 -m json.tool
-```
+**To change vCenter log forwarding:** save the current settings, and get the approved list from the logging and security teams. Use vCenter's settings page and Broadcom's guide for your version, then send a test event and check that it reaches every approved server.
 
-
-```text title="Expected output"
-{
-  "syslog_servers": [
-    {
-      "hostname": "syslog.internal.example.com",
-      "port": 514,
-      "protocol": "UDP"
-    }
-  ],
-  "enabled": true,
-  "log_level": "INFO"
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"error":{"messages":[{"default_message":"Authentication failed","id":"com.vmware.vapi.std.errors.unauthenticated"}]}}` | Verify the vCenter administrator credentials and ensure `$PASS` environment variable is set correctly. |
-    | `curl: (7) Failed to connect to $VCENTER port 443: Connection refused` | Confirm the vCenter hostname/IP in `$VCENTER` is correct and the REST API service is running on port 443. |
 ## Compliance and Audit
 
 VCF generates audit logs from multiple components. Ship all of these to a centralized location for SIEM correlation and compliance evidence.

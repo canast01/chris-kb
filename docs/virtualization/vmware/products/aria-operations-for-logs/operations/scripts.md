@@ -113,7 +113,8 @@ curl -sk -u "$USER:$PASS" "https://$VRLI/api/v2/notification" | \
   jq -r '.notifications[] | "\(.name)\t\(.type)\t\(.enabled)"' | \
   column -t
 
-# Test each enabled channel
+# This sends a TEST notification to EVERY enabled channel. It may alert on-call teams
+# or other people. Tell them first, and only run it with approval
 curl -sk -u "$USER:$PASS" "https://$VRLI/api/v2/notification" | \
   jq -r '.notifications[] | select(.enabled == true) | .id' | \
   while read -r id; do
@@ -122,24 +123,22 @@ curl -sk -u "$USER:$PASS" "https://$VRLI/api/v2/notification" | \
     echo "Channel $id: $RESULT"
   done
 ```
-```powershell
-# Configure all ESXi hosts to forward syslog to Aria Ops for Logs
-$vrliTarget = "udp://vrli-prod-01.example.local:514"
 
-Get-VMHost | ForEach-Object {
-    $esxcli = Get-EsxCli -VMHost $_ -V2
-    $params = $esxcli.system.syslog.config.set.CreateArgs()
-    $params.loghost = $vrliTarget
-    $esxcli.system.syslog.config.set.Invoke($params) | Out-Null
-    $esxcli.system.syslog.reload.Invoke() | Out-Null
-    $cfg = $esxcli.system.syslog.config.get.Invoke()
-    [PSCustomObject]@{
-        Host = $_.Name
-        RemoteHost = $cfg.RemoteHost
-        Status = if ($cfg.RemoteHost -eq $vrliTarget) { "OK" } else { "MISMATCH" }
-    }
-} | Format-Table -AutoSize
+```text title="Expected output"
+Output varies by system. If it is blank, incomplete or shows an error, the check failed. A test result only shows that the channel accepted the test.
 ```
+
+!!! danger "Command that changed every host removed"
+    The old script replaced the log target on **every host PowerCLI found**, using one UDP server. It then reloaded logging. Its "OK" only meant the setting matched. **It didn't prove that logs arrived.** **If a change may have started, contact the logging and security teams straight away.** Check that recent test events from **every affected host** reach each approved log server. Don't delete local logs, restart logging again or send another list of servers. **If logs may have been lost or gone to the wrong place, or an attack may be involved, let the security team lead.** Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. The safety steps are general guidance, not a vendor procedure.
+
+**To change where hosts send their logs:**
+
+1. Save each host's current log targets in approved storage. **A new value may replace every existing target**, including security log servers.
+2. Get the complete approved list from the logging and security teams, including the protocol and port. Check that the firewall allows it. Ask whether UDP is acceptable, because it can drop logs without warning.
+3. Get approval. Change **one host**, using vCenter or Broadcom's guide for your version.
+4. Send a test event, and check that it reaches **every** approved log server. Check that security alerts still work.
+5. If anything fails or isn't clear, stop and get help. Change the next host only after the last one has passed.
+
 
 ## Before you begin
 
