@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VxRail — Hardening", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vxrail/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Hardening checklist and procedures for VxRail in the VMware product context. Covers VxRail Manager, iDRAC per-node, vSphere/ESXi, network hardening, and...", "dateModified": "2026-12-01", "datePublished": "2026-06-03"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VxRail — Hardening", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vxrail/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Hardening checklist and procedures for VxRail in the VMware product context. Covers VxRail Manager, iDRAC per-node, vSphere/ESXi, network hardening, and...", "dateModified": "2026-12-02", "datePublished": "2026-06-03"}</script>
   
 
   
@@ -10404,10 +10404,10 @@ Hardening checklist and procedures for VxRail in the VMware product context. Cov
 <h2 id="vsphereesxi-hardening">vSphere/ESXi Hardening<a class="headerlink" href="#vsphereesxi-hardening" title="Permanent link">&para;</a></h2>
 <h3 id="checklist_2">Checklist<a class="headerlink" href="#checklist_2" title="Permanent link">&para;</a></h3>
 <ul>
-<li>[ ] Normal Lockdown Mode enabled on all VxRail ESXi hosts</li>
-<li>[ ] SSH disabled on all hosts (<code>TSM-SSH</code> service stopped and startup type set to off)</li>
-<li>[ ] ESXi Shell disabled on all hosts (<code>TSM</code> service stopped and startup type set to off)</li>
-<li>[ ] Host profiles applied to all VxRail hosts and compliance check is green</li>
+<li>[ ] Dell and Broadcom have confirmed the lockdown mode, and emergency access has been tested on <strong>each</strong> host</li>
+<li>[ ] SSH settings approved and tested on one host at a time</li>
+<li>[ ] ESXi Shell settings approved and tested on one host at a time</li>
+<li>[ ] Host profile differences reviewed, with each host changed and checked separately</li>
 <li>[ ] vSAN data-at-rest encryption enabled (required if data classification mandates it)</li>
 <li>[ ] vSAN in-transit encryption enabled</li>
 <li>[ ] vCenter file-based backup current (VAMI, daily schedule)</li>
@@ -10416,50 +10416,50 @@ Hardening checklist and procedures for VxRail in the VMware product context. Cov
 <li>[ ] AD identity source added to vCenter SSO; AD groups assigned vCenter roles</li>
 </ul>
 <h3 id="step-by-step-procedure_2">Step-by-Step Procedure<a class="headerlink" href="#step-by-step-procedure_2" title="Permanent link">&para;</a></h3>
-<p><strong>1 — Enable Normal Lockdown on all hosts</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c"># Enable Normal Lockdown on all VxRail cluster hosts (PowerCLI)</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="nb">Get-Cluster</span> <span class="s2">"VxRail-Cluster"</span> <span class="p">|</span> <span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>    <span class="nv">$_</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">EnterLockdownMode</span><span class="p">()</span>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>    <span class="nb">Write-Host</span> <span class="s2">"Lockdown enabled: </span><span class="p">$(</span><span class="nv">$_</span><span class="p">.</span><span class="n">Name</span><span class="p">)</span><span class="s2">"</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="p">}</span>
-</code></pre></div>
-<p><strong>2 — Disable SSH and ESXi Shell</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c"># Stop and disable SSH and ESXi Shell on all VxRail hosts (PowerCLI)</span>
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="nb">Get-Cluster</span> <span class="s2">"VxRail-Cluster"</span> <span class="p">|</span> <span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>    <span class="nv">$vmhost</span> <span class="p">=</span> <span class="nv">$_</span>
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>    <span class="nb">Get-VMHostService</span> <span class="n">-VMHost</span> <span class="nv">$vmhost</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Key</span> <span class="n">-in</span> <span class="s2">"TSM-SSH"</span><span class="p">,</span><span class="s2">"TSM"</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>        <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>            <span class="nb">Stop-VMHostService</span> <span class="n">-HostService</span> <span class="nv">$_</span> <span class="n">-Confirm</span><span class="p">:</span><span class="nv">$false</span>
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>            <span class="nb">Set-VMHostService</span> <span class="n">-HostService</span> <span class="nv">$_</span> <span class="n">-Policy</span> <span class="n">Off</span>
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>            <span class="nb">Write-Host</span> <span class="s2">"Service </span><span class="p">$(</span><span class="nv">$_</span><span class="p">.</span><span class="n">Key</span><span class="p">)</span><span class="s2"> stopped and disabled on </span><span class="p">$(</span><span class="nv">$vmhost</span><span class="p">.</span><span class="n">Name</span><span class="p">)</span><span class="s2">"</span>
-<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>        <span class="p">}</span>
-<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a><span class="p">}</span>
-</code></pre></div>
-<p><strong>3 — Apply host profiles</strong></p>
-<p>Create a reference host profile from a known-good VxRail host:</p>
-<p><strong>vCenter → Policy and Profiles → Host Profiles → Extract Host Profile → Select reference host</strong></p>
-<p>Apply the profile to all VxRail hosts:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c"># Apply host profile to all VxRail hosts and check compliance (PowerCLI)</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="nv">$profile</span> <span class="p">=</span> <span class="nb">Get-VMHostProfile</span> <span class="n">-Name</span> <span class="s2">"VxRail-Baseline"</span>
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="nb">Get-Cluster</span> <span class="s2">"VxRail-Cluster"</span> <span class="p">|</span> <span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>    <span class="n">Apply-VMHostProfile</span> <span class="n">-Entity</span> <span class="nv">$_</span> <span class="n">-Profile</span> <span class="nv">$profile</span> <span class="n">-Confirm</span><span class="p">:</span><span class="nv">$false</span>
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a><span class="p">}</span>
-<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a>
-<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a><span class="c"># Check compliance for all hosts</span>
-<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a><span class="nb">Get-Cluster</span> <span class="s2">"VxRail-Cluster"</span> <span class="p">|</span> <span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="nb">Test-VMHostProfileCompliance</span> <span class="p">|</span>
-<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a>    <span class="nb">Select-Object</span> <span class="n">VMHost</span><span class="p">,</span> <span class="n">ComplianceStatus</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"Issues"</span><span class="p">;</span> <span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">IncomplianceElementList</span><span class="p">.</span><span class="n">Count</span><span class="p">}}</span>
-</code></pre></div>
+<p><strong>1 to 3 — Review lockdown mode, SSH, the ESXi Shell and host profiles</strong></p>
+<div class="admonition danger">
+<p class="admonition-title">Commands that changed whole clusters removed</p>
+<p>The old steps turned on lockdown mode on <strong>every host in a cluster</strong>. They then turned off SSH and the ESXi Shell, and tried to apply one host profile to every host <strong>without asking</strong>. <strong>None of them first tested another way in or changed just one host.</strong> <strong>If a change may have started, keep every working vCenter, host and console session open. Don't repeat, undo or extend it.</strong> Contact the VMware and security teams and vendor support. Say which hosts may be affected, and when it happened. Don't turn lockdown mode on or off, choose "Remediate", change maintenance mode, or restart or disconnect hosts on your own. From a <strong>separate</strong> session, test approved vCenter and emergency console access. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. <strong>If someone may have got in without permission, let the security team lead.</strong> The safety steps are general guidance, not a vendor procedure.</p>
+</div>
+<p><strong>We haven't confirmed which lockdown mode, accounts or direct host access VxRail needs.</strong> Our local copy of Dell's API cookbook doesn't mention lockdown mode. Check Dell's guide for your exact version and ask Dell support before changing anything. <strong>Don't add or remove Exception Users, even <code>root</code> or VxRail service accounts, until Dell, Broadcom and the security team agree.</strong> Removing an account could stop VxRail updates or support tools from working.</p>
+<p><strong>What Broadcom says:</strong></p>
+<ul>
+<li><strong>Normal mode:</strong> the host's own console (DCUI) keeps running. Users listed in <code>DCUI.Access</code>, and Exception Users with administrator rights, can use it. People who can use it can also turn Normal mode off (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html">Broadcom's vSphere 8.0 lockdown guide</a>).</li>
+<li><strong>Strict mode:</strong> DCUI is stopped, and Strict mode can only be turned off from the vSphere Client (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html">Broadcom's vSphere 8.0 lockdown guide</a>).</li>
+<li><strong>If vCenter is lost in Strict mode:</strong> you can't access the host unless the ESXi Shell and SSH are on <strong>and</strong> Exception Users are set up. <strong>If you can't restore the vCenter connection, you must reinstall the host</strong> (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html">Broadcom's vSphere 7.0 lockdown guide</a>).</li>
+<li><strong>Open sessions:</strong> when lockdown mode starts, the host closes sessions for everyone except Exception Users with administrator rights (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html">Broadcom's vSphere 8.0 lockdown guide</a>).</li>
+<li><strong>Exception Users:</strong> this list is for service accounts, such as those used for backups. Adding administrators <strong>"defeats the purpose of lockdown mode"</strong> (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html">Broadcom's vSphere 7.0 lockdown guide</a>).</li>
+<li><strong><code>DCUI.Access</code>:</strong> this gives emergency DCUI access if vCenter is lost. Its users don't need administrator rights on the host (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html">Broadcom's vSphere 7.0 lockdown guide</a>).</li>
+</ul>
+<p>The 8.0 guide doesn't say what happens if vCenter is lost. Check Broadcom's guide for your exact version.</p>
+<p><strong>Before changing lockdown mode, SSH or the ESXi Shell:</strong></p>
+<ol>
+<li>Choose <strong>one host</strong> and check its exact vCenter, owner and version with a second person. Save its current lockdown mode, Exception Users, <code>DCUI.Access</code> users, SSH and Shell settings in approved storage.</li>
+<li>Find everything that signs in to the host directly, including backup, monitoring, hardware and support tools. <strong>Don't remove an account until its owner and the vendor agree.</strong></li>
+<li>Check that vCenter is healthy, and that its backup has been restored in a safe test. From separate sessions, test vCenter access and emergency console access. <strong>For Normal mode, confirm that an approved emergency account can use DCUI.</strong></li>
+<li>Agree how to recover, and when to stop. <strong>Don't use Strict mode</strong> until Broadcom, the security team and any hardware vendor agree on a tested recovery plan for losing vCenter. Make sure everyone accepts the reinstall risk.</li>
+<li>Get approval. Use vCenter to change <strong>one setting on one host</strong>, and keep a working vCenter session open.</li>
+<li>Test vCenter, emergency access, backups, monitoring and support tools from new sessions. <strong>If a check fails, is blank or isn't clear, stop and get help.</strong> Get separate approval before changing another setting or host.</li>
+</ol>
+<p><strong>To use a host profile safely:</strong></p>
+<ol>
+<li>Check the profile against <strong>one host</strong>. Review every difference with the VMware, network, storage and security teams. Applying a profile can change network and storage settings, and may need maintenance mode.</li>
+<li>Save the host's settings and check its backups. Test emergency access, vSAN health and data protection, and make sure there's enough spare capacity.</li>
+<li>Plan for maintenance mode, a possible restart and a failed change. Agree when to stop, then get approval.</li>
+<li>Follow <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/administration-sdks-cli-and-tools/introduction-to-vmware-vsphere-powercli/managing-vsphere-with-powercl/vcenter-server-and-host-management/apply-a-host-profile-to-a-host-on-vsphere.html">Broadcom's host profile steps</a> for your exact version. The current PowerCLI command is <code>Invoke-VMHostProfile</code>. <strong>Don't use <code>-Confirm:$false</code>.</strong></li>
+<li>Change one host, then check its access, networks, storage, vSAN and VMs. <strong>Stop if anything is wrong or unclear.</strong> Get separate approval before changing another host.</li>
+</ol>
+<p><strong>A "compliant" result only compares settings. It doesn't prove that the host is healthy or that you can still get in.</strong></p>
 <p><strong>4 — Enable vSAN encryption</strong></p>
 <p>Refer to the <a href="../encryption/">Encryption</a> page for the full vSAN at-rest and in-transit encryption procedures, including the pre-enable checklist and rebuild warning.</p>
 <p><strong>5 — Configure vCenter backup</strong></p>
 <p><strong>vCenter VAMI (port 5480) → Backup → Configure → Schedule</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="nt">Protocol</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SFTP</span>
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="nt">Backup location</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sftp://backup.example.local/vcentre/</span>
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="nt">Username</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">svc-vcenter-backup</span>
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="nt">Frequency</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Daily</span>
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="nt">Retain</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">14 backups</span>
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a><span class="nt">Encrypt backup</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Yes (set a password stored in vault)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="nt">Protocol</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SFTP</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="nt">Backup location</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sftp://backup.example.local/vcentre/</span>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="nt">Username</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">svc-vcenter-backup</span>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="nt">Frequency</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Daily</span>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="nt">Retain</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">14 backups</span>
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="nt">Encrypt backup</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Yes (set a password stored in vault)</span>
 </code></pre></div>
 <hr />
 <h2 id="network-hardening">Network Hardening<a class="headerlink" href="#network-hardening" title="Permanent link">&para;</a></h2>
@@ -10518,10 +10518,10 @@ Hardening checklist and procedures for VxRail in the VMware product context. Cov
 </tbody>
 </table>
 <p><strong>Verify VLAN isolation on the vDS:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c"># List all port groups and their VLAN IDs on the VxRail vDS (PowerCLI)</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="nb">Get-VDSwitch</span> <span class="p">|</span> <span class="nb">Get-VDPortgroup</span> <span class="p">|</span>
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>    <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">VlanConfiguration</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"Ports"</span><span class="p">;</span> <span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">NumPorts</span><span class="p">}}</span> <span class="p">|</span>
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>    <span class="nb">Sort-Object</span> <span class="n">Name</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c"># List all port groups and their VLAN IDs on the VxRail vDS (PowerCLI)</span>
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="nb">Get-VDSwitch</span> <span class="p">|</span> <span class="nb">Get-VDPortgroup</span> <span class="p">|</span>
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>    <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">VlanConfiguration</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"Ports"</span><span class="p">;</span> <span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">NumPorts</span><span class="p">}}</span> <span class="p">|</span>
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>    <span class="nb">Sort-Object</span> <span class="n">Name</span>
 </code></pre></div>
 <p>Confirm no VM port group has the same VLAN ID as the management, vSAN, vMotion, or OOB VLANs.</p>
 <h3 id="nsx-distributed-firewall-rules-if-nsx-deployed">NSX Distributed Firewall Rules (if NSX deployed)<a class="headerlink" href="#nsx-distributed-firewall-rules-if-nsx-deployed" title="Permanent link">&para;</a></h3>
@@ -10604,25 +10604,25 @@ Hardening checklist and procedures for VxRail in the VMware product context. Cov
 </table>
 <h3 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h3>
 <p><strong>Enable SupportAssist:</strong> VxRail Plugin → Support → SupportAssist → Enable</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="c1"># Check SupportAssist status via VxRail Manager API</span>
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>curl<span class="w"> </span>-sk<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Authorization: Basic </span><span class="k">$(</span><span class="nb">echo</span><span class="w"> </span>-n<span class="w"> </span><span class="s1">'mystic:password'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>base64<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a><span class="w">  </span><span class="s2">"https://&lt;vxrail-manager-ip&gt;/rest/vxm/v1/support-assist/status"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># Check SupportAssist status via VxRail Manager API</span>
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>curl<span class="w"> </span>-sk<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Authorization: Basic </span><span class="k">$(</span><span class="nb">echo</span><span class="w"> </span>-n<span class="w"> </span><span class="s1">'mystic:password'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>base64<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="w">  </span><span class="s2">"https://&lt;vxrail-manager-ip&gt;/rest/vxm/v1/support-assist/status"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>{
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>  "status": "ENABLED",
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>  "last_contact": "2024-01-15T14:32:18Z",
-<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>  "next_contact": "2024-01-16T02:32:18Z",
-<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a>  "contact_method": "HTTPS",
-<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a>  "proxy_configured": false,
-<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a>  "certificate_validation": true,
-<a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a>  "support_account": "ACC-VXR-789456",
-<a id="__codelineno-20-9" name="__codelineno-20-9" href="#__codelineno-20-9"></a>  "data_collection_enabled": true,
-<a id="__codelineno-20-10" name="__codelineno-20-10" href="#__codelineno-20-10"></a>  "last_collection": "2024-01-15T12:00:00Z",
-<a id="__codelineno-20-11" name="__codelineno-20-11" href="#__codelineno-20-11"></a>  "collection_interval_hours": 24,
-<a id="__codelineno-20-12" name="__codelineno-20-12" href="#__codelineno-20-12"></a>  "remote_support_enabled": true,
-<a id="__codelineno-20-13" name="__codelineno-20-13" href="#__codelineno-20-13"></a>  "alert_notifications": "ENABLED"
-<a id="__codelineno-20-14" name="__codelineno-20-14" href="#__codelineno-20-14"></a>}
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>{
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>  "status": "ENABLED",
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>  "last_contact": "2024-01-15T14:32:18Z",
+<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>  "next_contact": "2024-01-16T02:32:18Z",
+<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>  "contact_method": "HTTPS",
+<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>  "proxy_configured": false,
+<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>  "certificate_validation": true,
+<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a>  "support_account": "ACC-VXR-789456",
+<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a>  "data_collection_enabled": true,
+<a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a>  "last_collection": "2024-01-15T12:00:00Z",
+<a id="__codelineno-17-11" name="__codelineno-17-11" href="#__codelineno-17-11"></a>  "collection_interval_hours": 24,
+<a id="__codelineno-17-12" name="__codelineno-17-12" href="#__codelineno-17-12"></a>  "remote_support_enabled": true,
+<a id="__codelineno-17-13" name="__codelineno-17-13" href="#__codelineno-17-13"></a>  "alert_notifications": "ENABLED"
+<a id="__codelineno-17-14" name="__codelineno-17-14" href="#__codelineno-17-14"></a>}
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -10693,7 +10693,7 @@ Hardening checklist and procedures for VxRail in the VMware product context. Cov
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 20:20:46 UTC"><span class="timeago" datetime="2026-12-01T20:20:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 20:20:46 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 00:21:01 UTC"><span class="timeago" datetime="2026-12-02T00:21:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 00:21:01 UTC">2026-12-02</span>
   </span>
 
     

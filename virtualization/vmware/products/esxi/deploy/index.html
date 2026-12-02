@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ESXi Host Deployment", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/esxi/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Step-by-step guide to deploying a new ESXi host: hardware readiness, installation, network and storage configuration, vCenter join, and baseline hardening.", "dateModified": "2026-11-26", "datePublished": "2026-06-03"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ESXi Host Deployment", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/esxi/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Step-by-step guide to deploying a new ESXi host: hardware readiness, installation, network and storage configuration, vCenter join, and baseline hardening.", "dateModified": "2026-12-02", "datePublished": "2026-06-03"}</script>
   
 
   
@@ -9576,89 +9576,55 @@ Step-by-step guide to deploying a new ESXi host: hardware readiness, installatio
 <hr />
 <h2 id="phase-6-hardening-baseline">Phase 6: Hardening &amp; Baseline<a class="headerlink" href="#phase-6-hardening-baseline" title="Permanent link">&para;</a></h2>
 <p><strong>Lockdown mode</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a><span class="c1"># Enable normal lockdown mode (via vCenter — disables direct root login)</span>
-<a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a><span class="c1"># vCenter → Host → Configure → Security Profile → Lockdown Mode → Edit → Normal</span>
+<div class="admonition danger">
+<p class="admonition-title">Commands that changed access to hosts removed</p>
+<p>The old command could turn on lockdown mode before anyone tested another way in. It also used PowerShell's reserved name <code>$host</code>, so it may have failed. <strong>No other way in was tested first.</strong> <strong>If a change may have started, keep every working vCenter, host and console session open. Don't repeat, undo or extend it.</strong> Contact the VMware and security teams and vendor support. Say which hosts may be affected, and when it happened. Don't turn lockdown mode on or off, choose "Remediate", change maintenance mode, or restart or disconnect hosts on your own. From a <strong>separate</strong> session, test approved vCenter and emergency console access. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. <strong>If someone may have got in without permission, let the security team lead.</strong> The safety steps are general guidance, not a vendor procedure.</p>
+</div>
+<p><strong>What Broadcom says:</strong></p>
+<ul>
+<li><strong>Normal mode:</strong> the host's own console (DCUI) keeps running. Users listed in <code>DCUI.Access</code>, and Exception Users with administrator rights, can use it. People who can use it can also turn Normal mode off (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html">Broadcom's vSphere 8.0 lockdown guide</a>).</li>
+<li><strong>Strict mode:</strong> DCUI is stopped, and Strict mode can only be turned off from the vSphere Client (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html">Broadcom's vSphere 8.0 lockdown guide</a>).</li>
+<li><strong>If vCenter is lost in Strict mode:</strong> you can't access the host unless the ESXi Shell and SSH are on <strong>and</strong> Exception Users are set up. <strong>If you can't restore the vCenter connection, you must reinstall the host</strong> (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html">Broadcom's vSphere 7.0 lockdown guide</a>).</li>
+<li><strong>Open sessions:</strong> when lockdown mode starts, the host closes sessions for everyone except Exception Users with administrator rights (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html">Broadcom's vSphere 8.0 lockdown guide</a>).</li>
+<li><strong>Exception Users:</strong> this list is for service accounts, such as those used for backups. Adding administrators <strong>"defeats the purpose of lockdown mode"</strong> (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html">Broadcom's vSphere 7.0 lockdown guide</a>).</li>
+<li><strong><code>DCUI.Access</code>:</strong> this gives emergency DCUI access if vCenter is lost. Its users don't need administrator rights on the host (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html">Broadcom's vSphere 7.0 lockdown guide</a>).</li>
+</ul>
+<p>The 8.0 guide doesn't say what happens if vCenter is lost. Check Broadcom's guide for your exact version.</p>
+<p><strong>Before changing lockdown mode, SSH or the ESXi Shell:</strong></p>
+<ol>
+<li>Choose <strong>one host</strong> and check its exact vCenter, owner and version with a second person. Save its current lockdown mode, Exception Users, <code>DCUI.Access</code> users, SSH and Shell settings in approved storage.</li>
+<li>Find everything that signs in to the host directly, including backup, monitoring, hardware and support tools. <strong>Don't remove an account until its owner and the vendor agree.</strong></li>
+<li>Check that vCenter is healthy, and that its backup has been restored in a safe test. From separate sessions, test vCenter access and emergency console access. <strong>For Normal mode, confirm that an approved emergency account can use DCUI.</strong></li>
+<li>Agree how to recover, and when to stop. <strong>Don't use Strict mode</strong> until Broadcom, the security team and any hardware vendor agree on a tested recovery plan for losing vCenter. Make sure everyone accepts the reinstall risk.</li>
+<li>Get approval. Use vCenter to change <strong>one setting on one host</strong>, and keep a working vCenter session open.</li>
+<li>Test vCenter, emergency access, backups, monitoring and support tools from new sessions. <strong>If a check fails, is blank or isn't clear, stop and get help.</strong> Get separate approval before changing another setting or host.</li>
+</ol>
+<p><strong>Disable SSH and ESXi Shell post-configuration</strong></p>
+<div class="admonition danger">
+<p class="admonition-title">Commands that changed host access removed</p>
+<p>The old block could <strong>take a host out of maintenance mode</strong>, then turn off SSH and the ESXi Shell. Leaving maintenance mode could let VMs run on the host before its checks were finished. <strong>If a change may have started, keep every working vCenter, host and console session open. Don't repeat, undo or extend it.</strong> Contact the VMware and security teams and vendor support. Say which hosts may be affected, and when it happened. Don't turn lockdown mode on or off, choose "Remediate", change maintenance mode, or restart or disconnect hosts on your own. From a <strong>separate</strong> session, test approved vCenter and emergency console access. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. <strong>If someone may have got in without permission, let the security team lead.</strong> The safety steps are general guidance, not a vendor procedure.</p>
+</div>
+<p><strong>Treat leaving maintenance mode, turning off SSH and turning off the ESXi Shell as three separate changes.</strong> Finish the host, storage, network and vSAN checks first. For SSH and the Shell, follow the one-host safety steps above.</p>
+<p><strong>NTP service</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a>esxcli<span class="w"> </span>system<span class="w"> </span>ntp<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--server<span class="w"> </span>ntp1.domain.local<span class="w"> </span>--server<span class="w"> </span>ntp2.domain.local
+<a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>ntp<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--enabled<span class="w"> </span><span class="nb">true</span>
 <a id="__codelineno-30-3" name="__codelineno-30-3" href="#__codelineno-30-3"></a>
-<a id="__codelineno-30-4" name="__codelineno-30-4" href="#__codelineno-30-4"></a><span class="c1"># Via PowerCLI</span>
-<a id="__codelineno-30-5" name="__codelineno-30-5" href="#__codelineno-30-5"></a><span class="nv">$host</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>Get-VMHost<span class="w"> </span><span class="s2">"esxi-host-01.domain.local"</span>
-<a id="__codelineno-30-6" name="__codelineno-30-6" href="#__codelineno-30-6"></a><span class="nv">$hostView</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>Get-View<span class="w"> </span><span class="nv">$host</span>
-<a id="__codelineno-30-7" name="__codelineno-30-7" href="#__codelineno-30-7"></a><span class="nv">$hostView</span>.EnterLockdownMode<span class="o">()</span>
+<a id="__codelineno-30-4" name="__codelineno-30-4" href="#__codelineno-30-4"></a><span class="c1"># Confirm sync</span>
+<a id="__codelineno-30-5" name="__codelineno-30-5" href="#__codelineno-30-5"></a>esxcli<span class="w"> </span>system<span class="w"> </span>ntp<span class="w"> </span>get
+<a id="__codelineno-30-6" name="__codelineno-30-6" href="#__codelineno-30-6"></a>ntpq<span class="w"> </span>-p
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>You do not have permission to perform this operation.</code></td>
-<td>Verify your vCenter user account has Administrator role or equivalent Host.Config.Security privileges on the target ESXi host.</td>
-</tr>
-<tr>
-<td><code>The object has already been deleted or has not been completely created.</code></td>
-<td>Ensure the ESXi host is still connected to vCenter and in a healthy state; reconnect the host if necessary.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Disable SSH and ESXi Shell post-configuration</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a><span class="c1"># vCenter → Host → Configure → Security Profile → Services → SSH → Stop + Policy: Start/stop manually</span>
-<a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a><span class="c1"># Via esxcli from local console or one final SSH session:</span>
-<a id="__codelineno-32-3" name="__codelineno-32-3" href="#__codelineno-32-3"></a>esxcli<span class="w"> </span>system<span class="w"> </span>maintenanceMode<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--enable<span class="w"> </span><span class="nb">false</span><span class="w">   </span><span class="c1"># if in maintenance</span>
-<a id="__codelineno-32-4" name="__codelineno-32-4" href="#__codelineno-32-4"></a>vim-cmd<span class="w"> </span>hostsvc/disable_ssh
-<a id="__codelineno-32-5" name="__codelineno-32-5" href="#__codelineno-32-5"></a>vim-cmd<span class="w"> </span>hostsvc/disable_esx_shell
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a>(no output — command completes silently)
-<a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a>(no output — command completes silently)
-<a id="__codelineno-33-3" name="__codelineno-33-3" href="#__codelineno-33-3"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>vim-cmd: command not found</code></td>
-<td>Run commands directly on the ESXi host console or via an active SSH session before disabling SSH access.</td>
-</tr>
-<tr>
-<td><code>Error: The object or item referenced could not be found.</code></td>
-<td>Verify the host is not in a disconnected state in vCenter; reconnect the host and retry the vim-cmd commands.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>NTP service</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a>esxcli<span class="w"> </span>system<span class="w"> </span>ntp<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--server<span class="w"> </span>ntp1.domain.local<span class="w"> </span>--server<span class="w"> </span>ntp2.domain.local
-<a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>ntp<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--enabled<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-34-3" name="__codelineno-34-3" href="#__codelineno-34-3"></a>
-<a id="__codelineno-34-4" name="__codelineno-34-4" href="#__codelineno-34-4"></a><span class="c1"># Confirm sync</span>
-<a id="__codelineno-34-5" name="__codelineno-34-5" href="#__codelineno-34-5"></a>esxcli<span class="w"> </span>system<span class="w"> </span>ntp<span class="w"> </span>get
-<a id="__codelineno-34-6" name="__codelineno-34-6" href="#__codelineno-34-6"></a>ntpq<span class="w"> </span>-p
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a>(no output — command completes silently)
-<a id="__codelineno-35-2" name="__codelineno-35-2" href="#__codelineno-35-2"></a>(no output — command completes silently)
-<a id="__codelineno-35-3" name="__codelineno-35-3" href="#__codelineno-35-3"></a>
-<a id="__codelineno-35-4" name="__codelineno-35-4" href="#__codelineno-35-4"></a>Enabled: true
-<a id="__codelineno-35-5" name="__codelineno-35-5" href="#__codelineno-35-5"></a>Server: ntp1.domain.local
-<a id="__codelineno-35-6" name="__codelineno-35-6" href="#__codelineno-35-6"></a>Server: ntp2.domain.local
-<a id="__codelineno-35-7" name="__codelineno-35-7" href="#__codelineno-35-7"></a>
-<a id="__codelineno-35-8" name="__codelineno-35-8" href="#__codelineno-35-8"></a>     remote           refid      st t when poll reach   delay   offset  jitter
-<a id="__codelineno-35-9" name="__codelineno-35-9" href="#__codelineno-35-9"></a>==============================================================================
-<a id="__codelineno-35-10" name="__codelineno-35-10" href="#__codelineno-35-10"></a> ntp1.domain.loc 10.0.1.50        2 u   32   64  377   12.456    2.341   1.203
-<a id="__codelineno-35-11" name="__codelineno-35-11" href="#__codelineno-35-11"></a> ntp2.domain.loc 10.0.1.51        2 u   28   64  377   14.123   -1.892   0.987
-<a id="__codelineno-35-12" name="__codelineno-35-12" href="#__codelineno-35-12"></a> LOCAL(0)        .LOCL.          10 l  998 1024    1    0.000    0.000   0.000
+<a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a>(no output — command completes silently)
+<a id="__codelineno-31-3" name="__codelineno-31-3" href="#__codelineno-31-3"></a>
+<a id="__codelineno-31-4" name="__codelineno-31-4" href="#__codelineno-31-4"></a>Enabled: true
+<a id="__codelineno-31-5" name="__codelineno-31-5" href="#__codelineno-31-5"></a>Server: ntp1.domain.local
+<a id="__codelineno-31-6" name="__codelineno-31-6" href="#__codelineno-31-6"></a>Server: ntp2.domain.local
+<a id="__codelineno-31-7" name="__codelineno-31-7" href="#__codelineno-31-7"></a>
+<a id="__codelineno-31-8" name="__codelineno-31-8" href="#__codelineno-31-8"></a>     remote           refid      st t when poll reach   delay   offset  jitter
+<a id="__codelineno-31-9" name="__codelineno-31-9" href="#__codelineno-31-9"></a>==============================================================================
+<a id="__codelineno-31-10" name="__codelineno-31-10" href="#__codelineno-31-10"></a> ntp1.domain.loc 10.0.1.50        2 u   32   64  377   12.456    2.341   1.203
+<a id="__codelineno-31-11" name="__codelineno-31-11" href="#__codelineno-31-11"></a> ntp2.domain.loc 10.0.1.51        2 u   28   64  377   14.123   -1.892   0.987
+<a id="__codelineno-31-12" name="__codelineno-31-12" href="#__codelineno-31-12"></a> LOCAL(0)        .LOCL.          10 l  998 1024    1    0.000    0.000   0.000
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9682,27 +9648,27 @@ Step-by-step guide to deploying a new ESXi host: hardware readiness, installatio
 </table>
 </div>
 <p><strong>Syslog forwarding</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a><span class="c1"># Forward to Aria Operations for Logs or a syslog server</span>
-<a id="__codelineno-36-2" name="__codelineno-36-2" href="#__codelineno-36-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>syslog<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--loghost<span class="o">=</span>udp://arialogs.domain.local:514
-<a id="__codelineno-36-3" name="__codelineno-36-3" href="#__codelineno-36-3"></a>esxcli<span class="w"> </span>system<span class="w"> </span>syslog<span class="w"> </span>config<span class="w"> </span>get<span class="w">   </span><span class="c1"># verify</span>
-<a id="__codelineno-36-4" name="__codelineno-36-4" href="#__codelineno-36-4"></a>esxcli<span class="w"> </span>system<span class="w"> </span>syslog<span class="w"> </span>reload
-<a id="__codelineno-36-5" name="__codelineno-36-5" href="#__codelineno-36-5"></a>
-<a id="__codelineno-36-6" name="__codelineno-36-6" href="#__codelineno-36-6"></a><span class="c1"># Open firewall for syslog</span>
-<a id="__codelineno-36-7" name="__codelineno-36-7" href="#__codelineno-36-7"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--ruleset-id<span class="w"> </span>syslog<span class="w"> </span>--enabled<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-36-8" name="__codelineno-36-8" href="#__codelineno-36-8"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>refresh
+<div class="highlight"><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a><span class="c1"># Forward to Aria Operations for Logs or a syslog server</span>
+<a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>syslog<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--loghost<span class="o">=</span>udp://arialogs.domain.local:514
+<a id="__codelineno-32-3" name="__codelineno-32-3" href="#__codelineno-32-3"></a>esxcli<span class="w"> </span>system<span class="w"> </span>syslog<span class="w"> </span>config<span class="w"> </span>get<span class="w">   </span><span class="c1"># verify</span>
+<a id="__codelineno-32-4" name="__codelineno-32-4" href="#__codelineno-32-4"></a>esxcli<span class="w"> </span>system<span class="w"> </span>syslog<span class="w"> </span>reload
+<a id="__codelineno-32-5" name="__codelineno-32-5" href="#__codelineno-32-5"></a>
+<a id="__codelineno-32-6" name="__codelineno-32-6" href="#__codelineno-32-6"></a><span class="c1"># Open firewall for syslog</span>
+<a id="__codelineno-32-7" name="__codelineno-32-7" href="#__codelineno-32-7"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--ruleset-id<span class="w"> </span>syslog<span class="w"> </span>--enabled<span class="w"> </span><span class="nb">true</span>
+<a id="__codelineno-32-8" name="__codelineno-32-8" href="#__codelineno-32-8"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>refresh
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a>(no output — command completes silently)
-<a id="__codelineno-37-2" name="__codelineno-37-2" href="#__codelineno-37-2"></a>Syslog Config:
-<a id="__codelineno-37-3" name="__codelineno-37-3" href="#__codelineno-37-3"></a>   Default Network Retry Timeout: 180
-<a id="__codelineno-37-4" name="__codelineno-37-4" href="#__codelineno-37-4"></a>   Default Network Retry Attempts: 3
-<a id="__codelineno-37-5" name="__codelineno-37-5" href="#__codelineno-37-5"></a>   Queue Drop Mark: 90
-<a id="__codelineno-37-6" name="__codelineno-37-6" href="#__codelineno-37-6"></a>   Log Output: /scratch/log
-<a id="__codelineno-37-7" name="__codelineno-37-7" href="#__codelineno-37-7"></a>   Log Host: udp://arialogs.domain.local:514
-<a id="__codelineno-37-8" name="__codelineno-37-8" href="#__codelineno-37-8"></a>   Unique Size: 100
-<a id="__codelineno-37-9" name="__codelineno-37-9" href="#__codelineno-37-9"></a>   Default Network Timeout: 30
-<a id="__codelineno-37-10" name="__codelineno-37-10" href="#__codelineno-37-10"></a>(no output — command completes silently)
-<a id="__codelineno-37-11" name="__codelineno-37-11" href="#__codelineno-37-11"></a>(no output — command completes silently)
-<a id="__codelineno-37-12" name="__codelineno-37-12" href="#__codelineno-37-12"></a>(no output — command completes silently)
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a>(no output — command completes silently)
+<a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a>Syslog Config:
+<a id="__codelineno-33-3" name="__codelineno-33-3" href="#__codelineno-33-3"></a>   Default Network Retry Timeout: 180
+<a id="__codelineno-33-4" name="__codelineno-33-4" href="#__codelineno-33-4"></a>   Default Network Retry Attempts: 3
+<a id="__codelineno-33-5" name="__codelineno-33-5" href="#__codelineno-33-5"></a>   Queue Drop Mark: 90
+<a id="__codelineno-33-6" name="__codelineno-33-6" href="#__codelineno-33-6"></a>   Log Output: /scratch/log
+<a id="__codelineno-33-7" name="__codelineno-33-7" href="#__codelineno-33-7"></a>   Log Host: udp://arialogs.domain.local:514
+<a id="__codelineno-33-8" name="__codelineno-33-8" href="#__codelineno-33-8"></a>   Unique Size: 100
+<a id="__codelineno-33-9" name="__codelineno-33-9" href="#__codelineno-33-9"></a>   Default Network Timeout: 30
+<a id="__codelineno-33-10" name="__codelineno-33-10" href="#__codelineno-33-10"></a>(no output — command completes silently)
+<a id="__codelineno-33-11" name="__codelineno-33-11" href="#__codelineno-33-11"></a>(no output — command completes silently)
+<a id="__codelineno-33-12" name="__codelineno-33-12" href="#__codelineno-33-12"></a>(no output — command completes silently)
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9836,7 +9802,7 @@ Step-by-step guide to deploying a new ESXi host: hardware readiness, installatio
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 26, 2026 04:50:39 UTC"><span class="timeago" datetime="2026-11-26T04:50:39+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 26, 2026 04:50:39 UTC">2026-11-26</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 00:21:01 UTC"><span class="timeago" datetime="2026-12-02T00:21:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 00:21:01 UTC">2026-12-02</span>
   </span>
 
     

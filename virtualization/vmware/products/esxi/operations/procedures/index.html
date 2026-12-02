@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ESXi — Procedures", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/esxi/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Procedures reference covering Change Readiness, Maintenance Window, Post-Change Validation, Incident Triage, Networking, Storage, Security and Hardening...", "dateModified": "2026-12-01", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ESXi — Procedures", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/esxi/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Procedures reference covering Change Readiness, Maintenance Window, Post-Change Validation, Incident Triage, Networking, Storage, Security and Hardening...", "dateModified": "2026-12-02", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -9932,73 +9932,67 @@ Procedures reference covering Change Readiness, Maintenance Window, Post-Change 
 </div>
 <hr />
 <h2 id="enable-lockdown-mode">Enable Lockdown Mode<a class="headerlink" href="#enable-lockdown-mode" title="Permanent link">&para;</a></h2>
-<p>Lockdown mode prevents direct root login to the ESXi host — all management must go through vCenter. Enable it to reduce the attack surface in production clusters.</p>
 <div class="admonition danger">
-<p class="admonition-title">Host lockout risk</p>
-<p>If vCenter becomes unavailable after lockdown mode is enabled, and no Exception Users are configured, there is no way to log in to the host — not even via SSH or the DCUI. Physical console access to disable lockdown via DCUI is the only recovery. Before enabling, add at least one Exception User (a break-glass local account) and confirm vCenter HA or a backup vCenter is available.</p>
+<p class="admonition-title">Commands that changed access to hosts removed</p>
+<p>The old notes said to add an Exception User first, <strong>but the steps did it last</strong>. They also suggested using that list for emergency access, and left out the <code>DCUI.Access</code> accounts that can help in Normal mode. <strong>No other way in was tested first.</strong> <strong>If a change may have started, keep every working vCenter, host and console session open. Don't repeat, undo or extend it.</strong> Contact the VMware and security teams and vendor support. Say which hosts may be affected, and when it happened. Don't turn lockdown mode on or off, choose "Remediate", change maintenance mode, or restart or disconnect hosts on your own. From a <strong>separate</strong> session, test approved vCenter and emergency console access. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. <strong>If someone may have got in without permission, let the security team lead.</strong> The safety steps are general guidance, not a vendor procedure.</p>
 </div>
-<p><strong>Note:</strong> before enabling, ensure at least one Exception User is configured in DCUI access, and confirm vCenter is reachable and healthy. Lockdown mode cannot be toggled from the host CLI after it is enabled.</p>
+<p><strong>What Broadcom says:</strong></p>
+<ul>
+<li><strong>Normal mode:</strong> the host's own console (DCUI) keeps running. Users listed in <code>DCUI.Access</code>, and Exception Users with administrator rights, can use it. People who can use it can also turn Normal mode off (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html">Broadcom's vSphere 8.0 lockdown guide</a>).</li>
+<li><strong>Strict mode:</strong> DCUI is stopped, and Strict mode can only be turned off from the vSphere Client (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html">Broadcom's vSphere 8.0 lockdown guide</a>).</li>
+<li><strong>If vCenter is lost in Strict mode:</strong> you can't access the host unless the ESXi Shell and SSH are on <strong>and</strong> Exception Users are set up. <strong>If you can't restore the vCenter connection, you must reinstall the host</strong> (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html">Broadcom's vSphere 7.0 lockdown guide</a>).</li>
+<li><strong>Open sessions:</strong> when lockdown mode starts, the host closes sessions for everyone except Exception Users with administrator rights (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html">Broadcom's vSphere 8.0 lockdown guide</a>).</li>
+<li><strong>Exception Users:</strong> this list is for service accounts, such as those used for backups. Adding administrators <strong>"defeats the purpose of lockdown mode"</strong> (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html">Broadcom's vSphere 7.0 lockdown guide</a>).</li>
+<li><strong><code>DCUI.Access</code>:</strong> this gives emergency DCUI access if vCenter is lost. Its users don't need administrator rights on the host (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html">Broadcom's vSphere 7.0 lockdown guide</a>).</li>
+</ul>
+<p>The 8.0 guide doesn't say what happens if vCenter is lost. Check Broadcom's guide for your exact version.</p>
+<p><strong>Before changing lockdown mode, SSH or the ESXi Shell:</strong></p>
 <ol>
-<li>
-<p>Enable normal lockdown mode from the DCUI or vCenter:</p>
-<ul>
-<li><strong>vCenter UI path:</strong> Host → Configure → Security Profile → Lockdown Mode → Edit → Normal</li>
-<li><strong>PowerCLI:</strong></li>
-</ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a><span class="nv">$vmhost</span> <span class="p">=</span> <span class="nb">Get-VMHost</span> <span class="n">-Name</span> <span class="s2">"esxi01.corp.local"</span>
-<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a><span class="nv">$vmhost</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">EnterLockdownMode</span><span class="p">()</span>
-</code></pre></div>
-</li>
-<li>
-<p>Verify lockdown mode is active:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="nb">Get-VMHost</span> <span class="n">-Name</span> <span class="s2">"esxi01.corp.local"</span> <span class="p">|</span> <span class="nb">Select </span><span class="n">Name</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"Lockdown"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">Config</span><span class="p">.</span><span class="n">LockdownMode</span><span class="p">}}</span>
-</code></pre></div>
-</li>
-<li>
-<p>To disable lockdown mode (requires vCenter access or physical DCUI access):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a><span class="nv">$vmhost</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">ExitLockdownMode</span><span class="p">()</span>
-</code></pre></div>
-</li>
-<li>
-<p>Add exception users (accounts that can still log in directly during lockdown):</p>
-<ul>
-<li>vCenter UI path: Host → Configure → Security Profile → Lockdown Mode → Exception Users → Add</li>
-</ul>
-</li>
+<li>Choose <strong>one host</strong> and check its exact vCenter, owner and version with a second person. Save its current lockdown mode, Exception Users, <code>DCUI.Access</code> users, SSH and Shell settings in approved storage.</li>
+<li>Find everything that signs in to the host directly, including backup, monitoring, hardware and support tools. <strong>Don't remove an account until its owner and the vendor agree.</strong></li>
+<li>Check that vCenter is healthy, and that its backup has been restored in a safe test. From separate sessions, test vCenter access and emergency console access. <strong>For Normal mode, confirm that an approved emergency account can use DCUI.</strong></li>
+<li>Agree how to recover, and when to stop. <strong>Don't use Strict mode</strong> until Broadcom, the security team and any hardware vendor agree on a tested recovery plan for losing vCenter. Make sure everyone accepts the reinstall risk.</li>
+<li>Get approval. Use vCenter to change <strong>one setting on one host</strong>, and keep a working vCenter session open.</li>
+<li>Test vCenter, emergency access, backups, monitoring and support tools from new sessions. <strong>If a check fails, is blank or isn't clear, stop and get help.</strong> Get separate approval before changing another setting or host.</li>
 </ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a><span class="c"># View only: check one host. $conn must be your approved vCenter connection</span>
+<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a><span class="nb">Get-VMHost</span> <span class="n">-Name</span> <span class="s2">"&lt;esxi-host&gt;"</span> <span class="n">-Server</span> <span class="nv">$conn</span> <span class="n">-ErrorAction</span> <span class="n">Stop</span> <span class="p">|</span>
+<a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a>    <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"Lockdown"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">Config</span><span class="p">.</span><span class="n">LockdownMode</span><span class="p">}}</span>
+</code></pre></div>
+<p><strong>A blank result or an error means the check failed.</strong> A result only shows the current mode. It doesn't prove that emergency access works.</p>
 <hr />
 <h2 id="configure-esxi-firewall-rules">Configure ESXi Firewall Rules<a class="headerlink" href="#configure-esxi-firewall-rules" title="Permanent link">&para;</a></h2>
 <p>The ESXi firewall controls which services are reachable on the management vmk. Restrict allowed IP ranges on each service to limit exposure.</p>
 <ol>
 <li>
 <p>List all firewall rules and their current state:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span>list
+<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span>list
 </code></pre></div>
 </li>
 <li>
 <p>Enable a specific ruleset (e.g., syslog outbound):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--ruleset-id<span class="w"> </span>syslog<span class="w"> </span>--enabled<span class="w"> </span><span class="nb">true</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--ruleset-id<span class="w"> </span>syslog<span class="w"> </span>--enabled<span class="w"> </span><span class="nb">true</span>
 </code></pre></div>
 </li>
 <li>
 <p>Restrict a ruleset to specific source IPs only:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span>allowedip<span class="w"> </span>add<span class="w"> </span>--ruleset-id<span class="w"> </span>syslog<span class="w"> </span>--ip-address<span class="w"> </span><span class="m">192</span>.168.1.50
-<a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--ruleset-id<span class="w"> </span>syslog<span class="w"> </span>--allowed-all<span class="w"> </span><span class="nb">false</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span>allowedip<span class="w"> </span>add<span class="w"> </span>--ruleset-id<span class="w"> </span>syslog<span class="w"> </span>--ip-address<span class="w"> </span><span class="m">192</span>.168.1.50
+<a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--ruleset-id<span class="w"> </span>syslog<span class="w"> </span>--allowed-all<span class="w"> </span><span class="nb">false</span>
 </code></pre></div>
 </li>
 <li>
 <p>Remove a previously allowed IP:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span>allowedip<span class="w"> </span>remove<span class="w"> </span>--ruleset-id<span class="w"> </span>syslog<span class="w"> </span>--ip-address<span class="w"> </span><span class="m">192</span>.168.1.50
+<div class="highlight"><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span>allowedip<span class="w"> </span>remove<span class="w"> </span>--ruleset-id<span class="w"> </span>syslog<span class="w"> </span>--ip-address<span class="w"> </span><span class="m">192</span>.168.1.50
 </code></pre></div>
 </li>
 <li>
 <p>Refresh the firewall to apply changes:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>refresh
+<div class="highlight"><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>refresh
 </code></pre></div>
 </li>
 <li>
 <p>Verify the ruleset's allowed IPs:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span>allowedip<span class="w"> </span>list<span class="w"> </span>--ruleset-id<span class="w"> </span>syslog
+<div class="highlight"><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span>allowedip<span class="w"> </span>list<span class="w"> </span>--ruleset-id<span class="w"> </span>syslog
 </code></pre></div>
 </li>
 </ol>
@@ -10018,10 +10012,10 @@ Procedures reference covering Change Readiness, Maintenance Window, Post-Change 
 <li>Before you close the first session, test the new password from a <strong>separate</strong> session. Check host management, backups, monitoring and emergency access too.</li>
 <li>If anything fails, stop. Keep the working session open and contact Broadcom support. <strong>Don't start the next host until every check passes.</strong></li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a><span class="c1"># Run on one approved host only. Type the password when asked</span>
-<a id="__codelineno-36-2" name="__codelineno-36-2" href="#__codelineno-36-2"></a>passwd<span class="w"> </span>root
+<div class="highlight"><pre><span></span><code><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a><span class="c1"># Run on one approved host only. Type the password when asked</span>
+<a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a>passwd<span class="w"> </span>root
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a>Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a>Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
 </code></pre></div>
 <p><strong>If the host is read-only or the command fails, don't restart it.</strong> There may be a storage problem. Keep the session open, check its VMs and storage, and contact the VMware and storage teams and Broadcom support.</p>
 <p><strong>After each host:</strong></p>
@@ -10036,29 +10030,29 @@ Procedures reference covering Change Readiness, Maintenance Window, Post-Change 
 <ol>
 <li>
 <p>Set the remote syslog target:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-38-1" name="__codelineno-38-1" href="#__codelineno-38-1"></a>esxcli<span class="w"> </span>system<span class="w"> </span>syslog<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--loghost<span class="o">=</span>udp://192.168.1.50:514
+<div class="highlight"><pre><span></span><code><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a>esxcli<span class="w"> </span>system<span class="w"> </span>syslog<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--loghost<span class="o">=</span>udp://192.168.1.50:514
 </code></pre></div>
 <p>Supported protocols: <code>udp://</code>, <code>tcp://</code>, <code>ssl://</code>. Use TCP or SSL for reliable delivery.</p>
 </li>
 <li>
 <p>Reload the syslog service to apply the change:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-39-1" name="__codelineno-39-1" href="#__codelineno-39-1"></a>esxcli<span class="w"> </span>system<span class="w"> </span>syslog<span class="w"> </span>reload
+<div class="highlight"><pre><span></span><code><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a>esxcli<span class="w"> </span>system<span class="w"> </span>syslog<span class="w"> </span>reload
 </code></pre></div>
 </li>
 <li>
 <p>Open the syslog firewall ruleset to allow outbound traffic:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-40-1" name="__codelineno-40-1" href="#__codelineno-40-1"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--ruleset-id<span class="w"> </span>syslog<span class="w"> </span>--enabled<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-40-2" name="__codelineno-40-2" href="#__codelineno-40-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>refresh
+<div class="highlight"><pre><span></span><code><a id="__codelineno-38-1" name="__codelineno-38-1" href="#__codelineno-38-1"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--ruleset-id<span class="w"> </span>syslog<span class="w"> </span>--enabled<span class="w"> </span><span class="nb">true</span>
+<a id="__codelineno-38-2" name="__codelineno-38-2" href="#__codelineno-38-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>refresh
 </code></pre></div>
 </li>
 <li>
 <p>Verify the configuration:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-41-1" name="__codelineno-41-1" href="#__codelineno-41-1"></a>esxcli<span class="w"> </span>system<span class="w"> </span>syslog<span class="w"> </span>config<span class="w"> </span>get
+<div class="highlight"><pre><span></span><code><a id="__codelineno-39-1" name="__codelineno-39-1" href="#__codelineno-39-1"></a>esxcli<span class="w"> </span>system<span class="w"> </span>syslog<span class="w"> </span>config<span class="w"> </span>get
 </code></pre></div>
 </li>
 <li>
 <p>Send a test message to confirm delivery at the syslog server:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-42-1" name="__codelineno-42-1" href="#__codelineno-42-1"></a>esxcli<span class="w"> </span>system<span class="w"> </span>syslog<span class="w"> </span>mark<span class="w"> </span>--message<span class="o">=</span><span class="s2">"ESXi syslog test from esxi01"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-40-1" name="__codelineno-40-1" href="#__codelineno-40-1"></a>esxcli<span class="w"> </span>system<span class="w"> </span>syslog<span class="w"> </span>mark<span class="w"> </span>--message<span class="o">=</span><span class="s2">"ESXi syslog test from esxi01"</span>
 </code></pre></div>
 </li>
 <li>
@@ -10083,37 +10077,37 @@ Procedures reference covering Change Readiness, Maintenance Window, Post-Change 
 </li>
 <li>
 <p>Copy the patch bundle to a local datastore. From a management machine:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-43-1" name="__codelineno-43-1" href="#__codelineno-43-1"></a>scp<span class="w"> </span>&lt;esxi-patch-depot&gt;.zip<span class="w"> </span>root@esxi01:/vmfs/volumes/datastore1/patches/
+<div class="highlight"><pre><span></span><code><a id="__codelineno-41-1" name="__codelineno-41-1" href="#__codelineno-41-1"></a>scp<span class="w"> </span>&lt;esxi-patch-depot&gt;.zip<span class="w"> </span>root@esxi01:/vmfs/volumes/datastore1/patches/
 </code></pre></div>
 </li>
 <li>
 <p>SSH to the host, verify the bundle and note the image profile name it lists:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-44-1" name="__codelineno-44-1" href="#__codelineno-44-1"></a>esxcli<span class="w"> </span>software<span class="w"> </span>sources<span class="w"> </span>profile<span class="w"> </span>list<span class="w"> </span>--depot<span class="o">=</span>/vmfs/volumes/datastore1/patches/&lt;esxi-patch-depot&gt;.zip
+<div class="highlight"><pre><span></span><code><a id="__codelineno-42-1" name="__codelineno-42-1" href="#__codelineno-42-1"></a>esxcli<span class="w"> </span>software<span class="w"> </span>sources<span class="w"> </span>profile<span class="w"> </span>list<span class="w"> </span>--depot<span class="o">=</span>/vmfs/volumes/datastore1/patches/&lt;esxi-patch-depot&gt;.zip
 </code></pre></div>
 </li>
 <li>
 <p>Perform a dry run to check for conflicts:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-45-1" name="__codelineno-45-1" href="#__codelineno-45-1"></a>esxcli<span class="w"> </span>software<span class="w"> </span>profile<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-45-2" name="__codelineno-45-2" href="#__codelineno-45-2"></a><span class="w">  </span>--depot<span class="o">=</span>/vmfs/volumes/datastore1/patches/&lt;esxi-patch-depot&gt;.zip<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-45-3" name="__codelineno-45-3" href="#__codelineno-45-3"></a><span class="w">  </span>--profile<span class="o">=</span>&lt;image-profile-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-45-4" name="__codelineno-45-4" href="#__codelineno-45-4"></a><span class="w">  </span>--dry-run
+<div class="highlight"><pre><span></span><code><a id="__codelineno-43-1" name="__codelineno-43-1" href="#__codelineno-43-1"></a>esxcli<span class="w"> </span>software<span class="w"> </span>profile<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-43-2" name="__codelineno-43-2" href="#__codelineno-43-2"></a><span class="w">  </span>--depot<span class="o">=</span>/vmfs/volumes/datastore1/patches/&lt;esxi-patch-depot&gt;.zip<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-43-3" name="__codelineno-43-3" href="#__codelineno-43-3"></a><span class="w">  </span>--profile<span class="o">=</span>&lt;image-profile-name&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-43-4" name="__codelineno-43-4" href="#__codelineno-43-4"></a><span class="w">  </span>--dry-run
 </code></pre></div>
 </li>
 <li>
 <p>Apply the patch:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-46-1" name="__codelineno-46-1" href="#__codelineno-46-1"></a>esxcli<span class="w"> </span>software<span class="w"> </span>profile<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-46-2" name="__codelineno-46-2" href="#__codelineno-46-2"></a><span class="w">  </span>--depot<span class="o">=</span>/vmfs/volumes/datastore1/patches/&lt;esxi-patch-depot&gt;.zip<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-46-3" name="__codelineno-46-3" href="#__codelineno-46-3"></a><span class="w">  </span>--profile<span class="o">=</span>&lt;image-profile-name&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-44-1" name="__codelineno-44-1" href="#__codelineno-44-1"></a>esxcli<span class="w"> </span>software<span class="w"> </span>profile<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-44-2" name="__codelineno-44-2" href="#__codelineno-44-2"></a><span class="w">  </span>--depot<span class="o">=</span>/vmfs/volumes/datastore1/patches/&lt;esxi-patch-depot&gt;.zip<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-44-3" name="__codelineno-44-3" href="#__codelineno-44-3"></a><span class="w">  </span>--profile<span class="o">=</span>&lt;image-profile-name&gt;
 </code></pre></div>
 </li>
 <li>
 <p>Reboot the host for the patches to take effect:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-47-1" name="__codelineno-47-1" href="#__codelineno-47-1"></a>reboot
+<div class="highlight"><pre><span></span><code><a id="__codelineno-45-1" name="__codelineno-45-1" href="#__codelineno-45-1"></a>reboot
 </code></pre></div>
 </li>
 <li>
 <p>After reboot, verify the build number matches the expected patch level:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-48-1" name="__codelineno-48-1" href="#__codelineno-48-1"></a>esxcli<span class="w"> </span>system<span class="w"> </span>version<span class="w"> </span>get
+<div class="highlight"><pre><span></span><code><a id="__codelineno-46-1" name="__codelineno-46-1" href="#__codelineno-46-1"></a>esxcli<span class="w"> </span>system<span class="w"> </span>version<span class="w"> </span>get
 </code></pre></div>
 </li>
 <li>
@@ -10126,18 +10120,18 @@ Procedures reference covering Change Readiness, Maintenance Window, Post-Change 
 <ol>
 <li>
 <p>Check whether the hardware supports Quick Boot:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-49-1" name="__codelineno-49-1" href="#__codelineno-49-1"></a>/usr/lib/vmware/loadesx/bin/loadESXCheckCompat
+<div class="highlight"><pre><span></span><code><a id="__codelineno-47-1" name="__codelineno-47-1" href="#__codelineno-47-1"></a>/usr/lib/vmware/loadesx/bin/loadESXCheckCompat
 </code></pre></div>
 <p>A return code of <code>0</code> means Quick Boot is supported. Any other code means the hardware is incompatible (often due to BIOS or NIC firmware).</p>
 </li>
 <li>
 <p>Enable Quick Boot:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-50-1" name="__codelineno-50-1" href="#__codelineno-50-1"></a>esxcli<span class="w"> </span>system<span class="w"> </span>settings<span class="w"> </span>kernel<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--setting<span class="o">=</span>quickBoot<span class="w"> </span>--value<span class="o">=</span><span class="m">1</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-48-1" name="__codelineno-48-1" href="#__codelineno-48-1"></a>esxcli<span class="w"> </span>system<span class="w"> </span>settings<span class="w"> </span>kernel<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--setting<span class="o">=</span>quickBoot<span class="w"> </span>--value<span class="o">=</span><span class="m">1</span>
 </code></pre></div>
 </li>
 <li>
 <p>Verify the setting:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-51-1" name="__codelineno-51-1" href="#__codelineno-51-1"></a>esxcli<span class="w"> </span>system<span class="w"> </span>settings<span class="w"> </span>kernel<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>quickBoot
+<div class="highlight"><pre><span></span><code><a id="__codelineno-49-1" name="__codelineno-49-1" href="#__codelineno-49-1"></a>esxcli<span class="w"> </span>system<span class="w"> </span>settings<span class="w"> </span>kernel<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>quickBoot
 </code></pre></div>
 </li>
 <li>
@@ -10145,7 +10139,7 @@ Procedures reference covering Change Readiness, Maintenance Window, Post-Change 
 </li>
 <li>
 <p>To disable Quick Boot:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-52-1" name="__codelineno-52-1" href="#__codelineno-52-1"></a>esxcli<span class="w"> </span>system<span class="w"> </span>settings<span class="w"> </span>kernel<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--setting<span class="o">=</span>quickBoot<span class="w"> </span>--value<span class="o">=</span><span class="m">0</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-50-1" name="__codelineno-50-1" href="#__codelineno-50-1"></a>esxcli<span class="w"> </span>system<span class="w"> </span>settings<span class="w"> </span>kernel<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--setting<span class="o">=</span>quickBoot<span class="w"> </span>--value<span class="o">=</span><span class="m">0</span>
 </code></pre></div>
 </li>
 </ol>
@@ -10181,7 +10175,7 @@ Procedures reference covering Change Readiness, Maintenance Window, Post-Change 
 </li>
 <li>
 <p>Confirm the build version on each host matches the image:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-53-1" name="__codelineno-53-1" href="#__codelineno-53-1"></a>esxcli<span class="w"> </span>system<span class="w"> </span>version<span class="w"> </span>get
+<div class="highlight"><pre><span></span><code><a id="__codelineno-51-1" name="__codelineno-51-1" href="#__codelineno-51-1"></a>esxcli<span class="w"> </span>system<span class="w"> </span>version<span class="w"> </span>get
 </code></pre></div>
 </li>
 <li>
@@ -10191,30 +10185,30 @@ Procedures reference covering Change Readiness, Maintenance Window, Post-Change 
 <hr />
 <h2 id="configure-ntp">Configure NTP<a class="headerlink" href="#configure-ntp" title="Permanent link">&para;</a></h2>
 <p>Accurate time is required for SSO Kerberos, vSAN consensus, certificates, and HA heartbeats.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-54-1" name="__codelineno-54-1" href="#__codelineno-54-1"></a><span class="c1"># Set NTP servers (replace existing config)</span>
-<a id="__codelineno-54-2" name="__codelineno-54-2" href="#__codelineno-54-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>ntp<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--server<span class="w"> </span>ntp1.example.local<span class="w"> </span>--server<span class="w"> </span>ntp2.example.local
-<a id="__codelineno-54-3" name="__codelineno-54-3" href="#__codelineno-54-3"></a>
-<a id="__codelineno-54-4" name="__codelineno-54-4" href="#__codelineno-54-4"></a><span class="c1"># Enable the NTP client service</span>
-<a id="__codelineno-54-5" name="__codelineno-54-5" href="#__codelineno-54-5"></a>esxcli<span class="w"> </span>system<span class="w"> </span>ntp<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--enabled<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-54-6" name="__codelineno-54-6" href="#__codelineno-54-6"></a>
-<a id="__codelineno-54-7" name="__codelineno-54-7" href="#__codelineno-54-7"></a><span class="c1"># Verify NTP sync status</span>
-<a id="__codelineno-54-8" name="__codelineno-54-8" href="#__codelineno-54-8"></a>esxcli<span class="w"> </span>system<span class="w"> </span>ntp<span class="w"> </span>get
-<a id="__codelineno-54-9" name="__codelineno-54-9" href="#__codelineno-54-9"></a><span class="c1"># Look for: NTP Service: Running, Sync: Yes</span>
-<a id="__codelineno-54-10" name="__codelineno-54-10" href="#__codelineno-54-10"></a>
-<a id="__codelineno-54-11" name="__codelineno-54-11" href="#__codelineno-54-11"></a><span class="c1"># Manual time sync if NTP is syncing but host time has drifted</span>
-<a id="__codelineno-54-12" name="__codelineno-54-12" href="#__codelineno-54-12"></a>ntpq<span class="w"> </span>-p<span class="w">    </span><span class="c1"># run from ESXi shell; shows stratum and offset</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-52-1" name="__codelineno-52-1" href="#__codelineno-52-1"></a><span class="c1"># Set NTP servers (replace existing config)</span>
+<a id="__codelineno-52-2" name="__codelineno-52-2" href="#__codelineno-52-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>ntp<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--server<span class="w"> </span>ntp1.example.local<span class="w"> </span>--server<span class="w"> </span>ntp2.example.local
+<a id="__codelineno-52-3" name="__codelineno-52-3" href="#__codelineno-52-3"></a>
+<a id="__codelineno-52-4" name="__codelineno-52-4" href="#__codelineno-52-4"></a><span class="c1"># Enable the NTP client service</span>
+<a id="__codelineno-52-5" name="__codelineno-52-5" href="#__codelineno-52-5"></a>esxcli<span class="w"> </span>system<span class="w"> </span>ntp<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--enabled<span class="w"> </span><span class="nb">true</span>
+<a id="__codelineno-52-6" name="__codelineno-52-6" href="#__codelineno-52-6"></a>
+<a id="__codelineno-52-7" name="__codelineno-52-7" href="#__codelineno-52-7"></a><span class="c1"># Verify NTP sync status</span>
+<a id="__codelineno-52-8" name="__codelineno-52-8" href="#__codelineno-52-8"></a>esxcli<span class="w"> </span>system<span class="w"> </span>ntp<span class="w"> </span>get
+<a id="__codelineno-52-9" name="__codelineno-52-9" href="#__codelineno-52-9"></a><span class="c1"># Look for: NTP Service: Running, Sync: Yes</span>
+<a id="__codelineno-52-10" name="__codelineno-52-10" href="#__codelineno-52-10"></a>
+<a id="__codelineno-52-11" name="__codelineno-52-11" href="#__codelineno-52-11"></a><span class="c1"># Manual time sync if NTP is syncing but host time has drifted</span>
+<a id="__codelineno-52-12" name="__codelineno-52-12" href="#__codelineno-52-12"></a>ntpq<span class="w"> </span>-p<span class="w">    </span><span class="c1"># run from ESXi shell; shows stratum and offset</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-55-1" name="__codelineno-55-1" href="#__codelineno-55-1"></a>(no output — command completes silently)
-<a id="__codelineno-55-2" name="__codelineno-55-2" href="#__codelineno-55-2"></a>(no output — command completes silently)
-<a id="__codelineno-55-3" name="__codelineno-55-3" href="#__codelineno-55-3"></a>NTP Service: Running
-<a id="__codelineno-55-4" name="__codelineno-55-4" href="#__codelineno-55-4"></a>Sync: Yes
-<a id="__codelineno-55-5" name="__codelineno-55-5" href="#__codelineno-55-5"></a>Servers: ntp1.example.local, ntp2.example.local
-<a id="__codelineno-55-6" name="__codelineno-55-6" href="#__codelineno-55-6"></a>Poll Interval: 1024 seconds
-<a id="__codelineno-55-7" name="__codelineno-55-7" href="#__codelineno-55-7"></a>     remote           refid      st t when poll reach   delay   offset  jitter
-<a id="__codelineno-55-8" name="__codelineno-55-8" href="#__codelineno-55-8"></a>==============================================================================
-<a id="__codelineno-55-9" name="__codelineno-55-9" href="#__codelineno-55-9"></a>*ntp1.example.lo 10.0.1.50        2 u   64 1024  377   12.345   -2.134   1.892
-<a id="__codelineno-55-10" name="__codelineno-55-10" href="#__codelineno-55-10"></a>+ntp2.example.lo 10.0.1.51        2 u  128 1024  377   14.221    1.456   2.103
-<a id="__codelineno-55-11" name="__codelineno-55-11" href="#__codelineno-55-11"></a>-time.google.com 216.239.35.0     1 u  512 1024  377   45.678   18.902   5.234
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-53-1" name="__codelineno-53-1" href="#__codelineno-53-1"></a>(no output — command completes silently)
+<a id="__codelineno-53-2" name="__codelineno-53-2" href="#__codelineno-53-2"></a>(no output — command completes silently)
+<a id="__codelineno-53-3" name="__codelineno-53-3" href="#__codelineno-53-3"></a>NTP Service: Running
+<a id="__codelineno-53-4" name="__codelineno-53-4" href="#__codelineno-53-4"></a>Sync: Yes
+<a id="__codelineno-53-5" name="__codelineno-53-5" href="#__codelineno-53-5"></a>Servers: ntp1.example.local, ntp2.example.local
+<a id="__codelineno-53-6" name="__codelineno-53-6" href="#__codelineno-53-6"></a>Poll Interval: 1024 seconds
+<a id="__codelineno-53-7" name="__codelineno-53-7" href="#__codelineno-53-7"></a>     remote           refid      st t when poll reach   delay   offset  jitter
+<a id="__codelineno-53-8" name="__codelineno-53-8" href="#__codelineno-53-8"></a>==============================================================================
+<a id="__codelineno-53-9" name="__codelineno-53-9" href="#__codelineno-53-9"></a>*ntp1.example.lo 10.0.1.50        2 u   64 1024  377   12.345   -2.134   1.892
+<a id="__codelineno-53-10" name="__codelineno-53-10" href="#__codelineno-53-10"></a>+ntp2.example.lo 10.0.1.51        2 u  128 1024  377   14.221    1.456   2.103
+<a id="__codelineno-53-11" name="__codelineno-53-11" href="#__codelineno-53-11"></a>-time.google.com 216.239.35.0     1 u  512 1024  377   45.678   18.902   5.234
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -10244,46 +10238,46 @@ Procedures reference covering Change Readiness, Maintenance Window, Post-Change 
 <p>Verify from vCenter: <strong>Host → Configure → Time Configuration</strong> — confirm NTP service running and servers listed.</p>
 <hr />
 <h2 id="configure-hostname-and-dns">Configure Hostname and DNS<a class="headerlink" href="#configure-hostname-and-dns" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-56-1" name="__codelineno-56-1" href="#__codelineno-56-1"></a><span class="c1"># Set the hostname</span>
-<a id="__codelineno-56-2" name="__codelineno-56-2" href="#__codelineno-56-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>hostname<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--fqdn<span class="w"> </span>esxi-01.example.local
-<a id="__codelineno-56-3" name="__codelineno-56-3" href="#__codelineno-56-3"></a>
-<a id="__codelineno-56-4" name="__codelineno-56-4" href="#__codelineno-56-4"></a><span class="c1"># Set DNS servers</span>
-<a id="__codelineno-56-5" name="__codelineno-56-5" href="#__codelineno-56-5"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>dns<span class="w"> </span>server<span class="w"> </span>add<span class="w"> </span>--server<span class="w"> </span><span class="m">10</span>.0.0.10
-<a id="__codelineno-56-6" name="__codelineno-56-6" href="#__codelineno-56-6"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>dns<span class="w"> </span>server<span class="w"> </span>add<span class="w"> </span>--server<span class="w"> </span><span class="m">10</span>.0.0.11
-<a id="__codelineno-56-7" name="__codelineno-56-7" href="#__codelineno-56-7"></a>
-<a id="__codelineno-56-8" name="__codelineno-56-8" href="#__codelineno-56-8"></a><span class="c1"># Set DNS search domain</span>
-<a id="__codelineno-56-9" name="__codelineno-56-9" href="#__codelineno-56-9"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>dns<span class="w"> </span>search<span class="w"> </span>add<span class="w"> </span>--domain<span class="w"> </span>example.local
-<a id="__codelineno-56-10" name="__codelineno-56-10" href="#__codelineno-56-10"></a>
-<a id="__codelineno-56-11" name="__codelineno-56-11" href="#__codelineno-56-11"></a><span class="c1"># Verify hostname and DNS</span>
-<a id="__codelineno-56-12" name="__codelineno-56-12" href="#__codelineno-56-12"></a>esxcli<span class="w"> </span>system<span class="w"> </span>hostname<span class="w"> </span>get
-<a id="__codelineno-56-13" name="__codelineno-56-13" href="#__codelineno-56-13"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>dns<span class="w"> </span>server<span class="w"> </span>list
-<a id="__codelineno-56-14" name="__codelineno-56-14" href="#__codelineno-56-14"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>dns<span class="w"> </span>search<span class="w"> </span>list
-<a id="__codelineno-56-15" name="__codelineno-56-15" href="#__codelineno-56-15"></a>
-<a id="__codelineno-56-16" name="__codelineno-56-16" href="#__codelineno-56-16"></a><span class="c1"># Confirm forward/reverse DNS resolution</span>
-<a id="__codelineno-56-17" name="__codelineno-56-17" href="#__codelineno-56-17"></a>nslookup<span class="w"> </span>esxi-01.example.local
-<a id="__codelineno-56-18" name="__codelineno-56-18" href="#__codelineno-56-18"></a>nslookup<span class="w"> </span><span class="m">10</span>.0.1.20<span class="w">   </span><span class="c1"># host management IP</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-54-1" name="__codelineno-54-1" href="#__codelineno-54-1"></a><span class="c1"># Set the hostname</span>
+<a id="__codelineno-54-2" name="__codelineno-54-2" href="#__codelineno-54-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>hostname<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--fqdn<span class="w"> </span>esxi-01.example.local
+<a id="__codelineno-54-3" name="__codelineno-54-3" href="#__codelineno-54-3"></a>
+<a id="__codelineno-54-4" name="__codelineno-54-4" href="#__codelineno-54-4"></a><span class="c1"># Set DNS servers</span>
+<a id="__codelineno-54-5" name="__codelineno-54-5" href="#__codelineno-54-5"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>dns<span class="w"> </span>server<span class="w"> </span>add<span class="w"> </span>--server<span class="w"> </span><span class="m">10</span>.0.0.10
+<a id="__codelineno-54-6" name="__codelineno-54-6" href="#__codelineno-54-6"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>dns<span class="w"> </span>server<span class="w"> </span>add<span class="w"> </span>--server<span class="w"> </span><span class="m">10</span>.0.0.11
+<a id="__codelineno-54-7" name="__codelineno-54-7" href="#__codelineno-54-7"></a>
+<a id="__codelineno-54-8" name="__codelineno-54-8" href="#__codelineno-54-8"></a><span class="c1"># Set DNS search domain</span>
+<a id="__codelineno-54-9" name="__codelineno-54-9" href="#__codelineno-54-9"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>dns<span class="w"> </span>search<span class="w"> </span>add<span class="w"> </span>--domain<span class="w"> </span>example.local
+<a id="__codelineno-54-10" name="__codelineno-54-10" href="#__codelineno-54-10"></a>
+<a id="__codelineno-54-11" name="__codelineno-54-11" href="#__codelineno-54-11"></a><span class="c1"># Verify hostname and DNS</span>
+<a id="__codelineno-54-12" name="__codelineno-54-12" href="#__codelineno-54-12"></a>esxcli<span class="w"> </span>system<span class="w"> </span>hostname<span class="w"> </span>get
+<a id="__codelineno-54-13" name="__codelineno-54-13" href="#__codelineno-54-13"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>dns<span class="w"> </span>server<span class="w"> </span>list
+<a id="__codelineno-54-14" name="__codelineno-54-14" href="#__codelineno-54-14"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>dns<span class="w"> </span>search<span class="w"> </span>list
+<a id="__codelineno-54-15" name="__codelineno-54-15" href="#__codelineno-54-15"></a>
+<a id="__codelineno-54-16" name="__codelineno-54-16" href="#__codelineno-54-16"></a><span class="c1"># Confirm forward/reverse DNS resolution</span>
+<a id="__codelineno-54-17" name="__codelineno-54-17" href="#__codelineno-54-17"></a>nslookup<span class="w"> </span>esxi-01.example.local
+<a id="__codelineno-54-18" name="__codelineno-54-18" href="#__codelineno-54-18"></a>nslookup<span class="w"> </span><span class="m">10</span>.0.1.20<span class="w">   </span><span class="c1"># host management IP</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-57-1" name="__codelineno-57-1" href="#__codelineno-57-1"></a>Hostname set to esxi-01.example.local
-<a id="__codelineno-57-2" name="__codelineno-57-2" href="#__codelineno-57-2"></a>DNS server 10.0.0.10 added successfully.
-<a id="__codelineno-57-3" name="__codelineno-57-3" href="#__codelineno-57-3"></a>DNS server 10.0.0.11 added successfully.
-<a id="__codelineno-57-4" name="__codelineno-57-4" href="#__codelineno-57-4"></a>DNS search domain example.local added successfully.
-<a id="__codelineno-57-5" name="__codelineno-57-5" href="#__codelineno-57-5"></a>   Hostname: esxi-01.example.local
-<a id="__codelineno-57-6" name="__codelineno-57-6" href="#__codelineno-57-6"></a>   Domain Name: example.local
-<a id="__codelineno-57-7" name="__codelineno-57-7" href="#__codelineno-57-7"></a>   Fully Qualified Domain Name(FQDN): esxi-01.example.local
-<a id="__codelineno-57-8" name="__codelineno-57-8" href="#__codelineno-57-8"></a>10.0.0.10
-<a id="__codelineno-57-9" name="__codelineno-57-9" href="#__codelineno-57-9"></a>10.0.0.11
-<a id="__codelineno-57-10" name="__codelineno-57-10" href="#__codelineno-57-10"></a>example.local
-<a id="__codelineno-57-11" name="__codelineno-57-11" href="#__codelineno-57-11"></a>
-<a id="__codelineno-57-12" name="__codelineno-57-12" href="#__codelineno-57-12"></a>Server:     10.0.0.10
-<a id="__codelineno-57-13" name="__codelineno-57-13" href="#__codelineno-57-13"></a>Address:    10.0.0.10#53
-<a id="__codelineno-57-14" name="__codelineno-57-14" href="#__codelineno-57-14"></a>
-<a id="__codelineno-57-15" name="__codelineno-57-15" href="#__codelineno-57-15"></a>Name:   esxi-01.example.local
-<a id="__codelineno-57-16" name="__codelineno-57-16" href="#__codelineno-57-16"></a>Address: 10.0.1.20
-<a id="__codelineno-57-17" name="__codelineno-57-17" href="#__codelineno-57-17"></a>
-<a id="__codelineno-57-18" name="__codelineno-57-18" href="#__codelineno-57-18"></a>Server:     10.0.0.10
-<a id="__codelineno-57-19" name="__codelineno-57-19" href="#__codelineno-57-19"></a>Address:    10.0.0.10#53
-<a id="__codelineno-57-20" name="__codelineno-57-20" href="#__codelineno-57-20"></a>
-<a id="__codelineno-57-21" name="__codelineno-57-21" href="#__codelineno-57-21"></a>20.1.0.10.in-addr.arpa  name = esxi-01.example.local.
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-55-1" name="__codelineno-55-1" href="#__codelineno-55-1"></a>Hostname set to esxi-01.example.local
+<a id="__codelineno-55-2" name="__codelineno-55-2" href="#__codelineno-55-2"></a>DNS server 10.0.0.10 added successfully.
+<a id="__codelineno-55-3" name="__codelineno-55-3" href="#__codelineno-55-3"></a>DNS server 10.0.0.11 added successfully.
+<a id="__codelineno-55-4" name="__codelineno-55-4" href="#__codelineno-55-4"></a>DNS search domain example.local added successfully.
+<a id="__codelineno-55-5" name="__codelineno-55-5" href="#__codelineno-55-5"></a>   Hostname: esxi-01.example.local
+<a id="__codelineno-55-6" name="__codelineno-55-6" href="#__codelineno-55-6"></a>   Domain Name: example.local
+<a id="__codelineno-55-7" name="__codelineno-55-7" href="#__codelineno-55-7"></a>   Fully Qualified Domain Name(FQDN): esxi-01.example.local
+<a id="__codelineno-55-8" name="__codelineno-55-8" href="#__codelineno-55-8"></a>10.0.0.10
+<a id="__codelineno-55-9" name="__codelineno-55-9" href="#__codelineno-55-9"></a>10.0.0.11
+<a id="__codelineno-55-10" name="__codelineno-55-10" href="#__codelineno-55-10"></a>example.local
+<a id="__codelineno-55-11" name="__codelineno-55-11" href="#__codelineno-55-11"></a>
+<a id="__codelineno-55-12" name="__codelineno-55-12" href="#__codelineno-55-12"></a>Server:     10.0.0.10
+<a id="__codelineno-55-13" name="__codelineno-55-13" href="#__codelineno-55-13"></a>Address:    10.0.0.10#53
+<a id="__codelineno-55-14" name="__codelineno-55-14" href="#__codelineno-55-14"></a>
+<a id="__codelineno-55-15" name="__codelineno-55-15" href="#__codelineno-55-15"></a>Name:   esxi-01.example.local
+<a id="__codelineno-55-16" name="__codelineno-55-16" href="#__codelineno-55-16"></a>Address: 10.0.1.20
+<a id="__codelineno-55-17" name="__codelineno-55-17" href="#__codelineno-55-17"></a>
+<a id="__codelineno-55-18" name="__codelineno-55-18" href="#__codelineno-55-18"></a>Server:     10.0.0.10
+<a id="__codelineno-55-19" name="__codelineno-55-19" href="#__codelineno-55-19"></a>Address:    10.0.0.10#53
+<a id="__codelineno-55-20" name="__codelineno-55-20" href="#__codelineno-55-20"></a>
+<a id="__codelineno-55-21" name="__codelineno-55-21" href="#__codelineno-55-21"></a>20.1.0.10.in-addr.arpa  name = esxi-01.example.local.
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -10319,32 +10313,32 @@ Procedures reference covering Change Readiness, Maintenance Window, Post-Change 
 - vCenter → <strong>Host → Configure → Host Users/Groups</strong> → add the AD group</p>
 <hr />
 <h2 id="configure-snmp">Configure SNMP<a class="headerlink" href="#configure-snmp" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-58-1" name="__codelineno-58-1" href="#__codelineno-58-1"></a><span class="c1"># Enable SNMP service</span>
-<a id="__codelineno-58-2" name="__codelineno-58-2" href="#__codelineno-58-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>snmp<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--enable<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-58-3" name="__codelineno-58-3" href="#__codelineno-58-3"></a>
-<a id="__codelineno-58-4" name="__codelineno-58-4" href="#__codelineno-58-4"></a><span class="c1"># Set SNMP community string (SNMPv1/v2c)</span>
-<a id="__codelineno-58-5" name="__codelineno-58-5" href="#__codelineno-58-5"></a>esxcli<span class="w"> </span>system<span class="w"> </span>snmp<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--communities<span class="w"> </span>&lt;community-string&gt;
-<a id="__codelineno-58-6" name="__codelineno-58-6" href="#__codelineno-58-6"></a>
-<a id="__codelineno-58-7" name="__codelineno-58-7" href="#__codelineno-58-7"></a><span class="c1"># Configure trap targets (NMS IP + community)</span>
-<a id="__codelineno-58-8" name="__codelineno-58-8" href="#__codelineno-58-8"></a>esxcli<span class="w"> </span>system<span class="w"> </span>snmp<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--targets<span class="w"> </span>&lt;nms-ip&gt;@161/&lt;community&gt;
-<a id="__codelineno-58-9" name="__codelineno-58-9" href="#__codelineno-58-9"></a>
-<a id="__codelineno-58-10" name="__codelineno-58-10" href="#__codelineno-58-10"></a><span class="c1"># Verify configuration</span>
-<a id="__codelineno-58-11" name="__codelineno-58-11" href="#__codelineno-58-11"></a>esxcli<span class="w"> </span>system<span class="w"> </span>snmp<span class="w"> </span>get
-<a id="__codelineno-58-12" name="__codelineno-58-12" href="#__codelineno-58-12"></a>
-<a id="__codelineno-58-13" name="__codelineno-58-13" href="#__codelineno-58-13"></a><span class="c1"># Test SNMP (send a test trap)</span>
-<a id="__codelineno-58-14" name="__codelineno-58-14" href="#__codelineno-58-14"></a>esxcli<span class="w"> </span>system<span class="w"> </span>snmp<span class="w"> </span><span class="nb">test</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-56-1" name="__codelineno-56-1" href="#__codelineno-56-1"></a><span class="c1"># Enable SNMP service</span>
+<a id="__codelineno-56-2" name="__codelineno-56-2" href="#__codelineno-56-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>snmp<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--enable<span class="w"> </span><span class="nb">true</span>
+<a id="__codelineno-56-3" name="__codelineno-56-3" href="#__codelineno-56-3"></a>
+<a id="__codelineno-56-4" name="__codelineno-56-4" href="#__codelineno-56-4"></a><span class="c1"># Set SNMP community string (SNMPv1/v2c)</span>
+<a id="__codelineno-56-5" name="__codelineno-56-5" href="#__codelineno-56-5"></a>esxcli<span class="w"> </span>system<span class="w"> </span>snmp<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--communities<span class="w"> </span>&lt;community-string&gt;
+<a id="__codelineno-56-6" name="__codelineno-56-6" href="#__codelineno-56-6"></a>
+<a id="__codelineno-56-7" name="__codelineno-56-7" href="#__codelineno-56-7"></a><span class="c1"># Configure trap targets (NMS IP + community)</span>
+<a id="__codelineno-56-8" name="__codelineno-56-8" href="#__codelineno-56-8"></a>esxcli<span class="w"> </span>system<span class="w"> </span>snmp<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--targets<span class="w"> </span>&lt;nms-ip&gt;@161/&lt;community&gt;
+<a id="__codelineno-56-9" name="__codelineno-56-9" href="#__codelineno-56-9"></a>
+<a id="__codelineno-56-10" name="__codelineno-56-10" href="#__codelineno-56-10"></a><span class="c1"># Verify configuration</span>
+<a id="__codelineno-56-11" name="__codelineno-56-11" href="#__codelineno-56-11"></a>esxcli<span class="w"> </span>system<span class="w"> </span>snmp<span class="w"> </span>get
+<a id="__codelineno-56-12" name="__codelineno-56-12" href="#__codelineno-56-12"></a>
+<a id="__codelineno-56-13" name="__codelineno-56-13" href="#__codelineno-56-13"></a><span class="c1"># Test SNMP (send a test trap)</span>
+<a id="__codelineno-56-14" name="__codelineno-56-14" href="#__codelineno-56-14"></a>esxcli<span class="w"> </span>system<span class="w"> </span>snmp<span class="w"> </span><span class="nb">test</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-59-1" name="__codelineno-59-1" href="#__codelineno-59-1"></a>SNMP agent enabled successfully.
-<a id="__codelineno-59-2" name="__codelineno-59-2" href="#__codelineno-59-2"></a>Community string set to: public
-<a id="__codelineno-59-3" name="__codelineno-59-3" href="#__codelineno-59-3"></a>Trap target configured: 192.168.100.50@161/public
-<a id="__codelineno-59-4" name="__codelineno-59-4" href="#__codelineno-59-4"></a>   Enable: true
-<a id="__codelineno-59-5" name="__codelineno-59-5" href="#__codelineno-59-5"></a>   Logging level: info
-<a id="__codelineno-59-6" name="__codelineno-59-6" href="#__codelineno-59-6"></a>   Port: 161
-<a id="__codelineno-59-7" name="__codelineno-59-7" href="#__codelineno-59-7"></a>   Communities: public
-<a id="__codelineno-59-8" name="__codelineno-59-8" href="#__codelineno-59-8"></a>   Trap targets: 192.168.100.50@161/public
-<a id="__codelineno-59-9" name="__codelineno-59-9" href="#__codelineno-59-9"></a>   Engine ID: 8000070903a1b2c3d4e5f6g7
-<a id="__codelineno-59-10" name="__codelineno-59-10" href="#__codelineno-59-10"></a>Sending SNMP test trap to 192.168.100.50...
-<a id="__codelineno-59-11" name="__codelineno-59-11" href="#__codelineno-59-11"></a>Test trap sent successfully.
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-57-1" name="__codelineno-57-1" href="#__codelineno-57-1"></a>SNMP agent enabled successfully.
+<a id="__codelineno-57-2" name="__codelineno-57-2" href="#__codelineno-57-2"></a>Community string set to: public
+<a id="__codelineno-57-3" name="__codelineno-57-3" href="#__codelineno-57-3"></a>Trap target configured: 192.168.100.50@161/public
+<a id="__codelineno-57-4" name="__codelineno-57-4" href="#__codelineno-57-4"></a>   Enable: true
+<a id="__codelineno-57-5" name="__codelineno-57-5" href="#__codelineno-57-5"></a>   Logging level: info
+<a id="__codelineno-57-6" name="__codelineno-57-6" href="#__codelineno-57-6"></a>   Port: 161
+<a id="__codelineno-57-7" name="__codelineno-57-7" href="#__codelineno-57-7"></a>   Communities: public
+<a id="__codelineno-57-8" name="__codelineno-57-8" href="#__codelineno-57-8"></a>   Trap targets: 192.168.100.50@161/public
+<a id="__codelineno-57-9" name="__codelineno-57-9" href="#__codelineno-57-9"></a>   Engine ID: 8000070903a1b2c3d4e5f6g7
+<a id="__codelineno-57-10" name="__codelineno-57-10" href="#__codelineno-57-10"></a>Sending SNMP test trap to 192.168.100.50...
+<a id="__codelineno-57-11" name="__codelineno-57-11" href="#__codelineno-57-11"></a>Test trap sent successfully.
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -10374,39 +10368,39 @@ Procedures reference covering Change Readiness, Maintenance Window, Post-Change 
 <hr />
 <h2 id="configure-a-coredump-target">Configure a Coredump Target<a class="headerlink" href="#configure-a-coredump-target" title="Permanent link">&para;</a></h2>
 <p>Required for support bundle generation and post-crash analysis.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-60-1" name="__codelineno-60-1" href="#__codelineno-60-1"></a><span class="c1"># List available disk partitions for coredump</span>
-<a id="__codelineno-60-2" name="__codelineno-60-2" href="#__codelineno-60-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>coredump<span class="w"> </span>partition<span class="w"> </span>list
-<a id="__codelineno-60-3" name="__codelineno-60-3" href="#__codelineno-60-3"></a>
-<a id="__codelineno-60-4" name="__codelineno-60-4" href="#__codelineno-60-4"></a><span class="c1"># Set the coredump partition (use a small dedicated partition)</span>
-<a id="__codelineno-60-5" name="__codelineno-60-5" href="#__codelineno-60-5"></a>esxcli<span class="w"> </span>system<span class="w"> </span>coredump<span class="w"> </span>partition<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--partition<span class="w"> </span>/vmfs/devices/disks/naa.xxx:9
-<a id="__codelineno-60-6" name="__codelineno-60-6" href="#__codelineno-60-6"></a>
-<a id="__codelineno-60-7" name="__codelineno-60-7" href="#__codelineno-60-7"></a><span class="c1"># Enable coredump to network (coredump collector) — preferred for diskless hosts</span>
-<a id="__codelineno-60-8" name="__codelineno-60-8" href="#__codelineno-60-8"></a>esxcli<span class="w"> </span>system<span class="w"> </span>coredump<span class="w"> </span>network<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--interface-name<span class="w"> </span>vmk0<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-60-9" name="__codelineno-60-9" href="#__codelineno-60-9"></a><span class="w">    </span>--server-ip<span class="w"> </span>&lt;coredump-collector-ip&gt;<span class="w"> </span>--server-port<span class="w"> </span><span class="m">6500</span>
-<a id="__codelineno-60-10" name="__codelineno-60-10" href="#__codelineno-60-10"></a>esxcli<span class="w"> </span>system<span class="w"> </span>coredump<span class="w"> </span>network<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--enable<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-60-11" name="__codelineno-60-11" href="#__codelineno-60-11"></a>
-<a id="__codelineno-60-12" name="__codelineno-60-12" href="#__codelineno-60-12"></a><span class="c1"># Verify coredump configuration</span>
-<a id="__codelineno-60-13" name="__codelineno-60-13" href="#__codelineno-60-13"></a>esxcli<span class="w"> </span>system<span class="w"> </span>coredump<span class="w"> </span>partition<span class="w"> </span>get
-<a id="__codelineno-60-14" name="__codelineno-60-14" href="#__codelineno-60-14"></a>esxcli<span class="w"> </span>system<span class="w"> </span>coredump<span class="w"> </span>network<span class="w"> </span>get
+<div class="highlight"><pre><span></span><code><a id="__codelineno-58-1" name="__codelineno-58-1" href="#__codelineno-58-1"></a><span class="c1"># List available disk partitions for coredump</span>
+<a id="__codelineno-58-2" name="__codelineno-58-2" href="#__codelineno-58-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>coredump<span class="w"> </span>partition<span class="w"> </span>list
+<a id="__codelineno-58-3" name="__codelineno-58-3" href="#__codelineno-58-3"></a>
+<a id="__codelineno-58-4" name="__codelineno-58-4" href="#__codelineno-58-4"></a><span class="c1"># Set the coredump partition (use a small dedicated partition)</span>
+<a id="__codelineno-58-5" name="__codelineno-58-5" href="#__codelineno-58-5"></a>esxcli<span class="w"> </span>system<span class="w"> </span>coredump<span class="w"> </span>partition<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--partition<span class="w"> </span>/vmfs/devices/disks/naa.xxx:9
+<a id="__codelineno-58-6" name="__codelineno-58-6" href="#__codelineno-58-6"></a>
+<a id="__codelineno-58-7" name="__codelineno-58-7" href="#__codelineno-58-7"></a><span class="c1"># Enable coredump to network (coredump collector) — preferred for diskless hosts</span>
+<a id="__codelineno-58-8" name="__codelineno-58-8" href="#__codelineno-58-8"></a>esxcli<span class="w"> </span>system<span class="w"> </span>coredump<span class="w"> </span>network<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--interface-name<span class="w"> </span>vmk0<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-58-9" name="__codelineno-58-9" href="#__codelineno-58-9"></a><span class="w">    </span>--server-ip<span class="w"> </span>&lt;coredump-collector-ip&gt;<span class="w"> </span>--server-port<span class="w"> </span><span class="m">6500</span>
+<a id="__codelineno-58-10" name="__codelineno-58-10" href="#__codelineno-58-10"></a>esxcli<span class="w"> </span>system<span class="w"> </span>coredump<span class="w"> </span>network<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--enable<span class="w"> </span><span class="nb">true</span>
+<a id="__codelineno-58-11" name="__codelineno-58-11" href="#__codelineno-58-11"></a>
+<a id="__codelineno-58-12" name="__codelineno-58-12" href="#__codelineno-58-12"></a><span class="c1"># Verify coredump configuration</span>
+<a id="__codelineno-58-13" name="__codelineno-58-13" href="#__codelineno-58-13"></a>esxcli<span class="w"> </span>system<span class="w"> </span>coredump<span class="w"> </span>partition<span class="w"> </span>get
+<a id="__codelineno-58-14" name="__codelineno-58-14" href="#__codelineno-58-14"></a>esxcli<span class="w"> </span>system<span class="w"> </span>coredump<span class="w"> </span>network<span class="w"> </span>get
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-61-1" name="__codelineno-61-1" href="#__codelineno-61-1"></a>Partition                                    Active  Configured
-<a id="__codelineno-61-2" name="__codelineno-61-2" href="#__codelineno-61-2"></a>naa.5001438123456789abcdef01:1                  true       true
-<a id="__codelineno-61-3" name="__codelineno-61-3" href="#__codelineno-61-3"></a>naa.5001438123456789abcdef02:9                  false      false
-<a id="__codelineno-61-4" name="__codelineno-61-4" href="#__codelineno-61-4"></a>naa.6006048b1e2345678901234567890abc:3          false      false
-<a id="__codelineno-61-5" name="__codelineno-61-5" href="#__codelineno-61-5"></a>
-<a id="__codelineno-61-6" name="__codelineno-61-6" href="#__codelineno-61-6"></a>Coredump partition set to naa.5001438123456789abcdef01:1
-<a id="__codelineno-61-7" name="__codelineno-61-7" href="#__codelineno-61-7"></a>
-<a id="__codelineno-61-8" name="__codelineno-61-8" href="#__codelineno-61-8"></a>Enabled coredump to network on vmk0
-<a id="__codelineno-61-9" name="__codelineno-61-9" href="#__codelineno-61-9"></a>Network coredump server: 192.168.100.45:6500
-<a id="__codelineno-61-10" name="__codelineno-61-10" href="#__codelineno-61-10"></a>
-<a id="__codelineno-61-11" name="__codelineno-61-11" href="#__codelineno-61-11"></a>Partition: naa.5001438123456789abcdef01:1
-<a id="__codelineno-61-12" name="__codelineno-61-12" href="#__codelineno-61-12"></a>Active: true
-<a id="__codelineno-61-13" name="__codelineno-61-13" href="#__codelineno-61-13"></a>Configured: true
-<a id="__codelineno-61-14" name="__codelineno-61-14" href="#__codelineno-61-14"></a>
-<a id="__codelineno-61-15" name="__codelineno-61-15" href="#__codelineno-61-15"></a>Enabled: true
-<a id="__codelineno-61-16" name="__codelineno-61-16" href="#__codelineno-61-16"></a>Host VNic: vmk0
-<a id="__codelineno-61-17" name="__codelineno-61-17" href="#__codelineno-61-17"></a>Server IP: 192.168.100.45
-<a id="__codelineno-61-18" name="__codelineno-61-18" href="#__codelineno-61-18"></a>Server Port: 6500
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-59-1" name="__codelineno-59-1" href="#__codelineno-59-1"></a>Partition                                    Active  Configured
+<a id="__codelineno-59-2" name="__codelineno-59-2" href="#__codelineno-59-2"></a>naa.5001438123456789abcdef01:1                  true       true
+<a id="__codelineno-59-3" name="__codelineno-59-3" href="#__codelineno-59-3"></a>naa.5001438123456789abcdef02:9                  false      false
+<a id="__codelineno-59-4" name="__codelineno-59-4" href="#__codelineno-59-4"></a>naa.6006048b1e2345678901234567890abc:3          false      false
+<a id="__codelineno-59-5" name="__codelineno-59-5" href="#__codelineno-59-5"></a>
+<a id="__codelineno-59-6" name="__codelineno-59-6" href="#__codelineno-59-6"></a>Coredump partition set to naa.5001438123456789abcdef01:1
+<a id="__codelineno-59-7" name="__codelineno-59-7" href="#__codelineno-59-7"></a>
+<a id="__codelineno-59-8" name="__codelineno-59-8" href="#__codelineno-59-8"></a>Enabled coredump to network on vmk0
+<a id="__codelineno-59-9" name="__codelineno-59-9" href="#__codelineno-59-9"></a>Network coredump server: 192.168.100.45:6500
+<a id="__codelineno-59-10" name="__codelineno-59-10" href="#__codelineno-59-10"></a>
+<a id="__codelineno-59-11" name="__codelineno-59-11" href="#__codelineno-59-11"></a>Partition: naa.5001438123456789abcdef01:1
+<a id="__codelineno-59-12" name="__codelineno-59-12" href="#__codelineno-59-12"></a>Active: true
+<a id="__codelineno-59-13" name="__codelineno-59-13" href="#__codelineno-59-13"></a>Configured: true
+<a id="__codelineno-59-14" name="__codelineno-59-14" href="#__codelineno-59-14"></a>
+<a id="__codelineno-59-15" name="__codelineno-59-15" href="#__codelineno-59-15"></a>Enabled: true
+<a id="__codelineno-59-16" name="__codelineno-59-16" href="#__codelineno-59-16"></a>Host VNic: vmk0
+<a id="__codelineno-59-17" name="__codelineno-59-17" href="#__codelineno-59-17"></a>Server IP: 192.168.100.45
+<a id="__codelineno-59-18" name="__codelineno-59-18" href="#__codelineno-59-18"></a>Server Port: 6500
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -10442,41 +10436,41 @@ Procedures reference covering Change Readiness, Maintenance Window, Post-Change 
 </div>
 <h3 id="step-1-migrate-all-vms-off-the-host">Step 1 — Migrate All VMs Off the Host<a class="headerlink" href="#step-1-migrate-all-vms-off-the-host" title="Permanent link">&para;</a></h3>
 <p><img alt="Step 1 — Migrate All VMs Off the Host" src="../../../../../../assets/esxi-proc-step-1-migrate-all-vms-off-the-host.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-62-1" name="__codelineno-62-1" href="#__codelineno-62-1"></a><span class="c"># PowerCLI — vMotion all powered-on VMs to other hosts in the cluster</span>
-<a id="__codelineno-62-2" name="__codelineno-62-2" href="#__codelineno-62-2"></a><span class="nv">$host</span> <span class="p">=</span> <span class="nb">Get-VMHost</span> <span class="s2">"esxi-host-04.example.local"</span>
-<a id="__codelineno-62-3" name="__codelineno-62-3" href="#__codelineno-62-3"></a><span class="nb">Get-VM</span> <span class="n">-Location</span> <span class="nv">$host</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">PowerState</span> <span class="o">-eq</span> <span class="s2">"PoweredOn"</span><span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-62-4" name="__codelineno-62-4" href="#__codelineno-62-4"></a>  <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
-<a id="__codelineno-62-5" name="__codelineno-62-5" href="#__codelineno-62-5"></a>    <span class="nv">$dest</span> <span class="p">=</span> <span class="nb">Get-VMHost</span> <span class="n">-Location</span> <span class="p">(</span><span class="nb">Get-Cluster</span> <span class="n">-VMHost</span> <span class="nv">$host</span><span class="p">)</span> <span class="p">|</span>
-<a id="__codelineno-62-6" name="__codelineno-62-6" href="#__codelineno-62-6"></a>            <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">Name</span> <span class="o">-ne</span> <span class="nv">$host</span><span class="p">.</span><span class="n">Name</span> <span class="o">-and</span> <span class="nv">$_</span><span class="p">.</span><span class="n">ConnectionState</span> <span class="o">-eq</span> <span class="s2">"Connected"</span><span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-62-7" name="__codelineno-62-7" href="#__codelineno-62-7"></a>            <span class="nb">Get-Random</span>
-<a id="__codelineno-62-8" name="__codelineno-62-8" href="#__codelineno-62-8"></a>    <span class="nb">Move-VM</span> <span class="n">-VM</span> <span class="nv">$_</span> <span class="n">-Destination</span> <span class="nv">$dest</span>
-<a id="__codelineno-62-9" name="__codelineno-62-9" href="#__codelineno-62-9"></a>  <span class="p">}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-60-1" name="__codelineno-60-1" href="#__codelineno-60-1"></a><span class="c"># PowerCLI — vMotion all powered-on VMs to other hosts in the cluster</span>
+<a id="__codelineno-60-2" name="__codelineno-60-2" href="#__codelineno-60-2"></a><span class="nv">$host</span> <span class="p">=</span> <span class="nb">Get-VMHost</span> <span class="s2">"esxi-host-04.example.local"</span>
+<a id="__codelineno-60-3" name="__codelineno-60-3" href="#__codelineno-60-3"></a><span class="nb">Get-VM</span> <span class="n">-Location</span> <span class="nv">$host</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">PowerState</span> <span class="o">-eq</span> <span class="s2">"PoweredOn"</span><span class="p">}</span> <span class="p">|</span>
+<a id="__codelineno-60-4" name="__codelineno-60-4" href="#__codelineno-60-4"></a>  <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
+<a id="__codelineno-60-5" name="__codelineno-60-5" href="#__codelineno-60-5"></a>    <span class="nv">$dest</span> <span class="p">=</span> <span class="nb">Get-VMHost</span> <span class="n">-Location</span> <span class="p">(</span><span class="nb">Get-Cluster</span> <span class="n">-VMHost</span> <span class="nv">$host</span><span class="p">)</span> <span class="p">|</span>
+<a id="__codelineno-60-6" name="__codelineno-60-6" href="#__codelineno-60-6"></a>            <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">Name</span> <span class="o">-ne</span> <span class="nv">$host</span><span class="p">.</span><span class="n">Name</span> <span class="o">-and</span> <span class="nv">$_</span><span class="p">.</span><span class="n">ConnectionState</span> <span class="o">-eq</span> <span class="s2">"Connected"</span><span class="p">}</span> <span class="p">|</span>
+<a id="__codelineno-60-7" name="__codelineno-60-7" href="#__codelineno-60-7"></a>            <span class="nb">Get-Random</span>
+<a id="__codelineno-60-8" name="__codelineno-60-8" href="#__codelineno-60-8"></a>    <span class="nb">Move-VM</span> <span class="n">-VM</span> <span class="nv">$_</span> <span class="n">-Destination</span> <span class="nv">$dest</span>
+<a id="__codelineno-60-9" name="__codelineno-60-9" href="#__codelineno-60-9"></a>  <span class="p">}</span>
 </code></pre></div>
 <p>For powered-off VMs: move their home datastore registration to another host via vCenter → right-click VM → <strong>Migrate → Change Storage Only</strong>.</p>
 <h3 id="step-2-evacuate-vsan-data-if-vsan-cluster">Step 2 — Evacuate vSAN Data (If vSAN Cluster)<a class="headerlink" href="#step-2-evacuate-vsan-data-if-vsan-cluster" title="Permanent link">&para;</a></h3>
 <p><img alt="Step 2 — Evacuate vSAN Data (If vSAN Cluster)" src="../../../../../../assets/esxi-proc-step-2-evacuate-vsan-data-if-vsan-cluster.svg" /></p>
 <p>Put the host in maintenance mode with <strong>Full data migration</strong>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-63-1" name="__codelineno-63-1" href="#__codelineno-63-1"></a><span class="nb">Set-VMHost</span> <span class="n">-VMHost</span> <span class="p">(</span><span class="nb">Get-VMHost</span> <span class="s2">"esxi-host-04.example.local"</span><span class="p">)</span> <span class="p">`</span>
-<a id="__codelineno-63-2" name="__codelineno-63-2" href="#__codelineno-63-2"></a>           <span class="n">-State</span> <span class="n">Maintenance</span> <span class="n">-VsanDataMigrationMode</span> <span class="n">Full</span> <span class="n">-Confirm</span><span class="p">:</span><span class="nv">$false</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-61-1" name="__codelineno-61-1" href="#__codelineno-61-1"></a><span class="nb">Set-VMHost</span> <span class="n">-VMHost</span> <span class="p">(</span><span class="nb">Get-VMHost</span> <span class="s2">"esxi-host-04.example.local"</span><span class="p">)</span> <span class="p">`</span>
+<a id="__codelineno-61-2" name="__codelineno-61-2" href="#__codelineno-61-2"></a>           <span class="n">-State</span> <span class="n">Maintenance</span> <span class="n">-VsanDataMigrationMode</span> <span class="n">Full</span> <span class="n">-Confirm</span><span class="p">:</span><span class="nv">$false</span>
 </code></pre></div>
 <p>Wait for resync = 0 before proceeding:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-64-1" name="__codelineno-64-1" href="#__codelineno-64-1"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>list
+<div class="highlight"><pre><span></span><code><a id="__codelineno-62-1" name="__codelineno-62-1" href="#__codelineno-62-1"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>list
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-65-1" name="__codelineno-65-1" href="#__codelineno-65-1"></a>Cluster UUID: 52d4a8c1-7f2e-4a1b-9c3d-e8f5a2b6c9d1
-<a id="__codelineno-65-2" name="__codelineno-65-2" href="#__codelineno-65-2"></a>Resync Operations:
-<a id="__codelineno-65-3" name="__codelineno-65-3" href="#__codelineno-65-3"></a>  Object UUID: 7a3f9e2c-1b4d-8f6a-5c2e-9d1a4b7f3e6c
-<a id="__codelineno-65-4" name="__codelineno-65-4" href="#__codelineno-65-4"></a>    Component UUID: 4e2a1f9c-6d3b-7a5e-2f8c-1d9a3b6e4f7c
-<a id="__codelineno-65-5" name="__codelineno-65-5" href="#__codelineno-65-5"></a>    Reason: Transient Component Absent
-<a id="__codelineno-65-6" name="__codelineno-65-6" href="#__codelineno-65-6"></a>    Progress: 45%
-<a id="__codelineno-65-7" name="__codelineno-65-7" href="#__codelineno-65-7"></a>    ETA: 2 minutes
-<a id="__codelineno-65-8" name="__codelineno-65-8" href="#__codelineno-65-8"></a>
-<a id="__codelineno-65-9" name="__codelineno-65-9" href="#__codelineno-65-9"></a>  Object UUID: 9b2e5f1a-3c7d-4e6a-8f2c-1a5d9b3e7c4f
-<a id="__codelineno-65-10" name="__codelineno-65-10" href="#__codelineno-65-10"></a>    Component UUID: 6f1d8a2c-4b9e-7a3f-5c1e-2d8a9b4f6e3c
-<a id="__codelineno-65-11" name="__codelineno-65-11" href="#__codelineno-65-11"></a>    Reason: Degraded Component
-<a id="__codelineno-65-12" name="__codelineno-65-12" href="#__codelineno-65-12"></a>    Progress: 78%
-<a id="__codelineno-65-13" name="__codelineno-65-13" href="#__codelineno-65-13"></a>    ETA: 45 seconds
-<a id="__codelineno-65-14" name="__codelineno-65-14" href="#__codelineno-65-14"></a>
-<a id="__codelineno-65-15" name="__codelineno-65-15" href="#__codelineno-65-15"></a>Total Resync Operations: 2
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-63-1" name="__codelineno-63-1" href="#__codelineno-63-1"></a>Cluster UUID: 52d4a8c1-7f2e-4a1b-9c3d-e8f5a2b6c9d1
+<a id="__codelineno-63-2" name="__codelineno-63-2" href="#__codelineno-63-2"></a>Resync Operations:
+<a id="__codelineno-63-3" name="__codelineno-63-3" href="#__codelineno-63-3"></a>  Object UUID: 7a3f9e2c-1b4d-8f6a-5c2e-9d1a4b7f3e6c
+<a id="__codelineno-63-4" name="__codelineno-63-4" href="#__codelineno-63-4"></a>    Component UUID: 4e2a1f9c-6d3b-7a5e-2f8c-1d9a3b6e4f7c
+<a id="__codelineno-63-5" name="__codelineno-63-5" href="#__codelineno-63-5"></a>    Reason: Transient Component Absent
+<a id="__codelineno-63-6" name="__codelineno-63-6" href="#__codelineno-63-6"></a>    Progress: 45%
+<a id="__codelineno-63-7" name="__codelineno-63-7" href="#__codelineno-63-7"></a>    ETA: 2 minutes
+<a id="__codelineno-63-8" name="__codelineno-63-8" href="#__codelineno-63-8"></a>
+<a id="__codelineno-63-9" name="__codelineno-63-9" href="#__codelineno-63-9"></a>  Object UUID: 9b2e5f1a-3c7d-4e6a-8f2c-1a5d9b3e7c4f
+<a id="__codelineno-63-10" name="__codelineno-63-10" href="#__codelineno-63-10"></a>    Component UUID: 6f1d8a2c-4b9e-7a3f-5c1e-2d8a9b4f6e3c
+<a id="__codelineno-63-11" name="__codelineno-63-11" href="#__codelineno-63-11"></a>    Reason: Degraded Component
+<a id="__codelineno-63-12" name="__codelineno-63-12" href="#__codelineno-63-12"></a>    Progress: 78%
+<a id="__codelineno-63-13" name="__codelineno-63-13" href="#__codelineno-63-13"></a>    ETA: 45 seconds
+<a id="__codelineno-63-14" name="__codelineno-63-14" href="#__codelineno-63-14"></a>
+<a id="__codelineno-63-15" name="__codelineno-63-15" href="#__codelineno-63-15"></a>Total Resync Operations: 2
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -10502,7 +10496,7 @@ Procedures reference covering Change Readiness, Maintenance Window, Post-Change 
 <h3 id="step-3-enter-maintenance-mode-non-vsan">Step 3 — Enter Maintenance Mode (Non-vSAN)<a class="headerlink" href="#step-3-enter-maintenance-mode-non-vsan" title="Permanent link">&para;</a></h3>
 <p><img alt="Step 3 — Enter Maintenance Mode (Non-vSAN)" src="../../../../../../assets/esxi-proc-step-3-enter-maintenance-mode-non-vsan.svg" /></p>
 <p>For non-vSAN clusters, enter standard maintenance mode:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-66-1" name="__codelineno-66-1" href="#__codelineno-66-1"></a><span class="nb">Set-VMHost</span> <span class="n">-VMHost</span> <span class="p">(</span><span class="nb">Get-VMHost</span> <span class="s2">"esxi-host-04.example.local"</span><span class="p">)</span> <span class="n">-State</span> <span class="n">Maintenance</span> <span class="n">-Confirm</span><span class="p">:</span><span class="nv">$false</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-64-1" name="__codelineno-64-1" href="#__codelineno-64-1"></a><span class="nb">Set-VMHost</span> <span class="n">-VMHost</span> <span class="p">(</span><span class="nb">Get-VMHost</span> <span class="s2">"esxi-host-04.example.local"</span><span class="p">)</span> <span class="n">-State</span> <span class="n">Maintenance</span> <span class="n">-Confirm</span><span class="p">:</span><span class="nv">$false</span>
 </code></pre></div>
 <h3 id="step-4-remove-the-host-from-vcenter">Step 4 — Remove the Host from vCenter<a class="headerlink" href="#step-4-remove-the-host-from-vcenter" title="Permanent link">&para;</a></h3>
 <p><img alt="Step 4 — Remove the Host from vCenter" src="../../../../../../assets/esxi-proc-step-4-remove-the-host-from-vcenter.svg" /></p>
@@ -10522,17 +10516,17 @@ Procedures reference covering Change Readiness, Maintenance Window, Post-Change 
 <h3 id="step-6-wipe-the-host-before-physical-repurposing">Step 6 — Wipe the Host (Before Physical Repurposing)<a class="headerlink" href="#step-6-wipe-the-host-before-physical-repurposing" title="Permanent link">&para;</a></h3>
 <p><img alt="Step 6 — Wipe the Host (Before Physical Repurposing)" src="../../../../../../assets/esxi-proc-step-6-wipe-the-host-before-physical-repurposing.svg" /></p>
 <p>If the hardware is being repurposed or returned:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-67-1" name="__codelineno-67-1" href="#__codelineno-67-1"></a><span class="c1"># Boot from ESXi installer ISO and select "Install" → manually partition</span>
-<a id="__codelineno-67-2" name="__codelineno-67-2" href="#__codelineno-67-2"></a><span class="c1"># Or use RASR/factory reset tools if VxRail</span>
-<a id="__codelineno-67-3" name="__codelineno-67-3" href="#__codelineno-67-3"></a>
-<a id="__codelineno-67-4" name="__codelineno-67-4" href="#__codelineno-67-4"></a><span class="c1"># Wipe all data with esxcli (from ESXi shell, if still running):</span>
-<a id="__codelineno-67-5" name="__codelineno-67-5" href="#__codelineno-67-5"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>filesystem<span class="w"> </span>unmount<span class="w"> </span>-l<span class="w"> </span>/vmfs/volumes/datastore-name
-<a id="__codelineno-67-6" name="__codelineno-67-6" href="#__codelineno-67-6"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>device<span class="w"> </span>setconfig<span class="w"> </span>-d<span class="w"> </span>naa.&lt;id&gt;<span class="w"> </span>--perennially-reserved<span class="w"> </span><span class="nb">false</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-65-1" name="__codelineno-65-1" href="#__codelineno-65-1"></a><span class="c1"># Boot from ESXi installer ISO and select "Install" → manually partition</span>
+<a id="__codelineno-65-2" name="__codelineno-65-2" href="#__codelineno-65-2"></a><span class="c1"># Or use RASR/factory reset tools if VxRail</span>
+<a id="__codelineno-65-3" name="__codelineno-65-3" href="#__codelineno-65-3"></a>
+<a id="__codelineno-65-4" name="__codelineno-65-4" href="#__codelineno-65-4"></a><span class="c1"># Wipe all data with esxcli (from ESXi shell, if still running):</span>
+<a id="__codelineno-65-5" name="__codelineno-65-5" href="#__codelineno-65-5"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>filesystem<span class="w"> </span>unmount<span class="w"> </span>-l<span class="w"> </span>/vmfs/volumes/datastore-name
+<a id="__codelineno-65-6" name="__codelineno-65-6" href="#__codelineno-65-6"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>device<span class="w"> </span>setconfig<span class="w"> </span>-d<span class="w"> </span>naa.&lt;id&gt;<span class="w"> </span>--perennially-reserved<span class="w"> </span><span class="nb">false</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-68-1" name="__codelineno-68-1" href="#__codelineno-68-1"></a>Unmounting VMFS volume '/vmfs/volumes/datastore-name'...
-<a id="__codelineno-68-2" name="__codelineno-68-2" href="#__codelineno-68-2"></a>(no output — command completes silently)
-<a id="__codelineno-68-3" name="__codelineno-68-3" href="#__codelineno-68-3"></a>Setting perennially reserved flag to false for device naa.6001405a1b2c3d4e5f6a7b8c9d0e1f2a...
-<a id="__codelineno-68-4" name="__codelineno-68-4" href="#__codelineno-68-4"></a>(no output — command completes silently)
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-66-1" name="__codelineno-66-1" href="#__codelineno-66-1"></a>Unmounting VMFS volume '/vmfs/volumes/datastore-name'...
+<a id="__codelineno-66-2" name="__codelineno-66-2" href="#__codelineno-66-2"></a>(no output — command completes silently)
+<a id="__codelineno-66-3" name="__codelineno-66-3" href="#__codelineno-66-3"></a>Setting perennially reserved flag to false for device naa.6001405a1b2c3d4e5f6a7b8c9d0e1f2a...
+<a id="__codelineno-66-4" name="__codelineno-66-4" href="#__codelineno-66-4"></a>(no output — command completes silently)
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -10599,23 +10593,23 @@ Procedures reference covering Change Readiness, Maintenance Window, Post-Change 
 <p>On the storage array, create an initiator group / host record using the ESXi host's IQN noted in Step 2, and map the target LUNs to that initiator group.</p>
 <h3 id="step-6-rescan-and-verify">Step 6 — Rescan and Verify<a class="headerlink" href="#step-6-rescan-and-verify" title="Permanent link">&para;</a></h3>
 <p><img alt="Step 6 — Rescan and Verify" src="../../../../../../assets/esxi-proc-step-6-rescan-and-verify.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-69-1" name="__codelineno-69-1" href="#__codelineno-69-1"></a><span class="c1"># Rescan all storage adapters</span>
-<a id="__codelineno-69-2" name="__codelineno-69-2" href="#__codelineno-69-2"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>adapter<span class="w"> </span>rescan<span class="w"> </span>--adapter<span class="w"> </span>vmhba65
-<a id="__codelineno-69-3" name="__codelineno-69-3" href="#__codelineno-69-3"></a>
-<a id="__codelineno-69-4" name="__codelineno-69-4" href="#__codelineno-69-4"></a><span class="c1"># List visible iSCSI targets and LUNs</span>
-<a id="__codelineno-69-5" name="__codelineno-69-5" href="#__codelineno-69-5"></a>esxcli<span class="w"> </span>iscsi<span class="w"> </span>session<span class="w"> </span>list
-<a id="__codelineno-69-6" name="__codelineno-69-6" href="#__codelineno-69-6"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>path<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>iscsi
+<div class="highlight"><pre><span></span><code><a id="__codelineno-67-1" name="__codelineno-67-1" href="#__codelineno-67-1"></a><span class="c1"># Rescan all storage adapters</span>
+<a id="__codelineno-67-2" name="__codelineno-67-2" href="#__codelineno-67-2"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>adapter<span class="w"> </span>rescan<span class="w"> </span>--adapter<span class="w"> </span>vmhba65
+<a id="__codelineno-67-3" name="__codelineno-67-3" href="#__codelineno-67-3"></a>
+<a id="__codelineno-67-4" name="__codelineno-67-4" href="#__codelineno-67-4"></a><span class="c1"># List visible iSCSI targets and LUNs</span>
+<a id="__codelineno-67-5" name="__codelineno-67-5" href="#__codelineno-67-5"></a>esxcli<span class="w"> </span>iscsi<span class="w"> </span>session<span class="w"> </span>list
+<a id="__codelineno-67-6" name="__codelineno-67-6" href="#__codelineno-67-6"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>path<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>iscsi
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-70-1" name="__codelineno-70-1" href="#__codelineno-70-1"></a>Adapter vmhba65 rescanned successfully.
-<a id="__codelineno-70-2" name="__codelineno-70-2" href="#__codelineno-70-2"></a>Session ID                              Portal Group Tag  iSCSI Adapter  Target
-<a id="__codelineno-70-3" name="__codelineno-70-3" href="#__codelineno-70-3"></a>vmhba64:session1                        1                 vmhba64        iqn.1991-05.com.example:storage.lun1
-<a id="__codelineno-70-4" name="__codelineno-70-4" href="#__codelineno-70-4"></a>vmhba64:session2                        1                 vmhba64        iqn.1991-05.com.example:storage.lun2
-<a id="__codelineno-70-5" name="__codelineno-70-5" href="#__codelineno-70-5"></a>vmhba65:session3                        1                 vmhba65        iqn.1991-05.com.example:storage.lun3
-<a id="__codelineno-70-6" name="__codelineno-70-6" href="#__codelineno-70-6"></a>
-<a id="__codelineno-70-7" name="__codelineno-70-7" href="#__codelineno-70-7"></a>Name                                    Device  Transport  Adapter  Target                                State
-<a id="__codelineno-70-8" name="__codelineno-70-8" href="#__codelineno-70-8"></a>vmhba64:C0:T0:L0                        naa.6001405abcdef1234567890abcdef12  iscsi     vmhba64   iqn.1991-05.com.example:storage.lun1  active
-<a id="__codelineno-70-9" name="__codelineno-70-9" href="#__codelineno-70-9"></a>vmhba64:C0:T1:L0                        naa.6001405abcdef1234567890abcdef13  iscsi     vmhba64   iqn.1991-05.com.example:storage.lun2  active
-<a id="__codelineno-70-10" name="__codelineno-70-10" href="#__codelineno-70-10"></a>vmhba65:C0:T0:L0                        naa.6001405abcdef1234567890abcdef14  iscsi     vmhba65   iqn.1991-05.com.example:storage.lun3  active
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-68-1" name="__codelineno-68-1" href="#__codelineno-68-1"></a>Adapter vmhba65 rescanned successfully.
+<a id="__codelineno-68-2" name="__codelineno-68-2" href="#__codelineno-68-2"></a>Session ID                              Portal Group Tag  iSCSI Adapter  Target
+<a id="__codelineno-68-3" name="__codelineno-68-3" href="#__codelineno-68-3"></a>vmhba64:session1                        1                 vmhba64        iqn.1991-05.com.example:storage.lun1
+<a id="__codelineno-68-4" name="__codelineno-68-4" href="#__codelineno-68-4"></a>vmhba64:session2                        1                 vmhba64        iqn.1991-05.com.example:storage.lun2
+<a id="__codelineno-68-5" name="__codelineno-68-5" href="#__codelineno-68-5"></a>vmhba65:session3                        1                 vmhba65        iqn.1991-05.com.example:storage.lun3
+<a id="__codelineno-68-6" name="__codelineno-68-6" href="#__codelineno-68-6"></a>
+<a id="__codelineno-68-7" name="__codelineno-68-7" href="#__codelineno-68-7"></a>Name                                    Device  Transport  Adapter  Target                                State
+<a id="__codelineno-68-8" name="__codelineno-68-8" href="#__codelineno-68-8"></a>vmhba64:C0:T0:L0                        naa.6001405abcdef1234567890abcdef12  iscsi     vmhba64   iqn.1991-05.com.example:storage.lun1  active
+<a id="__codelineno-68-9" name="__codelineno-68-9" href="#__codelineno-68-9"></a>vmhba64:C0:T1:L0                        naa.6001405abcdef1234567890abcdef13  iscsi     vmhba64   iqn.1991-05.com.example:storage.lun2  active
+<a id="__codelineno-68-10" name="__codelineno-68-10" href="#__codelineno-68-10"></a>vmhba65:C0:T0:L0                        naa.6001405abcdef1234567890abcdef14  iscsi     vmhba65   iqn.1991-05.com.example:storage.lun3  active
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -10662,11 +10656,11 @@ Procedures reference covering Change Readiness, Maintenance Window, Post-Change 
 <li>vCenter compares each host's running configuration against the profile</li>
 <li>Non-compliant settings are listed per host with a description of the drift</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-71-1" name="__codelineno-71-1" href="#__codelineno-71-1"></a><span class="c"># PowerCLI — check compliance for all hosts in a cluster</span>
-<a id="__codelineno-71-2" name="__codelineno-71-2" href="#__codelineno-71-2"></a><span class="nv">$profile</span> <span class="p">=</span> <span class="nb">Get-VMHostProfile</span> <span class="n">-Name</span> <span class="s2">"prod-esxi-baseline-2026"</span>
-<a id="__codelineno-71-3" name="__codelineno-71-3" href="#__codelineno-71-3"></a><span class="nv">$cluster</span> <span class="p">=</span> <span class="nb">Get-Cluster</span> <span class="s2">"Production-Cluster"</span>
-<a id="__codelineno-71-4" name="__codelineno-71-4" href="#__codelineno-71-4"></a><span class="nb">Test-VMHostProfileCompliance</span> <span class="n">-VMHost</span> <span class="p">(</span><span class="nb">Get-VMHost</span> <span class="n">-Location</span> <span class="nv">$cluster</span><span class="p">)</span> <span class="n">-VMHostProfile</span> <span class="nv">$profile</span> <span class="p">|</span>
-<a id="__codelineno-71-5" name="__codelineno-71-5" href="#__codelineno-71-5"></a>  <span class="nb">Select-Object</span> <span class="n">VMHost</span><span class="p">,</span> <span class="n">ComplianceStatus</span><span class="p">,</span> <span class="n">IncomplianceDescription</span> <span class="p">|</span> <span class="nb">Format-Table</span> <span class="n">-AutoSize</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-69-1" name="__codelineno-69-1" href="#__codelineno-69-1"></a><span class="c"># PowerCLI — check compliance for all hosts in a cluster</span>
+<a id="__codelineno-69-2" name="__codelineno-69-2" href="#__codelineno-69-2"></a><span class="nv">$profile</span> <span class="p">=</span> <span class="nb">Get-VMHostProfile</span> <span class="n">-Name</span> <span class="s2">"prod-esxi-baseline-2026"</span>
+<a id="__codelineno-69-3" name="__codelineno-69-3" href="#__codelineno-69-3"></a><span class="nv">$cluster</span> <span class="p">=</span> <span class="nb">Get-Cluster</span> <span class="s2">"Production-Cluster"</span>
+<a id="__codelineno-69-4" name="__codelineno-69-4" href="#__codelineno-69-4"></a><span class="nb">Test-VMHostProfileCompliance</span> <span class="n">-VMHost</span> <span class="p">(</span><span class="nb">Get-VMHost</span> <span class="n">-Location</span> <span class="nv">$cluster</span><span class="p">)</span> <span class="n">-VMHostProfile</span> <span class="nv">$profile</span> <span class="p">|</span>
+<a id="__codelineno-69-5" name="__codelineno-69-5" href="#__codelineno-69-5"></a>  <span class="nb">Select-Object</span> <span class="n">VMHost</span><span class="p">,</span> <span class="n">ComplianceStatus</span><span class="p">,</span> <span class="n">IncomplianceDescription</span> <span class="p">|</span> <span class="nb">Format-Table</span> <span class="n">-AutoSize</span>
 </code></pre></div>
 <h3 id="step-4-remediate-non-compliant-hosts">Step 4 — Remediate Non-Compliant Hosts<a class="headerlink" href="#step-4-remediate-non-compliant-hosts" title="Permanent link">&para;</a></h3>
 <p><img alt="Step 4 — Remediate Non-Compliant Hosts" src="../../../../../../assets/esxi-proc-step-4-remediate-non-compliant-hosts.svg" /></p>
@@ -10714,7 +10708,7 @@ Procedures reference covering Change Readiness, Maintenance Window, Post-Change 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 23:16:58 UTC"><span class="timeago" datetime="2026-12-01T23:16:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 23:16:58 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 00:21:01 UTC"><span class="timeago" datetime="2026-12-02T00:21:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 00:21:01 UTC">2026-12-02</span>
   </span>
 
     

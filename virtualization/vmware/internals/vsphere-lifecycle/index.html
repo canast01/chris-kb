@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSphere Lifecycle Management", "url": "https://chrisanastasiadis.com/virtualization/vmware/internals/vsphere-lifecycle/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Reference for managing ESXi host lifecycle at scale. Covers vSphere Lifecycle Manager (vLCM) image-based and baseline-based management, cluster images...", "dateModified": "2026-12-01", "datePublished": "2026-06-04"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSphere Lifecycle Management", "url": "https://chrisanastasiadis.com/virtualization/vmware/internals/vsphere-lifecycle/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Reference for managing ESXi host lifecycle at scale. Covers vSphere Lifecycle Manager (vLCM) image-based and baseline-based management, cluster images...", "dateModified": "2026-12-02", "datePublished": "2026-06-04"}</script>
   
 
   
@@ -8529,51 +8529,16 @@ Reference for managing ESXi host lifecycle at scale. Covers vSphere Lifecycle Ma
 <a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>All VIBs and modules loaded into VMkernel
 </code></pre></div>
 <p>Every component in the chain must be signed and validated. If any component fails signature verification, the host halts.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Check Secure Boot status on a running ESXi host</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>settings<span class="w"> </span>encryption<span class="w"> </span>get
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c1"># Verify Secure Boot is active</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>esxcli<span class="w"> </span>system<span class="w"> </span>secureboot<span class="w"> </span>get
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="c1"># Enable Secure Boot (requires host reboot and UEFI configuration)</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>esxcli<span class="w"> </span>system<span class="w"> </span>secureboot<span class="w"> </span><span class="nb">enable</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>Secure Boot Status: Enabled
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>Secure Boot Keys: Valid
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>Secure Boot Mode: Strict
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>Secure Boot is enabled on this host.
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>Secure Boot Keys are valid.
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>The host must be rebooted to enable Secure Boot.
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>Please ensure UEFI firmware is configured correctly before proceeding.
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>Secure Boot has been enabled. Reboot the host to apply changes.
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Secure Boot is not supported on this host.</code></td>
-<td>Verify the ESXi host hardware supports UEFI and Secure Boot in the BIOS/firmware settings.</td>
-</tr>
-<tr>
-<td><code>Cannot enable Secure Boot: Host is in maintenance mode.</code></td>
-<td>Exit maintenance mode using <code>esxcli system maintenanceMode set --enable false</code> before enabling Secure Boot.</td>
-</tr>
-<tr>
-<td><code>Secure Boot keys are invalid or corrupted.</code></td>
-<td>Reset Secure Boot keys in the host's UEFI firmware settings or contact VMware support for key restoration.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Secure Boot commands removed</p>
+<p>We couldn't confirm the old <code>esxcli system secureboot</code> commands. One was meant to turn on Secure Boot, and an error fix said to <strong>take the host out of maintenance mode</strong> first. As this page says, a host stops starting if any part fails its signature check. <strong>So turning on Secure Boot on a host with an unsigned VIB could stop it from starting.</strong> If a change may have started, don't restart the host or change its firmware settings again. Keep the logs and any working sessions. Contact the VMware team, Broadcom and the hardware vendor. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.</p>
 </div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># View only: show this host's encryption settings</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>settings<span class="w"> </span>encryption<span class="w"> </span>get
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
+</code></pre></div>
+<p><strong>Before turning on Secure Boot</strong>, check every VIB with Broadcom's guide for your version. Ask the hardware vendor which firmware settings to use. Plan the change for <strong>one host</strong>, including maintenance mode, a restart and how to recover. Get approval, and keep a tested way to reach the host's console.</p>
 <p><strong>Requirements:</strong>
 - UEFI firmware with Secure Boot support
 - All installed VIBs must be VMware-signed or from a trusted vendor
@@ -8612,68 +8577,32 @@ Reference for managing ESXi host lifecycle at scale. Covers vSphere Lifecycle Ma
 <td>Adjust policies, set answer file prompts for host-specific values</td>
 </tr>
 <tr>
-<td>4. Attach to cluster/hosts</td>
-<td>Attach the profile to the target hosts or cluster</td>
+<td>4. Attach to one test host</td>
+<td>Check the exact host first. Attach the profile to more hosts only after the test passes and you have approval</td>
 </tr>
 <tr>
 <td>5. Check compliance</td>
 <td>vCenter generates a compliance report — non-compliant items listed</td>
 </tr>
 <tr>
-<td>6. Remediate</td>
-<td>Apply the profile to bring hosts into compliance (requires maintenance mode for some settings)</td>
+<td>6. Change one host</td>
+<td>Review every difference and get approval. Change one host and check it before changing another. This may need maintenance mode</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># PowerCLI — create host profile from reference host</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="nv">$refHost</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>Get-VMHost<span class="w"> </span><span class="s2">"esxi01.corp.local"</span>
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>New-VMHostProfile<span class="w"> </span>-Name<span class="w"> </span><span class="s2">"Corp-Standard-Profile"</span><span class="w"> </span>-ReferenceHost<span class="w"> </span><span class="nv">$refHost</span>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="c1"># Apply profile to a host</span>
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="nv">$profile</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>Get-VMHostProfile<span class="w"> </span><span class="s2">"Corp-Standard-Profile"</span>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="nv">$targetHost</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>Get-VMHost<span class="w"> </span><span class="s2">"esxi02.corp.local"</span>
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>Apply-VMHostProfile<span class="w"> </span>-Entity<span class="w"> </span><span class="nv">$targetHost</span><span class="w"> </span>-Profile<span class="w"> </span><span class="nv">$profile</span><span class="w"> </span>-Confirm:<span class="nv">$false</span>
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a><span class="c1"># Test compliance without applying</span>
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>Test-VMHostProfileCompliance<span class="w"> </span>-VMHost<span class="w"> </span><span class="nv">$targetHost</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>Name                           Description
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>----                           -----------
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>Corp-Standard-Profile          Profile created from esxi01.corp.local
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>Entity         Profile                    ComplianceStatus InProgressTask
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>------         -------                    ---------------- ---------------
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>esxi02.corp... Corp-Standard-Profile      Compliant
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>VMHost                         Profile                    Compliant ComplianceCheckTime
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a>------                         -------                    --------- -------------------
-<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>esxi02.corp.local              Corp-Standard-Profile      True      2024-01-15 14:32:18
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Get-VMHost : The term 'Get-VMHost' is not recognized as the name of a cmdlet, function, script file, or operable program.</code></td>
-<td>Import the VMware.VimAutomation.Core module with <code>Import-Module VMware.VimAutomation.Core</code> before running PowerCLI commands.</td>
-</tr>
-<tr>
-<td><code>Apply-VMHostProfile : The host is not in maintenance mode. Profiles can only be applied when the host is in maintenance mode.</code></td>
-<td>Place the target host in maintenance mode using <code>Set-VMHost -VMHost $targetHost -State Maintenance</code> before applying the profile.</td>
-</tr>
-<tr>
-<td><code>New-VMHostProfile : Reference host esxi01.corp.local is not in a valid state for profile creation.</code></td>
-<td>Ensure the reference host is connected and in a healthy state by running <code>Get-VMHost esxi01.corp.local | Select-Object Name, ConnectionState, PowerState</code>.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Host profile command removed</p>
+<p>The old block used an outdated command to apply a profile <strong>without asking</strong>. Its error advice also said to put the host in maintenance mode without first checking its VMs or storage. <strong>If a change may have started, keep every working vCenter, host and console session open. Don't repeat, undo or extend it.</strong> Contact the VMware and security teams and vendor support. Say which hosts may be affected, and when it happened. Don't turn lockdown mode on or off, choose "Remediate", change maintenance mode, or restart or disconnect hosts on your own. From a <strong>separate</strong> session, test approved vCenter and emergency console access. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. <strong>If someone may have got in without permission, let the security team lead.</strong> The safety steps are general guidance, not a vendor procedure.</p>
 </div>
+<p><strong>To use a host profile safely:</strong></p>
+<ol>
+<li>Check the profile against <strong>one host</strong>. Review every difference with the VMware, network, storage and security teams. Applying a profile can change network and storage settings, and may need maintenance mode.</li>
+<li>Save the host's settings and check its backups. Test emergency access, vSAN health and data protection, and make sure there's enough spare capacity.</li>
+<li>Plan for maintenance mode, a possible restart and a failed change. Agree when to stop, then get approval.</li>
+<li>Follow <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/administration-sdks-cli-and-tools/introduction-to-vmware-vsphere-powercli/managing-vsphere-with-powercl/vcenter-server-and-host-management/apply-a-host-profile-to-a-host-on-vsphere.html">Broadcom's host profile steps</a> for your exact version. The current PowerCLI command is <code>Invoke-VMHostProfile</code>. <strong>Don't use <code>-Confirm:$false</code>.</strong></li>
+<li>Change one host, then check its access, networks, storage, vSAN and VMs. <strong>Stop if anything is wrong or unclear.</strong> Get separate approval before changing another host.</li>
+</ol>
+<p><strong>A "compliant" result only compares settings. It doesn't prove that the host is healthy or that you can still get in.</strong></p>
 <h3 id="answer-files">Answer Files<a class="headerlink" href="#answer-files" title="Permanent link">&para;</a></h3>
 <p>Some host profile settings are <strong>host-specific</strong> — for example, the management VMkernel IP address, which is different on every host. These values are stored in an <strong>Answer File</strong> associated with each host.</p>
 <p>The Answer File allows the same host profile to be applied to all hosts while still accommodating per-host values. When you remediate without a populated answer file, vCenter prompts for the host-specific values interactively.</p>
@@ -8721,20 +8650,20 @@ Reference for managing ESXi host lifecycle at scale. Covers vSphere Lifecycle Ma
 </tbody>
 </table>
 <h3 id="deploying-vms-from-content-library">Deploying VMs from Content Library<a class="headerlink" href="#deploying-vms-from-content-library" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># PowerCLI — deploy VM from Content Library template</span>
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="nv">$template</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>Get-ContentLibraryItem<span class="w"> </span>-Name<span class="w"> </span><span class="s2">"Ubuntu-22.04-Template"</span>
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="nv">$datastore</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>Get-Datastore<span class="w"> </span><span class="s2">"vSAN-Datastore"</span>
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="nv">$cluster</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>Get-Cluster<span class="w"> </span><span class="s2">"Production-Cluster"</span>
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>New-VM<span class="w"> </span>-ContentLibraryItem<span class="w"> </span><span class="nv">$template</span><span class="w"> </span><span class="sb">`</span>
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="w">  </span>-Name<span class="w"> </span><span class="s2">"web-server-01"</span><span class="w"> </span><span class="sb">`</span>
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a><span class="w">  </span>-Datastore<span class="w"> </span><span class="nv">$datastore</span><span class="w"> </span><span class="sb">`</span>
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a><span class="w">  </span>-ResourcePool<span class="w"> </span><span class="nv">$cluster</span><span class="w"> </span><span class="sb">`</span>
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a><span class="w">  </span>-Confirm:<span class="nv">$false</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># PowerCLI — deploy VM from Content Library template</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="nv">$template</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>Get-ContentLibraryItem<span class="w"> </span>-Name<span class="w"> </span><span class="s2">"Ubuntu-22.04-Template"</span>
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="nv">$datastore</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>Get-Datastore<span class="w"> </span><span class="s2">"vSAN-Datastore"</span>
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="nv">$cluster</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>Get-Cluster<span class="w"> </span><span class="s2">"Production-Cluster"</span>
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>New-VM<span class="w"> </span>-ContentLibraryItem<span class="w"> </span><span class="nv">$template</span><span class="w"> </span><span class="sb">`</span>
+<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="w">  </span>-Name<span class="w"> </span><span class="s2">"web-server-01"</span><span class="w"> </span><span class="sb">`</span>
+<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a><span class="w">  </span>-Datastore<span class="w"> </span><span class="nv">$datastore</span><span class="w"> </span><span class="sb">`</span>
+<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a><span class="w">  </span>-ResourcePool<span class="w"> </span><span class="nv">$cluster</span><span class="w"> </span><span class="sb">`</span>
+<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a><span class="w">  </span>-Confirm:<span class="nv">$false</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>Name                 PowerState Num CPUs MemoryGB
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>----                 ---------- -------- --------
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>web-server-01        PoweredOff  4        8
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>Name                 PowerState Num CPUs MemoryGB
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>----                 ---------- -------- --------
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>web-server-01        PoweredOff  4        8
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8797,7 +8726,7 @@ Reference for managing ESXi host lifecycle at scale. Covers vSphere Lifecycle Ma
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 20:20:46 UTC"><span class="timeago" datetime="2026-12-01T20:20:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 20:20:46 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 00:21:01 UTC"><span class="timeago" datetime="2026-12-02T00:21:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 00:21:01 UTC">2026-12-02</span>
   </span>
 
     

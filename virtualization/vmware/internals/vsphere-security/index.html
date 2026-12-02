@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSphere Security — Encryption, Identity, and VM Hardening", "url": "https://chrisanastasiadis.com/virtualization/vmware/internals/vsphere-security/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-07-13", "datePublished": "2026-06-04"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSphere Security — Encryption, Identity, and VM Hardening", "url": "https://chrisanastasiadis.com/virtualization/vmware/internals/vsphere-security/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-02", "datePublished": "2026-06-04"}</script>
   
 
   
@@ -8621,32 +8621,41 @@
 </tr>
 <tr>
 <td>Normal lockdown</td>
-<td>No</td>
+<td>Limited, if SSH is on</td>
 <td>Yes (limited)</td>
 <td>Yes</td>
-<td>Yes</td>
+<td>Check your version</td>
 </tr>
 <tr>
 <td>Strict lockdown</td>
-<td>No</td>
+<td>Limited, if SSH is on</td>
 <td>No</td>
 <td>Yes</td>
-<td>Yes</td>
+<td>Check your version</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Normal lockdown</strong> — Direct SSH login is blocked. The DCUI (Direct Console User Interface — the physical/iKVM console) remains accessible for emergency access. Users on the DCUI exception list can log in.</p>
-<p><strong>Strict lockdown</strong> — Even the DCUI is disabled. The host is completely sealed from direct access. If vCenter is unavailable, the only recovery path is physical console access and disabling lockdown mode from the DCUI (which is itself disabled — so a host network outage + strict lockdown = potentially inaccessible host).</p>
-<blockquote>
-<p><strong>VCP-DCV Exam Note:</strong> In strict lockdown mode, even local console (DCUI) access is blocked. The exception users list still applies for API access via vCenter but not for DCUI. If both strict lockdown AND vCenter are unavailable, the only recovery is to reboot the host and break into the boot process. For most environments, normal lockdown is the recommended setting.</p>
-</blockquote>
+<p><strong>What Broadcom says:</strong></p>
+<ul>
+<li><strong>Normal mode:</strong> the host's own console (DCUI) keeps running. Users listed in <code>DCUI.Access</code>, and Exception Users with administrator rights, can use it. People who can use it can also turn Normal mode off (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html">Broadcom's vSphere 8.0 lockdown guide</a>).</li>
+<li><strong>Strict mode:</strong> DCUI is stopped, and Strict mode can only be turned off from the vSphere Client (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html">Broadcom's vSphere 8.0 lockdown guide</a>).</li>
+<li><strong>If vCenter is lost in Strict mode:</strong> you can't access the host unless the ESXi Shell and SSH are on <strong>and</strong> Exception Users are set up. <strong>If you can't restore the vCenter connection, you must reinstall the host</strong> (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html">Broadcom's vSphere 7.0 lockdown guide</a>).</li>
+<li><strong>Open sessions:</strong> when lockdown mode starts, the host closes sessions for everyone except Exception Users with administrator rights (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html">Broadcom's vSphere 8.0 lockdown guide</a>).</li>
+<li><strong>Exception Users:</strong> this list is for service accounts, such as those used for backups. Adding administrators <strong>"defeats the purpose of lockdown mode"</strong> (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html">Broadcom's vSphere 7.0 lockdown guide</a>).</li>
+<li><strong><code>DCUI.Access</code>:</strong> this gives emergency DCUI access if vCenter is lost. Its users don't need administrator rights on the host (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html">Broadcom's vSphere 7.0 lockdown guide</a>).</li>
+</ul>
+<p>The 8.0 guide doesn't say what happens if vCenter is lost. Check Broadcom's guide for your exact version.</p>
+<div class="admonition danger">
+<p class="admonition-title">Unsafe recovery advice removed</p>
+<p>The old exam note said to restart the host and break into its startup process. <strong>Don't do that. It could cause an outage or data loss.</strong> It also said to recover through DCUI, but Strict mode stops it. Don't restart the host to get around lockdown mode. If vCenter is down, keep every working session open. Contact the VMware and security teams and Broadcom support. Restore the vCenter connection using a tested plan. If that isn't possible, let support plan the next steps. <strong>Don't reinstall the host until the VMs, storage and backups have been checked.</strong> Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. The safety steps are general guidance, not a vendor procedure.</p>
+</div>
 <h3 id="exception-users">Exception Users<a class="headerlink" href="#exception-users" title="Permanent link">&para;</a></h3>
-<p>The exception users list (configured in vCenter for each host) defines accounts that can directly access the host even in lockdown mode via the vSphere API:</p>
+<p>The exception users list (configured in vCenter for each host) lists accounts that can still access a host in lockdown mode, depending on their permissions. Don't add administrators just for emergency access:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>vSphere Client:
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>  Host → Configure → Security Profile → Lockdown Mode →
 <a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>  Edit → Exception Users → Add accounts
 </code></pre></div>
-<p>Typical exception users: monitoring service accounts (Aria Operations), backup agents.</p>
+<p>Broadcom says this list is for service accounts, such as those used for backups (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html">Broadcom's vSphere 7.0 lockdown guide</a>). Only add an account if its vendor says it needs direct access and the security team approves. <strong>Don't add one just because a monitoring tool uses it.</strong></p>
 <hr />
 <h2 id="secure-boot-for-esxi">Secure Boot for ESXi<a class="headerlink" href="#secure-boot-for-esxi" title="Permanent link">&para;</a></h2>
 <p>Secure Boot is a UEFI firmware feature that verifies digital signatures at each stage of the boot process. For ESXi, it ensures that only cryptographically signed software is loaded.</p>
@@ -8837,7 +8846,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 00:21:01 UTC"><span class="timeago" datetime="2026-12-02T00:21:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 00:21:01 UTC">2026-12-02</span>
   </span>
 
     
