@@ -81,7 +81,10 @@ BytesToSync must be 0 before upgrading any host.
 **NSX-T Stability**
 
 ```bash
-curl -sk -u "admin:$NSX_PASS" "$NSX_URL/api/v1/cluster/status" | \
+NSX_URL="https://nsx-manager.vcf.internal"
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+read -rsp 'NSX admin password: ' NSX_PASS; echo   # typed, not saved in shell history
+curl -s --cacert "$CA" -K <(printf 'user = "admin:%s"\n' "$NSX_PASS") "$NSX_URL/api/v1/cluster/status" | \
   python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('control_cluster_status',{}).get('status',''))"
 ```
 
@@ -112,12 +115,16 @@ Take a manual backup of SDDC Manager configuration before upgrading:
 
 ```bash
 SDDC_URL="https://sddc-manager.vcf.internal"
-TOKEN=$(curl -sk -X POST "${SDDC_URL}/v1/tokens" \
-  -H "Content-Type: application/json" \
-  -d '{"username":"administrator@vsphere.local","password":"P@ssw0rd"}' | \
+CA=/path/to/sddc-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+read -rsp 'Password: ' PW; echo   # typed, not saved in shell history
+TOKEN=$(printf '{"username":"administrator@vsphere.local","password":"%s"}' "$PW" |
+  curl -s --cacert "$CA" -X POST "${SDDC_URL}/v1/tokens" -H "Content-Type: application/json" --data @- |
   python3 -c "import sys,json; print(json.load(sys.stdin).get('accessToken',''))")
+unset PW
+[ -n "$TOKEN" ] || echo "No token. Stop here: check the user name, password and certificate"
 
-curl -sk -X POST -H "Authorization: Bearer ${TOKEN}" \
+# Starts a backup to the backup server set up in SDDC Manager. Check that it finishes in SDDC Manager
+curl -s --cacert "$CA" -X POST -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   "${SDDC_URL}/v1/backups/tasks" \
   -d '{"elements":[{"resourceType":"SDDC_MANAGER"}]}'
@@ -125,7 +132,6 @@ curl -sk -X POST -H "Authorization: Bearer ${TOKEN}" \
 
 
 ```text title="Expected output"
-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbmlzdHJhdG9yQHZzcGhlcmUubG9jYWwiLCJleHAiOjE3MDk4MzIwMDB9.kR9mN2pQxZ1vL4jW8sT5uY6aB3cD7eF9gH0iJ1kL2m
 {"id":"backup-task-20240307-001","resourceType":"SDDC_MANAGER","status":"RUNNING","startTime":"2024-03-07T14:32:15Z","estimatedRemainingTime":"PT45M","progress":0}
 ```
 
@@ -133,8 +139,8 @@ eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbmlzdHJhdG9yQHZzcGhlcmUubG9
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: command not found` or `json.decoder.JSONDecodeError` | Ensure python3 is installed and the JSON response is valid by testing token endpoint separately with `curl -sk -X POST "${SDDC_URL}/v1/tokens" -H "Content-Type: application/json" -d '{"username":"administrator@vsphere.local","password":"P@ssw0rd"}'`. |
-    | `401 Unauthorized` | Verify the token was successfully extracted by echoing `echo $TOKEN` and confirm credentials are correct; if token is empty, the authentication endpoint may have failed. |
+    | `jq: command not found` or `json.decoder.JSONDecodeError` | Check that python3 is installed. Then run the token request above on its own and check that it returns JSON with an `accessToken` (don't print the token). |
+    | `401 Unauthorized` | Check that the token is set with `[ -n "$TOKEN" ] && echo "TOKEN is set"` (don't print the token), and that the user name and password are correct. |
 **VCF Compatibility Matrix Check**
 
 Before upgrading, verify the target version combination is supported:
@@ -150,7 +156,8 @@ For EVS environments, ESXi upgrades go through vSphere Lifecycle Manager (vLCM) 
 **Check current ESXi version across all hosts:**
 
 ```powershell
-Connect-VIServer -Server vcenter.vcf.internal -User administrator@vsphere.local -Password 'P@ssw0rd'
+$cred = Get-Credential   # asks for the user name and password
+Connect-VIServer -Server vcenter.vcf.internal -Credential $cred
 
 Get-VMHost | Select Name, Version, Build, `
   @{N="LicenseKey";E={$_.LicenseKey}} | Sort Version
@@ -192,13 +199,17 @@ You are responsible for patching, updating and upgrading the VCF software in an 
 ```bash
 HCX_ONPREM="https://hcx-onprem.corp.local"
 HCX_EVS="https://hcx-cloud.vcf.internal"
+CA_ONPREM=/path/to/hcx-onprem-ca.pem   # the CA certificate for each HCX Manager. Never skip the check with -k
+CA_EVS=/path/to/hcx-evs-ca.pem
+read -rsp 'On-prem HCX admin password: ' HCX_ONPREM_PASS; echo   # typed, not saved in shell history
+read -rsp 'EVS HCX admin password: ' HCX_EVS_PASS; echo
 
 echo "On-prem HCX:"
-curl -sk -u "admin:$HCX_PASS" "${HCX_ONPREM}/hybridity/api/about" | \
+curl -s --cacert "$CA_ONPREM" -K <(printf 'user = "admin:%s"\n' "$HCX_ONPREM_PASS") "${HCX_ONPREM}/hybridity/api/about" | \
   python3 -c "import sys,json; d=json.load(sys.stdin); print(f\"  Version: {d.get('version','unknown')}\")"
 
 echo "EVS HCX Cloud:"
-curl -sk -u "admin:$HCX_PASS" "${HCX_EVS}/hybridity/api/about" | \
+curl -s --cacert "$CA_EVS" -K <(printf 'user = "admin:%s"\n' "$HCX_EVS_PASS") "${HCX_EVS}/hybridity/api/about" | \
   python3 -c "import sys,json; d=json.load(sys.stdin); print(f\"  Version: {d.get('version','unknown')}\")"
 ```
 

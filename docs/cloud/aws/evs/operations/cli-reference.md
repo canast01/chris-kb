@@ -250,9 +250,8 @@ Output varies; see https://docs.aws.amazon.com/evs/latest/userguide/evs-env-dele
 Connect to vCenter before running any PowerCLI commands:
 
 ```powershell
-Connect-VIServer -Server vcenter.vcf.internal \
-  -User administrator@vsphere.local \
-  -Password 'P@ssw0rd'
+$cred = Get-Credential   # asks for the user name and password
+Connect-VIServer -Server vcenter.vcf.internal -Credential $cred
 ```
 
 ### Cluster and Host Queries
@@ -339,8 +338,11 @@ Set variables before running curl commands:
 
 ```bash
 NSX_MANAGER="https://nsx-manager.vcf.internal"
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 NSX_USER="admin"
-NSX_PASS="VMware1!VMware1!"
+read -rsp 'NSX password: ' NSX_PASS; echo   # typed, not saved in shell history
+# Sends the user name and password through a curl config file, not the command line
+nsx() { curl -s --cacert "$CA" -K <(printf 'user = "%s:%s"\n' "$NSX_USER" "$NSX_PASS") "$@"; }
 ```
 
 
@@ -352,11 +354,11 @@ NSX_PASS="VMware1!VMware1!"
     | Error | Fix |
     |---|---|
     | `bash: NSX_MANAGER: command not found` | Ensure you are using `export` before the variable name if you intend to set it as an environment variable, or remove the leading space if copy-pasted incorrectly. |
-    | `bash: syntax error near unexpected token '!'` | Escape the exclamation mark in the password with a backslash (`VMware1\!VMware1\!`) or wrap the entire password in single quotes instead of double quotes. |
+    | `bash: syntax error near unexpected token '!'` | Don't type the password into a command. Use the `read -rsp` line above, which asks for it. |
 ### Cluster Status
 
 ```bash
-curl -sk -u "${NSX_USER}:${NSX_PASS}" \
+nsx \
   "${NSX_MANAGER}/api/v1/cluster/status" | \
   python3 -c "import sys,json; d=json.load(sys.stdin); \
   [print(f'{k}: {v}') for k,v in d.items() if k in ['control_cluster_status','mgmt_cluster_status']]"
@@ -378,7 +380,7 @@ mgmt_cluster_status: STABLE
 
 ```bash
 # List all transport nodes
-curl -sk -u "${NSX_USER}:${NSX_PASS}" \
+nsx \
   "${NSX_MANAGER}/api/v1/transport-nodes" | \
   python3 -c "
 import sys, json
@@ -388,7 +390,7 @@ for n in d.get('results', []):
 "
 
 # Filter Edge Nodes only
-curl -sk -u "${NSX_USER}:${NSX_PASS}" \
+nsx \
   "${NSX_MANAGER}/api/v1/transport-nodes?node_types=EdgeNode" | \
   python3 -c "
 import sys, json
@@ -398,7 +400,7 @@ for n in d.get('results', []):
 "
 
 # Filter Host Nodes only
-curl -sk -u "${NSX_USER}:${NSX_PASS}" \
+nsx \
   "${NSX_MANAGER}/api/v1/transport-nodes?node_types=HostNode" | \
   python3 -c "
 import sys, json
@@ -431,7 +433,7 @@ host-node-esx03.lab.local UP
 ### Logical Routers
 
 ```bash
-curl -sk -u "${NSX_USER}:${NSX_PASS}" \
+nsx \
   "${NSX_MANAGER}/api/v1/logical-routers" | \
   python3 -c "
 import sys, json
@@ -456,7 +458,7 @@ Output varies; see https://docs.aws.amazon.com/evs/latest/userguide/plan-nsx-des
 ### Firewall Sections
 
 ```bash
-curl -sk -u "${NSX_USER}:${NSX_PASS}" \
+nsx \
   "${NSX_MANAGER}/api/v1/firewall/sections" | \
   python3 -c "
 import sys, json
@@ -489,8 +491,9 @@ Set variables before running HCX commands:
 
 ```bash
 HCX_MANAGER="https://hcx-cloud.vcf.internal"
+CA=/path/to/hcx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 HCX_USER="administrator@vsphere.local"
-HCX_PASS="P@ssw0rd"
+read -rsp 'HCX password: ' HCX_PASS; echo   # typed, not saved in shell history
 ```
 
 
@@ -506,16 +509,18 @@ HCX_PASS="P@ssw0rd"
 Authenticate and get a session token:
 
 ```bash
-HCX_TOKEN=$(curl -sk -X POST \
-  "${HCX_MANAGER}/hybridity/api/sessions" \
-  -H "Content-Type: application/json" \
-  -d "{\"username\":\"${HCX_USER}\",\"password\":\"${HCX_PASS}\"}" | \
+# The password goes in through a pipe, not on the command line
+HCX_TOKEN=$(printf '{"username":"%s","password":"%s"}' "$HCX_USER" "$HCX_PASS" |
+  curl -s --cacert "$CA" -X POST "${HCX_MANAGER}/hybridity/api/sessions" \
+  -H "Content-Type: application/json" --data @- |
   python3 -c "import sys,json; print(json.load(sys.stdin).get('data',{}).get('token',''))")
+unset HCX_PASS
+# Unconfirmed: check where your HCX version returns the session token in Broadcom's HCX API reference
 ```
 
 
 ```text title="Expected output"
-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbiIsImV4cCI6MTcwOTMxNjgwMCwiaWF0IjoxNzA5MzAwNDAwLCJqdGkiOiI0ZjU4YTJjYy1lYzQyLTQ0ZDItOWY0Yi1hYzNmNWI2ZDc4OTAifQ.kX9mZ2pL8qR5vN3jW7sT4uY6bA9cD2eF1gH0jK4mN5o
+(no output: the token is stored in HCX_TOKEN. Never print it)
 ```
 
 !!! warning "Common errors"
@@ -527,7 +532,7 @@ eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbiIsImV4cCI6MTcwOTMxNjgwMCw
 ### Service Mesh Status
 
 ```bash
-curl -sk -H "x-hm-authorization: ${HCX_TOKEN}" \
+curl -s --cacert "$CA" -H "x-hm-authorization: ${HCX_TOKEN}" \
   "${HCX_MANAGER}/hybridity/api/interconnect/links" | \
   python3 -c "
 import sys, json
@@ -551,11 +556,11 @@ HCX-Link-05 DEGRADED ON_PREMISES
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)` | Verify the HCX_TOKEN and HCX_MANAGER environment variables are set correctly with `echo $HCX_TOKEN` and `echo $HCX_MANAGER`. |
-    | `curl: (7) Failed to connect to <manager-ip> port 443: Connection refused` | Confirm the HCX Manager is running and accessible at the specified endpoint with `curl -sk https://${HCX_MANAGER}/hybridity/api/health`. |
+    | `curl: (7) Failed to connect to <manager-ip> port 443: Connection refused` | Confirm the HCX Manager is running and accessible at the specified endpoint with `curl -s --cacert "$CA" https://${HCX_MANAGER}/hybridity/api/health`. |
 ### Migration Job Status
 
 ```bash
-curl -sk -H "x-hm-authorization: ${HCX_TOKEN}" \
+curl -s --cacert "$CA" -H "x-hm-authorization: ${HCX_TOKEN}" \
   "${HCX_MANAGER}/hybridity/api/vmotion/jobs" | \
   python3 -c "
 import sys, json
@@ -580,66 +585,14 @@ vMotion-VM-prod-06 COMPLETED 100 %
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (7) Failed to connect to <ip>: Connection refused` | Ensure HCX Manager is running and accessible; verify HCX_MANAGER environment variable is set to the correct IP/hostname and port (e.g., `export HCX_MANAGER="https://192.168.1.100:443"`). |
-    | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1` | Verify the HCX_TOKEN is valid and not expired; check that the API endpoint returns valid JSON by testing `curl -sk -H "x-hm-authorization: ${HCX_TOKEN}" "${HCX_MANAGER}/hybridity/api/vmotion/jobs"` directly. |
+    | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1` | Verify the HCX_TOKEN is valid and not expired; check that the API endpoint returns valid JSON by testing `curl -s --cacert "$CA" -H "x-hm-authorization: ${HCX_TOKEN}" "${HCX_MANAGER}/hybridity/api/vmotion/jobs"` directly. |
 ### Start a vMotion Migration
 
-```bash
-curl -sk -X POST \
-  -H "x-hm-authorization: ${HCX_TOKEN}" \
-  -H "Content-Type: application/json" \
-  "${HCX_MANAGER}/hybridity/api/vmotion" \
-  -d '{
-    "migrationType": "vMotion",
-    "migrations": [
-      {
-        "srcVM": {
-          "objectType": "VirtualMachine",
-          "id": "vm-123",
-          "name": "myvm"
-        },
-        "destNetworkMapping": [
-          {
-            "srcNetwork": { "name": "on-prem-pg" },
-            "destNetwork": { "name": "evs-segment-prod" }
-          }
-        ],
-        "destDatastore": { "name": "vsanDatastore" },
-        "destFolder": { "name": "Migrated-VMs" },
-        "destCluster": { "name": "EVS-Management-Cluster" }
-      }
-    ]
-  }'
-```
+!!! danger "Migration command removed"
+    The old command **started a live migration** through an HCX API path and request body that we couldn't confirm in Broadcom's HCX API reference. It also skipped the certificate check. If a migration may have started, don't start it again or cancel it in a hurry. Check the migration and the VM in the HCX and vCenter consoles, and contact the VMware team and Broadcom support. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. The safety steps are general guidance.
 
+**Start migrations in the HCX Manager UI**, or with the API steps in Broadcom's HCX guide for your version, after the change is approved.
 
-```text title="Expected output"
-{
-  "id": "migration-task-8f4a2c91-7e3d-4b9a-a1c2-5d8e9f2b3a4c",
-  "status": "QUEUED",
-  "migrationType": "vMotion",
-  "startTime": "2024-01-15T14:32:18.456Z",
-  "migrations": [
-    {
-      "id": "mig-001",
-      "srcVM": {
-        "id": "vm-123",
-        "name": "myvm"
-      },
-      "destCluster": "EVS-Management-Cluster",
-      "destDatastore": "vsanDatastore",
-      "status": "PENDING",
-      "progress": 0
-    }
-  ]
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (7) Failed to connect to hcx-manager.corp.local port 443: Connection refused` | Verify HCX_MANAGER environment variable is set correctly and the HCX Manager appliance is running and network-accessible. |
-    | `{"error": "Invalid token", "code": 401}` | Ensure HCX_TOKEN is valid and not expired; regenerate the token from the HCX Manager UI if necessary. |
-    | `{"error": "Network 'on-prem-pg' not found", "code": 404}` | Confirm the source network name matches exactly in the on-premises vCenter and that network mappings are configured in HCX before initiating migration. |
 ## esxcli — ESXi Host Diagnostics
 
 SSH to an ESXi host (enable SSH via vCenter or DCUI first):
