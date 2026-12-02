@@ -60,6 +60,8 @@ Services:
     | `error: cluster status unavailable - quorum lost` | **Don't restart services or managers, or restore a backup.** Keep every manager and the logs. Contact the NSX and network teams and Broadcom support straight away. If people or services have lost access, treat it as an outage. |
     | `error: authentication failed` | Ensure your NSX Manager admin credentials are correct and the user account has not been locked after failed login attempts. |
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Cluster health
 get cluster status
 
@@ -74,11 +76,11 @@ get logical-switches
 get logical-routers
 
 # Check DFW policies restored
-curl -sk -u 'admin:password' \
+curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/policy/api/v1/infra/domains/default/security-policies" | python3 -m json.tool
 
 # Check Edge nodes reconnected
-curl -sk -u 'admin:password' \
+curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/api/v1/edge-clusters"
 ```
 
@@ -93,13 +95,15 @@ Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broad
     | `401 Unauthorized` | Verify admin credentials are correct and user has API access permissions; check NSX Manager audit logs for failed authentication attempts. |
     | `tn-edge-01 DISCONNECTED` in transport node status | Check Edge node VM power state, network connectivity to NSX Manager, and certificate expiration on the Edge node via `get certificate api`. |
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Export full policy config as JSON (use before changes for comparison)
-curl -sk -u 'admin:password' \
+curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/policy/api/v1/infra?filter=Type-SecurityPolicy" \
   > nsx-dfw-export-$(date +%Y%m%d).json
 
 # Export all infra objects
-curl -sk -u 'admin:password' \
+curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/policy/api/v1/infra" \
   > nsx-full-infra-$(date +%Y%m%d).json
 ```
@@ -116,11 +120,13 @@ curl -sk -u 'admin:password' \
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `curl: (7) Failed to connect to <nsx-manager> port 443: Connection refused` | Verify the NSX Manager hostname/IP is correct and the API service is running with `curl -sk https://<nsx-manager>/api/v1/node/status`. |
+    | `curl: (7) Failed to connect to <nsx-manager> port 443: Connection refused` | Verify the NSX Manager hostname/IP is correct and the API service is running with `curl -s --cacert "$CA" https://<nsx-manager>/api/v1/node/status`. |
     | `{"error_code":401,"error_message":"Unauthorized"}` | Confirm the admin credentials are correct and the user has API access permissions in NSX Manager. |
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Query the last successful backup timestamp
-curl -sk -u 'admin:password' \
+curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/api/v1/cluster/backups/history" | \
   python3 -c "
 import sys, json
@@ -145,7 +151,7 @@ Last backup: 2024-01-15 03:45:22.341000  Status: SUCCEEDED
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)` | Verify the NSX Manager hostname is correct and reachable, and confirm credentials are valid by testing with `curl -sk -u 'admin:password' "https://<nsx-manager>/api/v1/cluster/backups/history"` directly. |
+    | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)` | Verify the NSX Manager hostname is correct and reachable, and confirm credentials are valid by testing with `curl -s --cacert "$CA" -u admin "https://<nsx-manager>/api/v1/cluster/backups/history"` directly. |
     | `KeyError: 'end_time'` | Check that backups exist and have completed; if the API returns an empty results array or malformed backup objects, verify NSX backup jobs have run successfully via the NSX UI. |
 ## Before you begin
 

@@ -50,8 +50,10 @@ Edge Node Standby (T0 Uplink)
 ### BGP Configuration via Policy API
 
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Create BGP neighbor on a Tier-0 gateway
-curl -sk -u 'admin:password' \
+curl -s --cacert "$CA" -u admin \
   -X PATCH \
   -H "Content-Type: application/json" \
   -d '{
@@ -90,7 +92,7 @@ curl -sk -u 'admin:password' \
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"error_code":401,"error_message":"Unauthorized"}` | Verify NSX manager credentials and ensure the admin user has API access permissions. |
-    | `{"error_code":404,"error_message":"The Tier-0 gateway <t0-id> was not found"}` | Confirm the Tier-0 gateway ID exists by running `curl -sk -u 'admin:password' https://<nsx-manager>/policy/api/v1/infra/tier-0s` to list available gateways. |
+    | `{"error_code":404,"error_message":"The Tier-0 gateway <t0-id> was not found"}` | Confirm the Tier-0 gateway ID exists by running `curl -s --cacert "$CA" -u admin https://<nsx-manager>/policy/api/v1/infra/tier-0s` to list available gateways. |
 Verify BGP state from Edge CLI:
 
 ```bash
@@ -155,18 +157,23 @@ Test connectivity before saving. NSX will validate the bind DN and base DN.
 ### Verify LDAP Integration via API
 
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+read -rsp 'admin password: ' PW; echo   # typed, not saved in shell history
+# api = curl with the password sent through a curl config, not the command line
+api() { curl -s --cacert "$CA" -K <(printf 'user = "admin:%s"\n' "$PW") "$@"; }
 # List configured LDAP identity sources
-curl -sk -u 'admin:password' \
+api \
   https://<nsx-manager>/policy/api/v1/aaa/ldap-identity-sources
 
 # Test LDAP search against one identity source
-curl -sk -u 'admin:password' \
+api \
   -X POST \
   "https://<nsx-manager>/policy/api/v1/aaa/ldap-identity-sources/<ldap-source-id>/search?filter_value=nsxadmin"
 
 # VMware Identity Manager (vIDM) integration status, if used
-curl -sk -u 'admin:password' \
+api \
   https://<nsx-manager>/api/v1/node/aaa/providers/vidm/status
+unset PW
 ```
 
 ```text title="Expected output"

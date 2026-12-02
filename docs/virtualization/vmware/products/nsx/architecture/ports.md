@@ -146,8 +146,10 @@ NSX Service Router (Edge SR) initiates health checks to backend servers. No spec
 ## Verify
 
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # From admin workstation — test NSX Manager API
-curl -sk -o /dev/null -w "%{http_code}" https://<nsx-manager-vip>/api/v1/cluster/status
+curl -s --cacert "$CA" -o /dev/null -w "%{http_code}" https://<nsx-manager-vip>/api/v1/cluster/status
 
 # From ESXi SSH — test MPA connectivity to NSX Manager
 nc -zv <nsx-manager-ip> 443
@@ -163,7 +165,7 @@ vmkping -d -s 1572 -I <tep-vmk> <remote-tep-ip>
 
 # From NSX Manager — check transport node status
 # Via API:
-curl -sk -u admin:<pass> https://<nsx-mgr>/api/v1/transport-nodes | python3 -m json.tool | grep -A3 '"state"'
+curl -s --cacert "$CA" -u admin https://<nsx-mgr>/api/v1/transport-nodes | python3 -m json.tool | grep -A3 '"state"'
 ```
 
 

@@ -48,7 +48,9 @@ Upgrade node 2 → node 2 reboots
 Upgrade node 3 → node 3 reboots
 ```
 ```bash
-curl -sk -u 'admin:password' \
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
+curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/api/v1/upgrade/status-summary"
 ```
 
@@ -123,6 +125,8 @@ Neighbor        V    AS MsgRcvd MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd
 # Confirm the passphrase is stored and accessible
 ```
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # NSX Manager cluster health
 nsxcli
 get cluster status
@@ -130,7 +134,7 @@ get managers
 get services
 
 # Transport node health
-curl -sk -u 'admin:password' \
+curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/api/v1/transport-nodes/status"
 # Check: up_count equals total_count
 
@@ -141,7 +145,7 @@ get bgp neighbor summary        # All peers Established
 get edge-cluster status         # Active/Standby state confirmed
 
 # Open alarms
-curl -sk -u 'admin:password' \
+curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/api/v1/alarms?status=OPEN&severity=CRITICAL"
 # Should return result_count: 0
 

@@ -28,8 +28,10 @@ Health checks for NSX — Manager cluster status, transport node health, Edge BG
 Paste these commands in sequence from a host with API access to the NSX Manager. Replace `<nsx-manager>` and `admin:password` with your environment values.
 
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # 1. NSX Manager cluster status — must show overall_status: STABLE
-curl -sk -u 'admin:password' "https://<nsx-manager>/api/v1/cluster/status" \
+curl -s --cacert "$CA" -u admin "https://<nsx-manager>/api/v1/cluster/status" \
   | python3 -m json.tool | grep -E '"status"|"state"|"overall"'
 ```
 
@@ -50,10 +52,12 @@ curl -sk -u 'admin:password' "https://<nsx-manager>/api/v1/cluster/status" \
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: command not found` or `json.tool: No module named json` | Install Python 3 json module with `python3 -m pip install --upgrade python3` or use `jq` instead: `curl -sk -u 'admin:password' "https://<nsx-manager>/api/v1/cluster/status" | jq '.overall_status'`. |
+    | `jq: command not found` or `json.tool: No module named json` | Install Python 3 json module with `python3 -m pip install --upgrade python3` or use `jq` instead: `curl -s --cacert "$CA" -u admin "https://<nsx-manager>/api/v1/cluster/status" | jq '.overall_status'`. |
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # 2. Edge cluster member health — check individual member status
-curl -sk -u 'admin:password' "https://<nsx-manager>/api/v1/edge-clusters" \
+curl -s --cacert "$CA" -u admin "https://<nsx-manager>/api/v1/edge-clusters" \
   | python3 -c "
 import sys, json
 d = json.load(sys.stdin)
@@ -79,11 +83,13 @@ Edge cluster: dr-edge-cluster-02
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1` | Verify NSX Manager is reachable and responding; check credentials and URL format with `curl -sk -u 'admin:password' "https://<nsx-manager>/api/v1/edge-clusters" -w "\n%{http_code}\n"`. |
+    | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1` | Verify NSX Manager is reachable and responding; check credentials and URL format with `curl -s --cacert "$CA" -u admin "https://<nsx-manager>/api/v1/edge-clusters" -w "\n%{http_code}\n"`. |
     | `KeyError: 'members'` | Edge cluster exists but has no members assigned; verify members are properly configured in the edge cluster topology before querying member status. |
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # 3. Transport node health — all nodes should show status: SUCCESS
-curl -sk -u 'admin:password' "https://<nsx-manager>/api/v1/transport-nodes/status" \
+curl -s --cacert "$CA" -u admin "https://<nsx-manager>/api/v1/transport-nodes/status" \
   | python3 -c "
 import sys, json
 d = json.load(sys.stdin)
@@ -108,7 +114,7 @@ edge-node-01                                  state=SUCCESS
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: parse error: Invalid JSON at line 1` | Verify NSX Manager is responding with valid JSON by testing `curl -sk -u 'admin:password' "https://<nsx-manager>/api/v1/transport-nodes/status"` directly without piping to Python. |
+    | `jq: parse error: Invalid JSON at line 1` | Verify NSX Manager is responding with valid JSON by testing `curl -s --cacert "$CA" -u admin "https://<nsx-manager>/api/v1/transport-nodes/status"` directly without piping to Python. |
     | `curl: (401) Unauthorized` | Confirm the admin credentials are correct and the user has API access permissions in NSX Manager. |
 ```bash
 # 4. BGP neighbor summary — run on each Edge VM via nsxcli
@@ -138,8 +144,10 @@ Peer             VRF  Local AS  Remote AS  State         Uptime
     | `vrf <tier0-vrf-id>: unknown command` | Verify the VRF ID is numeric (e.g., `vrf 0`) and that you are in nsxcli context, not a sub-shell. |
     | `get bgp neighbor summary: command not found` | Ensure BGP is enabled on the Tier-0 router and the Edge VM has completed initialization; check the Tier-0 BGP configuration in NSX Manager first. |
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # 5. DFW security policy list — confirm policies are published and not in ERROR state
-curl -sk -u 'admin:password' \
+curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/policy/api/v1/infra/domains/default/security-policies" \
   | python3 -c "
 import sys, json
@@ -166,8 +174,10 @@ Allow-Internal-Traffic                       sequence=0  category=Application
     | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)` | Verify NSX Manager is reachable and responding with valid JSON; check credentials and API endpoint URL for typos. |
     | `curl: (7) Failed to connect to <nsx-manager> port 443: Connection refused` | Confirm NSX Manager is running and accessible on the network; verify the hostname/IP and firewall rules allow port 443 from your client. |
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # 6. Controller/cluster node connectivity — all nodes should be reachable
-curl -sk -u 'admin:password' "https://<nsx-manager>/api/v1/cluster/nodes" \
+curl -s --cacert "$CA" -u admin "https://<nsx-manager>/api/v1/cluster/nodes" \
   | python3 -c "
 import sys, json
 d = json.load(sys.stdin)
@@ -192,8 +202,10 @@ node=192.168.1.10  connectivity=UP
     | `curl: (7) Failed to connect to <nsx-manager> port 443: Connection refused` | Verify the NSX Manager hostname/IP is correct and the management service is running with `systemctl status nsx-manager`. |
     | `KeyError: 'controller_role'` | Confirm the NSX cluster is fully initialized and all nodes have completed bootstrap; check node status in the NSX UI or run `get cluster status` on the manager. |
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # 7. Certificate expiry — flag anything expiring within 60 days
-curl -sk -u 'admin:password' \
+curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/api/v1/trust-management/certificates?details=true" \
   | python3 -c "
 import sys, json
@@ -224,11 +236,13 @@ NSX-Manager-Self-Signed  expires=2025-03-15  days_left=87  OK
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: command not found` or `json.decoder.JSONDecodeError` | Verify the API endpoint returns valid JSON by testing with `curl -sk -u 'admin:password' "https://<nsx-manager>/api/v1/trust-management/certificates" | python3 -m json.tool` and confirm NSX Manager credentials are correct. |
+    | `jq: command not found` or `json.decoder.JSONDecodeError` | Verify the API endpoint returns valid JSON by testing with `curl -s --cacert "$CA" -u admin "https://<nsx-manager>/api/v1/trust-management/certificates" | python3 -m json.tool` and confirm NSX Manager credentials are correct. |
     | `datetime.fromisoformat() is not available` (Python < 3.7) | Upgrade to Python 3.7+ or replace the fromisoformat call with `datetime.strptime(exp.replace('Z', ''), '%Y-%m-%dT%H:%M:%S')`. |
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # 8. Open alarms — critical severity only; any output here needs immediate attention
-curl -sk -u 'admin:password' \
+curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/api/v1/alarms?status=OPEN&severity=CRITICAL" \
   | python3 -c "
 import sys, json
@@ -252,11 +266,13 @@ CRITICAL alarms open: 3
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1` | Verify the NSX Manager hostname/IP is correct and reachable, and confirm the admin credentials are valid by testing with `curl -sk -u 'admin:password' https://<nsx-manager>/api/v1/cluster/status`. |
+    | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1` | Verify the NSX Manager hostname/IP is correct and reachable, and confirm the admin credentials are valid by testing with `curl -s --cacert "$CA" -u admin https://<nsx-manager>/api/v1/cluster/status`. |
     | `KeyError: 'results'` | Check that the API response contains the expected schema; this may occur if the NSX version differs from documentation—add error handling with `.get('results', [])` to gracefully handle missing keys. |
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # 9. Manager backup history — last backup must be within 24 hours
-curl -sk -u 'admin:password' "https://<nsx-manager>/api/v1/cluster/backups/history" \
+curl -s --cacert "$CA" -u admin "https://<nsx-manager>/api/v1/cluster/backups/history" \
   | python3 -c "
 import sys, json
 from datetime import datetime, timezone
@@ -366,8 +382,10 @@ Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broad
 ![Alarm Review](../../../../../assets/virtualization-vmware-nsx-hc-alarm-review.svg)
 
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Critical alarms (action required immediately)
-curl -sk -u 'admin:password' \
+curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/api/v1/alarms?status=OPEN&severity=CRITICAL" | python3 -c "
 import sys, json
 d = json.load(sys.stdin)
@@ -378,7 +396,7 @@ for a in d.get('results', []):
 "
 
 # Medium alarms (monitor and plan)
-curl -sk -u 'admin:password' \
+curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/api/v1/alarms?status=OPEN&severity=MEDIUM" | python3 -c "
 import sys, json
 d = json.load(sys.stdin)
@@ -405,7 +423,9 @@ MEDIUM alarms open: 7
 ![Certificate Expiry Check](../../../../../assets/virtualization-vmware-nsx-hc-certificate-expiry-check.svg)
 
 ```bash
-curl -sk -u 'admin:password' \
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
+curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/api/v1/trust-management/certificates?details=true" | \
   python3 -c "
 import sys, json
@@ -438,13 +458,15 @@ NSX-Manager-Cert                         expires=2026-03-15  days=387  OK
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (7) Failed to connect to <nsx-manager> port 443: Connection refused` | Verify NSX Manager is running and accessible at the specified hostname/IP on port 443. |
-    | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1` | Confirm authentication credentials are correct and the API endpoint is accessible (test with `curl -sk -u 'admin:password' https://<nsx-manager>/api/v1/trust-management/certificates` alone first). |
+    | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1` | Confirm authentication credentials are correct and the API endpoint is accessible (test with `curl -s --cacert "$CA" -u admin https://<nsx-manager>/api/v1/trust-management/certificates` alone first). |
 ## IP Pool Utilisation
 
 ![IP Pool Utilisation](../../../../../assets/virtualization-vmware-nsx-hc-ip-pool-utilisation.svg)
 
 ```bash
-curl -sk -u 'admin:password' \
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
+curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/api/v1/pools/ip-pools" | python3 -c "
 import sys, json
 d = json.load(sys.stdin)
@@ -455,7 +477,7 @@ for pool in d.get('results', []):
 " 2>/dev/null
 
 # For each pool ID, check allocations
-curl -sk -u 'admin:password' \
+curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/api/v1/pools/ip-pools/<pool-id>" | python3 -c "
 import sys, json
 d = json.load(sys.stdin)
@@ -479,19 +501,23 @@ Pool: Edge-Services-Pool  (id=pool-edge-99)
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: parse error: Invalid JSON at line 1` | Verify NSX Manager credentials are correct and the API endpoint is accessible; test with `curl -sk -u 'admin:password' "https://<nsx-manager>/api/v1/pools/ip-pools" | head -c 200` to inspect raw response. |
+    | `jq: parse error: Invalid JSON at line 1` | Verify NSX Manager credentials are correct and the API endpoint is accessible; test with `curl -s --cacert "$CA" -u admin "https://<nsx-manager>/api/v1/pools/ip-pools" | head -c 200` to inspect raw response. |
     | `curl: (7) Failed to connect to <nsx-manager> port 443: Connection refused` | Confirm NSX Manager IP/hostname is correct and reachable on port 443 using `ping` or `nc -zv <nsx-manager> 443`. |
 ## Post-Change Verification
 
 ![Post-Change Verification](../../../../../assets/virtualization-vmware-nsx-hc-post-change-verification.svg)
 
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+read -rsp 'admin password: ' PW; echo   # typed, not saved in shell history
+# api = curl with the password sent through a curl config, not the command line
+api() { curl -s --cacert "$CA" -K <(printf 'user = "admin:%s"\n' "$PW") "$@"; }
 # 1. Check for new alarms
-curl -sk -u 'admin:password' \
+api \
   "https://<nsx-manager>/api/v1/alarms?status=OPEN&severity=CRITICAL"
 
 # 2. Verify transport nodes still UP
-curl -sk -u 'admin:password' \
+api \
   "https://<nsx-manager>/api/v1/transport-nodes/status"
 
 # 3. Verify BGP still up (if routing was changed)
@@ -501,8 +527,9 @@ curl -sk -u 'admin:password' \
 # Use Traceflow: Plan & Troubleshoot → Traceflow
 
 # 5. Check realisation of the specific change
-curl -sk -u 'admin:password' \
+api \
   "https://<nsx-manager>/policy/api/v1/infra/realized-state/realized-entities?intent_path=<changed-object-path>"
+unset PW
 ```
 
 

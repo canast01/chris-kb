@@ -210,9 +210,11 @@ Last Heartbeat: 2 seconds ago
 ### Configure the Cluster VIP
 
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # From NSX Manager UI: System → Appliances → Set Virtual IP
 # Or via API:
-curl -sk -u 'admin:<password>' -X PUT \
+curl -s --cacert "$CA" -u admin -X PUT \
   "https://10.10.0.11/api/v1/cluster/api-virtual-ip?action=set_virtual_ip&ip_address=10.10.0.10"
 
 # Verify VIP is reachable
@@ -463,7 +465,7 @@ Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broad
     | Error | Fix |
     |---|---|
     | `nsxcli: command not found` | Ensure NSX CLI is installed and the PATH includes the NSX installation directory, or run with the full path `/opt/vmware/nsx-cli/bin/nsxcli`. |
-    | `Connection refused: Unable to connect to nsx-manager-01.lab.local:443` | Verify the NSX Manager is reachable and running, and check network connectivity with `ping` and `curl -k https://<nsx-manager-ip>`. |
+    | `Connection refused: Unable to connect to nsx-manager-01.lab.local:443` | Verify the NSX Manager is reachable and running, and check network connectivity with `ping` and `curl --cacert "$CA" https://<nsx-manager-ip>`. |
     | `transport-node-0: state = DOWN` | Check the Edge VM's vNIC connectivity, verify host-switch configuration, and review NSX Manager logs for transport node registration failures. |
 ### Create Edge Cluster
 

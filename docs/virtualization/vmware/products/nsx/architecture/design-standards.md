@@ -204,8 +204,10 @@ N-VDS (NSX Virtual Distributed Switch) is deprecated from NSX 4.0 onward. Migrat
 All NSX configuration changes must be captured in the backup immediately after completion:
 
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Trigger immediate backup via API
-curl -sk -u 'admin:password' \
+curl -s --cacert "$CA" -u admin \
   -X POST \
   "https://<nsx-manager>/api/v1/cluster?action=backup_to_remote"
 ```

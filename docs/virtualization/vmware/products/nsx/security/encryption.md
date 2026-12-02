@@ -53,12 +53,14 @@ issuer=CN = NSX-Manager-CA, O = VMware, C = US
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `connect:errno=111` | Verify NSX Manager is running and listening on port 443 with `curl -k https://nsx-manager.example.local/api/v1/node`. |
+    | `connect:errno=111` | Verify NSX Manager is running and listening on port 443 with `curl --cacert "$CA" https://nsx-manager.example.local/api/v1/node`. |
     | `verify return:1 (self signed certificate)` | This is expected for self-signed NSX certs; use `-CAfile` with your NSX CA bundle or ignore with `-showcerts` for validation purposes only. |
     | `error:1410D0B9:SSL routines:SSL_CTX_set_tlsext_host_name:tlsext alert fatal` | Confirm the hostname resolves correctly and matches the certificate CN with `nslookup nsx-manager.example.local` and `openssl x509 -in cert.pem -noout -text`. |
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # List all imported certificates
-curl -sk -u 'admin:password' \
+curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/api/v1/trust-management/certificates" | \
   python3 -c "
 import sys, json
@@ -94,8 +96,10 @@ nsx> exit
     | `jq: command not found` | Install `python3-json` or use the built-in `python3 -c` JSON parser as shown in the example instead of piping to `jq`. |
     | `error: unauthorized (401)` | Verify the admin credentials are correct and the user has API access permissions in NSX Manager's role-based access control settings. |
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Step 1 — Generate a CSR on NSX Manager
-curl -sk -u 'admin:password' \
+curl -s --cacert "$CA" -u admin \
   -X POST \
   -H "Content-Type: application/json" \
   -d '{
@@ -126,11 +130,13 @@ curl -sk -u 'admin:password' \
   "pem": "-----BEGIN CERTIFICATE REQUEST-----\nMIICljCCAX4CAQAwQDELMAkGA1UEBhMCR0IxEDAOBgNVBAoTB0NvcnAgSW5jMRsw\nGQYDVQQDExJuc3gtbWFuYWdlci5leGFtcGxlLmxvY2FsMIIBIjANBgkqhkiG9w0B\nAQEFAAOCAQ8AMIIBCgKCAQEAyZ4k2vL8n9pQ5mK3vZ9xL2mJ8qR7vL9mN4pQ8vK2\nxL5mK3vZ9xL2mJ8qR7vL9mN4pQ8vK2xL5mK3vZ9xL2mJ8qR7vL9mN4pQ8vK2xL5m\nK3vZ9xL2mJ8qR7vL9mN4pQ8vK2xL5mK3vZ9xL2mJ8qR7vL9mN4pQ8vK2xL5mK3vZ\n9xL2mJ8qR7vL9mN4pQ8vK2xL5mK3vZ9xL2mJ8qR7vL9mN4pQ8vK2xL5mK3vZ9xL2\nmJ8qR7vL9mN4pQ8vK2xL5mK3vZ9xL2mJ8qR7vL9mN4pQ8vK2xL5mK3vZ9xL2mJ8q\nR7vL9mN4pQ8vK2xL5mK3vZ9xL2mJ8qR7vL9mN4pQ8vK2xL5mK3vZ9xL2mJ8qR7vL\n9mN4pQ8vK2xL5mK3vZ9xL2mJ8qR7vL9mN4pQ8vK2xL5mK3vZ9xL2mJ8qR7vL9mN4\npQ8vK2xL5mK3vZ9xL2mJ8qR7vL9mN4pQ8vK2xL5mK3vZ9xL2mJ8qR7vL9mN4pQ8v\nK2xL5mK3vZ9xL2mJ8qR7vL9mN4pQ8vK2xL5mK3vZ9xL2mJ8qR7vL9mN4pQ8vK2xL\n5mK3vZ
 ```
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Step 2 — Import the signed certificate
 CERT_PEM=$(cat nsx-api-signed.crt | awk '{printf "%s\\n", $0}')
 KEY_PEM=$(cat nsx-api.key | awk '{printf "%s\\n", $0}')
 
-curl -sk -u 'admin:password' \
+curl -s --cacert "$CA" -u admin \
   -X POST \
   -H "Content-Type: application/json" \
   -d "{
@@ -163,8 +169,10 @@ curl -sk -u 'admin:password' \
     | `{"error_code":401,"error_message":"Unauthorized"}` | Confirm NSX Manager credentials are correct and the admin user has certificate management permissions. |
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Step 3 — Apply the certificate to the API endpoint
-curl -sk -u 'admin:password' \
+curl -s --cacert "$CA" -u admin \
   -X POST \
   "https://<nsx-manager>/api/v1/node/services/http?action=apply_certificate&certificate_id=<cert-id>"
 ```
@@ -184,11 +192,13 @@ curl -sk -u 'admin:password' \
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"error_code":400,"error_message":"Certificate ID not found or invalid"}` | Verify the certificate exists on the NSX Manager by running `curl -sk -u 'admin:password' https://<nsx-manager>/api/v1/trust-management/certificates` and confirm the certificate_id value. |
-    | `curl: (7) Failed to connect to <nsx-manager> port 443: Connection refused` | Confirm the NSX Manager hostname/IP is correct and the API service is running with `curl -sk -u 'admin:password' https://<nsx-manager>/api/v1/node/services/http`. |
+    | `{"error_code":400,"error_message":"Certificate ID not found or invalid"}` | Verify the certificate exists on the NSX Manager by running `curl -s --cacert "$CA" -u admin https://<nsx-manager>/api/v1/trust-management/certificates` and confirm the certificate_id value. |
+    | `curl: (7) Failed to connect to <nsx-manager> port 443: Connection refused` | Confirm the NSX Manager hostname/IP is correct and the API service is running with `curl -s --cacert "$CA" -u admin https://<nsx-manager>/api/v1/node/services/http`. |
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Check expiry of all NSX-managed certificates
-curl -sk -u 'admin:password' \
+curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/api/v1/trust-management/certificates?details=true" | \
   python3 -c "
 import sys, json
@@ -241,7 +251,9 @@ Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broad
     | `Error: Unable to connect to server 10.0.0.100:6514 - connection timeout` | Verify the SIEM server is reachable and listening on port 6514 by running `nc -zv 10.0.0.100 6514` from the NSX Manager node. |
     | `Error: TLS certificate validation failed for server 10.0.0.100` | Copy the SIEM server's CA certificate to the node and pass it with the `serverca <filename>` option of `set logging-server`. |
 ```bash
-curl -sk -u 'admin:password' \
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
+curl -s --cacert "$CA" -u admin \
   -X POST \
   -H "Content-Type: application/json" \
   -d "{\"pem_encoded\": \"$(cat siem-ca.crt | awk '{printf "%s\\n", $0}')\"}" \
@@ -263,7 +275,7 @@ curl -sk -u 'admin:password' \
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"httpStatus":400,"error_code":107,"module_name":"common","error_message":"Invalid PEM format"}` | Ensure the certificate file is valid PEM format and the awk command properly escapes newlines; test with `cat siem-ca.crt | head -2`. |
-    | `curl: (7) Failed to connect to <nsx-manager> port 443: Connection refused` | Verify the NSX Manager hostname/IP is correct and the API service is running with `curl -sk https://<nsx-manager>/api/v1/cluster/status`. |
+    | `curl: (7) Failed to connect to <nsx-manager> port 443: Connection refused` | Verify the NSX Manager hostname/IP is correct and the API service is running with `curl -s --cacert "$CA" https://<nsx-manager>/api/v1/cluster/status`. |
 ## Before you begin
 
 - **Access:** vCenter Administrator role

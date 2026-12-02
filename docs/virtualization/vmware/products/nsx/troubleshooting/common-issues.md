@@ -13,9 +13,11 @@ search:
 ![NSX — Common Issues](../../../../../assets/virtualization-vmware-nsx-troubleshooting-common-issues.svg)
 
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Step 1 — Confirm the VM's segment and gateway IP
 # Check segment config in NSX Manager UI or API
-curl -sk -u 'admin:password' \
+curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/policy/api/v1/infra/segments/<segment-id>"
 
 # Step 2 — Check DFW on the VM's ESXi host
@@ -93,13 +95,17 @@ Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broad
     | `Request timed out.` | Verify network connectivity between TEP hosts, check firewall rules allow UDP 6081 (VXLAN), and confirm the remote TEP IP is reachable via `ping` from the ESXi management network first. |
     | `vmkping: Unknown option` | Use correct vmkping syntax with interface flag as `-I vmk<n>` (capital I) and ensure the vmkernel port exists (`esxcli network ip interface list`). |
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+read -rsp 'admin password: ' PW; echo   # typed, not saved in shell history
+# api = curl with the password sent through a curl config, not the command line
+api() { curl -s --cacert "$CA" -K <(printf 'user = "admin:%s"\n' "$PW") "$@"; }
 # Step 1 — Confirm the policy is published (not in draft)
-curl -sk -u 'admin:password' \
+api \
   "https://<nsx-manager>/policy/api/v1/infra/domains/default/security-policies/<policy-id>"
 # Check: "publish_state": "realized"
 
 # Step 2 — Check realisation status on the transport node
-curl -sk -u 'admin:password' \
+api \
   "https://<nsx-manager>/policy/api/v1/infra/realized-state/realized-entities?intent_path=<policy-path>"
 
 # Step 3 — Check rules on the ESXi host
@@ -109,8 +115,9 @@ vsipioctl getrules -f <filter-name> | grep <rule-id>
 
 # Step 4 — Check group membership
 # Is the VM actually in the security group referenced by the rule?
-curl -sk -u 'admin:password' \
+api \
   "https://<nsx-manager>/policy/api/v1/infra/domains/default/groups/<group-id>/members/virtual-machines"
+unset PW
 ```
 
 ```text title="Expected output"
@@ -189,8 +196,10 @@ Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broad
     | `Error: Unable to connect to cluster` | Verify network connectivity to the Manager node on port 5480 and confirm the cluster status is STABLE before retrying. |
     | `Error: Service manager is DOWN` | Restart the manager service with `restart service manager` and check system logs via `get log-file manager.log` if the service fails to come back up. |
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Check transport node state details
-curl -sk -u 'admin:password' \
+curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/api/v1/transport-nodes/<tn-id>/state"
 
 # Check the specific error message
@@ -201,7 +210,7 @@ esxcli software vib list | grep -i nsx
 # If VIBs are missing or showing wrong version, re-run preparation
 
 # Check IP pool has available IPs
-curl -sk -u 'admin:password' \
+curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/policy/api/v1/infra/ip-pools/<pool-id>/ip-allocations"
 ```
 

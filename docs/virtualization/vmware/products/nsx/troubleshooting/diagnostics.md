@@ -96,8 +96,10 @@ Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broad
 ## Step 2 — Check alarms and transport node status
 
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Open critical alarms via REST API — open critical alarms with source and message
-curl -sk -u 'admin:<password>' \
+curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/api/v1/alarms?status=OPEN&severity=CRITICAL" | python3 -c "
 import sys, json
 d = json.load(sys.stdin)
@@ -119,7 +121,7 @@ get bfd-sessions
 # Expected: all BFD sessions up; problem = down sessions
 
 # Via REST API — specific transport node state
-curl -sk -u 'admin:<password>' \
+curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/api/v1/transport-nodes/<tn-id>/state" | python3 -c "
 import sys, json
 d = json.load(sys.stdin)
@@ -332,11 +334,15 @@ Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broad
 ## Step 6 — Run Traceflow for hop-by-hop path analysis
 
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+read -rsp 'admin password: ' PW; echo   # typed, not saved in shell history
+# api = curl with the password sent through a curl config, not the command line
+api() { curl -s --cacert "$CA" -K <(printf 'user = "admin:%s"\n' "$PW") "$@"; }
 # Via NSX UI (recommended): Plan > Traceflow
 # Select source logical port, inject ICMP/TCP/UDP packet, view hop results
 
 # Via Policy REST API (create or update a traceflow config):
-curl -sk -u 'admin:<password>' \
+api \
   -X PUT \
   -H "Content-Type: application/json" \
   -d '{
@@ -360,15 +366,16 @@ curl -sk -u 'admin:<password>' \
   "https://<nsx-manager>/policy/api/v1/infra/traceflows/<traceflow-id>"
 
 # Poll for Traceflow results
-curl -sk -u 'admin:<password>' \
+api \
   "https://<nsx-manager>/policy/api/v1/infra/traceflows/<traceflow-id>/observations"
 # Look for: DROPPED observations with the rule ID that blocked the packet
 
 # Check policy realisation (segment, DFW policy, T0 gateway)
-curl -sk -u 'admin:<password>' \
+api \
   "https://<nsx-manager>/policy/api/v1/infra/segments/<segment-id>/state"
-curl -sk -u 'admin:<password>' \
+api \
   "https://<nsx-manager>/policy/api/v1/infra/tier-0s/<t0-id>/state"
+unset PW
 ```
 
 ```text title="Expected output"
@@ -386,6 +393,8 @@ Output varies by environment; see the NSX 9.1 REST API reference: https://develo
 ## Step 7 — Packet capture and collect support bundle
 
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Packet capture on Edge node uplink
 ssh admin@<edge-ip>
 start capture interface fp-eth0
@@ -402,7 +411,7 @@ pktcap-uw --capture Uplink --switchport <portid> --filter "port 6081" --outfile 
 net-stats -l | grep <vm-name>
 
 # Generate NSX support bundle (includes all Manager + Edge + transport node logs)
-curl -sk -u 'admin:<password>' \
+curl -s --cacert "$CA" -u admin \
   -X POST \
   -H "Content-Type: application/json" \
   -d '{"nodes": ["<node-uuid>"], "log_age_limit": 2}' \
