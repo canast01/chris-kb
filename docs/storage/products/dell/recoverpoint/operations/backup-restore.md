@@ -13,13 +13,13 @@ tags:
 ssh admin@rpa01.example.com
 
 # List consistency groups
-get_consistency_groups
+get_groups
 
 # Add a bookmark to a specific CG
-add_bookmark --cg "CG_PROD_SQL" --name "Pre-Patch-2026-05-08" --type CRASH_CONSISTENT
+bookmark_image groups=CG_PROD_SQL bookmark=Pre-Patch-2026-05-08 consistency_type=crash_consistent
 
 # List bookmarks for a CG
-get_bookmarks --cg "CG_PROD_SQL"
+get_images group=CG_PROD_SQL
 ```
 
 ```mermaid

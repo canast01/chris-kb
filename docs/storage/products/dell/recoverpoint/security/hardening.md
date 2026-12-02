@@ -31,7 +31,7 @@ Hardening reference covering Hardening Checklist, Network Port Reference.
 | Control | Standard | Action |
 |---|---|---|
 | **Root login disabled** | SSH root login off | Confirm `PermitRootLogin no` in `/etc/ssh/sshd_config` on each RPA node. Use named admin accounts and `sudo` for privileged operations. |
-| **SSH access restriction** | Management jump hosts only | Restrict SSH to the management VLAN and specific jump host IPs using the RecoverPoint CLI: `set_system_ssh_restrictions -allow <jump_host_ip>/32`. Deny SSH from general server VLANs. |
+| **SSH access restriction** | Management jump hosts only | Restrict SSH to the management VLAN and specific jump host IPs with firewall rules between the management VLAN and the RPAs. Deny SSH from general server VLANs. |
 | **SSH idle session timeout** | 10 minutes | Set `TMOUT=600` in `/etc/profile` on each RPA node to enforce automatic session termination after 10 minutes of inactivity. |
 | **SSH host key documentation** | CMDB entry per RPA | Record SSH host key fingerprints for each RPA node in the CMDB. Validate fingerprints after any RPA replacement or OS-level rebuild to detect unauthorised key changes. |
 | **Admin account control** | Named accounts only | Create individual named admin accounts for each administrator. Remove or disable the default `admin` account after initial setup. Enforce a minimum 16-character password with complexity requirements. |

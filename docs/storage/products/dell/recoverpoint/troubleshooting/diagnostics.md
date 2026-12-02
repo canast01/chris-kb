@@ -61,47 +61,18 @@ step_6_collect_support_bundle -> resolution
 ssh admin@<rpa-management-ip>
 
 # System-wide health summary
-get system status
-# Expected output (healthy):
-#   System health status: OK
-#   Number of RPAs: 2
-#   System alerts: 0 active
+get_system_status
 
 # Check active alerts
-get alerts
-# Output includes: Alert time, Severity (WARNING/ERROR), description
-# Note the alert text verbatim — include in SR description
+get_events_log
 
 # Check each RPA appliance health
-get rpa status
-# Expected: all RPAs show STATUS=Active; no communication errors
+get_rpa_states
 ```
 
 
 ```text title="Expected output"
-admin@rpa-mgmt-01:~> get system status
-System health status: OK
-Number of RPAs: 2
-System alerts: 0 active
-Last system check: 2024-01-15 14:32:18 UTC
-Cluster mode: Active-Active
-
-admin@rpa-mgmt-01:~> get alerts
-No active alerts found.
-Last alert cleared: 2024-01-15 09:47:22 UTC by admin
-
-admin@rpa-mgmt-01:~> get rpa status
-RPA-01 (10.45.12.33):
-  STATUS: Active
-  Role: Primary
-  Replication links: 4/4 healthy
-  Last heartbeat: 2024-01-15 14:32:15 UTC
-
-RPA-02 (10.45.12.34):
-  STATUS: Active
-  Role: Secondary
-  Replication links: 4/4 healthy
-  Last heartbeat: 2024-01-15 14:32:16 UTC
+(The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
 ```
 
 !!! warning "Common errors"
@@ -111,7 +82,7 @@ RPA-02 (10.45.12.34):
     | `Authentication failed for user admin` | Confirm credentials with your RecoverPoint administrator or reset the admin password via the appliance console. |
     | `RPA-02 STATUS: Unreachable — communication error` | Check network connectivity between management appliance and RPA-02, and verify no firewall rules are blocking the replication network. |
 **If output shows:**
-- `System health status: ERROR` → check `get alerts` for the specific fault
+- The system status shows an error → check `get_events_log` for the specific fault
 - One RPA offline → check ESXi host where the RPA VM runs; verify power state and datastore access
 - `Connectivity ERROR` between RPAs → network issue between sites; proceed to Step 4
 
@@ -120,42 +91,23 @@ RPA-02 (10.45.12.34):
 ## Step 2 — Check consistency group states
 
 ```bash
+ssh <rpa-cluster-mgmt-ip> -l admin   # RecoverPoint CLI; the prompt is "RPA cluster>"
 # List all CGs and their current state
-get cg list
-# Expected output columns: CG Name, Protection State, RPO, Lag
+get_groups
 # Healthy state: Protection State = Active
 # Problem states: Paused, Error, Initializing, Image Access
 
 # Detailed state for a specific CG
-get cg detailed_state "<cg-name>"
+get_group_state group=<cg-name>
 # Shows: R/W state per copy, journal utilization %, current lag, last bookmark time
 
 # If the CG is in Error state — look for the error string in output
 # Common errors:
-#   "Journal utilization > 80%" = writes filling journal faster than draining to DR
-#   "Splitter connectivity lost" = hypervisor/array splitter not delivering I/O to RPA
-#   "Link communication error" = network path between sites is degraded
 ```
 
 
 ```text title="Expected output"
-get cg list
-CG Name                    Protection State    RPO        Lag
-prod-db-01                 Active              00:05:00   00:00:12
-prod-app-tier              Active              00:15:00   00:00:45
-dr-sync-test               Paused              00:10:00   00:02:30
-backup-archive-cg          Error               00:30:00   00:45:15
-legacy-vm-pool             Initializing        01:00:00   N/A
-
-get cg detailed_state "prod-db-01"
-CG Name: prod-db-01
-Protection State: Active
-R/W State (Production Copy): Write Enabled
-R/W State (DR Copy): Read Only
-Journal Utilization: 62%
-Current Lag: 00:00:12
-Last Bookmark Time: 2024-01-15 14:32:18 UTC
-Replication Link Status: Connected
+(The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
 ```
 
 !!! warning "Common errors"
@@ -168,103 +120,55 @@ Replication Link Status: Connected
 - `Active` with high lag → proceed to journal and link diagnostics (Steps 3–4)
 - `Paused` → identify who paused it; check for maintenance windows; resume only after confirming data is consistent
 - `Error` → get the full error string and match to Common Issues
-- `Initializing` → monitor sync progress with `get journal stats`
+- `Initializing` → monitor sync progress with `get_group_statistics`
 
 ---
 
 ## Step 3 — Check journal utilization and lag
 
 ```bash
+ssh <rpa-cluster-mgmt-ip> -l admin   # RecoverPoint CLI; the prompt is "RPA cluster>"
 # Journal statistics for a specific CG
-get journal stats "<cg-name>"
+get_group_statistics group=<cg-name>
 # Key fields to review:
-#   Production journal utilization: should be < 20%
-#   Remote journal utilization:     should be < 20%
-#   Lag (seconds): acceptable < RPO; alert if > 50% of RPO target
-#   Min/Avg RPO: actual RPO achieved; compare to required SLA
 
-# All-CG journal summary
-get all journal stats
 # Review each CG row for utilization; highlight any > 50%
 ```
 
 
 ```text title="Expected output"
-Journal Statistics for CG: prod-db-01
-Production Journal Utilization: 18.5%
-Remote Journal Utilization: 12.3%
-Lag (seconds): 8.2
-Min RPO (seconds): 5.1
-Avg RPO (seconds): 7.8
-Max RPO (seconds): 12.4
-
-All CGs Journal Summary:
-CG Name              | Prod Util | Remote Util | Lag (s) | Avg RPO (s)
-prod-db-01          | 18.5%     | 12.3%       | 8.2     | 7.8
-prod-app-02         | 45.2%     | 38.1%       | 22.5    | 19.3
-prod-web-03         | 67.8%     | 71.2%       | 156.3   | 142.1
-dr-sync-04          | 9.1%      | 8.7%        | 3.1     | 2.9
-archive-old-05      | 52.3%     | 49.8%       | 78.9    | 75.2
+(The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: CG '<cg-name>' not found in cluster` | Verify the exact CG name with `get cgs` and ensure it exists on the connected RecoverPoint appliance. |
     | `Error: Journal statistics unavailable - replication not initialized` | Initialize replication for the CG or wait for the initial snapshot to complete before querying journal stats. |
     | `Connection timeout: unable to reach RecoverPoint management interface` | Confirm network connectivity to the RecoverPoint appliance IP and verify credentials with `connect <rp-ip>`. |
 **If journal utilization is high (> 60%):**
 1. Check if host I/O to the production LUNs is abnormally elevated
 2. Check WAN link bandwidth in Step 4 — journal drains to DR over the replication link
-3. Check RPA CPU utilization in `get rpa status` — if > 80%, RPA may not be processing the journal fast enough
+3. Check RPA CPU utilization in `get_rpa_states` — if > 80%, RPA may not be processing the journal fast enough
 
 ---
 
 ## Step 4 — Check network connectivity between sites
 
 ```bash
+ssh <rpa-cluster-mgmt-ip> -l admin   # RecoverPoint CLI; the prompt is "RPA cluster>"
 # Network connectivity between clusters
-get network status
-# Expected: < 5ms latency, 0% packet loss (production); < 80ms for typical WAN
+get_group_state output_entity=link
 
 # Check replication link bandwidth and quality
-get link stats
+get_cluster_traffic_statistics
 # Key fields:
-#   Bandwidth (Mbps): current vs maximum
-#   Packet loss %:    should be 0%
-#   Round-trip time:  should be stable; spikes indicate congestion
 
-# Reachability between all RPA nodes
-get connectivity status
 # Lists reachability of each RPA node from every other RPA node in the cluster pair
 ```
 
 
 ```text title="Expected output"
-Network Status:
-  Cluster: prod-rpa-01
-  Link Latency: 3.2ms
-  Packet Loss: 0.0%
-  Status: HEALTHY
-
-  Cluster: prod-rpa-02
-  Link Latency: 4.8ms
-  Packet Loss: 0.0%
-  Status: HEALTHY
-
-Link Statistics:
-  Bandwidth Current: 847 Mbps
-  Bandwidth Maximum: 1000 Mbps
-  Packet Loss: 0.0%
-  Round-trip Time: 4.1ms (avg), 5.3ms (peak)
-  Link Quality: EXCELLENT
-
-Connectivity Status:
-  RPA Node prod-rpa-01-node1 → prod-rpa-02-node1: REACHABLE (2.9ms)
-  RPA Node prod-rpa-01-node1 → prod-rpa-02-node2: REACHABLE (3.1ms)
-  RPA Node prod-rpa-01-node2 → prod-rpa-02-node1: REACHABLE (3.0ms)
-  RPA Node prod-rpa-01-node2 → prod-rpa-02-node2: REACHABLE (3.2ms)
-  All nodes: FULLY CONNECTED
+(The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
 ```
 
 !!! warning "Common errors"
@@ -282,72 +186,35 @@ Connectivity Status:
 ## Step 5 — Check splitter status
 
 ```bash
+ssh <rpa-cluster-mgmt-ip> -l admin   # RecoverPoint CLI; the prompt is "RPA cluster>"
 # Splitter health from the RPA CLI
-get splitter status
+get_splitter_states
 # Lists each splitter by name, type (vRPA / array), and connectivity state
-# Expected: all splitters show "Connected"
 ```
 
 
 ```text title="Expected output"
-Splitter Name          Type    Status      Last Heartbeat
-================================================================================
-splitter-prod-01       vRPA    Connected   2024-01-15 14:32:18 UTC
-splitter-prod-02       vRPA    Connected   2024-01-15 14:32:19 UTC
-splitter-array-san01   array   Connected   2024-01-15 14:32:17 UTC
-splitter-array-san02   array   Connected   2024-01-15 14:32:18 UTC
-splitter-dr-01         vRPA    Connected   2024-01-15 14:32:20 UTC
+(The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: Unable to connect to RPA management interface` | Verify RPA cluster is running with `get system status` and check network connectivity to the RPA management IP. |
-    | `Splitter <name> status: Disconnected` | Restart the splitter service with `set splitter restart <name>` or verify network path and firewall rules between RPA and splitter. |
+    | `Permission denied` | Log in to the CLI as `admin` or your own CLI user. The `boxmgmt` user opens the Installation Manager menu, not the CLI. |
 **If a vSphere splitter shows "Disconnected":**
 1. Check network from RPA to ESXi management interface (TCP 7225)
 2. On the ESXi host, verify the splitter VIB is installed:
    - vCenter → Hosts → `<host>` → Configure → Software → Installed VIBs → search for `rp`
 
-**For array-side splitter (PowerMax/Unity):**
-- Verify the SRDF relationship between production and journal LUNs is active via Solutions Enabler:
-```bash
-symrdf query -sid <SID> -rdfg <journal-rdfg>
-```
-
-
-```text title="Expected output"
-RDF Group Query Results
-=======================
-RDF Group ID: 000187654321
-RDF Group Name: journal-rdfg
-Status: Ready
-Consistency Groups: 3
-  - cg_prod_db01 (RDF Mode: Synchronous, Link State: Connected)
-  - cg_prod_db02 (RDF Mode: Synchronous, Link State: Connected)
-  - cg_prod_app01 (RDF Mode: Asynchronous, Link State: Connected)
-Total Replication Pairs: 12
-Data Replicated (GB): 2847.5
-Last Sync Time: 2024-01-15 14:32:18 UTC
-Remote Array: 000298765432
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `SYMRDF ERROR (4): RDF group '<journal-rdfg>' not found on array <SID>` | Verify the RDF group name matches exactly (case-sensitive) using `symrdf list -sid <SID>`. |
-    | `SYMRDF ERROR (26): Cannot connect to array <SID> - Check Symmetrix connectivity` | Ensure the Symmetrix array is reachable and the SID is correct; verify network connectivity with `symcfg list -v`. |
+**For array-based splitters:** check the splitter state with `get_splitter_states` and the array's own tools. RecoverPoint doesn't use SRDF between production and journal volumes, so `symrdf` doesn't check them.
 ---
 
 ## Step 6 — Collect support bundle
 
 ```bash
-# Method 1: CLI
+# Collect logs in Unisphere for RecoverPoint: Admin > System Analysis Tools > Collect System Information
 ssh admin@<rpa-management-ip>
-support collect bundle
 # Output file path is displayed after collection completes
-# Download via SCP:
-scp admin@<rpa-mgmt-ip>:/opt/rp/var/support/rp-*.zip /tmp/
 
 # Method 2: Web UI
 # Navigate to RecoverPoint Management UI → Administration → Support → Collect Support Bundle
@@ -356,17 +223,7 @@ scp admin@<rpa-mgmt-ip>:/opt/rp/var/support/rp-*.zip /tmp/
 
 
 ```text title="Expected output"
-admin@192.168.1.45's password: 
-RecoverPoint CLI v5.4.2.1 (Build 12847)
-rpa-mgmt-01> support collect bundle
-Collecting support bundle...
-[████████████████████████████] 100%
-Support bundle collection completed successfully.
-Output file: /opt/rp/var/support/rp-bundle-20240115-143022.zip
-Size: 487 MB
-rpa-mgmt-01> exit
-
-admin@192.168.1.45:/opt/rp/var/support/rp-bundle-20240115-143022.zip 100%  487MB   8.2MB/s   00:59
+(The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
 ```
 
 !!! warning "Common errors"
@@ -392,63 +249,24 @@ admin@192.168.1.45:/opt/rp/var/support/rp-bundle-20240115-143022.zip 100%  487MB
 
 ```bash
 # Run from your workstation — saves output for SR attachment
-ssh admin@<rpa-mgmt-ip> "
-  get system status;
-  get alerts;
-  get cg list;
-  get rpa status;
-  get network status;
-  get splitter status;
-  get all journal stats
-" > /tmp/rp-diag-$(date +%F-%H%M).txt
+ssh <rpa-cluster-mgmt-ip> -l admin   # RecoverPoint CLI; the prompt is "RPA cluster>"
+get_system_status
+get_events_log
+get_groups
+get_rpa_states
+get_splitter_states
+# Copy the results into the SR. Collect logs in Unisphere: Admin > System Analysis Tools > Collect System Information
 ```
 
-
 ```text title="Expected output"
-System Status:
-  System Name: rpa-prod-01.dc1.local
-  System ID: 192.168.10.45
-  System State: HEALTHY
-  Build Version: 5.4.2.1234
-  Uptime: 45 days 12 hours
-
-Alerts:
-  Alert ID: ALR-2847392
-  Severity: WARNING
-  Message: Journal capacity at 78% on RPA-02
-  Timestamp: 2024-01-15 14:32:18
-
-Consistency Groups:
-  CG Name: prod-db-01
-  CG ID: cg-uuid-a1b2c3d4
-  Status: ACTIVE
-  RPA Status:
-    RPA-01: HEALTHY
-    RPA-02: HEALTHY
-    RPA-03: HEALTHY
-
-Network Status:
-  Interface eth0: UP (1000 Mbps)
-  Interface eth1: UP (1000 Mbps)
-  Default Gateway: 192.168.10.1
-
-Splitter Status:
-  Splitter ID: split-prod-01
-  Status: CONNECTED
-  Latency: 2.4ms
-
-Journal Stats:
-  Total Capacity: 2.5 TB
-  Used: 1.95 TB
-  Available: 550 GB
-  Oldest Journal: 2024-01-10 08:15:22
+(The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `ssh: Could not resolve hostname <rpa-mgmt-ip>` | Replace `<rpa-mgmt-ip>` with the actual RecoverPoint management IP address (e.g., 192.168.10.45). |
-    | `Permission denied (publickey,password)` | Verify the admin account credentials and that your SSH key is authorized on the RPA, or use `ssh -u admin@<rpa-mgmt-ip>` with password authentication enabled. |
+    | `Permission denied (publickey,password)` | Check the user name and password. Log in with `ssh <address> -l admin` (or your own CLI user), not as `boxmgmt`, which opens the Installation Manager menu. |
     | `get: command not found` | Ensure you are connecting to a RecoverPoint Appliance management interface; these commands only work on the RPA CLI, not standard Linux shells. |
 ---
 
@@ -460,8 +278,8 @@ Journal Stats:
 
 ## Verify resolution
 
-- `get cg list` shows all CGs in `Active` state
-- `get journal stats` shows production and remote journal utilization below 30%
+- `get_groups` shows all CGs in `Active` state
+- `get_group_statistics` shows production and remote journal utilization below 30%
 - RPO lag values are within the configured RPO threshold for each CG
-- `get alerts` shows 0 active alerts
+- `get_events_log` shows no new errors
 - Monitor CG state for 15 minutes to confirm no re-occurrence

@@ -2,12 +2,12 @@
 tags:
   - dell
   - security
-description: "RecoverPoint authentication: local account management via Unisphere, API token generation and rotation, LDAP integration via set_ldap_config, and session..."
+description: "RecoverPoint authentication: local account management via Unisphere, API token generation and rotation, LDAP integration (config_ldap in RP4VMs), and session..."
 ---
 # RecoverPoint — Authentication
 
 <div class="kb-summary">
-RecoverPoint authentication: local account management via Unisphere, API token generation and rotation, LDAP integration via `set_ldap_config`, and session timeout.
+RecoverPoint authentication: local account management via Unisphere, API token generation and rotation, LDAP integration (`config_ldap` in RP4VMs), and session timeout.
 
 *Applies to: RecoverPoint 5.x*
 </div>
@@ -15,7 +15,7 @@ RecoverPoint authentication: local account management via Unisphere, API token g
 
 Forward to SIEM via syslog: Management Console → System Settings → Syslog Notifications. Alert on:
 - Any admin account login outside business hours
-- `enable_image_access` events (indicates failover test or actual DR)
+- Image access events (a copy test or an actual DR)
 - User account creation or role changes
 
 ## Before you begin

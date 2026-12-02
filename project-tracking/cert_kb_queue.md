@@ -7373,6 +7373,7 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
     Configuration Guide), REST API content (needs its guide), Gen 3 models, exam pages
     (Phase C: thin clones, quotas, NDMP, vMotion) and the 4.3.0.0 known issues.
 - [ ] storage/products/dell/recoverpoint
+  - Pass 1 (2026-12-02, rp1): 10 pages, invented CLI -> RP4VMs 6.0.3 CLI commands / Unisphere steps, versions, Check 73 rules. OPEN (rp2): operations/install-upgrade.md, operations/scripts.md, rest of operations/procedures.md (invented 'group ... --gname' dialect, failover/failback via CLI), release-notes table, faq 5.3.x.
 - [x] storage/products/dell/srdf-a
   - B1 (2026-11-30): read and replaced all 27 pages using the Solutions Enabler 10.4 SRDF
     Family CLI guide (April 2026, Rev. 01, the user's PDF; the parts used) and general

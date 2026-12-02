@@ -154,24 +154,10 @@ If network settings were not provided via OVF properties:
 
 ### Step 3 — Set Hostname
 
-Each RPA must have a unique, DNS-resolvable hostname.
+Each RPA must have a unique, DNS-resolvable hostname. Set it during deployment, in the Deployment Manager or the
+Installation Manager (log in to the RPA as `boxmgmt`), as Dell's installation guide for your version describes.
+The `set_hostname` command that was here isn't in Dell's guides.
 
-```bash
-set_hostname rpa1.site1.corp.local
-```
-
-
-```text title="Expected output"
-Setting hostname to rpa1.site1.corp.local...
-Hostname updated successfully.
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `command not found: set_hostname` | Verify the RecoverPoint deployment script is sourced or use the full path to the set_hostname function. |
-    | `Permission denied` | Run the command with sudo or as root: `sudo set_hostname rpa1.site1.corp.local`. |
 Confirm forward and reverse DNS resolves correctly before proceeding.
 
 ### Step 4 — Configure NTP

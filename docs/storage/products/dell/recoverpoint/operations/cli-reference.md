@@ -2,12 +2,12 @@
 tags:
   - dell
   - operations
-description: "RecoverPoint CLI reference: get_all_rpas, get_rp_system_settings, fail_over_group, test_links, get_journal_full_percentage, and set_rp_volume commands."
+description: "RecoverPoint CLI reference: connect to the CLI, check groups and RPAs, image access commands, and the REST API."
 ---
 # RecoverPoint CLI Reference
 
 <div class="kb-summary">
-RecoverPoint CLI reference: `get_all_rpas`, `get_rp_system_settings`, `fail_over_group`, `test_links`, `get_journal_full_percentage`, and `set_rp_volume` commands.
+RecoverPoint CLI reference: connect to the CLI, check groups and RPAs, image access commands, and the REST API.
 
 *Applies to: RecoverPoint 5.x*
 </div>
@@ -30,7 +30,8 @@ RecoverPoint management interfaces:
 
 | Interface | Access | Purpose | When to use |
 |---|---|---|---|
-| `boxmgmt` CLI | SSH to RPA appliance | Menu-driven system management | On-call triage; image access; manual failover |
+| RecoverPoint CLI | `ssh <cluster-mgmt-ip> -l admin` | Status, group and image commands | On-call triage; scripted checks |
+| Installation Manager | Log in to an RPA as `boxmgmt` | Menu for RPA install, network and cluster settings | Install, RPA replacement, cluster changes |
 | RPAPI REST | HTTPS to cluster IP | Automation, CG control, status | Scripted DR tests; monitoring integrations |
 | Unisphere for RecoverPoint | Web UI | GUI management | Configuration, visual health checks |
 
@@ -41,87 +42,47 @@ RecoverPoint management interfaces:
 
 ### Image Access (CG Operations)
 
-Image access enables read/write access to a point-in-time copy at the DR site.
+Image access gives a host read/write access to a point in time of a copy at the DR site. **Start it from Unisphere for
+RecoverPoint (classic) or the vSphere plugin's Test a Copy wizard (RP4VMs).** The commands below are from Dell's RP4VMs
+6.0.3 CLI Reference Guide. Check the CLI guide for your product and version before you use them. The menu commands that
+were here (`enable image access`, `test failover`, `groups suspend`) aren't in Dell's guides.
 
 ```bash
-# Enable image access for a CG (DR copy — read/write, virtual access)
-boxmgmt> enable image access
-  → Select CG: <cg_name>
-  → Select copy: DR_Copy
-  → Select image: <point-in-time-timestamp>
-  → Access type: Virtual (no data movement) or Logged (allows writes, tracked)
+ssh <cluster-mgmt-ip> -l admin   # RecoverPoint CLI; the prompt is "RPA cluster>"
 
-# Disable image access (return to normal replication)
-boxmgmt> disable image access
-  → Select CG: <cg_name>
+# State of a group, its copies and its links
+get_group_state group=<cg_name>
 
-# Test failover (non-disruptive validation — accesses a snapshot without impacting replication)
-boxmgmt> test failover
-  → Select CG: <cg_name>
-  → Confirm: yes
+# Points in time (snapshots) at a copy
+get_images group=<cg_name> copy=<copy_name>
 
-# Group suspend (pause replication for maintenance)
-boxmgmt> groups suspend
-  → Select CG or all
+# Change the mode of the image that is already being accessed
+set_image_access_mode group=<cg_name> copy=<copy_name> mode=virtual_with_roll
 
-# Group resume (resume replication)
-boxmgmt> groups resume
-  → Select CG or all
+# Stop image access and resume distribution to the copy
+disable_image_access group=<cg_name> copy=<copy_name>
+
+# Pause and restart transfer to a copy (maintenance)
+pause_transfer group=<cg_name> copy=<copy_name>
+start_transfer group=<cg_name> copy=<copy_name>
 ```
 
-
 ```text title="Expected output"
-RecoverPoint Management Console v5.4.2
-Connected to: rp-appliance-01.corp.local (192.168.10.45)
-
-Enable Image Access
-  CG Name: Production_DB_CG
-  Copy: DR_Copy
-  Available images (last 10):
-    2024-01-15 14:32:15 UTC
-    2024-01-15 13:45:22 UTC
-    2024-01-15 12:18:09 UTC
-    2024-01-15 11:02:44 UTC
-    2024-01-15 09:55:31 UTC
-  Selected image: 2024-01-15 14:32:15 UTC
-  Access type: Virtual
-  Status: Image access ENABLED for DR_Copy
-  Virtual access point: /mnt/rp_virtual_access_prod_db_cg_20240115
-
-Disable Image Access
-  CG Name: Production_DB_CG
-  Status: Image access DISABLED
-  Replication resumed to normal state
-
-Test Failover
-  CG Name: Production_DB_CG
-  Test failover initiated
-  Snapshot created: rp-snapshot-7f3a2c91-e4d2-11ee-b712-0050569e1234
-  Test environment accessible at: 192.168.20.78
-  Test failover status: RUNNING (non-disruptive)
-
-Group Suspend
-  Suspending CG: Production_DB_CG
-  Replication paused
-  RPO impact: PAUSED (no new data being replicated)
-  Suspension time: 2024-01-15 15:22:33 UTC
-
-Group Resume
-  Resuming CG: Production_DB_CG
-  Replication resumed
-  Catch-up in progress: 2.3 GB remaining
-  ETA to consistency: 3 minutes 45 seconds
+(The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: CG 'Production_DB_CG' is in FAILED state — image access cannot be enabled` | Check replication link status with `boxmgmt> groups status` and resolve connectivity issues before retrying. |
-    | `Error: Copy 'DR_Copy' has no valid images available for the selected timeframe` | Verify retention policy settings and ensure the copy has completed at least one full synchronization cycle. |
-    | `Error: Cannot suspend CG — test failover currently in progress` | Wait for the test failover to complete or abort it with `boxmgmt> test failover abort` before suspending. |
+    | `Permission denied` | Log in to the CLI as `admin` or your own CLI user. The `boxmgmt` user opens the Installation Manager menu, not the CLI. |
+    | No images listed for the copy | Check the copy's protection window and that the group has finished its first initialization. |
 ---
 
 ## RPAPI REST
+
+!!! warning "Check every REST call against Dell's REST API reference"
+    The paths below follow the `/fapi/rest/<version>` pattern, but they haven't been checked against Dell's RecoverPoint
+    REST API reference. Check each call in the reference for your version, and test it on a non-production system first.
 
 Base URL: `https://<cluster-mgmt-ip>/fapi/rest/5_1`  
 Authentication: HTTP Basic (admin credentials).

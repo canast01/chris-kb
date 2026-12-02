@@ -152,14 +152,13 @@ disableImageAccess -> confirmActive
 ![Post-Failover Validation](../../../../../assets/recoverpoint-proc-post-failover-validation.svg)
 
 ```bash
+ssh <rpa-cluster-mgmt-ip> -l admin   # RecoverPoint CLI; the prompt is "RPA cluster>"
 # Confirm DR copy is now in production role
 groups status detail
 
 # Confirm no stale image access sessions
 groups status | grep -i "image access"
 
-# Check journal state at new production site
-journals list
 
 # Check for any active alarms
 alarms list
@@ -167,28 +166,7 @@ alarms list
 
 
 ```text title="Expected output"
-Production RPA Group Status:
-  Group ID: 7a3f8c2e-91b4-4d2a-b6f1-2c5e9d1a4b7f
-  Role: Production
-  Status: Online
-  Replication Status: Healthy
-  Last Consistency Point: 2024-01-15 14:32:18 UTC
-  Copy Count: 3
-
-Image Access Sessions:
-  (no active sessions)
-
-Journal Status:
-  Journal ID: jnl-prod-01
-  State: Active
-  Used Capacity: 67.3%
-  Oldest Consistency Point: 2024-01-15 08:15:22 UTC
-  Journal ID: jnl-prod-02
-  State: Active
-  Used Capacity: 54.8%
-
-Active Alarms:
-  (no alarms)
+(The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
 ```
 
 !!! warning "Common errors"
@@ -386,6 +364,7 @@ HR_Systems                 ACTIVE         CONSISTENT     2024-01-15 06:13:45 UTC
 ![Post-Recovery Validation](../../../../../assets/recoverpoint-proc-post-recovery-validation.svg)
 
 ```bash
+ssh <rpa-cluster-mgmt-ip> -l admin   # RecoverPoint CLI; the prompt is "RPA cluster>"
 # Confirm no image access sessions remain active
 groups status | grep -i "image"
 
@@ -395,8 +374,6 @@ groups status detail
 # Confirm RPO is back within SLA
 group status --gname <cg_name>
 
-# Confirm journal utilization has returned to normal
-journals list
 
 # Confirm no active alarms
 alarms list
@@ -404,32 +381,7 @@ alarms list
 
 
 ```text title="Expected output"
-IMAGE_ACCESS_SESSIONS: 0 active sessions
-IMAGE_ACCESS_SESSIONS: 0 pending sessions
-
-Group Name: production-db-cg
-Status: ACTIVE
-Replication Status: IN_SYNC
-Last Consistency Point: 2024-01-15 14:32:18 UTC
-RPO: 45 seconds
-Throughput: 2.3 GB/s
-
-Group Name: production-db-cg
-Status: ACTIVE
-Current RPO: 45 seconds
-SLA Target RPO: 300 seconds
-Replication Health: HEALTHY
-
-Journal Name: journal-01
-Utilization: 62%
-Available Space: 18.5 GB
-Journal Name: journal-02
-Utilization: 58%
-Available Space: 19.2 GB
-
-Alarm Count: 0
-No active alarms detected
-Last Check: 2024-01-15 14:35:42 UTC
+(The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
 ```
 
 !!! warning "Common errors"
@@ -452,28 +404,15 @@ Last Check: 2024-01-15 14:35:42 UTC
 
 ## Add Volumes to a Consistency Group
 
-Use the RecoverPoint CLI to add new volumes to an existing consistency group:
+In RecoverPoint (classic), a volume joins a group as a replication set. Dell's Administrator's Guide does this in
+Unisphere for RecoverPoint:
 
-```bash
-add_volumes_to_group -g <cg-name> -v <volume-id>
-```
+1. Select **Protection > Manage Protection**.
+2. In the left pane, select the consistency group.
+3. Select the **Replication Sets** tab and click **Add Replication Sets**, then follow the wizard.
 
+The `add_volumes_to_group` command that was here isn't in Dell's guides.
 
-```text title="Expected output"
-Adding volumes to consistency group 'prod-db-cg'...
-Volume ID: vol-0a7f2c9e1b3d5f8g added successfully
-Consistency group 'prod-db-cg' updated
-Current group members: 8 volumes
-Replication status: ACTIVE
-Last sync: 2024-01-15 14:32:18 UTC
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Consistency group 'prod-db-cg' not found` | Verify the consistency group name with `list_consistency_groups` and use the exact name in the `-g` parameter. |
-    | `Error: Volume vol-0a7f2c9e1b3d5f8g is already a member of group 'backup-cg'` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-    | `Error: Cannot add volume to group during active replication` | Wait for the current replication cycle to complete or pause replication with `pause_replication -g <cg-name>` before adding volumes. |
 After adding volumes, verify the CG protection status to confirm the new volumes are being replicated:
 
 ```bash
