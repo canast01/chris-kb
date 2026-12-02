@@ -90,8 +90,10 @@ VNI                 : 5001
     | `error: unknown command 'get'` | Ensure you are in the NSX Manager CLI context; if using a shell script, prefix with `nsxcli` or connect to NSX Manager first via SSH. |
     | `error: logical-switch not found` | Verify the logical switch ID exists by running `list logical-switches` first to confirm the correct ID. |
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Segment ports (Policy API)
-curl -sk -u 'admin:password' \
+curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/policy/api/v1/infra/segments/<segment-id>/ports"
 ```
 
@@ -118,13 +120,15 @@ Creates or updates a T1 gateway and configures route advertisement so that conne
 5. Optionally apply a DNS and DHCP profile.
 
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Verify existing route advertisement config (route_advertisement_types field)
-curl -sk -u 'admin:password' \
+curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/policy/api/v1/infra/tier-1s/<t1-id>"
 
 # Enable TIER1_CONNECTED (PATCH replaces the whole route_advertisement_types list,
 # so include every type you want advertised)
-curl -sk -u 'admin:password' \
+curl -s --cacert "$CA" -u admin \
   -X PATCH \
   -H "Content-Type: application/json" \
   -d '{
@@ -142,7 +146,7 @@ Output varies by environment; see the NSX 9.1 REST API reference: https://develo
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"error_code":401,"error_message":"Unauthorized"}` | Verify NSX Manager credentials and ensure the admin user has API access permissions. |
-    | `{"error_code":404,"error_message":"The Tier-1 <t1-id> was not found"}` | Confirm the Tier-1 gateway ID exists by running `curl -sk -u 'admin:password' "https://<nsx-manager>/policy/api/v1/infra/tier-1s"` to list available gateways. |
+    | `{"error_code":404,"error_message":"The Tier-1 <t1-id> was not found"}` | Confirm the Tier-1 gateway ID exists by running `curl -s --cacert "$CA" -u admin "https://<nsx-manager>/policy/api/v1/infra/tier-1s"` to list available gateways. |
 ---
 
 ## Configure a T0 Gateway (BGP Peering)
@@ -156,8 +160,12 @@ Adds or updates a BGP neighbor on the T0 gateway so NSX can exchange routes with
 5. Verify BGP state from the Edge node CLI.
 
 ```bash
-# Via Policy API
-curl -sk -u 'admin:password' \
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
+# Via Policy API. This changes BGP peering on a live Tier-0 gateway: get change approval and a
+# maintenance window. A wrong neighbor, AS number or key can drop routes. Replace <bgp-md5-key>
+# with the agreed key and keep it out of saved files and tickets
+curl -s --cacert "$CA" -u admin \
   -X PATCH \
   -H "Content-Type: application/json" \
   -d '{
@@ -169,7 +177,7 @@ curl -sk -u 'admin:password' \
       "interval": 500,
       "multiple": 3
     },
-    "password": "bgp-md5-key"
+    "password": "<bgp-md5-key>"
   }' \
   "https://<nsx-manager>/policy/api/v1/infra/tier-0s/<t0-id>/locale-services/default/bgp/neighbors/tor-02"
 ```
@@ -187,7 +195,7 @@ curl -sk -u 'admin:password' \
     "interval": 500,
     "multiple": 3
   },
-  "password": "bgp-md5-key",
+  "password": "<bgp-md5-key>"
   "_create_time": 1672531200000,
   "_last_modified_time": 1672617600000,
   "_system_owned": false,
@@ -199,7 +207,7 @@ curl -sk -u 'admin:password' \
     | Error | Fix |
     |---|---|
     | `{"error_code":403,"error_message":"User does not have permission to modify BGP configuration"}` | Ensure the admin user has the NSX-T Policy Admin or equivalent role assigned. |
-    | `{"error_code":404,"error_message":"Tier-0 <t0-id> not found"}` | Replace `<t0-id>` with the actual Tier-0 gateway ID (verify with `curl -sk -u 'admin:password' https://<nsx-manager>/policy/api/v1/infra/tier-0s`). |
+    | `{"error_code":404,"error_message":"Tier-0 <t0-id> not found"}` | Replace `<t0-id>` with the actual Tier-0 gateway ID (verify with `curl -s --cacert "$CA" -u admin https://<nsx-manager>/policy/api/v1/infra/tier-0s`). |
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
 ```bash
 vrf <tier0-vrf>
@@ -273,7 +281,9 @@ Creates a new Distributed Firewall security policy container. Policies group rel
 4. Publish to push to the dataplane.
 
 ```bash
-curl -sk -u 'admin:password' \
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
+curl -s --cacert "$CA" -u admin \
   -X PATCH \
   -H "Content-Type: application/json" \
   -d '{
@@ -326,7 +336,9 @@ Adds a firewall rule to an existing security policy. Run when opening a new appl
 5. Publish changes.
 
 ```bash
-curl -sk -u 'admin:password' \
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
+curl -s --cacert "$CA" -u admin \
   -X PATCH \
   -H "Content-Type: application/json" \
   -d '{
@@ -376,7 +388,9 @@ curl -sk -u 'admin:password' \
 After adding rules, publish the policy:
 
 ```bash
-curl -sk -u 'admin:password' \
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
+curl -s --cacert "$CA" -u admin \
   -X POST \
   "https://<nsx-manager>/policy/api/v1/infra/domains/default/security-policies/policy-web-tier?action=revise"
 ```
@@ -439,7 +453,9 @@ Removes a specific firewall rule from a security policy. Run when a rule is no l
 To see which rules remain, **then test access separately**:
 
 ```bash
-curl -sk -u 'admin:password' \
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
+curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/policy/api/v1/infra/domains/default/security-policies/<policy-id>/rules" | \
   python3 -c "import sys,json; [print(r['id'], r['display_name']) for r in json.load(sys.stdin)['results']]"
 ```
@@ -460,7 +476,7 @@ default-drop Default Drop Rule
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (7) Failed to connect to <nsx-manager> port 443: Connection refused` | Verify the NSX Manager hostname/IP is correct and reachable on port 443 using `ping` or `nc -zv`. |
-    | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1` | Confirm authentication credentials are correct and the policy ID exists by testing with `curl -sk -u 'admin:password' "https://<nsx-manager>/policy/api/v1/infra/domains/default/security-policies" | head -20`. |
+    | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1` | Confirm authentication credentials are correct and the policy ID exists by testing with `curl -s --cacert "$CA" -u admin "https://<nsx-manager>/policy/api/v1/infra/domains/default/security-policies" | head -20`. |
 ---
 
 ## Create a Security Group (Tag-Based)
@@ -472,8 +488,10 @@ Creates a dynamic security group whose membership is determined by NSX tags appl
 3. Create the group with a tag-based membership condition.
 
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Via API — create a group by tag
-curl -sk -u 'admin:password' \
+curl -s --cacert "$CA" -u admin \
   -X PATCH \
   -H "Content-Type: application/json" \
   -d '{
@@ -526,7 +544,9 @@ curl -sk -u 'admin:password' \
 Verify membership after tagging VMs:
 
 ```bash
-curl -sk -u 'admin:password' \
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
+curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/policy/api/v1/infra/domains/default/groups/sg-web-tier/members/virtual-machines"
 ```
 
@@ -594,7 +614,9 @@ New-TagAssignment -Tag (Get-Tag -Name "app-tier") -Entity $vm
 **NSX Fabric API method** (requires the VM MoRef ID, e.g. `vm-123`):
 
 ```bash
-curl -sk -u 'admin:password' \
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
+curl -s --cacert "$CA" -u admin \
   -X POST \
   -H "Content-Type: application/json" \
   -d '{
@@ -632,7 +654,9 @@ curl -sk -u 'admin:password' \
 After tagging, verify the VM appears in the target group:
 
 ```bash
-curl -sk -u 'admin:password' \
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
+curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/policy/api/v1/infra/domains/default/groups/sg-app-tier/members/virtual-machines"
 ```
 
@@ -724,8 +748,10 @@ curl -v https://<dest-vm-ip>/
 For automated traceflow via API:
 
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Policy API: create (PUT) a traceflow from a segment port
-curl -sk -u 'admin:password' \
+curl -s --cacert "$CA" -u admin \
   -X PUT \
   -H "Content-Type: application/json" \
   -d '{
@@ -740,7 +766,7 @@ curl -sk -u 'admin:password' \
   "https://<nsx-manager>/policy/api/v1/infra/traceflows/<traceflow-id>"
 
 # Read the hop-by-hop observations
-curl -sk -u 'admin:password' \
+curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/policy/api/v1/infra/traceflows/<traceflow-id>/observations"
 ```
 
@@ -752,7 +778,7 @@ Output varies by environment; see the NSX 9.1 REST API reference: https://develo
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | Invalid source port | Verify the source segment port exists by running `curl -sk -u 'admin:password' https://<nsx-manager>/policy/api/v1/infra/segments/<segment-id>/ports` and use its path. |
+    | Invalid source port | Verify the source segment port exists by running `curl -s --cacert "$CA" -u admin https://<nsx-manager>/policy/api/v1/infra/segments/<segment-id>/ports` and use its path. |
     | `{"httpStatus":401,"error_code":65507,"module_name":"common","error_message":"Invalid credentials"}` | Confirm NSX Manager admin credentials are correct and the user has API access permissions. |
 ---
 
@@ -763,7 +789,9 @@ Configures Source NAT (SNAT) or Destination NAT (DNAT) rules on a T1 or T0 gatew
 **SNAT — translate outbound traffic from a subnet to a public IP:**
 
 ```bash
-curl -sk -u 'admin:password' \
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
+curl -s --cacert "$CA" -u admin \
   -X PATCH \
   -H "Content-Type: application/json" \
   -d '{
@@ -808,12 +836,14 @@ curl -sk -u 'admin:password' \
     | Error | Fix |
     |---|---|
     | `{"error_code":403,"error_message":"User admin does not have permission to modify NAT rules"}` | Ensure the admin user has the NSX Policy Admin or equivalent role assigned in NSX Manager. |
-    | `{"error_code":404,"error_message":"Tier-1 <t1-id> not found"}` | Verify the Tier-1 gateway ID exists by running `curl -sk -u 'admin:password' https://<nsx-manager>/policy/api/v1/infra/tier-1s` and confirm the correct ID. |
+    | `{"error_code":404,"error_message":"Tier-1 <t1-id> not found"}` | Verify the Tier-1 gateway ID exists by running `curl -s --cacert "$CA" -u admin https://<nsx-manager>/policy/api/v1/infra/tier-1s` and confirm the correct ID. |
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
 **DNAT — redirect inbound traffic from a public IP to a private VM:**
 
 ```bash
-curl -sk -u 'admin:password' \
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
+curl -s --cacert "$CA" -u admin \
   -X PATCH \
   -H "Content-Type: application/json" \
   -d '{
@@ -857,7 +887,9 @@ curl -sk -u 'admin:password' \
 Verify NAT rules are active:
 
 ```bash
-curl -sk -u 'admin:password' \
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
+curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/policy/api/v1/infra/tier-1s/<t1-id>/nat/USER/nat-rules"
 ```
 
@@ -908,8 +940,10 @@ Replaces the TLS certificate presented by NSX Manager. Run when the existing cer
 4. Verify the new certificate is served.
 
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Step 1 — Generate a CSR on NSX Manager
-curl -sk -u 'admin:password' \
+curl -s --cacert "$CA" -u admin \
   -X POST \
   -H "Content-Type: application/json" \
   -d '{
@@ -962,11 +996,13 @@ curl -sk -u 'admin:password' \
     | `{"error_code":400,"error_message":"Invalid subject attributes"}` | Ensure all required subject attributes (CN, O, C) are present and use valid ISO country codes. |
     | `{"error_code":401,"error_message":"Unauthorized"}` | Verify the admin credentials are correct and the user has certificate management permissions in NSX Manager. |
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Step 2 — Import the signed certificate (PEM format)
 CERT_PEM=$(cat /path/to/signed.crt)
 KEY_PEM=$(cat /path/to/private.key)
 
-curl -sk -u 'admin:password' \
+curl -s --cacert "$CA" -u admin \
   -X POST \
   -H "Content-Type: application/json" \
   -d "{
@@ -1003,9 +1039,11 @@ curl -sk -u 'admin:password' \
     | `jq: parse error: Invalid JSON at line 1` | Ensure the certificate and key PEM files contain valid content without line breaks; use `cat -A` to check for hidden characters and re-export if needed. |
     | `{"error_code": 400, "error_message": "Invalid certificate format"}` | Verify the PEM file starts with `-----BEGIN CERTIFICATE-----` and ends with `-----END CERTIFICATE-----` with no extra whitespace or encoding issues. |
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Step 3 — Apply the certificate to the NSX Manager node
 # Obtain the certificate ID from the import response, then:
-curl -sk -u 'admin:password' \
+curl -s --cacert "$CA" -u admin \
   -X POST \
   "https://<nsx-manager>/api/v1/node/services/http?action=apply_certificate&certificate_id=<cert-id>"
 ```
@@ -1067,8 +1105,10 @@ Configures automated backups of NSX Manager configuration to an SFTP server. Run
 4. Trigger an on-demand backup to confirm the connection.
 
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Configure SFTP backup target
-curl -sk -u 'admin:password' \
+curl -s --cacert "$CA" -u admin \
   -X PUT \
   -H "Content-Type: application/json" \
   -d '{
@@ -1080,7 +1120,7 @@ curl -sk -u 'admin:password' \
     },
     "authentication": {
       "username": "nsx-backup",
-      "password": "sftp-password",
+      "password": "<sftp-password>"
       "authentication_scheme": "PASSWORD"
     },
     "inventory_summary_interval": 300
@@ -1119,8 +1159,10 @@ curl -sk -u 'admin:password' \
     | `{"httpStatus":401,"error_code":401,"module_name":"api_client","error_message":"Invalid credentials"}` | Verify the NSX Manager admin username and password are correct and the account has backup configuration privileges. |
     | `curl: (7) Failed to connect to <nsx-manager> port 443: Connection refused` | Confirm the NSX Manager hostname/IP is correct and reachable, and that the API service is running with `nsxcli -c "get service api"`. |
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Set backup schedule — daily at 02:00
-curl -sk -u 'admin:password' \
+curl -s --cacert "$CA" -u admin \
   -X PUT \
   -H "Content-Type: application/json" \
   -d '{
@@ -1160,8 +1202,10 @@ curl -sk -u 'admin:password' \
     | `{"httpStatus":"UNAUTHORIZED","error_code":401,"module_name":"common-services","error_message":"Invalid credentials"}` | Verify the admin username and password are correct and the user has backup configuration privileges. |
     | `{"httpStatus":"NOT_FOUND","error_code":404,"module_name":"api-common","error_message":"The requested resource could not be found"}` | Confirm the NSX Manager hostname/IP is correct and the cluster backups API endpoint is available on this NSX version. |
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Trigger an on-demand backup immediately
-curl -sk -u 'admin:password' \
+curl -s --cacert "$CA" -u admin \
   -X POST \
   "https://<nsx-manager>/api/v1/cluster?action=backup_to_remote"
 ```
@@ -1177,8 +1221,10 @@ Output varies by environment; see the NSX 9.1 REST API reference: https://develo
     | `{"httpStatus":401,"errorCode":"UNAUTHORIZED","message":"Invalid credentials"}` | Verify the admin username and password are correct and URL-encoded if they contain special characters. |
     | `curl: (7) Failed to connect to <nsx-manager> port 443: Connection refused` | Confirm the NSX Manager hostname/IP is correct, reachable from your network, and the management service is running. |
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # List available backups to confirm success
-curl -sk -u 'admin:password' \
+curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/api/v1/cluster/restore/backuptimestamps"
 ```
 
@@ -1248,9 +1294,11 @@ Collects diagnostic logs and system state from all NSX Manager and Edge nodes in
 4. Save the archive: the API call returns the bundle as the response body (or set `remote_file_server` in the request to copy it to an SFTP server).
 
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Collect a support bundle for the listed node UUIDs (logs from the last 7 days)
 # and save the returned archive
-curl -sk -u 'admin:password' \
+curl -s --cacert "$CA" -u admin \
   -X POST \
   -H "Content-Type: application/json" \
   -d '{
@@ -1285,17 +1333,19 @@ Documents the pre-change and post-change verification steps required for any NSX
 4. Capture existing DFW rule counts as a baseline.
 
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Pre-change — capture BGP state
 vrf <tier0-vrf>
 get bgp neighbor summary
 
 # Pre-change — capture transport node state
-curl -sk -u 'admin:password' \
+curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/api/v1/transport-nodes/status" | \
   python3 -c "import sys,json; [print(n['node_id'], n['host_node_deployment_status']) for n in json.load(sys.stdin)['results']]"
 
 # Pre-change — capture DFW rule count per policy
-curl -sk -u 'admin:password' \
+curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/policy/api/v1/infra/domains/default/security-policies" | \
   python3 -c "import sys,json; [print(p['id'], p.get('rule_count','?')) for p in json.load(sys.stdin)['results']]"
 ```
@@ -1338,16 +1388,18 @@ quarantine-policy 8
 4. Record pass/fail evidence in the CR and close.
 
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Post-change — verify BGP neighbours still Established
 vrf <tier0-vrf>
 get bgp neighbor summary
 
 # Post-change — check for new alarms
-curl -sk -u 'admin:password' \
+curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/api/v1/alarms?status=OPEN&severity=CRITICAL"
 
 # Post-change — confirm transport node health
-curl -sk -u 'admin:password' \
+curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/api/v1/transport-nodes/status"
 ```
 
@@ -1438,8 +1490,10 @@ curl -v https://<dest-vm-ip>/
 NSX load balancer supports L4 (TCP/UDP) and L7 (HTTP/HTTPS) with virtual servers, server pools, and health monitors. The Manager API load balancer paths (`loadbalancer/...`) are not in the NSX 9.1 API; use the Policy API (PATCH creates or updates an object with the ID in the URL).
 
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # 1. Create a server pool
-curl -sk -u 'admin:password' -X PATCH \
+curl -s --cacert "$CA" -u admin -X PATCH \
   "https://<nsx-manager>/policy/api/v1/infra/lb-pools/web-pool" \
   -H "Content-Type: application/json" \
   -d '{
@@ -1452,7 +1506,7 @@ curl -sk -u 'admin:password' -X PATCH \
   }'
 
 # 2. Create an LB service attached to a T1 gateway
-curl -sk -u 'admin:password' -X PATCH \
+curl -s --cacert "$CA" -u admin -X PATCH \
   "https://<nsx-manager>/policy/api/v1/infra/lb-services/web-lb-service" \
   -H "Content-Type: application/json" \
   -d '{
@@ -1462,7 +1516,7 @@ curl -sk -u 'admin:password' -X PATCH \
   }'
 
 # 3. Create a virtual server on that LB service
-curl -sk -u 'admin:password' -X PATCH \
+curl -s --cacert "$CA" -u admin -X PATCH \
   "https://<nsx-manager>/policy/api/v1/infra/lb-virtual-servers/web-vs" \
   -H "Content-Type: application/json" \
   -d '{
@@ -1476,7 +1530,7 @@ curl -sk -u 'admin:password' -X PATCH \
   }'
 
 # 4. Verify LB service status
-curl -sk -u 'admin:password' \
+curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/policy/api/v1/infra/lb-services/web-lb-service/detailed-status"
 ```
 
@@ -1493,7 +1547,9 @@ Output varies by environment; see the NSX 9.1 REST API reference: https://develo
 Health monitor for HTTPS:
 
 ```bash
-curl -sk -u 'admin:password' -X PATCH \
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
+curl -s --cacert "$CA" -u admin -X PATCH \
   "https://<nsx-manager>/policy/api/v1/infra/lb-monitor-profiles/https-monitor" \
   -H "Content-Type: application/json" \
   -d '{
@@ -1524,8 +1580,10 @@ Output varies by environment; see the NSX 9.1 REST API reference: https://develo
 Policy-based IPsec VPN between NSX T0 and a remote peer (on-prem firewall or cloud gateway). The Manager API IPsec paths (`vpn/ipsec/...`) are not in the NSX 9.1 API; use the Policy API.
 
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # 1. Create IKE profile (IKEv2 recommended)
-curl -sk -u 'admin:password' -X PATCH \
+curl -s --cacert "$CA" -u admin -X PATCH \
   "https://<nsx-manager>/policy/api/v1/infra/ipsec-vpn-ike-profiles/ike-profile-aes256" \
   -H "Content-Type: application/json" \
   -d '{
@@ -1537,7 +1595,7 @@ curl -sk -u 'admin:password' -X PATCH \
   }'
 
 # 2. Create tunnel profile
-curl -sk -u 'admin:password' -X PATCH \
+curl -s --cacert "$CA" -u admin -X PATCH \
   "https://<nsx-manager>/policy/api/v1/infra/ipsec-vpn-tunnel-profiles/tunnel-profile-aes256" \
   -H "Content-Type: application/json" \
   -d '{
@@ -1550,16 +1608,16 @@ curl -sk -u 'admin:password' -X PATCH \
 
 # 3. Create the IPSec VPN service on the T0 locale-service
 VPN="https://<nsx-manager>/policy/api/v1/infra/tier-0s/<t0-id>/locale-services/<locale-service-id>/ipsec-vpn-services/vpn-svc"
-curl -sk -u 'admin:password' -X PATCH "$VPN" \
+curl -s --cacert "$CA" -u admin -X PATCH "$VPN" \
   -H "Content-Type: application/json" -d '{"enabled": true}'
 
 # 4. Create local endpoint (T0 uplink IP)
-curl -sk -u 'admin:password' -X PATCH "$VPN/local-endpoints/local-endpoint" \
+curl -s --cacert "$CA" -u admin -X PATCH "$VPN/local-endpoints/local-endpoint" \
   -H "Content-Type: application/json" \
   -d '{"local_address": "<t0-uplink-ip>", "local_id": "<t0-uplink-ip>"}'
 
 # 5. Create the policy-based IPsec session (peer details are part of the session)
-curl -sk -u 'admin:password' -X PATCH "$VPN/sessions/vpn-to-onprem" \
+curl -s --cacert "$CA" -u admin -X PATCH "$VPN/sessions/vpn-to-onprem" \
   -H "Content-Type: application/json" \
   -d '{
     "resource_type": "PolicyBasedIPSecVpnSession",
@@ -1579,7 +1637,7 @@ curl -sk -u 'admin:password' -X PATCH "$VPN/sessions/vpn-to-onprem" \
   }'
 
 # 6. Verify tunnel status
-curl -sk -u 'admin:password' "$VPN/sessions/vpn-to-onprem/detailed-status"
+curl -s --cacert "$CA" -u admin "$VPN/sessions/vpn-to-onprem/detailed-status"
 ```
 
 ```text title="Expected output"
@@ -1590,8 +1648,10 @@ Output varies by environment; see the NSX 9.1 REST API reference: https://develo
 Transport zones define the scope of logical switching and routing across NSX transport nodes.
 
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Create an overlay transport zone (for GENEVE-encapsulated segments)
-curl -sk -u 'admin:password' -X POST \
+curl -s --cacert "$CA" -u admin -X POST \
   "https://<nsx-manager>/api/v1/transport-zones" \
   -H "Content-Type: application/json" \
   -d '{
@@ -1603,7 +1663,7 @@ curl -sk -u 'admin:password' -X POST \
   }'
 
 # Create a VLAN transport zone (for uplinks to physical network)
-curl -sk -u 'admin:password' -X POST \
+curl -s --cacert "$CA" -u admin -X POST \
   "https://<nsx-manager>/api/v1/transport-zones" \
   -H "Content-Type: application/json" \
   -d '{
@@ -1613,11 +1673,11 @@ curl -sk -u 'admin:password' -X POST \
   }'
 
 # List all transport zones
-curl -sk -u 'admin:password' \
+curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/api/v1/transport-zones" | jq '.results[] | {name: .display_name, type: .transport_type, id: .id}'
 
 # Verify the zones as seen by the Policy API
-curl -sk -u 'admin:password' \
+curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/policy/api/v1/infra/sites/default/enforcement-points/default/transport-zones"
 ```
 
@@ -1703,8 +1763,10 @@ Output varies by environment. If it is blank, incomplete or shows an error, the 
 4. Monitor via the Upgrade Coordinator status panel; all Manager nodes must show the new version before proceeding
 
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Verify all Manager nodes are on the new version
-curl -sk -u 'admin:password' \
+curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/api/v1/cluster/nodes" | \
   jq '.results[] | {name: .fqdn, version: .version}'
 ```
@@ -1729,7 +1791,7 @@ curl -sk -u 'admin:password' \
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: parse error: Cannot index string with string "fqdn"` | Verify the API response structure matches your NSX version by running `curl -sk -u 'admin:password' "https://<nsx-manager>/api/v1/cluster/nodes"` without jq to inspect raw JSON. |
+    | `jq: parse error: Cannot index string with string "fqdn"` | Verify the API response structure matches your NSX version by running `curl -s --cacert "$CA" -u admin "https://<nsx-manager>/api/v1/cluster/nodes"` without jq to inspect raw JSON. |
     | `curl: (7) Failed to connect to <nsx-manager> port 443: Connection refused` | Confirm NSX Manager is running and accessible by testing basic connectivity with `ping` or `nc -zv <nsx-manager> 443`. |
 ### Step 3 — Upgrade Edge Nodes
 
@@ -1740,8 +1802,10 @@ curl -sk -u 'admin:password' \
 3. Click **Upgrade** — monitor per-node progress in the Upgrade Coordinator
 
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Verify Edge node versions post-upgrade
-curl -sk -u 'admin:password' \
+curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/api/v1/upgrade/nodes?component_type=EDGE" | \
   jq '.results[] | {name: .display_name, version: .component_version}'
 ```
@@ -1754,7 +1818,7 @@ Output varies by environment; see the NSX 9.1 REST API reference: https://develo
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: parse error: Cannot index number with string "display_name"` | Verify the API response structure matches your NSX version; use `curl -sk -u 'admin:password' "https://<nsx-manager>/api/v1/upgrade/nodes?component_type=EDGE" | jq '.'` to inspect raw output first. |
+    | `jq: parse error: Cannot index number with string "display_name"` | Verify the API response structure matches your NSX version; use `curl -s --cacert "$CA" -u admin "https://<nsx-manager>/api/v1/upgrade/nodes?component_type=EDGE" | jq '.'` to inspect raw output first. |
     | `curl: (7) Failed to connect to <nsx-manager> port 443: Connection refused` | Confirm the NSX Manager hostname/IP is correct and the management API service is running with `ssh admin@<nsx-manager>` and checking service status. |
 ### Step 4 — Upgrade ESXi Transport Nodes
 
@@ -1765,8 +1829,10 @@ Output varies by environment; see the NSX 9.1 REST API reference: https://develo
 3. Click **Upgrade** — NSX places each ESXi host in maintenance mode, upgrades the NSX VIBs, reboots the host, and exits maintenance mode before starting the next host
 
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Monitor host upgrade status
-curl -sk -u 'admin:password' \
+curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/api/v1/upgrade/nodes?upgrade_run_id=<run-id>" | \
   jq '.results[] | {node: .display_name, status: .status}'
 ```
@@ -1799,7 +1865,7 @@ curl -sk -u 'admin:password' \
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: parse error: Cannot index number with string "display_name"` | Verify the upgrade_run_id is valid and the API response contains a `results` array; check with `curl -sk -u 'admin:password' "https://<nsx-manager>/api/v1/upgrade/nodes?upgrade_run_id=<run-id>"` first. |
+    | `jq: parse error: Cannot index number with string "display_name"` | Verify the upgrade_run_id is valid and the API response contains a `results` array; check with `curl -s --cacert "$CA" -u admin "https://<nsx-manager>/api/v1/upgrade/nodes?upgrade_run_id=<run-id>"` first. |
     | `curl: (7) Failed to connect to <nsx-manager> port 443: Connection refused` | Verify the NSX Manager hostname/IP is correct and the management service is running with `ssh admin@<nsx-manager> "get service"` |
 ### Step 5 — Post-Upgrade Validation
 
@@ -1816,7 +1882,7 @@ curl -sk -u 'admin:password' \
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: parse error: Invalid JSON` | Verify NSX Manager is responding with valid JSON by testing `curl -sk -u 'admin:password' "https://<nsx-manager>/api/v1/upgrade/nodes"` without piping to jq first. |
+    | `jq: parse error: Invalid JSON` | Verify NSX Manager is responding with valid JSON by testing `curl -s --cacert "$CA" -u admin "https://<nsx-manager>/api/v1/upgrade/nodes"` without piping to jq first. |
     | `401 Unauthorized` | Confirm the admin credentials are correct and the user account has API access permissions in NSX Manager. |
 - [ ] All NSX Manager nodes on target version
 - [ ] All Edge nodes on target version
@@ -1887,8 +1953,10 @@ The host must be in the target vSphere cluster and visible in vCenter before pro
 ![Step 3 — Monitor Preparation](../../../../../assets/nsx-proc-step-3-monitor-preparation.svg)
 
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Poll transport node preparation status
-curl -sk -u 'admin:password' \
+curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/api/v1/transport-nodes/<node-id>/state" | \
   jq '{state: .state, details: .details}'
 # state: "success" = preparation complete
@@ -1911,7 +1979,7 @@ curl -sk -u 'admin:password' \
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: parse error: Invalid JSON text at line 1` | Verify the NSX Manager API endpoint is correct and the transport node ID exists; check with `curl -sk -u 'admin:password' "https://<nsx-manager>/api/v1/transport-nodes" | jq '.results[] | .id'` to list valid node IDs. |
+    | `jq: parse error: Invalid JSON text at line 1` | Verify the NSX Manager API endpoint is correct and the transport node ID exists; check with `curl -s --cacert "$CA" -u admin "https://<nsx-manager>/api/v1/transport-nodes" | jq '.results[] | .id'` to list valid node IDs. |
     | `curl: (401) Unauthorized` | Confirm NSX Manager credentials are correct and the admin user has API access permissions in NSX Manager's role-based access control settings. |
 Or monitor in UI: **System → Fabric → Hosts** — host status changes from "In Progress" to "Success".
 
@@ -1920,8 +1988,10 @@ Or monitor in UI: **System → Fabric → Hosts** — host status changes from "
 ![Step 4 — Validate Transport Node](../../../../../assets/nsx-proc-step-4-validate-transport-node.svg)
 
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Confirm the host is in the transport zone
-curl -sk -u 'admin:password' \
+curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/api/v1/transport-nodes/<node-id>" | \
   jq '.transport_zone_endpoints[] | .transport_zone_id'
 

@@ -194,13 +194,14 @@ Export complete: ./k8s-export-20240115
 ```python
 #!/usr/bin/env python3
 """Check all Harbor repositories have vulnerability scanning enabled."""
-import requests, sys
+import os, requests, sys
 
 HARBOR_URL = "https://harbor.example.local"
 USER = "admin"
-PASS = "Harbor12345"
+PASS = os.environ["HARBOR_PASS"]   # set it without saving it: read -rs HARBOR_PASS; export HARBOR_PASS
+CA = os.environ.get("HARBOR_CA_BUNDLE", True)   # path to the CA certificate; never turn the check off
 
-resp = requests.get(f"{HARBOR_URL}/api/v2.0/projects", auth=(USER, PASS), verify=False)
+resp = requests.get(f"{HARBOR_URL}/api/v2.0/projects", auth=(USER, PASS), verify=CA)
 projects = resp.json()
 
 issues = []
@@ -208,7 +209,7 @@ for proj in projects:
     name = proj["name"]
     meta_resp = requests.get(
         f"{HARBOR_URL}/api/v2.0/projects/{name}",
-        auth=(USER, PASS), verify=False
+        auth=(USER, PASS), verify=CA
     )
     meta = meta_resp.json().get("metadata", {})
     if meta.get("auto_scan") != "true":
@@ -267,20 +268,21 @@ tkc-backup-us-west: Jan 19 22:31:18 2025 GMT
 
 ```python
 #!/usr/bin/env python3
-import requests
+import os, requests
 
 HARBOR_URL = "https://harbor.example.local"
 USER = "admin"
-PASS = "Harbor12345"
+PASS = os.environ["HARBOR_PASS"]   # set it without saving it: read -rs HARBOR_PASS; export HARBOR_PASS
+CA = os.environ.get("HARBOR_CA_BUNDLE", True)   # path to the CA certificate; never turn the check off
 
 def get_projects():
-    r = requests.get(f"{HARBOR_URL}/api/v2.0/projects", auth=(USER, PASS), verify=False)
+    r = requests.get(f"{HARBOR_URL}/api/v2.0/projects", auth=(USER, PASS), verify=CA)
     return [p["name"] for p in r.json()]
 
 def get_repositories(project):
     r = requests.get(
         f"{HARBOR_URL}/api/v2.0/projects/{project}/repositories",
-        auth=(USER, PASS), verify=False
+        auth=(USER, PASS), verify=CA
     )
     return [repo["name"] for repo in r.json()]
 
@@ -289,7 +291,7 @@ def check_artifacts(project, repo):
     r = requests.get(
         f"{HARBOR_URL}/api/v2.0/projects/{project}/repositories/{repo_encoded}/artifacts",
         params={"with_scan_overview": "true"},
-        auth=(USER, PASS), verify=False
+        auth=(USER, PASS), verify=CA
     )
     for artifact in r.json():
         scan = artifact.get("scan_overview", {})

@@ -34,12 +34,15 @@ Prerequisites before enabling:
 ### Enable via vCenter API
 
 ```bash
+CA=/path/to/vcenter-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Get the cluster MoRef
-curl -sk -u administrator@vsphere.local:VMware1! \
+curl -s --cacert "$CA" -u administrator@vsphere.local \
   "https://vcenter.example.com/rest/vcenter/cluster" | jq '.value[] | {name,cluster}'
 
-# Enable Workload Management (REST API)
-curl -sk -u administrator@vsphere.local:VMware1! \
+# Enable Workload Management (REST API). This is a major change to the cluster: plan it, get approval,
+# and check the payload against Broadcom's API reference for your vCenter version
+curl -s --cacert "$CA" -u administrator@vsphere.local \
   -X POST \
   -H "Content-Type: application/json" \
   "https://vcenter.example.com/api/vcenter/namespace-management/clusters/domain-c8:action=enable" \

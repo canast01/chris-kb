@@ -36,7 +36,9 @@ NSX --> Client: 200 OK — session invalidated
 ```
 
 ```bash
-curl -sk -u 'admin:password' \
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
+curl -s --cacert "$CA" -u admin \
   -X PUT \
   -H "Content-Type: application/json" \
   -d '{
@@ -61,7 +63,9 @@ Output varies by environment; see the NSX 9.1 REST API reference: https://develo
     | `{"httpStatus":"UNAUTHORIZED","error_code":401,"module_name":"api-service","error_message":"Invalid credentials"}` | Verify the NSX Manager admin credentials and ensure the user has API access permissions. |
     | `{"httpStatus":"NOT_FOUND","error_code":404,"module_name":"api-service","error_message":"The requested resource could not be found"}` | Confirm the NSX Manager hostname/IP is correct and the `/api/v1/node/aaa/auth-policy` endpoint is available on this NSX version. |
 ```bash
-curl -sk -u 'admin:password' \
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
+curl -s --cacert "$CA" -u admin \
   -X POST \
   "https://<nsx-manager>/policy/api/v1/aaa/ldap-identity-sources/<ldap-source-id>/search?filter_value=nsxadmin"
 
@@ -79,8 +83,10 @@ Output varies by environment; see the NSX 9.1 REST API reference: https://develo
     | `{"error_code": 401, "error_message": "Invalid credentials"}` | Verify the NSX Manager admin credentials in the `-u` parameter match the actual configured user and password. |
     | `{"error_code": 400, "error_message": "LDAP search not configured"}` | Configure LDAP integration on the NSX Manager via the UI (System > Users and Roles > LDAP) before attempting LDAP searches. |
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Assign Enterprise Admin role to an AD group
-curl -sk -u 'admin:password' \
+curl -s --cacert "$CA" -u admin \
   -X POST \
   -H "Content-Type: application/json" \
   -d '{
@@ -121,10 +127,12 @@ curl -sk -u 'admin:password' \
     | Error | Fix |
     |---|---|
     | `{"httpStatus":401,"error_code":10000,"module_name":"common","error_message":"Authentication failed"}` | Verify NSX Manager credentials and ensure the admin account has API access enabled. |
-    | `{"httpStatus":400,"error_code":10001,"error_message":"Invalid identity_source_id"}` | Confirm the LDAP source ID exists by running `curl -sk -u 'admin:password' https://<nsx-manager>/policy/api/v1/aaa/ldap-identity-sources` and use the correct ID. |
+    | `{"httpStatus":400,"error_code":10001,"error_message":"Invalid identity_source_id"}` | Confirm the LDAP source ID exists by running `curl -s --cacert "$CA" -u admin https://<nsx-manager>/policy/api/v1/aaa/ldap-identity-sources` and use the correct ID. |
     | `{"httpStatus":404,"error_code":10002,"error_message":"Role 'enterprise_admin' not found"}` | Use a valid role name such as `enterprise_admin`, `security_admin`, or `auditor` instead. |
 ```bash
-curl -sk -u 'admin:Password123!' \
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
+curl -s --cacert "$CA" -u admin \
   "https://nsx-manager.example.local/api/v1/cluster/status"
 ```
 
@@ -172,26 +180,30 @@ curl -sk -u 'admin:Password123!' \
     | `curl: (7) Failed to connect to nsx-manager.example.local port 443: Connection refused` | Verify NSX Manager is running and accessible at the hostname/IP, and check firewall rules allow HTTPS access to port 443. |
     | `{"error_code":401,"error_message":"Unauthorized"}` | Confirm the admin credentials are correct and the user account has API access permissions in NSX Manager. |
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+read -rsp 'NSX admin password: ' NSX_PASS; echo   # typed, not saved in shell history
+D=$(mktemp -d)   # private folder for the session cookie. Not /tmp, which other users can read
 # Create session (returns Set-Cookie and X-XSRF-TOKEN headers)
-curl -sk \
+printf '%s' "$NSX_PASS" | curl -s --cacert "$CA" \
   -X POST \
   -H "Content-Type: application/x-www-form-urlencoded" \
-  -d 'j_username=admin&j_password=Password123!' \
-  -c /tmp/nsx-session.txt -D /tmp/nsx-headers.txt \
+  --data-urlencode "j_username=admin" --data-urlencode "j_password@-" \
+  -c "$D/session.txt" -D "$D/headers.txt" \
   "https://nsx-manager.example.local/api/session/create"
 
 # Use session cookie and the X-XSRF-TOKEN value for subsequent requests
-curl -sk \
-  -b /tmp/nsx-session.txt \
-  -H "X-XSRF-TOKEN: <token-from-nsx-headers.txt>" \
+curl -s --cacert "$CA" \
+  -b "$D/session.txt" \
+  -H "X-XSRF-TOKEN: <X-XSRF-TOKEN value from $D/headers.txt>" \
   "https://nsx-manager.example.local/api/v1/cluster/status"
 
 # Invalidate session when done
-curl -sk \
+curl -s --cacert "$CA" \
   -X POST \
-  -b /tmp/nsx-session.txt \
-  -H "X-XSRF-TOKEN: <token-from-nsx-headers.txt>" \
+  -b "$D/session.txt" \
+  -H "X-XSRF-TOKEN: <X-XSRF-TOKEN value from $D/headers.txt>" \
   "https://nsx-manager.example.local/api/session/destroy"
+unset NSX_PASS; rm -rf "$D"
 ```
 
 ```text title="Expected output"
@@ -204,6 +216,8 @@ Output varies by environment; see the NSX 9.1 REST API reference: https://develo
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"httpStatus":"UNAUTHORIZED","error_code":401,"module_error_details":"The credentials supplied to the API were invalid","error_message":"The credentials supplied to the API were invalid"}` | Verify admin username and password are correct and the user has API access permissions in NSX. |
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Generate client key and CSR
 openssl req -newkey rsa:2048 -nodes \
   -keyout nsx-automation.key \
@@ -213,7 +227,7 @@ openssl req -newkey rsa:2048 -nodes \
 # Submit CSR to internal CA and get certificate (nsx-automation.crt)
 
 # Register the certificate with NSX Manager
-curl -sk -u 'admin:Password123!' \
+curl -s --cacert "$CA" -u admin \
   -X POST \
   -H "Content-Type: application/json" \
   -d "{
@@ -222,7 +236,7 @@ curl -sk -u 'admin:Password123!' \
   "https://nsx-manager.example.local/api/v1/trust-management/certificates?action=import"
 
 # Bind the certificate to a principal identity (service account)
-curl -sk -u 'admin:Password123!' \
+curl -s --cacert "$CA" -u admin \
   -X POST \
   -H "Content-Type: application/json" \
   -d '{
@@ -235,7 +249,7 @@ curl -sk -u 'admin:Password123!' \
   "https://nsx-manager.example.local/api/v1/trust-management/principal-identities"
 
 # Use certificate for API calls (no password needed)
-curl -sk \
+curl -s --cacert "$CA" \
   --cert nsx-automation.crt \
   --key nsx-automation.key \
   "https://nsx-manager.example.local/api/v1/cluster/status"
