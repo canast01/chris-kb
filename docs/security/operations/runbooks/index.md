@@ -90,7 +90,7 @@ notAfter=Dec 10 09:45:33 2026 GMT
     | `unable to load Private Key` | Verify the private key path is correct and readable by the current user with `ls -l /etc/ssl/private/server.key`. |
     | `Connection refused` | Ensure the target host is reachable and the service is listening on port 443 with `nc -zv host.corp.local 443`. |
     | `No such file or directory` | Confirm the new certificate file exists at the specified path before running the `cp` command with `ls -l new-cert.crt`. |
-**Expected output (step 5):** `notAfter` shows the new expiry date (≥ 1 year from today). Service responds normally — test with `curl -sk https://host.corp.local/health` returning HTTP 200.
+**Expected output (step 5):** `notAfter` shows the new expiry date (≥ 1 year from today). Service responds normally — test with `curl -s --cacert "$CA" https://host.corp.local/health` returning HTTP 200.
 
 ## CyberArk Password Rotation Check
 

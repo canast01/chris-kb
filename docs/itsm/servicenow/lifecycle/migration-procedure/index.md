@@ -104,13 +104,14 @@ go -> keep
 For SnapMirror, use [the planned failover steps](../../../../storage/products/netapp/snapmirror/operations/procedures.md#failover-procedure). For anything else, use the vendor's guide for your exact version.
 
 ```bash
+# Uses the system's trusted CAs. Never skip the certificate check with -k
 # Platform health on destination
 uptime; systemctl --failed
 journalctl -p err -n 50 --no-pager
 
 # Application health
-curl -sk https://<hostname>/health
-curl -sk -o /dev/null -w "%{time_total}" https://<hostname>/
+curl -s https://<hostname>/health
+curl -s -o /dev/null -w "%{time_total}" https://<hostname>/
 
 # Confirm monitoring shows new host
 curl -s "http://prometheus:9090/api/v1/query?query=up{instance='<new-ip>:9100'}"

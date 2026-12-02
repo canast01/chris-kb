@@ -43,7 +43,7 @@ portal_access -> resolution
 
 | Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
 |---|---|---|---|---|
-| Array shows `Offline` in Pure1 | All | TCP 443 blocked from array management IP to pure1.purestorage.com | Open firewall; test: `curl -sk https://pure1.purestorage.com` from array management network | N/A |
+| Array shows `Offline` in Pure1 | All | TCP 443 blocked from array management IP to pure1.purestorage.com | Open firewall; test: `curl -s https://pure1.purestorage.com` from array management network | N/A |
 | Array connected but data stale >24 hours | All | Intermittent network drops interrupting telemetry upload | Check network stability from array management IP; review firewall session table for timeouts | N/A |
 | `puremessage test` returns `Connection failed` | Purity 6.x | Proxy required but not configured | Configure HTTP proxy on array: `purearray setattr --proxy http://<proxy>:<port>` | N/A |
 

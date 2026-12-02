@@ -98,17 +98,18 @@ For each managed Aria product appliance:
 ## Verify
 
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 # From admin workstation — test Aria LC UI
-curl -sk -o /dev/null -w "%{http_code}" https://<aria-lc-ip>/lcm/login
+curl -s -o /dev/null -w "%{http_code}" https://<aria-lc-ip>/lcm/login
 
 # From Aria LC SSH — test vCenter connectivity
-curl -sk -o /dev/null -w "%{http_code}" https://<vcenter-fqdn>/rest/com/vmware/cis/session
+curl -s -o /dev/null -w "%{http_code}" https://<vcenter-fqdn>/rest/com/vmware/cis/session
 
 # From Aria LC SSH — test Aria Automation API
-curl -sk -o /dev/null -w "%{http_code}" https://<aria-automation-fqdn>/csp/gateway/am/api/auth/discovery
+curl -s -o /dev/null -w "%{http_code}" https://<aria-automation-fqdn>/csp/gateway/am/api/auth/discovery
 
 # From Aria LC SSH — test bundle depot connectivity
-curl -sk -o /dev/null -w "%{http_code}" https://packages.broadcom.com
+curl -s -o /dev/null -w "%{http_code}" https://packages.broadcom.com
 
 # From Aria LC SSH — test NTP
 ntpq -p

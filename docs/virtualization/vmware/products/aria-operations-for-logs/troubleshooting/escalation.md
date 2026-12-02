@@ -73,8 +73,8 @@ Run these before opening the case.
 
 | Check | Command / Location | Expected result |
 |---|---|---|
-| Aria Logs version | `curl -sk https://localhost/api/v2/version` or VAMI → About | Note full version (e.g. 8.14.0) |
-| Cluster node status | `curl -sk https://localhost/api/v2/cluster/nodes` | All nodes show `active` |
+| Aria Logs version | `curl -s --cacert "$CA" https://localhost/api/v2/version` or VAMI → About | Note full version (e.g. 8.14.0) |
+| Cluster node status | `curl -s --cacert "$CA" https://localhost/api/v2/cluster/nodes` | All nodes show `active` |
 | VAMI accessibility | Browse to `https://<vrli-fqdn>:9543` | VAMI login page loads |
 | Ingestion rate | VAMI → Cluster → Ingestion Rate graph | Non-zero events/sec |
 | Disk usage | VAMI → Cluster → Storage | Storage partition below 85% used |
@@ -89,26 +89,27 @@ Run these before opening the case.
 ### 1. Get the Aria Logs version and cluster state
 
 ```bash
+CA=/path/to/localhost-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # SSH to the Aria Logs master node as root
 ssh root@<vrli-fqdn>
 
 # Version via REST API (no auth required from localhost)
-curl -sk https://localhost/api/v2/version
+curl -s --cacert "$CA" https://localhost/api/v2/version
 
 # Cluster node status
-curl -sk https://localhost/api/v2/cluster/nodes | python3 -m json.tool
+curl -s --cacert "$CA" https://localhost/api/v2/cluster/nodes | python3 -m json.tool
 ```
 
 
 ```text title="Expected output"
-root@vrli-master:~# curl -sk https://localhost/api/v2/version
+root@vrli-master:~# curl -s --cacert "$CA" https://localhost/api/v2/version
 {
   "releaseName": "VMware Aria Operations for Logs",
   "version": "8.14.0",
   "buildNumber": "22837513",
   "buildDate": "2024-01-15T18:42:30Z"
 }
-root@vrli-master:~# curl -sk https://localhost/api/v2/cluster/nodes | python3 -m json.tool
+root@vrli-master:~# curl -s --cacert "$CA" https://localhost/api/v2/cluster/nodes | python3 -m json.tool
 {
   "nodes": [
     {
@@ -146,7 +147,7 @@ root@vrli-master:~# curl -sk https://localhost/api/v2/cluster/nodes | python3 -m
     | Error | Fix |
     |---|---|
     | `curl: (7) Failed to connect to localhost port 443: Connection refused` | Verify the Aria Logs services are running with `systemctl status` and check that port 443 is listening with `netstat -tlnp | grep 443`. |
-    | `command not found: python3` | Install Python 3 with `apt-get install python3` or use `jq` instead: `curl -sk https://localhost/api/v2/cluster/nodes | jq .`. |
+    | `command not found: python3` | Install Python 3 with `apt-get install python3` or use `jq` instead: `curl -s --cacert "$CA" https://localhost/api/v2/cluster/nodes | jq .`. |
 Note the version string and the state of each cluster node.
 
 ### 2. Generate the VAMI support bundle
@@ -197,7 +198,7 @@ root@vrli-master-01:~# ls -lh /var/tmp/loginsight-support-bundle*.zip
 |---|---|
 | Ingestion failure | `tail -200 /var/log/loginsight/ingestion.log` |
 | Query failure | `tail -100 /var/log/loginsight/query.log`; `nodetool status` |
-| Cluster split-brain | `curl -sk https://localhost/api/v2/cluster/nodes` from each node; `/var/log/loginsight/runtime.log` |
+| Cluster split-brain | `curl -s --cacert "$CA" https://localhost/api/v2/cluster/nodes` from each node; `/var/log/loginsight/runtime.log` |
 | Post-upgrade failure | `/var/log/loginsight/upgrade.log`; note version before and after |
 | Certificate failure | `openssl s_client -connect <vrli-fqdn>:443 -showcerts 2>&1 | head -30` |
 | Agent connectivity | Agent log from the failing host; `nc -zv <vrli-fqdn> 514` connectivity test |
@@ -282,13 +283,14 @@ Compliance impact: Logs are PCI-in-scope — security team notified
 ## Useful Commands for Case Updates
 
 ```bash
+CA=/path/to/localhost-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # SSH to master node as root — check for secrets first, then use the secure upload
 
 # Version
-curl -sk https://localhost/api/v2/version
+curl -s --cacert "$CA" https://localhost/api/v2/version
 
 # Cluster node states
-curl -sk https://localhost/api/v2/cluster/nodes | python3 -m json.tool
+curl -s --cacert "$CA" https://localhost/api/v2/cluster/nodes | python3 -m json.tool
 
 # Ingestion log — recent errors
 tail -100 /var/log/loginsight/ingestion.log
@@ -385,7 +387,7 @@ LISTEN     0      128                    0.0.0.0:514            0.0.0.0:*    use
 
 ## Verify resolution
 
-- Run `curl -sk https://localhost/api/v2/cluster/nodes` and confirm all nodes show `active`
+- Run `curl -s --cacert "$CA" https://localhost/api/v2/cluster/nodes` and confirm all nodes show `active`
 - Browse to the Aria Logs UI and confirm log ingestion is resumed: check the Events/sec graph in the main dashboard
 - Navigate to VAMI → Cluster → Support Bundle and confirm no alerts are present
 - Run `nodetool status` and confirm all Cassandra nodes are `UN` (Up / Normal)

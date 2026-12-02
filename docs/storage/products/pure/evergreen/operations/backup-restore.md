@@ -35,18 +35,19 @@ Evergreen//Forever is a subscription model, not a product you reinstall. "Backup
 ## Export Array Configuration
 
 ```bash
+CA=/path/to/array-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Via purearray CLI — export support bundle (includes config snapshot)
 purearray list --api-token <token> --address <array-ip>
 
 # Via REST API — get array info
-curl -s -k -H "x-auth-token: <token>" https://<array-ip>/api/2.16/arrays | jq .
+curl -s --cacert "$CA" -H "x-auth-token: <token>" https://<array-ip>/api/2.16/arrays | jq .
 
 # Export protection groups
-curl -s -k -H "x-auth-token: <token>" https://<array-ip>/api/2.16/protection-groups | jq .
+curl -s --cacert "$CA" -H "x-auth-token: <token>" https://<array-ip>/api/2.16/protection-groups | jq .
 
 # Export host and host group mappings
-curl -s -k -H "x-auth-token: <token>" https://<array-ip>/api/2.16/hosts | jq .
-curl -s -k -H "x-auth-token: <token>" https://<array-ip>/api/2.16/host-groups | jq .
+curl -s --cacert "$CA" -H "x-auth-token: <token>" https://<array-ip>/api/2.16/hosts | jq .
+curl -s --cacert "$CA" -H "x-auth-token: <token>" https://<array-ip>/api/2.16/host-groups | jq .
 ```
 
 
@@ -123,6 +124,7 @@ Capacity (GB)                 Used (GB)   Available (GB)
 Run before a scheduled controller or model swap to capture current state.
 
 ```bash
+CA=/path/to/array-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 #!/usr/bin/env bash
 # evergreen-config-snapshot.sh
 ARRAY_IP="<array-ip>"
@@ -131,7 +133,7 @@ OUT_DIR="./pure-config-$(date +%Y%m%d)"
 mkdir -p "$OUT_DIR"
 
 for endpoint in arrays hosts host-groups volumes protection-groups network-interfaces; do
-    curl -s -k -H "x-auth-token: $TOKEN" \
+    curl -s --cacert "$CA" -H "x-auth-token: $TOKEN" \
         "https://$ARRAY_IP/api/2.16/$endpoint" | jq . > "$OUT_DIR/$endpoint.json"
     echo "Saved: $OUT_DIR/$endpoint.json"
 done

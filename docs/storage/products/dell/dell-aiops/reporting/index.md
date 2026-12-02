@@ -5,8 +5,9 @@ tags:
 # Dell AIOps — Reporting
 
 ```bash
+CA=/path/to/cloudiq-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Generate an executive health summary report
-curl -sk -X POST \
+curl -s --cacert "$CA" -X POST \
   "https://cloudiq.apis.dell.com/cloudiq/rest/v1/aiops/reports" \
   -H "Authorization: Bearer <access_token>" \
   -H "Content-Type: application/json" \
@@ -23,13 +24,13 @@ curl -sk -X POST \
   }'
 
 # Check generation status
-curl -sk -X GET \
+curl -s --cacert "$CA" -X GET \
   "https://cloudiq.apis.dell.com/cloudiq/rest/v1/aiops/reports/<reportId>" \
   -H "Authorization: Bearer <access_token>" \
   | jq '{status, download_url}'
 
 # Download the report
-curl -sk -X GET "<download_url>" \
+curl -s --cacert "$CA" -X GET "<download_url>" \
   -H "Authorization: Bearer <access_token>" \
   -o aiops-exec-summary.pdf
 ```

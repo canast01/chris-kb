@@ -64,7 +64,8 @@ Settings → API Tokens → [token] → Revoke
 
 API usage:
 ```bash
-curl -sk -H "Authorization: NetworkInsight <token>" \
+CA=/path/to/vrni-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+curl -s --cacert "$CA" -H "Authorization: NetworkInsight <token>" \
   "https://vrni.example.local/api/ni/data-sources/vcenters"
 ```
 

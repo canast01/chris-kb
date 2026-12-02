@@ -83,13 +83,14 @@ aria-operations-analytics            RUNNING     8080    HEALTHY
     | `Permission denied (publickey,password)` | Ensure the admin user has SSH access configured and your SSH key or password authentication is properly set up on the Aria Operations appliance. |
     | `vracli: command not found` | Confirm you are connected to an Aria Operations node (not a standard Linux host) and that the vracli CLI tool is installed and in the PATH. |
 ```bash
+CA=/path/to/host-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 #!/usr/bin/env bash
 HOST="aria-ops.domain.local"
 USER="admin"
 PASS="changeme"
 
 ## Get token
-TOKEN=$(curl -sk -X POST "https://$HOST/suite-api/api/auth/token/acquire" \
+TOKEN=$(curl -s --cacert "$CA" -X POST "https://$HOST/suite-api/api/auth/token/acquire" \
   -H "Content-Type: application/json" \
   -d "{\"username\":\"$USER\",\"authSource\":\"LOCAL\",\"password\":\"$PASS\"}" \
   | python3 -c "import sys,json; print(json.load(sys.stdin)['token'])")
@@ -97,7 +98,7 @@ TOKEN=$(curl -sk -X POST "https://$HOST/suite-api/api/auth/token/acquire" \
 echo "Token acquired"
 
 ## Export active alerts
-curl -sk -H "Authorization: vRealizeOpsToken $TOKEN" \
+curl -s --cacert "$CA" -H "Authorization: vRealizeOpsToken $TOKEN" \
   "https://$HOST/suite-api/api/alerts?activeOnly=true" \
   | python3 -m json.tool > /tmp/aria-ops-alerts-$(date +%Y%m%d).json
 

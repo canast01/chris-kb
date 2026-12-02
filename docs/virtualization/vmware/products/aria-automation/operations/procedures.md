@@ -42,9 +42,10 @@ Registers a vCenter, AWS, Azure, or NSX-T endpoint so vRA can discover resources
 8. After saving, verify the account appears in the cloud accounts list with a green status indicator.
 
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 # Verify the cloud account is reachable from the vRA appliance
 ssh root@vra-prod-01.example.local
-curl -sk -o /dev/null -w "%{http_code}" https://vcenter-prod.example.local/rest/com/vmware/cis/session
+curl -s -o /dev/null -w "%{http_code}" https://vcenter-prod.example.local/rest/com/vmware/cis/session
 # Expected: 401 (Unauthorised — server is reachable)
 # Any other output (000, curl error) indicates network or DNS issue
 ```
@@ -54,7 +55,7 @@ curl -sk -o /dev/null -w "%{http_code}" https://vcenter-prod.example.local/rest/
 root@vra-prod-01.example.local's password: 
 Welcome to VMware vRealize Automation 8.10.2
 Last login: Wed Jan 15 14:32:18 UTC 2025 from 192.168.1.45
-root@vra-prod-01:~# curl -sk -o /dev/null -w "%{http_code}" https://vcenter-prod.example.local/rest/com/vmware/cis/session
+root@vra-prod-01:~# curl -s -o /dev/null -w "%{http_code}" https://vcenter-prod.example.local/rest/com/vmware/cis/session
 401
 root@vra-prod-01:~#
 ```
@@ -372,9 +373,10 @@ Run an action outside of a subscription to validate logic and debug input/output
 An orphaned deployment has a vRA record but no matching resource in the cloud account. This occurs when a VM is deleted directly in vCenter or AWS without going through vRA.
 
 ```bash
+CA=/path/to/vra-prod-01-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # List all deployments via API and cross-reference with vCenter
 TOKEN=<your-token>
-curl -sk -H "Authorization: Bearer $TOKEN" \
+curl -s --cacert "$CA" -H "Authorization: Bearer $TOKEN" \
   "https://vra-prod-01.example.local/deployment/api/deployments?size=200" | \
   jq '.content[] | {id: .id, name: .name, status: .status, owner: .ownedBy}'
 ```

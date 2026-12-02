@@ -77,8 +77,9 @@ Firewall port reference for Superna Eyeglass (PowerScale / Isilon DR orchestrati
 ## Verify
 
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 # From Eyeglass appliance — test PowerScale API
-curl -sk -o /dev/null -w "%{http_code}" https://<powerscale-mgmt>:8080/platform/latest/
+curl -s -o /dev/null -w "%{http_code}" https://<powerscale-mgmt>:8080/platform/latest/
 
 # From Eyeglass appliance — test AD LDAPS
 ldapsearch -H ldaps://<ad-dc>:636 -x -b "dc=domain,dc=com" "(cn=*)" cn
@@ -87,7 +88,7 @@ ldapsearch -H ldaps://<ad-dc>:636 -x -b "dc=domain,dc=com" "(cn=*)" cn
 ssh admin@<powerscale-mgmt> "isi version"
 
 # From admin workstation — test Eyeglass UI
-curl -sk -o /dev/null -w "%{http_code}" https://<eyeglass-ip>:8081/
+curl -s -o /dev/null -w "%{http_code}" https://<eyeglass-ip>:8081/
 ```
 
 

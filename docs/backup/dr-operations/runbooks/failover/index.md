@@ -94,8 +94,9 @@ Filesystem     Size  Used Avail Use% Mounted on
     | `Unit <service> not found.` | Verify the service name exists with `systemctl list-unit-files | grep <service>` and use the correct unit file name. |
     | `mount: /mnt/dr-data: No such file or directory` | Create the mount point directory with `mkdir -p /mnt/dr-data` before mounting volumes. |
 ```bash
+CA=/path/to/dr-app-url-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # HTTP health check
-curl -vk https://<dr-app-url>/health
+curl -v --cacert "$CA" https://<dr-app-url>/health
 
 # DB connectivity
 psql -h <dr-db-host> -U <user> -c "SELECT 1;"

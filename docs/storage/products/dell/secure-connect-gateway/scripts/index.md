@@ -35,6 +35,7 @@ windows_scg_device_inventory_via_res -> daily_check_script: uses
 Tests outbound HTTPS connectivity from the SCG host to the required Dell support endpoints, checks the SCG service status, and prints a PASS/FAIL summary for each check. Suitable for cron or a monitoring probe.
 
 ```bash
+CA=/path/to/esrs-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 #!/bin/bash
 # scg_connectivity_check.sh — Secure Connect Gateway connectivity health check
 # Run this script ON the SCG appliance or Linux host running the SCG service.
@@ -96,7 +97,7 @@ fi
 echo ""
 echo "--- SCG Local API ---"
 SCG_PASS="${SCG_PASS:-admin}"
-API_RESP=$(curl -sk --max-time 10 -u "admin:${SCG_PASS}" "$SCG_LOCAL_API" 2>/dev/null)
+API_RESP=$(curl -s --cacert "$CA" --max-time 10 -u "admin:${SCG_PASS}" "$SCG_LOCAL_API" 2>/dev/null)
 if echo "$API_RESP" | grep -q "version"; then
   check "SCG local API reachable" 0
   SCG_VER=$(echo "$API_RESP" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('version','unknown'))" 2>/dev/null || echo "unknown")
@@ -859,6 +860,7 @@ dev-staging-002                       connected   2024-01-15 09:46:15
 Captures SCG status, device list with states, recent log entries, connectivity test to Dell backend, and certificate expiry to a timestamped file.
 
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 #!/bin/bash
 # scg_triage.sh — Capture SCG state to timestamped file for incident triage
 # Usage: SCG_HOST=scg01.example.com SSH_USER=admin ./scg_triage.sh
@@ -895,8 +897,8 @@ scg_ssh() { ssh $SSH_OPTS "${SSH_USER}@${SCG_HOST}" "$@" 2>&1 || echo "Command f
 
   echo ""
   echo "--- Dell backend connectivity test ---"
-  scg_ssh "curl -sk --max-time 10 -o /dev/null -w 'HTTP %{http_code}' https://esrs.emc.com && echo ' OK' || echo ' FAIL'"
-  scg_ssh "curl -sk --max-time 10 -o /dev/null -w 'HTTP %{http_code}' https://cloudiq.dell.com && echo ' OK' || echo ' FAIL'"
+  scg_ssh "curl -s --max-time 10 -o /dev/null -w 'HTTP %{http_code}' https://esrs.emc.com && echo ' OK' || echo ' FAIL'"
+  scg_ssh "curl -s --max-time 10 -o /dev/null -w 'HTTP %{http_code}' https://cloudiq.dell.com && echo ' OK' || echo ' FAIL'"
 
   echo ""
   echo "--- Certificate expiry check ---"
@@ -967,6 +969,7 @@ Output saved to: /tmp/scg_triage_scg01.example.com_20240115_143247.txt
 Confirms SCG is running, all devices are connected, backend connectivity test passes, and certificate is valid for more than 30 days. Exits 2 on any failure.
 
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 #!/bin/bash
 # scg_precheck.sh — Pre-check before SCG update or restart
 # Usage: SCG_HOST=scg01.example.com SSH_USER=admin ./scg_precheck.sh
@@ -1005,7 +1008,7 @@ ERROR_COUNT=$(echo "$DEVICES" | grep -ic "error\|disconnected\|failed" || true)
 
 # Check 3: Dell backend connectivity
 for ENDPOINT in "https://esrs.emc.com" "https://cloudiq.dell.com"; do
-  HTTP=$(scg_ssh "curl -sk --max-time 10 -o /dev/null -w '%{http_code}' ${ENDPOINT}" 2>/dev/null || echo "000")
+  HTTP=$(scg_ssh "curl -s --max-time 10 -o /dev/null -w '%{http_code}' ${ENDPOINT}" 2>/dev/null || echo "000")
   [[ "$HTTP" =~ ^(200|301|302|403) ]] && \
     check_pass "Backend reachable: $ENDPOINT (HTTP $HTTP)" || \
     check_fail "Backend unreachable: $ENDPOINT (HTTP $HTTP)"
@@ -1173,6 +1176,7 @@ device-storage-05 (10.42.1.19) — connected — active
 Cron-safe script checking SCG service status, device count, devices in error, and Dell backend reachability. Exits 0 (OK), 1 (warning), or 2 (critical).
 
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 #!/bin/bash
 # scg_health.sh — Cron-safe SCG health check
 # Usage: SCG_HOST=x SSH_USER=admin ./scg_health.sh
@@ -1195,7 +1199,7 @@ ERROR_COUNT=$(echo "$DEVICES" | grep -ic "error\|disconnected\|failed" || true)
 
 # Backend reachability
 BACKEND_OK=1
-HTTP=$(scg_ssh "curl -sk --max-time 10 -o /dev/null -w '%{http_code}' https://esrs.emc.com" 2>/dev/null || echo "000")
+HTTP=$(scg_ssh "curl -s --max-time 10 -o /dev/null -w '%{http_code}' https://esrs.emc.com" 2>/dev/null || echo "000")
 [[ "$HTTP" =~ ^(200|301|302|403) ]] || BACKEND_OK=0
 
 if [[ "$RUNNING" -eq 0 ]]; then

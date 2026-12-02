@@ -132,8 +132,9 @@ For cross-domain or cross-site backup image replication:
 ## Verify
 
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 # From admin workstation — test the REST API (GET /ping needs no authentication)
-curl -sk -o /dev/null -w "%{http_code}" https://<primary-server>/netbackup/ping
+curl -s -o /dev/null -w "%{http_code}" https://<primary-server>/netbackup/ping
 # From client — test PBX port to Primary Server
 nc -zv <primary-server> 1556
 # From client — test PBX port to Media Server

@@ -73,7 +73,7 @@ Run these before opening the case.
 
 | Check | Command / Location | Expected result |
 |---|---|---|
-| LCM version | LCM UI → Settings → About or SSH: `curl -sk https://localhost/lcm/apis/status` | Note full version (e.g. 8.14.0) |
+| LCM version | LCM UI → Settings → About or SSH: `curl -s --cacert "$CA" https://localhost/lcm/apis/status` | Note full version (e.g. 8.14.0) |
 | LCM UI accessibility | Browse to `https://<lcm-fqdn>/` | LCM login page loads |
 | VAMI accessibility | Browse to `https://<lcm-fqdn>:5480` | VAMI login page loads |
 | LCM service status | SSH: `systemctl status vrlcm` | Active (running) |
@@ -89,6 +89,7 @@ Run these before opening the case.
 ### 1. Get the LCM version and managed product versions
 
 ```bash
+CA=/path/to/localhost-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # SSH to the LCM appliance as root
 ssh root@<lcm-fqdn>
 
@@ -96,7 +97,7 @@ ssh root@<lcm-fqdn>
 systemctl status vrlcm
 
 # LCM version via local API
-curl -sk https://localhost/lcm/apis/status | python3 -m json.tool
+curl -s --cacert "$CA" https://localhost/lcm/apis/status | python3 -m json.tool
 ```
 
 
@@ -309,13 +310,14 @@ Step 6 — For Sev1 with LCM down and multiple products affected, unresolved aft
 ## Useful Commands for Case Updates
 
 ```bash
+CA=/path/to/localhost-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # SSH to LCM appliance as root — check for secrets first, then use the secure upload
 
 # LCM service status
 systemctl status vrlcm
 
 # LCM version via local API
-curl -sk https://localhost/lcm/apis/status | python3 -m json.tool
+curl -s --cacert "$CA" https://localhost/lcm/apis/status | python3 -m json.tool
 
 # LCM application log — recent errors
 tail -100 /var/log/vmware/vrlcm/lcm.log | grep -i "error\|fail\|exception"
@@ -330,7 +332,7 @@ df -h
 free -h
 
 # VIDM connectivity check from LCM
-curl -sk https://<vidm-fqdn>/SAAS/API/1.0/REST/system/health/heartbeat
+curl -s --cacert "$CA" https://<vidm-fqdn>/SAAS/API/1.0/REST/system/health/heartbeat
 ```
 
 

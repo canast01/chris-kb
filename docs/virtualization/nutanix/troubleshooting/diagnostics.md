@@ -373,13 +373,14 @@ Replication Status for prod-vms-pd:
 ## Step 6 — Advanced service diagnostics
 
 ```bash
+CA=/path/to/appliance-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Stargate (data I/O) page — shows I/O throughput and latency per node
 # Access from your browser while SSH-tunneled, OR via allssh:
 allssh 'links http://0:2009/ 2>/dev/null | head -40'
 # Shows: op latency, outstanding I/Os, disk queue depth
 
 # Curator (background scrub/rebalance) status
-curl -sk http://0:2010/
+curl -s --cacert "$CA" http://0:2010/
 # Shows: curator role (master/slave), last scan time, scan status
 
 # Check service-level logs on a single CVM
@@ -405,7 +406,7 @@ NTNX-001-A ~ # allssh 'links http://0:2009/ 2>/dev/null | head -40'
    Write Throughput (MB/s): 1,923
    Cache Hit Rate:         94.2%
 
-NTNX-001-A ~ # curl -sk http://0:2010/
+NTNX-001-A ~ # curl -s --cacert "$CA" http://0:2010/
 {
   "curator_role": "master",
   "last_scan_time": "2024-01-15T09:32:18Z",

@@ -96,8 +96,9 @@ When external systems push data into ServiceNow (e.g., Zabbix, monitoring tools,
 ## Verify
 
 ```bash
+# Uses the system's trusted CAs. Never skip the certificate check with -k
 # From MID Server — test ServiceNow SaaS reachability
-curl -sk -o /dev/null -w "%{http_code}" https://<instance>.service-now.com/api/now/table/sys_user?sysparm_limit=1
+curl -s -o /dev/null -w "%{http_code}" https://<instance>.service-now.com/api/now/table/sys_user?sysparm_limit=1
 
 # From MID Server — test SSH to a Linux target
 ssh -o BatchMode=yes discovery@<linux-target> echo ok

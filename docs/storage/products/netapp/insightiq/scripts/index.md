@@ -41,9 +41,10 @@ def email_report(report_bytes: bytes, filename: str, recipients: list):
         smtp.send_message(msg)
 ```
 ```bash
+CA=/path/to/cluster-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Query OneFS statistics API directly
-curl -sk -u svc-insightiq https://<cluster-ip>:8080/platform/1/statistics/summary/drive | jq .
-curl -sk -u svc-insightiq https://<cluster-ip>:8080/platform/3/statistics/current \
+curl -s --cacert "$CA" -u svc-insightiq https://<cluster-ip>:8080/platform/1/statistics/summary/drive | jq .
+curl -s --cacert "$CA" -u svc-insightiq https://<cluster-ip>:8080/platform/3/statistics/current \
   -G --data-urlencode 'keys=node.ifs.bytes.in.rate,node.ifs.bytes.out.rate' | jq .
 ```
 

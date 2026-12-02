@@ -48,7 +48,7 @@ run_this_routine -> 4_scheduled_job_health
 
 ## Run This Routine
 
-1. **Instance health** — Open `https://<instance>.service-now.com/api/now/stats` in a browser or run `curl -sk -u "$SN_USER:$SN_PASS" "https://<instance>.service-now.com/api/now/stats"`; confirm the instance is accessible and returns stats data; a login redirect or timeout indicates instance availability issues.
+1. **Instance health** — Open `https://<instance>.service-now.com/api/now/stats` in a browser or run `curl -s -u "$SN_USER:$SN_PASS" "https://<instance>.service-now.com/api/now/stats"`; confirm the instance is accessible and returns stats data; a login redirect or timeout indicates instance availability issues.
 2. **MID Server status** — Navigate to **ServiceNow → MID Server → MID Servers**; all MID Servers must show **Status: Up** and **Validated: true**; a MID Server that is down will cause all associated discovery jobs and integration spokes to fail silently.
 3. **Import and export jobs** — Navigate to **ServiceNow → System Import Sets → Import Sets**; review recent import set runs and check for any in a `Failed` or `Error` state; failed imports mean data from integrated sources (CMDB feeds, HR systems, monitoring tools) has not been ingested.
 4. **Scheduled jobs** — Navigate to **ServiceNow → System Scheduler → Scheduled Jobs** and filter for `state = error`; review all jobs in error state and check the execution log for root cause; jobs most critical to check include LDAP Import, SLA Workflow, Email Reader, and any custom integrations.

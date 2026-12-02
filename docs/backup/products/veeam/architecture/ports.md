@@ -152,9 +152,10 @@ Source: https://helpcenter.veeam.com/docs/vbr/em/used_ports.html?ver=13
 ## Verify
 
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 # From admin workstation — test VBR REST API reachability (v13: port 443; v12: port 9419)
 # Unauthenticated request: a 401 response proves the REST service is reachable
-curl -sk -o /dev/null -w "%{http_code}" https://<vbr-server>/api/v1/serverInfo
+curl -s -o /dev/null -w "%{http_code}" https://<vbr-server>/api/v1/serverInfo
 
 # From proxy — test vCenter API port
 nc -zv <vcenter-fqdn> 443

@@ -51,8 +51,9 @@ This applies to all CloudIQ-participating arrays:
 ## Verify
 
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 # From array management network — test CloudIQ connectivity
-curl -sk -o /dev/null -w "%{http_code}" https://cloudiq.dell.com/
+curl -s -o /dev/null -w "%{http_code}" https://cloudiq.dell.com/
 # Expected: 200 or 302
 ```
 

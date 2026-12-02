@@ -12,9 +12,10 @@ search:
 ![Aria Automation — Common Issues](../../../../../assets/virtualization-vmware-aria-automation-troubleshooting-common.svg)
 
 ```bash
+CA=/path/to/vra-prod-01-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Validate a blueprint via API before publishing
 TOKEN=<your-token>
-curl -sk -X POST -H "Authorization: Bearer $TOKEN" \
+curl -s --cacert "$CA" -X POST -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   "https://vra-prod-01.example.local/blueprint/api/blueprints/validate" \
   -d @./blueprint-payload.json | jq '.'
@@ -42,14 +43,15 @@ YAML OK
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: parse error: Invalid JSON text at line 1` | Verify the API response is valid JSON by testing the endpoint directly with `curl -sk ... | head -c 500` to check for HTML error pages or authentication failures. |
+    | `jq: parse error: Invalid JSON text at line 1` | Verify the API response is valid JSON by testing the endpoint directly with `curl -s --cacert "$CA" ... | head -c 500` to check for HTML error pages or authentication failures. |
     | `FileNotFoundError: [Errno 2] No such file or directory: 'blueprint.yaml'` | Ensure you are in the correct working directory and the blueprint.yaml file exists with `ls -la blueprint.yaml`. |
 ```bash
+CA=/path/to/vra-prod-01-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # View ABX action execution logs via UI
 # Extensibility → Actions → select action → Last Runs → view details
 
 # Via API
-curl -sk -H "Authorization: Bearer $TOKEN" \
+curl -s --cacert "$CA" -H "Authorization: Bearer $TOKEN" \
   "https://vra-prod-01.example.local/abx/api/resources/action-runs?limit=10" | \
   jq '.content[] | {id: .id, status: .status, error: .errorMessage}'
 ```
@@ -89,8 +91,9 @@ curl -sk -H "Authorization: Bearer $TOKEN" \
     | `jq: parse error: Unexpected end of JSON input` | Verify the `$TOKEN` variable is set correctly with `echo $TOKEN` and ensure the vRA API endpoint is responding with valid JSON. |
     | `"error": "Unauthorized"` | Regenerate the API token in vRA under Administration → API tokens and ensure it has the appropriate ABX action read permissions. |
 ```bash
+CA=/path/to/vidm-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Verify VIDM health from Aria Automation appliance
-curl -sk https://vidm.example.local/SAAS/API/1.0/REST/system/health
+curl -s --cacert "$CA" https://vidm.example.local/SAAS/API/1.0/REST/system/health
 # Expected: {"status": "UP"}
 
 # Check VIDM integration in VAMI

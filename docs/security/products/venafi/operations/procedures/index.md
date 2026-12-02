@@ -208,7 +208,7 @@ Next check in: 24 hours
     |---|---|
     | `Error: invalid token or token expired` | Refresh the VENAFI_TOKEN environment variable by re-authenticating with `vcert getcred` or your organization's token refresh process. |
     | `Error: certificate not found with thumbprint <certificate-thumbprint>` | Verify the thumbprint value is correct by listing certificates with `vcert find --url https://tpp.corp.example.com --token $VENAFI_TOKEN` and matching the exact thumbprint. |
-    | `Error: connection refused to https://tpp.corp.example.com` | Confirm the TPP server is reachable and the URL is correct; test connectivity with `curl -k https://tpp.corp.example.com/vedsdk/` from your host. |
+    | `Error: connection refused to https://tpp.corp.example.com` | Confirm the TPP server is reachable and the URL is correct; test connectivity with `curl --cacert "$CA" https://tpp.corp.example.com/vedsdk/` from your host. |
 Confirm the application is serving the renewed certificate using `openssl s_client -connect <host>:443` and checking the `Not After` date.
 
 ---

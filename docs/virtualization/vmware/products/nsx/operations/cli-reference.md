@@ -94,13 +94,14 @@ Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broad
     | `Error: Invalid server IP address '<syslog_ip>'` | Verify the syslog server IP is reachable and correctly formatted (e.g., 192.168.1.50, not 192.168.1.500). |
     | Logging server not removed | The removal command must use the same host, port, proto and level as the entry shown by `get logging-servers`. |
 ```bash
+CA=/path/to/nsx-mgr-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Backup configuration and status are managed through the NSX Manager UI
 # (System > Backup & Restore) or the API:
-curl -k -u admin https://<nsx-mgr>/api/v1/cluster/backups/config
-curl -k -u admin https://<nsx-mgr>/api/v1/cluster/backups/status
+curl --cacert "$CA" -u admin https://<nsx-mgr>/api/v1/cluster/backups/config
+curl --cacert "$CA" -u admin https://<nsx-mgr>/api/v1/cluster/backups/status
 
 # Trigger a manual backup
-curl -k -u admin -X POST "https://<nsx-mgr>/api/v1/cluster?action=backup_to_remote"
+curl --cacert "$CA" -u admin -X POST "https://<nsx-mgr>/api/v1/cluster?action=backup_to_remote"
 ```
 
 ```text title="Expected output"
@@ -132,8 +133,9 @@ Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broad
     | `Error: Transport node <id> not found` | Verify the node UUID exists by running `get transport-nodes status` and copy the exact UUID string. |
     | `Error: NSX Manager unreachable (connection timeout)` | Confirm NSX Manager IP/hostname is reachable with `ping` and that your nsxcli session credentials are still valid. |
 ```bash
+CA=/path/to/nsx-mgr-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # The NSX CLI has no transport-zone listing command; use the Policy API
-curl -k -u admin \
+curl --cacert "$CA" -u admin \
   https://<nsx-mgr>/policy/api/v1/infra/sites/default/enforcement-points/default/transport-zones
 ```
 
@@ -718,13 +720,14 @@ filter-db-internal: 891 pkts, 156432 bytes
     | `grep: (standard input) is empty` | Verify the VM name matches exactly (case-sensitive) and the VM has DFW rules applied; run `summarize-dvfilter | head` to confirm the command works. |
     | `vsipioctl: command not found` | Ensure you are running this command on the ESXi host where the VM resides, not from NSX Manager or a remote system. |
 ```bash
+CA=/path/to/nsx-mgr-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # The NSX CLI has no NAT rule listing command; use the Policy API.
 # NAT rules on a Tier-1 gateway (<nat-id> is USER, DEFAULT, NAT64 ...)
-curl -k -u admin \
+curl --cacert "$CA" -u admin \
   https://<nsx-mgr>/policy/api/v1/infra/tier-1s/<t1-id>/nat/USER/nat-rules
 
 # NAT statistics for the Tier-1 gateway
-curl -k -u admin \
+curl --cacert "$CA" -u admin \
   https://<nsx-mgr>/policy/api/v1/infra/tier-1s/<t1-id>/nat/statistics
 
 # Verify interface has correct uplink for NAT (Edge node CLI)
@@ -792,11 +795,12 @@ nsxcli> exit
     | `Error: Unable to connect to manager at 192.168.1.10:443` | Verify network connectivity to the NSX Manager IP and confirm the management interface is up with `ping` and `nc -zv`. |
     | `Authentication failed for user 'admin'` | Check your NSX Manager credentials and ensure the user account has CLI access permissions in the NSX Manager UI. |
 ```bash
+CA=/path/to/nsx-mgr-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Traceflow is launched from the NSX Manager UI:
 # Plan & Troubleshoot → Traceflow
 # Or via the Policy API: list traceflows, then read one's observations
-curl -k -u admin https://<nsx-mgr>/policy/api/v1/infra/traceflows
-curl -k -u admin \
+curl --cacert "$CA" -u admin https://<nsx-mgr>/policy/api/v1/infra/traceflows
+curl --cacert "$CA" -u admin \
   https://<nsx-mgr>/policy/api/v1/infra/traceflows/<traceflow-id>/observations
 ```
 
@@ -968,9 +972,10 @@ get transport-nodes status
 Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
 ```
 ```bash
+CA=/path/to/nsx-mgr-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # The NSX CLI has no IP pool commands; use the Policy API
-curl -k -u admin https://<nsx-mgr>/policy/api/v1/infra/ip-pools
-curl -k -u admin \
+curl --cacert "$CA" -u admin https://<nsx-mgr>/policy/api/v1/infra/ip-pools
+curl --cacert "$CA" -u admin \
   https://<nsx-mgr>/policy/api/v1/infra/ip-pools/<pool-id>/ip-allocations
 ```
 
@@ -978,24 +983,26 @@ curl -k -u admin \
 Output varies by environment; see the NSX 9.1 REST API reference: https://developer.broadcom.com/xapis/nsx-t-data-center-rest-api/9.1.0/
 ```
 ```bash
+CA=/path/to/nsx-mgr-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Node certificates (NSX CLI)
 get certificate api
 get certificate cluster
 
 # All certificates managed by NSX (API)
-curl -k -u admin https://<nsx-mgr>/api/v1/trust-management/certificates
+curl --cacert "$CA" -u admin https://<nsx-mgr>/api/v1/trust-management/certificates
 ```
 
 ```text title="Expected output"
 Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
 ```
 ```bash
+CA=/path/to/nsx-mgr-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Backup status and history (API; backups are configured under System > Backup & Restore)
-curl -k -u admin https://<nsx-mgr>/api/v1/cluster/backups/status
-curl -k -u admin https://<nsx-mgr>/api/v1/cluster/backups/history
+curl --cacert "$CA" -u admin https://<nsx-mgr>/api/v1/cluster/backups/status
+curl --cacert "$CA" -u admin https://<nsx-mgr>/api/v1/cluster/backups/history
 
 # Trigger a manual backup
-curl -k -u admin -X POST "https://<nsx-mgr>/api/v1/cluster?action=backup_to_remote"
+curl --cacert "$CA" -u admin -X POST "https://<nsx-mgr>/api/v1/cluster?action=backup_to_remote"
 ```
 
 ```text title="Expected output"

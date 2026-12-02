@@ -142,8 +142,9 @@ When Horizon CPA links multiple pods:
 ## Verify
 
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 # From admin workstation — test Connection Server web
-curl -sk -o /dev/null -w "%{http_code}" https://<connection-server-ip>/broker/xml
+curl -s -o /dev/null -w "%{http_code}" https://<connection-server-ip>/broker/xml
 
 # From Horizon Client workstation — test Blast port (UDP)
 nc -zu <agent-vm-ip> 22443
@@ -159,7 +160,7 @@ nc -zv <dc-ip> 389
 nc -zv <dc-ip> 636
 
 # From UAG — test Connection Server reachability
-curl -sk -o /dev/null -w "%{http_code}" https://<connection-server-ip>/broker/xml
+curl -s -o /dev/null -w "%{http_code}" https://<connection-server-ip>/broker/xml
 ```
 
 

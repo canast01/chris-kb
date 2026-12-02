@@ -62,6 +62,7 @@ Back up the following ECS configuration artefacts regularly. Configuration is no
 ### Scripted Configuration Export
 
 ```bash
+CA=/path/to/ecs-host-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 #!/bin/bash
 # Export key ECS configuration artefacts to a local directory
 # Usage: ECS_HOST=ecs01.example.com ECS_USER=sysadmin ECS_PASS=secret ./ecs_config_export.sh
@@ -74,12 +75,12 @@ ECS="https://$ECS_HOST:4443"
 
 mkdir -p "$OUTDIR"
 
-TOKEN=$(curl -sk -u "$ECS_USER:$ECS_PASS" -D - "$ECS/login" \
+TOKEN=$(curl -s --cacert "$CA" -u "$ECS_USER:$ECS_PASS" -D - "$ECS/login" \
   | grep "X-SDS-AUTH-TOKEN" | awk '{print $2}' | tr -d '\r')
 
 [[ -z "$TOKEN" ]] && echo "ERROR: Authentication failed." && exit 1
 
-api() { curl -sk -H "X-SDS-AUTH-TOKEN: $TOKEN" -H "Accept: application/json" "$ECS$1"; }
+api() { curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $TOKEN" -H "Accept: application/json" "$ECS$1"; }
 
 # Export VDC info, nodes, alerts, capacity
 api "/vdc/capacity"          > "$OUTDIR/vdc_capacity.json"
@@ -95,7 +96,7 @@ for NS in $NAMESPACES; do
   api "/object/bucket?namespace=$NS" > "$OUTDIR/buckets_${NS}.json"
 done
 
-curl -sk -H "X-SDS-AUTH-TOKEN: $TOKEN" "$ECS/logout" > /dev/null
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $TOKEN" "$ECS/logout" > /dev/null
 
 echo "Configuration exported to $OUTDIR"
 ```
@@ -152,12 +153,13 @@ CHK -> CLEAR
 - Do not attempt any planned maintenance (upgrades, node additions) while a rebuild is in progress
 
 ```bash
+CA=/path/to/ecs-node-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Monitor overall node and disk state during a rebuild
-curl -s -k -H "X-SDS-AUTH-TOKEN: $TOKEN" \
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $TOKEN" \
   "https://<ecs-node>:4443/vdc/nodes" | python3 -m json.tool
 
 # Watch capacity to ensure the cluster has sufficient headroom for the rebuild
-curl -s -k -H "X-SDS-AUTH-TOKEN: $TOKEN" \
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $TOKEN" \
   "https://<ecs-node>:4443/vdc/capacity" | python3 -m json.tool
 ```
 

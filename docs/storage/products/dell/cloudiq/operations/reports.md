@@ -9,8 +9,9 @@ tags:
 ![CloudIQ — Reporting](../../../../../assets/storage-dell-cloudiq-operations-reports.svg)
 
 ```bash
+CA=/path/to/cloudiq-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Trigger an on-demand health report via CloudIQ API
-curl -sk -X POST \
+curl -s --cacert "$CA" -X POST \
   "https://cloudiq.apis.dell.com/cloudiq/rest/v1/reports" \
   -H "Authorization: Bearer <access_token>" \
   -H "Content-Type: application/json" \
@@ -25,13 +26,13 @@ curl -sk -X POST \
   }'
 
 # Check report generation status
-curl -sk -X GET \
+curl -s --cacert "$CA" -X GET \
   "https://cloudiq.apis.dell.com/cloudiq/rest/v1/reports/<reportId>" \
   -H "Authorization: Bearer <access_token>" \
   -H "Accept: application/json" | jq '{status, download_url}'
 
 # Download completed report
-curl -sk -X GET \
+curl -s --cacert "$CA" -X GET \
   "https://cloudiq.apis.dell.com/cloudiq/rest/v1/reports/<reportId>/download" \
   -H "Authorization: Bearer <access_token>" \
   -o cloudiq-health-report.pdf

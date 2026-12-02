@@ -63,7 +63,8 @@ SDDC Manager backs up its configuration database (VCF domains, hosts, VLANs, net
 **List available backups:**
 
 ```bash
-curl -sk -H "Authorization: Bearer ${TOKEN}" \
+CA=/path/to/sddc-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+curl -s --cacert "$CA" -H "Authorization: Bearer ${TOKEN}" \
   "${SDDC_URL}/v1/backups" | \
   python3 -c "
 import sys, json
@@ -87,7 +88,7 @@ for b in d.get('elements', []):
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (401) Unauthorized` | Ensure `${TOKEN}` is set and valid by running `echo $TOKEN` and regenerating the API token if expired. |
-    | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1` | Verify the API endpoint returns valid JSON by testing `curl -sk -H "Authorization: Bearer ${TOKEN}" "${SDDC_URL}/v1/backups"` directly without piping to Python. |
+    | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1` | Verify the API endpoint returns valid JSON by testing `curl -s --cacert "$CA" -H "Authorization: Bearer ${TOKEN}" "${SDDC_URL}/v1/backups"` directly without piping to Python. |
 **SFTP target options for EVS:**
 
 - AWS Transfer Family SFTP with S3 backend: recommended for EVS environments; SFTP endpoint backed by S3; requires IAM user with SSH key pair
@@ -162,7 +163,8 @@ NSX Manager → System → Backup & Restore → Configure → Provide SFTP targe
 **Trigger an immediate NSX-T on-demand backup:**
 
 ```bash
-curl -sk -X POST -u "admin:${NSX_PASS}" \
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+curl -s --cacert "$CA" -X POST -u "admin:${NSX_PASS}" \
   "${NSX_URL}/api/v1/cluster/backups?action=request_backup" | \
   python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('backup_id',''))"
 ```
@@ -181,7 +183,8 @@ backup-20240315-143827-a7f9c2e1-9d4a-4b2c-8f3a-6e1d2c9b5a4f
 **List NSX-T backups:**
 
 ```bash
-curl -sk -u "admin:${NSX_PASS}" \
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+curl -s --cacert "$CA" -u "admin:${NSX_PASS}" \
   "${NSX_URL}/api/v1/cluster/backups/history" | \
   python3 -c "
 import sys, json

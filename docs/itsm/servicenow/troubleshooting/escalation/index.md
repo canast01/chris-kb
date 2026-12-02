@@ -259,6 +259,7 @@ Secondary: <name>, <email>
 ```
 
 ```bash
+# Uses the system's trusted CAs. Never skip the certificate check with -k
 # From CLI — check instance availability
 curl -s -o /dev/null -w "%{http_code}" https://<instance>.service-now.com/
 
@@ -266,7 +267,7 @@ curl -s -o /dev/null -w "%{http_code}" https://<instance>.service-now.com/
 grep -i "error\|exception\|fail" <mid-install-dir>/logs/agent0.log | tail -50
 
 # Test outbound connectivity from MID Server
-curl -sk -o /dev/null -w "%{http_code}" https://<instance>.service-now.com/api/now/table/incident?sysparm_limit=1
+curl -s -o /dev/null -w "%{http_code}" https://<instance>.service-now.com/api/now/table/incident?sysparm_limit=1
 ```
 
 

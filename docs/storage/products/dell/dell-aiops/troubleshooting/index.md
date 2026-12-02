@@ -8,14 +8,15 @@ search:
 # Dell AIOps — Troubleshooting
 
 ```bash
+CA=/path/to/cloudiq-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # List recent AI alerts with confidence scores
-curl -sk -X GET \
+curl -s --cacert "$CA" -X GET \
   "https://cloudiq.apis.dell.com/cloudiq/rest/v1/aiops/alerts?filter=state%20eq%20%27ACTIVE%27&select=id,type,metric,confidence,started_at,system_name" \
   -H "Authorization: Bearer <access_token>" \
   -H "Accept: application/json" | jq '.results[] | select(.confidence < 0.75)'
 
 # Dismiss and flag a false positive for model feedback
-curl -sk -X POST \
+curl -s --cacert "$CA" -X POST \
   "https://cloudiq.apis.dell.com/cloudiq/rest/v1/aiops/alerts/<alertId>/dismiss" \
   -H "Authorization: Bearer <access_token>" \
   -H "Content-Type: application/json" \

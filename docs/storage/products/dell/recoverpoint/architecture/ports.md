@@ -69,8 +69,9 @@ RecoverPoint splitters intercept I/O at the storage or host level via FC or iSCS
 ## Verify
 
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 # From admin workstation — test Unisphere for RP
-curl -sk -o /dev/null -w "%{http_code}" https://<rp-mgmt-ip>/rest/v2/clusters
+curl -s -o /dev/null -w "%{http_code}" https://<rp-mgmt-ip>/rest/v2/clusters
 
 # From Site A RPA — test WAN replication port to Site B
 nc -zv <site-b-rpa-ip> 11111

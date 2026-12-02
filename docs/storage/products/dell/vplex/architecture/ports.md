@@ -63,8 +63,9 @@ The actual data path between VPLEX clusters uses fibre channel ISL or iSCSI — 
 ## Verify
 
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 # From admin workstation — test Unisphere for VPLEX
-curl -sk -o /dev/null -w "%{http_code}" https://<vplex-mgmt-ip>/vplex/v2/version
+curl -s -o /dev/null -w "%{http_code}" https://<vplex-mgmt-ip>/vplex/v2/version
 
 # From Site A VPLEX mgmt — test Site B WAN COM reachability
 nc -zv <site-b-vplex-mgmt-ip> 443

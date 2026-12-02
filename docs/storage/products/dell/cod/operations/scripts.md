@@ -172,6 +172,7 @@ Query completed successfully at 2024-01-15 14:32:47 UTC
     | `File C:\Users\...\cod_license_query.ps1 cannot be loaded because running scripts is disabled on this system` | Run `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser` to allow local script execution. |
     | `Unable to connect to isilon-prod-01.corp.local: Name or service not known` | Verify the Isilon cluster hostname is correct and reachable from your network, or check your DNS configuration. |
 ```bash
+CA=/path/to/unisphere-host-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 #!/bin/bash
 # cod_daily_check.sh — Daily capacity check via Unisphere REST API
 # Usage: UNISPHERE_HOST=192.168.1.100 SID=000123456789 UNISPHERE_USER=sysadmin UNISPHERE_PASS=secret ./cod_daily_check.sh
@@ -195,7 +196,7 @@ echo "  Date : $(date '+%Y-%m-%d %H:%M:%S')"
 echo "========================================"
 
 # Query system_capacity endpoint
-CAP_JSON=$(curl -sk -H "Authorization: Basic $AUTH" \
+CAP_JSON=$(curl -s --cacert "$CA" -H "Authorization: Basic $AUTH" \
   -H "Accept: application/json" \
   "${BASE_URL}/system/symmetrix/${SID}/system_capacity" 2>&1)
 
@@ -263,10 +264,11 @@ License Information for Symmetrix 000123456789:
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `ERROR: Could not reach Unisphere at 192.168.1.100` | Verify UNISPHERE_HOST is correct, Unisphere service is running on port 8443, and network connectivity exists with `ping` or `curl -sk https://${UNISPHERE_HOST}:8443/univmax/restapi/100/system/symmetrix`. |
+    | `ERROR: Could not reach Unisphere at 192.168.1.100` | Verify UNISPHERE_HOST is correct, Unisphere service is running on port 8443, and network connectivity exists with `ping` or `curl -s --cacert "$CA" https://${UNISPHERE_HOST}:8443/univmax/restapi/100/system/symmetrix`. |
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: command not found` or `python3: command not found` | Install the missing dependency (`apt-get install python3` or `yum install python3`) or verify the interpreter path matches your system's installation. |
 ```bash
+CA=/path/to/unisphere-host-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 #!/bin/bash
 # cod_triage.sh — Capture COD capacity and license state to timestamped file
 # Usage: UNISPHERE_HOST=x SID=x UNISPHERE_USER=x UNISPHERE_PASS=x ./cod_triage.sh
@@ -293,12 +295,12 @@ AUTH=$(printf '%s:%s' "$UNISPHERE_USER" "$UNISPHERE_PASS" | base64)
   echo ""
 
   echo "--- Unisphere REST: system_capacity ---"
-  curl -sk -H "Authorization: Basic $AUTH" -H "Accept: application/json" \
+  curl -s --cacert "$CA" -H "Authorization: Basic $AUTH" -H "Accept: application/json" \
     "${BASE_URL}/system/symmetrix/${SID}/system_capacity" 2>&1 | python3 -m json.tool 2>/dev/null || echo "Parse error"
 
   echo ""
   echo "--- Unisphere REST: license ---"
-  curl -sk -H "Authorization: Basic $AUTH" -H "Accept: application/json" \
+  curl -s --cacert "$CA" -H "Authorization: Basic $AUTH" -H "Accept: application/json" \
     "${BASE_URL}/system/symmetrix/${SID}/license" 2>&1 | python3 -m json.tool 2>/dev/null || echo "Parse error"
 
   echo ""
@@ -379,6 +381,7 @@ Output saved to: /tmp/cod_triage_000297123456_20240115_143247.txt
     | `Authorization: Basic: command not found` | Ensure `UNISPHERE_USER` and `UNISPHERE_PASS` environment variables are set before running the script. |
     | `SYMCLI not available` | Install Unisphere CLI tools or set `SYMCLI_PATH` to the correct installation directory (e.g., `export SYMCLI_PATH=/opt/emc/SYMCLI/bin`). |
 ```bash
+CA=/path/to/unisphere-host-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 #!/bin/bash
 # cod_precheck.sh — Pre-check before COD activation request
 # Usage: UNISPHERE_HOST=x SID=x UNISPHERE_USER=x UNISPHERE_PASS=x ./cod_precheck.sh
@@ -407,7 +410,7 @@ echo "========================================"
 echo ""
 
 # Check 1: Unisphere reachable
-HTTP=$(curl -sk -o /dev/null -w "%{http_code}" --max-time 10 \
+HTTP=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 \
   -H "Authorization: Basic $AUTH" \
   "${BASE_URL}/system/symmetrix/${SID}/system_capacity" 2>/dev/null || echo "000")
 if [[ "$HTTP" =~ ^(200|201) ]]; then
@@ -417,7 +420,7 @@ else
 fi
 
 # Check 2: Capacity utilisation approaching threshold
-CAP_JSON=$(curl -sk -H "Authorization: Basic $AUTH" -H "Accept: application/json" \
+CAP_JSON=$(curl -s --cacert "$CA" -H "Authorization: Basic $AUTH" -H "Accept: application/json" \
   "${BASE_URL}/system/symmetrix/${SID}/system_capacity" 2>/dev/null || echo "{}")
 PCT=$(echo "$CAP_JSON" | python3 -c \
   "import sys,json; d=json.load(sys.stdin); c=d.get('system_capacity',{}); t=float(c.get('usable_total_tb',0)); u=float(c.get('usable_used_tb',0)); print(round(u/t*100,1) if t>0 else 0)" 2>/dev/null || echo "0")
@@ -473,6 +476,7 @@ fi
     | `  [FAIL] Unisphere not reachable (HTTP 000)` | Check network connectivity to the Unisphere host and confirm UNISPHERE_USER and UNISPHERE_PASS credentials are valid. |
     | `  [FAIL] Capacity utilisation is only 45.2% (below 80% — COD activation may not be needed yet)` | Confirm the array actually requires COD activation or adjust ACTIVATION_THRESHOLD if business requirements warrant lower utilization. |
 ```bash
+CA=/path/to/unisphere-host-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 #!/bin/bash
 # cod_postcheck.sh — Post-change validation after COD activation
 # Usage: UNISPHERE_HOST=x SID=x UNISPHERE_USER=x UNISPHERE_PASS=x ./cod_postcheck.sh
@@ -512,7 +516,7 @@ fi
 echo ""
 # Check 2: Storage groups still accessible via Unisphere REST
 echo "--- Storage groups accessible ---"
-SG_JSON=$(curl -sk -H "Authorization: Basic $AUTH" -H "Accept: application/json" \
+SG_JSON=$(curl -s --cacert "$CA" -H "Authorization: Basic $AUTH" -H "Accept: application/json" \
   "${BASE_URL}/sloprovisioning/symmetrix/${SID}/storagegroup" 2>/dev/null || echo "{}")
 SG_COUNT=$(echo "$SG_JSON" | python3 -c \
   "import sys,json; d=json.load(sys.stdin); print(len(d.get('storageGroupId',d.get('storage_group_id',[]) if isinstance(d.get('storageGroupId',None),list) else [])))" 2>/dev/null || echo "0")
@@ -526,7 +530,7 @@ fi
 # Check 3: Current capacity via Unisphere REST
 echo ""
 echo "--- Post-activation capacity summary ---"
-CAP_JSON=$(curl -sk -H "Authorization: Basic $AUTH" -H "Accept: application/json" \
+CAP_JSON=$(curl -s --cacert "$CA" -H "Authorization: Basic $AUTH" -H "Accept: application/json" \
   "${BASE_URL}/system/symmetrix/${SID}/system_capacity" 2>/dev/null || echo "{}")
 echo "$CAP_JSON" | python3 -c \
   "import sys,json; d=json.load(sys.stdin); c=d.get('system_capacity',{}); print('  Total usable TB :', c.get('usable_total_tb','N/A')); print('  Used usable TB  :', c.get('usable_used_tb','N/A'))" 2>/dev/null || echo "  Could not parse capacity"
@@ -572,6 +576,7 @@ Total Capacity (GBs)      : 589824
     | `No storage groups returned — verify array connectivity and COD activation status` | Verify UNISPHERE_HOST is reachable on port 8443, credentials are correct, and the SID matches an active array in Unisphere. |
     | `command not found: python3` | Install Python 3 or replace `python3` with `python` if only Python 2 is available on the system. |
 ```bash
+CA=/path/to/unisphere-host-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 #!/bin/bash
 # cod_health.sh — Cron-safe COD health check
 # Usage: UNISPHERE_HOST=x SID=x UNISPHERE_USER=x UNISPHERE_PASS=x ./cod_health.sh
@@ -587,7 +592,7 @@ CRIT_PCT="${CRIT_PCT:-90}"
 BASE_URL="https://${UNISPHERE_HOST}:8443/univmax/restapi/100"
 AUTH=$(printf '%s:%s' "$UNISPHERE_USER" "$UNISPHERE_PASS" | base64)
 
-CAP_JSON=$(curl -sk --max-time 15 \
+CAP_JSON=$(curl -s --cacert "$CA" --max-time 15 \
   -H "Authorization: Basic $AUTH" \
   -H "Accept: application/json" \
   "${BASE_URL}/system/symmetrix/${SID}/system_capacity" 2>/dev/null || echo "{}")
@@ -627,7 +632,7 @@ COD_HEALTH SID=000296900111 total_tb=450.5 used_tb=382.1 avail_tb=68.4 pct_used=
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: command not found` | The script uses `python3` for JSON parsing; ensure Python 3 is installed with `apt install python3` or `yum install python3`. |
-    | `jq: error (at <stdin>:1): Cannot index number with string "system_capacity"` | Verify the SID is correct and the Unisphere API endpoint is reachable; test with `curl -sk https://${UNISPHERE_HOST}:8443/univmax/restapi/100/system/symmetrix/${SID}/system_capacity`. |
+    | `jq: error (at <stdin>:1): Cannot index number with string "system_capacity"` | Verify the SID is correct and the Unisphere API endpoint is reachable; test with `curl -s --cacert "$CA" https://${UNISPHERE_HOST}:8443/univmax/restapi/100/system/symmetrix/${SID}/system_capacity`. |
 ## Before you begin
 
 - **Access:** Storage admin credentials (cluster admin or equivalent)

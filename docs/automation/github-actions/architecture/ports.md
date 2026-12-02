@@ -61,8 +61,9 @@ Runners connect to deployment targets during jobs. Open from the runner's IP to 
 ## Verify
 
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 # From self-hosted runner host — test GitHub connectivity
-curl -sk -o /dev/null -w "%{http_code}" https://api.github.com/
+curl -s -o /dev/null -w "%{http_code}" https://api.github.com/
 
 # Test runner network access to GitHub services (PAT needs the workflow scope)
 ./config.sh --check --url https://github.com/<org>/<repo> --pat <personal-access-token>

@@ -168,8 +168,9 @@ After recovering space, project the next fill date: Aria Operations → **Capaci
 Look for: Days Remaining to Full under 30 = expansion request; under 7 = urgent incident.
 
 ```bash
+CA=/path/to/ariaops-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Aria Ops REST API — get capacity remaining for a specific resource
-curl -sk -X GET \
+curl -s --cacert "$CA" -X GET \
   "https://ariaops.domain.local/suite-api/api/resources/<resource-uuid>/stats?statKey=summary|capacity_remaining" \
   -H "Authorization: Bearer <token>" \
   | jq '.values[].statList.stat[] | {timestamp: .timestamps[], value: .data[]}'

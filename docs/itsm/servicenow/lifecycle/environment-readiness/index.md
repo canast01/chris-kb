@@ -38,6 +38,7 @@ G -> I
 ## 2. Network Readiness
 
 ```bash
+# Uses the system's trusted CAs. Never skip the certificate check with -k
 # Confirm VLAN exists on target switch/fabric
 show vlan id <vlan_id>                 # Cisco
 Get-VDPortgroup -VDSwitch vDS-Prod     # VMware distributed switch
@@ -52,7 +53,7 @@ dig +short <planned-hostname>.example.com
 
 # Firewall rules in place (test from source to destination)
 nc -zv <destination-ip> <port>
-curl -sk --connect-timeout 5 https://<destination>:<port>/
+curl -s --connect-timeout 5 https://<destination>:<port>/
 
 # NTP reachability
 chronyc sources -v | grep "^*"        # confirm preferred source

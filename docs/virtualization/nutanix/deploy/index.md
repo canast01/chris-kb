@@ -491,11 +491,12 @@ TestVM: VM deleted successfully
 ### Network Reachability
 
 ```bash
+CA=/path/to/cluster-vip-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Ping cluster VIP from client workstation
 ping <cluster-vip>
 
 # Verify Prism Element accessible
-curl -k https://<cluster-vip>:9440
+curl --cacert "$CA" https://<cluster-vip>:9440
 
 # Verify storage network MTU (from each CVM)
 allssh "ping -c 3 -M do -s 8972 <other-cvm-ip>"

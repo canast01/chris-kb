@@ -291,6 +291,7 @@ Symmetrix ID: 000123456789012
 ## Step 6 — Audit COD activation history
 
 ```bash
+CA=/path/to/unisphere-host-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Review SYMCLI audit log for the COD activation event
 symaudit -sid <SID> list -action "license"
 # Shows: timestamp, operation, user, result
@@ -299,7 +300,7 @@ symaudit -sid <SID> list -action "license"
 symaudit -sid <SID> list -start_time 2026-06-01 -end_time 2026-06-15
 
 # Review Unisphere audit log via REST API (if activation was done through Unisphere)
-curl -sk -u <user>:<pass> \
+curl -s --cacert "$CA" -u <user>:<pass> \
   "https://<unisphere-host>:8443/univmax/restapi/103/system/audit" \
   -H "Content-Type: application/json" | jq '.auditRecordList[] | select(.message | test("licen";"i"))'
 

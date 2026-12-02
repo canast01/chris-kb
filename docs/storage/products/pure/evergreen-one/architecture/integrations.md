@@ -148,7 +148,7 @@ curl -sX GET "https://api.pure1.purestorage.com/api/1.latest/metrics/history?nam
     |---|---|
     | `curl: (6) Could not resolve host: api.pure1.purestorage.com` | Verify network connectivity and DNS resolution; check if your firewall allows HTTPS outbound to Pure1 API endpoints. |
     | `{"error_code":"401","message":"Invalid authorization token"}` | Regenerate your API token in the Pure1 portal and ensure it is not expired or revoked. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Update your CA certificate bundle or use `curl -k` only in non-production testing environments. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Get the CA certificate that signed the server certificate and pass it with `--cacert`. |
 ---
 
 ## vSphere / ESXi Host Connectivity

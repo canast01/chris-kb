@@ -237,7 +237,7 @@ issuer=C = US, O = Internal Intermediate CA, CN = Internal Intermediate CA
     | Error | Fix |
     |---|---|
     | `verify error:num=20:unable to get local issuer certificate` | Add the intermediate and root CA certificates to your system trust store or specify them explicitly with `--cacert` or `REQUESTS_CA_BUNDLE`. |
-    | `curl: (60) SSL certificate problem: self signed certificate in certificate chain` | Provide the full certificate chain (root + intermediate) in a single PEM file, or use `curl -k` to skip verification for testing only. |
+    | `curl: (60) SSL certificate problem: self signed certificate in certificate chain` | **Stop. Don't skip the certificate check.** Get the CA certificate that signed the server certificate and pass it with `--cacert`. |
     | `requests.exceptions.SSLError: HTTPSConnectionPool(host='<host>', port=443): Max retries exceeded with url: / (Caused by SSLError(SSLCertVerificationFailed(...)))` | Ensure the `REQUESTS_CA_BUNDLE` path is correct and readable, or set `REQUESTS_CA_BUNDLE` to the absolute path of your internal CA certificate. |
 ### Bulk Expiry Check
 

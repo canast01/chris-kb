@@ -76,13 +76,14 @@ Configuration:
 - Auto-reject if not approved within: 5 business days
 
 ```bash
+CA=/path/to/vra-prod-01-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # List approval policies via API
-curl -sk -H "Authorization: Bearer $TOKEN" \
+curl -s --cacert "$CA" -H "Authorization: Bearer $TOKEN" \
   "https://vra-prod-01.example.local/policy/api/policies?type=com.vmware.policy.approval" | \
   jq '.content[] | {name: .name, scope: .scope, approvers: .definition.approvers}'
 
 # List pending approvals
-curl -sk -H "Authorization: Bearer $TOKEN" \
+curl -s --cacert "$CA" -H "Authorization: Bearer $TOKEN" \
   "https://vra-prod-01.example.local/approval/api/requests?status=PENDING" | \
   jq '.content[] | {id: .id, requester: .requestedBy, item: .catalogItemName}'
 ```
@@ -132,13 +133,14 @@ curl -sk -H "Authorization: Bearer $TOKEN" \
 ## Reviewing Role Assignments via API
 
 ```bash
+CA=/path/to/vra-prod-01-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # List all organisation-level role assignments
-curl -sk -H "Authorization: Bearer $TOKEN" \
+curl -s --cacert "$CA" -H "Authorization: Bearer $TOKEN" \
   "https://vra-prod-01.example.local/csp/gateway/am/api/orgs/<org-id>/role-assignments" | \
   jq '.items[] | {principal: .principal, role: .role}'
 
 # List project membership
-curl -sk -H "Authorization: Bearer $TOKEN" \
+curl -s --cacert "$CA" -H "Authorization: Bearer $TOKEN" \
   "https://vra-prod-01.example.local/project-service/api/projects/<project-id>/members" | \
   jq '.members[] | {email: .email, role: .role}'
 ```
@@ -175,8 +177,8 @@ curl -sk -H "Authorization: Bearer $TOKEN" \
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: parse error: Invalid JSON` | Ensure the `$TOKEN` variable is valid and not expired; test with `curl -sk -H "Authorization: Bearer $TOKEN" "https://vra-prod-01.example.local/csp/gateway/am/api/orgs/<org-id>/role-assignments"` without piping to jq first. |
-    | `404 Not Found` | Replace `<org-id>` and `<project-id>` placeholders with actual UUIDs from your vRA instance (retrieve with `curl -sk -H "Authorization: Bearer $TOKEN" "https://vra-prod-01.example.local/csp/gateway/am/api/orgs" | jq '.items[].id'`). |
+    | `jq: parse error: Invalid JSON` | Ensure the `$TOKEN` variable is valid and not expired; test with `curl -s --cacert "$CA" -H "Authorization: Bearer $TOKEN" "https://vra-prod-01.example.local/csp/gateway/am/api/orgs/<org-id>/role-assignments"` without piping to jq first. |
+    | `404 Not Found` | Replace `<org-id>` and `<project-id>` placeholders with actual UUIDs from your vRA instance (retrieve with `curl -s --cacert "$CA" -H "Authorization: Bearer $TOKEN" "https://vra-prod-01.example.local/csp/gateway/am/api/orgs" | jq '.items[].id'`). |
 Audit role assignments monthly — remove access for team members who have changed roles or left the organisation.
 
 ---

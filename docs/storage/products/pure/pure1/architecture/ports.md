@@ -45,8 +45,9 @@ Pure1 is a fully SaaS-based cloud management platform. Each FlashArray and Flash
 ## Verify
 
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 # From FlashArray or FlashBlade management IP — test Pure1 connectivity
-curl -sk -o /dev/null -w "%{http_code}" https://pure1.purestorage.com/
+curl -s -o /dev/null -w "%{http_code}" https://pure1.purestorage.com/
 
 # From FlashArray CLI — verify phone-home status
 puremessage test

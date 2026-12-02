@@ -99,11 +99,12 @@ SANnav (Brocade SAN management platform) uses SSH to manage switches:
 ## Verify
 
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 # From admin workstation — test SSH to switch
 ssh admin@<switch-mgmt-ip>
 
 # From admin workstation — test HTTPS (Web Tools)
-curl -sk -o /dev/null -w "%{http_code}" https://<switch-mgmt-ip>/
+curl -s -o /dev/null -w "%{http_code}" https://<switch-mgmt-ip>/
 
 # From switch CLI — test NTP
 tsclockserver show
@@ -124,7 +125,7 @@ admin@workstation:~$ ssh admin@192.168.1.50
 Last login: Wed Mar 13 14:22:18 2024 from 192.168.1.10
 FOS_switch_01:admin>
 
-admin@workstation:~$ curl -sk -o /dev/null -w "%{http_code}" https://192.168.1.50/
+admin@workstation:~$ curl -s -o /dev/null -w "%{http_code}" https://192.168.1.50/
 200
 
 FOS_switch_01:admin> tsclockserver show

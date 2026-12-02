@@ -107,6 +107,7 @@ Firewall port reference for Ansible and Ansible Automation Platform (AAP). Ansib
 ## Verify
 
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 # From AAP / control node — test SSH to a Linux managed host
 ssh -o BatchMode=yes ansible@<linux-host> echo ok
 
@@ -118,7 +119,7 @@ print(s.run_cmd('ipconfig', ['/all']).std_out.decode()[:100])
 "
 
 # From AAP / control node — test API target
-curl -sk -o /dev/null -w "%{http_code}" https://<vcenter-fqdn>/rest/com/vmware/cis/session
+curl -s -o /dev/null -w "%{http_code}" https://<vcenter-fqdn>/rest/com/vmware/cis/session
 
 # From AAP UI — test job execution
 # Create a simple ping playbook, run against a host, verify it completes

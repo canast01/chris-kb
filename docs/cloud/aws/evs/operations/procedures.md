@@ -120,6 +120,7 @@ AWS does not replace EVS hosts for you. AWS performs scheduled maintenance on th
 **Trigger:** an AWS Health scheduled event for the host's EC2 instance, or a failed EC2 status check (CloudWatch alarm).
 
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # 1. Confirm the new host appears in the EVS host list with hostState = CREATED
 aws evs list-environment-hosts --environment-id $ENV_ID \
   --query 'environmentHosts[*].[hostName,hostState]' --output table
@@ -144,7 +145,7 @@ Get-VsanResyncDashboard -Cluster (Get-Cluster) | Select BytesToSync, ActiveTasks
 
 # 6. Verify NSX-T host transport node state is UP
 # NSX Manager → System → Fabric → Nodes → Host Transport Nodes → new host = Success
-curl -sk -u "admin:$NSX_PASS" "$NSX_URL/api/v1/transport-nodes" | \
+curl -s --cacert "$CA" -u "admin:$NSX_PASS" "$NSX_URL/api/v1/transport-nodes" | \
   python3 -c "
 import sys, json
 d = json.load(sys.stdin)
@@ -295,8 +296,9 @@ backup-staging-01              EVS-FTT2-RAID1             nonCompliant
 ## NSX-T Segment Management
 
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Create a new logical segment (workload network)
-curl -sk -u "admin:$NSX_PASSWORD" \
+curl -s --cacert "$CA" -u "admin:$NSX_PASSWORD" \
   -X POST "$NSX_URL/api/v1/logical-switches" \
   -H "Content-Type: application/json" \
   -d '{
@@ -336,7 +338,7 @@ curl -sk -u "admin:$NSX_PASSWORD" \
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"error_code":400,"error_message":"Invalid transport_zone_id"}` | Replace `<overlay-tz-id>` with an actual transport zone UUID from your NSX deployment (retrieve via `curl -sk -u "admin:$NSX_PASSWORD" "$NSX_URL/api/v1/transport-zones"`). |
+    | `{"error_code":400,"error_message":"Invalid transport_zone_id"}` | Replace `<overlay-tz-id>` with an actual transport zone UUID from your NSX deployment (retrieve via `curl -s --cacert "$CA" -u "admin:$NSX_PASSWORD" "$NSX_URL/api/v1/transport-zones"`). |
     | `curl: (7) Failed to connect to $NSX_URL port 443: Connection refused` | Verify `$NSX_URL` environment variable is set correctly (e.g., `export NSX_URL=https://nsx-manager.example.com`) and NSX Manager is reachable on the network. |
 ## vSAN Rebalance
 

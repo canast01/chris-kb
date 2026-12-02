@@ -65,11 +65,12 @@ Firewall port reference for NetApp InsightIQ. InsightIQ is a performance analyti
 ## Verify
 
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 # From InsightIQ appliance — test PowerScale API reachability
-curl -sk -o /dev/null -w "%{http_code}" https://<powerscale-mgmt>:8080/platform/latest/
+curl -s -o /dev/null -w "%{http_code}" https://<powerscale-mgmt>:8080/platform/latest/
 
 # From admin workstation — test InsightIQ UI
-curl -sk -o /dev/null -w "%{http_code}" https://<insightiq-ip>/
+curl -s -o /dev/null -w "%{http_code}" https://<insightiq-ip>/
 
 # From InsightIQ appliance — connectivity test to PowerScale
 nc -zv <powerscale-mgmt-ip> 8080

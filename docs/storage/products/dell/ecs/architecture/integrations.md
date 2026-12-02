@@ -320,8 +320,9 @@ aws s3api put-object \
 **Query objects by metadata tag (ECS Query API):**
 
 ```bash
+CA=/path/to/ecs-node-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Search for objects with a custom metadata tag (requires metadata search enabled on namespace)
-curl -s -k -H "X-SDS-AUTH-TOKEN: $TOKEN" \
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $TOKEN" \
   "https://<ecs-node>:4443/object/namespaces/analytics-prod/buckets/analytics-prod-raw/query?query=project%3Dalpha" \
   | python3 -m json.tool
 
@@ -371,7 +372,7 @@ curl -s -k -H "X-SDS-AUTH-TOKEN: $TOKEN" \
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"error":"Invalid query syntax","code":400}` | Ensure metadata search is enabled on the namespace with `ecs object namespace metadata-search enable` and verify query parameters are properly URL-encoded (spaces as `%20`, equals as `%3D`). |
-    | `{"error":"Unauthorized","code":401}` | Verify `$TOKEN` variable is set with a valid authentication token from `curl -k -u <user>:<pass> https://<ecs-node>:4443/login` and has not expired. |
+    | `{"error":"Unauthorized","code":401}` | Verify `$TOKEN` variable is set with a valid authentication token from `curl --cacert "$CA" -u <user> https://<ecs-node>:4443/login` and has not expired. |
 ## External Authentication (LDAP/AD)
 
 ECS can delegate IAM user authentication to an external LDAP or Active Directory service for namespace-level management access. Configure under ECS Portal → Namespace → Edit → Authentication Domain.

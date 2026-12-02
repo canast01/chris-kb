@@ -151,11 +151,12 @@ vCenter → Workload Management → Get Started → Select vSphere cluster
 ### Post-Enable Checks
 
 ```bash
+CA=/path/to/supervisor-vip-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Retrieve Supervisor API server endpoint
 # vCenter → Workload Management → Clusters → click cluster → Control Plane Node IP Address
 
 # Test Supervisor API connectivity from admin workstation
-curl -sk https://<supervisor-VIP>:443/api/ | head -5
+curl -s --cacert "$CA" https://<supervisor-VIP>:443/api/ | head -5
 # Expected: API discovery response
 ```
 
@@ -587,7 +588,7 @@ Digest: sha256:9c6e40b8664f8e1f4b3d7a2c9e5f1d8a4b6c2e9f1a3d5b7c9e2f4a6b8d0e1f3
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error response from daemon: Get "https://harbor.example.local/v2/": x509: certificate signed by unknown authority` | Add Harbor's CA certificate to your Docker daemon trust store or use `--insecure-registry` if testing in non-production. |
+    | `Error response from daemon: Get "https://harbor.example.local/v2/": x509: certificate signed by unknown authority` | Add Harbor's CA certificate to Docker's trust store: save it as `/etc/docker/certs.d/<harbor-host>/ca.crt`. Don't mark the registry insecure. |
     | `denied: requested access to the resource is denied` | Verify the robot account token is correct and has push permissions on the `team-prod` project in Harbor. |
     | `Error response from daemon: Get "https://harbor.example.local/v2/team-prod/alpine/manifests/test": unauthorized: unauthorized to access repository` | Confirm you are logged in with `docker login` and the robot account has the correct role (Developer or higher) assigned to the team-prod project. |
 ### Network Policy Test

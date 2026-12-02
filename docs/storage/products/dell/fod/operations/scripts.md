@@ -599,6 +599,7 @@ An array information block showing model, total usable capacity, and used capaci
 Queries Unisphere REST for current capacity, calculates burst consumption, and flags if approaching the burst ceiling (>70% of burst budget used).
 
 ```bash
+CA=/path/to/unisphere-host-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 #!/bin/bash
 # fod_daily_check.sh — Daily FOD capacity and burst check via Unisphere REST API
 # Usage: UNISPHERE_HOST=x SID=x UNISPHERE_USER=x UNISPHERE_PASS=x ./fod_daily_check.sh
@@ -621,7 +622,7 @@ echo "  SID  : $SID"
 echo "  Date : $(date '+%Y-%m-%d %H:%M:%S')"
 echo "========================================"
 
-CAP_JSON=$(curl -sk --max-time 15 \
+CAP_JSON=$(curl -s --cacert "$CA" --max-time 15 \
   -H "Authorization: Basic $AUTH" -H "Accept: application/json" \
   "${BASE_URL}/system/symmetrix/${SID}/system_capacity" 2>/dev/null || echo "{}")
 
@@ -688,6 +689,7 @@ else:
 Captures FOD status, full license output, and capacity allocations to a timestamped file.
 
 ```bash
+CA=/path/to/unisphere-host-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 #!/bin/bash
 # fod_triage.sh — Capture FOD status and capacity state to timestamped file
 # Usage: UNISPHERE_HOST=x SID=x UNISPHERE_USER=x UNISPHERE_PASS=x ./fod_triage.sh
@@ -714,13 +716,13 @@ AUTH=$(printf '%s:%s' "$UNISPHERE_USER" "$UNISPHERE_PASS" | base64)
   for ENDPOINT in system_capacity license; do
     echo ""
     echo "--- Unisphere REST: ${ENDPOINT} ---"
-    curl -sk -H "Authorization: Basic $AUTH" -H "Accept: application/json" \
+    curl -s --cacert "$CA" -H "Authorization: Basic $AUTH" -H "Accept: application/json" \
       "${BASE_URL}/system/symmetrix/${SID}/${ENDPOINT}" 2>&1 | python3 -m json.tool 2>/dev/null || echo "Parse error"
   done
 
   echo ""
   echo "--- Unisphere REST: capacity_allocations ---"
-  curl -sk -H "Authorization: Basic $AUTH" -H "Accept: application/json" \
+  curl -s --cacert "$CA" -H "Authorization: Basic $AUTH" -H "Accept: application/json" \
     "${BASE_URL}/system/symmetrix/${SID}/system_capacity" 2>&1 | python3 -m json.tool 2>/dev/null || echo "Parse error"
 
   echo ""
@@ -800,7 +802,7 @@ Output saved to: /tmp/fod_triage_000297123456_20240115_143247.txt
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `UNISPHERE_HOST: unset or null` | Export the environment variable before running the script: `export UNISPHERE_HOST=192.168.1.100`. |
-    | `Parse error` | Verify the REST endpoint is accessible and returning valid JSON by testing manually: `curl -sk -H "Authorization: Basic $AUTH" "${BASE_URL}/system/symmetrix/${SID}/system_capacity" | head -20`. |
+    | `Parse error` | Verify the REST endpoint is accessible and returning valid JSON by testing manually: `curl -s --cacert "$CA" -H "Authorization: Basic $AUTH" "${BASE_URL}/system/symmetrix/${SID}/system_capacity" | head -20`. |
 ---
 
 ## Change Pre-Check Script
@@ -808,6 +810,7 @@ Output saved to: /tmp/fod_triage_000297123456_20240115_143247.txt
 Before a planned workload increase: confirms burst headroom is available, confirms the FOD billing cycle is not within the last 5 days (to avoid double-burst charges), and confirms Unisphere is reachable. Exits 2 if not ready.
 
 ```bash
+CA=/path/to/unisphere-host-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 #!/bin/bash
 # fod_precheck.sh — Pre-check before planned workload increase under FOD
 # Usage: UNISPHERE_HOST=x SID=x UNISPHERE_USER=x UNISPHERE_PASS=x BILLING_DAY_OF_MONTH=1 ./fod_precheck.sh
@@ -836,7 +839,7 @@ echo "========================================"
 echo ""
 
 # Check 1: Unisphere reachable
-HTTP=$(curl -sk -o /dev/null -w "%{http_code}" --max-time 10 \
+HTTP=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 \
   -H "Authorization: Basic $AUTH" \
   "${BASE_URL}/system/symmetrix/${SID}/system_capacity" 2>/dev/null || echo "000")
 if [[ "$HTTP" =~ ^(200|201) ]]; then
@@ -846,7 +849,7 @@ else
 fi
 
 # Check 2: Burst headroom available
-CAP_JSON=$(curl -sk -H "Authorization: Basic $AUTH" -H "Accept: application/json" \
+CAP_JSON=$(curl -s --cacert "$CA" -H "Authorization: Basic $AUTH" -H "Accept: application/json" \
   "${BASE_URL}/system/symmetrix/${SID}/system_capacity" 2>/dev/null || echo "{}")
 python3 -c "
 import sys, json
@@ -918,6 +921,7 @@ fi
 After a workload change: confirms FOD consumption has returned to baseline within expected range, checks for unexpected burst activation, and generates a usage report.
 
 ```bash
+CA=/path/to/unisphere-host-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 #!/bin/bash
 # fod_postcheck.sh — Post-change validation after FOD workload change
 # Usage: UNISPHERE_HOST=x SID=x UNISPHERE_USER=x UNISPHERE_PASS=x BASELINE_USED_TB=x ./fod_postcheck.sh
@@ -945,7 +949,7 @@ echo "  Date     : $(date '+%Y-%m-%d %H:%M:%S')"
 echo "========================================"
 echo ""
 
-CAP_JSON=$(curl -sk --max-time 15 \
+CAP_JSON=$(curl -s --cacert "$CA" --max-time 15 \
   -H "Authorization: Basic $AUTH" -H "Accept: application/json" \
   "${BASE_URL}/system/symmetrix/${SID}/system_capacity" 2>/dev/null || echo "{}")
 
@@ -1031,6 +1035,7 @@ exit 1
 Cron-safe script reporting current capacity allocation, burst status (active/inactive), percentage of burst budget consumed, and days remaining in the billing period. Exits 0 (OK), 1 (warning), or 2 (critical).
 
 ```bash
+CA=/path/to/unisphere-host-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 #!/bin/bash
 # fod_health.sh — Cron-safe FOD health check
 # Usage: UNISPHERE_HOST=x SID=x UNISPHERE_USER=x UNISPHERE_PASS=x ./fod_health.sh
@@ -1047,7 +1052,7 @@ CRIT_BURST_PCT="${CRIT_BURST_PCT:-90}"
 BASE_URL="https://${UNISPHERE_HOST}:8443/univmax/restapi/100"
 AUTH=$(printf '%s:%s' "$UNISPHERE_USER" "$UNISPHERE_PASS" | base64)
 
-CAP_JSON=$(curl -sk --max-time 15 \
+CAP_JSON=$(curl -s --cacert "$CA" --max-time 15 \
   -H "Authorization: Basic $AUTH" -H "Accept: application/json" \
   "${BASE_URL}/system/symmetrix/${SID}/system_capacity" 2>/dev/null || echo "{}")
 

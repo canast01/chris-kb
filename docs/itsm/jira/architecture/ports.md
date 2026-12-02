@@ -62,8 +62,9 @@ Firewall port reference for Jira (Data Center, self-hosted). Covers web UI, clus
 ## Verify
 
 ```bash
+# Uses the system's trusted CAs. Never skip the certificate check with -k
 # From user workstation — test Jira web
-curl -sk -o /dev/null -w "%{http_code}" https://<jira-host>/
+curl -s -o /dev/null -w "%{http_code}" https://<jira-host>/
 
 # From Jira node — test DB
 nc -zv <postgres-host> 5432

@@ -72,7 +72,7 @@ ollama version is 0.1.32
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: unable to get local issuer certificate` | Update your CA certificates with `update-ca-certificates` or disable SSL verification temporarily with `curl -k`. |
+    | `curl: (60) SSL certificate problem: unable to get local issuer certificate` | **Stop. Don't skip the certificate check.** Get the CA certificate that signed the server certificate and pass it with `--cacert`. |
     | `sudo: systemctl: command not found` | Ensure you're running the commands with `sudo` (e.g., `sudo systemctl status ollama`) or as root, since systemd operations require elevated privileges. |
     | `useradd: user 'ollama' already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
 ## macOS Installation

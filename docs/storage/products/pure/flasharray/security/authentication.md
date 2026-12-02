@@ -284,18 +284,19 @@ Output varies by system. If it is blank, incomplete or shows an error, the check
 **Using a token for REST API access:**
 
 ```bash
+CA=/path/to/array-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Authenticate using an API token header (no session cookie required)
-curl -sk \
+curl -s --cacert "$CA" \
     -H "x-auth-token: <api_token>" \
     "https://<array_ip>/api/2.x/arrays" | jq .
 
 # Or obtain a session token via login endpoint
-curl -sk -X POST \
+curl -s --cacert "$CA" -X POST \
     -H "api-token: <api_token>" \
     "https://<array_ip>/api/2.x/login" \
     -c /tmp/fa_session.txt
 
-curl -sk \
+curl -s --cacert "$CA" \
     -b /tmp/fa_session.txt \
     "https://<array_ip>/api/2.x/volumes" | jq .
 ```

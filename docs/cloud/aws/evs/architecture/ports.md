@@ -78,11 +78,12 @@ Source: [Create a network ACL for VLAN subnet traffic](https://docs.aws.amazon.c
 ## Verify
 
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 # From admin workstation (via DX/VPN) — test vCenter
-curl -sk -o /dev/null -w "%{http_code}" https://<vcenter-ip>/
+curl -s -o /dev/null -w "%{http_code}" https://<vcenter-ip>/
 
 # From admin workstation — test NSX Manager
-curl -sk -o /dev/null -w "%{http_code}" https://<nsx-manager-ip>/
+curl -s -o /dev/null -w "%{http_code}" https://<nsx-manager-ip>/
 
 # From ESXi host (VPC-internal) — test vSAN port to peer
 nc -zv <peer-esxi-ip> 2233

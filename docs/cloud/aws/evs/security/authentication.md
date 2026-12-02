@@ -123,6 +123,7 @@ SDDC Manager can rotate all VCF component passwords (vCenter, NSX-T, ESXi) throu
 HCX credentials must be rotated separately because HCX Manager stores its own local admin password and the service mesh uses HCX-specific credentials for inter-site authentication:
 
 ```bash
+CA=/path/to/hcx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Rotate HCX Manager local admin password
 # HCX Manager UI → Administration → User Management → Edit admin user password
 
@@ -132,7 +133,7 @@ aws secretsmanager put-secret-value \
   --secret-string '{"username":"admin","password":"NEW_PASSWORD"}'
 
 # Verify HCX service mesh still healthy after rotation
-curl -sk -u "admin:$NEW_HCX_PASSWORD" \
+curl -s --cacert "$CA" -u "admin:$NEW_HCX_PASSWORD" \
   "https://$HCX_MANAGER_IP/hybridity/api/interconnect/links" | \
   python3 -c "import sys,json; [print(f\"{l['label']}: {l['status']}\") for l in json.load(sys.stdin).get('items',[])]"
 ```
@@ -154,7 +155,7 @@ Mesh-Link-04: UP
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: error (at <stdin>:1): Cannot index string with string "items"` | Ensure the HCX API endpoint returns valid JSON and the admin credentials are correct; test with `curl -sk -u "admin:$NEW_HCX_PASSWORD" "https://$HCX_MANAGER_IP/hybridity/api/interconnect/links" | head -c 200` first. |
+    | `jq: error (at <stdin>:1): Cannot index string with string "items"` | Ensure the HCX API endpoint returns valid JSON and the admin credentials are correct; test with `curl -s --cacert "$CA" -u "admin:$NEW_HCX_PASSWORD" "https://$HCX_MANAGER_IP/hybridity/api/interconnect/links" | head -c 200` first. |
     | `An error occurred (InvalidParameterException) when calling the PutSecretValue operation` | Verify the secret JSON is valid by testing with `echo '{"username":"admin","password":"NEW_PASSWORD"}' | jq .` before passing to AWS Secrets Manager. |
 ## AWS Console MFA Enforcement
 

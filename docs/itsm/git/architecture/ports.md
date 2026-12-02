@@ -68,6 +68,7 @@ Firewall port reference for self-hosted Git platforms (GitLab, Bitbucket Data Ce
 ## Verify
 
 ```bash
+# Uses the system's trusted CAs. Never skip the certificate check with -k
 # From developer workstation — test HTTPS clone
 git clone https://<gitlab-host>/test/repo.git /tmp/test-clone
 
@@ -75,7 +76,7 @@ git clone https://<gitlab-host>/test/repo.git /tmp/test-clone
 ssh -T git@<gitlab-host>
 
 # From CI runner — test API connectivity
-curl -sk -o /dev/null -w "%{http_code}" https://<gitlab-host>/api/v4/projects
+curl -s -o /dev/null -w "%{http_code}" https://<gitlab-host>/api/v4/projects
 
 # From GitLab app server — test Gitaly
 nc -zv <gitaly-host> 8075

@@ -29,12 +29,13 @@ NSX-T DFW rules are evaluated top-to-bottom. The first matching rule wins. The d
 Concrete three-tier DFW rule set (web → app → db pattern):
 
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Create security groups for workload tiers using tag-based membership
 # Tag VMs in vCenter with scope=tier, tag=web | app | db
 
 # Create NSX-T security groups
 for TIER in web app db; do
-  curl -sk -u "admin:$NSX_PASSWORD" \
+  curl -s --cacert "$CA" -u "admin:$NSX_PASSWORD" \
     -X POST "$NSX_URL/api/v1/ns-groups" \
     -H "Content-Type: application/json" \
     -d "{
@@ -61,7 +62,7 @@ Created: 4a6f2c9e-5b3d-41e8-7f1a-8c2e9b5d3f6a
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)` | Verify `$NSX_URL` is correct and NSX API is responding; check credentials with `curl -sk -u "admin:$NSX_PASSWORD" "$NSX_URL/api/v1/ns-groups" | head -20`. |
+    | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)` | Verify `$NSX_URL` is correct and NSX API is responding; check credentials with `curl -s --cacert "$CA" -u "admin:$NSX_PASSWORD" "$NSX_URL/api/v1/ns-groups" | head -20`. |
     | `error: 'NoneType' object is not subscriptable` | Ensure the API response contains an `id` field; the security group creation may have failed due to invalid tag scope/tag values or duplicate display names. |
 
 !!! danger "Firewall allow and block commands removed"
@@ -238,8 +239,9 @@ VCF generates audit logs from multiple components. Ship all of these to a centra
 | VPC Flow Logs | Accept/reject decisions on all EVS ENI traffic | S3 or CloudWatch Logs |
 
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Configure NSX-T audit log shipping to syslog
-curl -sk -u "admin:$NSX_PASSWORD" \
+curl -s --cacert "$CA" -u "admin:$NSX_PASSWORD" \
   -X POST "$NSX_URL/api/v1/node/services/syslog/exporters" \
   -H "Content-Type: application/json" \
   -d '{
@@ -251,7 +253,7 @@ curl -sk -u "admin:$NSX_PASSWORD" \
   }' | python3 -m json.tool
 
 # Verify NSX-T syslog exporter
-curl -sk -u "admin:$NSX_PASSWORD" \
+curl -s --cacert "$CA" -u "admin:$NSX_PASSWORD" \
   "$NSX_URL/api/v1/node/services/syslog/exporters" | python3 -m json.tool
 ```
 

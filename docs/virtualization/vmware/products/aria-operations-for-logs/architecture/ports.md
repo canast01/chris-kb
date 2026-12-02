@@ -96,8 +96,9 @@ Firewall port reference for VMware Aria Operations for Logs (formerly vRealize L
 ## Verify
 
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 # From admin workstation — test Aria Logs UI
-curl -sk -o /dev/null -w "%{http_code}" https://<aria-logs-vip>/
+curl -s -o /dev/null -w "%{http_code}" https://<aria-logs-vip>/
 
 # From ESXi host — verify syslog is configured to send to Aria Logs
 esxcli system syslog config get | grep -i remote
@@ -112,7 +113,7 @@ nc -w 2 <aria-logs-vip> 514 < /dev/null && echo "TCP 514 open"
 ntpq -p
 
 # From Aria Logs SSH — test Aria Operations integration
-curl -sk -o /dev/null -w "%{http_code}" https://<aria-ops-fqdn>/suite-api/api/resources
+curl -s -o /dev/null -w "%{http_code}" https://<aria-ops-fqdn>/suite-api/api/resources
 ```
 
 

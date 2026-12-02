@@ -112,6 +112,7 @@ Firewall port reference for VMware Tanzu (vSphere with Tanzu / TKG). Covers the 
 ## Verify
 
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 # From kubectl client — test Supervisor API
 kubectl --server=https://<supervisor-vip>:6443 cluster-info
 
@@ -119,10 +120,10 @@ kubectl --server=https://<supervisor-vip>:6443 cluster-info
 nc -zu <peer-node-ip> 6081
 
 # From TKG cluster node — test image registry
-curl -sk -o /dev/null -w "%{http_code}" https://<harbor-host>/v2/
+curl -s -o /dev/null -w "%{http_code}" https://<harbor-host>/v2/
 
 # From TKG node — test TMC connectivity
-curl -sk -o /dev/null -w "%{http_code}" https://tmc.cloud.vmware.com/
+curl -s -o /dev/null -w "%{http_code}" https://tmc.cloud.vmware.com/
 
 # OCI check — workload cluster status
 tanzu cluster list

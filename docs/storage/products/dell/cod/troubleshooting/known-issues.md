@@ -39,7 +39,7 @@ license_activation -> resolution
 
 | Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
 |---|---|---|---|---|
-| COD capacity not activating: `ESRS unreachable` | PowerMax | TCP 443 blocked from PowerMax to esrs.dell.com | Open firewall; verify: `curl -sk https://esrs.dell.com` from management network | N/A |
+| COD capacity not activating: `ESRS unreachable` | PowerMax | TCP 443 blocked from PowerMax to esrs.dell.com | Open firewall; verify: `curl -s https://esrs.dell.com` from management network | N/A |
 | `COD license limit exceeded` alert | PowerMax | Provisioned capacity exceeds purchased COD tier | Contact Dell to expand COD entitlement; or decommission storage | N/A |
 | COD validation fails after ESRS gateway replacement | PowerMax | ESRS gateway not re-registered with PowerMax | Re-register new ESRS gateway in Unisphere → System → ConnectEMC | N/A |
 

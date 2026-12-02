@@ -86,7 +86,8 @@ rtt min/avg/max/stddev = 2.34/2.39/2.45/0.04 ms
 **2. Attempt HTTPS connectivity:**
 
 ```bash
-curl -k -o /dev/null -s -w "%{http_code}" https://vcenter.corp.local
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
+curl -o /dev/null -s -w "%{http_code}" https://vcenter.corp.local
 ```
 
 

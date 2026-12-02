@@ -89,8 +89,9 @@ Namespaces are the top-level multi-tenancy boundary in ECS. Create a separate na
 **Via Management REST API:**
 
 ```bash
+CA=/path/to/ecs-node-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Create a namespace
-curl -s -k -X POST \
+curl -s --cacert "$CA" -X POST \
   -H "X-SDS-AUTH-TOKEN: $TOKEN" \
   -H "Content-Type: application/json" \
   "https://<ecs-node>:4443/object/namespaces/namespace" \

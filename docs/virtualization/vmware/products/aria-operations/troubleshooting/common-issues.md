@@ -59,6 +59,7 @@ Starting vmware-vcops-watchdog: [  OK  ]
     | `ERROR [AuthHandler] Authentication failed for vCenter credentials` | Re-enter the vCenter adapter credentials in the vROps UI under Administration > Adapters and ensure the service account password has not expired. |
     | `Certificate validation failed for host` | Add the vCenter SSL certificate to the vROps trust store using `vracli certificate add --file /path/to/cert.pem` or disable certificate validation in the adapter configuration if using a self-signed cert. |
 ```bash
+CA=/path/to/vrops-prod-01-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Check analytics processing — if analytics queue is backed up, processing is delayed
 tail -200 /data/vcops/log/analytics.log | grep -i "queue\|backlog\|warn\|error"
 
@@ -66,7 +67,7 @@ tail -200 /data/vcops/log/analytics.log | grep -i "queue\|backlog\|warn\|error"
 tail -100 /data/vcops/log/gemfire/vcopssuite_gemfire.log | grep -i "warn\|error"
 
 # Confirm the adapter is actually collecting (not just in a Collecting state with zero data)
-curl -sk -H "Authorization: vRealizeOpsToken $TOKEN" \
+curl -s --cacert "$CA" -H "Authorization: vRealizeOpsToken $TOKEN" \
   "https://vrops-prod-01.example.local/suite-api/api/adapterkinds/VMWARE/resourcekinds/VirtualMachine/resources?pageSize=5" | \
   jq '.resourceList[] | {name: .resourceKey.name, lastCollected: .identifier}'
 ```
@@ -82,7 +83,7 @@ curl -sk -H "Authorization: vRealizeOpsToken $TOKEN" \
 2024-01-15 14:35:01,234 WARN  [GemFireServer-1] Member vrops-prod-02.example.local:40404 slow to respond (latency 2847ms)
 2024-01-15 14:35:33,456 WARN  [CacheManager] Eviction triggered — heap usage at 91%
 
-==> curl -sk -H "Authorization: vRealizeOpsToken $TOKEN" "https://vrops-prod-01.example.local/suite-api/api/adapterkinds/VMWARE/resourcekinds/VirtualMachine/resources?pageSize=5" | jq '.resourceList[] | {name: .resourceKey.name, lastCollected: .identifier}'
+==> curl -s --cacert "$CA" -H "Authorization: vRealizeOpsToken $TOKEN" "https://vrops-prod-01.example.local/suite-api/api/adapterkinds/VMWARE/resourcekinds/VirtualMachine/resources?pageSize=5" | jq '.resourceList[] | {name: .resourceKey.name, lastCollected: .identifier}'
 {
   "name": "prod-web-01.example.local",
   "lastCollected": "2024-01-15T14:38:22Z"
@@ -109,17 +110,18 @@ curl -sk -H "Authorization: vRealizeOpsToken $TOKEN" \
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: error (at <stdin>:1): Cannot index array with string "resourceList"` | Verify the API token is valid by checking `echo $TOKEN` and confirm the vRops API endpoint is responding with JSON using `curl -sk ... | head -c 200`. |
+    | `jq: error (at <stdin>:1): Cannot index array with string "resourceList"` | Verify the API token is valid by checking `echo $TOKEN` and confirm the vRops API endpoint is responding with JSON using `curl -s --cacert "$CA" ... | head -c 200`. |
     | `Authorization: vRealizeOpsToken: command not found` | Ensure the TOKEN variable is exported in your shell session with `export TOKEN=$(cat /path/to/token.txt)` before running the curl command. |
 ```bash
+CA=/path/to/vrops-prod-01-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Force a capacity recalculation
-curl -sk -X POST -H "Authorization: vRealizeOpsToken $TOKEN" \
+curl -s --cacert "$CA" -X POST -H "Authorization: vRealizeOpsToken $TOKEN" \
   "https://vrops-prod-01.example.local/suite-api/api/analytics/run" \
   -H "Content-Type: application/json" \
   -d '{"analyticsJobName": "CapacityAnalytics"}'
 
 # Check analytics job status
-curl -sk -H "Authorization: vRealizeOpsToken $TOKEN" \
+curl -s --cacert "$CA" -H "Authorization: vRealizeOpsToken $TOKEN" \
   "https://vrops-prod-01.example.local/suite-api/api/analytics" | \
   jq '.[] | select(.name == "CapacityAnalytics") | {status: .status, lastRun: .lastRunTime}'
 ```
@@ -133,7 +135,7 @@ curl -sk -H "Authorization: vRealizeOpsToken $TOKEN" \
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: error (at <stdin>:1): Cannot index object with string "[]"` | Ensure the API response is valid JSON by checking that `$TOKEN` is set correctly and the vROps instance is accessible; test with `curl -sk https://vrops-prod-01.example.local/suite-api/api/analytics`. |
+    | `jq: error (at <stdin>:1): Cannot index object with string "[]"` | Ensure the API response is valid JSON by checking that `$TOKEN` is set correctly and the vROps instance is accessible; test with `curl -s --cacert "$CA" https://vrops-prod-01.example.local/suite-api/api/analytics`. |
     | `{"error":"Invalid token or insufficient permissions"}` | Regenerate the API token in vROps Administration > API Access and ensure the service account has Analytics Administrator role assigned. |
 ```bash
 # Test LDAP connectivity from the Aria Operations appliance
@@ -181,13 +183,14 @@ sAMAccountName: testuser
     | `ldapsearch: error code 1 "Operations error"` | Confirm the LDAP source hostname and port (636 for LDAPS) are correct and the firewall allows outbound connectivity from the Aria Operations appliance to the domain controller. |
     | `vracli: command not found` | SSH into the Aria Operations appliance using the correct admin credentials and ensure you are in the correct shell context; try `/usr/bin/vracli` with the full path if needed. |
 ```bash
+CA=/path/to/vrops-prod-01-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Verify SMTP configuration
-curl -sk -H "Authorization: vRealizeOpsToken $TOKEN" \
+curl -s --cacert "$CA" -H "Authorization: vRealizeOpsToken $TOKEN" \
   "https://vrops-prod-01.example.local/suite-api/api/notifications" | \
   jq '.notificationList[] | {name: .name, plugin: .pluginTypeId, enabled: .active}'
 
 # Send a test notification via API
-curl -sk -X POST -H "Authorization: vRealizeOpsToken $TOKEN" \
+curl -s --cacert "$CA" -X POST -H "Authorization: vRealizeOpsToken $TOKEN" \
   "https://vrops-prod-01.example.local/suite-api/api/notifications/<notification-id>/actions/test"
 
 # Check outbound SMTP from the appliance
@@ -245,7 +248,7 @@ admin@vrops-prod-01.example.local's password:
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (7) Failed to connect to vrops-prod-01.example.local port 443: Connection refused` | Verify the vROps appliance is running and accessible on the network; check firewall rules and DNS resolution with `nslookup vrops-prod-01.example.local`. |
-    | `jq: parse error: Invalid JSON` | Confirm the `$TOKEN` variable is set correctly with `echo $TOKEN` and that the API endpoint is responding with valid JSON using `curl -sk ... | head -c 500`. |
+    | `jq: parse error: Invalid JSON` | Confirm the `$TOKEN` variable is set correctly with `echo $TOKEN` and that the API endpoint is responding with valid JSON using `curl -s --cacert "$CA" ... | head -c 500`. |
 ```bash
 # Check CPU and memory pressure on the primary node
 ssh admin@vrops-prod-01.example.local

@@ -36,12 +36,12 @@ All vCenter and NSX cloud accounts must show a green status indicator:
 
 Run these 8 checks in order at the start of each shift or before any planned change.
 
-1. **vRA service health** — `curl -sk https://<vra-fqdn>/health` — expect HTTP 200 OK; a non-200 response means one or more services are unhealthy
+1. **vRA service health** — `curl -s --cacert "$CA" https://<vra-fqdn>/health` — expect HTTP 200 OK; a non-200 response means one or more services are unhealthy
 2. **Pod health** — SSH to appliance → `kubectl get pods -n prelude | grep -v Running` — any non-Running pod needs investigation
 3. **Cloud account connectivity** — Infrastructure → Cloud Accounts → confirm all accounts show Connected; re-test credentials on any showing errors
 4. **vCenter data collection** — check the last collection timestamp for each cloud account; flag any account where collection has not run in the last 30 minutes
 5. **Catalog item count** — Service Broker → Content → Catalog Items → verify the expected number of items is present and visible to consumers
-6. **Recent failed deployments** — `curl -sk -H "Authorization: Bearer $TOKEN" "https://<vra>/deployment/api/deployments?status=CREATE_FAILED"` — review and action any failures
+6. **Recent failed deployments** — `curl -s --cacert "$CA" -H "Authorization: Bearer $TOKEN" "https://<vra>/deployment/api/deployments?status=CREATE_FAILED"` — review and action any failures
 7. **Certificate expiry** — `openssl s_client -connect <vra-fqdn>:443 </dev/null 2>/dev/null | openssl x509 -noout -dates` — flag any cert expiring within 30 days
 8. **ABX / FaaS connectivity** — Extensibility → Actions → run a simple test action manually and confirm it completes without error
 
@@ -58,8 +58,9 @@ Deployments → All Deployments → filter by "Failed" status
 Failed deployments should be investigated, even if they are not actively blocking users. Persistent failures in a specific cloud zone may indicate a resource, network, or credential issue.
 
 ```bash
+CA=/path/to/vra-prod-01-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # API — list recent failed deployments
-curl -sk -H "Authorization: Bearer $TOKEN" \
+curl -s --cacert "$CA" -H "Authorization: Bearer $TOKEN" \
   "https://vra-prod-01.example.local/deployment/api/deployments?status=FAILED&size=20" | \
   jq '.content[] | {name: .name, status: .status, reason: .reason}'
 ```
@@ -97,7 +98,7 @@ curl -sk -H "Authorization: Bearer $TOKEN" \
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: parse error: Cannot index string with string "content"` | Ensure the API response is valid JSON and the token has read permissions; test with `curl -sk ... | jq '.'` to inspect raw output. |
+    | `jq: parse error: Cannot index string with string "content"` | Ensure the API response is valid JSON and the token has read permissions; test with `curl -s --cacert "$CA" ... | jq '.'` to inspect raw output. |
     | `curl: (401) Unauthorized` | Regenerate the bearer token (`$TOKEN`) in vRealize Automation under Administration > API Tokens and ensure it has not expired. |
 ---
 

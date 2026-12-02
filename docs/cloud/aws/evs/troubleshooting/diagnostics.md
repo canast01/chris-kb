@@ -266,12 +266,13 @@ esx-node-07.prod    Disconnected    On
 ## Step 5 — Check NSX-T health in EVS
 
 ```bash
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # NSX-T Manager cluster health
-curl -sk -u "admin:$NSX_PASSWORD" "$NSX_URL/api/v1/cluster/status" | \
+curl -s --cacert "$CA" -u "admin:$NSX_PASSWORD" "$NSX_URL/api/v1/cluster/status" | \
   python3 -c "import sys,json; d=json.load(sys.stdin); print(f\"Cluster: {d['mgmt_cluster_status']['status']}\")"
 
 # NSX-T transport node state (ESXi hosts)
-curl -sk -u "admin:$NSX_PASSWORD" "$NSX_URL/api/v1/transport-nodes/status" | \
+curl -s --cacert "$CA" -u "admin:$NSX_PASSWORD" "$NSX_URL/api/v1/transport-nodes/status" | \
   python3 -c "
 import sys,json
 for tn in json.load(sys.stdin).get('results',[]):
@@ -282,7 +283,7 @@ for tn in json.load(sys.stdin).get('results',[]):
 "
 
 # T0 BGP neighbor state (BGP peers are the VPC Route Server endpoints)
-curl -sk -u "admin:$NSX_PASSWORD" \
+curl -s --cacert "$CA" -u "admin:$NSX_PASSWORD" \
   "$NSX_URL/policy/api/v1/infra/tier-0s/<t0-id>/locale-services/<svc-id>/bgp/neighbors/status" | \
   python3 -c "
 import sys,json
@@ -307,26 +308,27 @@ PROBLEM: esxi-host-04.lab.local state=UNKNOWN
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)` | Verify `$NSX_URL` is set correctly (e.g. `https://nsx-manager.local`) and the NSX-T API endpoint is reachable with `curl -sk -u "admin:$NSX_PASSWORD" "$NSX_URL/api/v1/cluster/status"`. |
+    | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)` | Verify `$NSX_URL` is set correctly (e.g. `https://nsx-manager.local`) and the NSX-T API endpoint is reachable with `curl -s --cacert "$CA" -u "admin:$NSX_PASSWORD" "$NSX_URL/api/v1/cluster/status"`. |
     | `KeyError: 'results'` | Check that the API endpoint path is correct for your NSX-T version; some versions use `result` (singular) instead of `results` (plural) in the JSON response. |
 ---
 
 ## Step 6 — Collect vSphere, NSX-T, and SDDC Manager bundles
 
 ```bash
+CA=/path/to/vcenter-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # vCenter support bundle (SSH to VCSA)
 ssh root@<vcenter-ip>
 vc-support.sh -L /tmp/vc-support
 # Or: VAMI → https://<vcenter>:5480 → Monitoring → Create Support Bundle
 
 # NSX-T support bundle (REST API)
-TASK_ID=$(curl -sk -u "admin:$NSX_PASSWORD" \
+TASK_ID=$(curl -s --cacert "$CA" -u "admin:$NSX_PASSWORD" \
   -X POST "$NSX_URL/api/v1/support-bundles?action=collect" \
   -H "Content-Type: application/json" \
   -d '{"log_age": 1440}' | python3 -c "import sys,json; print(json.load(sys.stdin)['id'])")
 
 # Monitor NSX-T bundle progress
-curl -sk -u "admin:$NSX_PASSWORD" \
+curl -s --cacert "$CA" -u "admin:$NSX_PASSWORD" \
   "$NSX_URL/api/v1/tasks/$TASK_ID" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d['status'])"
 
 # SDDC Manager logs (SSH to SDDC Manager)

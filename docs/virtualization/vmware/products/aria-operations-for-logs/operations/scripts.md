@@ -10,24 +10,25 @@ tags:
 ![Aria Operations for Logs — Scripts Reference](../../../../../assets/virtualization-vmware-aria-operations-for-logs-operations-sc.svg)
 
 ```bash
+CA=/path/to/vrli-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 #!/usr/bin/env bash
 # Usage: ./vrli-health.sh <vrli-fqdn> <username> <password>
 VRLI=$1; USER=$2; PASS=$3
 
 echo "=== Cluster Nodes ==="
-curl -sk -u "$USER:$PASS" "https://$VRLI/api/v2/cluster/nodes" | \
+curl -s --cacert "$CA" -u "$USER:$PASS" "https://$VRLI/api/v2/cluster/nodes" | \
   jq -r '.nodes[] | "\(.hostname)\t\(.state)\t\(.role)\t\(.version)"' | \
   column -t
 
 echo ""
 echo "=== Ingestion Stats ==="
-curl -sk -u "$USER:$PASS" "https://$VRLI/api/v2/cluster/stats" | \
+curl -s --cacert "$CA" -u "$USER:$PASS" "https://$VRLI/api/v2/cluster/stats" | \
   jq '{eventsPerSecond: .eventsIngested, diskUsedPct: .diskUsagePercent,
        totalDiskGB: .totalDiskSpaceGB, usedDiskGB: .usedDiskSpaceGB}'
 
 echo ""
 echo "=== Active Alerts (Critical) ==="
-curl -sk -u "$USER:$PASS" "https://$VRLI/api/v2/alerts?severity=critical&status=active" | \
+curl -s --cacert "$CA" -u "$USER:$PASS" "https://$VRLI/api/v2/alerts?severity=critical&status=active" | \
   jq -r '.alerts[] | "\(.name)\t\(.timestamp)"' | column -t
 ```
 
@@ -56,14 +57,15 @@ Replication Lag Detected                2024-01-15T07:19:42Z
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: parse error: Cannot index number with string "hostname"` | Verify the API endpoint returns the expected JSON structure by running `curl -sk -u "$USER:$PASS" "https://$VRLI/api/v2/cluster/nodes" | jq '.'` to inspect raw output. |
-    | `curl: (7) Failed to connect to <vrli-fqdn> port 443: Connection refused` | Confirm VRLI service is running and accessible at the provided FQDN with `curl -sk https://$VRLI/api/health` before running the full script. |
+    | `jq: parse error: Cannot index number with string "hostname"` | Verify the API endpoint returns the expected JSON structure by running `curl -s --cacert "$CA" -u "$USER:$PASS" "https://$VRLI/api/v2/cluster/nodes" | jq '.'` to inspect raw output. |
+    | `curl: (7) Failed to connect to <vrli-fqdn> port 443: Connection refused` | Confirm VRLI service is running and accessible at the provided FQDN with `curl -s --cacert "$CA" https://$VRLI/api/health` before running the full script. |
 ```bash
+CA=/path/to/vrli-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 #!/usr/bin/env bash
 VRLI=$1; USER=$2; PASS=$3
 OUTPUT="vrli-alerts-$(date +%Y%m%d).json"
 
-curl -sk -u "$USER:$PASS" "https://$VRLI/api/v2/alerts" | jq '.' > "$OUTPUT"
+curl -s --cacert "$CA" -u "$USER:$PASS" "https://$VRLI/api/v2/alerts" | jq '.' > "$OUTPUT"
 echo "Exported $(jq '.alerts | length' "$OUTPUT") alert definitions to $OUTPUT"
 ```
 
@@ -78,10 +80,11 @@ Exported 247 alert definitions to vrli-alerts-20240115.json
     | `jq: parse error: Invalid JSON text at line 1` | Ensure the API credentials are correct; a 401/403 response returns HTML instead of JSON. |
     | `command not found: jq` | Install jq on the system with `apt-get install jq` or `yum install jq`. |
 ```bash
+CA=/path/to/vrli-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 #!/usr/bin/env bash
 VRLI=$1; USER=$2; PASS=$3; WARN_PCT=${4:-75}
 
-STATS=$(curl -sk -u "$USER:$PASS" "https://$VRLI/api/v2/cluster/stats")
+STATS=$(curl -s --cacert "$CA" -u "$USER:$PASS" "https://$VRLI/api/v2/cluster/stats")
 USED_PCT=$(echo "$STATS" | jq '.diskUsagePercent // 0' | tr -d '"')
 
 echo "Cluster disk used: ${USED_PCT}%"
@@ -105,20 +108,21 @@ OK: Disk usage within threshold
     | `jq: command not found` | Install jq on the system with `apt-get install jq` (Debian/Ubuntu) or `yum install jq` (RHEL/CentOS). |
     | `bc: command not found` | Install bc with `apt-get install bc` or `yum install bc` to enable floating-point arithmetic comparison. |
 ```bash
+CA=/path/to/vrli-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 #!/usr/bin/env bash
 VRLI=$1; USER=$2; PASS=$3
 
 echo "=== Notification Channels ==="
-curl -sk -u "$USER:$PASS" "https://$VRLI/api/v2/notification" | \
+curl -s --cacert "$CA" -u "$USER:$PASS" "https://$VRLI/api/v2/notification" | \
   jq -r '.notifications[] | "\(.name)\t\(.type)\t\(.enabled)"' | \
   column -t
 
 # This sends a TEST notification to EVERY enabled channel. It may alert on-call teams
 # or other people. Tell them first, and only run it with approval
-curl -sk -u "$USER:$PASS" "https://$VRLI/api/v2/notification" | \
+curl -s --cacert "$CA" -u "$USER:$PASS" "https://$VRLI/api/v2/notification" | \
   jq -r '.notifications[] | select(.enabled == true) | .id' | \
   while read -r id; do
-    RESULT=$(curl -sk -u "$USER:$PASS" -X POST \
+    RESULT=$(curl -s --cacert "$CA" -u "$USER:$PASS" -X POST \
       "https://$VRLI/api/v2/notification/$id/test" | jq -r '.status')
     echo "Channel $id: $RESULT"
   done

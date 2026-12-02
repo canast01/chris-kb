@@ -43,7 +43,7 @@ portal -> resolution
 
 | Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
 |---|---|---|---|---|
-| Array shows `Offline` in CloudIQ | Any | TCP 443 blocked from array management IP to cloudiq.dell.com | Open firewall; verify: `curl -sk https://cloudiq.dell.com` from array management network | N/A |
+| Array shows `Offline` in CloudIQ | Any | TCP 443 blocked from array management IP to cloudiq.dell.com | Open firewall; verify: `curl -s https://cloudiq.dell.com` from array management network | N/A |
 | Data stale in CloudIQ despite array healthy | Any | ESRS gateway connectivity intermittent | Check ESRS gateway (on-premises connector) status; restart ESRS gateway service | N/A |
 | Array registered but no metrics visible | Any | Initial data collection takes up to 24 hours | Wait 24 hours post-registration before raising issue | N/A |
 

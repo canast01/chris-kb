@@ -34,8 +34,9 @@ noisy_neighbour_detection -> common_insight_issues: uses
 AIOps can identify when one workload is monopolising shared resources and impacting co-located workloads.
 
 ```bash
+CA=/path/to/cloudiq-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Get noisy neighbour insights
-curl -sk -X GET \
+curl -s --cacert "$CA" -X GET \
   "https://cloudiq.apis.dell.com/cloudiq/rest/v1/aiops/insights?filter=type%20eq%20%27NOISY_NEIGHBOUR%27" \
   -H "Authorization: Bearer <access_token>" \
   -H "Accept: application/json" | jq '.results[] | {noisy_volume, affected_volumes, impact_percent}'
@@ -74,7 +75,7 @@ curl -sk -X GET \
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: parse error: Invalid JSON text at line 1` | Verify the API endpoint is accessible and the Bearer token is valid by testing with `curl -sk https://cloudiq.apis.dell.com/cloudiq/rest/v1/aiops/insights -H "Authorization: Bearer <access_token>" | head -20`. |
+    | `jq: parse error: Invalid JSON text at line 1` | Verify the API endpoint is accessible and the Bearer token is valid by testing with `curl -s https://cloudiq.apis.dell.com/cloudiq/rest/v1/aiops/insights -H "Authorization: Bearer <access_token>" | head -20`. |
 ## Common Insight Issues
 
 | Issue | Likely Cause | Fix |

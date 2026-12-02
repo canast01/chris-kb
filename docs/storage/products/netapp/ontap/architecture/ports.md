@@ -143,8 +143,9 @@ ONTAP iSCSI data LIFs are dedicated — do not serve NFS/SMB from the same LIF.
 ## Verify
 
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 # From admin workstation — test management API
-curl -sk -o /dev/null -w "%{http_code}" https://<cluster-mgmt-ip>/api/cluster
+curl -s -o /dev/null -w "%{http_code}" https://<cluster-mgmt-ip>/api/cluster
 
 # From admin workstation — test SSH
 ssh admin@<cluster-mgmt-ip> "version"

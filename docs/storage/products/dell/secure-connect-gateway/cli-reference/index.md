@@ -467,15 +467,16 @@ Size: 487 MB
 The SCG REST API runs on port 9443. Authenticate with Basic auth or an API token.
 
 ```bash
+CA=/path/to/scg-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 SCG="https://<SCG_IP>:9443/scg/rest/v1"
 CREDS="admin:<password>"
 
 # --- Get SCG gateway status ---
-curl -s -k -u "${CREDS}" \
+curl -s --cacert "$CA" -u "${CREDS}" \
   "${SCG}/gateway/status" | python3 -m json.tool
 
 # --- List all registered devices ---
-curl -s -k -u "${CREDS}" \
+curl -s --cacert "$CA" -u "${CREDS}" \
   "${SCG}/devices" | python3 -m json.tool
 
 # Key device fields:
@@ -486,41 +487,41 @@ curl -s -k -u "${CREDS}" \
 #   lastContactTime  – ISO8601 timestamp of last telemetry
 
 # --- Get details for a specific device ---
-curl -s -k -u "${CREDS}" \
+curl -s --cacert "$CA" -u "${CREDS}" \
   "${SCG}/devices/${DEVICE_ID}" | python3 -m json.tool
 
 # --- Get SCG backend connectivity status ---
-curl -s -k -u "${CREDS}" \
+curl -s --cacert "$CA" -u "${CREDS}" \
   "${SCG}/connectivity" | python3 -m json.tool
 
 # --- Get alerts from registered devices ---
-curl -s -k -u "${CREDS}" \
+curl -s --cacert "$CA" -u "${CREDS}" \
   "${SCG}/alerts" | python3 -m json.tool
 
 # Filter alerts by severity
-curl -s -k -u "${CREDS}" \
+curl -s --cacert "$CA" -u "${CREDS}" \
   "${SCG}/alerts?severity=CRITICAL" | python3 -m json.tool
 
 # Filter alerts by device
-curl -s -k -u "${CREDS}" \
+curl -s --cacert "$CA" -u "${CREDS}" \
   "${SCG}/alerts?deviceId=${DEVICE_ID}" | python3 -m json.tool
 
 # --- Trigger telemetry collection via REST ---
-curl -s -k -X POST \
+curl -s --cacert "$CA" -X POST \
   -u "${CREDS}" \
   -H "Content-Type: application/json" \
   "${SCG}/devices/${DEVICE_ID}/collect" | python3 -m json.tool
 
 # --- Get SCG version and configuration ---
-curl -s -k -u "${CREDS}" \
+curl -s --cacert "$CA" -u "${CREDS}" \
   "${SCG}/system/info" | python3 -m json.tool
 
 # --- Get network/proxy configuration ---
-curl -s -k -u "${CREDS}" \
+curl -s --cacert "$CA" -u "${CREDS}" \
   "${SCG}/network/proxy" | python3 -m json.tool
 
 # --- Update proxy configuration via REST ---
-curl -s -k -X PUT \
+curl -s --cacert "$CA" -X PUT \
   -u "${CREDS}" \
   -H "Content-Type: application/json" \
   "${SCG}/network/proxy" \

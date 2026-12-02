@@ -135,8 +135,9 @@ The Virtual Server Agent (VSA) access node acts as the backup proxy for VM-level
 ## Verify
 
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 # From admin workstation — test Command Center
-curl -sk -o /dev/null -w "%{http_code}" https://<commserve-ip>/commandcenter/
+curl -s -o /dev/null -w "%{http_code}" https://<commserve-ip>/commandcenter/
 
 # From CommServe — test Media Agent reachability
 nc -zv <media-agent-ip> 8400
@@ -152,7 +153,7 @@ nc -zv <esxi-ip> 902
 nc -zv <commserve-ip> 8400
 
 # From Media Agent — test S3 cloud library
-curl -sk -o /dev/null -w "%{http_code}" https://s3.amazonaws.com/
+curl -s -o /dev/null -w "%{http_code}" https://s3.amazonaws.com/
 ```
 
 

@@ -101,11 +101,12 @@ Cisco DCNM (Data Center Network Manager) or Nexus Dashboard Fabric Controller ma
 ## Verify
 
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 # From admin workstation — test SSH to MDS
 ssh admin@<mds-mgmt-ip> show version
 
 # From admin workstation — test HTTPS
-curl -sk -o /dev/null -w "%{http_code}" https://<mds-mgmt-ip>/
+curl -s -o /dev/null -w "%{http_code}" https://<mds-mgmt-ip>/
 
 # From MDS CLI — test NTP reachability
 show ntp status

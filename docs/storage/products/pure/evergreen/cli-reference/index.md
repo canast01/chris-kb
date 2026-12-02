@@ -184,7 +184,7 @@ curl -s "https://api.pure1.purestorage.com/api/1.x/fleet-assets?filter=fleet.id%
     |---|---|
     | `curl: (6) Could not resolve host: api.pure1.purestorage.com` | Verify network connectivity and DNS resolution; check firewall rules allowing outbound HTTPS to Pure1 API endpoints. |
     | `{"error_code":"INVALID_TOKEN","message":"Invalid or expired authentication token"}` | Regenerate the API token in Pure1 console and ensure `$TOKEN` variable is set correctly with `export TOKEN="your-token-here"`. |
-    | `curl: (60) SSL certificate problem: unable to get local issuer certificate` | Update your CA certificate bundle or use `curl -k` flag (not recommended for production); verify your system's certificate store is current. |
+    | `curl: (60) SSL certificate problem: unable to get local issuer certificate` | **Stop. Don't skip the certificate check.** Get the CA certificate that signed the server certificate and pass it with `--cacert`. |
 ### Subscriptions
 
 ```bash

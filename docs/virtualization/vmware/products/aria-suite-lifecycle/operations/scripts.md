@@ -32,22 +32,23 @@ Scripts reference covering Pre-Upgrade Disk Check, Environment Health Summary, B
 Queries LCM API and prints the health status of all environments and products.
 
 ```bash
+CA=/path/to/lcm-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 #!/usr/bin/env bash
 # Usage: ./lcm-health-summary.sh <lcm-fqdn> <username> <password>
 LCM=$1; USER=$2; PASS=$3
 
-TOKEN=$(curl -sk -X POST "https://$LCM/lcm/authz/api/v2/login" \
+TOKEN=$(curl -s --cacert "$CA" -X POST "https://$LCM/lcm/authz/api/v2/login" \
   -H 'Content-Type: application/json' \
   -d "{\"username\":\"$USER\",\"password\":\"$PASS\"}" | jq -r '.token')
 
 echo "=== LCM Environment Health ==="
-curl -sk -H "x-xenon-auth-token: $TOKEN" \
+curl -s --cacert "$CA" -H "x-xenon-auth-token: $TOKEN" \
   "https://$LCM/lcm/lcmservice/api/v2/environments" | \
   jq -r '.[] | "Environment: \(.environmentName)  Health: \(.environmentHealth)"'
 
 echo ""
 echo "=== Running Requests ==="
-curl -sk -H "x-xenon-auth-token: $TOKEN" \
+curl -s --cacert "$CA" -H "x-xenon-auth-token: $TOKEN" \
   "https://$LCM/lcm/lcmservice/api/v2/requests?state=RUNNING" | \
   jq -r '.[] | "[\(.requestType)] ID:\(.requestId)  Started:\(.startTime)"'
 
@@ -88,15 +89,16 @@ Filesystem     Size  Used  Avail  Use%  Mounted on
 Exports the list of password aliases and associated usernames stored in Locker (values are never exposed via API).
 
 ```bash
+CA=/path/to/lcm-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 #!/usr/bin/env bash
 LCM=$1; USER=$2; PASS=$3
 
-TOKEN=$(curl -sk -X POST "https://$LCM/lcm/authz/api/v2/login" \
+TOKEN=$(curl -s --cacert "$CA" -X POST "https://$LCM/lcm/authz/api/v2/login" \
   -H 'Content-Type: application/json' \
   -d "{\"username\":\"$USER\",\"password\":\"$PASS\"}" | jq -r '.token')
 
 echo "alias,username,description"
-curl -sk -H "x-xenon-auth-token: $TOKEN" \
+curl -s --cacert "$CA" -H "x-xenon-auth-token: $TOKEN" \
   "https://$LCM/lcm/locker/api/v2/passwords" | \
   jq -r '.passwords[] | [.alias, .userName, .description] | @csv'
 ```

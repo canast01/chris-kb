@@ -211,21 +211,22 @@ Playbook run took 8.42 seconds
 ### 3. Collect AWX job details (if using AWX)
 
 ```bash
+CA=/path/to/awx-hostname-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Get job output for a specific job ID (via AWX API; AAP 2.5+ uses /api/controller/v2/)
 AWX_URL="https://<awx-hostname>"
 TOKEN="<awx-oauth-token>"
 JOB_ID=<job-id>
 
 # Job details
-curl -sk "${AWX_URL}/api/v2/jobs/${JOB_ID}/" \
+curl -s --cacert "$CA" "${AWX_URL}/api/v2/jobs/${JOB_ID}/" \
   -H "Authorization: Bearer ${TOKEN}" | python3 -m json.tool > /tmp/awx-job-${JOB_ID}.json
 
 # Full job stdout
-curl -sk "${AWX_URL}/api/v2/jobs/${JOB_ID}/stdout/?format=txt" \
+curl -s --cacert "$CA" "${AWX_URL}/api/v2/jobs/${JOB_ID}/stdout/?format=txt" \
   -H "Authorization: Bearer ${TOKEN}" > /tmp/awx-job-${JOB_ID}-stdout.txt
 
 # Job events (detailed task results)
-curl -sk "${AWX_URL}/api/v2/jobs/${JOB_ID}/job_events/?page_size=50" \
+curl -s --cacert "$CA" "${AWX_URL}/api/v2/jobs/${JOB_ID}/job_events/?page_size=50" \
   -H "Authorization: Bearer ${TOKEN}" | python3 -m json.tool > /tmp/awx-job-${JOB_ID}-events.json
 ```
 

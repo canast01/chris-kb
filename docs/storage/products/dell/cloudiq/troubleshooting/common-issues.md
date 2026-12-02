@@ -186,6 +186,7 @@ curl -s -X GET "${BASE}/systems/${SYSTEM_ID}/capacity" \
     | `{"error": "401 Unauthorized", "message": "Invalid or expired token"}` | Regenerate your API token in the CloudIQ portal and ensure it has capacity query permissions. |
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
 ```bash
+CA=/path/to/cloudiq-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Full SCG connectivity diagnostic sequence
 # Run on the SCG appliance (SSH as admin)
 
@@ -197,8 +198,8 @@ nslookup cloudiq.dell.com
 nslookup esrs3.emc.com
 
 echo "=== Network connectivity ==="
-curl -k --max-time 10 https://cloudiq.dell.com && echo "cloudiq.dell.com: REACHABLE" || echo "cloudiq.dell.com: UNREACHABLE"
-curl -k --max-time 10 https://esrs3.emc.com   && echo "esrs3.emc.com: REACHABLE"   || echo "esrs3.emc.com: UNREACHABLE"
+curl --max-time 10 https://cloudiq.dell.com && echo "cloudiq.dell.com: REACHABLE" || echo "cloudiq.dell.com: UNREACHABLE"
+curl --cacert "$CA" --max-time 10 https://esrs3.emc.com   && echo "esrs3.emc.com: REACHABLE"   || echo "esrs3.emc.com: UNREACHABLE"
 
 echo "=== Registered devices ==="
 dsagw list-devices 2>/dev/null || echo "dsagw CLI not available — check SCG web UI"

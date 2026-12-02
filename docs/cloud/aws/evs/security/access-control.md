@@ -267,14 +267,15 @@ Role mapping to job functions:
 | CI/CD pipeline | — | VM-Provisioner (DC-scoped) | No EVS access |
 
 ```bash
+CA=/path/to/sddc-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Add user to SDDC Manager role via API
-curl -sk -u "$SDDC_USER:$SDDC_PASS" \
+curl -s --cacert "$CA" -u "$SDDC_USER:$SDDC_PASS" \
   -X POST "https://sddc-manager.vcf.internal/v1/users" \
   -H "Content-Type: application/json" \
   -d '{"name": "ops-user@domain.com", "role": {"name": "OPERATOR"}, "type": "USER"}'
 
 # List current SDDC Manager users and roles
-curl -sk -u "$SDDC_USER:$SDDC_PASS" \
+curl -s --cacert "$CA" -u "$SDDC_USER:$SDDC_PASS" \
   "https://sddc-manager.vcf.internal/v1/users" | \
   python3 -c "import sys,json; [print(f\"{u['name']}: {u['role']['name']}\") for u in json.load(sys.stdin)['elements']]"
 ```
@@ -302,7 +303,7 @@ backup-svc@domain.com: BACKUP_ADMIN
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: command not found` | Use the provided Python one-liner instead, or install jq with `apt-get install jq` and pipe to `jq '.elements[] | "\(.name): \(.role.name)"'`. |
-    | `{"error":"Invalid role name OPERATOR"}` | Verify the role name matches your VCF version (try ADMIN, OPERATOR, or BACKUP_ADMIN) by listing available roles with `curl -sk -u "$SDDC_USER:$SDDC_PASS" "https://sddc-manager.vcf.internal/v1/roles"`. |
+    | `{"error":"Invalid role name OPERATOR"}` | Verify the role name matches your VCF version (try ADMIN, OPERATOR, or BACKUP_ADMIN) by listing available roles with `curl -s --cacert "$CA" -u "$SDDC_USER:$SDDC_PASS" "https://sddc-manager.vcf.internal/v1/roles"`. |
 ## Principle of Least Privilege
 
 Separate IAM identities by function. Do not use a single IAM role for both EVS cluster management and vSphere VM management — these are independent planes of control.

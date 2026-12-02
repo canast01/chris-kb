@@ -63,9 +63,10 @@ Create forward A and PTR records for every Aria Automation service component. LC
 | `vidm.example.local` | Workspace ONE Access |
 
 ```bash
+CA=/path/to/vidm-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Verify from LCM appliance before starting
 nslookup aac.example.local && nslookup service-broker.example.local
-curl -sk https://vidm.example.local/SAAS/auth/heartbeat | grep -i alive
+curl -s --cacert "$CA" https://vidm.example.local/SAAS/auth/heartbeat | grep -i alive
 ```
 
 

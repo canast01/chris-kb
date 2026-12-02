@@ -43,7 +43,7 @@ Run this checklist before any planned change to an Evergreen FlashArray — Puri
 - [ ] **No active critical alerts** — `purealert list --severity error` returns no results
 - [ ] **Both controllers online** — `purearray list --controller` shows both CT0 and CT1 online running the same Purity version
 - [ ] **All pods online** — `purepod list` shows all ActiveCluster pods in `online` status (if configured)
-- [ ] **Mediator reachable** — `curl -sk https://<mediator-ip>/mediator/version` returns a version response (if ActiveCluster is deployed)
+- [ ] **Mediator reachable** — `curl -s --cacert "$CA" https://<mediator-ip>/mediator/version` returns a version response (if ActiveCluster is deployed)
 - [ ] **All hosts have redundant paths** — `purehostconnection list` shows no host with fewer than 2 paths; single-path hosts are an upgrade blocker
 - [ ] **Replication lag within RPO** — `purepod list` shows lag within the defined RPO threshold
 - [ ] **Capacity headroom sufficient** — `purearray list --space` shows at least 20% free before starting large provisioning changes
@@ -282,6 +282,7 @@ The Ever Modern controller refresh replaces the physical FlashArray controller m
 ![7 Days Before the Refresh](../../../../../assets/evergreen-proc-7-days-before-the-refresh.svg)
 
 ```bash
+CA=/path/to/mediator-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Full pre-upgrade readiness check
 purearray upgrade --check
 
@@ -291,7 +292,7 @@ purehostconnection list
 
 # Confirm ActiveCluster mediator is reachable (if configured)
 purepod list --mediator
-curl -sk https://<mediator-ip>/mediator/version
+curl -s --cacert "$CA" https://<mediator-ip>/mediator/version
 
 # Review and clean up excess snapshots
 puresnap list --space | head -20
@@ -611,6 +612,7 @@ Replication lag: 127 seconds
 Conduct this review 60 days before the annual True Forward review date.
 
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 # Pull current capacity data for the review
 purearray list --space > ~/true-forward-capacity-$(date +%Y%m%d).txt
 

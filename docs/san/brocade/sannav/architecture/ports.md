@@ -81,8 +81,9 @@ Firewall port reference for Brocade SANnav Management Portal. SANnav is the SAN 
 ## Verify
 
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 # From admin workstation — test SANnav UI
-curl -sk -o /dev/null -w "%{http_code}" https://<sannav-ip>/
+curl -s -o /dev/null -w "%{http_code}" https://<sannav-ip>/
 
 # From SANnav SSH — test switch SSH connectivity
 ssh admin@<switch-mgmt-ip> switchshow | head -5

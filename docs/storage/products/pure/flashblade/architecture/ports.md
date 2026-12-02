@@ -84,15 +84,16 @@ Firewall port reference for Pure Storage FlashBlade. FlashBlade provides unified
 ## Verify
 
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 # From admin workstation — test FlashBlade UI
-curl -sk -o /dev/null -w "%{http_code}" https://<flashblade-mgmt-ip>/
+curl -s -o /dev/null -w "%{http_code}" https://<flashblade-mgmt-ip>/
 
 # From NFS client — test mount
 showmount -e <flashblade-nfs-vip>
 mount -t nfs <flashblade-nfs-vip>:/path/to/share /mnt/test
 
 # From S3 client — test object access
-curl -sk -o /dev/null -w "%{http_code}" http://<flashblade-s3-vip>:9000/
+curl -s -o /dev/null -w "%{http_code}" http://<flashblade-s3-vip>:9000/
 
 # From FlashBlade — verify Pure1 connectivity
 # (via Purity//FB CLI)

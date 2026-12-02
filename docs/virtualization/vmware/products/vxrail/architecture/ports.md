@@ -101,20 +101,21 @@ Also open all [vCenter ports](../../../vcenter/architecture/ports/), [ESXi ports
 ## Verify
 
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 # From admin workstation — test VxRail Manager API
-curl -sk -o /dev/null -w "%{http_code}" https://<vxrail-manager-ip>/rest/vxm/v1/system
+curl -s -o /dev/null -w "%{http_code}" https://<vxrail-manager-ip>/rest/vxm/v1/system
 
 # From jump host — test iDRAC web access
-curl -sk -o /dev/null -w "%{http_code}" https://<idrac-ip>/redfish/v1/
+curl -s -o /dev/null -w "%{http_code}" https://<idrac-ip>/redfish/v1/
 
 # From iDRAC SSH
 racadm getsysinfo | head -20
 
 # From VxRail Manager SSH — test vCenter connectivity
-curl -sk -o /dev/null -w "%{http_code}" https://<vcenter-ip>/rest/com/vmware/cis/session
+curl -s -o /dev/null -w "%{http_code}" https://<vcenter-ip>/rest/com/vmware/cis/session
 
 # Check LCM update server connectivity
-curl -sk -o /dev/null -w "%{http_code}" https://downloads.dell.com
+curl -s -o /dev/null -w "%{http_code}" https://downloads.dell.com
 ```
 
 

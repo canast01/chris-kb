@@ -75,6 +75,7 @@ if __name__ == "__main__":
 Lists current alert notification rules across all arrays managed by Evergreen//One or Evergreen//Flex.
 
 ```bash
+CA=/path/to/array-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 #!/usr/bin/env bash
 # pure-alert-audit.sh
 # Audits alert rules on a single FlashArray
@@ -82,12 +83,12 @@ ARRAY_IP="<array-ip>"
 TOKEN="<api-token>"
 
 echo "=== Alert Rules on $ARRAY_IP ==="
-curl -s -k -H "x-auth-token: $TOKEN" \
+curl -s --cacert "$CA" -H "x-auth-token: $TOKEN" \
     "https://$ARRAY_IP/api/2.16/alert-watchers" | jq -r '.items[] | "\(.name)\t\(.enabled)"'
 
 echo ""
 echo "=== Open Alerts ==="
-curl -s -k -H "x-auth-token: $TOKEN" \
+curl -s --cacert "$CA" -H "x-auth-token: $TOKEN" \
     "https://$ARRAY_IP/api/2.16/alerts?filter=state%3D%27open%27" | \
     jq -r '.items[] | "[\(.severity)] \(.summary)"'
 ```
@@ -118,13 +119,14 @@ replication-lag	false
 Tracks consumed TiB vs SLA committed TiB over time, alerting when within 90% of commitment.
 
 ```bash
+CA=/path/to/api-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 #!/usr/bin/env bash
 # evg-sla-check.sh
 # Requires pure1 CLI or jq + curl with Pure1 token
 COMMITTED_TIB=500   # edit to match your commitment
 TOKEN="<pure1-token>"
 
-CONSUMED=$(curl -s -k -H "Authorization: Bearer $TOKEN" \
+CONSUMED=$(curl -s --cacert "$CA" -H "Authorization: Bearer $TOKEN" \
     "https://api.pure1.purestorage.com/api/1.0/subscriptions" | \
     jq '[.items[].consumed_tib] | add // 0')
 
@@ -152,13 +154,14 @@ WARNING: SLA consumption above 90% threshold
 ## Protection Group Replication Status
 
 ```bash
+CA=/path/to/array-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 #!/usr/bin/env bash
 # pg-replication-status.sh
 ARRAY_IP="<source-array-ip>"
 TOKEN="<api-token>"
 
 echo "=== Protection Group Replication Status ==="
-curl -s -k -H "x-auth-token: $TOKEN" \
+curl -s --cacert "$CA" -H "x-auth-token: $TOKEN" \
     "https://$ARRAY_IP/api/2.16/protection-groups" | \
     jq -r '.items[] | "\(.name)\t replication_enabled=\(.replication_enabled // "N/A")"'
 ```

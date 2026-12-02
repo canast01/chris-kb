@@ -154,6 +154,7 @@ Output varies by environment. If it is blank, incomplete or shows an error, the 
 ## Verifying Connectivity
 
 ```bash
+CA=/path/to/stprodblobs01-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Get the private endpoint NIC and its private IP
 az network private-endpoint show \
   --resource-group $RG \
@@ -163,7 +164,7 @@ az network private-endpoint show \
 
 # Test connectivity from a VM in the VNet
 # SSH or bastion to a VM in the peered VNet, then:
-curl -sk -I "https://stprodblobs01.blob.core.windows.net"
+curl -s --cacert "$CA" -I "https://stprodblobs01.blob.core.windows.net"
 # Should succeed without CORS/firewall block
 
 # List all private endpoints in the resource group

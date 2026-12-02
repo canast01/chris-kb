@@ -118,7 +118,7 @@ Stopped  WinDefend          Automatic
     | `Get-Service : The term 'Get-Service' is not recognized` | Run the PowerShell command on Windows only; use `wmic service list brief` on Windows systems without PowerShell. |
 | Service | Expected Port | Check Command | Status |
 |---|---|---|---|
-| Web / App | 443, 80 | `curl -sk https://localhost/health` | ☐ |
+| Web / App | 443, 80 | `curl -s https://localhost/health` | ☐ |
 | Database | 5432 / 1433 | `pg_isready` / `sqlcmd -Q "SELECT 1"` | ☐ |
 | Monitoring agent | 9100 / 12489 | `systemctl is-active node_exporter` | ☐ |
 | Backup agent | varies | Check Veeam/Commvault agent status | ☐ |
@@ -126,11 +126,12 @@ Stopped  WinDefend          Automatic
 ## 3. Application Health
 
 ```bash
+# Uses the system's trusted CAs. Never skip the certificate check with -k
 # HTTP health endpoint
-curl -sk https://<app-url>/health | python3 -m json.tool
+curl -s https://<app-url>/health | python3 -m json.tool
 
 # Check response time (< 2s expected)
-curl -sk -o /dev/null -w "%{time_total}" https://<app-url>/
+curl -s -o /dev/null -w "%{time_total}" https://<app-url>/
 
 # Database connectivity from app
 psql -h <db-host> -U appuser -d appdb -c "SELECT version();"
@@ -213,6 +214,7 @@ node_time_seconds 2847392.45
 ## 5. Performance Baseline Comparison
 
 ```bash
+# Uses the system's trusted CAs. Never skip the certificate check with -k
 # CPU — compare to pre-upgrade baseline
 mpstat 1 10 | tail -1
 
@@ -227,7 +229,7 @@ sar -n DEV 1 5 | grep -v lo
 
 # Application response time (compare to pre-upgrade SLA)
 for i in {1..10}; do
-  curl -sk -o /dev/null -w "%{time_total}\n" https://<app-url>/
+  curl -s -o /dev/null -w "%{time_total}\n" https://<app-url>/
 done | awk '{sum+=$1; count++} END {printf "Avg: %.3fs\n", sum/count}'
 ```
 

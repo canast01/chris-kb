@@ -17,6 +17,7 @@ while (gr.next()) {
 ```
 
 ```bash
+# Uses the system's trusted CAs. Never skip the certificate check with -k
 # Linux — check if MID service is running
 systemctl status mid-server
 journalctl -u mid-server -n 50
@@ -25,7 +26,7 @@ journalctl -u mid-server -n 50
 tail -100 /opt/servicenow/mid/agent/logs/wrapper.log | grep -i "error\|warn\|401\|connect"
 
 # Verify connectivity to instance
-curl -sk https://<instance>.service-now.com/api/now/table/sys_user?sysparm_limit=1 -o /dev/null -w "%{http_code}\n"
+curl -s https://<instance>.service-now.com/api/now/table/sys_user?sysparm_limit=1 -o /dev/null -w "%{http_code}\n"
 ```
 ```powershell
 # Windows — check service

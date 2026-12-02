@@ -95,11 +95,12 @@ VxRail is a Dell integrated HCI platform built on VMware vSphere and vSAN with D
 ## Useful Commands
 
 ```bash
+CA=/path/to/localhost-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 df -h
 systemctl --failed
 systemctl status vmware-marvin
 journalctl -xe
-curl -k https://localhost/rest/vxm/internal/system
+curl --cacert "$CA" https://localhost/rest/vxm/internal/system
 ```
 
 

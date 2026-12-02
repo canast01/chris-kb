@@ -70,11 +70,12 @@ ECS uses several internal ports between nodes. These should be on a dedicated pr
 ## Verify
 
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 # From S3 client — test object API
-curl -sk -o /dev/null -w "%{http_code}" https://<ecs-data-ip>:9021/
+curl -s -o /dev/null -w "%{http_code}" https://<ecs-data-ip>:9021/
 
 # From admin workstation — test management portal
-curl -sk -o /dev/null -w "%{http_code}" https://<ecs-mgmt-ip>/login
+curl -s -o /dev/null -w "%{http_code}" https://<ecs-mgmt-ip>/login
 ```
 
 

@@ -10,8 +10,9 @@ tags:
 ![Aria Automation — Integrations](../../../../../assets/virtualization-vmware-aria-automation-architecture-integrati.svg)
 
 ```bash
+CA=/path/to/vra-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Add vCenter cloud account via API
-curl -sk -X POST -H "Authorization: Bearer $TOKEN" \
+curl -s --cacert "$CA" -X POST -H "Authorization: Bearer $TOKEN" \
   https://<vra-fqdn>/iaas/api/cloud-accounts-vsphere \
   -H "Content-Type: application/json" \
   -d '{
@@ -25,12 +26,12 @@ curl -sk -X POST -H "Authorization: Bearer $TOKEN" \
   }'
 
 # List configured cloud accounts
-curl -sk -H "Authorization: Bearer $TOKEN" \
+curl -s --cacert "$CA" -H "Authorization: Bearer $TOKEN" \
   https://<vra-fqdn>/iaas/api/cloud-accounts \
   | python3 -m json.tool
 
 # Trigger data collection refresh
-curl -sk -X POST -H "Authorization: Bearer $TOKEN" \
+curl -s --cacert "$CA" -X POST -H "Authorization: Bearer $TOKEN" \
   "https://<vra-fqdn>/iaas/api/cloud-accounts/<account-id>/data-collection"
 ```
 
@@ -73,11 +74,12 @@ curl -sk -X POST -H "Authorization: Bearer $TOKEN" \
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"message":"Unauthorized","statusCode":401}` | Ensure `$TOKEN` is set to a valid bearer token by running `TOKEN=$(curl -sk -X POST https://<vra-fqdn>/csp/gateway/api/tokens -d 'username=<user>&password=<pass>')` first. |
+    | `{"message":"Unauthorized","statusCode":401}` | Ensure `$TOKEN` is set to a valid bearer token by running `TOKEN=$(curl -s --cacert "$CA" -X POST https://<vra-fqdn>/csp/gateway/api/tokens -d 'username=<user>&password=<pass>')` first. |
     | `{"message":"Invalid cloud account type","statusCode":400}` | Verify the endpoint URL is correct (`/iaas/api/cloud-accounts-vsphere` not `/cloud-accounts`) and the vCenter hostname is reachable from the Aria Automation appliance. |
 ```bash
+CA=/path/to/vra-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Add ServiceNow ITSM integration
-curl -sk -X POST -H "Authorization: Bearer $TOKEN" \
+curl -s --cacert "$CA" -X POST -H "Authorization: Bearer $TOKEN" \
   https://<vra-fqdn>/catalog/api/admin/sources \
   -H "Content-Type: application/json" \
   -d '{
@@ -91,7 +93,7 @@ curl -sk -X POST -H "Authorization: Bearer $TOKEN" \
   }'
 
 # Test ServiceNow connectivity
-curl -sk -X POST -H "Authorization: Bearer $TOKEN" \
+curl -s --cacert "$CA" -X POST -H "Authorization: Bearer $TOKEN" \
   "https://<vra-fqdn>/catalog/api/admin/sources/<source-id>/test"
 ```
 
@@ -126,8 +128,9 @@ curl -sk -X POST -H "Authorization: Bearer $TOKEN" \
     | `{"error":"Invalid token","statusCode":401}` | Verify the Bearer token is valid and not expired by checking `echo $TOKEN` and regenerating from vRA authentication endpoint if needed. |
     | `{"error":"Invalid typeId","statusCode":400}` | Confirm the ServiceNow integration typeId matches your vRA version by checking available source types in the catalog API documentation. |
 ```bash
+CA=/path/to/vra-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Add Ansible integration
-curl -sk -X POST -H "Authorization: Bearer $TOKEN" \
+curl -s --cacert "$CA" -X POST -H "Authorization: Bearer $TOKEN" \
   https://<vra-fqdn>/pipeline/api/integrations \
   -H "Content-Type: application/json" \
   -d '{
@@ -157,13 +160,14 @@ resources:
           - /playbooks/decommission.yml
 ```
 ```bash
+CA=/path/to/vra-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # List all integrations and their status
-curl -sk -H "Authorization: Bearer $TOKEN" \
+curl -s --cacert "$CA" -H "Authorization: Bearer $TOKEN" \
   https://<vra-fqdn>/pipeline/api/integrations \
   | python3 -m json.tool | grep -E '"name"|"status"'
 
 # Check cloud account data collection status
-curl -sk -H "Authorization: Bearer $TOKEN" \
+curl -s --cacert "$CA" -H "Authorization: Bearer $TOKEN" \
   https://<vra-fqdn>/iaas/api/data-collector-registrations \
   | python3 -m json.tool
 ```

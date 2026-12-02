@@ -65,8 +65,9 @@ Firewall port reference for Dell Unity XT storage arrays. Covers Unisphere manag
 ## Verify
 
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 # From admin workstation — test Unisphere
-curl -sk -o /dev/null -w "%{http_code}" https://<unity-mgmt-ip>/api/types/basicSystemInfo/instances
+curl -s -o /dev/null -w "%{http_code}" https://<unity-mgmt-ip>/api/types/basicSystemInfo/instances
 
 # From NFS client
 showmount -e <unity-nfs-ip>

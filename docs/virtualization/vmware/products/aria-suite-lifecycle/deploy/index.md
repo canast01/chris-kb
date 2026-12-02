@@ -138,8 +138,9 @@ Power on. First boot takes 5–10 minutes.
 ### Verify LCM Is Accessible
 
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 # HTTPS reachable
-curl -sk https://lcm.example.local -o /dev/null -w "HTTP %{http_code}\n"
+curl -s https://lcm.example.local -o /dev/null -w "HTTP %{http_code}\n"
 # Expected: HTTP 200 or 302 redirect to login
 
 # SSH to LCM appliance as root (use VAMI credentials)
@@ -425,14 +426,15 @@ Run a health check. All products should show **Healthy**. Investigate any produc
 ### Verify Product UIs
 
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 # Aria Operations
-curl -sk https://vrops.example.local -o /dev/null -w "HTTP %{http_code}\n"
+curl -s https://vrops.example.local -o /dev/null -w "HTTP %{http_code}\n"
 
 # Aria Ops for Logs
-curl -sk https://vrli.example.local -o /dev/null -w "HTTP %{http_code}\n"
+curl -s https://vrli.example.local -o /dev/null -w "HTTP %{http_code}\n"
 
 # Workspace ONE Access (vIDM)
-curl -sk https://vidm.example.local/SAAS/auth/login -o /dev/null -w "HTTP %{http_code}\n"
+curl -s https://vidm.example.local/SAAS/auth/login -o /dev/null -w "HTTP %{http_code}\n"
 ```
 
 

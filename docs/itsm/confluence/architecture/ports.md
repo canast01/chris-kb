@@ -61,8 +61,9 @@ Firewall port reference for Confluence (Data Center, self-hosted). Covers web UI
 ## Verify
 
 ```bash
+# Uses the system's trusted CAs. Never skip the certificate check with -k
 # From user — test Confluence web
-curl -sk -o /dev/null -w "%{http_code}" https://<confluence-host>/
+curl -s -o /dev/null -w "%{http_code}" https://<confluence-host>/
 
 # From Confluence node — test DB
 nc -zv <postgres-host> 5432

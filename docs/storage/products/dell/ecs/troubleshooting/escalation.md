@@ -91,24 +91,25 @@ Dell EMC Support: [https://www.dell.com/support](https://www.dell.com/support)
 ## Information to Collect
 
 ```bash
+CA=/path/to/ecs-node-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # ECS software version
-curl -s -k -H "X-SDS-AUTH-TOKEN: $TOKEN" \
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $TOKEN" \
   "https://<ecs-node>:4443/vdc/version" | python3 -m json.tool
 
 # Node list and health status
-curl -s -k -H "X-SDS-AUTH-TOKEN: $TOKEN" \
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $TOKEN" \
   "https://<ecs-node>:4443/vdc/nodes" | python3 -m json.tool
 
 # Active alerts
-curl -s -k -H "X-SDS-AUTH-TOKEN: $TOKEN" \
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $TOKEN" \
   "https://<ecs-node>:4443/vdc/alerts" | python3 -m json.tool
 
 # VDC capacity
-curl -s -k -H "X-SDS-AUTH-TOKEN: $TOKEN" \
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $TOKEN" \
   "https://<ecs-node>:4443/vdc/capacity" | python3 -m json.tool
 
 # Replication group status (geo deployments)
-curl -s -k -H "X-SDS-AUTH-TOKEN: $TOKEN" \
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $TOKEN" \
   "https://<ecs-node>:4443/vdc/data-service/vpools" | python3 -m json.tool
 
 # Namespace and bucket affected by the issue

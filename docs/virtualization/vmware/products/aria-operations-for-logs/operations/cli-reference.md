@@ -79,18 +79,19 @@ Storage Usage:
     | `li-admin: command not found` | SSH directly to the appliance management interface or ensure you are logged into the correct Log Insight appliance node with proper shell access. |
     | `Cluster Status: UNHEALTHY - 1 node unreachable (li-node-03.corp.local)` | Check network connectivity to the unreachable node and verify all cluster nodes are powered on and have valid IP configurations. |
 ```bash
+CA=/path/to/li-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Run a log query
-curl -k -X POST https://<li-fqdn>/api/v1/events/query \
+curl --cacert "$CA" -X POST https://<li-fqdn>/api/v1/events/query \
   -H "Authorization: Bearer <sessionId>" \
   -H "Content-Type: application/json" \
   -d '{"query":"text CONTAINS error","startTimeMillis":<epoch_ms>,"endTimeMillis":<epoch_ms>}'
 
 # List all alerts
-curl -k -X GET https://<li-fqdn>/api/v1/alerts \
+curl --cacert "$CA" -X GET https://<li-fqdn>/api/v1/alerts \
   -H "Authorization: Bearer <sessionId>"
 
 # List alert recommendations
-curl -k -X GET https://<li-fqdn>/api/v1/notification/channels \
+curl --cacert "$CA" -X GET https://<li-fqdn>/api/v1/notification/channels \
   -H "Authorization: Bearer <sessionId>"
 ```
 
@@ -157,8 +158,9 @@ curl -k -X GET https://<li-fqdn>/api/v1/notification/channels \
     | `{"error":"Unauthorized","message":"Invalid or expired session token"}` | Regenerate the session token by authenticating with valid credentials and update the `<sessionId>` value. |
     | `curl: (7) Failed to connect to <li-fqdn> port 443: Connection refused` | Verify the Aria Operations for Logs appliance is running and the FQDN/IP is correct and reachable from your network. |
 ```bash
+CA=/path/to/li-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Send logs via CFAPI (Log Insight Ingestion API)
-curl -k -X POST https://<li-fqdn>:9543/api/v1/events/ingest/<agentId> \
+curl --cacert "$CA" -X POST https://<li-fqdn>:9543/api/v1/events/ingest/<agentId> \
   -H "Content-Type: application/json" \
   -d '{"messages":[{"text":"test log message","timestamp":<epoch_ms>,"fields":[{"name":"hostname","content":"myhost"}]}]}'
 ```
@@ -175,22 +177,23 @@ curl -k -X POST https://<li-fqdn>:9543/api/v1/events/ingest/<agentId> \
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"status":"error","message":"Invalid agentId"}` | Verify the agentId matches a registered agent in Log Insight by checking Administration > Agents or using the agent list API endpoint. |
-    | `curl: (7) Failed to connect to <li-fqdn>:9543: Connection refused` | Confirm Log Insight is running and listening on port 9543 with `curl -k https://<li-fqdn>:9543/api/v1/version`, and verify network connectivity to the Log Insight instance. |
+    | `curl: (7) Failed to connect to <li-fqdn>:9543: Connection refused` | Confirm Log Insight is running and listening on port 9543 with `curl --cacert "$CA" https://<li-fqdn>:9543/api/v1/version`, and verify network connectivity to the Log Insight instance. |
 ```bash
+CA=/path/to/li-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # List data sources (agents)
-curl -k -X GET https://<li-fqdn>/api/v1/agents \
+curl --cacert "$CA" -X GET https://<li-fqdn>/api/v1/agents \
   -H "Authorization: Bearer <sessionId>"
 
 # List content packs
-curl -k -X GET https://<li-fqdn>/api/v1/content/contentpackmetadata \
+curl --cacert "$CA" -X GET https://<li-fqdn>/api/v1/content/contentpackmetadata \
   -H "Authorization: Bearer <sessionId>"
 
 # Get system info
-curl -k -X GET https://<li-fqdn>/api/v1/system/info \
+curl --cacert "$CA" -X GET https://<li-fqdn>/api/v1/system/info \
   -H "Authorization: Bearer <sessionId>"
 
 # Get storage info
-curl -k -X GET https://<li-fqdn>/api/v1/system/storage \
+curl --cacert "$CA" -X GET https://<li-fqdn>/api/v1/system/storage \
   -H "Authorization: Bearer <sessionId>"
 ```
 
@@ -250,17 +253,18 @@ curl -k -X GET https://<li-fqdn>/api/v1/system/storage \
     | `{"error":"Unauthorized","message":"Invalid or expired session token"}` | Regenerate the sessionId by authenticating to the API first using valid credentials. |
     | `curl: (7) Failed to connect to <li-fqdn> port 443: Connection refused` | Verify the Aria Operations for Logs instance is running and accessible at the specified FQDN and port 443. |
 ```bash
+CA=/path/to/li-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Daily health check
 li-admin status
 li-admin cluster-info
 li-admin storage
 
 # Check for active alerts via API
-curl -k -X GET https://<li-fqdn>/api/v1/alerts?active=true \
+curl --cacert "$CA" -X GET https://<li-fqdn>/api/v1/alerts?active=true \
   -H "Authorization: Bearer <sessionId>"
 
 # Verify agent connectivity
-curl -k -X GET https://<li-fqdn>/api/v1/agents \
+curl --cacert "$CA" -X GET https://<li-fqdn>/api/v1/agents \
   -H "Authorization: Bearer <sessionId>"
 ```
 

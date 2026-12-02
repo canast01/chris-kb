@@ -137,8 +137,9 @@ When DD VTL (Virtual Tape Library) is enabled:
 ## Verify
 
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 # From admin workstation — test DD web UI
-curl -sk -o /dev/null -w "%{http_code}" https://<dd-mgmt-ip>/ddsmc/rest
+curl -s -o /dev/null -w "%{http_code}" https://<dd-mgmt-ip>/ddsmc/rest
 
 # From backup server — test DD Boost port
 nc -zv <dd-data-ip> 2052

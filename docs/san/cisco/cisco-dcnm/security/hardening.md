@@ -152,8 +152,9 @@ DCNM HA Status: RUNNING (PID: 4856)
 # Remove any v1/v2c community strings
 ```
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 # Verify no plaintext content is served on port 80
-curl -sk -o /dev/null -w "%{redirect_url}" http://dcnm-dc1.corp.example.com/
+curl -s -o /dev/null -w "%{redirect_url}" http://dcnm-dc1.corp.example.com/
 # Expected: redirect to https://...
 ```
 

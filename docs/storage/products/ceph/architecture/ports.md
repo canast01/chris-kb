@@ -141,15 +141,16 @@ cephadm uses SSH to deploy and manage daemons on cluster nodes.
 ## Verify
 
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 # From a client — test MON reachability
 nc -zv <mon-ip> 3300
 nc -zv <mon-ip> 6789
 
 # From a client — test S3/RGW endpoint
-curl -sk -o /dev/null -w "%{http_code}" http://<rgw-ip>:7480/
+curl -s -o /dev/null -w "%{http_code}" http://<rgw-ip>:7480/
 
 # From admin workstation — test Dashboard
-curl -sk -o /dev/null -w "%{http_code}" https://<mgr-ip>:8443/
+curl -s -o /dev/null -w "%{http_code}" https://<mgr-ip>:8443/
 
 # From Ceph admin node — check daemon endpoints
 ceph orch ps

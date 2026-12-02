@@ -140,8 +140,9 @@ The Pure Storage vSphere Plugin registers the array as a VASA provider through v
 ## Verify
 
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 # From admin workstation — test API
-curl -sk -o /dev/null -w "%{http_code}" https://<array-mgmt-ip>/api/2.x/array
+curl -s -o /dev/null -w "%{http_code}" https://<array-mgmt-ip>/api/2.x/array
 # Expected: 401 (auth required) or 200 with token
 
 # From admin workstation — test SSH

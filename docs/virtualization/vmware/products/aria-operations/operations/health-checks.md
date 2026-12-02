@@ -26,7 +26,7 @@ Health checks for Aria Operations — cluster node status, adapter collection he
 
 Run these 8 checks in order at the start of each shift or after any infrastructure change.
 
-1. **Cluster health** — `curl -sk https://<aria-ops>/suite-api/api/deployment/node/status` or open the Admin UI → Cluster Management — all nodes must show ONLINE
+1. **Cluster health** — `curl -s --cacert "$CA" https://<aria-ops>/suite-api/api/deployment/node/status` or open the Admin UI → Cluster Management — all nodes must show ONLINE
 2. **Adapter instance connectivity** — Administration → Solutions → check every adapter instance shows green (Collecting); investigate any showing "Not Collecting"
 3. **Alert queue** — Operations → Alerts → review open P1/P2 alerts and confirm each is acknowledged or has an active investigation
 4. **Data retention disk** — Admin UI → Administration → Disk Usage → confirm free space is above 20% on the `/storage/db` partition
@@ -42,6 +42,7 @@ Run these 8 checks in order at the start of each shift or after any infrastructu
 ![Adapter Collection Commands](../../../../../assets/virtualization-vmware-aria-operations-hc-adapter-collection-commands.svg)
 
 ```bash
+CA=/path/to/vrops-prod-01-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # List adapters with verbose collection state
 vracli adapter list --verbose
 
@@ -59,7 +60,7 @@ tail -200 /data/vcops/log/collector.log | grep -i "error\|exception\|fail"
 ## Or via API:
 
 ![Or via API:](../../../../../assets/virtualization-vmware-aria-operations-hc-or-via-api.svg)
-curl -sk -X POST -H "Authorization: vRealizeOpsToken $TOKEN" \
+curl -s --cacert "$CA" -X POST -H "Authorization: vRealizeOpsToken $TOKEN" \
   "https://vrops-prod-01.example.local/suite-api/api/adapters/<adapter-id>/monitoringstatedescriptor" \
   -H "Content-Type: application/json" \
   -d '{"collectorId": "<collector-id>", "resourceKindKey": "ADAPTER", "adapterKindKey": "VMWARE"}'
@@ -262,15 +263,16 @@ MS Name/IP address         Stratum Poll Reach LastRx Last sample
 ![Alert API Queries](../../../../../assets/virtualization-vmware-aria-operations-hc-alert-api-queries.svg)
 
 ```bash
+CA=/path/to/vrops-prod-01-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Get all active alerts grouped by criticality
-curl -sk -H "Authorization: vRealizeOpsToken $TOKEN" \
+curl -s --cacert "$CA" -H "Authorization: vRealizeOpsToken $TOKEN" \
   "https://vrops-prod-01.example.local/suite-api/api/alerts?activeOnly=true" | \
   jq '[.alerts[] | .criticality] | group_by(.) | map({criticality: .[0], count: length})'
 
 ## Get all CRITICAL alerts with their object and alert name
 
 ![Get all CRITICAL alerts with their object and alert name](../../../../../assets/virtualization-vmware-aria-operations-hc-get-all-critical-alerts-with-their-.svg)
-curl -sk -H "Authorization: vRealizeOpsToken $TOKEN" \
+curl -s --cacert "$CA" -H "Authorization: vRealizeOpsToken $TOKEN" \
   "https://vrops-prod-01.example.local/suite-api/api/alerts?activeOnly=true&criticality=CRITICAL" | \
   jq '.alerts[] | {alert: .type.name, object: .resourceName, since: .startTimeUTC}'
 ```
@@ -323,8 +325,9 @@ curl -sk -H "Authorization: vRealizeOpsToken $TOKEN" \
 ![Capacity Summary via API](../../../../../assets/virtualization-vmware-aria-operations-hc-capacity-summary-via-api.svg)
 
 ```bash
+CA=/path/to/vrops-prod-01-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Check cluster-level capacity summary
-curl -sk -H "Authorization: vRealizeOpsToken $TOKEN" \
+curl -s --cacert "$CA" -H "Authorization: vRealizeOpsToken $TOKEN" \
   "https://vrops-prod-01.example.local/suite-api/api/resources?resourceKind=ClusterComputeResource" | \
   jq '.resourceList[] | {name: .resourceKey.name}'
 ```
@@ -388,7 +391,8 @@ Also verify alert definitions are active: **Administration → Alert Settings �
    - **Data Sources** → select adapter → **Edit** → update **Credentials** → **Test Connection** → **Save**
 3. **Bulk collection status query via API**:
    ```bash
-   curl -sk -H "Authorization: vRealizeOpsToken $TOKEN" \
+   CA=/path/to/vrops-prod-01-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+   curl -s --cacert "$CA" -H "Authorization: vRealizeOpsToken $TOKEN" \
      "https://vrops-prod-01.example.local/suite-api/api/adapters" | \
      jq '.adapterInstancesInfoDto[] | {name: .resourceKey.name, lastCollection: .lastCollectionTimeUTC, status: .adapterStatus}'
    ```
@@ -468,7 +472,8 @@ If a node shows `DN`: check VM power state → if powered on, check service: `sy
    - Memory > 90%: check for memory leak in analytics service — `systemctl restart vmware-vcops-analytics` as a short-term fix; engage VMware support if recurring
 2. **Object count vs. license limit**:
    ```bash
-   curl -sk -H "Authorization: vRealizeOpsToken $TOKEN" \
+   CA=/path/to/vrops-prod-01-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+   curl -s --cacert "$CA" -H "Authorization: vRealizeOpsToken $TOKEN" \
      "https://vrops-prod-01.example.local/suite-api/api/resources/count" | jq '.count'
    # Compare against licensed object count (Administration → Licenses)
    # Alert if object count > 90% of licensed capacity
@@ -499,7 +504,8 @@ If a node shows `DN`: check VM power state → if powered on, check service: `sy
 4. **Alert definition integrity**: **Configure → Alert Definitions** — confirm no definitions are in **Draft** state (draft definitions do not fire alerts); publish any that should be active
 5. **Alert count trend**: compare today's active alert count to the 30-day rolling average using the Alert API:
    ```bash
-   curl -sk -H "Authorization: vRealizeOpsToken $TOKEN" \
+   CA=/path/to/vrops-prod-01-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+   curl -s --cacert "$CA" -H "Authorization: vRealizeOpsToken $TOKEN" \
      "https://vrops-prod-01.example.local/suite-api/api/alerts?activeOnly=true" | \
      jq '.pageInfo.totalCount'
    # Sudden spike (>2x normal) indicates a broad infrastructure event or a misconfigured policy firing excessively

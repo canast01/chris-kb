@@ -214,7 +214,7 @@ notAfter=Jan 15 10:23:45 2025 GMT
     | Error | Fix |
     |---|---|
     | `error 20 at 0 depth lookup: unable to get local issuer certificate` | Add the intermediate CA certificate to your CA chain file or ensure the full chain is included in `<ca-chain.pem>`. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Either add the self-signed cert to your system's trusted store or use `curl -k` for testing only, then verify the cert manually with `openssl x509`. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Get the CA certificate that signed the server certificate and pass it with `--cacert`. |
     | `error in x509_check_cert_time(): certificate has expired` | The certificate notAfter date has passed; renew the certificate immediately and redeploy it to the server. |
 Expected: `notAfter` should show the new expiry date (typically 1–2 years out).
 

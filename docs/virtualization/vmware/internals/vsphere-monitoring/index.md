@@ -576,7 +576,7 @@ Skyline Advisor Pro is the enhanced tier offering:
 # Configuration is done via the Skyline Collector VAMI (port 5480)
 
 # Verify Skyline Collector connectivity to VMware cloud endpoints
-curl -sk https://sc-collector.vmware.com/ping
+curl -s https://sc-collector.vmware.com/ping
 
 # PowerCLI — check if Skyline health is enabled
 (Get-View ServiceInstance).Content.Health

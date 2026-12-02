@@ -102,14 +102,15 @@ When using `remote-exec` or `file` provisioners to configure resources after cre
 ## Verify
 
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 # From Terraform runner — test vCenter provider endpoint
-curl -sk -o /dev/null -w "%{http_code}" https://<vcenter-fqdn>/rest/com/vmware/cis/session
+curl -s -o /dev/null -w "%{http_code}" https://<vcenter-fqdn>/rest/com/vmware/cis/session
 
 # From Terraform runner — test AWS API endpoint
-curl -sk -o /dev/null -w "%{http_code}" https://sts.amazonaws.com/
+curl -s -o /dev/null -w "%{http_code}" https://sts.amazonaws.com/
 
 # From Terraform runner — test TFE API (if using remote backend)
-curl -sk -o /dev/null -w "%{http_code}" https://<tfe-hostname>/api/v2/ping
+curl -s -o /dev/null -w "%{http_code}" https://<tfe-hostname>/api/v2/ping
 
 # From Terraform runner — test SSH to a VM that was just created
 nc -zv <new-vm-ip> 22

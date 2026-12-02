@@ -215,11 +215,12 @@ Select: Deploy vCenter Server
 ### Verify Stage 1 Complete
 
 ```bash
+CA=/path/to/vcsa-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Wait for VCSA VM to appear in target ESXi host inventory
 # Power state should be: Powered On
 
 # Test VAMI reachability (Stage 2 wizard)
-curl -sk https://<VCSA-IP>:5480 | grep -i "getting started"
+curl -s --cacert "$CA" https://<VCSA-IP>:5480 | grep -i "getting started"
 # Or open https://<VCSA-IP>:5480 in a browser
 ```
 
@@ -272,6 +273,7 @@ Open browser: https://vcenter.example.local:5480
 ### Verify vCenter Services
 
 ```bash
+CA=/path/to/vcenter-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # SSH to VCSA (as root)
 ssh root@vcenter.example.local
 
@@ -288,7 +290,7 @@ df -h
 # No partition should be > 80%
 
 # Verify vSphere Client reachable
-curl -sk https://vcenter.example.local/ui | grep -i "vsphere"
+curl -s --cacert "$CA" https://vcenter.example.local/ui | grep -i "vsphere"
 ```
 
 

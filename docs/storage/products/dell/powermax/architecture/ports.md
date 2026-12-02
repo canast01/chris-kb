@@ -109,8 +109,9 @@ Fibre Channel SRDF uses FC fabric — no IP ports needed.
 ## Verify
 
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 # From admin workstation — test Unisphere API
-curl -sk -o /dev/null -w "%{http_code}" https://<powermax-mgmt-ip>:8443/univmax/restapi/version
+curl -s -o /dev/null -w "%{http_code}" https://<powermax-mgmt-ip>:8443/univmax/restapi/version
 
 # From iSCSI host — discover targets
 iscsiadm -m discovery -t sendtargets -p <powermax-iscsi-ip>:3260

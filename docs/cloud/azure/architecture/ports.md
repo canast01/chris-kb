@@ -102,17 +102,18 @@ Firewall and NSG port reference for Microsoft Azure infrastructure. Covers manag
 ## Verify
 
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 # From on-premises — test Azure API endpoint
-curl -sk -o /dev/null -w "%{http_code}" https://management.azure.com/
+curl -s -o /dev/null -w "%{http_code}" https://management.azure.com/
 
 # Azure CLI connectivity test
 az account show
 
 # Test Entra ID authentication endpoint
-curl -sk -o /dev/null -w "%{http_code}" https://login.microsoftonline.com/
+curl -s -o /dev/null -w "%{http_code}" https://login.microsoftonline.com/
 
 # From Azure VM — test Log Analytics connectivity
-curl -sk -o /dev/null -w "%{http_code}" https://ods.opinsights.azure.com/
+curl -s -o /dev/null -w "%{http_code}" https://ods.opinsights.azure.com/
 
 # List NSG rules for a resource group
 az network nsg list --resource-group <rg-name> --output table

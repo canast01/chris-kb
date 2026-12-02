@@ -88,6 +88,7 @@ Application services (web servers, databases, etc.) expose their own ports on to
 ## Verify
 
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 # From jump host — test SSH
 ssh -o ConnectTimeout=5 user@<linux-host> uptime
 
@@ -101,7 +102,7 @@ chronyc tracking | grep "System time"
 dig @<dns-server> corp.local
 
 # From Linux host — test package repo connectivity
-curl -sk -o /dev/null -w "%{http_code}" https://<satellite-or-repo-host>/
+curl -s -o /dev/null -w "%{http_code}" https://<satellite-or-repo-host>/
 ```
 
 

@@ -73,8 +73,8 @@ Run this before opening an SR. Many VCF issues are resolvable without Broadcom.
 |---|---|---|
 | SDDC Manager UI accessible | Browse to `https://<sddc-mgr-fqdn>` | Login page loads |
 | SDDC Manager services running | SSH → `systemctl status operationsmanager` | `active (running)` |
-| vCenter reachable from SDDC Mgr | SSH → `curl -sk https://<vcenter-fqdn>/ui/` | Returns HTML |
-| NSX Manager reachable | SSH → `curl -sk https://<nsx-mgr-fqdn>/api/v1/node/version` | Returns JSON with version |
+| vCenter reachable from SDDC Mgr | SSH → `curl -s --cacert "$CA" https://<vcenter-fqdn>/ui/` | Returns HTML |
+| NSX Manager reachable | SSH → `curl -s --cacert "$CA" https://<nsx-mgr-fqdn>/api/v1/node/version` | Returns JSON with version |
 | vSAN health | vSphere Client → Monitor → vSAN → Health | All green |
 | NTP in sync | SSH → `timedatectl status` | `System clock synchronized: yes` |
 | Failed tasks | SDDC Manager UI → Tasks | Note any tasks with status FAILED and copy their Task ID |

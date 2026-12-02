@@ -146,8 +146,9 @@ All CVMs in a cluster must reach each other on every port below. Place CVMs on a
 ## Verify
 
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 # From jump host — test Prism Element API
-curl -sk -o /dev/null -w "%{http_code}" https://<prism-element-vip>:9440/PrismGateway/services/rest/v2.0/cluster/
+curl -s -o /dev/null -w "%{http_code}" https://<prism-element-vip>:9440/PrismGateway/services/rest/v2.0/cluster/
 
 # From jump host — test CVM SSH
 ssh nutanix@<cvm-ip>

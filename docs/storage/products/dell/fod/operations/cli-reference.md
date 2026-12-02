@@ -172,13 +172,14 @@ WARNING: Usage exceeds 85% of licensed capacity!
 ## Unisphere REST API
 
 ```bash
+CA=/path/to/unisphere-host-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 UNISPHERE="https://<unisphere_host>:8443"
 SID="<sid>"
 USER="smc"
 PASS="<password>"
 
 # --- Get system info (includes licensing model: PERPETUAL, FOD, COD) ---
-curl -s -k -u "${USER}:${PASS}" \
+curl -s --cacert "$CA" -u "${USER}:${PASS}" \
   "${UNISPHERE}/univmax/restapi/100/system/symmetrix/${SID}" \
   | python3 -m json.tool
 
@@ -188,7 +189,7 @@ curl -s -k -u "${USER}:${PASS}" \
 #   ucode                  – Firmware/microcode version
 
 # --- Get system capacity (FOD burst monitoring) ---
-curl -s -k -u "${USER}:${PASS}" \
+curl -s --cacert "$CA" -u "${USER}:${PASS}" \
   "${UNISPHERE}/univmax/restapi/100/system/symmetrix/${SID}/system_capacity" \
   | python3 -m json.tool
 
@@ -201,17 +202,17 @@ curl -s -k -u "${USER}:${PASS}" \
 
 # --- SRP capacity breakdown ---
 # List all SRPs
-curl -s -k -u "${USER}:${PASS}" \
+curl -s --cacert "$CA" -u "${USER}:${PASS}" \
   "${UNISPHERE}/univmax/restapi/100/sloprovisioning/symmetrix/${SID}/srp" \
   | python3 -m json.tool
 
 # Get SRP_1 details (primary SRP; shows FOD burst capacity tier)
-curl -s -k -u "${USER}:${PASS}" \
+curl -s --cacert "$CA" -u "${USER}:${PASS}" \
   "${UNISPHERE}/univmax/restapi/100/sloprovisioning/symmetrix/${SID}/srp/SRP_1" \
   | python3 -m json.tool
 
 # Calculate burst usage percentage from REST API response
-curl -s -k -u "${USER}:${PASS}" \
+curl -s --cacert "$CA" -u "${USER}:${PASS}" \
   "${UNISPHERE}/univmax/restapi/100/system/symmetrix/${SID}/system_capacity" \
   | python3 -c "
 import sys, json
@@ -277,6 +278,7 @@ Licensed: 450.50 TB  Used: 312.80 TB  (69.4%)
 FOD contracts define a **base** commitment and a **burst ceiling**. Usage between base and ceiling is billed monthly. Usage above the burst ceiling may trigger over-usage charges or require an immediate license upgrade.
 
 ```bash
+CA=/path/to/unisphere-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # --- Check current burst headroom ---
 # Run monthly (or schedule via cron) to generate a burst usage snapshot
 
@@ -299,7 +301,7 @@ echo "FOD capacity snapshot saved to ${REPORT_DIR}/capacity_${DATE}.txt"
 BURST_WARN_TB=90    # Warn threshold in TB (below your burst ceiling)
 BURST_CEIL_TB=120   # Your contracted burst ceiling
 
-USED_TB=$(curl -s -k -u "${USER}:${PASS}" \
+USED_TB=$(curl -s --cacert "$CA" -u "${USER}:${PASS}" \
   "${UNISPHERE}/univmax/restapi/100/system/symmetrix/${SID}/system_capacity" \
   | python3 -c "import sys,json; print(json.load(sys.stdin)['system_capacity']['usable_used_tb'])")
 
@@ -405,15 +407,16 @@ Solutions Enabler Version: 9.2.3.0 (Build 2024.01.15)
 FOD is billed based on the **maximum capacity used in any hour** during the billing month (peak-hour metering). Track this to forecast your monthly bill.
 
 ```bash
+CA=/path/to/unisphere-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # --- Unisphere: capacity history (where available) ---
 # Unisphere stores short-term capacity history; export for monthly records
 
-curl -s -k -u "${USER}:${PASS}" \
+curl -s --cacert "$CA" -u "${USER}:${PASS}" \
   "${UNISPHERE}/univmax/restapi/100/performance/Array/keys" \
   | python3 -m json.tool
 
 # Get array-level performance data (includes capacity metrics)
-curl -s -k -X POST \
+curl -s --cacert "$CA" -X POST \
   -u "${USER}:${PASS}" \
   -H "Content-Type: application/json" \
   "${UNISPHERE}/univmax/restapi/100/performance/Array/metrics" \

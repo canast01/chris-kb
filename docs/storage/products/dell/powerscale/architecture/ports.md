@@ -103,14 +103,15 @@ Firewall port reference for Dell PowerScale (formerly Isilon). Covers OneFS mana
 ## Verify
 
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 # From admin workstation — test OneFS API
-curl -sk -o /dev/null -w "%{http_code}" https://<powerscale-mgmt-ip>/platform/1/cluster/config
+curl -s -o /dev/null -w "%{http_code}" https://<powerscale-mgmt-ip>/platform/1/cluster/config
 
 # From NFS client — test NFS export list
 showmount -e <smartconnect-zone-ip>
 
 # From S3 client — test object API
-curl -sk -o /dev/null -w "%{http_code}" http://<zone-ip>:9020/
+curl -s -o /dev/null -w "%{http_code}" http://<zone-ip>:9020/
 
 # From source cluster CLI — test SyncIQ target
 isi sync target list

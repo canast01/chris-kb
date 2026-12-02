@@ -157,8 +157,9 @@ Examine which object types are carrying the bulk of alerts:
 Select the earliest-alerting host or cluster in Aria Operations → **Relationships** to surface the cascade visually.
 
 ```bash
+CA=/path/to/ariaops-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Aria Ops REST API — get all active critical alerts sorted by start time
-curl -sk -X GET \
+curl -s --cacert "$CA" -X GET \
   "https://ariaops.domain.local/suite-api/api/alerts?alertStatus=ACTIVE&alertCriticality=CRITICAL" \
   -H "Authorization: Bearer <token>" \
   | jq '.alerts | sort_by(.startTimeEpoch) | .[] | {name: .name, object: .resourceId, time: .startTimeEpoch}'
@@ -192,11 +193,12 @@ curl -sk -X GET \
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: parse error: Cannot index string with string "alerts"` | Verify the API response is valid JSON and the bearer token is not expired; test with `curl -sk ... | jq '.'` to inspect raw response. |
+    | `jq: parse error: Cannot index string with string "alerts"` | Verify the API response is valid JSON and the bearer token is not expired; test with `curl -s --cacert "$CA" ... | jq '.'` to inspect raw response. |
     | `curl: (401) Unauthorized` | Regenerate the bearer token in Aria Ops UI (Administration > API Tokens) and ensure it has alert read permissions. |
 ```bash
+CA=/path/to/ariaops-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Get alerts for a specific resource (cluster or host)
-curl -sk -X GET \
+curl -s --cacert "$CA" -X GET \
   "https://ariaops.domain.local/suite-api/api/alerts?resourceId=<resource-uuid>&alertStatus=ACTIVE" \
   -H "Authorization: Bearer <token>" \
   | jq '.alerts[] | {name: .name, criticality: .alertLevel, time: .startTimeEpoch}'
@@ -265,9 +267,10 @@ If the root cause is not obvious from alerts, open any storm alert → **Details
 Look for: `WARN` or `ERROR` entries that predate the first alert by 30–120 seconds — the event just before the first alert is the originating cause.
 
 ```bash
+CA=/path/to/arialogs-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Aria Logs REST API — query logs for a specific host around the incident time
 # epoch_start and epoch_end in milliseconds
-curl -sk -X POST \
+curl -s --cacert "$CA" -X POST \
   "https://arialogs.domain.local/api/v1/events/query" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \

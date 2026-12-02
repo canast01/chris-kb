@@ -200,8 +200,8 @@ DONE
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `verify error:num=20:unable to get local issuer certificate` | Add the missing intermediate CA certificate to your bundle or use the system CA bundle with `curl -k` (if testing) or obtain the complete chain from your certificate provider. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Either add the self-signed cert to your CA bundle with `cat /path/to/cert.pem >> /path/to/ca-bundle.pem`, or use `curl -k` for testing only. |
+    | `verify error:num=20:unable to get local issuer certificate` | The server isn't sending the intermediate CA certificate. Fix the server to send the complete chain, or add the intermediate to your CA bundle. Don't skip the check with `curl -k`. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | Check the certificate's fingerprint with the server's owner, then save it to a file and pass it with `--cacert`. Don't skip the check with `curl -k`. |
 ## Common Issues
 
 | Symptom | Cause | Fix |

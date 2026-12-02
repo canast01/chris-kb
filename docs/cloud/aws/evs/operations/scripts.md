@@ -77,12 +77,13 @@ Disconnect-VIServer -Confirm:$false | Out-Null
 ## hcx-status.sh
 
 ```bash
+CA=/path/to/hcx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 #!/bin/bash
 HCX_IP="${HCX_MANAGER_IP:?Set HCX_MANAGER_IP}"
 HCX_PASS="${HCX_PASSWORD:?Set HCX_PASSWORD}"
 
 echo "=== HCX Service Mesh Status ==="
-curl -sk -u "admin:$HCX_PASS" \
+curl -s --cacert "$CA" -u "admin:$HCX_PASS" \
   "https://$HCX_IP/hybridity/api/interconnect/links" | \
   python3 -c "
 import sys, json
@@ -96,7 +97,7 @@ for link in data.get('items', []):
 
 echo ""
 echo "=== HCX Version ==="
-curl -sk -u "admin:$HCX_PASS" \
+curl -s --cacert "$CA" -u "admin:$HCX_PASS" \
   "https://$HCX_IP/hybridity/api/about" | \
   python3 -c "import sys,json; d=json.load(sys.stdin); print(f\"  Version: {d.get('version','unknown')}\")"
 ```
@@ -118,7 +119,7 @@ curl -sk -u "admin:$HCX_PASS" \
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `bash: HCX_MANAGER_IP: parameter null or not set` | Export the environment variables before running the script: `export HCX_MANAGER_IP=<ip> HCX_PASSWORD=<password>`. |
-    | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1` | Verify HCX API is responding by testing `curl -sk -u "admin:$HCX_PASS" "https://$HCX_IP/hybridity/api/about"` directly; the endpoint may be unavailable or authentication may have failed. |
+    | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1` | Verify HCX API is responding by testing `curl -s --cacert "$CA" -u "admin:$HCX_PASS" "https://$HCX_IP/hybridity/api/about"` directly; the endpoint may be unavailable or authentication may have failed. |
 ## host-remove.sh
 
 !!! danger "Host removal script removed"

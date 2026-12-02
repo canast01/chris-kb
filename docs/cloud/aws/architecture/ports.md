@@ -96,14 +96,15 @@ Firewall and security-group port reference for AWS infrastructure. Covers manage
 ## Verify
 
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 # From on-premises — test AWS API connectivity
-curl -sk -o /dev/null -w "%{http_code}" https://ec2.us-east-1.amazonaws.com/
+curl -s -o /dev/null -w "%{http_code}" https://ec2.us-east-1.amazonaws.com/
 
 # AWS CLI connectivity test
 aws sts get-caller-identity
 
 # From EC2 Linux instance — test SSM connectivity
-curl -sk -o /dev/null -w "%{http_code}" https://ssm.us-east-1.amazonaws.com/
+curl -s -o /dev/null -w "%{http_code}" https://ssm.us-east-1.amazonaws.com/
 
 # Check security group rules for an instance
 aws ec2 describe-security-groups --group-ids <sg-id>

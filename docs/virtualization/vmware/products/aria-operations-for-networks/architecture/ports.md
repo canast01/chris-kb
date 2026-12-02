@@ -130,14 +130,15 @@ NSX can push IPFIX flow records to Aria for Networks:
 ## Verify
 
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 # From admin workstation — test Platform UI
-curl -sk -o /dev/null -w "%{http_code}" https://<aria-net-platform-ip>/
+curl -s -o /dev/null -w "%{http_code}" https://<aria-net-platform-ip>/
 
 # From Collector SSH — test Platform connectivity
-curl -sk -o /dev/null -w "%{http_code}" https://<aria-net-platform-ip>/
+curl -s -o /dev/null -w "%{http_code}" https://<aria-net-platform-ip>/
 
 # From Collector SSH — test vCenter API
-curl -sk -o /dev/null -w "%{http_code}" https://<vcenter-fqdn>/rest/com/vmware/cis/session
+curl -s -o /dev/null -w "%{http_code}" https://<vcenter-fqdn>/rest/com/vmware/cis/session
 
 # From Collector SSH — test SNMP to a switch
 snmpget -v2c -c <community> <switch-ip> 1.3.6.1.2.1.1.1.0

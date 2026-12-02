@@ -414,6 +414,7 @@ Audience:     pinniped-cluster-prod-01
 ## Step 6 — Check Harbor registry logs
 
 ```bash
+CA=/path/to/harbor-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # If Harbor is deployed as an OVA (VM-based):
 ssh admin@harbor.example.local
 
@@ -442,7 +443,7 @@ HARBOR_REG=$(kubectl get pods -n harbor -l component=registry \
 kubectl logs -n harbor $HARBOR_REG --tail=100 | grep -i "error"
 
 # Harbor API health check
-curl -sk "https://<harbor-fqdn>/api/v2.0/health" | python3 -m json.tool
+curl -s --cacert "$CA" "https://<harbor-fqdn>/api/v2.0/health" | python3 -m json.tool
 # Expected: all components "status": "healthy"
 ```
 
@@ -570,5 +571,5 @@ kube-system            kube-controller-manager-tanzu-cp-node-1 1/1     Running  
 - `kubectl get pods -A --field-selector=status.phase!=Running,status.phase!=Succeeded` returns no pods
 - `kubectl get pvc -n <namespace>` shows all PVCs with STATUS = Bound
 - `kubectl get events -A --sort-by=.lastTimestamp | tail -10` shows no new Warning events
-- `curl -sk https://<harbor-fqdn>/api/v2.0/health` returns all components healthy
+- `curl -s --cacert "$CA" https://<harbor-fqdn>/api/v2.0/health` returns all components healthy
 - Image pull from Harbor succeeds and the affected pod reaches Running state

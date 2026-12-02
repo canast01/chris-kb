@@ -155,9 +155,10 @@ Block all other inbound traffic, especially direct access to internal Kubernetes
 Aria Automation logs all deployment requests, approval decisions, and administrative actions in the audit log.
 
 ```bash
+CA=/path/to/vra-prod-01-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Access audit events via API
 TOKEN=<your-token>
-curl -sk -H "Authorization: Bearer $TOKEN" \
+curl -s --cacert "$CA" -H "Authorization: Bearer $TOKEN" \
   "https://vra-prod-01.example.local/audit/api/events?size=100&sort=timestamp,desc" | \
   jq '.content[] | {type: .type, user: .principal, resource: .resource, time: .timestamp}'
 ```
@@ -200,7 +201,7 @@ curl -sk -H "Authorization: Bearer $TOKEN" \
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: parse error: Cannot index string with string "content"` | Verify the API endpoint returns valid JSON and check that your TOKEN is valid by testing with `curl -sk -H "Authorization: Bearer $TOKEN" "https://vra-prod-01.example.local/audit/api/events?size=1"` first. |
+    | `jq: parse error: Cannot index string with string "content"` | Verify the API endpoint returns valid JSON and check that your TOKEN is valid by testing with `curl -s --cacert "$CA" -H "Authorization: Bearer $TOKEN" "https://vra-prod-01.example.local/audit/api/events?size=1"` first. |
     | `401 Unauthorized` | Ensure the TOKEN variable is set correctly and has not expired; regenerate a new API token from the vRA console under Administration > API Tokens. |
 Forward syslog to Aria Ops for Logs or SIEM for centralised audit trail:
 

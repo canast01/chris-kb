@@ -316,8 +316,9 @@ tanzu-system-auth    dex-service                   LoadBalancer   10.96.88.22   
 ![Harbor Registry Health](../../../../../assets/virtualization-vmware-tanzu-hc-harbor-registry-health.svg)
 
 ```bash
+CA=/path/to/harbor-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Harbor health API (no auth required)
-curl -sk https://harbor.example.local/api/v2.0/health | python3 -m json.tool
+curl -s --cacert "$CA" https://harbor.example.local/api/v2.0/health | python3 -m json.tool
 # All components should show status: "healthy"
 
 # Check Harbor pods if deployed on Kubernetes

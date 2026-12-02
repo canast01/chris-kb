@@ -249,7 +249,7 @@ Get-HVConnectionServer | Select-Object @{N='FQDN';E={$_.General.Name}},
 # 5. Update load balancer (F5 / NSX / HAProxy) to include the new replica
 #    Add new CS IP/FQDN to the VIP pool, port 443
 #    Health check: GET /broker/xml — expect HTTP 200 or 401
-#    Test: curl -k https://<lb-vip>/broker/xml from outside the CS subnet
+#    Test: curl --cacert "$CA" https://<lb-vip>/broker/xml from outside the CS subnet
 ```
 
 The TLS certificate on the new replica must include the load balancer VIP hostname in its SAN, or import the same wildcard PFX used by the existing servers.

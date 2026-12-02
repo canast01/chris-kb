@@ -24,6 +24,7 @@ EVS health check routine: cluster and host status via AWS CLI, vSAN and vCenter 
 ## Run This Routine
 
 ```bash
+CA=/path/to/hcx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 #!/bin/bash
 # EVS Daily Health Check
 
@@ -58,13 +59,13 @@ pwsh -Command "
 
 echo "=== [5] NSX-T Manager Health ==="
 NSX_URL="${NSX_MANAGER_URL:?Set NSX_MANAGER_URL}"
-curl -sk -u "admin:${NSX_PASSWORD}" "$NSX_URL/api/v1/cluster/status" | \
+curl -s --cacert "$CA" -u "admin:${NSX_PASSWORD}" "$NSX_URL/api/v1/cluster/status" | \
   python3 -c "import sys,json; d=json.load(sys.stdin); print(f\"Control cluster: {d['control_cluster_status']['status']}\")"
 
 echo "=== [6] HCX Service Mesh Status ==="
 # Check HCX UI: Interconnect → Service Mesh → all appliances should show Running
 # Or via HCX API:
-curl -sk -u "admin:${HCX_PASSWORD}" \
+curl -s --cacert "$CA" -u "admin:${HCX_PASSWORD}" \
   "https://${HCX_MANAGER_IP}/hybridity/api/interconnect/links" | \
   python3 -c "import sys,json; [print(f\"{l['label']}: {l['status']}\") for l in json.load(sys.stdin).get('items',[])]"
 
@@ -119,23 +120,24 @@ vsanDatastore       10240       7168         30.0
     |---|---|
     | `bash: EVS_ENV_ID: parameter null or not set` | Export the required environment variable before running the script: `export EVS_ENV_ID=env-xxxxx`. |
     | `Connect-VIServer : Cannot find a vCenter Server system at 'vcenter.example.com'. Verify the server name and that the system is running.` | Verify the VCENTER_HOST variable is set correctly and the vCenter server is reachable: `ping $VCENTER_HOST`. |
-    | `curl: (7) Failed to connect to 192.168.1.100 port 443: Connection refused` | Confirm NSX Manager is running and accessible; check firewall rules and verify NSX_MANAGER_URL is correct: `curl -sk https://$NSX_MANAGER_URL/api/v1/cluster/status`. |
+    | `curl: (7) Failed to connect to 192.168.1.100 port 443: Connection refused` | Confirm NSX Manager is running and accessible; check firewall rules and verify NSX_MANAGER_URL is correct: `curl -s --cacert "$CA" https://$NSX_MANAGER_URL/api/v1/cluster/status`. |
 ## Manual Checks
 
 ![Manual Checks](../../../../assets/cloud-aws-evs-hc-manual-checks.svg)
 
 ```bash
+CA=/path/to/nsx-manager-url-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Check for vSAN resync activity (should be 0 outside of maintenance)
 # PowerCLI:
 # Get-VsanResyncDashboard -Cluster (Get-Cluster) | Select BytesToSync, ActiveTasks
 
 # Check NSX Manager cluster nodes
-curl -sk -u "admin:$NSX_PASSWORD" \
+curl -s --cacert "$CA" -u "admin:$NSX_PASSWORD" \
   "https://$NSX_MANAGER_URL/api/v1/cluster/nodes" | \
   python3 -c "import sys,json; [print(f\"{n['display_name']}: {n['manager_role']['mgmt_cluster_listen_addr']['ip_address']}\") for n in json.load(sys.stdin)['results']]"
 
 # Check NSX Edge nodes
-curl -sk -u "admin:$NSX_PASSWORD" \
+curl -s --cacert "$CA" -u "admin:$NSX_PASSWORD" \
   "https://$NSX_MANAGER_URL/api/v1/transport-nodes?node_types=EdgeNode" | \
   python3 -c "import sys,json; [print(f\"{n['display_name']}: {n.get('node_deployment_state',{}).get('state','unknown')}\") for n in json.load(sys.stdin)['results']]"
 ```

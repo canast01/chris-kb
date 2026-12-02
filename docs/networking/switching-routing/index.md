@@ -596,10 +596,11 @@ Neighbor        Prefix Received Sent  Best Paths
     | `% Neighbor not found` | Confirm the neighbor IP address is configured and the BGP session is established before querying its routes. |
     | `Connection refused` or `% Connection timeout` | Ensure the management interface is reachable and SSH/Telnet access is enabled on the router. |
 ```bash
+CA=/path/to/app-vip-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Confirm key services reachable after routing change
 nc -zv <storage_vip> 443    # storage management
 nc -zv <vcenter_fqdn> 443   # vCenter
-curl -k https://<app_vip>/  # application VIP
+curl --cacert "$CA" https://<app_vip>/  # application VIP
 ```
 
 ```text title="Expected output"

@@ -80,7 +80,7 @@ Run these before opening the case.
 | vIDM connectivity | `vracli vIDM status` | Connection `OK` |
 | Cloud account state | vRA UI → Infrastructure → Connections → Cloud Accounts | All accounts show Connected |
 | Service logs | VAMI → Log Files | No recurring FATAL entries |
-| vCenter connectivity | `curl -sk https://<vcenter-fqdn>/ui/` from vRA appliance | Returns HTML |
+| vCenter connectivity | `curl -s --cacert "$CA" https://<vcenter-fqdn>/ui/` from vRA appliance | Returns HTML |
 | Disk space | SSH: `df -h` | All partitions above 15% free |
 
 ---

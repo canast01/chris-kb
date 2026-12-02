@@ -89,7 +89,7 @@ notAfter=Dec 15 23:59:59 2025 GMT
     |---|---|
     | `vecs-cli: command not found` | Run the command directly on the VCSA appliance shell (SSH to vCenter), not from a remote host. |
     | `unable to get local issuer certificate` | Add `-CAfile /etc/ssl/certs/ca-bundle.crt` to the openssl command or use `-servername <vcenter-fqdn>` for SNI support on the vCenter host. |
-    | `Connection refused` | Verify vCenter is running and accessible on port 443 by testing with `curl -k https://<vcenter-fqdn>` first. |
+    | `Connection refused` | Verify vCenter is running and accessible on port 443 by testing with `curl --cacert "$CA" https://<vcenter-fqdn>` first. |
 ---
 
 ## Browser Certificate Warning on vCenter Login
@@ -199,7 +199,7 @@ SHA256 Fingerprint=AB:CD:EF:12:34:56:78:90:AB:CD:EF:12:34:56:78:90:AB:CD:EF:12:3
     | Error | Fix |
     |---|---|
     | `connect: Connection refused` | Verify the vCenter FQDN is correct and the host is reachable on port 443 using `ping` or `nc -zv <vcenter-fqdn> 443`. |
-    | `unable to load certificate` | The server is not responding with a valid SSL certificate; check that vCenter is running and accessible with `curl -kv https://<vcenter-fqdn>`. |
+    | `unable to load certificate` | The server is not responding with a valid SSL certificate; check that vCenter is running and accessible with `curl -v --cacert "$CA" https://<vcenter-fqdn>`. |
 **Step 2 — Re-register or accept the new certificate in each product:**
 
 | Product | Where to update |

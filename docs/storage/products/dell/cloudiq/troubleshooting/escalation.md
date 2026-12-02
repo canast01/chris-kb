@@ -84,7 +84,7 @@ what_not_to_do -> resolution
 | SCG connectivity to array | SCG web UI → Managed Systems | Array shows last contact < 5 min |
 | SCG disk space | SCG appliance: `df -h` | Root volume < 80% full |
 | SCG version current | SCG web UI → About | Version within last 2 releases |
-| API accessible | `curl -sk https://cloudiq.dell.com/cloudiq/api/v1/systems -H "Authorization: Bearer <token>"` | HTTP 200 |
+| API accessible | `curl -s https://cloudiq.dell.com/cloudiq/api/v1/systems -H "Authorization: Bearer <token>"` | HTTP 200 |
 
 ---
 
@@ -249,13 +249,13 @@ Last Sync: 2025-01-15 14:35:22 UTC
 TOKEN="<your-api-key>"
 
 # List all systems in CloudIQ
-curl -sk "https://cloudiq.dell.com/cloudiq/api/v1/systems" \
+curl -s "https://cloudiq.dell.com/cloudiq/api/v1/systems" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Accept: application/json" | python3 -m json.tool > /tmp/cloudiq-systems.json
 
 # Get last ingestion time for a specific system
 SYSTEM_ID="<system-id-from-cloudiq-ui>"
-curl -sk "https://cloudiq.dell.com/cloudiq/api/v1/systems/${SYSTEM_ID}" \
+curl -s "https://cloudiq.dell.com/cloudiq/api/v1/systems/${SYSTEM_ID}" \
   -H "Authorization: Bearer $TOKEN" | python3 -c "
 import sys, json
 data = json.load(sys.stdin)
@@ -399,6 +399,7 @@ Blast radius:
 ## Useful Commands for Case Updates
 
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 # Quick state snapshot for case updates
 scg version
 scg status
@@ -409,7 +410,7 @@ scg system list | grep -E "System Name|Status|Last Contact"
 df -h /var/log
 
 # Test CloudIQ API endpoint reachability from SCG
-curl -sk -o /dev/null -w "%{http_code} %{time_total}s\n" \
+curl -s -o /dev/null -w "%{http_code} %{time_total}s\n" \
   https://cloudiq.dell.com/cloudiq/api/v1/systems
 
 # Count recent errors in SCG application log

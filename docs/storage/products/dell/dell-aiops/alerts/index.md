@@ -23,15 +23,16 @@ acknowledging_and_dismissing_ai_aler -> common_ai_alert_issues: uses
 ## Acknowledging and Dismissing AI Alerts
 
 ```bash
+CA=/path/to/cloudiq-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Acknowledge an AI alert
-curl -sk -X POST \
+curl -s --cacert "$CA" -X POST \
   "https://cloudiq.apis.dell.com/cloudiq/rest/v1/aiops/alerts/<alertId>/acknowledge" \
   -H "Authorization: Bearer <access_token>" \
   -H "Content-Type: application/json" \
   -d '{"comment": "Under investigation - ticket INC0099123"}'
 
 # Dismiss a false positive
-curl -sk -X POST \
+curl -s --cacert "$CA" -X POST \
   "https://cloudiq.apis.dell.com/cloudiq/rest/v1/aiops/alerts/<alertId>/dismiss" \
   -H "Authorization: Bearer <access_token>" \
   -H "Content-Type: application/json" \

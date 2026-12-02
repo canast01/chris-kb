@@ -61,7 +61,7 @@ Before diving into specific issues, run the following sequence to establish the 
 |---|---|---|
 | Controller upgrade window missed | Subscription renewal not tracked with sufficient lead time | Contact Pure account team immediately — operating past the controller support window risks voiding the Ever Modern guarantee; the Pure account team can assess options for rescheduling |
 | Host path goes offline during controller upgrade | Host multipathing not validated before upgrade; single-path hosts | Identify affected hosts with `purehostconnection list`; rescan HBAs or iSCSI initiators on affected hosts; contact Pure Support for guidance on path recovery |
-| ActiveCluster mediator unreachable during upgrade | Network change or mediator misconfiguration; mediator IP changed | Verify mediator connectivity: `curl -sk https://<mediator-ip>/mediator/version`; update mediator IP in pod configuration if it has changed |
+| ActiveCluster mediator unreachable during upgrade | Network change or mediator misconfiguration; mediator IP changed | Verify mediator connectivity: `curl -s --cacert "$CA" https://<mediator-ip>/mediator/version`; update mediator IP in pod configuration if it has changed |
 | Replication pod not replicating after upgrade | Network interruption during upgrade; pod paused or lag too high | Run `purepod list` to identify pod status; resume a paused pod: `purepod resume --name <pod_name>`; allow time for the pod to re-sync — lag reduces as replication catches up |
 | Pure1 phonehome offline | Proxy change, firewall rule update, or network reconfiguration | Confirm outbound HTTPS port 443 to `*.purestorage.com` from the management interface; check proxy settings in the array GUI under System > Support |
 | Capacity alert at upgrade time | Snapshots or volumes may be using more space than expected | Find out what's using the space, who owns it, and when it expires. **Don't eradicate anything to prepare for an upgrade.** Contact Pure Support about adding space or a safe cleanup |
@@ -238,6 +238,7 @@ mpclaim -s -d
 When capacity alerts fire or the subscription True Forward review is approaching:
 
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 # Overall capacity summary
 purearray list --space
 

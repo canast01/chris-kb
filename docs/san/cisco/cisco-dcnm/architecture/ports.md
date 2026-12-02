@@ -55,8 +55,9 @@ Firewall port reference for Cisco DCNM (Data Center Network Manager). DCNM manag
 ## Verify
 
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 # From admin workstation — test DCNM API
-curl -sk -o /dev/null -w "%{http_code}" https://<dcnm-ip>/api/v1/host
+curl -s -o /dev/null -w "%{http_code}" https://<dcnm-ip>/api/v1/host
 
 # From DCNM — test switch SSH
 ssh admin@<mds-switch-ip> show version | head -3

@@ -29,9 +29,10 @@ test_pool_member_health_check -> lb_status_at_a_glance: uses
 ## Test the VIP Endpoint
 
 ```bash
+CA=/path/to/vip-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Test the VIP endpoint
-curl -vk https://<vip_fqdn>/
-curl -vk http://<vip_fqdn>:<port>/
+curl -v --cacert "$CA" https://<vip_fqdn>/
+curl -v --cacert "$CA" http://<vip_fqdn>:<port>/
 
 # Test TCP port reachability
 nc -zv <vip_ip> <port>

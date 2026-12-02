@@ -82,13 +82,14 @@ Disk Group 3       Type: EFD    Capacity: 50 TB     Status: Locked
     | `SYMAPI Server connection failed` | Restart the Symmetrix management daemon with `sudo /opt/emc/SYMAPI/bin/symapi_control restart` and verify network connectivity to the array. |
     | `Insufficient privileges to execute command` | Run the command with `sudo` or ensure your user is in the `symapi` group with `sudo usermod -a -G symapi $USER`. |
 ```bash
+CA=/path/to/unisphere-host-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 UNISPHERE="https://<unisphere_host>:8443"
 SID="<sid>"
 USER="smc"
 PASS="<password>"
 
 # --- Get array system capacity (licensed, configured, COD available) ---
-curl -s -k -u "${USER}:${PASS}" \
+curl -s --cacert "$CA" -u "${USER}:${PASS}" \
   "${UNISPHERE}/univmax/restapi/100/system/symmetrix/${SID}/system_capacity" \
   | python3 -m json.tool
 
@@ -99,18 +100,18 @@ curl -s -k -u "${USER}:${PASS}" \
 #   system_capacity.subscribed_allocated_tb – Allocated to host devices TB
 
 # --- Get array system info (includes license model and COD tier) ---
-curl -s -k -u "${USER}:${PASS}" \
+curl -s --cacert "$CA" -u "${USER}:${PASS}" \
   "${UNISPHERE}/univmax/restapi/100/system/symmetrix/${SID}" \
   | python3 -m json.tool
 
 # --- Get SRP details (capacity broken down by service level) ---
-curl -s -k -u "${USER}:${PASS}" \
+curl -s --cacert "$CA" -u "${USER}:${PASS}" \
   "${UNISPHERE}/univmax/restapi/100/sloprovisioning/symmetrix/${SID}/srp" \
   | python3 -m json.tool
 
 # Get a specific SRP
 SRP_ID="SRP_1"
-curl -s -k -u "${USER}:${PASS}" \
+curl -s --cacert "$CA" -u "${USER}:${PASS}" \
   "${UNISPHERE}/univmax/restapi/100/sloprovisioning/symmetrix/${SID}/srp/${SRP_ID}" \
   | python3 -m json.tool
 
@@ -122,7 +123,7 @@ curl -s -k -u "${USER}:${PASS}" \
 #   diskGroupId[]                 – disk group list (add from COD activation shows here)
 
 # --- List all disk groups (confirm COD groups are formatted) ---
-curl -s -k -u "${USER}:${PASS}" \
+curl -s --cacert "$CA" -u "${USER}:${PASS}" \
   "${UNISPHERE}/univmax/restapi/100/system/symmetrix/${SID}/disk_group" \
   | python3 -m json.tool
 ```

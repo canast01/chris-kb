@@ -111,7 +111,7 @@ Output varies; see https://developer.hashicorp.com/terraform/install
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: unable to get local issuer certificate` | Update your CA certificates with `sudo update-ca-certificates` or use `curl -k` to skip verification (not recommended for production). |
+    | `curl: (60) SSL certificate problem: unable to get local issuer certificate` | **Stop. Don't skip the certificate check.** Get the CA certificate that signed the server certificate and pass it with `--cacert`. |
     | `unzip: command not found` | Install unzip with `sudo apt-get install unzip` (Debian/Ubuntu) or `sudo yum install unzip` (RHEL/CentOS). |
     | `sudo: no password is available` | Run the commands without `sudo` if your user has write permissions to `/usr/local/bin/`, or configure passwordless sudo for this command. |
 Verify installation:

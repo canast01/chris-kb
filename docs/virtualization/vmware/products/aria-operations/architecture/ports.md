@@ -129,14 +129,15 @@ Firewall port reference for VMware Aria Operations (formerly vRealize Operations
 ## Verify
 
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 # From admin workstation — test Aria Operations API
-curl -sk -o /dev/null -w "%{http_code}" https://<aria-ops-fqdn>/suite-api/api/resources
+curl -s -o /dev/null -w "%{http_code}" https://<aria-ops-fqdn>/suite-api/api/resources
 
 # From Aria Operations SSH — test vCenter reachability
-curl -sk -o /dev/null -w "%{http_code}" https://<vcenter-fqdn>/rest/com/vmware/cis/session
+curl -s -o /dev/null -w "%{http_code}" https://<vcenter-fqdn>/rest/com/vmware/cis/session
 
 # From Aria Operations SSH — test NSX adapter connectivity
-curl -sk -o /dev/null -w "%{http_code}" https://<nsx-manager-ip>/api/v1/cluster/status
+curl -s -o /dev/null -w "%{http_code}" https://<nsx-manager-ip>/api/v1/cluster/status
 
 # From Aria Operations SSH — test SNMP polling to a device
 snmpget -v2c -c <community> <device-ip> 1.3.6.1.2.1.1.1.0
