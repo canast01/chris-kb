@@ -8833,40 +8833,41 @@ EVS operational procedures: adding and removing hosts, host replacement, vSAN re
 <h2 id="host-replacement-aws-initiated">Host Replacement (AWS-Initiated)<a class="headerlink" href="#host-replacement-aws-initiated" title="Permanent link">&para;</a></h2>
 <p>AWS does not replace EVS hosts for you. AWS performs scheduled maintenance on the underlying EC2 bare-metal instances and notifies you in advance (email and AWS Health event) of system-maintenance and instance-retirement events; you monitor host health and replace a host before the event or after a failure. For VCF 5.2.x: create the new host with the EVS console or <code>aws evs create-environment-host</code>, move it into the cluster in SDDC Manager, then delete the old host. Replace a host with local storage before the event — an EC2 reboot loses the vSAN data on its instance store. See <a href="https://docs.aws.amazon.com/evs/latest/userguide/evs-host-maintenance.html">Host maintenance and retirement events</a> and <a href="https://docs.aws.amazon.com/evs/latest/userguide/host-replace-evs-deployed.html">Replace a host (EVS-deployed)</a>.</p>
 <p><strong>Trigger:</strong> an AWS Health scheduled event for the host's EC2 instance, or a failed EC2 status check (CloudWatch alarm).</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># 1. Confirm the new host appears in the EVS host list with hostState = CREATED</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>aws<span class="w"> </span>evs<span class="w"> </span>list-environment-hosts<span class="w"> </span>--environment-id<span class="w"> </span><span class="nv">$ENV_ID</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'environmentHosts[*].[hostName,hostState]'</span><span class="w"> </span>--output<span class="w"> </span>table
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># 2. Verify the new host appears in vCenter as Connected</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1"># vCenter → Hosts and Clusters → new host should be present and Connected</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># If not connected after 15 min, verify VPC network connectivity to the host ENI</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="c1"># 3. Verify ESXi configuration (NTP, syslog, DNS) was re-applied by VCF</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># SDDC Manager automatically pushes host config during add; verify in vCenter</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="c1"># 4. Verify vSAN disk groups were claimed on the new host</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>Get-VsanDiskGroup<span class="w"> </span><span class="p">|</span><span class="w"> </span>Where-Object<span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nv">$_</span>.VMHost.Name<span class="w"> </span>-like<span class="w"> </span><span class="s2">"*new-host*"</span><span class="w"> </span><span class="o">}</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="sb">`</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="w">  </span>Select<span class="w"> </span>VMHost,<span class="w"> </span>@<span class="o">{</span><span class="nv">N</span><span class="o">=</span><span class="s2">"CacheDisks"</span><span class="p">;</span><span class="nv">E</span><span class="o">={(</span><span class="nv">$_</span>.ExtensionData.SSD<span class="o">)</span>.Count<span class="o">}}</span>,<span class="w"> </span><span class="sb">`</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="w">  </span>@<span class="o">{</span><span class="nv">N</span><span class="o">=</span><span class="s2">"CapacityDisks"</span><span class="p">;</span><span class="nv">E</span><span class="o">={(</span><span class="nv">$_</span>.ExtensionData.NonSSD<span class="o">)</span>.Count<span class="o">}}</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="c1"># If vSAN disk groups are missing, claim disks manually:</span>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="c1"># vCenter → Cluster → Configure → vSAN → Disk Management → Claim Disks</span>
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a>
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a><span class="c1"># 5. Verify vSAN has resynced all objects to the new host (BytesToSync = 0)</span>
-<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a>Get-VsanResyncDashboard<span class="w"> </span>-Cluster<span class="w"> </span><span class="o">(</span>Get-Cluster<span class="o">)</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>Select<span class="w"> </span>BytesToSync,<span class="w"> </span>ActiveTasks,<span class="w"> </span>RecoveryETA
-<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a>
-<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a><span class="c1"># 6. Verify NSX-T host transport node state is UP</span>
-<a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a><span class="c1"># NSX Manager → System → Fabric → Nodes → Host Transport Nodes → new host = Success</span>
-<a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-u<span class="w"> </span><span class="s2">"admin:</span><span class="nv">$NSX_PASS</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$NSX_URL</span><span class="s2">/api/v1/transport-nodes"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-26" name="__codelineno-4-26" href="#__codelineno-4-26"></a><span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
-<a id="__codelineno-4-27" name="__codelineno-4-27" href="#__codelineno-4-27"></a><span class="s2">import sys, json</span>
-<a id="__codelineno-4-28" name="__codelineno-4-28" href="#__codelineno-4-28"></a><span class="s2">d = json.load(sys.stdin)</span>
-<a id="__codelineno-4-29" name="__codelineno-4-29" href="#__codelineno-4-29"></a><span class="s2">for n in d.get('results', []):</span>
-<a id="__codelineno-4-30" name="__codelineno-4-30" href="#__codelineno-4-30"></a><span class="s2">    print(n['display_name'], n.get('state',''))</span>
-<a id="__codelineno-4-31" name="__codelineno-4-31" href="#__codelineno-4-31"></a><span class="s2">"</span>
-<a id="__codelineno-4-32" name="__codelineno-4-32" href="#__codelineno-4-32"></a>
-<a id="__codelineno-4-33" name="__codelineno-4-33" href="#__codelineno-4-33"></a><span class="c1"># 7. Verify VMs have been rebalanced via DRS (if DRS is set to Fully Automated)</span>
-<a id="__codelineno-4-34" name="__codelineno-4-34" href="#__codelineno-4-34"></a>Get-VM<span class="w"> </span><span class="p">|</span><span class="w"> </span>Select<span class="w"> </span>Name,<span class="w"> </span>VMHost<span class="w"> </span><span class="p">|</span><span class="w"> </span>Sort<span class="w"> </span>VMHost
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/nsx-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># 1. Confirm the new host appears in the EVS host list with hostState = CREATED</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>aws<span class="w"> </span>evs<span class="w"> </span>list-environment-hosts<span class="w"> </span>--environment-id<span class="w"> </span><span class="nv">$ENV_ID</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'environmentHosts[*].[hostName,hostState]'</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1"># 2. Verify the new host appears in vCenter as Connected</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># vCenter → Hosts and Clusters → new host should be present and Connected</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># If not connected after 15 min, verify VPC network connectivity to the host ENI</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># 3. Verify ESXi configuration (NTP, syslog, DNS) was re-applied by VCF</span>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c1"># SDDC Manager automatically pushes host config during add; verify in vCenter</span>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="c1"># 4. Verify vSAN disk groups were claimed on the new host</span>
+<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>Get-VsanDiskGroup<span class="w"> </span><span class="p">|</span><span class="w"> </span>Where-Object<span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nv">$_</span>.VMHost.Name<span class="w"> </span>-like<span class="w"> </span><span class="s2">"*new-host*"</span><span class="w"> </span><span class="o">}</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="sb">`</span>
+<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="w">  </span>Select<span class="w"> </span>VMHost,<span class="w"> </span>@<span class="o">{</span><span class="nv">N</span><span class="o">=</span><span class="s2">"CacheDisks"</span><span class="p">;</span><span class="nv">E</span><span class="o">={(</span><span class="nv">$_</span>.ExtensionData.SSD<span class="o">)</span>.Count<span class="o">}}</span>,<span class="w"> </span><span class="sb">`</span>
+<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="w">  </span>@<span class="o">{</span><span class="nv">N</span><span class="o">=</span><span class="s2">"CapacityDisks"</span><span class="p">;</span><span class="nv">E</span><span class="o">={(</span><span class="nv">$_</span>.ExtensionData.NonSSD<span class="o">)</span>.Count<span class="o">}}</span>
+<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>
+<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="c1"># If vSAN disk groups are missing, claim disks manually:</span>
+<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="c1"># vCenter → Cluster → Configure → vSAN → Disk Management → Claim Disks</span>
+<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a>
+<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a><span class="c1"># 5. Verify vSAN has resynced all objects to the new host (BytesToSync = 0)</span>
+<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a>Get-VsanResyncDashboard<span class="w"> </span>-Cluster<span class="w"> </span><span class="o">(</span>Get-Cluster<span class="o">)</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>Select<span class="w"> </span>BytesToSync,<span class="w"> </span>ActiveTasks,<span class="w"> </span>RecoveryETA
+<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a>
+<a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a><span class="c1"># 6. Verify NSX-T host transport node state is UP</span>
+<a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a><span class="c1"># NSX Manager → System → Fabric → Nodes → Host Transport Nodes → new host = Success</span>
+<a id="__codelineno-4-26" name="__codelineno-4-26" href="#__codelineno-4-26"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span><span class="s2">"admin:</span><span class="nv">$NSX_PASS</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$NSX_URL</span><span class="s2">/api/v1/transport-nodes"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-27" name="__codelineno-4-27" href="#__codelineno-4-27"></a><span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
+<a id="__codelineno-4-28" name="__codelineno-4-28" href="#__codelineno-4-28"></a><span class="s2">import sys, json</span>
+<a id="__codelineno-4-29" name="__codelineno-4-29" href="#__codelineno-4-29"></a><span class="s2">d = json.load(sys.stdin)</span>
+<a id="__codelineno-4-30" name="__codelineno-4-30" href="#__codelineno-4-30"></a><span class="s2">for n in d.get('results', []):</span>
+<a id="__codelineno-4-31" name="__codelineno-4-31" href="#__codelineno-4-31"></a><span class="s2">    print(n['display_name'], n.get('state',''))</span>
+<a id="__codelineno-4-32" name="__codelineno-4-32" href="#__codelineno-4-32"></a><span class="s2">"</span>
+<a id="__codelineno-4-33" name="__codelineno-4-33" href="#__codelineno-4-33"></a>
+<a id="__codelineno-4-34" name="__codelineno-4-34" href="#__codelineno-4-34"></a><span class="c1"># 7. Verify VMs have been rebalanced via DRS (if DRS is set to Fully Automated)</span>
+<a id="__codelineno-4-35" name="__codelineno-4-35" href="#__codelineno-4-35"></a>Get-VM<span class="w"> </span><span class="p">|</span><span class="w"> </span>Select<span class="w"> </span>Name,<span class="w"> </span>VMHost<span class="w"> </span><span class="p">|</span><span class="w"> </span>Sort<span class="w"> </span>VMHost
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies; see https://docs.aws.amazon.com/evs/latest/userguide/host-replace-evs-deployed.html
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>(the new host shows hostState CREATED; BytesToSync reaches 0; its NSX transport node state is success)
@@ -9001,23 +9002,24 @@ EVS operational procedures: adding and removing hosts, host replacement, vSAN re
 </table>
 </div>
 <h2 id="nsx-t-segment-management">NSX-T Segment Management<a class="headerlink" href="#nsx-t-segment-management" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Create a new logical segment (workload network)</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-u<span class="w"> </span><span class="s2">"admin:</span><span class="nv">$NSX_PASSWORD</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">  </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"</span><span class="nv">$NSX_URL</span><span class="s2">/api/v1/logical-switches"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="s1">    "display_name": "workload-web-01",</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="s1">    "transport_zone_id": "&lt;overlay-tz-id&gt;",</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="s1">    "replication_mode": "MTEP",</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="s1">    "admin_state": "UP",</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="s1">    "vni": 70001</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="s1">  }'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="c1"># Attach segment to T1 router (via router port)</span>
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="c1"># Recommended: do this via NSX-T UI for first-time config; use API for automation</span>
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a><span class="c1"># Update distributed firewall policy to allow new segment</span>
-<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a><span class="c1"># NSX-T → Security → Distributed Firewall → Add rule targeting new segment group</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/nsx-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="c1"># Create a new logical segment (workload network)</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span><span class="s2">"admin:</span><span class="nv">$NSX_PASSWORD</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">  </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"</span><span class="nv">$NSX_URL</span><span class="s2">/api/v1/logical-switches"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{</span>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="s1">    "display_name": "workload-web-01",</span>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="s1">    "transport_zone_id": "&lt;overlay-tz-id&gt;",</span>
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="s1">    "replication_mode": "MTEP",</span>
+<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="s1">    "admin_state": "UP",</span>
+<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="s1">    "vni": 70001</span>
+<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="s1">  }'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
+<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>
+<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="c1"># Attach segment to T1 router (via router port)</span>
+<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a><span class="c1"># Recommended: do this via NSX-T UI for first-time config; use API for automation</span>
+<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>
+<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a><span class="c1"># Update distributed firewall policy to allow new segment</span>
+<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a><span class="c1"># NSX-T → Security → Distributed Firewall → Add rule targeting new segment group</span>
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>{
 <a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>  "id": "logical-switch-70001",
@@ -9050,7 +9052,7 @@ EVS operational procedures: adding and removing hosts, host replacement, vSAN re
 </tr>
 <tr>
 <td><code>{"error_code":400,"error_message":"Invalid transport_zone_id"}</code></td>
-<td>Replace <code>&lt;overlay-tz-id&gt;</code> with an actual transport zone UUID from your NSX deployment (retrieve via <code>curl -sk -u "admin:$NSX_PASSWORD" "$NSX_URL/api/v1/transport-zones"</code>).</td>
+<td>Replace <code>&lt;overlay-tz-id&gt;</code> with an actual transport zone UUID from your NSX deployment (retrieve via <code>curl -s --cacert "$CA" -u "admin:$NSX_PASSWORD" "$NSX_URL/api/v1/transport-zones"</code>).</td>
 </tr>
 <tr>
 <td><code>curl: (7) Failed to connect to $NSX_URL port 443: Connection refused</code></td>
@@ -9166,7 +9168,7 @@ EVS operational procedures: adding and removing hosts, host replacement, vSAN re
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 06:24:04 UTC"><span class="timeago" datetime="2026-12-02T06:24:04+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 06:24:04 UTC">2026-12-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 21:53:26 UTC"><span class="timeago" datetime="2026-12-02T21:53:26+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 21:53:26 UTC">2026-12-02</span>
   </span>
 
     

@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Aria Automation — Health Checks", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/aria-automation/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Health Checks reference covering Daily Checks, Weekly Checks, Pre-Maintenance Checks, Platform Service Health Commands.", "dateModified": "2026-12-01", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Aria Automation — Health Checks", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/aria-automation/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Health Checks reference covering Daily Checks, Weekly Checks, Pre-Maintenance Checks, Platform Service Health Commands.", "dateModified": "2026-12-02", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -9305,12 +9305,12 @@ Health Checks reference covering Daily Checks, Weekly Checks, Pre-Maintenance Ch
 <h2 id="run-this-routine">Run This Routine<a class="headerlink" href="#run-this-routine" title="Permanent link">&para;</a></h2>
 <p>Run these 8 checks in order at the start of each shift or before any planned change.</p>
 <ol>
-<li><strong>vRA service health</strong> — <code>curl -sk https://&lt;vra-fqdn&gt;/health</code> — expect HTTP 200 OK; a non-200 response means one or more services are unhealthy</li>
+<li><strong>vRA service health</strong> — <code>curl -s --cacert "$CA" https://&lt;vra-fqdn&gt;/health</code> — expect HTTP 200 OK; a non-200 response means one or more services are unhealthy</li>
 <li><strong>Pod health</strong> — SSH to appliance → <code>kubectl get pods -n prelude | grep -v Running</code> — any non-Running pod needs investigation</li>
 <li><strong>Cloud account connectivity</strong> — Infrastructure → Cloud Accounts → confirm all accounts show Connected; re-test credentials on any showing errors</li>
 <li><strong>vCenter data collection</strong> — check the last collection timestamp for each cloud account; flag any account where collection has not run in the last 30 minutes</li>
 <li><strong>Catalog item count</strong> — Service Broker → Content → Catalog Items → verify the expected number of items is present and visible to consumers</li>
-<li><strong>Recent failed deployments</strong> — <code>curl -sk -H "Authorization: Bearer $TOKEN" "https://&lt;vra&gt;/deployment/api/deployments?status=CREATE_FAILED"</code> — review and action any failures</li>
+<li><strong>Recent failed deployments</strong> — <code>curl -s --cacert "$CA" -H "Authorization: Bearer $TOKEN" "https://&lt;vra&gt;/deployment/api/deployments?status=CREATE_FAILED"</code> — review and action any failures</li>
 <li><strong>Certificate expiry</strong> — <code>openssl s_client -connect &lt;vra-fqdn&gt;:443 &lt;/dev/null 2&gt;/dev/null | openssl x509 -noout -dates</code> — flag any cert expiring within 30 days</li>
 <li><strong>ABX / FaaS connectivity</strong> — Extensibility → Actions → run a simple test action manually and confirm it completes without error</li>
 </ol>
@@ -9320,10 +9320,11 @@ Health Checks reference covering Daily Checks, Weekly Checks, Pre-Maintenance Ch
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Deployments → All Deployments → filter by "Failed" status
 </code></pre></div>
 <p>Failed deployments should be investigated, even if they are not actively blocking users. Persistent failures in a specific cloud zone may indicate a resource, network, or credential issue.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># API — list recent failed deployments</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="s2">"https://vra-prod-01.example.local/deployment/api/deployments?status=FAILED&amp;size=20"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>jq<span class="w"> </span><span class="s1">'.content[] | {name: .name, status: .status, reason: .reason}'</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/vra-prod-01-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># API — list recent failed deployments</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="s2">"https://vra-prod-01.example.local/deployment/api/deployments?status=FAILED&amp;size=20"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>jq<span class="w"> </span><span class="s1">'.content[] | {name: .name, status: .status, reason: .reason}'</span>
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>{
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  "name": "web-app-prod-deploy-2024-01-15",
@@ -9367,7 +9368,7 @@ Health Checks reference covering Daily Checks, Weekly Checks, Pre-Maintenance Ch
 </tr>
 <tr>
 <td><code>jq: parse error: Cannot index string with string "content"</code></td>
-<td>Ensure the API response is valid JSON and the token has read permissions; test with <code>curl -sk ... | jq '.'</code> to inspect raw output.</td>
+<td>Ensure the API response is valid JSON and the token has read permissions; test with <code>curl -s --cacert "$CA" ... | jq '.'</code> to inspect raw output.</td>
 </tr>
 <tr>
 <td><code>curl: (401) Unauthorized</code></td>
@@ -9563,7 +9564,7 @@ Health Checks reference covering Daily Checks, Weekly Checks, Pre-Maintenance Ch
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 20:20:46 UTC"><span class="timeago" datetime="2026-12-01T20:20:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 20:20:46 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 21:53:26 UTC"><span class="timeago" datetime="2026-12-02T21:53:26+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 21:53:26 UTC">2026-12-02</span>
   </span>
 
     
