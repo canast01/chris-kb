@@ -68,7 +68,8 @@ do {
 ```
 
 ```bash
-# From ESXi shell (if vCenter unavailable)
+# Only if vCenter is unavailable AND the VMware team approves. This skips vCenter's
+# checks. On a vSAN host, choose the vSAN data option with Broadcom's guide first
 esxcli system maintenanceMode set --enable true
 esxcli system maintenanceMode get
 ```

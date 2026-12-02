@@ -802,19 +802,13 @@ Use when permanently removing a host from the environment — for hardware retir
 
 ![Step 1 — Migrate All VMs Off the Host](../../../../../assets/esxi-proc-step-1-migrate-all-vms-off-the-host.svg)
 
-```powershell
-# PowerCLI — vMotion all powered-on VMs to other hosts in the cluster
-$host = Get-VMHost "esxi-host-04.example.local"
-Get-VM -Location $host | Where-Object {$_.PowerState -eq "PoweredOn"} |
-  ForEach-Object {
-    $dest = Get-VMHost -Location (Get-Cluster -VMHost $host) |
-            Where-Object {$_.Name -ne $host.Name -and $_.ConnectionState -eq "Connected"} |
-            Get-Random
-    Move-VM -VM $_ -Destination $dest
-  }
-```
 
-For powered-off VMs: move their home datastore registration to another host via vCenter → right-click VM → **Migrate → Change Storage Only**.
+!!! danger "Command that moved VMs to random hosts removed"
+    The old block moved each running VM to a **randomly chosen host**, without checking capacity, affinity rules or storage. It also used PowerShell's reserved name `$host`, so it may have failed. If moves may have started, don't stop or repeat them. Check every VM and host in vCenter, and contact the VMware team. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.
+
+**To move VMs off a host,** let vCenter choose where they go. Put the host into maintenance mode (Step 3) with DRS, after checking that the cluster has enough capacity. Check any VM that can't move with its owner.
+
+**For powered-off VMs,** check each one with its owner. vCenter may be able to move them when the host enters maintenance mode. **Change Storage Only moves a VM's files, not the host it's registered on.**
 
 ### Step 2 — Evacuate vSAN Data (If vSAN Cluster)
 
@@ -861,10 +855,11 @@ Total Resync Operations: 2
 
 ![Step 3 — Enter Maintenance Mode (Non-vSAN)](../../../../../assets/esxi-proc-step-3-enter-maintenance-mode-non-vsan.svg)
 
-For non-vSAN clusters, enter standard maintenance mode:
+For clusters that **don't use vSAN**, enter standard maintenance mode. **Check in vCenter that the cluster doesn't use vSAN first.** If it does, use the vSAN steps instead.
 
 ```powershell
-Set-VMHost -VMHost (Get-VMHost "esxi-host-04.example.local") -State Maintenance -Confirm:$false
+# Asks before changing the host. Check the exact host name first
+Set-VMHost -VMHost (Get-VMHost -Name "esxi-host-04.example.local" -Server $conn -ErrorAction Stop) -State Maintenance
 ```
 
 ### Step 4 — Remove the Host from vCenter

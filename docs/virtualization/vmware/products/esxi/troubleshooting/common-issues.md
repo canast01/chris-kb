@@ -262,7 +262,7 @@ GID  NAME                                   NWCPU %USED  %RDY %CSTP %WAIT %OVRLP
     | Error | Fix |
     |---|---|
     | `esxtop: command not found` | Verify you are connected to an ESXi host via SSH or console; esxtop is not available on vCenter servers. |
-    | `ESXTOP: Unable to open /proc/uptime` | Restart the hostd service with `services.sh restart` or reboot the ESXi host if the monitoring subsystem is corrupted. |
+    | `ESXTOP: Unable to open /proc/uptime` | **Don't run `services.sh restart` or restart the host to fix this.** That restarts every management service, and a host restart stops its VMs. If vSAN is involved, it could also make data unavailable. Check the host and its VMs in vCenter, and follow Broadcom's guide to restart **one** management agent, with approval. If it still fails, contact Broadcom support. |
     | `Error: Cannot connect to performance statistics collector` | Wait 2-3 minutes after ESXi boot for the performance database to initialize, or check that vpxa/hostd services are running with `service-control --status`. |
 | Column | Normal | Investigate |
 |---|---|---|

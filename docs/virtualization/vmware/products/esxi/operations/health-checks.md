@@ -623,7 +623,7 @@ PartnerSupported
     | Error | Fix |
     |---|---|
     | `Error: Unknown command or namespace software.vib.list` | Verify the ESXi version supports esxcli software vib list (7.0+); on older versions use esxcli software vib get instead. |
-    | `Error: Unable to connect to the local hostd agent` | Restart the hostd service with `services.sh restart` or reboot the ESXi host if the management agent is unresponsive. |
+    | `Error: Unable to connect to the local hostd agent` | **Don't run `services.sh restart` or restart the host to fix this.** That restarts every management service, and a host restart stops its VMs. If vSAN is involved, it could also make data unavailable. Check the host and its VMs in vCenter, and follow Broadcom's guide to restart **one** management agent, with approval. If it still fails, contact Broadcom support. |
     | `grep: command not found` | This should not occur on ESXi; if it does, the shell environment is corrupted—use the DCUI or SSH directly to the host instead of a remote session. |
 ## Health Checklist
 

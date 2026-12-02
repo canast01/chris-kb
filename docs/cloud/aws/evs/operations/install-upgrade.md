@@ -174,13 +174,12 @@ Get-VMHost -Location $cluster | ForEach-Object {
 
 **Trigger remediation for a host via PowerCLI:**
 
-```powershell
-$baseline = Get-Baseline -Name "EVS-ESXi-8.0-U3"
-$host = Get-VMHost -Name "evs-host-01.vcf.internal"
 
-Test-Compliance -Entity $host -UpdateType HostPatch
-Remediate-Inventory -Entity $host -Baseline $baseline -Confirm:$false
-```
+!!! danger "Update command removed"
+    The old command applied an update baseline to a host **without asking**. It also used PowerShell's reserved name `$host`, so it may have failed. A note on this site's ESXi deploy page says baselines **can't patch vSphere 9.x hosts**. If an update may have started, don't stop, repeat or undo it. Don't restart the host or change maintenance mode. Check the host and its VMs in vCenter, and contact Broadcom support and AWS support. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom or AWS guide.
+
+**Let SDDC Manager run host updates.** If one host failed and SDDC Manager or Broadcom support tells you to retry it, follow their steps for your exact version. Get approval, and check vSAN health and backups first.
+
 
 SDDC Manager typically invokes remediation automatically as part of the VCF upgrade workflow. Only run manual remediation if directed by SDDC Manager or if a host failed automatic remediation and you need to retry a single host.
 

@@ -432,7 +432,7 @@ mpx.vmhba4:C0:T0:L0                     not supported
     | Error | Fix |
     |---|---|
     | `Error: Unknown command or namespace esxcli storage core device vaai` | Verify the ESXi version supports VAAI (vSphere 5.0+) and that esxcli is properly initialized. |
-    | `Error: Unable to connect to the local hostd agent` | Restart the hostd service with `services.sh restart` or reboot the ESXi host. |
+    | `Error: Unable to connect to the local hostd agent` | **Don't run `services.sh restart` or restart the host to fix this.** That restarts every management service, and a host restart stops its VMs. If vSAN is involved, it could also make data unavailable. Check the host and its VMs in vCenter, and follow Broadcom's guide to restart **one** management agent, with approval. If it still fails, contact Broadcom support. |
 **Confirm datastores**
 
 ```bash

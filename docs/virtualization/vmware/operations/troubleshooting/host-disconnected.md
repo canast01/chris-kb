@@ -335,7 +335,8 @@ Common blockers and resolutions:
 # Check which VMs are on the host
 Get-VMHost "esxi-host-fqdn" | Get-VM | Select Name, PowerState
 
-# Force maintenance mode without vMotion (only if VMs are confirmed powered off)
+# Doesn't move powered-off VMs. Use only if every VM on the host is confirmed off and
+# its owner agrees. On a vSAN host, choose the vSAN data option first
 Set-VMHost "esxi-host-fqdn" -State Maintenance -Evacuate $false
 ```
 

@@ -576,28 +576,22 @@ tmpfs           8.0G     0  8.0G   0% /dev/shm
 
 vCenter alarms are visible under the **Alarms** tab on any inventory object (datacenter, cluster, host, VM). Triggered alarms surface the affected object, the alarm definition, and the time of the trigger.
 
+
+!!! danger "Command that acknowledged every alarm removed"
+    The old block listed alarms, then **acknowledged every alarm on a host**. That could hide real problems from the people who need to act on them. It also used PowerShell's reserved name `$host`, so that part may have failed. If alarms may have been acknowledged, tell the monitoring team. Check each one, and find out whether anyone acted on it. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.
+
 ```powershell
-# List all VMs with active triggered alarms
-Get-VM | Where-Object { $_.ExtensionData.TriggeredAlarmState.Count -gt 0 } |
+# View only: list VMs with triggered alarms
+Get-VM -Server $conn | Where-Object { $_.ExtensionData.TriggeredAlarmState.Count -gt 0 } |
     Select-Object Name, @{N="AlarmCount";E={$_.ExtensionData.TriggeredAlarmState.Count}}
-
-# Get alarm details for a specific VM
-$vm = Get-VM "app-server-01"
-$vm.ExtensionData.TriggeredAlarmState | ForEach-Object {
-    [PSCustomObject]@{
-        Alarm = $_.Alarm.ToString()
-        Status = $_.OverallStatus
-        Time = $_.Time
-    }
-}
-
-# Acknowledge all alarms on a specific host
-$host = Get-VMHost "esxi-01.example.local"
-$host.ExtensionData.TriggeredAlarmState | ForEach-Object {
-    $alarmMgr = Get-View AlarmManager
-    $alarmMgr.AcknowledgeAlarm($_.Alarm, $host.ExtensionData.MoRef)
-}
 ```
+
+```text title="Expected output"
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
+```
+
+**Acknowledge an alarm only after its owner has checked it**, one at a time in vCenter.
+
 
 ### Filtering Events by Type and Time
 

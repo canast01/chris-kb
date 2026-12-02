@@ -93,15 +93,16 @@ $nodes = @(
 $destPath = "C:\backups\vxrail\esxi-config"
 New-Item -ItemType Directory -Force -Path $destPath | Out-Null
 
+# $host is reserved in PowerShell, so the old version failed but still printed "Exported".
+# This version stops on the first error, and only prints what was really saved
 foreach ($node in $nodes) {
-    $host = Get-VMHost $node
-    $destFile = Join-Path $destPath "$($node.Split('.')[0])-$(Get-Date -Format 'yyyyMMdd').tgz"
-    Get-VMHostFirmware -VMHost $host -BackupConfiguration -DestinationPath $destPath
-    Write-Host "Exported: $node → $destFile"
+    $vmHost = Get-VMHost -Name $node -ErrorAction Stop
+    $result = Get-VMHostFirmware -VMHost $vmHost -BackupConfiguration -DestinationPath $destPath -ErrorAction Stop
+    $result
 }
 ```
 
-Store the exported `.tgz` files on an off-cluster location (NAS, SFTP server, or backup repo — not on the vSAN datastore being protected).
+**Check that every node's file is there and isn't empty.** If any export failed, find out why before relying on these backups. Store the exported `.tgz` files on an off-cluster location (NAS, SFTP server, or backup repo — not on the vSAN datastore being protected).
 
 ---
 

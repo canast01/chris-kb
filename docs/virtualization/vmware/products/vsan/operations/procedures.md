@@ -180,8 +180,9 @@ Select the correct data migration option:
 | No data migration | Only for very short non-disruptive reboots on large clusters. Data unprotected during downtime. |
 
 ```powershell
-$host = Get-VMHost esxi-01.example.com
-Set-VMHost -VMHost $host -State Maintenance -VsanDataMigrationMode Full
+# $host is reserved in PowerShell, so use another name
+$vmHost = Get-VMHost -Name esxi-01.example.com -Server $conn -ErrorAction Stop
+Set-VMHost -VMHost $vmHost -State Maintenance -VsanDataMigrationMode Full
 ```
 
 **Step 3 — Confirm data migration is complete**
@@ -214,7 +215,7 @@ Last resync completion: 2024-01-15 14:32:18 UTC
 
 === "PowerCLI"
     ```powershell
-    Set-VMHost -VMHost $host -State Connected
+    Set-VMHost -VMHost $vmHost -State Connected
     ```
 
 Confirm the host rejoins the cluster:
@@ -249,7 +250,7 @@ Pending Resync Objects     : 9
     | Error | Fix |
     |---|---|
     | `Error: Unknown command or namespace vsan` | Ensure VSAN is licensed and enabled on the cluster; run `esxcli vsan cluster get` to verify cluster status. |
-    | `Error: Unable to connect to the vSAN health service` | Restart the vSAN health service with `services.sh restart vsanmgmtd` or reboot the ESXi host. |
+    | `Error: Unable to connect to the vSAN health service` | **Don't restart the host or all its management services to fix this.** If VMs are running or vSAN is involved, that could cause an outage or make data unavailable. Check vSAN health in vCenter, and follow [Broadcom KB 318410](https://knowledge.broadcom.com/external/article/318410) for the vSAN management service only. If it still fails, contact Broadcom support. |
 ---
 
 ## Storage Policies
@@ -1637,7 +1638,7 @@ Resync Summary
     | Error | Fix |
     |---|---|
     | `Error: Unknown command or namespace vsan debug resync summary get` | Verify vSAN is licensed and enabled on the cluster; run `esxcli vsan cluster get` to confirm vSAN status first. |
-    | `Error: Unable to connect to the local hostd agent` | Restart the hostd service with `services.sh restart` or reboot the ESXi host if the management agent is unresponsive. |
+    | `Error: Unable to connect to the local hostd agent` | **Don't run `services.sh restart` or restart the host to fix this.** That restarts every management service, and a host restart stops its VMs. Check the host in vCenter and its VMs. Follow Broadcom's guide for restarting one management agent, with approval, or contact Broadcom support. |
     | `Error: Permission denied` | Ensure your vSphere user account has the required vSAN administration privileges or run the command as root/with sudo. |
 ### Disable Deduplication and Compression
 
@@ -1808,7 +1809,7 @@ Encryption Rekey Progress: 100%
     | Error | Fix |
     |---|---|
     | `Error: Unknown command or namespace vsan` | Ensure VSAN is licensed and enabled on the ESXi host by running `esxcli vsan cluster get`. |
-    | `Error: Unable to connect to Management Agent` | Restart the hostd service with `services.sh restart` or reboot the ESXi host. |
+    | `Error: Unable to connect to Management Agent` | **Don't run `services.sh restart` or restart the host to fix this.** That restarts every management service, and a host restart stops its VMs. If vSAN is involved, it could also make data unavailable. Check the host and its VMs in vCenter, and follow Broadcom's guide to restart **one** management agent, with approval. If it still fails, contact Broadcom support. |
 **Step 2 — Check via vCenter UI**
 
 **From vCenter UI:**

@@ -138,8 +138,9 @@ Select **Full data migration** for any hardware work or LCM upgrade.
 
 ```powershell
 # PowerCLI — enter maintenance mode with full vSAN evacuation
-$host = Get-VMHost "vxrail-node-01.example.local"
-Set-VMHost -VMHost $host -State Maintenance -VsanDataMigrationMode Full -Confirm:$false
+# $host is reserved in PowerShell, so use another name. This command asks before it runs
+$vmHost = Get-VMHost -Name "vxrail-node-01.example.local" -Server $conn -ErrorAction Stop
+Set-VMHost -VMHost $vmHost -State Maintenance -VsanDataMigrationMode Full
 ```
 
 ### Step 3 — Wait for Maintenance Mode to be Active
@@ -757,13 +758,10 @@ Check that the cluster has sufficient free capacity on remaining nodes to absorb
 
 ![Step 2 — Migrate All VMs Off the Node](../../../../../assets/vxrail-proc-step-2-migrate-all-vms-off-the-node.svg)
 
-Use vSphere DRS or manual vMotion to move all running VMs to other cluster nodes. This is a separate step from vSAN evacuation.
+!!! danger "Command that moved VMs to random hosts removed"
+    The old block moved every VM on the node to a **randomly chosen host anywhere in vCenter**, including hosts in other clusters. It didn't check capacity, affinity rules, networks or storage. If moves may have started, don't stop or repeat them. Check every VM and host in vCenter, and contact the VMware team. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Dell or Broadcom guide.
 
-```powershell
-# PowerCLI — vMotion all VMs from the target node
-$sourceHost = Get-VMHost "vxrail-node-04.example.local"
-Get-VM -Location $sourceHost | Move-VM -Destination (Get-VMHost | Where-Object {$_.Name -ne $sourceHost.Name} | Get-Random)
-```
+**To move VMs off the node,** let vCenter choose where they go. Use DRS within this cluster, after checking that the remaining nodes have enough capacity. Check any VM that can't move with its owner.
 
 ### Step 3 — Enter Maintenance Mode with Full Data Migration
 
@@ -928,10 +926,11 @@ Verify all replacement IPs are reserved in IPAM and DNS is updated to the new ma
 
 ![Step 2 — Enter Maintenance Mode](../../../../../assets/vxrail-proc-step-2-enter-maintenance-mode.svg)
 
-Put the node in maintenance mode with **Ensure accessibility** (not Full data migration — IP changes don't require full evacuation):
+**We couldn't confirm which vSAN data option VxRail's IP change needs.** Check Dell's guide for your version, or ask Dell support. Check vSAN health and free space, and that the cluster can run without this node. Then put the node in maintenance mode:
 
 ```powershell
-Set-VMHost -VMHost (Get-VMHost "vxrail-node-02.example.local") -State Maintenance -VsanDataMigrationMode EnsureAccessibility -Confirm:$false
+# Use the vSAN data option that Dell's guide gives. This command asks before it runs
+Set-VMHost -VMHost (Get-VMHost -Name "vxrail-node-02.example.local" -Server $conn -ErrorAction Stop) -State Maintenance -VsanDataMigrationMode <option-from-Dell-guide>
 ```
 
 ### Step 3 — Reconfigure IPs via VxRail Manager

@@ -442,7 +442,7 @@ World ID    Name                                   File                         
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `hostd is stopped.` | Run `services.sh restart` or reboot the ESXi host to restart the hostd service. |
+    | `hostd is stopped.` | **Don't run `services.sh restart` or restart the host to fix this.** That restarts every management service, and a host restart stops its VMs. If vSAN is involved, it could also make data unavailable. Check the host and its VMs in vCenter, and follow Broadcom's guide to restart **one** management agent, with approval. If it still fails, contact Broadcom support. |
     | `Error: Unknown command or namespace vsan` | The vSAN module is not installed or enabled; skip this check if vSAN is not deployed on this cluster. |
     | `tail: cannot open '/var/log/hostd.log' for reading: No such file or directory` | Restart hostd service with `/etc/init.d/hostd restart` to regenerate the log file. |
 ---

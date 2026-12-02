@@ -255,7 +255,7 @@ PortgroupName: Management Network
     | Error | Fix |
     |---|---|
     | `Error: Unknown command or namespace network.vswitch.dvs.vmware.portgroup.list` | Verify the ESXi version supports DVS commands; use `esxcli network vswitch standard portgroup list` for standard vSwitches instead. |
-    | `Error: Unable to connect to management daemon` | Restart the hostd service with `services.sh restart` or reboot the ESXi host. |
+    | `Error: Unable to connect to management daemon` | **Don't run `services.sh restart` or restart the host to fix this.** That restarts every management service, and a host restart stops its VMs. If vSAN is involved, it could also make data unavailable. Check the host and its VMs in vCenter, and follow Broadcom's guide to restart **one** management agent, with approval. If it still fails, contact Broadcom support. |
 **Step 4 — Check for MAC address conflict** — duplicate MAC addresses on the same VLAN will cause flapping.
 
 ---
