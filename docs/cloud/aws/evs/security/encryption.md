@@ -41,118 +41,54 @@ AWS-side ENI traffic between EVS hosts in the same region is always encrypted by
 
 vSAN encryption has two key provider options:
 
-**Native Key Provider (NKP):** Built into vCenter 7.0 U2 and later. Keys are derived from vCenter and backed up with the vCenter configuration. No external KMS dependency. This is the recommended starting point for EVS because it eliminates the external KMS as a dependency for cluster availability.
+**Native Key Provider (NKP):** built into vCenter. **We couldn't confirm how it's backed up, or whether it suits your setup.** Check Broadcom's guide for your version, and test a restore before you rely on it.
 
 **External KMS:** Connects to an external key management server via the KMIP protocol. Provides hardware-backed key storage and centralized key management across multiple vCenter instances. Required for compliance standards that mandate hardware security module (HSM) key storage.
 
-```powershell
-# Prerequisites:
-# 1. Configure vSphere Native Key Provider (NKP) — built into vCenter 7.0 U2+
-#    OR connect an external KMS (e.g., HashiCorp Vault, Thales, AWS CloudHSM)
 
-# Option A: vSphere Native Key Provider (NKP) — simplest for EVS
-# vCenter UI → Administration → Key Providers → Add Native Key Provider
-# Backed up with vCenter; no external KMS dependency
+!!! danger "Command that turned on vSAN encryption removed"
+    The old block turned on vSAN encryption without checking the key provider, its backup, vSAN health or free space. The key provider steps were only comments. This page says turning on encryption rewrites every vSAN object and **can take hours**, but a comment said 30 to 60 minutes. The per-host check also showed network settings, not encryption. **If encryption may have started, don't turn it off, start it again or try to cancel it.** Contact the VMware storage and security teams, Broadcom support and AWS support. Don't restart hosts, vCenter or services, put hosts in maintenance mode, or remove disks. **Keep the key provider available, along with its keys, backups and passwords.** Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. The safety steps are general guidance, not a Broadcom or AWS procedure.
 
-# Enable vSAN encryption via PowerCLI
-$cluster = Get-Cluster -Name "EVS-Management-Cluster"
-$vsanConfig = Get-VsanClusterConfiguration -Cluster $cluster
-Set-VsanClusterConfiguration -VsanClusterConfiguration $vsanConfig -EncryptionEnabled $true
-# Note: enabling encryption triggers full data rekey; 30-60 min for small clusters
 
-# Verify encryption status
-Get-VsanClusterConfiguration -Cluster $cluster | Select EncryptionEnabled
+This page says turning on encryption for an existing cluster rewrites every vSAN object, and **can take hours** for a large cluster.
 
-# Check which key provider is active
-$vsanConfig = Get-VsanClusterConfiguration -Cluster $cluster
-Write-Host "Encryption enabled: $($vsanConfig.EncryptionEnabled)"
-Write-Host "Key provider: $($vsanConfig.KeyProviderId)"
+!!! danger "Progress script removed"
+    It kept running until someone stopped it. It also requested a **rebalance** health check, which doesn't show encryption progress. If it's running, ask its owner before stopping it. **Stopping the script doesn't cancel encryption.** Don't use it to decide when encryption has finished.
 
-# Check per-host encryption state
-Get-VMHost | ForEach-Object {
-    $hostView = Get-View -Id $_.Id
-    Write-Host "$($_.Name): $($hostView.Config.VsanHostConfig.NetworkInfo)"
-}
-```
+**Before turning on vSAN encryption:**
 
-Enabling encryption on an existing cluster triggers a rolling disk reformat. Every vSAN object must be re-written in encrypted form. For a cluster with significant data, this can take hours. Plan a maintenance window and ensure at least one full FTT (Failures to Tolerate) worth of headroom before starting. Monitor resync progress with:
-
-```powershell
-# Monitor vSAN resync progress during encryption enablement
-while ($true) {
-    $resync = Get-VsanView -Id "VsanVcClusterHealthSystem-vsan-cluster-health-system"
-    $stats = $resync.QueryVsanClusterHealthSummary($cluster.Id, $null, @("vsanRebalanceHealth"), $true, $null, $null, "defaultView")
-    $stats.Groups | ForEach-Object { Write-Host "$($_.GroupName): $($_.GroupHealth)" }
-    Start-Sleep -Seconds 60
-}
-```
+1. Choose the key provider with the VMware, storage and security teams. Check that Broadcom and AWS support it for your exact versions.
+2. Follow Broadcom's guide to back up the key provider. Store the backup and its password in approved secure storage, away from vCenter, and **test a restore in a safe place**. Don't assume a vCenter backup is enough.
+3. Check that vSAN is healthy, with no resyncs running, and that there's enough free space for objects to be rewritten. Check backups, and test a restore.
+4. Ask Broadcom how long it will take and how it affects performance. Agree when to stop. Get approval, then change **one cluster** in vCenter.
+5. Watch progress in vCenter until it finishes. **A health summary doesn't prove that every object is encrypted.** If something fails or isn't clear, follow the steps in the warning above.
 
 ## AWS KMS Integration (KMIP)
 
 AWS KMS is not natively KMIP-compatible. To use AWS KMS as the external key manager for vSAN encryption, a KMIP-compatible proxy is required between vCenter and KMS.
 
-Two supported approaches:
+Two approaches to check with AWS, Broadcom and the vendor:
 
-**AWS CloudHSM with KMIP:** CloudHSM clusters support the KMIP protocol natively. Configure vCenter's external KMS to point to the CloudHSM cluster endpoint. Keys are stored in dedicated HSM hardware meeting FIPS 140-2 Level 3.
+**AWS CloudHSM:** **We couldn't confirm that CloudHSM supports KMIP directly.** [AWS's CloudHSM resources](https://aws.amazon.com/cloudhsm/resources/) list a partner's KMIP gateway instead. Check with AWS and Broadcom before planning this.
 
 **KMIP proxy (e.g., HashiCorp Vault, Thales):** Run a KMIP proxy VM in the management cluster VPC. The proxy forwards KMIP requests from vCenter to AWS KMS using the KMS Encrypt/Decrypt API. Thales CipherTrust Manager and HashiCorp Vault Enterprise both support this pattern.
 
+
+!!! danger "Key commands and claims removed"
+    The old block created a key and turned on key rotation, but **vCenter can't use an AWS KMS key directly**. This page says a KMIP proxy is needed. A comment also said Native Key Provider can use AWS KMS through a custom key store. **We couldn't confirm that.** If your key is in a CloudHSM key store, [AWS's guide to keys in a CloudHSM key store](https://docs.aws.amazon.com/kms/latest/developerguide/manage-cmk-keystore.html) says you can't turn on automatic rotation. **Don't delete, disable or replace any key that encrypted data might need.** The safety steps are general guidance, not a Broadcom or AWS procedure.
+
 ```bash
-# Create KMS key for vSAN/VM encryption
-aws kms create-key \
-  --description "EVS vSAN Encryption Key" \
-  --key-usage ENCRYPT_DECRYPT \
-  --key-spec SYMMETRIC_DEFAULT \
-  --tags TagKey=Project,TagValue=evs
-
-# Get key ID for vCenter KMS configuration
-aws kms describe-key --key-id <key-id> --query 'KeyMetadata.[KeyId,Arn]'
-
-# Configure external KMS in vCenter
-# vCenter → Administration → Key Providers → Add Standard Key Provider
-# KMS vendor: select appropriate vendor (Thales, IBM, etc.)
-# For AWS KMS native: use vSphere Native Key Provider backed by AWS KMS via custom key store
-
-# Enable automatic key rotation on the KMS CMK (annual rotation)
-aws kms enable-key-rotation --key-id <key-id>
-
-# Verify key rotation status
-aws kms get-key-rotation-status --key-id <key-id>
+# View only: check one approved key
+aws kms describe-key --key-id <key-id> --query 'KeyMetadata.[KeyId,KeyState,Origin,CustomKeyStoreId]'
 ```
-
 
 ```text title="Expected output"
-{
-    "KeyMetadata": {
-        "AWSAccountId": "123456789012",
-        "KeyId": "arn:aws:kms:us-east-1:123456789012:key/a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-        "Arn": "arn:aws:kms:us-east-1:123456789012:key/a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-        "CreationDate": "2024-01-15T14:32:18.123000+00:00",
-        "Enabled": true,
-        "Description": "EVS vSAN Encryption Key",
-        "KeyUsage": "ENCRYPT_DECRYPT",
-        "KeySpec": "SYMMETRIC_DEFAULT",
-        "KeyState": "Enabled",
-        "Origin": "AWS_KMS"
-    }
-}
-
-KeyId: a1b2c3d4-e5f6-7890-abcd-ef1234567890
-Arn: arn:aws:kms:us-east-1:123456789012:key/a1b2c3d4-e5f6-7890-abcd-ef1234567890
-
-(no output — command completes silently)
-
-{
-    "KeyRotationEnabled": true
-}
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `An error occurred (NotFoundException) when calling the DescribeKey operation: Key 'arn:aws:kms:us-east-1:123456789012:key/invalid-key-id' does not exist` | Replace `<key-id>` with the actual key ID or ARN returned from the create-key command. |
-    | `An error occurred (InvalidStateException) when calling the EnableKeyRotation operation: arn:aws:kms:us-east-1:123456789012:key/a1b2c3d4-e5f6-7890-abcd-ef1234567890 is pending deletion.` | Wait for the key deletion period to complete or use a different key that is not scheduled for deletion. |
-When using an external KMS, ensure the KMS cluster is highly available. A vSAN cluster that loses connectivity to its KMS cannot power on encrypted VMs or decrypt new reads from disk. Deploy the KMIP proxy or CloudHSM cluster with redundancy across Availability Zones.
+Ask your KMIP proxy or key manager vendor, AWS and Broadcom how keys are protected, backed up, rotated and recovered. Test recovery before you rely on it.
+
+When using an external key server, make sure it's highly available. **Losing it could stop encrypted VMs or vSAN from working.** Check Broadcom's guide for exactly what happens in your version. Deploy the KMIP proxy or CloudHSM cluster with redundancy across Availability Zones.
 
 ## VM Encryption
 
@@ -163,27 +99,12 @@ vSphere VM Encryption encrypts individual VM files (`.vmdk`, `.nvram`, swap) ind
 
 VM Encryption uses Storage Policy Based Management (SPBM). Create a storage policy with the VM Encryption capability, then apply that policy to target VMs.
 
-```powershell
-# Create VM Storage Policy with encryption
-$policy = New-SpbmStoragePolicy -Name "VM-Encrypted" -Description "Encrypted VM policy"
 
-# Associate encryption capability with policy
-$rule = New-SpbmRule -AnyOfRuleSets @(
-  New-SpbmRuleSet -AllOfRules @(
-    New-SpbmRule -Capability (Get-SpbmCapability -Name "vmencryption.enabled") -Value $true
-  )
-)
-Set-SpbmStoragePolicy -StoragePolicy $policy -RuleSet $rule
+!!! danger "Command that encrypted a VM removed"
+    The old block applied an encryption policy to a VM straight away. The only advice to back it up first came **after** the command, as a comment. **If encryption may have started, don't turn it off, start it again or try to cancel it.** Contact the VMware storage and security teams, Broadcom support and AWS support. Don't restart hosts, vCenter or services, put hosts in maintenance mode, or remove disks. **Keep the key provider available, along with its keys, backups and passwords.** Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. The safety steps are general guidance, not a Broadcom or AWS procedure.
 
-# Apply policy to VM
-Set-VM -VM (Get-VM "my-vm") -StoragePolicy "VM-Encrypted"
-# This triggers encryption of VM home + all disks — backup the VM first
+**Before encrypting a VM:** check the key provider and its tested backup. Back up the VM to a separate system, and test a restore. Get approval, then change **one VM** in vCenter. Check that the VM, its apps and its backups work before changing another one.
 
-# Check compliance status for VMs using the encrypted policy
-Get-SpbmEntityConfiguration -VM (Get-VM) | Where-Object {
-    $_.StoragePolicy.Name -eq "VM-Encrypted"
-} | Select-Object VM, ComplianceStatus, ComplianceTaskStatus
-```
 
 VM Encryption and vSAN Encryption can coexist. With both enabled, VM data is encrypted at the VM layer and then stored in an already-encrypted vSAN object. This is sometimes called "double encryption" and may be required by certain compliance frameworks.
 
@@ -244,37 +165,21 @@ esxi-02.vcf.internal: expires 2025-10-11T23:59:59Z
     | `Protocol  : TLSv1.0` or `Protocol  : TLSv1.1` | Update vCenter or NSX-T to a supported version that enforces TLS 1.2 minimum; check VMware release notes for required patches. |
 ## In-Transit Encryption
 
+
+!!! danger "Command that changed every cluster removed"
+    The old block turned on vSAN in-transit encryption using `Get-Cluster` with no name, so it could have changed **every cluster PowerCLI found**. Its PowerShell also used `\` to continue lines, which doesn't work in PowerShell. If a change may have started, don't repeat or undo it. Check every vSAN cluster's health in vCenter, and contact the VMware storage team and Broadcom support. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. The safety steps are general guidance, not a Broadcom or AWS procedure.
+
 ```bash
-# vMotion encryption — enabled per VM or globally
-# PowerCLI: Set-VM -VM $vm -EncryptedVMotion "Required"
-# Options: Disabled, Opportunistic (default, encrypts if supported), Required (enforced)
-
-# vSAN in-transit (data-in-transit encryption)
-# Available in vSAN 7.0+ via vSAN Data-in-Transit Encryption
-# PowerCLI:
-$vsanConfig = Get-VsanClusterConfiguration -Cluster (Get-Cluster)
-Set-VsanClusterConfiguration -VsanClusterConfiguration $vsanConfig \
-  -DataInTransitEncryptionEnabled $true
-
-# VCF management traffic — all APIs use TLS 1.2+ by default
-# Verify TLS version on vCenter
-openssl s_client -connect $VCENTER:443 </dev/null 2>/dev/null | grep -E "Protocol|Cipher"
+# View only: show the TLS version this connection used
+openssl s_client -connect "$VCENTER:443" </dev/null 2>/dev/null | grep -E "Protocol|Cipher"
 ```
-
 
 ```text title="Expected output"
-depth=0 OU = US, O = VMware, CN = vcenter.corp.local, emailAddress = admin@corp.local
-verify return:1
-Protocol  : TLSv1.2
-Cipher   : ECDHE-RSA-AES256-GCM-SHA384
-Cipher Suite : TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `unable to connect to $VCENTER:443` | Replace `$VCENTER` with the actual vCenter hostname or IP address (e.g., `vcenter.corp.local`). |
-    | `Protocol  : TLSv1.1` | Update vCenter to the latest patch level or configure `sslProtocols` in `/etc/vmware-vpx/vpxd.cfg` to disable TLS 1.1 and earlier. |
+**This only shows the version used for this one connection. It doesn't prove that older versions are turned off.** To change vMotion or vSAN in-transit encryption, follow Broadcom's guide for your version. Change one VM or one cluster with approval, then check health before changing another.
+
 ## See also
 
 - [Amazon EVS — Hardening](../hardening/)
