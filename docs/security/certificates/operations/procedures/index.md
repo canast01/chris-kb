@@ -249,14 +249,16 @@ Minimum fields for a useful inventory:
 ### Venafi Inventory Queries (REST API)
 
 ```bash
-# Authenticate and get API token
-curl -s -X POST https://tpp.corp.example.com/vedauth/authorize \
-    -H "Content-Type: application/json" \
-    -d '{"Username":"svc-venafi","Password":"P@ssw0rd!"}' \
-    | jq '.APIKey'
+CA=/path/to/tpp-ca.pem  # the CA certificate that signed the TPP server certificate. Never skip the check with -k
+# Check this sign-in endpoint and the token header in the TPP API guide for your version
+read -rsp 'svc-venafi password: ' PW; echo   # typed, not saved in shell history
+TOKEN=$(printf '{"Username":"svc-venafi","Password":"%s"}' "$PW" |
+    curl -s --cacert "$CA" -X POST https://tpp.corp.example.com/vedauth/authorize \
+    -H "Content-Type: application/json" --data @- | jq -r '.APIKey')
+unset PW   # the key stays in TOKEN. Don't print it
 
 # List certificates expiring in 90 days
-curl -s https://tpp.corp.example.com/vedsdk/certificates \
+curl -s --cacert "$CA" https://tpp.corp.example.com/vedsdk/certificates \
     -H "X-Venafi-API-Key: $TOKEN" \
     -G --data-urlencode "ValidToLess=2026-08-01" \
     | jq '.Certificates[] | {CN: .Name, Expiry: .ValidTo}'
@@ -264,7 +266,6 @@ curl -s https://tpp.corp.example.com/vedsdk/certificates \
 
 
 ```text title="Expected output"
-"62d4f8c9-7e3a-4b21-9f6e-8a2c1d5e9b3f"
 {
   "CN": "api.prod.corp.example.com",
   "Expiry": "2026-07-28T23:59:59.000Z"
@@ -286,7 +287,7 @@ curl -s https://tpp.corp.example.com/vedsdk/certificates \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: unable to get local issuer certificate` | Add the Venafi server's CA certificate to your system trust store or use `curl -k` to skip verification in non-production environments. |
+    | `curl: (60) SSL certificate problem: unable to get local issuer certificate` | **Stop. Don't skip the certificate check.** Get the CA certificate that signed the TPP server certificate from your PKI team and pass it with `--cacert`. |
     | `jq: error (at <stdin>:1): Cannot index null with string "APIKey"` | Verify the service account credentials are correct and the `/vedauth/authorize` endpoint is accessible; check response with `curl -s ... | jq '.'` to see the actual error. |
     | `curl: (7) Failed to connect to tpp.corp.example.com port 443: Connection refused` | Confirm the Venafi TPP hostname and port are correct and the server is running; test connectivity with `ping tpp.corp.example.com` or `nc -zv tpp.corp.example.com 443`. |
 ---

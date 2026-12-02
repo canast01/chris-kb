@@ -155,7 +155,9 @@ The event database records audit, session, and error events for reporting and co
 -- Create a dedicated database on SQL Server or PostgreSQL
 -- SQL Server:
 CREATE DATABASE HorizonEvents;
-CREATE LOGIN horizon_event_user WITH PASSWORD = 'StrongP@ss1';
+-- Replace the placeholder with a long, unique password from your password vault.
+-- Don't keep the real password in saved scripts or tickets
+CREATE LOGIN horizon_event_user WITH PASSWORD = '<strong-unique-password>';
 USE HorizonEvents;
 CREATE USER horizon_event_user FOR LOGIN horizon_event_user;
 ALTER ROLE db_owner ADD MEMBER horizon_event_user;

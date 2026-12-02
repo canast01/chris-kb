@@ -318,14 +318,16 @@ Horizon exposes a REST API on each Connection Server. Authentication returns a J
 
 ```powershell
 $csUrl = "https://cs01.corp.example.com"
+$cred = Get-Credential -UserName "horizon-admin" -Message "Horizon admin"   # asks for the password
 $body = @{
-  username = "horizon-admin"
-  password = "P@ssword123"
+  username = $cred.UserName
+  password = $cred.GetNetworkCredential().Password
   domain   = "corp"
 } | ConvertTo-Json
 
 $authResponse = Invoke-RestMethod -Uri "$csUrl/rest/login" `
   -Method POST -Body $body -ContentType "application/json"
+Remove-Variable body   # the request body held the password
 
 $token = $authResponse.access_token
 $headers = @{ Authorization = "Bearer $token" }

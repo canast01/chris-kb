@@ -148,7 +148,7 @@ Foundation runs as a VM (download OVA from portal.nutanix.com):
 
 ```bash
 # SSH to each CVM and verify AOS services are running
-ssh nutanix@<cvm-ip>   # password: nutanix/4u (change immediately)
+ssh nutanix@<cvm-ip>   # default password: see Nutanix's guide. Change it straight away
 genesis status          # all services should be running
 cluster status          # cluster not yet created — "Not part of a cluster"
 ```
@@ -173,7 +173,7 @@ Not part of a cluster yet. Please run cluster create to initialize.
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Permission denied (publickey,password)` | Verify the CVM IP is correct and the default nutanix/4u credentials are still active; if changed, use the correct password or SSH key. |
+    | `Permission denied (publickey,password)` | Check the CVM IP address. If the default password was already changed, use the current password or SSH key. |
     | `Command 'genesis' not found` | Ensure you are logged in as the nutanix user (not root) and the PATH includes /home/nutanix/bin; run `source ~/.bashrc` if needed. |
 ---
 

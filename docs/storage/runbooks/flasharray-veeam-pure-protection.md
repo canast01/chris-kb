@@ -284,26 +284,14 @@ Get-VBRBackupSession | Where-Object {$_.JobName -eq "PROD-VMs-FlashArray"} |
 
 ### 2.4 Configure Backup Copy to Object Storage
 
-```powershell
-# Create S3 object storage repository (if not already done)
-$account = New-VBRCredentials -User "s3-access-key" -Password "s3-secret-key" -Description "S3 Immutable"
-$s3repo = Add-VBRObjectStorageRepository `
-  -Name "S3-Immutable-Archive" `
-  -AmazonS3Compatible `
-  -ServicePoint "https://s3.corp.local" `
-  -Bucket "veeam-immutable" `
-  -Credentials $account `
-  -EnableSizeLimitGB 10240 `
-  -MakeImmutableForDays 30
+The commands that were here used cmdlet names and options that aren't in Veeam's PowerShell reference, and they put the S3 secret key in the command. **Use the Veeam console, or the cmdlets that Veeam documents:**
 
-# Create backup copy job
-Add-VBRBackupCopyJob `
-  -Name "PROD-VMs-BackupCopy-S3" `
-  -SourceJob $job `
-  -TargetRepository $s3repo `
-  -RestorePoints 30 `
-  -GFSMonthlyBackups 12
-```
+1. `Add-VBRAmazonAccount` to save the S3 access key and secret key. Don't type the secret key into a saved script.
+2. `Connect-VBRAmazonS3CompatibleService` to connect to the S3 service.
+3. `Add-VBRAmazonS3CompatibleRepository` with `-EnableBackupImmutability` and `-ImmutabilityPeriod` to add the immutable repository. Veeam advises not setting immutability longer than the backup job's retention.
+4. Create the backup copy job to that repository, and check its restore points and retention with the backup team.
+
+Check every parameter in the [Veeam PowerShell reference](https://helpcenter.veeam.com/docs/vbr/powershell/add-vbramazons3compatiblerepository.html) for your Veeam version.
 
 ---
 
