@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerMax — Escalation", "url": "https://chrisanastasiadis.com/storage/products/dell/powermax/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to escalate Dell PowerMax issues to Dell Technologies support: what data to collect, how to run symcfg diagnostics and collect the Solutions Enabler...", "dateModified": "2026-12-01", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerMax — Escalation", "url": "https://chrisanastasiadis.com/storage/products/dell/powermax/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to escalate Dell PowerMax issues to Dell Technologies support: what data to collect, how to run symcfg diagnostics and collect the Solutions Enabler...", "dateModified": "2026-12-02", "datePublished": "2026-05-06"}</script>
   
 
   
@@ -9181,13 +9181,13 @@ your version.</p>
 </tr>
 <tr>
 <td>Drive health</td>
-<td><code>sympd list -sid &lt;SID&gt;</code></td>
-<td>No drives in FAILED or DEAD state</td>
+<td><code>symdisk list -sid &lt;SID&gt; -failed</code></td>
+<td>No failed drives listed</td>
 </tr>
 <tr>
 <td>SRDF state</td>
-<td><code>symdf list -sid &lt;SID&gt;</code></td>
-<td>All groups in SYNCHRONIZED or CONSISTENT state</td>
+<td><code>symrdf -sid &lt;SID&gt; -rdfg &lt;group&gt; query</code> for each group</td>
+<td>Pairs Synchronized (SRDF/S) or Consistent (SRDF/A)</td>
 </tr>
 <tr>
 <td>Active alerts</td>
@@ -9224,11 +9224,10 @@ your version.</p>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Symmetrix ID: 000296900002
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Symmetrix ID: 000296900003
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>Solutions Enabler Version: V9.2.1.0
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>Solutions Enabler Version: V10.x.x.x
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>(no output — command completes silently)
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>Solutions Enabler Version: V9.2.1.0
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>Solutions Enabler Release: 9.2.1
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>Solutions Enabler Build: 123.456.789
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>Solutions Enabler Version: V10.x.x.x
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>Solutions Enabler Release: 10.x.x   (must match the PowerMaxOS release, for example 10.2 with 10.2)
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9246,7 +9245,7 @@ your version.</p>
 </tr>
 <tr>
 <td><code>SYMAPI_DB_CONNECT_ERROR: Cannot connect to the Symmetrix</code></td>
-<td>Ensure the Symmetrix daemon (symapi) is running on the host with <code>sudo /opt/emc/SYMAPI/bin/symapi_control start</code> and network connectivity to the array is available.</td>
+<td>List the Solutions Enabler daemons with <code>stordaemon list</code>. If the base daemon is down, start it with <code>stordaemon start storapid</code>. Check the host can reach its gatekeepers or the SE server.</td>
 </tr>
 <tr>
 <td><code>Permission denied</code></td>
@@ -9312,7 +9311,7 @@ your version.</p>
 </tr>
 <tr>
 <td><code>Permission denied</code></td>
-<td>Run the command with appropriate privileges (use <code>sudo</code> or ensure your user is in the <code>symuser</code> group).</td>
+<td>Run the command with appropriate privileges (run it as root with <code>sudo</code>, or ask the storage admin which account to use).</td>
 </tr>
 <tr>
 <td><code>symcfg: command not found</code></td>
@@ -9322,11 +9321,11 @@ your version.</p>
 </table>
 </div>
 <h3 id="3-capture-drive-health">3. Capture drive health<a class="headerlink" href="#3-capture-drive-health" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># All physical drives and their state</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>sympd<span class="w"> </span>list<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>&gt;<span class="w"> </span>/tmp/pmx-drives-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.txt
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># All array drives</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>symdisk<span class="w"> </span>list<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>&gt;<span class="w"> </span>/tmp/pmx-drives-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.txt
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Drives in FAILED or DEAD state only</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>sympd<span class="w"> </span>list<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"FAILED|DEAD|REPLACING"</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>/tmp/pmx-drives-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.txt
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Failed drives only</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>symdisk<span class="w"> </span>list<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>-failed<span class="w"> </span>&gt;&gt;<span class="w"> </span>/tmp/pmx-drives-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.txt
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Symmetrix ID: 000297900001
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
@@ -9356,8 +9355,8 @@ your version.</p>
 </thead>
 <tbody>
 <tr>
-<td><code>sympd: Command not found</code></td>
-<td>Ensure the Symmetrix CLI tools are installed and the PATH includes the bin directory (typically <code>/opt/emc/SYMCLI/bin</code>).</td>
+<td><code>symdisk: Command not found</code></td>
+<td>Ensure Solutions Enabler is installed and its bin directory (typically <code>/opt/emc/SYMCLI/bin</code>) is in your <code>PATH</code>.</td>
 </tr>
 <tr>
 <td><code>Permission denied: /tmp/pmx-drives-20240115.txt</code></td>
@@ -9372,7 +9371,7 @@ your version.</p>
 </div>
 <h3 id="4-capture-srdf-replication-state-if-srdf-is-in-use">4. Capture SRDF replication state (if SRDF is in use)<a class="headerlink" href="#4-capture-srdf-replication-state-if-srdf-is-in-use" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># All SRDF groups and their state</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>symdf<span class="w"> </span>list<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>&gt;<span class="w"> </span>/tmp/pmx-srdf-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.txt
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>symcfg<span class="w"> </span>list<span class="w"> </span>-rdfg<span class="w"> </span>all<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>&gt;<span class="w"> </span>/tmp/pmx-srdf-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.txt
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
 <a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Detailed state of a specific SRDF group</span>
 <a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>symrdf<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>-rdfg<span class="w"> </span>&lt;rdfg-number&gt;<span class="w"> </span>query<span class="w"> </span>&gt;&gt;<span class="w"> </span>/tmp/pmx-srdf-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.txt
@@ -9408,8 +9407,8 @@ your version.</p>
 </thead>
 <tbody>
 <tr>
-<td><code>symdf: Command not found</code></td>
-<td>Ensure Symmetrix CLI tools are installed and the <code>$PATH</code> includes the Symmetrix bin directory (typically <code>/opt/emc/SYMCLI/bin</code>).</td>
+<td><code>symrdf: Command not found</code></td>
+<td>Ensure Solutions Enabler is installed and its bin directory (typically <code>/opt/emc/SYMCLI/bin</code>) is in your <code>PATH</code>.</td>
 </tr>
 <tr>
 <td><code>Symmetrix ID &lt;SID&gt; does not exist in the configuration</code></td>
@@ -9594,11 +9593,11 @@ your version.</p>
 <a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="c1"># Director states (look for OFFLINE)</span>
 <a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>symcfg<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>list<span class="w"> </span>-dir<span class="w"> </span>all<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"ONLINE|OFFLINE"</span>
 <a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a><span class="c1"># Drive states (look for FAILED/DEAD)</span>
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>sympd<span class="w"> </span>list<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span><span class="s2">"Ready"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-30
+<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a><span class="c1"># Failed array drives</span>
+<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>symdisk<span class="w"> </span>list<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>-failed
 <a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a><span class="c1"># SRDF state (look for Suspended or Invalid)</span>
-<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>symdf<span class="w"> </span>list<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;
+<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a><span class="c1"># SRDF groups (then query each one with: symrdf -sid &lt;SID&gt; -rdfg &lt;group&gt; query)</span>
+<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>symcfg<span class="w"> </span>list<span class="w"> </span>-rdfg<span class="w"> </span>all<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;
 <a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>
 <a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a><span class="c1"># Recent events (last 20)</span>
 <a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a>symevent<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>list<span class="w"> </span>-last<span class="w"> </span><span class="m">20</span>
@@ -9707,8 +9706,8 @@ your version.</p>
 <ul>
 <li>Run <code>symcfg -sid &lt;SID&gt; show</code> and confirm no directors are in OFFLINE state</li>
 <li>Run <code>symcfg -sid &lt;SID&gt; list -dir all</code> and confirm all FE, BE, and RDF directors are Online</li>
-<li>Run <code>sympd list -sid &lt;SID&gt;</code> and confirm no drives are in FAILED or DEAD state</li>
-<li>Run <code>symdf list -sid &lt;SID&gt;</code> and confirm all SRDF groups are in SYNCHRONIZED or CONSISTENT state</li>
+<li>Run <code>symdisk list -sid &lt;SID&gt; -failed</code> and confirm no failed drives are listed</li>
+<li>Run <code>symrdf -sid &lt;SID&gt; -rdfg &lt;group&gt; query</code> for each SRDF group and confirm the pairs are Synchronized (SRDF/S) or Consistent (SRDF/A)</li>
 <li>Verify on affected hosts that all expected storage paths are active (multipath tool, <code>mpath</code>, or <code>esxcli storage nmp path list</code>)</li>
 <li>Confirm host I/O is healthy by checking application logs and storage performance metrics in Unisphere</li>
 <li>Monitor Unisphere Alerts for 15 minutes to confirm no new critical alerts appear</li>
@@ -9735,7 +9734,7 @@ your version.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 14:41:04 UTC"><span class="timeago" datetime="2026-12-01T14:41:04+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 14:41:04 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 22:55:57 UTC"><span class="timeago" datetime="2026-12-02T22:55:57+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 22:55:57 UTC">2026-12-02</span>
   </span>
 
     
