@@ -17,27 +17,29 @@ Top-10 VCF commands for SDDC Manager operations, workload domains, LCM upgrades,
 
 ```bash
 BASE="https://sddc-mgr"
-# Get bearer token
-TOKEN=$(curl -sk -X POST $BASE/v1/tokens \
-  -H "Content-Type: application/json" \
-  -d '{"username":"admin@local","password":"VMware1!"}' | python3 -c "import sys,json; print(json.load(sys.stdin)['accessToken'])")
-
+CA=/path/to/sddc-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# Get bearer token (the password goes in through a pipe, not on the command line)
+read -rsp 'Password: ' PW; echo   # typed, not saved in shell history
+TOKEN=$(printf '{"username":"admin@local","password":"%s"}' "$PW" |
+  curl -s --cacert "$CA" -X POST "$BASE/v1/tokens" -H "Content-Type: application/json" --data @- |
+  python3 -c "import sys,json; print(json.load(sys.stdin)['accessToken'])")
+unset PW
 AUTH="Authorization: Bearer $TOKEN"
 
 # Workload domains
-curl -sk -H "$AUTH" $BASE/v1/domains | python3 -m json.tool          # list domains
-curl -sk -H "$AUTH" $BASE/v1/domains/<id> | python3 -m json.tool     # domain detail
+curl -s --cacert "$CA" -H "$AUTH" $BASE/v1/domains | python3 -m json.tool          # list domains
+curl -s --cacert "$CA" -H "$AUTH" $BASE/v1/domains/<id> | python3 -m json.tool     # domain detail
 
 # Hosts
-curl -sk -H "$AUTH" $BASE/v1/hosts | python3 -m json.tool            # commissioned hosts
-curl -sk -H "$AUTH" $BASE/v1/hosts?status=UNASSIGNED | python3 -m json.tool  # free hosts
+curl -s --cacert "$CA" -H "$AUTH" $BASE/v1/hosts | python3 -m json.tool            # commissioned hosts
+curl -s --cacert "$CA" -H "$AUTH" $BASE/v1/hosts?status=UNASSIGNED | python3 -m json.tool  # free hosts
 
 # LCM bundles and upgrades
-curl -sk -H "$AUTH" $BASE/v1/bundles | python3 -m json.tool          # available bundles
-curl -sk -H "$AUTH" $BASE/v1/upgrades | python3 -m json.tool         # upgrade history
+curl -s --cacert "$CA" -H "$AUTH" $BASE/v1/bundles | python3 -m json.tool          # available bundles
+curl -s --cacert "$CA" -H "$AUTH" $BASE/v1/upgrades | python3 -m json.tool         # upgrade history
 
 # Cluster operations
-curl -sk -H "$AUTH" $BASE/v1/clusters | python3 -m json.tool         # all clusters
+curl -s --cacert "$CA" -H "$AUTH" $BASE/v1/clusters | python3 -m json.tool         # all clusters
 ```
 
 

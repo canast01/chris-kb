@@ -19,8 +19,8 @@ Top-10 vCenter commands for appliance management, inventory queries, and service
 # Connection (set once per session)
 export GOVC_URL=https://vcenter.lab.local
 export GOVC_USERNAME=administrator@vsphere.local
-export GOVC_PASSWORD=VMware1!
-export GOVC_INSECURE=true                      # skip TLS verify in lab
+read -rsp 'vCenter password: ' GOVC_PASSWORD; echo; export GOVC_PASSWORD   # typed, not saved in shell history
+export GOVC_TLS_CA_CERTS=/path/to/vcenter-ca.pem   # trust vCenter's CA. Don't set GOVC_INSECURE
 
 # Inventory
 govc about                                     # vCenter version and build
@@ -31,7 +31,7 @@ govc find / -type d                            # all datacenters and folders
 # VMs
 govc vm.info /DC/vm/my-vm                      # power state, CPU, mem, IPs
 govc vm.power -on /DC/vm/my-vm                 # power on
-govc vm.power -off -force /DC/vm/my-vm         # force power off
+govc vm.power -off -force /DC/vm/my-vm         # hard power off, like pulling the plug: only with the VM owner's OK
 govc vm.clone -vm /DC/vm/template /DC/vm/clone # clone from template
 
 # Hosts and clusters

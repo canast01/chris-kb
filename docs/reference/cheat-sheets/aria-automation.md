@@ -16,7 +16,9 @@ Top-10 Aria Automation (vRA) commands for deployment lifecycle, ABX actions, and
 ## vra-cli
 
 ```bash
-vra-cli login --server vra.lab.local --username configadmin --password VMware1!
+read -rsp 'vRA password: ' VRA_PW; echo   # typed, not saved in shell history
+vra-cli login --server vra.lab.local --username configadmin --password "$VRA_PW"
+unset VRA_PW
 vra-cli get deployment                         # list all deployments
 vra-cli get deployment --name myapp            # deployment detail
 vra-cli get catalog-item                       # available catalog items

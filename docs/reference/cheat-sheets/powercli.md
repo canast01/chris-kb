@@ -16,8 +16,9 @@ Top-10 PowerCLI one-liners for VM, host, storage, network, and cluster operation
 ## Connection and session
 
 ```powershell
-Set-PowerCLIConfiguration -InvalidCertificateAction Ignore -Confirm:$false  # suppress TLS warnings
-Connect-VIServer -Server vcenter.lab.local -User admin -Password VMware1!
+# Don't turn off PowerCLI's certificate check. Trust vCenter's CA certificate on this machine instead
+$cred = Get-Credential                                                       # asks for the user name and password
+Connect-VIServer -Server vcenter.lab.local -Credential $cred
 Disconnect-VIServer -Server * -Confirm:$false                                # disconnect all
 $global:DefaultVIServer                                                       # current connection
 ```

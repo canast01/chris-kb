@@ -37,14 +37,16 @@ How Aria Automation, Aria Operations, Aria Logs, Aria Networks, Tanzu, and Horiz
 All Aria products use a **CSP (Cloud Services Platform) token** or a product-local session:
 
 ```bash
-# Get CSP token (used by all Aria APIs)
-TOKEN=$(curl -sk -X POST https://vra/csp/gateway/am/api/login \
-  -H 'Content-Type: application/json' \
-  -d '{"username":"admin","password":"VMware1!"}' \
-  | python3 -c "import sys,json; print(json.load(sys.stdin)['token'])")
+CA=/path/to/aria-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# Get CSP token (the password goes in through a pipe, not on the command line)
+read -rsp 'Password: ' PW; echo   # typed, not saved in shell history
+TOKEN=$(printf '{"username":"admin","password":"%s"}' "$PW" |
+  curl -s --cacert "$CA" -X POST https://vra/csp/gateway/am/api/login -H 'Content-Type: application/json' --data @- |
+  python3 -c "import sys,json; print(json.load(sys.stdin)['token'])")
+unset PW
 
 # Use token for any Aria API
-curl -sk -H "Authorization: Bearer $TOKEN" \
+curl -s --cacert "$CA" -H "Authorization: Bearer $TOKEN" \
   https://vra/deployment/api/deployments
 ```
 
@@ -74,7 +76,7 @@ eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbiIsImlhdCI6MTcwOTMxNjgwMCw
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)` | Verify credentials are correct and CSP gateway is accessible; check response with `curl -sk -X POST https://vra/csp/gateway/am/api/login -H 'Content-Type: application/json' -d '{"username":"admin","password":"VMware1!"}'` to see actual error message. |
+    | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)` | Verify credentials are correct and CSP gateway is accessible; check response with `curl -s --cacert "$CA" -X POST https://vra/csp/gateway/am/api/login -H 'Content-Type: application/json' -d '{"username":"admin","password":"VMware1!"}'` to see actual error message. |
     | `curl: (7) Failed to connect to vra port 443: Name or service not known` | Ensure the vra hostname is resolvable and reachable from your network; add it to /etc/hosts or use the full FQDN if necessary. |
 ## Tanzu architecture layers
 
