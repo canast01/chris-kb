@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Aria Ops for Logs — Procedures", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/aria-operations-for-logs/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Step-by-step procedures for Aria Operations for Logs — adding log sources, installing content packs, managing disk and retention, configuring alerts and...", "dateModified": "2026-12-01", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Aria Ops for Logs — Procedures", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/aria-operations-for-logs/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Step-by-step procedures for Aria Operations for Logs — adding log sources, installing content packs, managing disk and retention, configuring alerts and...", "dateModified": "2026-12-02", "datePublished": "2026-05-05"}</script>
   
 
   
@@ -10414,9 +10414,10 @@ Time-range tips: always set a time range — start with last 1 hour for active i
 <p><img alt="Step 2 — Stop Log Forwarding on the Decommissioned Host" src="../../../../../../assets/aria-operations-for-logs-proc-step-2-stop-log-forwarding-on-the-decommission.svg" /></p>
 <p>Before decommissioning the host, disable syslog forwarding to Aria Logs to avoid generating "source unreachable" errors:</p>
 <p><strong>Linux (rsyslog):</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a><span class="c1"># Remove or comment out the Aria Logs forwarding rule</span>
-<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>sed<span class="w"> </span>-i<span class="w"> </span><span class="s1">'/aria-logs\|vrealize/s/^/#/'</span><span class="w"> </span>/etc/rsyslog.conf
-<a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a>systemctl<span class="w"> </span>restart<span class="w"> </span>rsyslog
+<div class="highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a><span class="c1"># First save a copy of the file and check what this matches. It comments out EVERY</span>
+<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a><span class="c1"># line containing these words, which could include other rules</span>
+<a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a>sed<span class="w"> </span>-i<span class="w"> </span><span class="s1">'/aria-logs\|vrealize/s/^/#/'</span><span class="w"> </span>/etc/rsyslog.conf
+<a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a>systemctl<span class="w"> </span>restart<span class="w"> </span>rsyslog
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a>(no output — command completes silently)
 </code></pre></div>
@@ -10446,37 +10447,14 @@ Time-range tips: always set a time range — start with last 1 hour for active i
 </table>
 </div>
 <p><strong>ESXi:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a><span class="c1"># Remove syslog target</span>
-<a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>syslog<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--loghost<span class="o">=</span><span class="s2">""</span>
-<a id="__codelineno-31-3" name="__codelineno-31-3" href="#__codelineno-31-3"></a>esxcli<span class="w"> </span>system<span class="w"> </span>syslog<span class="w"> </span>reload
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a>(no output — command completes silently)
-<a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Unknown option or flag '--loghost'</code></td>
-<td>Use the correct flag syntax <code>--loghost=</code> with an equals sign instead of a space.</td>
-</tr>
-<tr>
-<td><code>Error: Permission denied</code></td>
-<td>Run the command with root privileges or as a user with ESXi administrative permissions using <code>sudo</code> or direct root login.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Command that cleared all log targets removed</p>
+<p>The old command set the host's log target to blank. <strong>That removes every remote log target, including security log servers</strong>, not just Aria Operations for Logs. <strong>If a change may have started, contact the logging and security teams straight away.</strong> Check that recent test events from <strong>every affected host</strong> reach each approved log server. Don't delete local logs, restart logging again or send another list of servers. <strong>If logs may have been lost or gone to the wrong place, or an attack may be involved, let the security team lead.</strong> Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. The safety steps are general guidance, not a vendor procedure.</p>
 </div>
+<p><strong>Before decommissioning a host,</strong> ask the security team how long its logs must be kept. Save its current log targets. If only the Aria Operations for Logs target should be removed, set the approved list of the <strong>remaining</strong> targets, using Broadcom's guide for your version. Send a test event, and check that it still reaches every approved server.</p>
 <p><strong>Windows (Aria Logs agent):</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a><span class="nb">Stop-Service</span> <span class="n">VMwareLogInsightAgentService</span>
-<a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a><span class="nb">Set-Service</span> <span class="n">VMwareLogInsightAgentService</span> <span class="n">-StartupType</span> <span class="n">Disabled</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a><span class="nb">Stop-Service</span> <span class="n">VMwareLogInsightAgentService</span>
+<a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a><span class="nb">Set-Service</span> <span class="n">VMwareLogInsightAgentService</span> <span class="n">-StartupType</span> <span class="n">Disabled</span>
 </code></pre></div>
 <h3 id="step-3-verify-removal">Step 3 — Verify Removal<a class="headerlink" href="#step-3-verify-removal" title="Permanent link">&para;</a></h3>
 <p><img alt="Step 3 — Verify Removal" src="../../../../../../assets/aria-operations-for-logs-proc-step-3-verify-removal.svg" /></p>
@@ -10516,7 +10494,7 @@ Time-range tips: always set a time range — start with last 1 hour for active i
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 20:20:46 UTC"><span class="timeago" datetime="2026-12-01T20:20:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 20:20:46 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 05:59:07 UTC"><span class="timeago" datetime="2026-12-02T05:59:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 05:59:07 UTC">2026-12-02</span>
   </span>
 
     
