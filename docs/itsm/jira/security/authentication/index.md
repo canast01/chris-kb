@@ -24,15 +24,16 @@ jira.saml.sso.loginpath.exclude=/rest/,/secure/Dashboard.jspa
 jira.saml.sso.force=true
 ```
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 # Generate at: https://id.atlassian.com/manage-profile/security/api-tokens
 
 # Test API token authentication
-curl -u "user@corp.example.com:API_TOKEN" \
+curl -u user@corp.example.com \
   -H "Accept: application/json" \
   "https://your-org.atlassian.net/rest/api/3/myself"
 
 # List Jira projects
-curl -u "user@corp.example.com:API_TOKEN" \
+curl -u user@corp.example.com \
   "https://your-org.atlassian.net/rest/api/3/project/search" | jq '.values[].key'
 ```
 
@@ -60,8 +61,11 @@ PLATFORM
     | `{"errorMessages":["Authentication failed. Invalid username, password, or API token."]}` | Verify the API token is valid and not expired by regenerating it at https://id.atlassian.com/manage-profile/security/api-tokens. |
     | `jq: command not found` | Install jq with `apt-get install jq` (Debian/Ubuntu) or `brew install jq` (macOS), or pipe to `grep` instead. |
 ```bash
+read -rsp 'admin password or API token: ' PW; echo   # typed, not saved in shell history
+# api = curl with the password sent through a curl config, not the command line
+api() { curl -s -K <(printf 'user = "admin:%s"\n' "$PW") "$@"; }
 # Create a PAT via REST API
-curl -u "admin:password" \
+api \
   -H "Content-Type: application/json" \
   -X POST \
   "https://jira.corp.example.com/rest/pat/latest/tokens" \
@@ -71,13 +75,14 @@ curl -u "admin:password" \
   }'
 
 # List all tokens for a user
-curl -u "admin:password" \
+api \
   "https://jira.corp.example.com/rest/pat/latest/tokens"
 
 # Revoke a token by ID
-curl -u "admin:password" \
+api \
   -X DELETE \
   "https://jira.corp.example.com/rest/pat/latest/tokens/{tokenId}"
+unset PW
 ```
 ```xml
 <!-- web.xml session configuration -->

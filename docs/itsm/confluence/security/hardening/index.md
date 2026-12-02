@@ -16,8 +16,9 @@ Administrator account policy:
 ```
 
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 # Verify user registration is disabled via REST
-curl -u admin:password \
+curl -u admin \
   "https://confluence.example.local/rest/api/settings/lookandfeel" \
   | python3 -m json.tool | grep "registrationEnabled"
 ```
@@ -31,6 +32,7 @@ Plugin policy:
 - Plugins that require Confluence REST API tokens should use service accounts, not admin accounts
 ```
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 # Some built-in plugins can be disabled if not needed:
 # Administration > Manage Apps > filter by "System"
 # Plugins that can be disabled if not used:
@@ -39,7 +41,7 @@ Plugin policy:
 # - Team Calendars (if not licensed)
 
 # Check installed and enabled plugins via REST
-curl -u admin:password \
+curl -u admin \
   "https://confluence.example.local/rest/plugins/1.0/?os_authType=basic" \
   | python3 -m json.tool | grep -E "\"key\"|\"enabled\"|\"version\""
 ```
@@ -80,6 +82,7 @@ curl -u admin:password \
     | `jq: command not found` | Install `jq` package (`apt-get install jq` or `yum install jq`) as an alternative to `python3 -m json.tool` for better JSON parsing. |
     | `HTTP 401 Unauthorized` | Verify the admin credentials are correct and the user has API access permissions in Confluence administration settings. |
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 # Disable automatic plugin updates in production (require manual review)
 # Administration > Manage Apps > Settings > Disable automatic updates
 
@@ -87,7 +90,7 @@ curl -u admin:password \
 # Administration > Manage Apps > no "Allow any logged-in user to install plugins" option
 
 # Scan for outdated plugins
-curl -u admin:password \
+curl -u admin \
   "https://confluence.example.local/rest/plugins/1.0/?os_authType=basic" \
   | python3 -m json.tool | grep -E "\"key\"|\"latestVersion\"|\"version\""
 ```
@@ -98,8 +101,9 @@ Audit log settings:
 - Export: Regularly export to SIEM for long-term retention (audit logs in Confluence are not immutable)
 ```
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 # Export audit log via REST API (paginated)
-curl -u admin:password \
+curl -u admin \
   "https://confluence.example.local/rest/api/audit?limit=1000&startDate=$(date -d '-1 day' +%Y-%m-%dT00:00:00.000+0000)" \
   -H "Content-Type: application/json" \
   | python3 -m json.tool >> /var/log/confluence-audit-export.json
@@ -154,7 +158,7 @@ local6.*  @@siem.example.local:514
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: parse error: Invalid numeric literal at line 1 column 10` | Verify the API response is valid JSON by testing `curl -u admin:password "https://confluence.example.local/rest/api/audit?limit=10"` directly first. |
+    | `jq: parse error: Invalid numeric literal at line 1 column 10` | Verify the API response is valid JSON by testing `curl -u admin "https://confluence.example.local/rest/api/audit?limit=10"` directly first. |
     | `rsyslog: imfile: cannot open file '/var/log/confluence-audit-export.json'` | Ensure the file exists and rsyslog process has read permissions; create it with `touch /var/log/confluence-audit-export.json && chmod 644 /var/log/confluence-audit-export.json`. |
 ```bash
 # /opt/atlassian/confluence/confluence/WEB-INF/urlrewrite.xml

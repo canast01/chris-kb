@@ -6,8 +6,9 @@ tags:
 # Confluence — Operations Procedures
 
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 # Create a page via REST API
-curl -u user:token -X POST \
+curl -u user -X POST \
   "https://your-instance.atlassian.net/wiki/rest/api/content" \
   -H "Content-Type: application/json" \
   -d '{
@@ -24,7 +25,7 @@ curl -u user:token -X POST \
   }'
 
 # Update an existing page (increment version number)
-curl -u user:token -X PUT \
+curl -u user -X PUT \
   "https://your-instance.atlassian.net/wiki/rest/api/content/12345" \
   -H "Content-Type: application/json" \
   -d '{"version":{"number":4},"type":"page","title":"Updated Title","body":{"storage":{"value":"<p>New content</p>","representation":"storage"}}}'
@@ -78,17 +79,21 @@ curl -u user:token -X PUT \
     | `{"statusCode":404,"data":{"authorized":true,"valid":true,"errors":["The content with id 12345 does not exist or you do not have permission to see it."]}}` | Confirm the page ID exists and your user account has edit permissions on that page in the target space. |
     | `{"statusCode":409,"data":{"authorized":true,"valid":true,"errors":["Conflict: The version number you provided does not match the current version."]}}` | Fetch the current page version number using a GET request before updating, then increment it by one in the PUT request. |
 ```bash
+read -rsp 'user password or API token: ' PW; echo   # typed, not saved in shell history
+# api = curl with the password sent through a curl config, not the command line
+api() { curl -s -K <(printf 'user = "user:%s"\n' "$PW") "$@"; }
 # Get current restrictions
-curl -u user:token \
+api \
   "https://your-instance.atlassian.net/wiki/rest/api/content/12345/restriction"
 
 # Add a view restriction for a specific group
-curl -u user:token -X PUT \
+api -X PUT \
   "https://your-instance.atlassian.net/wiki/rest/api/content/12345/restriction/byOperation/read/group/developers"
 
 # Remove all restrictions (inherit from space)
-curl -u user:token -X DELETE \
+api -X DELETE \
   "https://your-instance.atlassian.net/wiki/rest/api/content/12345/restriction"
+unset PW
 ```
 
 ```text title="Expected output"
@@ -125,17 +130,21 @@ curl -u user:token -X DELETE \
     | `{"statusCode":404,"message":"The content with id 12345 could not be found."}` | Confirm the page ID is correct by checking the page URL or using the Confluence API to list content IDs. |
     | `{"statusCode":403,"message":"You do not have permission to restrict this content."}` | Ensure your user account has Edit permissions on the page and Admin role in the space. |
 ```bash
+read -rsp 'user password or API token: ' PW; echo   # typed, not saved in shell history
+# api = curl with the password sent through a curl config, not the command line
+api() { curl -s -K <(printf 'user = "user:%s"\n' "$PW") "$@"; }
 # Watch a page (receive change notifications)
-curl -u user:token -X POST \
+api -X POST \
   "https://your-instance.atlassian.net/wiki/rest/api/user/watch/content/12345"
 
 # Unwatch
-curl -u user:token -X DELETE \
+api -X DELETE \
   "https://your-instance.atlassian.net/wiki/rest/api/user/watch/content/12345"
 
 # List watchers of a page
-curl -u user:token \
+api \
   "https://your-instance.atlassian.net/wiki/rest/api/content/12345/notification/child-created"
+unset PW
 ```
 
 ```text title="Expected output"
@@ -173,18 +182,19 @@ curl -u user:token \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `401 Unauthorized` | Verify your Confluence API token is valid and base64-encoded correctly in the `-u user:token` parameter. |
+    | `401 Unauthorized` | Verify your Confluence API token is valid in the `-u user` parameter. |
     | `404 Not Found` | Confirm the page ID (12345) exists and you have permission to access it; use `GET /content` to list available pages. |
     | `403 Forbidden` | Ensure your user account has the required permissions to watch content or view watchers in the space. |
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 # Archive a single page via REST API
-curl -u user:token -X PUT \
+curl -u user -X PUT \
   "https://your-instance.atlassian.net/wiki/rest/api/content/12345" \
   -H "Content-Type: application/json" \
   -d '{"version":{"number":3},"type":"page","status":"archived"}'
 
 # List all archived pages in a space
-curl -u user:token \
+curl -u user \
   "https://your-instance.atlassian.net/wiki/rest/api/content?spaceKey=ENG&status=archived&limit=50"
 ```
 
@@ -201,11 +211,12 @@ curl -u user:token \
     | `{"statusCode":403,"data":{"authorized":true,"valid":true,"errors":["You do not have permission to modify this page"]}}` | Ensure your user account has Edit or Admin permissions on the target page or space. |
     | `{"statusCode":404,"data":{"errors":["Could not find content with id 12345"]}}` | Confirm the page ID exists and has not already been deleted; retrieve the correct ID from the page URL or via a content search API call. |
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 # Find pages with no parent using CQL in Advanced Search:
 # space = "ENG" AND ancestor = null AND status = current
 
 # Via API — fetch pages and filter for empty ancestors
-curl -u user:token \
+curl -u user \
   "https://your-instance.atlassian.net/wiki/rest/api/content?spaceKey=ENG&expand=ancestors&limit=100" \
   | jq '.results[] | select(.ancestors == []) | {id, title}'
 ```
@@ -240,20 +251,24 @@ curl -u user:token \
     | `jq: parse error: Invalid JSON text at line 1` | Verify the API token is valid and the user has API access enabled; expired or revoked tokens return HTML error pages instead of JSON. |
     | `401 Unauthorized` | Ensure the user account and API token are correct; regenerate the token in Atlassian account settings if authentication fails. |
 ```bash
+read -rsp 'user password or API token: ' PW; echo   # typed, not saved in shell history
+# api = curl with the password sent through a curl config, not the command line
+api() { curl -s -K <(printf 'user = "user:%s"\n' "$PW") "$@"; }
 # Delete a page by ID
-curl -u user:token -X DELETE \
+api -X DELETE \
   "https://your-instance.atlassian.net/wiki/rest/api/content/67890"
 
 # Move multiple pages to a new parent
 for PAGE_ID in 111 222 333; do
-  curl -u user:token -X PUT \
+  api -X PUT \
     "https://your-instance.atlassian.net/wiki/rest/api/content/${PAGE_ID}/move/append/TARGET_ID"
 done
 
 # Export a page list to CSV for review
-curl -u user:token \
+api \
   "https://your-instance.atlassian.net/wiki/rest/api/content?spaceKey=ENG&limit=200&expand=version,ancestors" \
   | jq -r '.results[] | [.id, .title, .version.when] | @csv' > space_audit.csv
+unset PW
 ```
 
 ```text title="Expected output"
@@ -278,12 +293,13 @@ $ cat space_audit.csv
     | `{"statusCode":404,"data":{"authorized":true,"valid":true,"errors":[{"message":"The content with id 67890 was not found or you do not have permission to view it."}]}}` | Confirm the page ID exists and your user account has delete/edit permissions on that space. |
     | `jq: parse error: Invalid numeric literal at line 1 column 6` | Ensure the API response is valid JSON by checking that your Confluence instance URL is correct and the API endpoint is accessible. |
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 # Find pages not updated in 365+ days (paste in Advanced Search CQL box)
 # space = "ENG" AND lastModified < "2025-05-01" AND status = current
 
 # Find stub pages (under 100 characters of body content)
 # Use export + jq pipeline to check body length
-curl -u user:token \
+curl -u user \
   "https://your-instance.atlassian.net/wiki/rest/api/content?spaceKey=ENG&expand=body.storage&limit=50" \
   | jq '.results[] | select((.body.storage.value | length) < 100) | {id, title}'
 ```
@@ -310,16 +326,17 @@ curl -u user:token \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (401) Unauthorized` | Verify your API token is valid and base64-encoded correctly in the Authorization header, or use `-u user:token` format with proper credentials. |
+    | `curl: (401) Unauthorized` | Verify your API token is valid in the Authorization header, or use `-u user` format with proper credentials. |
     | `jq: parse error: Cannot index string with string "storage"` | Ensure the `expand=body.storage` parameter is included in the URL and the Confluence instance is returning valid JSON with nested body objects. |
     | `curl: (403) Forbidden` | Confirm your user account has read access to the ENG space and the API token has the `read:confluence-content.all` permission scope. |
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 # List attachments for a page
-curl -u user:token \
+curl -u user \
   "https://your-instance.atlassian.net/wiki/rest/api/content/12345/child/attachment"
 
 # Delete a specific attachment version
-curl -u user:token -X DELETE \
+curl -u user -X DELETE \
   "https://your-instance.atlassian.net/wiki/rest/api/content/ATTACHMENT_ID/version/1"
 ```
 
@@ -359,7 +376,7 @@ curl -u user:token -X DELETE \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `{"statusCode":401,"data":{"authorized":false,"valid":true,"errors":["INVALID_USER_OR_PASSWORD"]}}` | Verify your Confluence API token is valid and base64-encoded correctly in the `-u user:token` parameter. |
+    | `{"statusCode":401,"data":{"authorized":false,"valid":true,"errors":["INVALID_USER_OR_PASSWORD"]}}` | Verify your Confluence API token is valid in the `-u user` parameter. |
     | `{"statusCode":404,"data":{"authorized":true,"valid":true,"errors":["The content with id 12345 does not exist or you do not have permission to view it."]}}` | Confirm the page ID (12345) exists and your user has read access to that Confluence space. |
     | `{"statusCode":403,"data":{"authorized":true,"valid":true,"errors":["You do not have permission to delete this attachment."]}}` | Ensure your API token has edit/delete permissions on the page, or contact your Confluence space administrator. |
 ```bash
@@ -430,7 +447,7 @@ text ~ "kubernetes deployment" AND space = "ENG"
 Note: These lines represent Confluence Query Language (CQL) filter syntax intended for use in Confluence search or API calls, not standalone bash execution. To use these filters, they must be passed to a Confluence API endpoint or search interface.
 
 Example API usage:
-curl -u admin:token "https://confluence.example.com/rest/api/content/search?cql=type%20IN%20(page,blogpost)%20AND%20ancestor%3D12345"
+curl -u admin "https://confluence.example.com/rest/api/content/search?cql=type%20IN%20(page,blogpost)%20AND%20ancestor%3D12345"
 ```
 
 !!! warning "Common errors"
@@ -440,8 +457,9 @@ curl -u admin:token "https://confluence.example.com/rest/api/content/search?cql=
     | `{"statusCode":401,"message":"Unauthorized"}` | Ensure your API token is valid and has appropriate permissions; regenerate the token in Confluence user settings if needed. |
     | `Invalid CQL: unexpected character` | Check that special characters in the CQL query are properly URL-encoded (spaces as %20, quotes as %22) when passed via curl. |
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 # Run a CQL query from the command line
-curl -u user:token -G \
+curl -u user -G \
   "https://your-instance.atlassian.net/wiki/rest/api/search" \
   --data-urlencode 'cql=space = "ENG" AND label = "on-call"' \
   --data-urlencode 'limit=25' \
@@ -450,7 +468,7 @@ curl -u user:token -G \
 # Paginate through large result sets
 START=0; LIMIT=50
 while true; do
-  RESULT=$(curl -s -u user:token -G \
+  RESULT=$(curl -s -u user -G \
     "https://your-instance.atlassian.net/wiki/rest/api/search" \
     --data-urlencode 'cql=space = "ENG" AND type = page' \
     --data-urlencode "limit=${LIMIT}" \
@@ -490,24 +508,28 @@ done
     | `jq: parse error: Invalid JSON text at line 1` | Add `-s` flag to curl to silence progress output, or verify the API token has read permissions on the space. |
     | `401 Unauthorized` | Ensure the API token is valid and has not expired; generate a new token from your Atlassian account settings if needed. |
 ```bash
+read -rsp 'user password or API token: ' PW; echo   # typed, not saved in shell history
+# api = curl with the password sent through a curl config, not the command line
+api() { curl -s -K <(printf 'user = "user:%s"\n' "$PW") "$@"; }
 # Add a label to a page
-curl -u user:token -X POST \
+api -X POST \
   "https://your-instance.atlassian.net/wiki/rest/api/content/12345/label" \
   -H "Content-Type: application/json" \
   -d '[{"prefix":"global","name":"runbook"}]'
 
 # Remove a label
-curl -u user:token -X DELETE \
+api -X DELETE \
   "https://your-instance.atlassian.net/wiki/rest/api/content/12345/label/runbook"
 
 # List all labels in a space
-curl -u user:token \
+api \
   "https://your-instance.atlassian.net/wiki/rest/api/space/ENG/label"
 
 # Find all pages with a label
-curl -u user:token -G \
+api -G \
   "https://your-instance.atlassian.net/wiki/rest/api/search" \
   --data-urlencode 'cql=label = "runbook" AND space = "OPS"'
+unset PW
 ```
 
 ```text title="Expected output"
@@ -524,8 +546,9 @@ curl -u user:token -G \
     | `{"statusCode":404,"message":"Content with id 12345 not found"}` | Confirm the page ID exists and is accessible to the authenticated user by checking the page URL or listing space contents. |
     | `curl: (6) Could not resolve host: your-instance.atlassian.net` | Replace `your-instance` with your actual Confluence domain name (e.g., `mycompany.atlassian.net`). |
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 # Export search results to a file for reporting
-curl -s -u user:token -G \
+curl -s -u user -G \
   "https://your-instance.atlassian.net/wiki/rest/api/search" \
   --data-urlencode 'cql=space = "ENG" AND label = "needs-review"' \
   --data-urlencode 'limit=100' \

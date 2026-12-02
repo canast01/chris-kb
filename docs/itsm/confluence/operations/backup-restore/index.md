@@ -376,6 +376,7 @@ If restoring from an XML site backup (small instances or content-only restore):
 ### 4. Post-Restore Validation
 
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 # 1. Start a single Confluence node first
 /opt/atlassian/confluence/bin/start-confluence.sh
 
@@ -393,7 +394,7 @@ tail -f /var/atlassian/application-data/confluence/logs/atlassian-confluence.log
 # 6. Confirm email delivery — test via Admin > Mail > Send Test Email
 
 # 7. Review DB connectivity
-curl -u admin:token \
+curl -u admin \
   "https://confluence.example.com/rest/api/space?limit=5"
 ```
 

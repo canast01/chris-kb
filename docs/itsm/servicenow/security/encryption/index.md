@@ -43,8 +43,9 @@ var creds = credMgr.getCredentials('basic', 'target-host.corp.example.com');
 // Returns: {user_name: '...', password: '...'}  — encrypted in transit within the instance
 ```
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 # List all discovery credentials via REST API
-curl -u "admin:TOKEN" \
+curl -u admin \
   -H "Accept: application/json" \
   "https://<instance>.service-now.com/api/now/table/discovery_credentials" \
   | jq '.result[] | {name: .name, type: .type, active: .active}'

@@ -71,11 +71,12 @@ Key settings:
 ### Sync Control
 
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 # Trigger an immediate sync via the admin UI:
 # Admin > User management > User Directories > [Directory] > Synchronise
 
 # Or via REST (requires admin credentials):
-curl -u admin:password \
+curl -u admin \
   -X POST \
   "https://confluence.example.com/rest/api/user-directory/{directoryId}/sync"
 ```

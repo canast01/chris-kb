@@ -22,8 +22,9 @@ Local account policy:
 - Review local accounts quarterly; disable unused accounts
 ```
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 # Audit local users via Confluence REST API
-curl -u admin:password -H "Content-Type: application/json" \
+curl -u admin -H "Content-Type: application/json" \
   https://confluence.example.local/rest/api/user?type=known \
   | python3 -m json.tool | grep -E "username|userKey"
 ```
@@ -46,11 +47,12 @@ Recommended session settings (General Configuration > Security Configuration):
 - Remember Me: Disabled on shared/kiosk systems
 ```
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 # View Confluence audit log (Data Center)
 # Administration > Audit Log
 
 # Or query via REST API
-curl -u admin:password \
+curl -u admin \
   "https://confluence.example.local/rest/api/audit?startDate=$(date -d '-7 days' +%Y-%m-%d)&limit=100" \
   | python3 -m json.tool | grep -E '"user"|"type"|"description"'
 

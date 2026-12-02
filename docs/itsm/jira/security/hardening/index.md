@@ -6,13 +6,14 @@ tags:
 # Jira — Hardening
 
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 # Audit current Jira administrators
-curl -u "admin:TOKEN" \
+curl -u admin \
   "https://jira.corp.example.com/rest/api/2/group/member?groupname=jira-administrators&maxResults=100" \
   | jq -r '.values[] | "\(.displayName) - \(.emailAddress)"'
 
 # Cloud: audit administrators
-curl -u "user@corp.example.com:API_TOKEN" \
+curl -u user@corp.example.com \
   "https://your-org.atlassian.net/rest/api/3/group/member?groupname=jira-administrators" \
   | jq -r '.values[] | "\(.displayName) - \(.emailAddress)"'
 ```
@@ -33,13 +34,14 @@ Robert Williams - robert.williams@corp.example.com
     | `jq: parse error: Invalid JSON text at line 1` | Ensure your authentication token is valid and has API access permissions; an authentication failure returns HTML instead of JSON. |
     | `curl: (401) Unauthorized` | Replace `TOKEN` and `API_TOKEN` with valid credentials and verify the user account has permission to query group membership. |
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 # List all installed plugins
-curl -u "admin:TOKEN" \
+curl -u admin \
   "https://jira.corp.example.com/rest/plugins/1.0/" \
   | jq '.plugins[] | {key: .key, name: .name, version: .version, enabled: .enabled}'
 
 # Identify plugins with vendor != Atlassian
-curl -u "admin:TOKEN" \
+curl -u admin \
   "https://jira.corp.example.com/rest/plugins/1.0/" \
   | jq '.plugins[] | select(.vendor.name != "Atlassian") | {name: .name, vendor: .vendor.name}'
 ```
@@ -91,8 +93,9 @@ curl -u "admin:TOKEN" \
     | `jq: error (at <stdin>:1): Cannot index string with string "plugins"` | Verify the API endpoint is correct and the response is valid JSON; check that your TOKEN is not expired. |
     | `curl: (401) Unauthorized` | Ensure the admin credentials and TOKEN are correct, and verify the user has API access permissions in Jira. |
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 # Disable a plugin
-curl -u "admin:TOKEN" \
+curl -u admin \
   -X PUT \
   "https://jira.corp.example.com/rest/plugins/1.0/{plugin-key}-key/enabled" \
   -H "Content-Type: application/vnd.atl.plugins+json" \
@@ -110,13 +113,14 @@ curl -u "admin:TOKEN" \
     | `{"errorMessages":["You do not have permission to administer Jira"]}` | Ensure the admin user account has global administrator permissions and the API token is valid and not expired. |
     | `curl: (7) Failed to connect to jira.corp.example.com port 443: Connection refused` | Verify the Jira hostname and port are correct and the Jira instance is running and accessible from your network. |
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 # Export audit log entries via API
-curl -u "admin:TOKEN" \
+curl -u admin \
   "https://jira.corp.example.com/rest/api/2/auditing/record?limit=1000" \
   | jq '.records[] | {created, summary, category, objectItem: .objectItem.name, author: .authorKey}'
 
 # Filter by category
-curl -u "admin:TOKEN" \
+curl -u admin \
   "https://jira.corp.example.com/rest/api/2/auditing/record?category=USER_MANAGEMENT&limit=500"
 ```
 
@@ -163,7 +167,7 @@ curl -u "admin:TOKEN" \
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: parse error: (null) is not defined at line 1, column 0` | Verify the API token is valid and the endpoint URL is correct; test with `curl -u "admin:TOKEN" https://jira.corp.example.com/rest/api/2/auditing/record -v` to see the actual response. |
+    | `jq: parse error: (null) is not defined at line 1, column 0` | Verify the API token is valid and the endpoint URL is correct; test with `curl -u admin https://jira.corp.example.com/rest/api/2/auditing/record -v` to see the actual response. |
     | `401 Unauthorized` | Ensure the API token has audit log read permissions and is not expired; regenerate the token in Jira user settings if needed. |
 ```bash
 # Forward Jira audit logs to SIEM (example: syslog export)
@@ -234,8 +238,9 @@ Output varies. See: https://man7.org/linux/man-pages/man8/iptables.8.html
     | `iptables: Bad rule (does a matching rule exist in that chain?)` | Verify the exact syntax of port and CIDR notation; use `iptables -L -n` to inspect existing rules before appending duplicates. |
     | `Warning: iptables-save does not support ipv6. Saving only ipv4 rules.` | Add equivalent ip6tables rules or run `ip6tables -A INPUT -j DROP` to prevent IPv6 bypass of firewall policy. |
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 # Disable issue votes if not used
-curl -u "admin:TOKEN" \
+curl -u admin \
   -X PUT \
   "https://jira.corp.example.com/rest/api/2/configuration" \
   -H "Content-Type: application/json" \
@@ -272,8 +277,9 @@ JAVA_OPTS="$JAVA_OPTS -Dorg.apache.tomcat.util.http.HeaderParser=false"
        showServerInfo="false"/>
 ```
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 # Check current Jira version
-curl -u "admin:TOKEN" \
+curl -u admin \
   "https://jira.corp.example.com/rest/api/2/serverInfo" \
   | jq '{version, buildNumber, deploymentType}'
 

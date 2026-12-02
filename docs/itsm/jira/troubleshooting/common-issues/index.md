@@ -306,7 +306,7 @@ $ curl -u "${JIRA_USER}:${JIRA_TOKEN}" -X POST \
 }
 $ watch -n30 "curl -s -u ${JIRA_USER}:${JIRA_TOKEN} \
 >   ${JIRA_URL}/rest/api/2/reindex | python3 -m json.tool"
-Every 30.0s: curl -s -u admin:****** http://jira.internal:8080/rest/api/2/reindex | python3 -m json.tool
+Every 30.0s: curl -s -u admin http://jira.internal:8080/rest/api/2/reindex | python3 -m json.tool
 {
   "currentIndex": 3421,
   "currentIndexPercentage": 26,

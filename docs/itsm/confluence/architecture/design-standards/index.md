@@ -6,17 +6,21 @@ tags:
 # Confluence — Design Standards
 
 ```bash
+read -rsp 'user password or API token: ' PW; echo   # typed, not saved in shell history
+# api = curl with the password sent through a curl config, not the command line
+api() { curl -s -K <(printf 'user = "user:%s"\n' "$PW") "$@"; }
 # List global templates
-curl -u user:token \
+api \
   "https://your-instance.atlassian.net/wiki/rest/api/template?type=global"
 
 # List space-level templates
-curl -u user:token \
+api \
   "https://your-instance.atlassian.net/wiki/rest/api/template?type=space&spaceKey=ENG"
 
 # Get a specific template by ID
-curl -u user:token \
+api \
   "https://your-instance.atlassian.net/wiki/rest/api/template/TEMPLATE_ID"
+unset PW
 ```
 
 ```json

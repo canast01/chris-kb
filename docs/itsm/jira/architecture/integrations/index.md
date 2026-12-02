@@ -259,7 +259,8 @@ Trigger immediate sync:
 
 Or via REST:
 ```bash
-curl -u admin:token -X POST \
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
+curl -u admin -X POST \
   "https://jira.example.com/rest/api/2/user/bulk/migration/start"
 ```
 
@@ -340,8 +341,9 @@ Action:   Add comment → "Resolved via ServiceNow incident {{webhookData.number
 ### Example: ServiceNow → Jira Issue Creation (REST)
 
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 # Create a Jira issue from a ServiceNow script
-curl -u svc-jira:token -X POST \
+curl -u svc-jira -X POST \
   -H "Content-Type: application/json" \
   "https://jira.example.com/rest/api/2/issue" \
   -d '{

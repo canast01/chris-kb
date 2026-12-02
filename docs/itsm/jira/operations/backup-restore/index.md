@@ -226,7 +226,8 @@ INFO  [main] Jira starting up...
 INFO  [main] Jira has been successfully started
 ```
 ```bash
-curl -u admin:token -X POST \
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
+curl -u admin -X POST \
   "https://jira.example.com/rest/api/2/reindex" \
   -H "Content-Type: application/json" \
   -d '{"type": "FOREGROUND"}'

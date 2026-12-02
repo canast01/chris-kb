@@ -16,8 +16,9 @@ Closed:      Caller confirmed resolution or auto-closed after N days
 ```
 
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 # Manually reassign an incident
-curl -u user:token -X PATCH \
+curl -u user -X PATCH \
   "https://your-instance.service-now.com/api/now/table/incident/SYS_ID" \
   -H "Content-Type: application/json" \
   -d '{
@@ -27,7 +28,7 @@ curl -u user:token -X PATCH \
   }'
 
 # Query unassigned P1/P2 incidents
-curl -u user:token -G \
+curl -u user -G \
   "https://your-instance.service-now.com/api/now/table/incident" \
   --data-urlencode 'sysparm_query=priority<=2^assigned_to=NULL^active=true' \
   --data-urlencode 'sysparm_fields=number,short_description,priority,opened_at'
@@ -75,8 +76,9 @@ curl -u user:token -G \
     | `{"error":{"message":"Invalid field name (assigned_to)","status":"failure"}}` | Use the correct field name `assignment_group` or check your instance's field naming convention; some instances use `assigned_to_user` instead. |
     | `curl: (7) Failed to connect to your-instance.service-now.com port 443: Connection refused` | Replace `your-instance` with your actual ServiceNow instance hostname (e.g., `dev12345.service-now.com`). |
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 # Flag an incident for escalation
-curl -u user:token -X PATCH \
+curl -u user -X PATCH \
   "https://your-instance.service-now.com/api/now/table/incident/SYS_ID" \
   -H "Content-Type: application/json" \
   -d '{
@@ -110,8 +112,9 @@ curl -u user:token -X PATCH \
     | `404 Not Found` | Replace `SYS_ID` with the actual incident system ID (e.g., `a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6`). |
     | `403 Forbidden` | Confirm your user account has the `incident_write` or `admin` role in ServiceNow to modify incidents. |
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 # Resolve an incident
-curl -u user:token -X PATCH \
+curl -u user -X PATCH \
   "https://your-instance.service-now.com/api/now/table/incident/SYS_ID" \
   -H "Content-Type: application/json" \
   -d '{
@@ -132,8 +135,9 @@ Short description: <Component>: <what is changing>
 Description:      Full details including scope and method
 ```
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 # Create a change request via REST API
-curl -u user:token -X POST \
+curl -u user -X POST \
   "https://your-instance.service-now.com/api/now/table/change_request" \
   -H "Content-Type: application/json" \
   -H "Accept: application/json" \
@@ -149,7 +153,7 @@ curl -u user:token -X POST \
   }'
 
 # Get a change request by number
-curl -u user:token \
+curl -u user \
   "https://your-instance.service-now.com/api/now/table/change_request?number=CHG0012345"
 ```
 ```yaml
@@ -164,8 +168,9 @@ Review:     Post-implementation review; confirm success or document issues
 Closed:     Change closed as Successful / Unsuccessful / Cancelled
 ```
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 # Move a change to a new state
-curl -u user:token -X PATCH \
+curl -u user -X PATCH \
   "https://your-instance.service-now.com/api/now/table/change_request/SYS_ID" \
   -H "Content-Type: application/json" \
   -d '{"state": "-1"}'   # -1 = Authorize, 0 = Scheduled, 1 = Implement
@@ -194,8 +199,9 @@ curl -u user:token -X PATCH \
     | `{"error":{"message":"Invalid field value","detail":"Invalid state value: -1"},"status":"failure"}` | Verify the state value is valid for your change type; some change models may not support the Authorize state. |
     | `{"error":{"message":"Invalid table API (change_request)"},"status":"failure"}` | Confirm the table name is correct; use `change_request` for standard changes or check your instance's custom change table name. |
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 # Create an emergency change
-curl -u user:token -X POST \
+curl -u user -X POST \
   "https://your-instance.service-now.com/api/now/table/change_request" \
   -H "Content-Type: application/json" \
   -d '{
@@ -230,14 +236,15 @@ curl -u user:token -X POST \
     | `{"error":{"message":"Invalid table API (change_request)","status":"failure"},"status":"failure"}` | Verify the correct table name is `change_request` and your API version supports it; check ServiceNow instance REST API documentation. |
     | `{"error":{"message":"Invalid field value [type=emergency]","status":"invalid_field_value"}}` | Use valid change type values from your instance (typically `standard`, `normal`, or `emergency`); check your change_request table field definitions. |
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 # Query upcoming normal changes pending CAB review
-curl -u user:token -G \
+curl -u user -G \
   "https://your-instance.service-now.com/api/now/table/change_request" \
   --data-urlencode 'sysparm_query=state=-1^type=normal' \
   --data-urlencode 'sysparm_fields=number,short_description,risk,start_date,assignment_group'
 
 # Export CAB agenda to CSV
-curl -s -u user:token -G \
+curl -s -u user -G \
   "https://your-instance.service-now.com/api/now/table/change_request" \
   --data-urlencode 'sysparm_query=state=-1^type=normal' \
   --data-urlencode 'sysparm_fields=number,short_description,risk,start_date' \
@@ -282,14 +289,15 @@ curl -s -u user:token -G \
     | `{"error":{"message":"Invalid table API (change_request)","status":"failure"},"status":"failure"}` | Verify the table name is correct; use `change_request` or check your instance's table naming convention via the ServiceNow API explorer. |
     | `jq: parse error: Invalid numeric literal at line 1 column 7` | Ensure the API response is valid JSON by checking authentication credentials and that the `-s` flag is present to suppress curl progress output. |
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 # Query open requests for a user
-curl -u user:token -G \
+curl -u user -G \
   "https://your-instance.service-now.com/api/now/table/sc_request" \
   --data-urlencode 'sysparm_query=requested_for=jsmith^active=true' \
   --data-urlencode 'sysparm_fields=number,short_description,state,opened_at'
 
 # Get request items for a request
-curl -u user:token -G \
+curl -u user -G \
   "https://your-instance.service-now.com/api/now/table/sc_req_item" \
   --data-urlencode 'sysparm_query=request.number=REQ0001234' \
   --data-urlencode 'sysparm_fields=number,cat_item,state,approval'
@@ -343,14 +351,15 @@ curl -u user:token -G \
     | `{"error":{"message":"Invalid table API (sc_request)","status":"failure"},"status":"failure"}` | Verify the table name is correct and your API user has read access to the sc_request table in ServiceNow. |
     | `{"error":{"message":"Invalid query: requested_for=jsmith^active=true","status":"failure"}}` | Ensure field names and query syntax match your ServiceNow instance schema; use the ServiceNow API explorer to validate field names. |
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 # Get variables for a request item
-curl -u user:token -G \
+curl -u user -G \
   "https://your-instance.service-now.com/api/now/table/sc_item_option_mtom" \
   --data-urlencode 'sysparm_query=request_item=RITM_SYS_ID' \
   --data-urlencode 'sysparm_fields=sc_item_option.item_option_new.question_text,sc_item_option.value'
 
 # Create a request programmatically (submit a catalog item)
-curl -u user:token -X POST \
+curl -u user -X POST \
   "https://your-instance.service-now.com/api/sn_sc/servicecatalog/items/CATALOG_ITEM_SYS_ID/order_now" \
   -H "Content-Type: application/json" \
   -d '{
@@ -404,23 +413,27 @@ curl -u user:token -X POST \
     | `{"error":{"message":"Invalid table API (Invalid Offset)","status":"failure"}}` | Ensure the RITM_SYS_ID and CATALOG_ITEM_SYS_ID are valid sys_id values from your ServiceNow instance. |
     | `{"error":{"message":"Invalid request. User does not have permission to access this API","status":"failure"}}` | Confirm the API user account has the `catalog_admin` or `itil` role and appropriate table ACLs in ServiceNow. |
 ```bash
+read -rsp 'user password or API token: ' PW; echo   # typed, not saved in shell history
+# api = curl with the password sent through a curl config, not the command line
+api() { curl -s -K <(printf 'user = "user:%s"\n' "$PW") "$@"; }
 # Query pending approvals for a request
-curl -u user:token -G \
+api -G \
   "https://your-instance.service-now.com/api/now/table/sysapproval_approver" \
   --data-urlencode 'sysparm_query=sysapproval.number=REQ0001234^state=requested' \
   --data-urlencode 'sysparm_fields=approver,state,due_date'
 
 # Approve a request item as the approver
-curl -u user:token -X PATCH \
+api -X PATCH \
   "https://your-instance.service-now.com/api/now/table/sysapproval_approver/APPROVAL_SYS_ID" \
   -H "Content-Type: application/json" \
   -d '{"state": "approved", "comments": "Approved for dev environment use"}'
 
 # Reject an approval
-curl -u user:token -X PATCH \
+api -X PATCH \
   "https://your-instance.service-now.com/api/now/table/sysapproval_approver/APPROVAL_SYS_ID" \
   -H "Content-Type: application/json" \
   -d '{"state": "rejected", "comments": "Budget approval required first"}'
+unset PW
 ```
 
 ```text title="Expected output"
@@ -467,14 +480,17 @@ curl -u user:token -X PATCH \
     | `{"error":{"message":"Invalid table API (Invalid Referral Record)","status":"failure"},"status":"failure"}` | Verify the `APPROVAL_SYS_ID` is a valid sys_id from the query results; use the exact value from the first API call's response. |
     | `{"error":{"message":"Invalid field name: state","status":"failure"}}` | Confirm the field name is `state` (not `status`); check your ServiceNow instance's sysapproval_approver table schema for correct field names. |
 ```bash
+read -rsp 'user password or API token: ' PW; echo   # typed, not saved in shell history
+# api = curl with the password sent through a curl config, not the command line
+api() { curl -s -K <(printf 'user = "user:%s"\n' "$PW") "$@"; }
 # List fulfillment tasks for a request item
-curl -u user:token -G \
+api -G \
   "https://your-instance.service-now.com/api/now/table/sc_task" \
   --data-urlencode 'sysparm_query=request_item.number=RITM0001234' \
   --data-urlencode 'sysparm_fields=number,short_description,state,assigned_to'
 
 # Update a fulfillment task
-curl -u user:token -X PATCH \
+api -X PATCH \
   "https://your-instance.service-now.com/api/now/table/sc_task/SYS_ID" \
   -H "Content-Type: application/json" \
   -d '{
@@ -483,10 +499,11 @@ curl -u user:token -X PATCH \
   }'
 
 # Close a fulfillment task
-curl -u user:token -X PATCH \
+api -X PATCH \
   "https://your-instance.service-now.com/api/now/table/sc_task/SYS_ID" \
   -H "Content-Type: application/json" \
   -d '{"state": "3", "work_notes": "Confirmed by requester — closing task"}'
+unset PW
 ```
 
 ```text title="Expected output"
@@ -537,8 +554,9 @@ curl -u user:token -X PATCH \
     | `401 Unauthorized` | Confirm the API user credentials and token are correct, and that the user has the `itil` or `sn_request_read` role. |
     | `Invalid field name: SYS_ID` | Replace `SYS_ID` with the actual task system ID (e.g., `a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6`) from the GET response. |
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 # Find overdue request items
-curl -u user:token -G \
+curl -u user -G \
   "https://your-instance.service-now.com/api/now/table/sc_req_item" \
   --data-urlencode 'sysparm_query=due_date<javascript:gs.now()^active=true^state!=3' \
   --data-urlencode 'sysparm_fields=number,cat_item,due_date,assigned_to,state'
@@ -579,23 +597,27 @@ curl -u user:token -G \
     | `{"error":{"message":"Invalid table API GET request","status":"failure"},"status":"failure"}` | Verify the table name is correct; use `sc_request` for requests or `sc_req_item` for request items, and confirm your user has table API read access. |
     | `{"error":{"message":"Invalid query: due_date<javascript:gs.now()","status":"failure"}}` | Replace the JavaScript function with a valid ISO date string like `due_date<2024-01-20` or use the REST API's native query syntax without `javascript:` prefix. |
 ```bash
+read -rsp 'user password or API token: ' PW; echo   # typed, not saved in shell history
+# api = curl with the password sent through a curl config, not the command line
+api() { curl -s -K <(printf 'user = "user:%s"\n' "$PW") "$@"; }
 # Add a work note to an incident
-curl -u user:token -X PATCH \
+api -X PATCH \
   "https://your-instance.service-now.com/api/now/table/incident/SYS_ID" \
   -H "Content-Type: application/json" \
   -d '{"work_notes": "Checked error logs on prod-api-01. OOM kill at 14:28 UTC. Restarting service and monitoring."}'
 
 # Add an additional comment (customer-visible)
-curl -u user:token -X PATCH \
+api -X PATCH \
   "https://your-instance.service-now.com/api/now/table/incident/SYS_ID" \
   -H "Content-Type: application/json" \
   -d '{"comments": "We have identified the issue and are working on a fix. Expected resolution within 2 hours."}'
 
 # Add a work note to a change request
-curl -u user:token -X PATCH \
+api -X PATCH \
   "https://your-instance.service-now.com/api/now/table/change_request/SYS_ID" \
   -H "Content-Type: application/json" \
   -d '{"work_notes": "Step 1 complete: database backup verified. Proceeding to step 2."}'
+unset PW
 ```
 
 ```text title="Expected output"
@@ -668,8 +690,9 @@ curl -u user:token -X PATCH \
 (no output — command completes silently)
 ```
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 # Set resolution notes when closing an incident
-curl -u user:token -X PATCH \
+curl -u user -X PATCH \
   "https://your-instance.service-now.com/api/now/table/incident/SYS_ID" \
   -H "Content-Type: application/json" \
   -d '{
@@ -704,15 +727,16 @@ curl -u user:token -X PATCH \
     | `{"error":{"message":"Invalid table API (incident)","status":"failure"},"status":"failure"}` | Verify the incident table name is correct and your API user has read/write permissions on the incident table. |
     | `{"error":{"message":"Invalid field value [6]","status":"failure"}}` | Confirm that state value `6` (Closed) is valid in your ServiceNow instance; some configurations use different state codes. |
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 # Get audit history for a record
-curl -u user:token -G \
+curl -u user -G \
   "https://your-instance.service-now.com/api/now/table/sys_audit" \
   --data-urlencode 'sysparm_query=documentkey=SYS_ID' \
   --data-urlencode 'sysparm_fields=fieldname,oldvalue,newvalue,sys_created_by,sys_created_on' \
   | jq '.result[] | {field: .fieldname, from: .oldvalue, to: .newvalue, by: .sys_created_by, at: .sys_created_on}'
 
 # Get journal entries (work notes + comments) for a ticket
-curl -u user:token -G \
+curl -u user -G \
   "https://your-instance.service-now.com/api/now/table/sys_journal_field" \
   --data-urlencode 'sysparm_query=element_id=SYS_ID' \
   --data-urlencode 'sysparm_fields=name,element,value,sys_created_by,sys_created_on' \

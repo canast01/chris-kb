@@ -53,14 +53,15 @@ Estimation tips:
 - Avoid converting points to hours in team communication
 
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 # Set story points via API
-curl -u user:token -X PUT \
+curl -u user -X PUT \
   "https://your-instance.atlassian.net/rest/api/2/issue/PLAT-123" \
   -H "Content-Type: application/json" \
   -d '{"fields": {"customfield_10016": 5}}'
 
 # Get story points for all issues in a sprint
-curl -u user:token -G \
+curl -u user -G \
   "https://your-instance.atlassian.net/rest/api/2/search" \
   --data-urlencode 'jql=project = PLAT AND sprint in openSprints()' \
   --data-urlencode 'fields=summary,customfield_10016' \
@@ -102,16 +103,19 @@ curl -u user:token -G \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `"errorMessages":["Field 'customfield_10016' cannot be set. It is not on the appropriate screen, or unknown."]` | Verify the custom field ID matches your Jira instance by checking Administration > Fields or using `curl -u user:token https://your-instance.atlassian.net/rest/api/2/field | jq '.[] | select(.name=="Story Points")'`. |
+    | `"errorMessages":["Field 'customfield_10016' cannot be set. It is not on the appropriate screen, or unknown."]` | Verify the custom field ID matches your Jira instance by checking Administration > Fields or using `curl -u user https://your-instance.atlassian.net/rest/api/2/field | jq '.[] | select(.name=="Story Points")'`. |
     | `curl: (6) Could not resolve host: your-instance.atlassian.net` | Replace `your-instance` with your actual Jira domain name (e.g., `mycompany.atlassian.net`). |
-    | `jq: parse error: Invalid numeric literal at line 1 column 10` | Ensure the API response is valid JSON by removing any authentication errors; check credentials with `curl -u user:token https://your-instance.atlassian.net/rest/api/2/myself`. |
+    | `jq: parse error: Invalid numeric literal at line 1 column 10` | Ensure the API response is valid JSON by removing any authentication errors; check credentials with `curl -u user https://your-instance.atlassian.net/rest/api/2/myself`. |
 ## Epics
 
 Epics group related stories under a theme or deliverable.
 
 ```bash
+read -rsp 'user password or API token: ' PW; echo   # typed, not saved in shell history
+# api = curl with the password sent through a curl config, not the command line
+api() { curl -s -K <(printf 'user = "user:%s"\n' "$PW") "$@"; }
 # Create an epic
-curl -u user:token -X POST \
+api -X POST \
   "https://your-instance.atlassian.net/rest/api/2/issue" \
   -H "Content-Type: application/json" \
   -d '{
@@ -124,15 +128,16 @@ curl -u user:token -X POST \
   }'
 
 # Link a story to an epic
-curl -u user:token -X PUT \
+api -X PUT \
   "https://your-instance.atlassian.net/rest/api/2/issue/PLAT-123" \
   -H "Content-Type: application/json" \
   -d '{"fields": {"customfield_10014": "PLAT-10"}}'
 
 # List all stories in an epic
-curl -u user:token -G \
+api -G \
   "https://your-instance.atlassian.net/rest/api/2/search" \
   --data-urlencode 'jql=project = PLAT AND "Epic Link" = PLAT-10'
+unset PW
 ```
 
 
@@ -183,8 +188,9 @@ Task creation, sub-tasks, issue linking, workflow transitions, and bulk operatio
 Tasks represent technical work that does not map directly to a user story (infra changes, chores, spikes).
 
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 # Create a task via REST API
-curl -u user:token -X POST \
+curl -u user -X POST \
   "https://your-instance.atlassian.net/rest/api/2/issue" \
   -H "Content-Type: application/json" \
   -d '{
@@ -200,7 +206,7 @@ curl -u user:token -X POST \
   }'
 
 # Get a task by key
-curl -u user:token \
+curl -u user \
   "https://your-instance.atlassian.net/rest/api/2/issue/PLAT-123"
 ```
 
@@ -243,14 +249,15 @@ curl -u user:token \
     |---|---|
     | `"errorMessages":["User 'user' does not have permission to create issues in project PLAT"]` | Verify the API token has project admin or create-issue permissions, or check project visibility settings. |
     | `curl: (7) Failed to connect to your-instance.atlassian.net port 443: Connection refused` | Replace `your-instance.atlassian.net` with your actual Jira domain and verify the instance is accessible. |
-    | `"errorMessages":["Issue Type 'Task' is not valid for project PLAT"]` | Check the project's available issue types via the project settings or use `curl -u user:token "https://your-instance.atlassian.net/rest/api/2/project/PLAT/issuetypes"` to list valid types. |
+    | `"errorMessages":["Issue Type 'Task' is not valid for project PLAT"]` | Check the project's available issue types via the project settings or use `curl -u user "https://your-instance.atlassian.net/rest/api/2/project/PLAT/issuetypes"` to list valid types. |
 ## Sub-tasks
 
 Sub-tasks break a parent issue into trackable pieces of work.
 
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 # Create a sub-task
-curl -u user:token -X POST \
+curl -u user -X POST \
   "https://your-instance.atlassian.net/rest/api/2/issue" \
   -H "Content-Type: application/json" \
   -d '{
@@ -263,7 +270,7 @@ curl -u user:token -X POST \
   }'
 
 # List sub-tasks for a parent issue
-curl -u user:token \
+curl -u user \
   "https://your-instance.atlassian.net/rest/api/2/issue/PLAT-123" \
   | jq '.fields.subtasks[] | {key: .key, summary: .fields.summary, status: .fields.status.name}'
 ```
@@ -320,8 +327,11 @@ curl -u user:token \
 Link issues to express relationships: blocks, is blocked by, duplicates, relates to.
 
 ```bash
+read -rsp 'user password or API token: ' PW; echo   # typed, not saved in shell history
+# api = curl with the password sent through a curl config, not the command line
+api() { curl -s -K <(printf 'user = "user:%s"\n' "$PW") "$@"; }
 # Create an issue link
-curl -u user:token -X POST \
+api -X POST \
   "https://your-instance.atlassian.net/rest/api/2/issueLink" \
   -H "Content-Type: application/json" \
   -d '{
@@ -331,12 +341,13 @@ curl -u user:token -X POST \
   }'
 
 # List available link types
-curl -u user:token \
+api \
   "https://your-instance.atlassian.net/rest/api/2/issueLinkType"
 
 # Delete a link
-curl -u user:token -X DELETE \
+api -X DELETE \
   "https://your-instance.atlassian.net/rest/api/2/issueLink/LINK_ID"
+unset PW
 ```
 
 
@@ -381,19 +392,22 @@ curl -u user:token -X DELETE \
 ## Workflow Transitions
 
 ```bash
+read -rsp 'user password or API token: ' PW; echo   # typed, not saved in shell history
+# api = curl with the password sent through a curl config, not the command line
+api() { curl -s -K <(printf 'user = "user:%s"\n' "$PW") "$@"; }
 # Get available transitions for an issue
-curl -u user:token \
+api \
   "https://your-instance.atlassian.net/rest/api/2/issue/PLAT-123/transitions" \
   | jq '.transitions[] | {id: .id, name: .name}'
 
 # Perform a transition (move to "In Progress")
-curl -u user:token -X POST \
+api -X POST \
   "https://your-instance.atlassian.net/rest/api/2/issue/PLAT-123/transitions" \
   -H "Content-Type: application/json" \
   -d '{"transition": {"id": "21"}}'
 
 # Transition with a comment
-curl -u user:token -X POST \
+api -X POST \
   "https://your-instance.atlassian.net/rest/api/2/issue/PLAT-123/transitions" \
   -H "Content-Type: application/json" \
   -d '{
@@ -402,6 +416,7 @@ curl -u user:token -X POST \
       "comment": [{"add": {"body": "Deployed to prod — monitoring for 30 min"}}]
     }
   }'
+unset PW
 ```
 
 
@@ -435,14 +450,15 @@ curl -u user:token -X POST \
 ## Bulk Operations
 
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 # Bulk assign issues to a new assignee (via search + update loop)
-ISSUES=$(curl -s -u user:token -G \
+ISSUES=$(curl -s -u user -G \
   "https://your-instance.atlassian.net/rest/api/2/search" \
   --data-urlencode 'jql=project = PLAT AND assignee = "olduser" AND status != Done' \
   | jq -r '.issues[].key')
 
 for ISSUE in $ISSUES; do
-  curl -s -u user:token -X PUT \
+  curl -s -u user -X PUT \
     "https://your-instance.atlassian.net/rest/api/2/issue/${ISSUE}" \
     -H "Content-Type: application/json" \
     -d '{"fields": {"assignee": {"name": "newuser"}}}' 
@@ -474,13 +490,14 @@ Successfully updated PLAT-4819
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (401) Unauthorized` | Verify the API token is valid and base64-encoded correctly in the `-u user:token` parameter, or use `-H "Authorization: Bearer $TOKEN"` instead. |
+    | `curl: (401) Unauthorized` | Verify the API token is valid in the `-u user` parameter, or use `-H "Authorization: Bearer $TOKEN"` instead. |
     | `jq: parse error: Invalid JSON` | Check that the Jira instance URL is correct and accessible; the search endpoint may be returning an error page instead of JSON. |
     | `"errorMessages": ["User does not exist"]` | Confirm that "newuser" exists in your Jira instance and has permission to be assigned issues in the PLAT project. |
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 # Add a label to multiple issues
 for ISSUE in PLAT-100 PLAT-101 PLAT-102; do
-  curl -s -u user:token -X POST \
+  curl -s -u user -X POST \
     "https://your-instance.atlassian.net/rest/api/2/issue/${ISSUE}" \
     -H "Content-Type: application/json" \
     -d '{"update": {"labels": [{"add": "needs-review"}]}}'
@@ -497,7 +514,7 @@ done
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `{"errorMessages":["Authentication failed; invalid username, password, token, or CAPTCHA"]}` | Verify the API token is valid and base64-encoded correctly in the `-u user:token` parameter. |
+    | `{"errorMessages":["Authentication failed; invalid username, password, token, or CAPTCHA"]}` | Verify the API token is valid in the `-u user` parameter. |
     | `{"errorMessages":["You do not have permission to edit this issue"]}` | Confirm the user account has the "Edit Issues" permission in the Jira project. |
     | `curl: (6) Could not resolve host: your-instance.atlassian.net` | Replace `your-instance` with your actual Jira instance name (e.g., `company.atlassian.net`). |
 ---
@@ -511,17 +528,21 @@ Sprint reports, velocity, burndown charts, cumulative flow diagrams, and data ex
 Sprint reports show which issues were completed, incomplete, or removed during a sprint.
 
 ```bash
+read -rsp 'user password or API token: ' PW; echo   # typed, not saved in shell history
+# api = curl with the password sent through a curl config, not the command line
+api() { curl -s -K <(printf 'user = "user:%s"\n' "$PW") "$@"; }
 # Get sprint report data via API
-curl -u user:token \
+api \
   "https://your-instance.atlassian.net/rest/greenhopper/1.0/rapid/charts/sprintreport?rapidViewId=10&sprintId=42"
 
 # List all sprints for a board
-curl -u user:token \
+api \
   "https://your-instance.atlassian.net/rest/agile/1.0/board/10/sprint?state=closed&maxResults=10"
 
 # Get issues completed in a sprint
-curl -u user:token \
+api \
   "https://your-instance.atlassian.net/rest/agile/1.0/sprint/42/issue?jql=status+in+(Done,Resolved)"
+unset PW
 ```
 
 
@@ -578,12 +599,13 @@ Key sprint metrics to review:
 Velocity measures average story points completed per sprint. Use it for capacity planning.
 
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 # Fetch velocity data (GreenHopper endpoint)
-curl -u user:token \
+curl -u user \
   "https://your-instance.atlassian.net/rest/greenhopper/1.0/rapid/charts/velocity?rapidViewId=10"
 
 # Export last 10 sprints of velocity data with jq
-curl -s -u user:token \
+curl -s -u user \
   "https://your-instance.atlassian.net/rest/greenhopper/1.0/rapid/charts/velocity?rapidViewId=10" \
   | jq '.velocityStatEntries | to_entries[] | {sprint: .key, completed: .value.completed.value, estimated: .value.estimated.value}'
 ```
@@ -622,7 +644,7 @@ curl -s -u user:token \
     | Error | Fix |
     |---|---|
     | `curl: (401) Unauthorized` | Verify the API token is valid and the user account has access to the Jira instance; regenerate the token if expired. |
-    | `jq: error (at <stdin>:1): Cannot index null with string "velocityStatEntries"` | Confirm the rapidViewId=10 exists and the GreenHopper endpoint is enabled; check the board ID with `curl -s -u user:token "https://your-instance.atlassian.net/rest/greenhopper/1.0/rapidviews/list" | jq '.views'`. |
+    | `jq: error (at <stdin>:1): Cannot index null with string "velocityStatEntries"` | Confirm the rapidViewId=10 exists and the GreenHopper endpoint is enabled; check the board ID with `curl -s -u user "https://your-instance.atlassian.net/rest/greenhopper/1.0/rapidviews/list" | jq '.views'`. |
 | Metric | Formula | Use |
 |--------|---------|-----|
 | Velocity | Avg completed points / sprint | Sprint capacity planning |
@@ -634,12 +656,13 @@ curl -s -u user:token \
 Burndown shows remaining work over a sprint's timeline. A healthy burndown trends toward zero at sprint end.
 
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 # Fetch burndown data
-curl -u user:token \
+curl -u user \
   "https://your-instance.atlassian.net/rest/greenhopper/1.0/rapid/charts/scopechangeburndownchart?rapidViewId=10&sprintId=42"
 
 # Get current sprint remaining work via JQL
-curl -u user:token -G \
+curl -u user -G \
   "https://your-instance.atlassian.net/rest/api/2/search" \
   --data-urlencode 'jql=sprint in openSprints() AND project = PLAT AND status != Done' \
   --data-urlencode 'fields=summary,story_points,status' \
@@ -709,15 +732,16 @@ curl -u user:token -G \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (401) Unauthorized` | Verify your Jira API token is valid and base64-encoded correctly in the `-u user:token` parameter. |
+    | `curl: (401) Unauthorized` | Verify your Jira API token is valid in the `-u user` parameter. |
     | `jq: error (null) and number cannot be added` | Ensure the custom field ID `customfield_10016` matches your Jira instance's story points field by checking Administration > Custom Fields. |
 ## Cumulative Flow Diagram (CFD)
 
 CFD shows how many issues are in each status over time. Widening bands indicate bottlenecks.
 
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 # Fetch CFD data
-curl -u user:token \
+curl -u user \
   "https://your-instance.atlassian.net/rest/greenhopper/1.0/rapid/charts/cumulativeflowdiagram?rapidViewId=10&swimlaneId=0&fromDate=2025-01-01&toDate=2025-03-31"
 ```
 
@@ -758,7 +782,7 @@ curl -u user:token \
     |---|---|
     | `curl: (7) Failed to connect to your-instance.atlassian.net port 443: Connection refused` | Replace `your-instance` with your actual Jira domain name (e.g., `mycompany.atlassian.net`). |
     | `{"errorMessages":["User does not have permission to view this board"],"errors":{}}` | Verify the API token has board access permissions and the `rapidViewId` matches a board the user can access. |
-    | `{"errorMessages":["Invalid rapidViewId: 10"],"errors":{}}` | Confirm the board ID exists by listing available boards with `curl -u user:token "https://your-instance.atlassian.net/rest/greenhopper/1.0/boards"`. |
+    | `{"errorMessages":["Invalid rapidViewId: 10"],"errors":{}}` | Confirm the board ID exists by listing available boards with `curl -u user "https://your-instance.atlassian.net/rest/greenhopper/1.0/boards"`. |
 Interpreting the CFD:
 - **Widening "In Progress" band** — WIP is accumulating, throughput is slower than input
 - **Flat "Done" band** — work is not being completed
@@ -818,8 +842,9 @@ PLAT-4516 | david.lee | 3 points | Done
 ## Exporting Data
 
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 # Export issues to CSV via REST API
-curl -u user:token -G \
+curl -u user -G \
   "https://your-instance.atlassian.net/rest/api/2/search" \
   --data-urlencode 'jql=project = PLAT AND sprint in closedSprints()' \
   --data-urlencode 'fields=summary,assignee,status,story_points,resolutiondate' \
@@ -870,7 +895,7 @@ curl -u user:token -G \
     | Error | Fix |
     |---|---|
     | `curl: (401) Unauthorized` | Verify your Jira username and API token are correct; generate a new token at https://id.atlassian.com/manage-profile/security/api-tokens if expired. |
-    | `jq: error (at <stdin>:1): Cannot index number with string "fields"` | The custom field ID `customfield_10016` may not exist in your instance; run `curl -u user:token "https://your-instance.atlassian.net/rest/api/2/field" | jq '.[] | select(.name=="Story Points")'` to find the correct field ID. |
+    | `jq: error (at <stdin>:1): Cannot index number with string "fields"` | The custom field ID `customfield_10016` may not exist in your instance; run `curl -u user "https://your-instance.atlassian.net/rest/api/2/field" | jq '.[] | select(.name=="Story Points")'` to find the correct field ID. |
     | `curl: (400) Bad Request` | Ensure the JQL syntax is valid by testing it in the Jira UI search bar first, and verify the instance URL matches your Jira domain exactly. |
 | Report | Location in Jira | Frequency |
 |--------|-----------------|-----------|

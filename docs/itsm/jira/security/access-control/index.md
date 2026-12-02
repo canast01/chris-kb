@@ -45,27 +45,31 @@ Project Roles define positions within a project (Developer, QA, PM). Users and g
 | Service Desk Team | SD agents | Service Management specific |
 
 ```bash
+read -rsp 'admin password or API token: ' PW; echo   # typed, not saved in shell history
+# api = curl with the password sent through a curl config, not the command line
+api() { curl -s -K <(printf 'user = "admin:%s"\n' "$PW") "$@"; }
 # List all project roles in an instance
-curl -u "admin:TOKEN" \
+api \
   "https://jira.corp.example.com/rest/api/2/role" | jq '.[].name'
 
 # Get role members for a specific project
-curl -u "admin:TOKEN" \
+api \
   "https://jira.corp.example.com/rest/api/2/project/{projectKey}/role/{roleId}"
 
 # Add a user to a project role
-curl -u "admin:TOKEN" \
+api \
   -H "Content-Type: application/json" \
   -X POST \
   "https://jira.corp.example.com/rest/api/2/project/{projectKey}/role/{roleId}" \
   -d '{"user": ["jsmith"]}'
 
 # Add a group to a project role
-curl -u "admin:TOKEN" \
+api \
   -H "Content-Type: application/json" \
   -X POST \
   "https://jira.corp.example.com/rest/api/2/project/{projectKey}/role/{roleId}" \
   -d '{"group": ["jira-developers"]}'
+unset PW
 ```
 
 
@@ -124,8 +128,9 @@ Issue security schemes restrict which users can view specific issues — used fo
 | Restricted | Reporter + Assignee + PM only | Confidential investigations |
 
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 # Create an issue security scheme
-curl -u "admin:TOKEN" \
+curl -u admin \
   -H "Content-Type: application/json" \
   -X POST \
   "https://jira.corp.example.com/rest/api/2/issuesecurityschemes" \
@@ -146,7 +151,7 @@ curl -u "admin:TOKEN" \
   }'
 
 # List existing security schemes
-curl -u "admin:TOKEN" \
+curl -u admin \
   "https://jira.corp.example.com/rest/api/2/issuesecurityschemes" | jq '.'
 ```
 
@@ -203,21 +208,25 @@ Maintain AD/LDAP group synchronisation as the source of truth. Avoid manually ad
 ![Jira — Access Control — Diagram](../../../../assets/itsm-jira-security-access-control-diagram.svg)
 
 ```bash
+read -rsp 'admin password or API token: ' PW; echo   # typed, not saved in shell history
+# api = curl with the password sent through a curl config, not the command line
+api() { curl -s -K <(printf 'user = "admin:%s"\n' "$PW") "$@"; }
 # List group members
-curl -u "admin:TOKEN" \
+api \
   "https://jira.corp.example.com/rest/api/2/group/member?groupname=jira-administrators"
 
 # Add a user to a group
-curl -u "admin:TOKEN" \
+api \
   -H "Content-Type: application/json" \
   -X POST \
   "https://jira.corp.example.com/rest/api/2/group/user?groupname=jira-software-users" \
   -d '{"name": "jsmith"}'
 
 # Remove a user from a group
-curl -u "admin:TOKEN" \
+api \
   -X DELETE \
   "https://jira.corp.example.com/rest/api/2/group/user?groupname=jira-administrators&username=jsmith"
+unset PW
 ```
 
 
@@ -337,8 +346,9 @@ Jira Automation settings → Audit log → View all rule executions
 Administration → Application Links — controls OAuth between Jira and Confluence, Bitbucket, Bamboo.
 
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 # List application links
-curl -u "admin:TOKEN" \
+curl -u admin \
   "https://jira.corp.example.com/rest/applinks/1.0/applicationlink" | jq '.'
 ```
 

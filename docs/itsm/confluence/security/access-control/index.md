@@ -58,8 +58,9 @@ or_via_api -> resources: access
 ---
 
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 ## Audit space permissions via REST API
-curl -u admin:password \
+curl -u admin \
   "https://confluence.example.local/rest/api/space/INFRA/permission" \
   | python3 -m json.tool
 ```
@@ -75,13 +76,14 @@ Avoid over-restricting individual pages — it creates maintenance overhead.
 Prefer separate restricted spaces for consistently sensitive content.
 ```
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 ## Check if any spaces allow anonymous access via REST API
-curl -u admin:password \
+curl -u admin \
   "https://confluence.example.local/rest/api/space?limit=50" \
   | python3 -m json.tool | grep "key"
 
 ## Then for each space key, check for anonymous permissions:
-curl -u admin:password \
+curl -u admin \
   "https://confluence.example.local/rest/api/space/SPACKEY/permission" \
   | python3 -m json.tool | grep -A5 "anonymous"
 ```
@@ -95,11 +97,12 @@ AD Group Design for Confluence:
 These AD groups are managed in Active Directory; membership synced to Confluence via LDAP.
 ```
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 ## Trigger manual LDAP sync (Confluence admin)
 ## Administration > User Directories > Synchronise
 
 ## Or via API
-curl -u admin:password -X PUT \
+curl -u admin -X PUT \
   "https://confluence.example.local/rest/api/user-directory/1/sync" \
   -H "Content-Type: application/json"
 ```
@@ -112,16 +115,17 @@ curl -u admin:password -X PUT \
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"errorMessages":["User is not authenticated"],"statusCode":401}` | Verify admin credentials are correct and base64-encoded properly; use `curl -u admin:password` with actual credentials or `-H "Authorization: Basic $(echo -n 'admin:password' | base64)"`. |
+    | `{"errorMessages":["User is not authenticated"],"statusCode":401}` | Verify admin credentials are correct; use `curl -u admin` with actual credentials or `-u admin`. |
     | `{"errorMessages":["Directory with id 1 not found"],"statusCode":404}` | Check the correct directory ID by querying `GET /rest/api/user-directory` first to list all configured directories. |
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 ## List System Administrators
-curl -u admin:password \
+curl -u admin \
   "https://confluence.example.local/rest/api/group/confluence-administrators/member?limit=200" \
   | python3 -m json.tool | grep "username"
 
 ## List users with Create Space permission
-curl -u admin:password \
+curl -u admin \
   "https://confluence.example.local/rest/api/group/confluence-space-creators/member?limit=200" \
   | python3 -m json.tool | grep "username"
 ```
@@ -145,11 +149,12 @@ curl -u admin:password \
     | `jq: command not found` | Install `jq` package (`apt-get install jq` or `yum install jq`) and pipe to `jq '.members[].username'` instead of using `python3 -m json.tool | grep`. |
     | `401 Unauthorized` | Verify the admin credentials are correct and the user has API access enabled in Confluence user permissions. |
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 ## Confluence audit log records permission changes, space creation, and admin actions
 ## Administration > Audit Log > Filter by category: Permissions
 
 ## Via REST API — filter for permission-related audit events
-curl -u admin:password \
+curl -u admin \
   "https://confluence.example.local/rest/api/audit?limit=100" \
   | python3 -m json.tool | grep -B2 -A5 "permission"
 

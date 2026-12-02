@@ -337,6 +337,7 @@ remote: HTTP Basic: Access denied
 fatal: Authentication failed for 'https://gitlab.example.com/org/repo.git'
 ```
 ```bash
+# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 # Check which credential store is active
 git config --global credential.helper
 
@@ -347,7 +348,7 @@ host=github.com
 EOF
 
 # Test authentication
-curl -sf -u username:TOKEN https://api.github.com/user | jq .login
+curl -sf -u username https://api.github.com/user | jq .login
 ```
 
 ```text title="Expected output"
