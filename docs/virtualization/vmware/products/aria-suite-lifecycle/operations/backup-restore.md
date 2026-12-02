@@ -113,24 +113,27 @@ total size is 4,421,834,156  speedup is 1.00
 The LCM API can export environment inventory, which documents deployed product configurations for rebuild reference.
 
 ```bash
+CA=/path/to/lcm-prod-01-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Authenticate
-TOKEN=$(curl -sk -X POST "https://lcm-prod-01.example.local/lcm/authz/api/v2/login" \
+read -rsp 'admin@local password: ' PW; echo   # typed, not saved in shell history or the command line
+TOKEN=$(curl -s --cacert "$CA" -X POST "https://lcm-prod-01.example.local/lcm/authz/api/v2/login" \
   -H "Content-Type: application/json" \
-  -d '{"username":"admin@local","password":"<password>"}' | jq -r '.token')
+  --data @<(printf '{"username":"admin@local","password":"%s"}' "$PW") | jq -r '.token')
+unset PW
 
 # List all environments
-curl -sk -H "x-xenon-auth-token: $TOKEN" \
+curl -s --cacert "$CA" -H "x-xenon-auth-token: $TOKEN" \
   "https://lcm-prod-01.example.local/lcm/lcmservice/api/v2/environments" | \
   jq '.' > lcm-environments-$(date +%Y%m%d).json
 
 # Export a specific environment (replace <env-id> with actual ID)
 ENV_ID="<env-id>"
-curl -sk -H "x-xenon-auth-token: $TOKEN" \
+curl -s --cacert "$CA" -H "x-xenon-auth-token: $TOKEN" \
   "https://lcm-prod-01.example.local/lcm/lcmservice/api/v2/environments/$ENV_ID" | \
   jq '.' > lcm-env-${ENV_ID}-$(date +%Y%m%d).json
 
 # Export Locker certificate inventory (metadata only — not private keys)
-curl -sk -H "x-xenon-auth-token: $TOKEN" \
+curl -s --cacert "$CA" -H "x-xenon-auth-token: $TOKEN" \
   "https://lcm-prod-01.example.local/lcm/locker/api/v2/certificates" | \
   jq '.' > lcm-locker-certs-$(date +%Y%m%d).json
 ```

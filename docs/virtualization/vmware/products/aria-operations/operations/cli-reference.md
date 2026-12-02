@@ -281,17 +281,20 @@ vmware-nginx       	0:off	1:off	2:on	3:on	4:on	5:on	6:off
 Base URL: `https://<aria-ops-fqdn>/suite-api/api`
 
 ```bash
+CA=/path/to/aria-ops-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Authenticate and get token
-curl -sk -X POST "https://<aria-ops>/suite-api/api/auth/token/acquire" \
+read -rsp 'admin password: ' PW; echo   # typed, not saved in shell history or the command line
+curl -s --cacert "$CA" -X POST "https://<aria-ops>/suite-api/api/auth/token/acquire" \
   -H "Content-Type: application/json" \
-  -d '{"username":"admin","authSource":"LOCAL","password":"<password>"}' | jq .
+  --data @<(printf '{"username":"admin","authSource":"LOCAL","password":"%s"}' "$PW") | jq .
+unset PW
 
 # List resources
-curl -sk -H "Authorization: vRealizeOpsToken <token>" \
+curl -s --cacert "$CA" -H "Authorization: vRealizeOpsToken <token>" \
   "https://<aria-ops>/suite-api/api/resources" | jq .
 
 # Get all active alerts
-curl -sk -H "Authorization: vRealizeOpsToken <token>" \
+curl -s --cacert "$CA" -H "Authorization: vRealizeOpsToken <token>" \
   "https://<aria-ops>/suite-api/api/alerts?activeOnly=true" | jq .
 ```
 
@@ -364,7 +367,7 @@ curl -sk -H "Authorization: vRealizeOpsToken <token>" \
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: parse error: Invalid JSON at line 1` | Verify the API endpoint URL is correct and the Aria Operations service is running; check response with `curl -sk ... | head -20` to see actual content. |
+    | `jq: parse error: Invalid JSON at line 1` | Verify the API endpoint URL is correct and the Aria Operations service is running; check response with `curl -s --cacert "$CA" ... | head -20` to see actual content. |
     | `{"error":"Invalid token or token expired"}` | Re-authenticate to get a fresh token using the first curl command and update the Authorization header with the new token value. |
 ---
 

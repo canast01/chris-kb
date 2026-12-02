@@ -30,11 +30,14 @@ Aria Automation delegates all authentication to **Workspace ONE Access (VIDM)**.
 **Acquire a token (AD user):**
 
 ```bash
-TOKEN=$(curl -sk -X POST \
+CA=/path/to/vra-prod-01-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+read -rsp 'svc.vra@corp.local password: ' PW; echo   # typed, not saved in shell history or the command line
+TOKEN=$(curl -s --cacert "$CA" -X POST \
   "https://vra-prod-01.example.local/csp/gateway/am/api/login" \
   -H "Content-Type: application/json" \
-  -d '{"username":"svc.vra@corp.local","password":"<password>","domain":"corp.local"}' | \
+  --data @<(printf '{"username":"svc.vra@corp.local","password":"%s","domain":"corp.local"}' "$PW") | \
   jq -r '.token')
+unset PW
 ```
 
 
@@ -46,17 +49,20 @@ eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzdmMudnJhQGNvcnAubG9jYWwiLCJpc3M
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: error (at <stdin>:1): Cannot index null with string "token"` | Verify credentials are correct and the CSP gateway is responding; check the actual response with `curl -sk ... | jq '.'` to see the error message. |
+    | `jq: error (at <stdin>:1): Cannot index null with string "token"` | Verify credentials are correct and the CSP gateway is responding; check the actual response with `curl -s --cacert "$CA" ... | jq '.'` to see the error message. |
     | `command not found: jq` | Install jq with `apt-get install jq` (Debian/Ubuntu) or `yum install jq` (RHEL/CentOS). |
 **Token validity:** 8 hours by default. For long-running scripts, implement token refresh logic:
 
 ```bash
+CA=/path/to/vra-prod-01-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Refresh token before expiry (every 7 hours)
-TOKEN=$(curl -sk -X POST \
+read -rsp 'svc-vra-api password: ' PW; echo   # typed, not saved in shell history or the command line
+TOKEN=$(curl -s --cacert "$CA" -X POST \
   "https://vra-prod-01.example.local/csp/gateway/am/api/login" \
   -H "Content-Type: application/json" \
-  -d '{"username":"svc-vra-api","password":"<password>","domain":"System Domain"}' | \
+  --data @<(printf '{"username":"svc-vra-api","password":"%s","domain":"System Domain"}' "$PW") | \
   jq -r '.token')
+unset PW
 ```
 
 

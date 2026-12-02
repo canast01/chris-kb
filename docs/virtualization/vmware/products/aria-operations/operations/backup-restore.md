@@ -74,18 +74,21 @@ Backup Status:
     | `Error: Backup location 'backup-s3-prod' not found or inaccessible` | Verify the backup location ID exists in the UI under Administration > Backup and the credentials are still valid. |
     | `Error: Insufficient disk space for backup staging (required: 250GB, available: 45GB)` | Increase available storage on the Aria Operations appliance or configure a remote staging location before retrying. |
 ```bash
+CA=/path/to/vrops-prod-01-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 ## Authenticate
-TOKEN=$(curl -sk -X POST "https://vrops-prod-01.example.local/suite-api/api/auth/token/acquire" \
+read -rsp 'admin password: ' PW; echo   # typed, not saved in shell history or the command line
+TOKEN=$(curl -s --cacert "$CA" -X POST "https://vrops-prod-01.example.local/suite-api/api/auth/token/acquire" \
   -H "Content-Type: application/json" \
-  -d '{"username":"admin","password":"<password>","authSource":"Local"}' | \
+  --data @<(printf '{"username":"admin","password":"%s","authSource":"Local"}' "$PW") | \
   jq -r '.token')
+unset PW
 
 ## List backup configurations
-curl -sk -H "Authorization: vRealizeOpsToken $TOKEN" \
+curl -s --cacert "$CA" -H "Authorization: vRealizeOpsToken $TOKEN" \
   "https://vrops-prod-01.example.local/suite-api/api/backups" | jq '.'
 
 ## Trigger an immediate backup
-curl -sk -X POST -H "Authorization: vRealizeOpsToken $TOKEN" \
+curl -s --cacert "$CA" -X POST -H "Authorization: vRealizeOpsToken $TOKEN" \
   "https://vrops-prod-01.example.local/suite-api/api/backups/<backup-config-id>/actions/backup" | \
   jq '.'
 ```

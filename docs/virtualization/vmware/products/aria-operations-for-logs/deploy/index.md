@@ -195,8 +195,10 @@ Setup wizard → Deployment Type: Join Cluster
 ```
 
 ```bash
+CA=/path/to/vrli-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # From master — confirm all nodes joined and active
-curl -sk -u 'admin:<password>' \
+curl -s --cacert "$CA" -u admin \
   "https://vrli-master.example.local/api/v2/cluster/nodes" | \
   jq '.nodes[] | {hostname: .hostname, state: .state, role: .role}'
 # Expected: all nodes state: ACTIVE
@@ -231,7 +233,7 @@ curl -sk -u 'admin:<password>' \
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: parse error: Invalid JSON text at line 1` | Verify the API endpoint is correct and the cluster service is fully started; check `systemctl status aria-ops-logs` on the master node. |
-    | `401 Unauthorized` | Confirm the admin password is correct and URL-encoded if it contains special characters; test with `curl -sk -u 'admin:password' https://vrli-master.example.local/api/v2/cluster/nodes`. |
+    | `401 Unauthorized` | Confirm the admin password is correct; test with `curl -s --cacert "$CA" -u admin https://vrli-master.example.local/api/v2/cluster/nodes`. |
 Configure VIP for HA (if using a load balancer):
 
 ```text
@@ -385,8 +387,10 @@ Filesystem              Size    Used    Available   Use%
     | `MISSING_SHARDS detected on vrli-node-2.example.local` | Run `li-admin cluster repair` and wait for shard rebalancing to complete before proceeding. |
     | `/storage/core usage: 87%` | Increase storage capacity or implement log retention policies to reduce disk usage below 80%. |
 ```bash
+CA=/path/to/vrli-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Confirm version and node health via API
-curl -sk -u 'admin:<password>' \
+curl -s --cacert "$CA" -u admin \
   "https://vrli-master.example.local/api/v2/cluster/nodes" | \
   jq '.nodes[] | {hostname: .hostname, state: .state, version: .version}'
 # Expected: all nodes state ACTIVE, versions identical
@@ -416,7 +420,7 @@ curl -sk -u 'admin:<password>' \
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: parse error: Invalid JSON text at line 1` | Verify the API endpoint is correct and the vRLI service is fully started; check logs with `tail -f /var/log/aria/vrli/api.log`. |
-    | `curl: (401) Unauthorized` | Confirm the admin password is correct and URL-encoded if it contains special characters; test with `curl -sk -u 'admin:password' https://vrli-master.example.local/api/v2/system/info`. |
+    | `curl: (401) Unauthorized` | Confirm the admin password is correct; test with `curl -s --cacert "$CA" -u admin https://vrli-master.example.local/api/v2/system/info`. |
 | Check | Command / Location | Expected |
 |---|---|---|
 | All nodes Active | `li-admin cluster` | All nodes: ACTIVE, no missing shards |

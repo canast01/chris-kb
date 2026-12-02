@@ -31,7 +31,9 @@ VCF Daily Health Check — Coverage Map
 
 1. **SDDC Manager service health** — query the system health API and review the JSON output for any non-OK status:
    ```bash
-   curl -sk -u 'admin@local:password' https://sddc-manager/v1/system/health | python3 -m json.tool
+   CA=/path/to/sddc-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+   # curl asks for the password (-u with a user name only), so it stays out of the command and history
+   curl -s --cacert "$CA" -u admin@local https://sddc-manager/v1/system/health | python3 -m json.tool
    ```
 2. **Domain health overview** — SDDC Manager UI → Dashboard → confirm all domains show green status across vCenter, NSX, and vSAN.
 3. **Password status** — check this in SDDC Manager. **Don't show, copy or export passwords.** If anything is missing, failed or unclear, don't start a password change. Contact the VMware team.
@@ -41,7 +43,9 @@ VCF Daily Health Check — Coverage Map
 7. **Commissioned hosts in free pool** — SDDC Manager → Inventory → Hosts → count Unassigned hosts; alert if free pool is empty (no capacity for domain expansion).
 8. **NSX manager cluster status** — verify all NSX manager nodes are online and cluster is stable:
    ```bash
-   curl -sk -u 'admin:password' https://<nsx>/api/v1/cluster/status
+   CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+   # curl asks for the password (-u with a user name only), so it stays out of the command and history
+   curl -s --cacert "$CA" -u admin https://<nsx>/api/v1/cluster/status
    ```
 9. **vSAN health across all domains** — for each workload domain: vCenter → Cluster → Monitor → vSAN Health → confirm no red or yellow alerts.
 10. **SDDC Manager audit log review** — scan recent audit entries for unexpected API calls, failed logins, or credential changes:
@@ -148,7 +152,9 @@ Jan 17 15:02:15 sddc-manager systemd[1]: Stopped VCF Operations
 2. **Per-domain component check**: click the domain → review the **Components** tab → vCenter, ESXi hosts, vSAN cluster, and NSX segment must all show healthy
 3. **API-based domain status query**:
    ```bash
-   curl -sk -u admin:<password> \
+   CA=/path/to/sddc-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+   # curl asks for the password (-u with a user name only), so it stays out of the command and history
+   curl -s --cacert "$CA" -u admin \
      https://sddc-manager.example.com/v1/domains | \
      python3 -m json.tool | grep -E '"name"|"status"'
    # Expected: "status": "SUCCEEDED" for every domain
@@ -164,8 +170,10 @@ Jan 17 15:02:15 sddc-manager systemd[1]: Stopped VCF Operations
 Hosts not assigned to a domain (free pool) provide capacity for domain expansion. Hosts in a failed state block commissioning.
 
 ```bash
+CA=/path/to/sddc-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Query all hosts and their assignment status
-curl -sk -u admin:<password> \
+curl -s --cacert "$CA" -u admin \
   https://sddc-manager.example.com/v1/hosts | \
   python3 -m json.tool | grep -E '"fqdn"|"status"'
 # Expected statuses:
@@ -197,7 +205,7 @@ curl -sk -u admin:<password> \
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (7) Failed to connect to sddc-manager.example.com port 443: Connection refused` | Verify the SDDC Manager hostname/IP is correct and the appliance is running; check network connectivity with `ping` or `nc -zv`. |
-    | `jq: parse error: Invalid JSON at line 1` | Ensure the API endpoint is correct and the SDDC Manager is responding; test with `curl -sk -u admin:<password> https://sddc-manager.example.com/v1/hosts` without piping to confirm valid JSON output. |
+    | `jq: parse error: Invalid JSON at line 1` | Ensure the API endpoint is correct and the SDDC Manager is responding; test with `curl -s --cacert "$CA" -u admin https://sddc-manager.example.com/v1/hosts` without piping to confirm valid JSON output. |
 UI check: SDDC Manager → **Inventory** → **Hosts** → filter by **Status: FAILED** — any results require immediate attention.
 
 For hosts in FAILED state: check ESXi connectivity (ping FQDN), verify management vmkernel adapter is up, and review SDDC Manager task logs under **Administration → Tasks**.
@@ -215,13 +223,15 @@ Expired certificates in VCF cause SSO failures, API authentication errors, and b
    - Components to check: SDDC Manager, vCenter (per domain), NSX Manager (per domain), ESXi (if externally managed)
 2. **API bulk certificate query**:
    ```bash
+   CA=/path/to/sddc-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+   # curl asks for the password (-u with a user name only), so it stays out of the command and history
    # Check vCenter certificates across all domains
-   curl -sk -u admin:<password> \
+   curl -s --cacert "$CA" -u admin \
      "https://sddc-manager.example.com/v1/certificates?resourceType=VCENTER" | \
      python3 -m json.tool | grep -E '"expirationDate"|"commonName"'
 
    # Check NSX Manager certificates
-   curl -sk -u admin:<password> \
+   curl -s --cacert "$CA" -u admin \
      "https://sddc-manager.example.com/v1/certificates?resourceType=NSX_MANAGER" | \
      python3 -m json.tool | grep -E '"expirationDate"|"commonName"'
    ```
@@ -256,15 +266,17 @@ SDDC Manager must be backed up daily; losing SDDC Manager without a backup makes
 All three NSX Manager nodes must be active and the management cluster must be stable.
 
 ```bash
+CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Query NSX manager cluster status
-curl -sk -u admin:<password> \
+curl -s --cacert "$CA" -u admin \
   https://nsx-manager.example.com/api/v1/cluster/status | \
   python3 -m json.tool | grep -E '"overall_status"|"mgmt_cluster_status"'
 # Expected: "STABLE" for both fields
 # "DEGRADED" or "UNSTABLE" = one or more NSX manager nodes are unreachable or not elected
 
 # Check individual node status
-curl -sk -u admin:<password> \
+curl -s --cacert "$CA" -u admin \
   https://nsx-manager.example.com/api/v1/cluster/nodes | \
   python3 -m json.tool | grep -E '"display_name"|"manager_role"|"connectivity_status"'
 # All nodes must show: "connectivity_status": "CONNECTED"
@@ -302,14 +314,16 @@ UI check: NSX Manager → **System** → **Overview** — the cluster health ind
 Each VCF workload domain has a dedicated vCenter; verify all are healthy.
 
 ```bash
+CA=/path/to/vcenter-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Check vCenter overall health for each domain's vCenter
-curl -sk -k -u administrator@vsphere.local:<password> \
+curl -s --cacert "$CA" -u administrator@vsphere.local \
   https://vcenter.example.com/rest/appliance/health/overall
 # Expected response: {"value":"green"}
 # "yellow" = degraded service; "red" = critical service failure
 
 # Check individual service health
-curl -sk -k -u administrator@vsphere.local:<password> \
+curl -s --cacert "$CA" -u administrator@vsphere.local \
   https://vcenter.example.com/rest/appliance/health/services | \
   python3 -m json.tool | grep -E '"name"|"health"'
 ```
@@ -342,8 +356,8 @@ curl -sk -k -u administrator@vsphere.local:<password> \
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `curl: (7) Failed to connect to vcenter.example.com port 443: Connection refused` | Verify vCenter hostname/IP is correct and the appliance management API is accessible on port 443 using `curl -sk https://vcenter.example.com/rest/appliance/health/overall`. |
-    | `jq: command not found` or `json.tool: No module named json.tool` | Install python3-json or use `jq` instead: `curl -sk -u administrator@vsphere.local:<password> https://vcenter.example.com/rest/appliance/health/services | jq '.value[] | {name, health}'`. |
+    | `curl: (7) Failed to connect to vcenter.example.com port 443: Connection refused` | Verify vCenter hostname/IP is correct and the appliance management API is accessible on port 443 using `curl -s --cacert "$CA" https://vcenter.example.com/rest/appliance/health/overall`. |
+    | `jq: command not found` or `json.tool: No module named json.tool` | Install python3-json or use `jq` instead: `curl -s --cacert "$CA" -u administrator@vsphere.local https://vcenter.example.com/rest/appliance/health/services | jq '.value[] | {name, health}'`. |
 UI check: vCenter → **Administration** → **Appliance** → **Health** — all service health indicators must be green.
 
 If vCenter shows red: SSH to the vCenter appliance → `service-control --status --all` → restart the failing service → re-check health endpoint.

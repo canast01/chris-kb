@@ -293,8 +293,10 @@ In vCenter also check **vSAN → Monitor → Skyline Health** for capacity imbal
 If network is the bottleneck, run **Path Analysis** in Aria Networks (source VM → destination VM) to identify the blocking DFW rule ID.
 
 ```bash
+CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # From NSX Manager REST API — get hit count for a specific rule
-curl -sk -u admin:<password> \
+curl -s --cacert "$CA" -u admin \
   https://<nsx-manager>/api/v1/firewall/stats/rules/<rule-id> \
   | python3 -m json.tool
 ```

@@ -156,8 +156,9 @@ RSA key ok
 If the VIDM admin password is changed externally, LCM loses its registration credentials.
 
 ```bash
+CA=/path/to/vidm-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Verify VIDM health from LCM appliance
-curl -sk https://vidm.example.local/SAAS/API/1.0/REST/system/health
+curl -s --cacert "$CA" https://vidm.example.local/SAAS/API/1.0/REST/system/health
 # If health is UP but login fails, re-register VIDM:
 ```
 
@@ -247,17 +248,20 @@ Jan 15 13:47:23 aria-lcm-prod-01 systemd[1]: vra-dsc-service.service: Failed wit
 All LCM operations are tracked as requests with full audit logs:
 
 ```bash
-TOKEN=$(curl -sk -X POST "https://lcm-prod-01.example.local/lcm/authz/api/v2/login" \
+CA=/path/to/lcm-prod-01-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+read -rsp 'admin@local password: ' PW; echo   # typed, not saved in shell history or the command line
+TOKEN=$(curl -s --cacert "$CA" -X POST "https://lcm-prod-01.example.local/lcm/authz/api/v2/login" \
   -H "Content-Type: application/json" \
-  -d '{"username":"admin@local","password":"<password>"}' | jq -r '.token')
+  --data @<(printf '{"username":"admin@local","password":"%s"}' "$PW") | jq -r '.token')
+unset PW
 
 # List last 20 requests
-curl -sk -H "x-xenon-auth-token: $TOKEN" \
+curl -s --cacert "$CA" -H "x-xenon-auth-token: $TOKEN" \
   "https://lcm-prod-01.example.local/lcm/lcmservice/api/v2/requests?size=20" | \
   jq -r '.[] | "\(.state)\t\(.requestType)\t\(.requestId)\t\(.startTime)"'
 
 # Get detail of a failed request
-curl -sk -H "x-xenon-auth-token: $TOKEN" \
+curl -s --cacert "$CA" -H "x-xenon-auth-token: $TOKEN" \
   "https://lcm-prod-01.example.local/lcm/lcmservice/api/v2/requests/<request-id>" | \
   jq '.tasks[] | {name: .taskName, state: .taskState, message: .message}'
 ```

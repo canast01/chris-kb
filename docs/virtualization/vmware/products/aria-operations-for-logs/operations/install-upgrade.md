@@ -10,8 +10,10 @@ tags:
 ![Aria Operations for Logs — Install and Upgrade](../../../../../assets/virtualization-vmware-aria-operations-for-logs-operations-in.svg)
 
 ```bash
+CA=/path/to/vrli-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # From master node — confirm all cluster members
-curl -sk -u 'admin:<password>' \
+curl -s --cacert "$CA" -u admin \
   "https://vrli-prod-01.example.local/api/v2/cluster/nodes" | \
   jq '.nodes[] | {host: .hostname, state: .state, role: .role}'
 ```
@@ -40,21 +42,26 @@ curl -sk -u 'admin:<password>' \
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: parse error: Invalid JSON text at line 1` | Confirm the API endpoint is correct and the cluster is fully initialized; check logs with `tail -f /var/log/vrli/api.log`. |
-    | `401 Unauthorized` | Verify the admin password is correct and URL-encoded if it contains special characters; test credentials with a simpler endpoint first. |
+    | `401 Unauthorized` | Verify the admin password is correct; test credentials with a simpler endpoint first. |
 ```bash
+CA=/path/to/vrli-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+read -rsp 'admin password: ' PW; echo   # typed, not saved in shell history
+# api = curl with the password sent through a curl config, not the command line
+api() { curl -s --cacert "$CA" -K <(printf 'user = "admin:%s"\n' "$PW") "$@"; }
 # Confirm version
-curl -sk -u 'admin:<password>' \
+api \
   "https://vrli-prod-01.example.local/api/v2/version" | jq '.version'
 
 # Confirm cluster health
-curl -sk -u 'admin:<password>' \
+api \
   "https://vrli-prod-01.example.local/api/v2/cluster/nodes" | \
   jq '.nodes[] | {host: .hostname, state: .state, version: .version}'
 
 # Confirm ingestion is running
-curl -sk -u 'admin:<password>' \
+api \
   "https://vrli-prod-01.example.local/api/v2/cluster/stats" | \
   jq '.eventsIngested'
+unset PW
 ```
 
 
@@ -82,7 +89,7 @@ curl -sk -u 'admin:<password>' \
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: parse error: Cannot index string with string "version"` | Verify the API endpoint is responding with valid JSON and the authentication credentials are correct; test with `curl -sk -u 'admin:<password>' "https://vrli-prod-01.example.local/api/v2/version"` alone first. |
+    | `jq: parse error: Cannot index string with string "version"` | Verify the API endpoint is responding with valid JSON and the authentication credentials are correct; test with `curl -s --cacert "$CA" -u admin "https://vrli-prod-01.example.local/api/v2/version"` alone first. |
     | `curl: (401) Unauthorized` | Confirm the admin password is correct and the user account has API access permissions in Aria Operations for Logs. |
 ## Before you begin
 

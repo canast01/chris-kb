@@ -71,11 +71,13 @@ Password requirements for local accounts:
 ## API Authentication for Automation
 
 ```bash
+CA=/path/to/vrli-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Authenticate — Aria Ops for Logs uses HTTP Basic auth; no separate token endpoint
-# All API calls use: -u 'admin:<password>' or -u 'svc-vrli-api:<password>'
+# All API calls use -u admin or -u svc-vrli-api (user name only): curl then asks for the password
 
 # Test API authentication
-curl -sk -u 'svc-vrli-api:<password>' \
+curl -s --cacert "$CA" -u svc-vrli-api \
   "https://vrli-prod-01.example.local/api/v2/version" | jq '.'
 # Expected: {"version": "8.x.y.zzz", ...}
 ```

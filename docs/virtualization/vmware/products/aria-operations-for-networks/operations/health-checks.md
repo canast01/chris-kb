@@ -26,7 +26,7 @@ Health checks for Aria Operations for Networks (vRNI) — collector connectivity
 
 Run these 8 checks in order at the start of each shift or after any infrastructure change.
 
-1. **Platform health** — `curl -sk https://<platform-vm>/api/1.0/node/details` — check the `serviceStatus` field; anything other than OK requires investigation
+1. **Platform health** — `curl -s --cacert "$CA" https://<platform-vm>/api/1.0/node/details` — check the `serviceStatus` field; anything other than OK requires investigation
 2. **Collector connectivity** — AON UI → Settings → Collectors → confirm all collectors show Connected; a disconnected collector stops flow ingestion for its segment
 3. **Data source status** — Settings → Data Sources → confirm all sources show green and that each has a recent last-synced timestamp (within 15 minutes)
 4. **IPFIX flow ingestion** — check the main dashboard flow rate; expect a non-zero flows/sec value from NSX; zero flows means IPFIX export has stopped
@@ -42,12 +42,15 @@ Run these 8 checks in order at the start of each shift or after any infrastructu
 ![Collector API Status Check](../../../../../assets/virtualization-vmware-aria-operations-fo-hc-collector-api-status-check.svg)
 
 ```bash
-TOKEN=$(curl -sk -X POST "https://aon.example.local/api/ni/auth/token" \
+CA=/path/to/aon-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+read -rsp 'admin@local password: ' PW; echo   # typed, not saved in shell history or the command line
+TOKEN=$(curl -s --cacert "$CA" -X POST "https://aon.example.local/api/ni/auth/token" \
   -H "Content-Type: application/json" \
-  -d '{"username":"admin@local","password":"PASSWORD"}' \
+  --data @<(printf '{"username":"admin@local","password":"%s"}' "$PW") \
   | python3 -c "import sys,json; print(json.load(sys.stdin)['token'])")
+unset PW
 
-curl -sk "https://aon.example.local/api/ni/collectors" \
+curl -s --cacert "$CA" "https://aon.example.local/api/ni/collectors" \
   -H "Authorization: NetworkInsight ${TOKEN}" \
   | python3 -c "
 import sys, json
@@ -73,8 +76,8 @@ collector-lab-test            ACTIVE          Last HB: 2024-01-15 14:33:01 UTC
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)` | Verify the API endpoint is correct and the Aria Operations for Networks service is running; check `curl -sk "https://aon.example.local/api/ni/health"` for service status. |
-    | `curl: (401) Unauthorized` | Confirm the admin credentials are correct and the user has API access permissions; test authentication separately with `curl -sk -X POST "https://aon.example.local/api/ni/auth/token" -H "Content-Type: application/json" -d '{"username":"admin@local","password":"PASSWORD"}'`. |
+    | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)` | Verify the API endpoint is correct and the Aria Operations for Networks service is running; check `curl -s --cacert "$CA" "https://aon.example.local/api/ni/health"` for service status. |
+    | `curl: (401) Unauthorized` | Confirm the admin credentials are correct and the user has API access permissions; test authentication separately with the sign-in request from the block above, on its own. |
 ## Flow Queries (AON Natural Language)
 
 ![Flow Queries (AON Natural Language)](../../../../../assets/virtualization-vmware-aria-operations-fo-hc-flow-queries-aon-natural-languag.svg)
@@ -324,6 +327,7 @@ reading from file /tmp/netflow-capture.pcap, link-type EN10MB (Ethernet), snapsh
 ![Automated Health Check Script](../../../../../assets/virtualization-vmware-aria-operations-fo-hc-automated-health-check-script.svg)
 
 ```bash
+CA=/path/to/aon-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 #!/bin/bash
 # aon-health-check.sh
 
@@ -331,7 +335,7 @@ PLATFORM="https://aon.example.local"
 USER="svc-monitor@local"
 PASS="PASSWORD"
 
-TOKEN=$(curl -sk -X POST "${PLATFORM}/api/ni/auth/token" \
+TOKEN=$(curl -s --cacert "$CA" -X POST "${PLATFORM}/api/ni/auth/token" \
   -H "Content-Type: application/json" \
   -d "{\"username\":\"${USER}\",\"password\":\"${PASS}\"}" \
   | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('token',''))" 2>/dev/null)
@@ -341,7 +345,7 @@ if [[ -z "$TOKEN" ]]; then
   exit 2
 fi
 
-DISCONNECTED=$(curl -sk "${PLATFORM}/api/ni/collectors" \
+DISCONNECTED=$(curl -s --cacert "$CA" "${PLATFORM}/api/ni/collectors" \
   -H "Authorization: NetworkInsight ${TOKEN}" \
   | python3 -c "
 import sys, json
@@ -366,7 +370,7 @@ OK: All collectors connected, API reachable
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `CRITICAL: Cannot authenticate to AON API` | Verify the AON platform URL, service account credentials, and network connectivity with `curl -sk https://aon.example.local/api/ni/auth/token`. |
+    | `CRITICAL: Cannot authenticate to AON API` | Verify the AON platform URL, service account credentials, and network connectivity with `curl -s --cacert "$CA" https://aon.example.local/api/ni/auth/token`. |
     | `CRITICAL: Collectors disconnected: collector-01,collector-03` | Check collector status in the AON UI, verify network connectivity between collectors and platform, and restart disconnected collectors if necessary. |
 ## Platform Resource Utilisation
 

@@ -68,11 +68,14 @@ Administration → Access Control → User Accounts → Add → Local User
 For API calls, authenticate as the service account:
 
 ```bash
-TOKEN=$(curl -sk -X POST \
+CA=/path/to/vrops-prod-01-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+read -rsp 'svc-vrops-api password: ' PW; echo   # typed, not saved in shell history or the command line
+TOKEN=$(curl -s --cacert "$CA" -X POST \
   "https://vrops-prod-01.example.local/suite-api/api/auth/token/acquire" \
   -H "Content-Type: application/json" \
-  -d '{"username":"svc-vrops-api","password":"<password>","authSource":"Local"}' | \
+  --data @<(printf '{"username":"svc-vrops-api","password":"%s","authSource":"Local"}' "$PW") | \
   jq -r '.token')
+unset PW
 ```
 
 
@@ -84,21 +87,22 @@ eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzdmMtdnJvcHMtYXBpIiwiaWF0IjoxNzA
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: parse error: Cannot index null with string "token"` | Verify credentials are correct and the API endpoint is accessible; check response with `curl -sk ... | jq '.'` to see the actual error message from vROps. |
+    | `jq: parse error: Cannot index null with string "token"` | Verify credentials are correct and the API endpoint is accessible; check response with `curl -s --cacert "$CA" ... | jq '.'` to see the actual error message from vROps. |
     | `command not found: jq` | Install jq package using `apt-get install jq` (Debian/Ubuntu) or `yum install jq` (RHEL/CentOS). |
 ---
 
 ## Reviewing Current Role Assignments
 
 ```bash
+CA=/path/to/vrops-prod-01-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # List all user accounts and their roles via API
 TOKEN=<your-token>
-curl -sk -H "Authorization: vRealizeOpsToken $TOKEN" \
+curl -s --cacert "$CA" -H "Authorization: vRealizeOpsToken $TOKEN" \
   "https://vrops-prod-01.example.local/suite-api/api/auth/userquery" | \
   jq '.users[] | {username: .username, role: .role[].name, source: .authSourceName}'
 
 # List all imported user groups
-curl -sk -H "Authorization: vRealizeOpsToken $TOKEN" \
+curl -s --cacert "$CA" -H "Authorization: vRealizeOpsToken $TOKEN" \
   "https://vrops-prod-01.example.local/suite-api/api/auth/usergroups" | \
   jq '.[] | {group: .name, role: .role[].name, source: .authSourceName}'
 ```

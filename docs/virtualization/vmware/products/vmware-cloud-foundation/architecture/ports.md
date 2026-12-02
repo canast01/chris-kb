@@ -108,20 +108,22 @@ VCF requires all ports from:
 ## Verify
 
 ```bash
+CA=/path/to/sddc-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # From admin workstation — test SDDC Manager API
-curl -sk -o /dev/null -w "%{http_code}" https://<sddc-manager-ip>/v1/sddcmanager
+curl -s -o /dev/null -w "%{http_code}" https://<sddc-manager-ip>/v1/sddcmanager
 
 # From SDDC Manager SSH — test vCenter reachability
-curl -sk -o /dev/null -w "%{http_code}" https://<vcenter-ip>/rest/com/vmware/cis/session
+curl -s -o /dev/null -w "%{http_code}" https://<vcenter-ip>/rest/com/vmware/cis/session
 
 # From SDDC Manager SSH — test NSX Manager reachability
-curl -sk -o /dev/null -w "%{http_code}" https://<nsx-manager-ip>/api/v1/cluster/status
+curl -s -o /dev/null -w "%{http_code}" https://<nsx-manager-ip>/api/v1/cluster/status
 
 # From SDDC Manager SSH — test bundle depot connectivity
-curl -sk -o /dev/null -w "%{http_code}" https://depot.vmware.com/
+curl -s -o /dev/null -w "%{http_code}" https://depot.vmware.com/
 
 # From SDDC Manager — check bundle downloads
-curl -sk -u admin:<pass> https://localhost/v1/bundles | python3 -m json.tool | grep -A2 '"status"'
+curl -s --cacert "$CA" -u admin https://localhost/v1/bundles | python3 -m json.tool | grep -A2 '"status"'
 ```
 
 

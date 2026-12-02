@@ -65,8 +65,9 @@ step_6_check_abx_action_failures -> resolution
 ## Step 2 — Check failed deployments
 
 ```bash
+CA=/path/to/vra-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # List all failed deployments
-curl -sk -H "Authorization: Bearer $TOKEN" \
+curl -s --cacert "$CA" -H "Authorization: Bearer $TOKEN" \
   "https://<vra-fqdn>/deployment/api/deployments?status=FAILED" \
   | python3 -c "
 import json,sys
@@ -77,12 +78,12 @@ for d in data.get('content', []):
 
 # Get full detail for a specific deployment
 DEPLOY_ID="<deployment-id>"
-curl -sk -H "Authorization: Bearer $TOKEN" \
+curl -s --cacert "$CA" -H "Authorization: Bearer $TOKEN" \
   "https://<vra-fqdn>/deployment/api/deployments/$DEPLOY_ID" \
   | python3 -m json.tool
 
 # Get deployment event log (full audit trail for what happened step by step)
-curl -sk -H "Authorization: Bearer $TOKEN" \
+curl -s --cacert "$CA" -H "Authorization: Bearer $TOKEN" \
   "https://<vra-fqdn>/deployment/api/deployments/$DEPLOY_ID/events" \
   | python3 -c "
 import json,sys
@@ -91,7 +92,7 @@ for e in json.load(sys.stdin).get('content', []):
 "
 
 # Filter events to only FAILED type
-curl -sk -H "Authorization: Bearer $TOKEN" \
+curl -s --cacert "$CA" -H "Authorization: Bearer $TOKEN" \
   "https://<vra-fqdn>/deployment/api/deployments/$DEPLOY_ID/events?eventTypes=FAILED" \
   | python3 -m json.tool
 ```
@@ -143,14 +144,15 @@ legacy-app-test | FAILED | Blueprint validation failed: missing required input '
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: command not found` | Install python3-json or use `python3 -m json.tool` instead of piping to jq for JSON formatting. |
-    | `Authorization: Bearer $TOKEN: command not found` | Ensure `$TOKEN` variable is set by running `TOKEN=$(curl -sk -u admin:password "https://<vra-fqdn>/iaas/api/login" | grep -o '"token":"[^"]*' | cut -d'"' -f4)` first. |
+    | `Authorization: Bearer $TOKEN: command not found` | Ensure `$TOKEN` variable is set by running `TOKEN=$(curl -s --cacert "$CA" -u admin "https://<vra-fqdn>/iaas/api/login" | grep -o '"token":"[^"]*' | cut -d'"' -f4)` first. |
 ---
 
 ## Step 3 — Check catalog request status
 
 ```bash
+CA=/path/to/vra-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # List failed catalog requests
-curl -sk -H "Authorization: Bearer $TOKEN" \
+curl -s --cacert "$CA" -H "Authorization: Bearer $TOKEN" \
   "https://<vra-fqdn>/catalog/api/requests?requestState=FAILED&size=20" \
   | python3 -c "
 import json,sys
@@ -159,12 +161,12 @@ for r in json.load(sys.stdin).get('content', []):
 "
 
 # Get full detail for a specific request
-curl -sk -H "Authorization: Bearer $TOKEN" \
+curl -s --cacert "$CA" -H "Authorization: Bearer $TOKEN" \
   "https://<vra-fqdn>/catalog/api/requests/<request-id>" \
   | python3 -m json.tool
 
 # Get request event log
-curl -sk -H "Authorization: Bearer $TOKEN" \
+curl -s --cacert "$CA" -H "Authorization: Bearer $TOKEN" \
   "https://<vra-fqdn>/catalog/api/requests/<request-id>/events" \
   | python3 -m json.tool
 ```
@@ -353,6 +355,7 @@ vcac=# \q
 ## Step 6 — Check ABX action failures
 
 ```bash
+CA=/path/to/vra-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Via vRA UI (most informative for ABX):
 # Navigate to: Extensibility → Action Runs
 # Filter by: Status = Failed; sort by Most Recent
@@ -360,7 +363,7 @@ vcac=# \q
 # Look at: stdout, stderr, exit code, and inputs passed to the action
 
 # Via API — list recent ABX action runs
-curl -sk -H "Authorization: Bearer $TOKEN" \
+curl -s --cacert "$CA" -H "Authorization: Bearer $TOKEN" \
   "https://<vra-fqdn>/abx/api/resources/action-runs?page=0&size=20&status=FAILED" \
   | python3 -c "
 import json,sys
@@ -369,7 +372,7 @@ for r in json.load(sys.stdin).get('content', []):
 "
 
 # Get detail for a specific action run
-curl -sk -H "Authorization: Bearer $TOKEN" \
+curl -s --cacert "$CA" -H "Authorization: Bearer $TOKEN" \
   "https://<vra-fqdn>/abx/api/resources/action-runs/<run-id>" \
   | python3 -m json.tool
 ```
@@ -405,7 +408,7 @@ post-deployment-webhook | FAILED | Connection refused to https://webhook.example
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: command not found` | Install `jq` with `apt-get install jq` or `yum install jq`, or use the Python JSON parser shown in the example instead. |
-    | `Authorization: Bearer $TOKEN: command not found` | Ensure `$TOKEN` is set by running `TOKEN=$(curl -sk ... /api/login)` first, or use explicit token value in quotes. |
+    | `Authorization: Bearer $TOKEN: command not found` | Ensure `$TOKEN` is set by running `TOKEN=$(curl -s --cacert "$CA" ... /api/login)` first, or use explicit token value in quotes. |
 ---
 
 ## Step 7 — Collect support bundle

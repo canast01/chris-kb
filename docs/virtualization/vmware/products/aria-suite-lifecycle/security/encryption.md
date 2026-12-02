@@ -47,12 +47,13 @@ Paste:
 **Via API:**
 
 ```bash
+CA=/path/to/lcm-prod-01-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Read PEM files and escape newlines for JSON payload
 CERT=$(awk '{printf "%s\\n", $0}' leaf.pem)
 KEY=$(awk '{printf "%s\\n", $0}' private.key)
 CHAIN=$(awk '{printf "%s\\n", $0}' chain.pem)
 
-curl -sk -X POST -H "x-xenon-auth-token: $TOKEN" \
+curl -s --cacert "$CA" -X POST -H "x-xenon-auth-token: $TOKEN" \
   -H "Content-Type: application/json" \
   "https://lcm-prod-01.example.local/lcm/locker/api/v2/certificates/import" \
   -d "{
@@ -184,16 +185,19 @@ issuer=CN=Example Corp Internal CA,O=Example Corp,C=US
 Passwords stored in the Locker (service account credentials, vCenter passwords, etc.) are encrypted using the Locker Master Password. They are never returned in plain text via the API — only the alias and username are readable.
 
 ```bash
+CA=/path/to/lcm-prod-01-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # List stored passwords (alias and username only — not the values)
-curl -sk -H "x-xenon-auth-token: $TOKEN" \
+curl -s --cacert "$CA" -H "x-xenon-auth-token: $TOKEN" \
   "https://lcm-prod-01.example.local/lcm/locker/api/v2/passwords" | \
   jq '.passwords[] | {alias: .alias, username: .userName, description: .description}'
 
 # Update a stored password (when the source password changes)
-curl -sk -X PUT -H "x-xenon-auth-token: $TOKEN" \
+read -rsp '<username> password: ' PW; echo   # typed, not saved in shell history or the command line
+curl -s --cacert "$CA" -X PUT -H "x-xenon-auth-token: $TOKEN" \
   -H "Content-Type: application/json" \
   "https://lcm-prod-01.example.local/lcm/locker/api/v2/passwords/<password-id>" \
-  -d '{"alias": "<alias>", "userName": "<username>", "password": "<new-password>"}'
+  --data @<(printf '{"alias": "<alias>", "userName": "<username>", "password": "%s"}' "$PW")
+unset PW
 ```
 
 
@@ -229,7 +233,7 @@ curl -sk -X PUT -H "x-xenon-auth-token: $TOKEN" \
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: error (at <stdin>:1): Cannot index null with string "passwords"` | Verify `$TOKEN` is set and valid by running `echo $TOKEN` and confirm the LCM API endpoint is reachable with `curl -sk https://lcm-prod-01.example.local/lcm/locker/api/v2/passwords -H "x-xenon-auth-token: $TOKEN"`. |
+    | `jq: error (at <stdin>:1): Cannot index null with string "passwords"` | Verify `$TOKEN` is set and valid by running `echo $TOKEN` and confirm the LCM API endpoint is reachable with `curl -s --cacert "$CA" https://lcm-prod-01.example.local/lcm/locker/api/v2/passwords -H "x-xenon-auth-token: $TOKEN"`. |
 After updating a Locker password, re-validate any product integrations that use the credential (vCenter cloud accounts in Aria Automation, adapter credentials in Aria Operations, etc.).
 
 ---

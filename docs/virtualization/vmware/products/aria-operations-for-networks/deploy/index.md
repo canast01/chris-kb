@@ -136,8 +136,9 @@ Power on the VM. First boot initialises cassandra, kafka, elasticsearch, and ngi
 ### Verify Platform Is Ready
 
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 # HTTPS reachable
-curl -sk https://aon-platform.example.local -o /dev/null -w "HTTP %{http_code}\n"
+curl -s https://aon-platform.example.local -o /dev/null -w "HTTP %{http_code}\n"
 # Expected: HTTP 200
 
 # Services running on platform VM
@@ -211,17 +212,20 @@ The Collector auto-registers on first boot using the platform FQDN and shared se
 Admin → Infrastructure → Proxies — the new collector should appear within 5 minutes.
 
 ```bash
+CA=/path/to/aon-platform-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Verify collector service on collector VM
 ssh ubuntu@aon-collector-dc1.example.local
 sudo systemctl status vrni-collector
 
 # Verify collector registered via API
-TOKEN=$(curl -sk -X POST "https://aon-platform.example.local/api/ni/auth/token" \
+read -rsp 'admin@local password: ' PW; echo   # typed, not saved in shell history or the command line
+TOKEN=$(curl -s --cacert "$CA" -X POST "https://aon-platform.example.local/api/ni/auth/token" \
   -H "Content-Type: application/json" \
-  -d '{"username":"admin@local","password":"PASSWORD"}' \
+  --data @<(printf '{"username":"admin@local","password":"%s"}' "$PW") \
   | python3 -c "import sys,json; print(json.load(sys.stdin)['token'])")
+unset PW
 
-curl -sk "https://aon-platform.example.local/api/ni/collectors" \
+curl -s --cacert "$CA" "https://aon-platform.example.local/api/ni/collectors" \
   -H "Authorization: NetworkInsight ${TOKEN}" \
   | python3 -c "import sys,json; [print(c.get('nickname'), c.get('status')) for c in json.load(sys.stdin).get('results',[])]"
 ```
@@ -305,7 +309,8 @@ Physical topology appears in the network map after the first SNMP poll cycle (~5
 ### Verify Data Source Health
 
 ```bash
-curl -sk "https://aon-platform.example.local/api/ni/data-sources" \
+CA=/path/to/aon-platform-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+curl -s --cacert "$CA" "https://aon-platform.example.local/api/ni/data-sources" \
   -H "Authorization: NetworkInsight ${TOKEN}" \
   | python3 -c "import sys,json; [print(ds.get('alias'), ds.get('status')) for ds in json.load(sys.stdin).get('results',[])]"
 # All sources should report: ENABLED
@@ -325,7 +330,7 @@ Arista-Switch-Core ENABLED
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (7) Failed to connect to aon-platform.example.local port 443: Connection refused` | Verify the AON platform hostname/IP is correct, the service is running (`systemctl status aria-operations-networks`), and network connectivity exists to port 443. |
-    | `KeyError: 'results'` | Confirm the API token in `${TOKEN}` is valid and has data-source read permissions by testing with `curl -sk "https://aon-platform.example.local/api/ni/data-sources" -H "Authorization: NetworkInsight ${TOKEN}"` directly. |
+    | `KeyError: 'results'` | Confirm the API token in `${TOKEN}` is valid and has data-source read permissions by testing with `curl -s --cacert "$CA" "https://aon-platform.example.local/api/ni/data-sources" -H "Authorization: NetworkInsight ${TOKEN}"` directly. |
 ---
 
 ## Phase 5 — IPFIX Flow Collection

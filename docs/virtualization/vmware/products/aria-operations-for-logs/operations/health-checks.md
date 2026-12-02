@@ -26,7 +26,7 @@ Health checks for Aria Operations for Logs — cluster node status, disk and ing
 
 Run these 8 checks in order at the start of each shift or after any infrastructure change.
 
-1. **Master node health** — `curl -sk -u 'admin:<password>' https://<log-insight-fqdn>/api/v2/cluster/nodes` — confirm all nodes return `"state": "ACTIVE"`
+1. **Master node health** — `curl -s --cacert "$CA" -u admin https://<log-insight-fqdn>/api/v2/cluster/nodes` — confirm all nodes return `"state": "ACTIVE"`
 2. **Ingestion rate** — Admin → System Monitor → confirm events/sec is within the expected baseline range; a drop to zero means sources have stopped sending
 3. **Disk usage** — Admin → System Monitor → Storage → confirm no partition is above 80% used; the hot partition at `/storage/var/loginsight/` fills fastest
 4. **Agent connectivity** — Admin → Agents → confirm all expected agents show Connected and have a recent last-seen timestamp
@@ -42,8 +42,10 @@ Run these 8 checks in order at the start of each shift or after any infrastructu
 ![Cluster Node Status Commands](../../../../../assets/virtualization-vmware-aria-operations-fo-hc-cluster-node-status-commands.svg)
 
 ```bash
+CA=/path/to/vrli-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Check all cluster nodes via API
-curl -sk -u 'admin:<password>' \
+curl -s --cacert "$CA" -u admin \
   "https://vrli-prod-01.example.local/api/v2/cluster/nodes" | \
   jq '.nodes[] | {host: .hostname, state: .state, role: .role, version: .version}'
 # Expected: all nodes state = "ACTIVE"
@@ -75,15 +77,17 @@ curl -sk -u 'admin:<password>' \
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: parse error: Invalid JSON text at line 1` | Verify the API endpoint is correct and the vRLI service is running; test with `curl -sk -u 'admin:<password>' "https://vrli-prod-01.example.local/api/v2/cluster/nodes"` without piping to jq first. |
+    | `jq: parse error: Invalid JSON text at line 1` | Verify the API endpoint is correct and the vRLI service is running; test with `curl -s --cacert "$CA" -u admin "https://vrli-prod-01.example.local/api/v2/cluster/nodes"` without piping to jq first. |
     | `curl: (401) Unauthorized` | Confirm the admin password is correct and the user account has API access permissions in vRLI. |
 ## Alert Configuration Commands
 
 ![Alert Configuration Commands](../../../../../assets/virtualization-vmware-aria-operations-fo-hc-alert-configuration-commands.svg)
 
 ```bash
+CA=/path/to/vrli-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Check that all alert definitions are enabled
-curl -sk -u 'admin:<password>' \
+curl -s --cacert "$CA" -u admin \
   "https://vrli-prod-01.example.local/api/v2/alerts" | \
   jq '.alerts[] | select(.enabled == false) | {name: .name, enabled: .enabled}'
 # Output should be empty — no alerts should be disabled unintentionally
@@ -97,14 +101,16 @@ curl -sk -u 'admin:<password>' \
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: parse error: Invalid JSON text at line 1` | Verify the API endpoint is correct and the vRLi service is responding; check that the credentials are valid by testing with `curl -sk -u 'admin:<password>' "https://vrli-prod-01.example.local/api/v2/alerts" | head -c 200`. |
+    | `jq: parse error: Invalid JSON text at line 1` | Verify the API endpoint is correct and the vRLi service is responding; check that the credentials are valid by testing with `curl -s --cacert "$CA" -u admin "https://vrli-prod-01.example.local/api/v2/alerts" | head -c 200`. |
 ## Ingestion and Source Activity
 
 ![Ingestion and Source Activity](../../../../../assets/virtualization-vmware-aria-operations-fo-hc-ingestion-and-source-activity.svg)
 
 ```bash
+CA=/path/to/vrli-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Via API — get unique hosts seen in the last hour
-curl -sk -u 'admin:<password>' \
+curl -s --cacert "$CA" -u admin \
   -H "Content-Type: application/json" \
   -X POST "https://vrli-prod-01.example.local/api/v2/events/ingest" \
   -d '{
@@ -176,6 +182,8 @@ WARN  [MemtablePostFlusher:1] 2024-01-15 14:26:12,678 Flushing Memtable-events@1
 ![Cluster Node Health](../../../../../assets/virtualization-vmware-aria-operations-fo-hc-cluster-node-health.svg)
 
 ```bash
+CA=/path/to/vrli-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # SSH to vRLI master node
 ssh root@<vrli-master-fqdn>
 
@@ -186,7 +194,7 @@ ssh root@<vrli-master-fqdn>
 ip addr show | grep <vrli-vip>
 
 # Verify cluster node states via API
-curl -sk -u 'admin:<password>' \
+curl -s --cacert "$CA" -u admin \
   "https://<vrli-master-fqdn>/api/v2/cluster/nodes" | \
   jq '.nodes[] | {host: .hostname, role: .role, state: .state}'
 # All nodes must return state: "ACTIVE"
@@ -204,7 +212,7 @@ Cluster Status: HEALTHY
 root@vrli-master01:~# ip addr show | grep 192.168.1.50
     inet 192.168.1.50/32 scope global secondary eth0
 
-root@vrli-master01:~# curl -sk -u 'admin:P@ssw0rd123' \
+root@vrli-master01:~# curl -s --cacert "$CA" -u admin \
 >   "https://vrli-master01.corp.local/api/v2/cluster/nodes" | \
 >   jq '.nodes[] | {host: .hostname, role: .role, state: .state}'
 {
@@ -229,7 +237,7 @@ root@vrli-master01:~# curl -sk -u 'admin:P@ssw0rd123' \
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: command not found` | Install jq with `apt-get install jq` (Debian/Ubuntu) or `yum install jq` (RHEL/CentOS), or pipe the curl output to `grep` instead. |
-    | `Authentication failed: 401 Unauthorized` | Verify the admin password is correct and URL-encoded if it contains special characters; test with `curl -sk -u 'admin:password' https://<vrli-master-fqdn>/api/v2/cluster/nodes`. |
+    | `Authentication failed: 401 Unauthorized` | Verify the admin password is correct; test with `curl -s --cacert "$CA" -u admin https://<vrli-master-fqdn>/api/v2/cluster/nodes`. |
 vRLI UI: **Administration → Cluster** — verify all nodes show **Status: Connected**. Any node in **Disconnected** or **Degraded** state must be investigated before the next change window.
 
 ---
@@ -441,11 +449,13 @@ Verify the full notification chain — query → alert firing → delivery — i
 
 **Test webhook delivery:**
 ```bash
+CA=/path/to/vrli-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Trigger test from UI
 # Administration → General → Webhooks → select channel → Send Test
 
 # Or via API
-curl -sk -X POST -u admin:<password> \
+curl -s --cacert "$CA" -X POST -u admin \
   "https://<vrli-fqdn>/api/v1/notification/channels/<channel-id>/test"
 # Confirm HTTP 200 response and verify the external endpoint received the payload
 ```
@@ -467,7 +477,7 @@ Server: nginx
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `HTTP/1.1 401 Unauthorized` | Verify the admin credentials are correct and the user has notification channel management permissions. |
-    | `HTTP/1.1 404 Not Found` | Confirm the channel ID is valid by listing channels with `curl -sk -u admin:<password> "https://<vrli-fqdn>/api/v1/notification/channels"`. |
+    | `HTTP/1.1 404 Not Found` | Confirm the channel ID is valid by listing channels with `curl -s --cacert "$CA" -u admin "https://<vrli-fqdn>/api/v1/notification/channels"`. |
 **Check alert history for gaps:**
 - vRLI UI → **Alerts** → select an alert → **Alert History** → confirm expected firing events appear; a gap > 2× the alert evaluation window indicates the alert evaluation engine may have restarted
 

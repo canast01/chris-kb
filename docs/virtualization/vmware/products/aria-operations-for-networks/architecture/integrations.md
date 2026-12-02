@@ -10,14 +10,16 @@ tags:
 ![vRNI Integrations](../../../../../assets/virtualization-vmware-aria-operations-for-networks-architect.svg)
 
 ```bash
+CA=/path/to/nsxmgr-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Verify NSX-T API connectivity from Collector VM
-curl -k -u 'svc-aon:PASSWORD' \
+curl --cacert "$CA" -u svc-aon \
   https://nsxmgr.example.local/api/v1/cluster \
   -o /dev/null -w "HTTP %{http_code}\n"
 # Expected: HTTP 200
 
 # Verify Policy API access (NSX-T 3.2+)
-curl -k -u 'svc-aon:PASSWORD' \
+curl --cacert "$CA" -u svc-aon \
   https://nsxmgr.example.local/policy/api/v1/infra/tier-0s \
   -o /dev/null -w "HTTP %{http_code}\n"
 ```
@@ -168,7 +170,9 @@ Get-VDPortgroup -VDSwitch $vds | Where-Object { $_.Name -match "^PG-(App|Web|DB)
 }
 ```
 ```bash
-curl -k -u 'admin:PASSWORD' -X POST \
+CA=/path/to/nsxmgr-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
+curl --cacert "$CA" -u admin -X POST \
   https://nsxmgr.example.local/policy/api/v1/infra/ipfix-l2-collector-profiles/AON-COLLECTOR \
   -H 'Content-Type: application/json' \
   -d '{
@@ -181,7 +185,7 @@ curl -k -u 'admin:PASSWORD' -X POST \
   }'
 
 # Create IPFIX L2 profile
-curl -k -u 'admin:PASSWORD' -X POST \
+curl --cacert "$CA" -u admin -X POST \
   https://nsxmgr.example.local/policy/api/v1/infra/ipfix-l2-profiles/AON-PROFILE \
   -H 'Content-Type: application/json' \
   -d '{

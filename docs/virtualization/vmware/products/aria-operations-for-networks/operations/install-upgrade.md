@@ -10,8 +10,9 @@ tags:
 ![vRNI Install & Upgrade](../../../../../assets/virtualization-vmware-aria-operations-for-networks-operation.svg)
 
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 # Check HTTPS is reachable
-curl -sk https://aon-platform.example.local -o /dev/null -w "HTTP %{http_code}\n"
+curl -s https://aon-platform.example.local -o /dev/null -w "HTTP %{http_code}\n"
 # Expected: HTTP 200 (redirect to login page)
 
 # SSH to platform to verify services
@@ -48,13 +49,16 @@ Connected to aon-platform.example.local.
     | `Connection refused` | Verify the platform VM is powered on and the hostname resolves correctly with `ndig aon-platform.example.local` or `ping aon-platform.example.local`. |
     | `● vrni-platform.service - VMware Aria Operations for Networks Platform / Active: inactive (dead)` | Restart the service with `sudo systemctl restart vrni-platform` and check logs with `sudo journalctl -u vrni-platform -n 50`. |
 ```bash
+CA=/path/to/aon-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # 1. Take config backup
-TOKEN=$(curl -sk -X POST "https://aon.example.local/api/ni/auth/token" \
+read -rsp 'admin@local password: ' PW; echo   # typed, not saved in shell history or the command line
+TOKEN=$(curl -s --cacert "$CA" -X POST "https://aon.example.local/api/ni/auth/token" \
   -H "Content-Type: application/json" \
-  -d '{"username":"admin@local","password":"PASSWORD"}' \
+  --data @<(printf '{"username":"admin@local","password":"%s"}' "$PW") \
   | python3 -c "import sys,json; print(json.load(sys.stdin)['token'])")
+unset PW
 
-curl -sk "https://aon.example.local/api/ni/settings/backup" \
+curl -s --cacert "$CA" "https://aon.example.local/api/ni/settings/backup" \
   -H "Authorization: NetworkInsight ${TOKEN}" \
   --output "aon-backup-pre-upgrade-$(date +%Y%m%d).tar.gz"
 
@@ -63,7 +67,7 @@ curl -sk "https://aon.example.local/api/ni/settings/backup" \
 Get-VM "aon-platform-01" | New-Snapshot -Name "Pre-Upgrade-6.14.0" -Description "Before AON upgrade to 6.14.0"
 
 # 3. Note current version
-curl -sk "https://aon.example.local/api/ni/system/version" \
+curl -s --cacert "$CA" "https://aon.example.local/api/ni/system/version" \
   -H "Authorization: NetworkInsight ${TOKEN}" | python3 -m json.tool
 ```
 
@@ -133,8 +137,9 @@ Starting upgrade process for Aria Operations for Networks 6.14.0
     | `/opt/vmware/bin/upgrade.sh: No such file or directory` | Confirm the platform VM has Aria Operations for Networks installed in /opt/vmware and that you are running the upgrade script from the correct path. |
     | `Upgrade bundle signature verification failed` | Re-download the upgrade PAK file from VMware and verify its checksum matches the official release documentation. |
 ```bash
+CA=/path/to/aon-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Check version
-curl -sk "https://aon.example.local/api/ni/system/version" \
+curl -s --cacert "$CA" "https://aon.example.local/api/ni/system/version" \
   -H "Authorization: NetworkInsight ${TOKEN}" | python3 -m json.tool
 
 # Check all services are running
@@ -142,7 +147,7 @@ ssh ubuntu@aon-platform.example.local
 sudo systemctl status vrni-platform nginx cassandra kafka elasticsearch postgres
 
 # Check Collectors re-connected (they should reconnect automatically)
-curl -sk "https://aon.example.local/api/ni/collectors" \
+curl -s --cacert "$CA" "https://aon.example.local/api/ni/collectors" \
   -H "Authorization: NetworkInsight ${TOKEN}" \
   | python3 -c "
 import sys,json

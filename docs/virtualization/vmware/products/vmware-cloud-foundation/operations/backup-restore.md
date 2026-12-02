@@ -232,13 +232,15 @@ Get-VM | Where-Object {$_.Name -match "vcenter|nsx|sddc|vrops|vrli|vra"} |
 ```
 
 ```bash
+CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Validate NSX data plane after restore
-curl -sk -u "admin:NSXAdminPassword" \
+curl -s --cacert "$CA" -u admin \
   "https://nsx-manager.corp.example.com/api/v1/transport-nodes/status-summary" \
   | jq '{up_count, degraded_count, down_count}'
 
 # Check NSX Manager cluster status
-curl -sk -u "admin:NSXAdminPassword" \
+curl -s --cacert "$CA" -u admin \
   "https://nsx-manager.corp.example.com/api/v1/cluster/status" \
   | jq '{control_cluster_status, mgmt_cluster_status}'
 ```
@@ -260,15 +262,16 @@ curl -sk -u "admin:NSXAdminPassword" \
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: parse error: Cannot index number with string "up_count"` | Verify the API endpoint is returning valid JSON and the NSX Manager service is fully initialized; check `curl -sk -u "admin:NSXAdminPassword" "https://nsx-manager.corp.example.com/api/v1/transport-nodes/status-summary"` without piping to jq first. |
+    | `jq: parse error: Cannot index number with string "up_count"` | Verify the API endpoint is returning valid JSON and the NSX Manager service is fully initialized; check `curl -s --cacert "$CA" -u admin "https://nsx-manager.corp.example.com/api/v1/transport-nodes/status-summary"` without piping to jq first. |
     | `curl: (7) Failed to connect to nsx-manager.corp.example.com port 443: Connection refused` | Confirm NSX Manager is running and accessible on the network; verify DNS resolution and firewall rules allow connectivity to the management IP on port 443. |
 ```bash
+CA=/path/to/sddc-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # SDDC Manager — validate domain health
-curl -sk -H "Authorization: Bearer $TOKEN" \
+curl -s --cacert "$CA" -H "Authorization: Bearer $TOKEN" \
   "https://<sddc-manager>/v1/domains" | jq '.elements[] | {id, name, status}'
 
 # Check all workload domains
-curl -sk -H "Authorization: Bearer $TOKEN" \
+curl -s --cacert "$CA" -H "Authorization: Bearer $TOKEN" \
   "https://<sddc-manager>/v1/hosts" | jq '.elements[] | {hostName, status}'
 ```
 

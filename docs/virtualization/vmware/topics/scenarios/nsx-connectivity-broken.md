@@ -122,8 +122,10 @@ Rule ID: 1006 | Direction: IN | Protocol: TCP | Port: 22 | Action: DENY | Source
     | `No such file or directory: /<world-id>/0` | Replace `<world-id>` with the actual numeric World ID from the `esxcli vm process list` output (e.g., `/2147483648/0`). |
     | `Permission denied` | Run the command as root or with appropriate ESXi host privileges; use `su -` to elevate if needed. |
 ```bash
+CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Get hit count for a specific DFW rule — confirms if rule is actively matching traffic
-curl -sk -u admin:<password> \
+curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/api/v1/firewall/stats/rules/<rule-id>" \
   | python3 -m json.tool
 ```
@@ -162,10 +164,12 @@ Look for: a high-hit-count deny rule in a higher category (Emergency/Infrastruct
 If Aria Networks shows the segment unreachable or the VM's MAC is unknown, verify the segment is bound to the affected host.
 
 ```bash
+CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # NSX Manager REST API — check transport node status for the segment (logical switch)
 # First get the logical switch ID from NSX Manager UI → Networking → Segments
 
-curl -sk -u admin:<password> \
+curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/api/v1/logical-switches/<ls-id>/transport-node-status" \
   | python3 -m json.tool | grep -E "status|transport_node_id|display_name"
 

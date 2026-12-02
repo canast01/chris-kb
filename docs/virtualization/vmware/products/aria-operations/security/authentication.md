@@ -92,15 +92,18 @@ The Aria Operations REST API supports two authentication methods:
 **Token-based (preferred):**
 
 ```bash
+CA=/path/to/vrops-prod-01-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Acquire a token — valid for 30 minutes
-TOKEN=$(curl -sk -X POST \
+read -rsp 'admin password: ' PW; echo   # typed, not saved in shell history or the command line
+TOKEN=$(curl -s --cacert "$CA" -X POST \
   "https://vrops-prod-01.example.local/suite-api/api/auth/token/acquire" \
   -H "Content-Type: application/json" \
-  -d '{"username":"admin","password":"<password>","authSource":"Local"}' | \
+  --data @<(printf '{"username":"admin","password":"%s","authSource":"Local"}' "$PW") | \
   jq -r '.token')
+unset PW
 
 # Use token in subsequent API calls
-curl -sk -H "Authorization: vRealizeOpsToken $TOKEN" \
+curl -s --cacert "$CA" -H "Authorization: vRealizeOpsToken $TOKEN" \
   "https://vrops-prod-01.example.local/suite-api/api/adapterkinds"
 ```
 
@@ -144,7 +147,9 @@ curl -sk -H "Authorization: vRealizeOpsToken $TOKEN" \
 **Basic authentication (scripts and monitoring):**
 
 ```bash
-curl -sk -u 'admin:<password>' \
+CA=/path/to/vrops-prod-01-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
+curl -s --cacert "$CA" -u admin \
   "https://vrops-prod-01.example.local/suite-api/api/alertdefinitions" | jq '.'
 ```
 
@@ -190,16 +195,19 @@ curl -sk -u 'admin:<password>' \
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: parse error: Invalid JSON text at line 1` | Verify the API endpoint is correct and the vROps service is running; check with `curl -sk -u 'admin:<password>' "https://vrops-prod-01.example.local/suite-api/api/about"` first. |
+    | `jq: parse error: Invalid JSON text at line 1` | Verify the API endpoint is correct and the vROps service is running; check with `curl -s --cacert "$CA" -u admin "https://vrops-prod-01.example.local/suite-api/api/about"` first. |
     | `401 Unauthorized` | Confirm the admin password is correct and the user account has API access permissions in vROps. |
 For AD-authenticated API calls, include `authSource`:
 
 ```bash
-TOKEN=$(curl -sk -X POST \
+CA=/path/to/vrops-prod-01-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+read -rsp 'svc.vrops@corp.local password: ' PW; echo   # typed, not saved in shell history or the command line
+TOKEN=$(curl -s --cacert "$CA" -X POST \
   "https://vrops-prod-01.example.local/suite-api/api/auth/token/acquire" \
   -H "Content-Type: application/json" \
-  -d '{"username":"svc.vrops@corp.local","password":"<password>","authSource":"corp.local"}' | \
+  --data @<(printf '{"username":"svc.vrops@corp.local","password":"%s","authSource":"corp.local"}' "$PW") | \
   jq -r '.token')
+unset PW
 ```
 
 
@@ -211,7 +219,7 @@ eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzdmMudnJvcHNAY29ycC5sb2NhbCIsIml
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: parse error: Cannot index null with string "token"` | Verify credentials are correct and the authentication endpoint is accessible; check the actual response with `curl -sk ... | jq '.'` to see the error message. |
+    | `jq: parse error: Cannot index null with string "token"` | Verify credentials are correct and the authentication endpoint is accessible; check the actual response with `curl -s --cacert "$CA" ... | jq '.'` to see the error message. |
     | `command not found: jq` | Install jq with `apt-get install jq` (Debian/Ubuntu) or `yum install jq` (RHEL/CentOS). |
 ---
 
@@ -220,10 +228,11 @@ eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzdmMudnJvcHNAY29ycC5sb2NhbCIsIml
 Tokens expire after 30 minutes. Scripts that run longer must re-authenticate or keep a token-renewal loop:
 
 ```bash
+CA=/path/to/vrops-prod-01-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 #!/usr/bin/env bash
 # Re-authenticate function for long-running scripts
 get_token() {
-  curl -sk -X POST "https://vrops-prod-01.example.local/suite-api/api/auth/token/acquire" \
+  curl -s --cacert "$CA" -X POST "https://vrops-prod-01.example.local/suite-api/api/auth/token/acquire" \
     -H "Content-Type: application/json" \
     -d "{\"username\":\"$VROPS_USER\",\"password\":\"$VROPS_PASS\",\"authSource\":\"Local\"}" | \
     jq -r '.token'
@@ -254,7 +263,7 @@ done
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: parse error: Cannot index string with string "token"` | Verify the API endpoint is correct and the credentials in `$VROPS_USER` and `$VROPS_PASS` are set; test with `curl -sk https://vrops-prod-01.example.local/suite-api/api/auth/token/acquire -d '{"username":"admin","password":"test","authSource":"Local"}' | jq .` |
+    | `jq: parse error: Cannot index string with string "token"` | Verify the API endpoint is correct and the credentials in `$VROPS_USER` and `$VROPS_PASS` are set; test with the sign-in request from the block above, on its own. |
 ---
 
 ## Session Management

@@ -155,9 +155,11 @@ Check: vCenter → Site Recovery → Replication → select the lagging VM → *
 Look for: rate significantly above average = recent backup/log flush/app burst (transient); persistently elevated = VM needs a higher RPO target or dedicated bandwidth.
 
 ```bash
+CA=/path/to/vsr-appliance-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Check replication rate from vSR appliance
 # vSR REST API — get replication instance details for a specific VM
-curl -sk -u admin:<password> \
+curl -s --cacert "$CA" -u admin \
   "https://vsr-appliance.domain.local/api/replication/instances" \
   | python3 -m json.tool | grep -A10 "vm-name"
 ```
@@ -209,8 +211,10 @@ Force an immediate changed-block sync for a specific lagging VM: vCenter → Sit
 Look for: status returning to **Met** after the sync completes — monitor until confirmed.
 
 ```bash
+CA=/path/to/vsr-appliance-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Verify replication status via vSR REST API after manual sync
-curl -sk -u admin:<password> \
+curl -s --cacert "$CA" -u admin \
   "https://vsr-appliance.domain.local/api/replication/instances?state=REPLICATING" \
   | python3 -m json.tool | grep -E '"vmName"|"rpoStatus"|"rpoViolation"'
 ```

@@ -185,8 +185,10 @@ total 2048
 ## Step 3 — Check certificate expiry
 
 ```bash
+CA=/path/to/lcm-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # List all managed product certificates via LCM API
-curl -sk -u admin:<password> \
+curl -s --cacert "$CA" -u admin \
   "https://<lcm-fqdn>/lcm/api/v1/certificates" \
   | python3 -c "
 import json,sys
@@ -219,7 +221,7 @@ notAfter=Mar 14 08:22:14 2026 GMT
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1` | Verify the LCM API endpoint is accessible and the credentials are correct by testing `curl -sk -u admin:<password> https://<lcm-fqdn>/lcm/api/v1/health` first. |
+    | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1` | Verify the LCM API endpoint is accessible and the credentials are correct by testing `curl -s --cacert "$CA" -u admin https://<lcm-fqdn>/lcm/api/v1/health` first. |
 Certificate check thresholds:
 
 | Days to Expiry | Status | Action |
@@ -305,6 +307,8 @@ Disk space thresholds:
 Run before any LCM operation (upgrade, patch, certificate rotation):
 
 ```bash
+CA=/path/to/lcm-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # 1. All services running
 systemctl is-active vmware-vrlcm vmware-vrlcm-db nginx
 # Expected: active active active
@@ -313,7 +317,7 @@ systemctl is-active vmware-vrlcm vmware-vrlcm-db nginx
 df -h | awk 'NR>1 && $5+0 > 70 {print "WARNING:", $0}'
 
 # 3. No active LCM operations in progress
-curl -sk -u admin:<password> \
+curl -s --cacert "$CA" -u admin \
   "https://<lcm-fqdn>/lcm/api/v1/operations?status=RUNNING" \
   | python3 -c "
 import json,sys
@@ -330,8 +334,8 @@ chronyc tracking | grep "System time"
 # Expected: offset < 5 seconds (required for Aria SSO)
 
 # 5. LCM API reachable and healthy
-curl -sk -o /dev/null -w "HTTP %{http_code}\n" \
-  -u admin:<password> "https://<lcm-fqdn>/lcm/api/v1/health"
+curl -s --cacert "$CA" -o /dev/null -w "HTTP %{http_code}\n" \
+  -u admin "https://<lcm-fqdn>/lcm/api/v1/health"   # curl asks for the password
 # Expected: HTTP 200
 
 # 6. NTP configuration
@@ -370,8 +374,12 @@ RTC in local TZ    : No
 ## Step 6 — Check environment and product status
 
 ```bash
+CA=/path/to/lcm-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+read -rsp 'admin password: ' PW; echo   # typed, not saved in shell history
+# api = curl with the password sent through a curl config, not the command line
+api() { curl -s --cacert "$CA" -K <(printf 'user = "admin:%s"\n' "$PW") "$@"; }
 # List all environments with health status
-curl -sk -u admin:<password> \
+api \
   "https://<lcm-fqdn>/lcm/api/v1/environments" \
   | python3 -c "
 import json,sys
@@ -381,14 +389,15 @@ for e in json.load(sys.stdin).get('environments', []):
 # Expected: status = COMPLETED or ACTIVE for all environments
 
 # Get products in a specific environment
-curl -sk -u admin:<password> \
+api \
   "https://<lcm-fqdn>/lcm/api/v1/environments/<env-id>" \
   | python3 -m json.tool
 
 # Check for stuck or failed operations
-curl -sk -u admin:<password> \
+api \
   "https://<lcm-fqdn>/lcm/api/v1/operations?status=FAILED" \
   | python3 -m json.tool
+unset PW
 ```
 
 
@@ -441,7 +450,7 @@ aria-staging-env | COMPLETED
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: command not found` | Install `python3-json` or use `python3 -m json.tool` instead of piping to `jq`. |
-    | `401 Unauthorized` | Verify the admin credentials are correct and URL-encoded if they contain special characters; use `curl -u "admin:$(cat /path/to/password)"`  to avoid shell interpretation issues. |
+    | `401 Unauthorized` | Verify the admin credentials are correct. Use `curl -u admin`, so curl asks for the password and special characters need no escaping. |
 ---
 
 ## Step 7 — Collect logscraper bundle for VMware SR

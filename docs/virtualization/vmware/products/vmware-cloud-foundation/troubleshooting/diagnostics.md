@@ -197,13 +197,16 @@ get logical-router <uuid> bgp neighbor summary
 
 # Via REST API — degraded transport nodes
 NSX="nsx-manager.corp.example.com"
-AUTH="admin:NSXAdminPassword"
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+read -rsp 'admin password: ' PW; echo   # typed, not saved in shell history
+# api = curl with the password sent through a curl config, not the command line
+api() { curl -s --cacert "$CA" -K <(printf 'user = "admin:%s"\n' "$PW") "$@"; }
 
-curl -sk -u "$AUTH" "https://$NSX/api/v1/transport-nodes/status-summary" | \
+api "https://$NSX/api/v1/transport-nodes/status-summary" | \
   python3 -c "import json,sys; d=json.load(sys.stdin); print(f\"Up={d.get('up_count','?')} Degraded={d.get('degraded_count','?')} Down={d.get('down_count','?')}\")"
 
 # Find any transport node NOT in success state
-curl -sk -u "$AUTH" "https://$NSX/api/v1/transport-nodes/status" | \
+api "https://$NSX/api/v1/transport-nodes/status" | \
   python3 -c "
 import json,sys
 for tn in json.load(sys.stdin).get('results',[]):
@@ -214,6 +217,7 @@ for tn in json.load(sys.stdin).get('results',[]):
 # TEP MTU verification (from ESXi host)
 vmkping -I vmk10 -d -s 1572 <remote-tep-ip>
 # -d = DF bit; -s 1572 payload + 28 bytes header = 1600 total; must not fragment
+unset PW
 ```
 
 
@@ -258,6 +262,8 @@ PING 192.168.100.45 (192.168.100.45): 1572 data bytes
 ## Step 4 — Check vCenter appliance
 
 ```bash
+CA=/path/to/vcsa-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # SSH to vCenter Appliance as root
 ssh root@vcenter.corp.example.com
 
@@ -278,9 +284,9 @@ scp root@vcenter.corp.example.com:/var/tmp/vc-<date>-<id>.tgz /local/path/
 
 # vCenter API health check
 VCSA="vcenter.corp.example.com"
-SESSION=$(curl -sk -u "administrator@vsphere.local:<pass>" \
+SESSION=$(curl -s --cacert "$CA" -u administrator@vsphere.local \
   -X POST "https://$VCSA/rest/com/vmware/cis/session" | tr -d '"')
-curl -sk -H "vmware-api-session-id: $SESSION" \
+curl -s --cacert "$CA" -H "vmware-api-session-id: $SESSION" \
   "https://$VCSA/rest/appliance/health/system" | python3 -m json.tool
 ```
 
@@ -300,9 +306,9 @@ root@vcenter [ ~ ]# ls -lh /var/tmp/vc-*.tgz
 -rw-r--r-- 1 root root 2.3G Jan 15 09:55 /var/tmp/vc-20240115-a7f3e9c2.tgz
 root@vcenter [ ~ ]# scp root@vcenter.corp.example.com:/var/tmp/vc-20240115-a7f3e9c2.tgz /local/path/
 vc-20240115-a7f3e9c2.tgz                                    100% 2.3GB   45.2MB/s   00:51
-root@vcenter [ ~ ]# SESSION=$(curl -sk -u "administrator@vsphere.local:<pass>" \
+root@vcenter [ ~ ]# SESSION=$(curl -s --cacert "$CA" -u administrator@vsphere.local \
   -X POST "https://vcenter.corp.example.com/rest/com/vmware/cis/session" | tr -d '"')
-root@vcenter [ ~ ]# curl -sk -H "vmware-api-session-id: $SESSION" \
+root@vcenter [ ~ ]# curl -s --cacert "$CA" -H "vmware-api-session-id: $SESSION" \
   "https://vcenter.corp.example.com/rest/appliance/health/system" | python3 -m json.tool
 {
   "value": "green",
@@ -321,20 +327,23 @@ root@vcenter [ ~ ]# curl -sk -H "vmware-api-session-id: $SESSION" \
 ## Step 5 — Query SDDC Manager health API
 
 ```bash
+CA=/path/to/sddc-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Authenticate to SDDC Manager REST API
-TOKEN=$(curl -sk -X POST https://sddc-manager.corp.example.com/v1/tokens \
+read -rsp 'admin password: ' PW; echo   # typed, not saved in shell history or the command line
+TOKEN=$(curl -s --cacert "$CA" -X POST https://sddc-manager.corp.example.com/v1/tokens \
   -H "Content-Type: application/json" \
-  -d '{"username":"admin","password":"AdminPassword"}' | \
+  --data @<(printf '{"username":"admin","password":"%s"}' "$PW") | \
   python3 -c "import json,sys; print(json.load(sys.stdin)['accessToken'])")
+unset PW
 
 SDDC="sddc-manager.corp.example.com"
 
 # Overall health summary (all components in one call)
-curl -sk -H "Authorization: Bearer $TOKEN" \
+curl -s --cacert "$CA" -H "Authorization: Bearer $TOKEN" \
   "https://$SDDC/v1/system/health-summary" | python3 -m json.tool
 
 # Domain health (all workload domains)
-curl -sk -H "Authorization: Bearer $TOKEN" \
+curl -s --cacert "$CA" -H "Authorization: Bearer $TOKEN" \
   "https://$SDDC/v1/domains" | \
   python3 -c "
 import json,sys
@@ -343,7 +352,7 @@ for d in json.load(sys.stdin).get('elements',[]):
 "
 
 # Host health (all managed hosts)
-curl -sk -H "Authorization: Bearer $TOKEN" \
+curl -s --cacert "$CA" -H "Authorization: Bearer $TOKEN" \
   "https://$SDDC/v1/hosts" | \
   python3 -c "
 import json,sys
@@ -353,7 +362,7 @@ for h in json.load(sys.stdin).get('elements',[]):
 "
 
 # Active tasks (for stuck tasks)
-curl -sk -H "Authorization: Bearer $TOKEN" \
+curl -s --cacert "$CA" -H "Authorization: Bearer $TOKEN" \
   "https://$SDDC/v1/tasks?status=IN_PROGRESS" | \
   python3 -c "
 import json,sys

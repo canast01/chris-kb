@@ -193,14 +193,17 @@ Super metrics aggregate metrics from multiple objects or calculate derived value
 ## Query Idle VMs via API
 
 ```bash
+CA=/path/to/vrops-prod-01-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Acquire token
-TOKEN=$(curl -sk -X POST "https://vrops-prod-01.example.local/suite-api/api/auth/token/acquire" \
+read -rsp 'admin password: ' PW; echo   # typed, not saved in shell history or the command line
+TOKEN=$(curl -s --cacert "$CA" -X POST "https://vrops-prod-01.example.local/suite-api/api/auth/token/acquire" \
   -H "Content-Type: application/json" \
-  -d '{"username":"admin","authSource":"local","password":"<pw>"}' \
+  --data @<(printf '{"username":"admin","authSource":"local","password":"%s"}' "$PW") \
   | jq -r '.token')
+unset PW
 
 # Query idle VMs (CPU < 5%, connected)
-curl -sk -H "Authorization: vRealizeOpsToken $TOKEN" \
+curl -s --cacert "$CA" -H "Authorization: vRealizeOpsToken $TOKEN" \
   "https://vrops-prod-01.example.local/suite-api/api/resources/query" \
   -H "Content-Type: application/json" \
   -X POST \
@@ -250,19 +253,22 @@ curl -sk -H "Authorization: vRealizeOpsToken $TOKEN" \
 ## Export Metrics Data via API
 
 ```bash
+CA=/path/to/aria-ops-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Acquire token
-TOKEN=$(curl -sk -X POST "https://<aria-ops>/suite-api/api/auth/token/acquire" \
+read -rsp 'admin password: ' PW; echo   # typed, not saved in shell history or the command line
+TOKEN=$(curl -s --cacert "$CA" -X POST "https://<aria-ops>/suite-api/api/auth/token/acquire" \
   -H "Content-Type: application/json" \
-  -d '{"username":"admin","authSource":"local","password":"<pw>"}' \
+  --data @<(printf '{"username":"admin","authSource":"local","password":"%s"}' "$PW") \
   | jq -r '.token')
+unset PW
 
 # Get resource ID for a VM by name
-curl -sk -H "Authorization: vRealizeOpsToken $TOKEN" \
+curl -s --cacert "$CA" -H "Authorization: vRealizeOpsToken $TOKEN" \
   "https://<aria-ops>/suite-api/api/resources?name=<vm-name>&resourceKind=VirtualMachine" \
   | jq '.resourceList[].identifier'
 
 # Export metric rollup for the resource
-curl -sk -H "Authorization: vRealizeOpsToken $TOKEN" \
+curl -s --cacert "$CA" -H "Authorization: vRealizeOpsToken $TOKEN" \
   "https://<aria-ops>/suite-api/api/resources/<resource-id>/stats?statKey=cpu|usage_average&rollUpType=AVG&intervalType=HOURS&intervalQuantifier=24" \
   | jq '.values[].stat-list.stat[]'
 ```
@@ -299,7 +305,8 @@ Token lifetime is 60 minutes; re-acquire for long-running scripts.
 ## Trigger a Test Notification
 
 ```bash
-curl -sk -X POST -H "Authorization: vRealizeOpsToken $TOKEN" \
+CA=/path/to/vrops-prod-01-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+curl -s --cacert "$CA" -X POST -H "Authorization: vRealizeOpsToken $TOKEN" \
   "https://vrops-prod-01.example.local/suite-api/api/notifications/test" \
   -H "Content-Type: application/json" \
   -d '{"notificationRuleId":"<rule-id>"}'
@@ -645,7 +652,7 @@ Plugins alone don't send anything — they must be referenced in a Notification 
 1. Edit the notification rule → **Test Action** — Aria Operations sends a test payload to the plugin endpoint
 2. Verify receipt on the receiving end (Slack message, PagerDuty incident, webhook log)
 3. If the test fails:
-   - Check connectivity: from the Aria Operations VM, `curl -sk <url>` should return a response
+   - Check connectivity: from the Aria Operations VM, `curl -s --cacert "$CA" <url>` should return a response
    - Check authentication: verify the token/credential is not expired
    - Check payload: some receivers require specific content-type headers or JSON schema — adjust the template
 

@@ -67,8 +67,10 @@ Navigate to NSX Manager → **System** → **Fabric** → **Nodes** → **Edge T
 Look for: any node showing **Degraded** or **Down** — the standby should have taken over; confirm which node is currently active on the T0 gateway.
 
 ```bash
+CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # NSX Manager REST API — list all edge nodes and their status
-curl -sk -u admin:<password> \
+curl -s --cacert "$CA" -u admin \
   "https://nsx-manager.domain.local/api/v1/transport-nodes?node_type=EdgeNode" \
   | python3 -m json.tool | grep -E '"display_name"|"status"'
 ```

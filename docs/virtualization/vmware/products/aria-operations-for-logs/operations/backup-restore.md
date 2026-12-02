@@ -10,10 +10,12 @@ tags:
 ![Aria Operations for Logs — Backup and Restore](../../../../../assets/virtualization-vmware-aria-operations-for-logs-operations-ba.svg)
 
 ```bash
+CA=/path/to/vrli-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 ssh admin@vrli-prod-01.example.local
 
 # Confirm cluster health before backup window
-curl -sk -u 'admin:<password>' \
+curl -s --cacert "$CA" -u admin \
   "https://vrli-prod-01.example.local/api/v2/cluster/nodes" | \
   jq '.nodes[] | {host: .hostname, state: .state}'
 # All nodes should show state: "ACTIVE"
@@ -49,19 +51,23 @@ Filesystem     Size  Used Avail Use% Mounted on
     | `Permission denied (publickey,password)` | Verify the admin account credentials and SSH key are correct, and confirm the admin user has SSH access enabled in VRLI settings. |
 ```bash
 BASE="https://vrli-prod-01.example.local"
-AUTH="admin:<password>"
+CA=/path/to/vrli-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+read -rsp 'admin password: ' PW; echo   # typed, not saved in shell history
+# api = curl with the password sent through a curl config, not the command line
+api() { curl -s --cacert "$CA" -K <(printf 'user = "admin:%s"\n' "$PW") "$@"; }
 
 # Export alert definitions
-curl -sk -u "$AUTH" "$BASE/api/v2/alerts" | jq '.' > vrli-alerts-$(date +%Y%m%d).json
+api "$BASE/api/v2/alerts" | jq '.' > vrli-alerts-$(date +%Y%m%d).json
 
 # Export notification channels
-curl -sk -u "$AUTH" "$BASE/api/v2/notification" | jq '.' > vrli-notifications-$(date +%Y%m%d).json
+api "$BASE/api/v2/notification" | jq '.' > vrli-notifications-$(date +%Y%m%d).json
 
 # Export agents and agent groups
-curl -sk -u "$AUTH" "$BASE/api/v2/agents/groups" | jq '.' > vrli-agent-groups-$(date +%Y%m%d).json
+api "$BASE/api/v2/agents/groups" | jq '.' > vrli-agent-groups-$(date +%Y%m%d).json
 
 # Export archive configuration
-curl -sk -u "$AUTH" "$BASE/api/v2/archiver" | jq '.' > vrli-archiver-$(date +%Y%m%d).json
+api "$BASE/api/v2/archiver" | jq '.' > vrli-archiver-$(date +%Y%m%d).json
+unset PW
 ```
 ```text
 Administration → Archiving → Configure → enable NFS archive
@@ -89,8 +95,10 @@ OK
     | `mount.nfs: No such file or directory` | Confirm the NFS export path `/exports/vrli-archive` exists on nas-01 by running `ls -la /exports/` on the NAS server. |
     | `umount: /mnt/test-archive: target is busy` | Close any open file handles with `lsof /mnt/test-archive` and kill the associated processes before unmounting. |
 ```bash
+CA=/path/to/vrli-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 ssh admin@vrli-prod-01.example.local
-curl -sk -u 'admin:<password>' \
+curl -s --cacert "$CA" -u admin \
   "https://localhost/api/v2/cluster/nodes" | \
   jq '.nodes[] | {host: .hostname, state: .state}'
 ```
@@ -98,7 +106,9 @@ curl -sk -u 'admin:<password>' \
 Administration → Cluster → each node should show state Active and ingestion rate > 0 events/sec
 ```
 ```bash
-curl -sk -u 'admin:<password>' \
+CA=/path/to/vrli-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
+curl -s --cacert "$CA" -u admin \
   "https://vrli-prod-01.example.local/api/v2/alerts" | jq '. | length'
 ```
 
@@ -111,8 +121,8 @@ curl -sk -u 'admin:<password>' \
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: parse error: Invalid JSON text at line 1` | Verify the API endpoint is correct and the service is responding with valid JSON; check that authentication credentials are valid by testing with `curl -sk -u 'admin:<password>' "https://vrli-prod-01.example.local/api/v2/alerts" | head -20`. |
-    | `curl: (401) Unauthorized` | Confirm the admin password is correct and URL-encoded if it contains special characters; test credentials separately with a simpler endpoint like `/api/v2/health`. |
+    | `jq: parse error: Invalid JSON text at line 1` | Verify the API endpoint is correct and the service is responding with valid JSON; check that authentication credentials are valid by testing with `curl -s --cacert "$CA" -u admin "https://vrli-prod-01.example.local/api/v2/alerts" | head -20`. |
+    | `curl: (401) Unauthorized` | Confirm the admin password is correct; test credentials separately with a simpler endpoint like `/api/v2/health`. |
 ## Before you begin
 
 - **Access:** vCenter read-only minimum; Administrator role for remediation steps

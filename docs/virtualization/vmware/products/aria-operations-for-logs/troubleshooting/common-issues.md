@@ -12,8 +12,10 @@ search:
 ![Aria Operations for Logs — Common Issues](../../../../../assets/virtualization-vmware-aria-operations-for-logs-troubleshooti.svg)
 
 ```bash
+CA=/path/to/vrli-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Check ingestion stats from master node
-curl -sk -u 'admin:<password>' \
+curl -s --cacert "$CA" -u admin \
   "https://vrli-prod-01.example.local/api/v2/cluster/stats" | \
   jq '{eventsPerSecond: .eventsIngested, diskPct: .diskUsagePercent}'
 
@@ -82,8 +84,10 @@ Heap Memory (MB): 28672 / 32768
     | `nodetool: command not found` | Ensure you are in the Cassandra installation directory or add `$CASSANDRA_HOME/bin` to your PATH with `export PATH=$PATH:/opt/cassandra/bin`. |
     | `tail: cannot open '/var/log/loginsight/query.log' for reading: Permission denied` | Run the tail command with `sudo` or ensure the admin user has read permissions on the loginsight log directory. |
 ```bash
+CA=/path/to/vrli-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Check the cluster nodes via API from the master
-curl -sk -u 'admin:<password>' \
+curl -s --cacert "$CA" -u admin \
   "https://vrli-prod-01.example.local/api/v2/cluster/nodes" | \
   jq '.nodes[] | {host: .hostname, state: .state}'
 
@@ -130,13 +134,15 @@ Connection to vrli-prod-01.example.local 16520 [tcp/*] succeeded!
     | `Connection refused` | Verify the loginsight service is running on the master node with `systemctl status loginsight` and check firewall rules allow traffic on ports 443 and 16520. |
     | `ssh: Could not resolve hostname vrli-prod-02.example.local: Name or service not known` | Ensure DNS resolution is working or add the worker node IP to `/etc/hosts` on the master node. |
 ```bash
+CA=/path/to/vrli-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Verify alert is enabled
-curl -sk -u 'admin:<password>' \
+curl -s --cacert "$CA" -u admin \
   "https://vrli-prod-01.example.local/api/v2/alerts/<alert-id>" | \
   jq '{name: .name, enabled: .enabled, numHits: .numHits}'
 
 # Test the notification channel
-curl -sk -X POST -u 'admin:<password>' \
+curl -s --cacert "$CA" -X POST -u admin \
   "https://vrli-prod-01.example.local/api/v2/notification/<channel-id>/test"
 
 # Check the runtime log for notification delivery errors
@@ -164,7 +170,7 @@ Test notification sent successfully to channel: email-prod-alerts (ID: ch-8f2a9c
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: parse error: Cannot index number with string "name"` | Verify the alert ID exists and is valid by listing alerts with `curl -sk -u 'admin:<password>' "https://vrli-prod-01.example.local/api/v2/alerts" | jq '.alerts[] | {id, name}'`. |
+    | `jq: parse error: Cannot index number with string "name"` | Verify the alert ID exists and is valid by listing alerts with `curl -s --cacert "$CA" -u admin "https://vrli-prod-01.example.local/api/v2/alerts" | jq '.alerts[] | {id, name}'`. |
     | `grep: /var/log/loginsight/runtime.log: No such file or directory` | SSH into the vRLI appliance and check the correct log path with `find /var/log -name "*runtime*" -o -name "*notification*"`. |
 ```bash
 # Check NTP on the Aria Ops for Logs appliance

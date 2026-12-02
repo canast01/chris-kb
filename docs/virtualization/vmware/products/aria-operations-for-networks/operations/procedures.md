@@ -47,10 +47,12 @@ Adds a vCenter Server as a data source so AON can collect VM inventory, network 
 **Via API:**
 
 ```bash
+CA=/path/to/aon-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 TOKEN="<your-token>"
 PLATFORM="https://aon.example.local"
 
-curl -sk -X POST "${PLATFORM}/api/ni/datasources/vcenter" \
+# Replace the <...-password> placeholder when you run it; don't keep the real password in saved scripts
+curl -s --cacert "$CA" -X POST "${PLATFORM}/api/ni/datasources/vcenter" \
   -H "Authorization: NetworkInsight ${TOKEN}" \
   -H "Content-Type: application/json" \
   -d '{
@@ -58,7 +60,7 @@ curl -sk -X POST "${PLATFORM}/api/ni/datasources/vcenter" \
     "credentials": {
       "ip": "vcenter.example.local",
       "username": "svc-aon@vsphere.local",
-      "password": "PASSWORD"
+      "password": "<svc-aon-password>"
     },
     "collector_id": "collector-001",
     "enabled": true
@@ -108,7 +110,9 @@ Adds NSX-T Manager as a data source to collect DFW rule inventory, security grou
 **Via API:**
 
 ```bash
-curl -sk -X POST "${PLATFORM}/api/ni/datasources/nsxt" \
+CA=/path/to/aon-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# Replace the <...-password> placeholder when you run it; don't keep the real password in saved scripts
+curl -s --cacert "$CA" -X POST "${PLATFORM}/api/ni/datasources/nsxt" \
   -H "Authorization: NetworkInsight ${TOKEN}" \
   -H "Content-Type: application/json" \
   -d '{
@@ -116,7 +120,7 @@ curl -sk -X POST "${PLATFORM}/api/ni/datasources/nsxt" \
     "credentials": {
       "ip": "nsxt-mgr.example.local",
       "username": "svc-aon-nsxt",
-      "password": "PASSWORD"
+      "password": "<svc-aon-nsxt-password>"
     },
     "collector_id": "collector-001",
     "enabled": true
@@ -266,9 +270,10 @@ Forces AON to re-poll a data source immediately rather than waiting for the next
 **Via API:**
 
 ```bash
+CA=/path/to/appliance-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 DS_ID="datasource-vcenter-001"
 
-curl -sk -X POST "${PLATFORM}/api/ni/datasources/${DS_ID}/sync" \
+curl -s --cacert "$CA" -X POST "${PLATFORM}/api/ni/datasources/${DS_ID}/sync" \
   -H "Authorization: NetworkInsight ${TOKEN}" \
   | python3 -m json.tool
 ```
@@ -319,9 +324,10 @@ Disabling stops collection but preserves historical data. Removing deletes the s
 **Verify no remaining assignments before removing a Collector:**
 
 ```bash
+CA=/path/to/appliance-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 COLLECTOR_ID="collector-001"
 
-curl -sk "${PLATFORM}/api/ni/datasources" \
+curl -s --cacert "$CA" "${PLATFORM}/api/ni/datasources" \
   -H "Authorization: NetworkInsight ${TOKEN}" \
   | python3 -c "
 import sys,json
@@ -392,10 +398,11 @@ Adds newly deployed VMs to an existing application without redefining the whole 
 **Via API:**
 
 ```bash
+CA=/path/to/appliance-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 APP_ID="application-12345"
 TIER_ID="tier-web-001"
 
-curl -sk -X PUT "${PLATFORM}/api/ni/groups/applications/${APP_ID}/tiers/${TIER_ID}" \
+curl -s --cacert "$CA" -X PUT "${PLATFORM}/api/ni/groups/applications/${APP_ID}/tiers/${TIER_ID}" \
   -H "Authorization: NetworkInsight ${TOKEN}" \
   -H "Content-Type: application/json" \
   -d '{
@@ -498,10 +505,11 @@ Publishes the approved DFW rule set directly into NSX-T as a new security policy
 **Via API:**
 
 ```bash
+CA=/path/to/appliance-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 APP_ID="application-12345"
 
 # Get the NSX-T data source ID
-NSX_ID=$(curl -sk "${PLATFORM}/api/ni/datasources" \
+NSX_ID=$(curl -s --cacert "$CA" "${PLATFORM}/api/ni/datasources" \
   -H "Authorization: NetworkInsight ${TOKEN}" \
   | python3 -c "
 import sys,json
@@ -514,7 +522,7 @@ for d in json.load(sys.stdin).get('results',[]):
 echo "NSX DS ID: $NSX_ID"
 
 # Push recommendations
-curl -sk -X POST "${PLATFORM}/api/ni/applications/${APP_ID}/security-groups/export" \
+curl -s --cacert "$CA" -X POST "${PLATFORM}/api/ni/applications/${APP_ID}/security-groups/export" \
   -H "Authorization: NetworkInsight ${TOKEN}" \
   -H "Content-Type: application/json" \
   -d "{\"nsx_manager_id\": \"${NSX_ID}\"}" \
@@ -695,7 +703,8 @@ Supported frameworks:
 **Via API:**
 
 ```bash
-curl -sk -X POST "${PLATFORM}/api/ni/compliance/check" \
+CA=/path/to/appliance-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+curl -s --cacert "$CA" -X POST "${PLATFORM}/api/ni/compliance/check" \
   -H "Authorization: NetworkInsight ${TOKEN}" \
   -H "Content-Type: application/json" \
   -d '{
@@ -744,9 +753,10 @@ curl -sk -X POST "${PLATFORM}/api/ni/compliance/check" \
 Expected response includes a `job_id`. Poll the job until `status = completed`, then retrieve the report:
 
 ```bash
+CA=/path/to/appliance-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 JOB_ID="compliance-job-abc123"
 
-curl -sk "${PLATFORM}/api/ni/compliance/check/${JOB_ID}" \
+curl -s --cacert "$CA" "${PLATFORM}/api/ni/compliance/check/${JOB_ID}" \
   -H "Authorization: NetworkInsight ${TOKEN}" \
   | python3 -m json.tool
 ```
@@ -792,7 +802,7 @@ curl -sk "${PLATFORM}/api/ni/compliance/check/${JOB_ID}" \
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (7) Failed to connect to <PLATFORM>: Name or service not known` | Verify the `${PLATFORM}` variable is set correctly (e.g., `export PLATFORM="https://aria-ops.example.com"`) and the host is reachable. |
-    | `jq: parse error: Invalid JSON at line 1` | Ensure the `${TOKEN}` is valid and the API endpoint exists; check the response with `curl -sk "${PLATFORM}/api/ni/compliance/check/${JOB_ID}" -H "Authorization: NetworkInsight ${TOKEN}"` without piping to see the actual error message. |
+    | `jq: parse error: Invalid JSON at line 1` | Ensure the `${TOKEN}` is valid and the API endpoint exists; check the response with `curl -s --cacert "$CA" "${PLATFORM}/api/ni/compliance/check/${JOB_ID}" -H "Authorization: NetworkInsight ${TOKEN}"` without piping to see the actual error message. |
 ---
 
 ## Schedule a Recurring Report
@@ -843,8 +853,10 @@ Follow the standard LCM upgrade procedure: LCM → Lifecycle Operations → Envi
 ![Step — Monitor and Validate](../../../../../assets/aria-operations-for-networks-proc-step-monitor-and-validate.svg)
 
 ```bash
+CA=/path/to/platform-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # After upgrade, verify versions match
-curl -sk -u 'admin@local:password' \
+curl -s --cacert "$CA" -u admin@local \
   "https://<platform-ip>/api/ni/info/version" | jq '.version'
 
 # Check all Collectors are connected and on the same version

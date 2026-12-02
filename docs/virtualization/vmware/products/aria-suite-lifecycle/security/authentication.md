@@ -24,8 +24,9 @@ Provide:
 Verify VIDM connectivity from LCM:
 
 ```bash
+CA=/path/to/vidm-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 ssh admin@lcm-prod-01.example.local
-curl -sk https://vidm.example.local/SAAS/API/1.0/REST/system/health
+curl -s --cacert "$CA" https://vidm.example.local/SAAS/API/1.0/REST/system/health
 # Expected: {"status": "UP"}
 ```
 
@@ -89,13 +90,16 @@ LCM → Settings → Access Control → Add Role Assignment
 Service accounts and automation scripts use the LCM REST API with token-based authentication.
 
 ```bash
+CA=/path/to/lcm-prod-01-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Obtain a session token (token is valid for 30 minutes by default)
-TOKEN=$(curl -sk -X POST "https://lcm-prod-01.example.local/lcm/authz/api/v2/login" \
+read -rsp 'svc-lcm-api@local password: ' PW; echo   # typed, not saved in shell history or the command line
+TOKEN=$(curl -s --cacert "$CA" -X POST "https://lcm-prod-01.example.local/lcm/authz/api/v2/login" \
   -H "Content-Type: application/json" \
-  -d '{"username":"svc-lcm-api@local","password":"<password>"}' | jq -r '.token')
+  --data @<(printf '{"username":"svc-lcm-api@local","password":"%s"}' "$PW") | jq -r '.token')
+unset PW
 
 # Use the token in subsequent calls
-curl -sk -H "x-xenon-auth-token: $TOKEN" \
+curl -s --cacert "$CA" -H "x-xenon-auth-token: $TOKEN" \
   "https://lcm-prod-01.example.local/lcm/lcmservice/api/v2/environments"
 ```
 
@@ -120,8 +124,8 @@ curl -sk -H "x-xenon-auth-token: $TOKEN" \
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: parse error: Cannot index null with string "token"` | Verify credentials are correct and the login endpoint is accessible; check response with `curl -sk ... | jq '.'` to see actual error message. |
-    | `curl: (7) Failed to connect to lcm-prod-01.example.local port 443: Connection refused` | Confirm the LCM hostname/IP is correct and the service is running with `curl -sk https://lcm-prod-01.example.local/lcm/health`. |
+    | `jq: parse error: Cannot index null with string "token"` | Verify credentials are correct and the login endpoint is accessible; check response with `curl -s --cacert "$CA" ... | jq '.'` to see actual error message. |
+    | `curl: (7) Failed to connect to lcm-prod-01.example.local port 443: Connection refused` | Confirm the LCM hostname/IP is correct and the service is running with `curl -s --cacert "$CA" https://lcm-prod-01.example.local/lcm/health`. |
 For automation pipelines, store the service account password in a secrets manager (HashiCorp Vault, CyberArk) and retrieve it at runtime rather than hardcoding in scripts.
 
 ---
@@ -142,8 +146,9 @@ For automation pipelines, store the service account password in a secrets manage
 - Store break-glass passwords in an offline vault or privileged access workstation
 
 ```bash
+CA=/path/to/lcm-prod-01-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Change local admin password via API
-curl -sk -X PATCH -H "x-xenon-auth-token: $TOKEN" \
+curl -s --cacert "$CA" -X PATCH -H "x-xenon-auth-token: $TOKEN" \
   -H "Content-Type: application/json" \
   "https://lcm-prod-01.example.local/lcm/authz/api/v2/user/password" \
   -d '{"oldPassword":"<old>","newPassword":"<new>"}'

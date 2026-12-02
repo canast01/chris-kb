@@ -269,11 +269,13 @@ Look for: any non-zero `Drop` or `Error` counter on the vMotion uplink vmnic ind
 If the VM is on an NSX segment, confirm the segment is bound to the destination host's transport node — missing binding silently fails vMotion.
 
 ```bash
+CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # From NSX Manager UI: Networking → Segments → select the segment
 # Check "Transport Nodes" tab — destination host must appear as bound
 
 # From NSX Manager CLI or API — list transport nodes for a segment
-curl -sk -u admin:<password> \
+curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/api/v1/logical-switches/<ls-id>/transport-node-status" \
   | python3 -m json.tool | grep -E "status|transport_node_id"
 ```

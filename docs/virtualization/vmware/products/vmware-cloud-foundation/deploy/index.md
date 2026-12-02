@@ -302,12 +302,14 @@ Last login: Wed Mar 13 14:22:18 2024 from 192.168.1.10
 ### Verify Bringup Complete
 
 ```bash
+CA=/path/to/sddc-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Access SDDC Manager after bringup
 # https://sddc-manager.example.local
 # Login: admin@local / <password from JSON spec>
 
 # Check management domain status
-curl -sk -u 'admin@local:<password>' \
+curl -s --cacert "$CA" -u admin@local \
   https://sddc-manager.example.local/v1/domains \
   | python3 -m json.tool | grep -E '"name"|"status"'
 # Expected: "MANAGEMENT" domain status "ACTIVE"
@@ -375,8 +377,10 @@ SDDC Manager → Administration → Backup and Restore
 ### Verify Certificate Status
 
 ```bash
+CA=/path/to/sddc-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Check all component cert expiry
-curl -sk -u 'admin@local:<password>' \
+curl -s --cacert "$CA" -u admin@local \
   https://sddc-manager.example.local/v1/certificates \
   | python3 -m json.tool | grep -E "expirationDate|resourceFqdn"
 
@@ -463,8 +467,10 @@ SDDC Manager → Workload Domains → Add Domain
 ```
 
 ```bash
+CA=/path/to/sddc-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Monitor workload domain creation
-curl -sk -u 'admin@local:<password>' \
+curl -s --cacert "$CA" -u admin@local \
   https://sddc-manager.example.local/v1/domains \
   | python3 -m json.tool | grep -E '"name"|"status"'
 ```
@@ -534,14 +540,16 @@ Execution time: 2m 34s
 ### Verify Management Domain Components
 
 ```bash
+CA=/path/to/sddc-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Check all component status via SDDC Manager API
-curl -sk -u 'admin@local:<password>' \
+curl -s --cacert "$CA" -u admin@local \
   https://sddc-manager.example.local/v1/system/inventory/components \
   | python3 -m json.tool | grep -E '"componentType"|"status"'
 # Expected: all components ACTIVE
 
 # Verify NSX Manager cluster health
-curl -sk -u 'admin@local:<password>' \
+curl -s --cacert "$CA" -u admin@local \
   https://sddc-manager.example.local/v1/nsxt-clusters \
   | python3 -m json.tool | grep -E '"status"|"version"'
 ```
@@ -575,8 +583,9 @@ curl -sk -u 'admin@local:<password>' \
 ### Verify LCM Bundle Access
 
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 # Confirm SDDC Manager can reach VMware depot
-curl -sk -o /dev/null -w "%{http_code}" https://depot.vmware.com
+curl -s -o /dev/null -w "%{http_code}" https://depot.vmware.com
 # Expected: 200
 
 # Trigger bundle check

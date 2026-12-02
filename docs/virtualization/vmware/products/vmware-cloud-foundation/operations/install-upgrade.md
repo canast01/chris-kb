@@ -28,8 +28,10 @@ tags:
 Use Broadcom's guide for your exact version to run a pre-check. Before you start, make sure it **won't start an upgrade**. Get approval. Afterwards, check for running tasks, and don't upgrade until every problem has been fixed.
 
 ```bash
+CA=/path/to/localhost-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 ## Check current component versions in SDDC Manager
-curl -sk -u admin:<password> \
+curl -s --cacert "$CA" -u admin \
   https://localhost/v1/system/inventory/components \
   | python3 -m json.tool
 
@@ -40,7 +42,7 @@ curl -sk -u admin:<password> \
 - [VCF — Procedures](../procedures/)
 
 ## Verify NSX version compatibility
-curl -sk -u admin:<password> \
+curl -s --cacert "$CA" -u admin \
   https://localhost/v1/nsxt-clusters \
   | python3 -m json.tool | grep -E "version|id"
 ```
@@ -91,19 +93,21 @@ curl -sk -u admin:<password> \
     | `curl: (7) Failed to connect to localhost port 443: Connection refused` | Ensure SDDC Manager service is running with `systemctl status sddc-manager` and verify you're connecting from a host with network access to the management cluster. |
     | `jq: command not found` | Install `python3-json-tool` or use `python3 -m json.tool` instead (already shown in example; if json.tool fails, verify Python 3.6+ is installed). |
 ```bash
+CA=/path/to/localhost-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 ## Verify SDDC Manager backup is current
-curl -sk -u admin:<password> \
+curl -s --cacert "$CA" -u admin \
   https://localhost/v1/backups/tasks \
   | python3 -m json.tool | grep -E "status|completionTimestamp" | head -20
 
 ## Trigger an on-demand SDDC Manager backup
-curl -sk -X POST -u admin:<password> \
+curl -s --cacert "$CA" -X POST -u admin \
   https://localhost/v1/backups \
   -H "Content-Type: application/json" \
   -d '{"elements": [{"resourceType": "SDDC_MANAGER"}]}'
 
 ## Check for existing VM snapshots that must be removed pre-upgrade
-curl -sk -u admin:<password> \
+curl -s --cacert "$CA" -u admin \
   https://localhost/v1/system/inventory/snapshots \
   | python3 -m json.tool
 ```
@@ -150,14 +154,15 @@ curl -sk -u admin:<password> \
     | `HTTP/1.1 401 Unauthorized` | Verify the admin password is correct and hasn't expired; reset credentials in SDDC Manager if needed. |
     | `curl: (7) Failed to connect to localhost port 443: Connection refused` | Ensure you are running this command on the SDDC Manager appliance itself or have network access to its management IP, and verify the API service is running with `systemctl status sddc-manager-api`. |
 ```bash
+# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
 ## Test connectivity from SDDC Manager to VMware depot
-curl -sk -o /dev/null -w "%{http_code}" https://depot.vmware.com
+curl -s -o /dev/null -w "%{http_code}" https://depot.vmware.com
 
 ## Test vCenter reachability
-curl -sk -o /dev/null -w "%{http_code}" https://<vcenter-fqdn>/sdk
+curl -s -o /dev/null -w "%{http_code}" https://<vcenter-fqdn>/sdk
 
 ## Test NSX Manager reachability
-curl -sk -o /dev/null -w "%{http_code}" https://<nsx-manager-fqdn>/api/v1/node
+curl -s -o /dev/null -w "%{http_code}" https://<nsx-manager-fqdn>/api/v1/node
 ```
 
 ```text title="Expected output"

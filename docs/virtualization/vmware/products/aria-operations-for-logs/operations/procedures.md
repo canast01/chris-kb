@@ -168,8 +168,10 @@ Alerts trigger when a log query result meets a count or rate threshold.
 ## Configure a Webhook Notification Channel
 
 ```bash
+CA=/path/to/vrli-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Create a webhook channel via API
-curl -sk -X POST -u admin:<password> \
+curl -s --cacert "$CA" -X POST -u admin \
   https://<vrli-fqdn>/api/v1/notification/channels \
   -H "Content-Type: application/json" \
   -d '{
@@ -181,7 +183,7 @@ curl -sk -X POST -u admin:<password> \
   }'
 
 # Test the webhook channel
-curl -sk -X POST -u admin:<password> \
+curl -s --cacert "$CA" -X POST -u admin \
   "https://<vrli-fqdn>/api/v1/notification/channels/<channel-id>/test"
 ```
 
@@ -210,7 +212,7 @@ curl -sk -X POST -u admin:<password> \
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"error":"Invalid credentials","statusCode":401}` | Verify the admin password is correct and URL-encoded if it contains special characters; use `-u admin:$(echo -n 'password' | jq -sRr @uri)` for special chars. |
+    | `{"error":"Invalid credentials","statusCode":401}` | Verify the admin password is correct. Use `-u admin`, so curl asks for the password and special characters need no escaping. |
     | `{"error":"Channel not found","statusCode":404}` | Replace `<channel-id>` with the actual channel ID returned from the creation response (e.g., `channel-webhook-8f4a2c1b`). |
 Payload variables: `${alertName}`, `${hitCount}`, `${url}`, `${fields}`, `${timestamp}`.
 
@@ -247,8 +249,10 @@ The vRLI FQDN must be in the certificate SAN; a mismatch breaks browser trust.
 When integrated, vRLI alerts appear as Aria Operations alerts for correlated root cause analysis.
 
 ```bash
+CA=/path/to/vrli-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Configure vROps integration from vRLI
-curl -sk -X POST -u admin:<password> \
+curl -s --cacert "$CA" -X POST -u admin \
   https://<vrli-fqdn>/api/v1/operations-server-config \
   -H "Content-Type: application/json" \
   -d '{
@@ -434,9 +438,10 @@ vRLI HA requires a minimum of 3 nodes (1 master + 2 workers). Workers must alrea
 5. Verify VIP is active:
 
 ```bash
+CA=/path/to/vrli-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # From a management host — confirm VIP is responding on syslog and API ports
 nc -zv <vrli-vip> 514
-curl -sk https://<vrli-vip>:9000/api/v1/version | jq .version
+curl -s --cacert "$CA" https://<vrli-vip>:9000/api/v1/version | jq .version
 
 # On vRLI master — confirm keepalived is holding the VIP
 ip addr show | grep <vrli-vip>
@@ -479,12 +484,14 @@ Preferred upgrade path for LCM-managed deployments. LCM orchestrates node-by-nod
 
 **Post-upgrade verification:**
 ```bash
+CA=/path/to/vrli-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Confirm version on master
-curl -sk -u 'admin:<password>' \
+curl -s --cacert "$CA" -u admin \
   https://<vrli-fqdn>/api/v1/version | jq .version
 
 # Check all cluster nodes rejoined
-curl -sk -u 'admin:<password>' \
+curl -s --cacert "$CA" -u admin \
   https://<vrli-fqdn>/api/v2/cluster/nodes | \
   jq '.nodes[] | {host: .hostname, state: .state, version: .version}'
 ```
@@ -518,7 +525,7 @@ curl -sk -u 'admin:<password>' \
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: parse error: Cannot index string with string "nodes"` | Ensure the API endpoint is correct and the cluster is fully initialized; check that you're using `/api/v2/cluster/nodes` not `/api/v1/cluster/nodes`. |
-    | `401 Unauthorized` | Verify the admin password is correct and URL-encoded if it contains special characters; test with `curl -sk -u 'admin:password' https://<vrli-fqdn>/api/v1/version` first. |
+    | `401 Unauthorized` | Verify the admin password is correct; test with `curl -s --cacert "$CA" -u admin https://<vrli-fqdn>/api/v1/version` first. |
 - vRLI UI → **Administration** → **Content Packs** → confirm all installed packs still active
 - vRLI UI → **Administration** → **Cluster** → confirm all nodes **ACTIVE**
 - Delete node snapshots after a 48-hour burn-in period
@@ -565,8 +572,10 @@ Configuration backup covers: alert definitions, content packs, user accounts, sa
 6. Reconnect log sources (sources must be reconfigured to point to the new appliance FQDN/IP; log data is not restored)
 
 ```bash
+CA=/path/to/vrli-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Automate backup via API (run weekly from a management host)
-curl -sk -u 'admin:<password>' \
+curl -s --cacert "$CA" -u admin \
   "https://<vrli-fqdn>/api/v1/configuration/backup" \
   -o "vrli-backup-$(date +%Y%m%d).json"
 ```
@@ -661,13 +670,14 @@ When a log source is configured but no events appear in Aria Operations for Logs
 On the log-sending host, verify it can reach the Aria Logs appliance:
 
 ```bash
+CA=/path/to/vrli-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Test syslog port (TCP 514 or UDP 514)
 nc -zv <aria-logs-ip> 514
 # Or for TLS syslog (TCP 6514)
 nc -zv <aria-logs-ip> 6514
 
 # Test the API ingestion port
-curl -sk "https://<aria-logs-ip>:9543/api/v2/events" -d '{"events":[]}' \
+curl -s --cacert "$CA" "https://<aria-logs-ip>:9543/api/v2/events" -d '{"events":[]}' \
   -H "Content-Type: application/json"
 # Should return 200 or 400 (not a connection refused)
 ```

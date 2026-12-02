@@ -69,9 +69,11 @@ WitnessNode  : <witness-ip>
 ### REST API
 
 ```bash
-curl -sk -u administrator@vsphere.local:<password> \
+CA=/path/to/vcenter-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
+curl -s --cacert "$CA" -u administrator@vsphere.local \
   https://<vcenter-fqdn>/api/vcenter/vcha/cluster/active \
-  -H "vmware-api-session-id: $(curl -sk -u administrator@vsphere.local:<password> \
+  -H "vmware-api-session-id: $(curl -s --cacert "$CA" -u administrator@vsphere.local \
     -X POST https://<vcenter-fqdn>/api/session | tr -d '"')"
 ```
 

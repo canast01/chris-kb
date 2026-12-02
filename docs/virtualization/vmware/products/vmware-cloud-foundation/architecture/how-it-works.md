@@ -51,8 +51,10 @@ SDDC Manager → Security → Certificate Management
 → View expiry per component → Renew or Replace
 ```
 ```bash
+CA=/path/to/sddc-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 ## Check certificate expiry across all components (API)
-curl -sk -u 'admin@local:password' \
+curl -s --cacert "$CA" -u admin@local \
   "https://sddc-manager.example.local/v1/certificates" | \
   python3 -m json.tool | grep -E "expirationDate|resourceFqdn"
 ```

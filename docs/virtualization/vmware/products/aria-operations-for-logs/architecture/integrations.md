@@ -58,8 +58,10 @@ esxcli system syslog config get
 Forward NSX Manager and Edge node syslog to Aria Ops for Logs:
 
 ```bash
+CA=/path/to/vrli-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Via NSX-T API — add syslog exporter on NSX Manager
-curl -sk -u 'admin:<password>' -X POST \
+curl -s --cacert "$CA" -u admin -X POST \
   "https://nsx-mgr-01.example.local/api/v1/node/services/syslog/exporters" \
   -H "Content-Type: application/json" \
   -d '{
@@ -223,8 +225,10 @@ Provide:
 Alternatively, use the REST API to query recent alerts for external integration:
 
 ```bash
+CA=/path/to/vrli-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Get recent critical alerts
-curl -sk -u 'admin:<password>' \
+curl -s --cacert "$CA" -u admin \
   "https://vrli-prod-01.example.local/api/v2/alerts?severity=critical&limit=20" | \
   jq '.alerts[] | {name: .name, status: .status, timestamp: .timestamp}'
 ```
@@ -262,7 +266,7 @@ curl -sk -u 'admin:<password>' \
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: parse error: Cannot index string with string "name"` | Verify the API response structure matches your jq filter by running `curl -sk -u 'admin:<password>' "https://vrli-prod-01.example.local/api/v2/alerts?severity=critical&limit=1" | jq '.'` to inspect the raw JSON. |
+    | `jq: parse error: Cannot index string with string "name"` | Verify the API response structure matches your jq filter by running `curl -s --cacert "$CA" -u admin "https://vrli-prod-01.example.local/api/v2/alerts?severity=critical&limit=1" | jq '.'` to inspect the raw JSON. |
     | `curl: (401) Unauthorized` | Confirm the admin credentials are correct and the user has API access permissions in Aria Operations for Logs. |
 ## See also
 

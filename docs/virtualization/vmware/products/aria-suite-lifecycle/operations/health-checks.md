@@ -28,7 +28,7 @@ Health Checks reference covering Cluster Node Health via API, Locker Health Chec
 
 Run these 8 checks in order at the start of each shift or before any planned change.
 
-1. **LCM service health** — `curl -sk https://<lcm-appliance>:8080/lcm/health` — expect `{"status":"UP"}`
+1. **LCM service health** — `curl -s --cacert "$CA" https://<lcm-appliance>:8080/lcm/health` — expect `{"status":"UP"}`
 2. **Disk usage** — SSH to LCM appliance and run `df -h /` — flag if root partition is above 75%
 3. **Certificate expiry** — LCM UI → Settings → Certificates → review all expiry dates; renew anything within 30 days
 4. **Product environment health** — LCM → Environments → confirm every product card shows "Healthy"
@@ -46,18 +46,21 @@ Run these 8 checks in order at the start of each shift or before any planned cha
 The Locker stores certificates, passwords, and licences. Run these checks weekly and before any upgrade.
 
 ```bash
+CA=/path/to/lcm-prod-01-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # List all certificates and days-to-expiry
-TOKEN=$(curl -sk -X POST "https://lcm-prod-01.example.local/lcm/authz/api/v2/login" \
+read -rsp 'admin@local password: ' PW; echo   # typed, not saved in shell history or the command line
+TOKEN=$(curl -s --cacert "$CA" -X POST "https://lcm-prod-01.example.local/lcm/authz/api/v2/login" \
   -H "Content-Type: application/json" \
-  -d '{"username":"admin@local","password":"<password>"}' | jq -r '.token')
+  --data @<(printf '{"username":"admin@local","password":"%s"}' "$PW") | jq -r '.token')
+unset PW
 
-curl -sk -H "x-xenon-auth-token: $TOKEN" \
+curl -s --cacert "$CA" -H "x-xenon-auth-token: $TOKEN" \
   "https://lcm-prod-01.example.local/lcm/locker/api/v2/certificates" | \
   jq '.certificates[] | {alias: .alias, expiry: .expirationDate, days: .daysToExpiry}' | \
   jq -s 'sort_by(.days)'
 
 # List all passwords stored in Locker
-curl -sk -H "x-xenon-auth-token: $TOKEN" \
+curl -s --cacert "$CA" -H "x-xenon-auth-token: $TOKEN" \
   "https://lcm-prod-01.example.local/lcm/locker/api/v2/passwords" | \
   jq '.passwords[] | {alias: .alias, username: .userName}'
 ```
@@ -152,14 +155,15 @@ Run this checklist before initiating any LCM-orchestrated upgrade:
 ![Checking Product Health via LCM API](../../../../../assets/virtualization-vmware-aria-suite-lifecyc-hc-checking-product-health-via-lcm-.svg)
 
 ```bash
+CA=/path/to/lcm-prod-01-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Get health status for a specific environment
 ENV_ID="<your-env-id>"
-curl -sk -H "x-xenon-auth-token: $TOKEN" \
+curl -s --cacert "$CA" -H "x-xenon-auth-token: $TOKEN" \
   "https://lcm-prod-01.example.local/lcm/lcmservice/api/v2/environments/$ENV_ID/health" | \
   jq '.'
 
 # Get product details within an environment
-curl -sk -H "x-xenon-auth-token: $TOKEN" \
+curl -s --cacert "$CA" -H "x-xenon-auth-token: $TOKEN" \
   "https://lcm-prod-01.example.local/lcm/lcmservice/api/v2/environments/$ENV_ID/products" | \
   jq '.[] | {product: .productId, version: .version, health: .productHealth}'
 ```
@@ -491,8 +495,9 @@ Verify all external system connections LCM depends on.
 Navigate to **LCM → Settings → vCenter Servers** (or **Lifecycle Operations → Data Centers**) — each registered vCenter should show as **Connected**. If a vCenter shows Disconnected:
 
 ```bash
+CA=/path/to/vcenter-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # From LCM appliance — verify network reachability
-curl -sk https://<vcenter-fqdn>/rest/com/vmware/cis/session \
+curl -s --cacert "$CA" https://<vcenter-fqdn>/rest/com/vmware/cis/session \
   -X POST -u "svc-lcm@vsphere.local:<password>" | jq .
 # Expect a session ID in the response; 401 = credential issue; timeout = network issue
 ```
@@ -514,8 +519,9 @@ curl -sk https://<vcenter-fqdn>/rest/com/vmware/cis/session \
 Navigate to **LCM → Settings → VIDM** — click **Test Connection**. A successful test returns a green indicator; failure means either the VIDM service is down or the LCM-to-VIDM network path is blocked (TCP 443).
 
 ```bash
+CA=/path/to/vidm-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # From LCM appliance — test VIDM reachability
-curl -sk https://<vidm-fqdn>/SAAS/API/1.0/REST/system/health | jq .
+curl -s --cacert "$CA" https://<vidm-fqdn>/SAAS/API/1.0/REST/system/health | jq .
 # Expect {"allOk":true} or equivalent health indicator
 ```
 
@@ -539,7 +545,7 @@ curl -sk https://<vidm-fqdn>/SAAS/API/1.0/REST/system/health | jq .
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (7) Failed to connect to <vidm-fqdn> port 443: Connection refused` | Verify VIDM is running and accessible on the network; check firewall rules and DNS resolution with `nslookup <vidm-fqdn>`. |
-    | `jq: parse error: Invalid JSON text at line 1` | Ensure the endpoint is returning valid JSON; test with `curl -sk https://<vidm-fqdn>/SAAS/API/1.0/REST/system/health` without piping to `jq` to see the raw response. |
+    | `jq: parse error: Invalid JSON text at line 1` | Ensure the endpoint is returning valid JSON; test with `curl -s --cacert "$CA" https://<vidm-fqdn>/SAAS/API/1.0/REST/system/health` without piping to `jq` to see the raw response. |
 **Depot connectivity (online depot):**
 Navigate to **LCM → Settings → My VMware / Broadcom Support Portal** — verify the depot status shows as Connected. If offline: check proxy settings under **Settings → Proxy** and verify outbound HTTPS to `depot.vmware.com` is permitted by the firewall.
 

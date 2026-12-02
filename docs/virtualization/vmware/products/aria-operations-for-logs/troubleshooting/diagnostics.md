@@ -99,14 +99,16 @@ Filesystem     Size  Used Avail Use% Mounted on
 ## Step 2 — Check cluster node health
 
 ```bash
+CA=/path/to/vrli-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Via REST API (run from any host that can reach vRLI)
-curl -sk -u 'admin:<password>' \
+curl -s --cacert "$CA" -u admin \
   "https://<vRLI-IP>/api/v1/cluster/nodes" | \
   python3 -m json.tool
 # Expected: each node shows "state": "ACTIVE"
 
 # Check ingestion statistics
-curl -sk -u 'admin:<password>' \
+curl -s --cacert "$CA" -u admin \
   "https://<vRLI-IP>/api/v2/cluster/stats" | \
   python3 -c "import sys,json; d=json.load(sys.stdin); print('EPS:', d.get('eventsIngested'), 'Disk%:', d.get('diskUsagePercent'))"
 # Expected: eventsIngested > 0 if senders are active
@@ -153,7 +155,7 @@ EPS: 487293 Disk%: 68.4
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (7) Failed to connect to <vRLI-IP> port 443: Connection refused` | Verify the vRLI appliance is running and accessible on port 443 from your host using `telnet <vRLI-IP> 443`. |
-    | `{"error":"Unauthorized","statusCode":401}` | Confirm the admin password is correct and URL-encoded if it contains special characters; test with `curl -sk -u 'admin:password' https://<vRLI-IP>/api/v1/cluster/nodes`. |
+    | `{"error":"Unauthorized","statusCode":401}` | Confirm the admin password is correct; test with `curl -s --cacert "$CA" -u admin https://<vRLI-IP>/api/v1/cluster/nodes`. |
 ---
 
 ## Step 3 — Check syslog and ingestion

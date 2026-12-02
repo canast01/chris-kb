@@ -58,15 +58,18 @@ Attribute mapping in vIDM:
 Create long-lived tokens in UI (Settings → API Tokens → Generate Token). Store in secrets manager — never hard-code.
 
 ```bash
+CA=/path/to/vrni-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Session token (short-lived — for interactive scripting)
-TOKEN=$(curl -sk -X POST \
+read -rsp 'admin@local password: ' PW; echo   # typed, not saved in shell history or the command line
+TOKEN=$(curl -s --cacert "$CA" -X POST \
   https://vrni.example.local/api/ni/auth/token \
   -H "Content-Type: application/json" \
-  -d '{"username":"admin@local","password":"<pass>","domain":{"domain_type":"LOCAL"}}' \
+  --data @<(printf '{"username":"admin@local","password":"%s","domain":{"domain_type":"LOCAL"}}' "$PW") \
   | python3 -c "import json,sys; print(json.load(sys.stdin)['token'])")
+unset PW
 
 # Use token
-curl -sk -H "Authorization: NetworkInsight $TOKEN" \
+curl -s --cacert "$CA" -H "Authorization: NetworkInsight $TOKEN" \
   "https://vrni.example.local/api/ni/data-sources/vcenters"
 ```
 

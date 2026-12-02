@@ -64,8 +64,10 @@ step_6_check_platform_certificate -> resolution
 ## Step 2 — Check data source connectivity and sync status
 
 ```bash
+CA=/path/to/vrni-platform-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # List all vCenter data sources with connection status
-curl -sk -H "Authorization: NetworkInsight $TOKEN" \
+curl -s --cacert "$CA" -H "Authorization: NetworkInsight $TOKEN" \
   "https://<vrni-platform-ip>/api/ni/data-sources/vcenters" \
   | python3 -c "
 import json,sys
@@ -76,7 +78,7 @@ for ds in json.load(sys.stdin).get('results', []):
 # Problem: DISCONNECTED or FAILED
 
 # List NSX data sources
-curl -sk -H "Authorization: NetworkInsight $TOKEN" \
+curl -s --cacert "$CA" -H "Authorization: NetworkInsight $TOKEN" \
   "https://<vrni-platform-ip>/api/ni/data-sources/nsxt-managers" \
   | python3 -c "
 import json,sys
@@ -85,12 +87,12 @@ for ds in json.load(sys.stdin).get('results', []):
 "
 
 # From the COLLECTOR VM — test vCenter API reachability
-curl -sk "https://<vcenter-ip>/rest/com/vmware/cis/session" \
+curl -s --cacert "$CA" "https://<vcenter-ip>/rest/com/vmware/cis/session" \
   -X POST -u "svc-vrni-vc@vsphere.local:<password>"
 # Expected: session token JSON; Error = credentials or network issue
 
 # From the COLLECTOR VM — test NSX Manager API reachability
-curl -sk -u "svc-vrni-nsx:<password>" \
+curl -s --cacert "$CA" -u svc-vrni-nsx \
   "https://<nsx-manager-ip>/api/v1/cluster/status" | python3 -m json.tool
 
 # Test network connectivity from collector to each data source
@@ -397,7 +399,7 @@ Checksum (SHA256): a7f3e8c2d9b1e4f6a8c3d5e7f9a1b2c4d6e8f0a1b2c3d4e5f6a7b8c9d0e1f
 
 ## Verify resolution
 
-- `curl -sk https://<vrni-platform-ip>/api/ni/health` returns `{"status": "OK"}`
+- `curl -s --cacert "$CA" https://<vrni-platform-ip>/api/ni/health` returns `{"status": "OK"}`
 - Data source connection status returns `CONNECTED` for all configured vCenters and NSX Managers
 - `tcpdump -i eth0 -n udp port 2055 -c 10` captures NetFlow packets from all expected switches
 - vRNI UI → Dashboard shows topology data refreshed within the last sync interval

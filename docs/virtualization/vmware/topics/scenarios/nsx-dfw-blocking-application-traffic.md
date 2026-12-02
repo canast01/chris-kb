@@ -116,8 +116,10 @@ Group membership types and how to check:
 ```
 
 ```bash
+CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Check NSX tags on a VM via NSX Manager API
-curl -sk -u admin:<password> \
+curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/api/v1/fabric/virtual-machines?display_name=<vm-name>" \
   | python3 -m json.tool | grep -A5 "tags"
 ```
@@ -181,8 +183,10 @@ For IP-set groups: update the IP set with the VM's current IP address
 ```
 
 ```bash
+CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+# curl asks for the password (-u with a user name only), so it stays out of the command and history
 # Apply an NSX tag to a VM via API
-curl -sk -X POST -u admin:<password> \
+curl -s --cacert "$CA" -X POST -u admin \
   -H "Content-Type: application/json" \
   -d '{"external_id":"<vm-moid>","tags":[{"scope":"app","tag":"web-tier"}]}' \
   "https://<nsx-manager>/api/v1/fabric/virtual-machines?action=update_tags"

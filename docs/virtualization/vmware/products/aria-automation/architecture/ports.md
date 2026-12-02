@@ -121,14 +121,15 @@ For HA clusters, nodes communicate internally:
 ## Verify
 
 ```bash
+CA=/path/to/aria-automation-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # From admin workstation — test Aria Automation API
-curl -sk -o /dev/null -w "%{http_code}" https://<aria-automation-fqdn>/csp/gateway/am/api/auth/discovery
+curl -s -o /dev/null -w "%{http_code}" https://<aria-automation-fqdn>/csp/gateway/am/api/auth/discovery
 
 # From Aria Automation appliance SSH — test vCenter reachability
-curl -sk -o /dev/null -w "%{http_code}" https://<vcenter-fqdn>/rest/com/vmware/cis/session
+curl -s -o /dev/null -w "%{http_code}" https://<vcenter-fqdn>/rest/com/vmware/cis/session
 
 # From Aria Automation appliance SSH — test NSX Manager reachability
-curl -sk -o /dev/null -w "%{http_code}" https://<nsx-manager-ip>/api/v1/cluster/status
+curl -s -o /dev/null -w "%{http_code}" https://<nsx-manager-ip>/api/v1/cluster/status
 
 # From Aria Automation appliance SSH — test AD LDAP
 nc -zv <dc-ip> 636
@@ -137,9 +138,11 @@ nc -zv <dc-ip> 636
 ntpq -p
 
 # Test API token generation (quick functional check)
-curl -sk -X POST https://<aria-automation-fqdn>/csp/gateway/am/api/login \
+read -rsp '<user> password: ' PW; echo   # typed, not saved in shell history or the command line
+curl -s --cacert "$CA" -X POST https://<aria-automation-fqdn>/csp/gateway/am/api/login \
   -H 'Content-Type: application/json' \
-  -d '{"username":"<user>","password":"<pass>","domain":"<domain>"}' | python3 -m json.tool | grep '"token"'
+  --data @<(printf '{"username":"<user>","password":"%s","domain":"<domain>"}' "$PW") | python3 -m json.tool | grep '"token"'
+unset PW
 ```
 
 
