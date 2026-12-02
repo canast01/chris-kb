@@ -7353,6 +7353,7 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
 - [ ] storage/products/dell/ecs
 - [ ] storage/products/dell/fod
 - [ ] storage/products/dell/powermax
+  - Pass 1 (2026-12-02, pm1): invalid SE commands replaced (checked vs SE 10.5/10.0/10.4 guides), drives -> symdisk, set ttl, versions 10.0-10.5, EOL/9.x removed, Check 73 rules. OPEN: symstat options (46 uses) not in local guides; verify vs SE CLI reference, then tick.
 - [ ] storage/products/dell/powerpath
 - [ ] storage/products/dell/powerscale
 - [x] storage/products/dell/powerstore

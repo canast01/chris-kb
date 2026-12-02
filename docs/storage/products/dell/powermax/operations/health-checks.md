@@ -100,7 +100,7 @@ each one in the guide for your version**, and read the full results, including e
 ```text
 symcfg list
 symcfg -sid SymmID list -srp -detail
-sympd list -sid SymmID
+symdisk list -sid SymmID
 symsg list -sid SymmID
 symsnapvx -sid SymmID list
 ```

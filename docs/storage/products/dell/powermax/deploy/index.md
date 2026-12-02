@@ -231,12 +231,13 @@ NTP server 10.50.20.15 configured successfully
 
 1. From a management host browser, navigate to `https://<array_mgmt_ip>:8443/univmax`.
 2. Log in with the default credentials (provided in the Dell installation document shipped with the array — change immediately after first login).
-3. Accept the SSL certificate warning on first access, then import a CA-signed certificate under **System > Security > Certificates**.
+3. On first access, check the certificate's fingerprint against the array's before you continue. Then import a CA-signed certificate under **System > Security > Certificates**.
 4. The array should appear in the Unisphere dashboard with a green health indicator. If it shows amber, navigate to **System > Alerts** to investigate.
-5. Register Solutions Enabler to the array:
+5. Check that Solutions Enabler on the management host sees the array:
 
 ```bash
-symgate -sid <array_serial> set -username svc_symcli -password <password>
+symcfg discover
+symcfg list
 ```
 
 
@@ -247,7 +248,7 @@ symgate -sid <array_serial> set -username svc_symcli -password <password>
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `symgate: command not found` | Ensure the Symmetrix CLI tools are installed and the `$PATH` includes the installation directory (typically `/opt/emc/SYMCLI/bin`). |
+    | `symcfg: command not found` | Ensure the Symmetrix CLI tools are installed and the `$PATH` includes the installation directory (typically `/opt/emc/SYMCLI/bin`). |
     | `Error: Invalid array serial number` | Verify the array serial number matches the actual PowerMax array SID using `symcfg list -v`. |
     | `Error: Authentication failed` | Confirm the service account credentials are correct and the user has sufficient privileges on the PowerMax array's management interface. |
 6. Validate Solutions Enabler connectivity:
@@ -400,8 +401,8 @@ Timestamp: 2024-01-15 14:32:18 UTC
     | Error | Fix |
     |---|---|
     | `Error: Array <array_serial> not found or not responding` | Verify the array serial number is correct and the Symmetrix Management Console (SMC) can reach the array. |
-    | `Error: Storage Group SG_ESX01 does not exist` | Create the storage group first using `symacl -sid <array_serial> -create -name SG_ESX01` or verify the correct SG name. |
-    | `Error: SLO Diamond not supported for SRP SRP_1` | Check available SLOs for the specified SRP using `symcapacity -sid <array_serial> -srp SRP_1 -slo` and use a supported SLO. |
+    | `Error: Storage Group SG_ESX01 does not exist` | Create the storage group first with `symsg -sid <array_serial> create SG_ESX01`, or check the name with `symsg -sid <array_serial> list`. |
+    | `Error: SLO Diamond not supported for SRP SRP_1` | List the service levels with `symcfg -sid <array_serial> list -sl` and the SRP with `symcfg -sid <array_serial> show -srp SRP_1`, then use a listed service level. |
 **Create an Initiator Group** with the host's WWNs:
 
 ```bash
@@ -544,7 +545,7 @@ Replication Status: Normal
     | Error | Fix |
     |---|---|
     | `symrdf: Command not found` | Ensure the Symmetrix Tools (symcli) package is installed and the bin directory is in your PATH. |
-    | `SYMAPI_C_LIBRARY_ERROR (7) : Could not open library` | Verify the Symmetrix daemon (symcfgd) is running with `sudo /opt/emc/SYMCLI/bin/symcfgd start`. |
+    | `SYMAPI_C_LIBRARY_ERROR (7) : Could not open library` | List the Solutions Enabler daemons with `stordaemon list`. Start the base daemon with `stordaemon start storapid` if it is down. |
     | `Error: Invalid RDF group number` | Confirm the RDF group number exists on the array using `symrdf -sid <local_sid> list`. |
 ---
 

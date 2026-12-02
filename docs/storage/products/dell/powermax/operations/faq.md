@@ -17,7 +17,7 @@ Common questions about Dell PowerMax operations, configuration, and troubleshoot
 ## General
 
 **Q: What PowerMaxOS version is recommended?**
-A: PowerMaxOS 10.1.x (5978.x) is the current recommendation for PowerMax 2500/8500. Check via Unisphere: System → System Overview → Microcode Version.
+A: PowerMax 2500/8500 run PowerMaxOS 10; the latest release is 10.5 (November 2026). PowerMax 2000/8000 run PowerMaxOS 5978, a separate release line. Check Dell's current recommended version before upgrading. Check via Unisphere: System → System Overview → Microcode Version.
 
 **Q: How do I check the current Dell PowerMax version?**
 A: `Unisphere → System → System Overview → Microcode Version`

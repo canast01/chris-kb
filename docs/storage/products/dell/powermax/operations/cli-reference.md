@@ -165,19 +165,16 @@ Check front-end port status and FC logins, and manage physical disks.
 
 ```bash
 # Ports
-symport list -sid <sid>
-symport list -sid <sid> -v
-symport -sid <sid> -dir <dir> -p <port> show
+symcfg list -dir all -port -sid <sid>
 
-# Fibre Channel host logins on a port
-symport list -sid <sid> -logged_in
-symport -sid <sid> -dir <dir> -p <port> list -logged_in
+# Fibre Channel host logins
+symaccess list logins -sid <sid>
 
-# Physical disks
-sympd list -sid <sid>
-sympd list -sid <sid> -failed
-sympd list -sid <sid> -spare
-sympd show <pd_name> -sid <sid>
+# Array drives (sympd lists the host's devices, not the array's drives)
+symdisk list -sid <sid>
+symdisk list -sid <sid> -failed
+symdisk list -sid <sid> -isspare
+symdisk list -sid <sid> -v -spare_info
 
 # Disk groups
 symdisk list -sid <sid>
@@ -233,7 +230,7 @@ Bay  Disk Name  State      Temp(C)  Status
     | Error | Fix |
     |---|---|
     | `SYMCLI Error: Could not connect to the Symmetrix array` | Verify the Symmetrix ID is correct and the management station has network connectivity to the array's management port. |
-    | `SYMCLI Error: Invalid director or port specification` | Confirm the director and port numbers exist by running `symport list -sid <sid>` without the `-dir` and `-p` flags first. |
+    | `SYMCLI Error: Invalid director or port specification` | Confirm the director and port numbers exist by running `symcfg list -dir all -port -sid <sid>` first. |
     | `SYMCLI Error: Symmetrix ID not found` | Ensure the SID is valid for your environment and check that the SYMCLI_CONNECT environment variable or configuration file points to the correct array. |
 ## SRDF — Replication
 

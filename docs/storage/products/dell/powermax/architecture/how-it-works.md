@@ -249,10 +249,10 @@ Commonly used SYMCLI command families:
 |---|---|
 | `symcfg` | Array-level configuration and status |
 | `symsg` | Storage group management |
-| `sympd` | Physical drive status |
+| `symdisk` | Array drive status (`sympd` lists the host's devices) |
 | `symrdf` | SRDF pair management and failover |
-| `symsnap` | TimeFinder SnapVX snapshot management |
-| `symmaskdb` | Masking view and initiator group management |
+| `symsnapvx` | TimeFinder SnapVX snapshot management |
+| `symaccess` | Masking views, storage, port and initiator groups |
 
 ## SRDF Replication Topology — R1/R2 Groups, Director Ports, and Modes
 

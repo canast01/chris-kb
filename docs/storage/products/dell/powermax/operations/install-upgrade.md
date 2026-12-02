@@ -24,20 +24,26 @@ Install & Upgrade reference covering Software Version Matrix, Upgrade Paths, Ref
 
 ## Software Version Matrix
 
-| PowerMaxOS Release | Solutions Enabler | Unisphere for PowerMax | Notes |
+| PowerMaxOS | Released | Solutions Enabler | Unisphere for PowerMax |
 |---|---|---|---|
-| 10.1 (Foxtail) | 10.1.x | 10.1.x | Current GA; NVMe/TCP support, enhanced CloudIQ integration |
-| 10.0 (Elm) | 10.0.x | 10.0.x | Generally available; improved SRDF/Metro support |
-| 5978.x (Dandelion) | 9.2.x | 9.2.x | Long-term support release for PowerMax 2000/8000 |
-| 5977.x (Cypress) | 9.1.x | 9.1.x | End of general availability; security patches only |
-| 5978.669.669 | 9.2.2 | 9.2.2 | Minimum supported for NVMe/FC host access |
+| 10.5 | November 2026 | 10.5 | 10.5 |
+| 10.4 | April 2026 | 10.4 | 10.4 |
+| 10.3 | October 2025 | 10.3 | 10.3 |
+| 10.2 | October 2024 | 10.2 | 10.2 |
+| 10.1 | October 2023 | 10.1 | 10.1 |
+| 10.0 | July 2022 | 10.0 | 10.0 |
+| 5978 | — | check Dell's support matrix | check Dell's support matrix |
+
+PowerMaxOS 10 runs on PowerMax 2500 and 8500. PowerMaxOS 5978 is the separate release line for PowerMax 2000 and 8000.
+Solutions Enabler's version must match the PowerMaxOS version (for example 10.2 with 10.2), per Dell KB 000297022.
+Source: [Dell PowerMax Info Hub (KB 000189115)](https://www.dell.com/support/kbdoc/en-us/000189115/powermax-info-hub-product-documentation-videos).
 
 Always confirm the compatibility matrix in the Dell Simple Support Matrix before upgrading SE or Unisphere independently of PowerMaxOS.
 
 ## Upgrade Paths
 
 - **Within a major release** (e.g., 5978.x → 5978.y): apply microcode patches via Unisphere → System → Upgrade. Non-disruptive rolling push across directors.
-- **Major release upgrade** (e.g., 5977 → 5978 or 5978 → 10.0): requires pre-upgrade validation report from Dell Support. Solutions Enabler and Unisphere must be upgraded to the target-compatible version **before** the array microcode upgrade.
+- **Major release upgrade** (for example 10.2 → 10.3): requires pre-upgrade validation report from Dell Support. Solutions Enabler and Unisphere must be upgraded to the target-compatible version **before** the array microcode upgrade.
 - **Downgrade**: PowerMaxOS does not support in-place downgrades. Rolling back requires Dell Support engagement and a service restoration procedure.
 
 ```d2
@@ -98,15 +104,7 @@ Technology refresh timeline:
 
 ## EOL Tracking
 
-| Component | End of General Availability | End of Service Life |
-|---|---|---|
-| VMAX 950F (predecessor) | Q4 2020 | Q4 2025 |
-| PowerMax 2000 (Gen 1) | Q2 2023 (model discontinued) | Check Dell EOS portal |
-| PowerMaxOS 5977 | Q1 2024 | Q1 2026 |
-| PowerMaxOS 5978 | TBD (active LTS) | TBD |
-| Solutions Enabler 9.1 | Q1 2024 | Q1 2026 |
-
-Check current EOL status at: https://www.dell.com/support/home/en-us/product-support/product/powermax2000/drivers
+The end-of-life dates that were here weren't from a Dell source. Check end-of-life dates for your model and software on Dell's support site, or ask your Dell account team.
 
 ---
 

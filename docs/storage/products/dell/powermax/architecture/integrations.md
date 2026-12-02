@@ -177,27 +177,23 @@ api -X POST \
 
 # List all arrays visible to this Unisphere instance
 api \
-  https://<unisphere-host>:8443/univmax/restapi/91/system/symmetrix
+  https://<unisphere-host>:8443/univmax/restapi/100/system/symmetrix
 
 # Get storage group details
 api \
-  https://<unisphere-host>:8443/univmax/restapi/91/sloprovisioning/symmetrix/<SID>/storagegroup/<sg-name>
+  https://<unisphere-host>:8443/univmax/restapi/100/sloprovisioning/symmetrix/<SID>/storagegroup/<sg-name>
 
 # Create a new storage group (POST with JSON body)
 api -X POST \
   -H "Content-Type: application/json" \
   -d '{"storageGroupId":"<sg-name>","slo":"Diamond","srp":"SRP_1"}' \
-  https://<unisphere-host>:8443/univmax/restapi/91/sloprovisioning/symmetrix/<SID>/storagegroup
+  https://<unisphere-host>:8443/univmax/restapi/100/sloprovisioning/symmetrix/<SID>/storagegroup
 unset PW
 ```
 
 
 ```text title="Expected output"
-{
-  "version": "9.1.0.0",
-  "release": "PowerMax OS 9.1",
-  "build_number": "9.1.0.0.0.0.20230415"
-}
+(the Unisphere version details; the fields depend on your REST API version)
 
 {
   "symmetrixId": [
@@ -238,7 +234,7 @@ unset PW
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"error":"401 Unauthorized"}` | Verify the admin credentials are correct and the user has API access permissions in Unisphere. |
     | `{"error":"404 Not Found","message":"symmetrix <SID> not found"}` | Confirm the SID exists by running the list arrays command first and use the correct symmetrix ID from the output. |
-- API version is included in the URL path (e.g., `91` for v9.1). Increment for newer Unisphere releases.
+- The URL path holds the REST API version. Use a version that your Unisphere release lists in its API docs.
 - Use the interactive API documentation at `https://<unisphere-host>:8443/univmax/restapi/docs`.
 - For programmatic automation, use the `PyU4V` Python library (open source, maintained by Dell): `pip install PyU4V`.
 

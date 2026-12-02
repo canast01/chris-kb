@@ -64,26 +64,26 @@ symcfg -sid <SID> list -dir all
 # Query SRDF pair state for a specific RDF group
 symrdf -sid <SID> -rdfg <group> query
 
-# List all SRDF groups and their pair counts
-symdf list -sid <SID>
+# List all SRDF groups
+symcfg list -rdfg all -sid <SID>
 
 # List SnapVX snapshots for a storage group
-symsnap list -sid <SID> -sg <storage-group>
+symsnapvx -sid <SID> -sg <storage-group> list
 
-# Check physical drive state
-sympd list -sid <SID>
+# List failed array drives
+symdisk list -sid <SID> -failed
 
-# Show thin pool capacity
-symcfg -sid <SID> -pool <pool-name> show
+# Show Storage Resource Pool capacity (PowerMax uses SRPs, not thin pools)
+symcfg -sid <SID> show -srp SRP_1
 
 # Show real-time I/O statistics
 symstat -sid <SID> -type rw -i 5 -c 6
 
-# List masking views and their components
-symmaskdb -sid <SID> list database
+# List masking views
+symaccess -sid <SID> list view
 
-# Show host login (initiator) visibility per port
-symmask -sid <SID> list logins
+# Show host (initiator) logins
+symaccess -sid <SID> list logins
 ```
 
 

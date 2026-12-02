@@ -11,7 +11,7 @@ description: "Catalog of known PowerMax bugs, error codes, and workarounds cover
 <div class="kb-summary">
 Catalog of known PowerMax bugs, error codes, and workarounds covering Unisphere, SRDF, host connectivity, and Solutions Enabler.
 
-*Applies to: PowerMax 2000/8000, Unisphere 10.x, SE 10.x*
+*Applies to: PowerMax 2500 / 8500 (PowerMaxOS 10.x), Unisphere 10.x, Solutions Enabler 10.x*
 </div>
 
 !!! danger "Don't use SRDF commands from this page"

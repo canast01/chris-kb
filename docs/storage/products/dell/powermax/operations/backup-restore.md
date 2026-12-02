@@ -411,7 +411,7 @@ TEST_SG_001: 34 snapshots
 | Use application-consistent snapshots | Always quiesce Oracle, SQL Server, and SAP HANA before establishing a SnapVX snapshot. Use VSS on Windows, Oracle RMAN begin backup mode, or fsfreeze on Linux. |
 | Pre-create target storage groups | Create the target SG and masking view to the backup proxy before backup windows. Linking is instantaneous; creating masking views is not. |
 | Limit snapshot retention on the array | Rely on backup software to manage the archive copy. Terminate SnapVX snaps once the data has been written to backup media to free array capacity. |
-| Set snapshot expiry | Use `symsnapvx set_expiry` to auto-terminate snapshots that backup software fails to clean up — prevents runaway snapshot accumulation. |
+| Set snapshot expiry | Use `symsnapvx set ttl -delta <days>` to auto-terminate snapshots that backup software fails to clean up — prevents runaway snapshot accumulation. |
 | Monitor snapshot counts daily | Add snapshot count to daily health checks. Alert at 200+ per SG to provide time to react before the 256 limit is reached. |
 | Use SRDF/A with snapshots for combined DR + backup | Maintain SRDF/A to a remote site and take SnapVX snaps on the R2 side using Split + Snap workflow to avoid production impact. |
 | Test restores quarterly | Regularly link a snapshot to a test host and validate data integrity. Do not assume the backup is good until a restore has been validated end-to-end. |

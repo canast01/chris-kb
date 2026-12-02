@@ -262,7 +262,7 @@ openssl s_client -connect 192.168.1.10:2707 2>&1 | grep -E "Protocol|Cipher"
 
 
 ```text title="Expected output"
-tcp        0      0 192.168.1.10:2707      0.0.0.0:*               LISTEN      4521/symapid
+tcp        0      0 192.168.1.10:2707      0.0.0.0:*               LISTEN      4521/storsrvd
 Protocol  : TLSv1.2
 Cipher    : ECDHE-RSA-AES256-GCM-SHA384
 ```
@@ -271,8 +271,8 @@ Cipher    : ECDHE-RSA-AES256-GCM-SHA384
     | Error | Fix |
     |---|---|
     | `netstat: command not found` | Use `ss -tlnp | grep 2707` on modern Linux distributions where netstat is deprecated. |
-    | `connect: Connection refused` | Verify the SYMAPI daemon is running with `systemctl status symapid` and check that port 2707 is not blocked by firewall rules. |
-    | `CERTIFICATE_VERIFY_FAILED` | Add `-CAfile /var/symapi/config/ca.pem` to the openssl command or use `-insecure` flag for testing self-signed certificates. |
+    | `connect: Connection refused` | Check the SE server daemon with `stordaemon list` (storsrvd listens on port 2707 by default) and check that a firewall is not blocking the port. |
+    | `CERTIFICATE_VERIFY_FAILED` | Add `-CAfile` with the CA certificate that signed the server's certificate. Don't skip the check. |
 ## Encryption Key Rotation
 
 Regular key rotation limits the exposure window of any compromised key.

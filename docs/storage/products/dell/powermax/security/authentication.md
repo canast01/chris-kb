@@ -43,8 +43,8 @@ curl -s --cacert "$CA" -u admin \
   https://<unisphere-host>:8443/univmax/restapi/100/system/user \
   | python3 -m json.tool
 
-# List users from SYMCLI (solutions enabler CLI)
-symuserdb list -sid <SID>
+# List user authorization rules from Solutions Enabler
+symauth -sid <SID> list -users
 ```
 
 
@@ -96,7 +96,7 @@ User Database:
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `symuserdb: Command not found` | Install Solutions Enabler CLI package or verify the PATH includes the SymCLI bin directory (typically `/opt/emc/SYMCLI/bin`). |
+    | `symauth: Command not found` | Ensure Solutions Enabler is installed and its bin directory (typically `/opt/emc/SYMCLI/bin`) is in your `PATH`. |
     | `HTTP/1.1 401 Unauthorized` | Verify the admin credentials are correct and the user account has REST API access permissions in Unisphere. |
 **Break-glass account policy:**
 - Always retain at least one named local admin account in a privileged access vault (CyberArk, Thycotic, etc.) even when LDAP is the primary authentication method.

@@ -15,18 +15,17 @@ Version history and release notes for Dell PowerMax.
 
 ## Version History
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+| Version | Released | Source |
+|---------|----------|--------|
+| PowerMaxOS 10.5 | November 2026 | [Dell PowerMax Info Hub](https://www.dell.com/support/kbdoc/en-us/000189115/powermax-info-hub-product-documentation-videos) |
+| PowerMaxOS 10.4 | April 2026 | [Dell PowerMax Info Hub](https://www.dell.com/support/kbdoc/en-us/000189115/powermax-info-hub-product-documentation-videos) |
+| PowerMaxOS 10.3 | October 2025 | [Dell PowerMax Info Hub](https://www.dell.com/support/kbdoc/en-us/000189115/powermax-info-hub-product-documentation-videos) |
+| PowerMaxOS 10.2 | October 2024 | [Dell PowerMax Info Hub](https://www.dell.com/support/kbdoc/en-us/000189115/powermax-info-hub-product-documentation-videos) |
+| PowerMaxOS 10.1 | October 2023 | [Dell PowerMax Info Hub](https://www.dell.com/support/kbdoc/en-us/000189115/powermax-info-hub-product-documentation-videos) |
+| PowerMaxOS 10.0 | July 2022 | [Dell PowerMax Info Hub](https://www.dell.com/support/kbdoc/en-us/000189115/powermax-info-hub-product-documentation-videos) |
 
-| Version | Released | Summary | Notes |
-|---------|----------|---------|-------|
-| 10.1 | 2024-Q3 | PowerMax 10.1 — NVMe/FC director updates | Not yet verified |
-| 10.0 | 2023-Q3 | PowerMax 10.0 — 350F all-NVMe platform GA | Not yet verified |
-| 9.2 | 2022-Q3 | PowerMax 9.2 — eNAS v9 firmware | Not yet verified |
-| 9.1 | 2021-Q4 | PowerMax 9.1 — SRDF/Metro enhancements | Not yet verified |
-| 9.0 | 2021-Q1 | PowerMax 9.0 — machine learning storage management | Not yet verified |
+Solutions Enabler and Unisphere for PowerMax have matching releases (10.5 with 10.5). PowerMax 2000 and 8000 run
+PowerMaxOS 5978, a separate release line. Source: [Dell PowerMax Info Hub (KB 000189115)](https://www.dell.com/support/kbdoc/en-us/000189115/powermax-info-hub-product-documentation-videos). Read each release's notes for its changes.
 
 ## Key Terminology
 

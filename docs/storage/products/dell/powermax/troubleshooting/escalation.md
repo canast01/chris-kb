@@ -81,8 +81,8 @@ Run these before opening the case.
 | Array serial (SID) | `symcfg list` | Note the 12-digit Symmetrix ID |
 | Array health | `symcfg -sid <SID> show` | No directors in OFFLINE state |
 | Director status | `symcfg -sid <SID> list -dir all` | All directors Online |
-| Drive health | `sympd list -sid <SID>` | No drives in FAILED or DEAD state |
-| SRDF state | `symdf list -sid <SID>` | All groups in SYNCHRONIZED or CONSISTENT state |
+| Drive health | `symdisk list -sid <SID> -failed` | No failed drives listed |
+| SRDF state | `symrdf -sid <SID> -rdfg <group> query` for each group | Pairs Synchronized (SRDF/S) or Consistent (SRDF/A) |
 | Active alerts | Unisphere → Alerts | No critical (red) alerts |
 | SupportAssist | Unisphere → Connectivity → SupportAssist | Enabled; last call-home successful |
 | Unisphere accessibility | Browse to `https://<unisphere-ip>:8443/univmax` | Login page loads |
@@ -112,18 +112,17 @@ Symmetrix ID: 000296900001
 Symmetrix ID: 000296900002
 Symmetrix ID: 000296900003
 
-Solutions Enabler Version: V9.2.1.0
+Solutions Enabler Version: V10.x.x.x
 (no output — command completes silently)
-Solutions Enabler Version: V9.2.1.0
-Solutions Enabler Release: 9.2.1
-Solutions Enabler Build: 123.456.789
+Solutions Enabler Version: V10.x.x.x
+Solutions Enabler Release: 10.x.x   (must match the PowerMaxOS release, for example 10.2 with 10.2)
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `symcfg: Command not found` | Verify Solutions Enabler is installed and /opt/emc/SYMCLI/bin is in your PATH, or source the installation profile. |
-    | `SYMAPI_DB_CONNECT_ERROR: Cannot connect to the Symmetrix` | Ensure the Symmetrix daemon (symapi) is running on the host with `sudo /opt/emc/SYMAPI/bin/symapi_control start` and network connectivity to the array is available. |
+    | `SYMAPI_DB_CONNECT_ERROR: Cannot connect to the Symmetrix` | List the Solutions Enabler daemons with `stordaemon list`. If the base daemon is down, start it with `stordaemon start storapid`. Check the host can reach its gatekeepers or the SE server. |
     | `Permission denied` | Run the command with `sudo` or ensure your user is in the `symcli` or `root` group for Solutions Enabler access. |
 ### 2. Capture director and port status
 
@@ -176,16 +175,16 @@ DA-2D       1       Online    Yes     12Gb     1009      2891.4
     | Error | Fix |
     |---|---|
     | `SYMAPI Error: Cannot connect to the Symmetrix array <SID>` | Verify the SID is correct and the Symmetrix Management Console (SMC) service is running on the management station. |
-    | `Permission denied` | Run the command with appropriate privileges (use `sudo` or ensure your user is in the `symuser` group). |
+    | `Permission denied` | Run the command with appropriate privileges (run it as root with `sudo`, or ask the storage admin which account to use). |
     | `symcfg: command not found` | Install the EMC Solutions Enabler package or add its bin directory to your PATH environment variable. |
 ### 3. Capture drive health
 
 ```bash
-# All physical drives and their state
-sympd list -sid <SID> > /tmp/pmx-drives-$(date +%Y%m%d).txt
+# All array drives
+symdisk list -sid <SID> > /tmp/pmx-drives-$(date +%Y%m%d).txt
 
-# Drives in FAILED or DEAD state only
-sympd list -sid <SID> | grep -E "FAILED|DEAD|REPLACING" >> /tmp/pmx-drives-$(date +%Y%m%d).txt
+# Failed drives only
+symdisk list -sid <SID> -failed >> /tmp/pmx-drives-$(date +%Y%m%d).txt
 ```
 
 
@@ -211,14 +210,14 @@ FAILED|DEAD|REPLACING state drives appended to /tmp/pmx-drives-20240115.txt
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `sympd: Command not found` | Ensure the Symmetrix CLI tools are installed and the PATH includes the bin directory (typically `/opt/emc/SYMCLI/bin`). |
+    | `symdisk: Command not found` | Ensure Solutions Enabler is installed and its bin directory (typically `/opt/emc/SYMCLI/bin`) is in your `PATH`. |
     | `Permission denied: /tmp/pmx-drives-20240115.txt` | Check that the user running the command has write permissions to `/tmp` or redirect output to a directory with appropriate permissions. |
     | `Symmetrix ID: <SID> -- Could not be found` | Verify the SID value is correct and the array is reachable via the Symmetrix management network. |
 ### 4. Capture SRDF replication state (if SRDF is in use)
 
 ```bash
 # All SRDF groups and their state
-symdf list -sid <SID> > /tmp/pmx-srdf-$(date +%Y%m%d).txt
+symcfg list -rdfg all -sid <SID> > /tmp/pmx-srdf-$(date +%Y%m%d).txt
 
 # Detailed state of a specific SRDF group
 symrdf -sid <SID> -rdfg <rdfg-number> query >> /tmp/pmx-srdf-$(date +%Y%m%d).txt
@@ -250,7 +249,7 @@ Report written to: /tmp/pmx-srdf-20240115.txt
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `symdf: Command not found` | Ensure Symmetrix CLI tools are installed and the `$PATH` includes the Symmetrix bin directory (typically `/opt/emc/SYMCLI/bin`). |
+    | `symrdf: Command not found` | Ensure Solutions Enabler is installed and its bin directory (typically `/opt/emc/SYMCLI/bin`) is in your `PATH`. |
     | `Symmetrix ID <SID> does not exist in the configuration` | Verify the SID value matches an array in your Symmetrix configuration file (`/var/symapi/config/netcnx.cfg`). |
     | `Permission denied: /tmp/pmx-srdf-20240115.txt` | Run the commands with appropriate permissions or redirect output to a directory where the user has write access. |
 ### 5. Collect the event log
@@ -374,11 +373,11 @@ symcfg -sid <SID> show | grep -E "Microcode|Status|Cache"
 # Director states (look for OFFLINE)
 symcfg -sid <SID> list -dir all | grep -E "ONLINE|OFFLINE"
 
-# Drive states (look for FAILED/DEAD)
-sympd list -sid <SID> | grep -v "Ready" | head -30
+# Failed array drives
+symdisk list -sid <SID> -failed
 
-# SRDF state (look for Suspended or Invalid)
-symdf list -sid <SID>
+# SRDF groups (then query each one with: symrdf -sid <SID> -rdfg <group> query)
+symcfg list -rdfg all -sid <SID>
 
 # Recent events (last 20)
 symevent -sid <SID> list -last 20
@@ -442,8 +441,8 @@ R1 (Remote): Synchronized
 
 - Run `symcfg -sid <SID> show` and confirm no directors are in OFFLINE state
 - Run `symcfg -sid <SID> list -dir all` and confirm all FE, BE, and RDF directors are Online
-- Run `sympd list -sid <SID>` and confirm no drives are in FAILED or DEAD state
-- Run `symdf list -sid <SID>` and confirm all SRDF groups are in SYNCHRONIZED or CONSISTENT state
+- Run `symdisk list -sid <SID> -failed` and confirm no failed drives are listed
+- Run `symrdf -sid <SID> -rdfg <group> query` for each SRDF group and confirm the pairs are Synchronized (SRDF/S) or Consistent (SRDF/A)
 - Verify on affected hosts that all expected storage paths are active (multipath tool, `mpath`, or `esxcli storage nmp path list`)
 - Confirm host I/O is healthy by checking application logs and storage performance metrics in Unisphere
 - Monitor Unisphere Alerts for 15 minutes to confirm no new critical alerts appear

@@ -101,7 +101,7 @@ Run these checks after any change to the PowerMax to confirm the array is health
 
 - [ ] `symcfg -sid XXXX show` — all directors and ports in healthy state, no new faults introduced
 - [ ] `symrdf list -sid XXXX` — all SRDF pairs back to `Synchronized` (SRDF/S) or `Consistent` (SRDF/A); resync time noted if SRDF was suspended
-- [ ] `sympd list -sid XXXX -failed` — no failed drives; confirm no drive fault was introduced during the change
+- [ ] `symdisk list -sid XXXX -failed` — no failed drives; confirm no drive fault was introduced during the change
 - [ ] Host multipath validation: `powermt display dev=all` on each affected host shows all paths alive with the expected path count
 - [ ] Unisphere Dashboard shows no new alerts introduced by the change
 - [ ] CloudIQ shows no new critical findings post-change
@@ -266,7 +266,7 @@ Host Mapping:
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `SYMCFG ERROR (0): Could not open the Symmetrix device driver` | Verify the Symmetrix CLI is installed and the daemon (symcfg_daemon) is running with `symcfg_daemon -start`. |
+    | `SYMCFG ERROR (0): Could not open the Symmetrix device driver` | Check Solutions Enabler is installed and list its daemons with `stordaemon list`. Start the base daemon with `stordaemon start storapid` if it is down. |
     | `Error: View '<view_name>' not found in Symmetrix <sid>` | Confirm the view name is correct and exists on the array using `symaccess list view -sid <sid>`. |
     | `SYMDEV ERROR (0): Device <devname> not found` | Verify the device name (e.g., 0ABC) is valid and exists on the array with `symdev list -sid <sid>`. |
 ## Provisioning
@@ -563,7 +563,7 @@ Storage Group: SG-PROD-01
     | Error | Fix |
     |---|---|
     | `Device 0123 is already in use by another storage group` | Verify the device is not already assigned using `symdev -sid <sid> list` and choose an available device. |
-    | `Service Level Diamond not found on SRP SRP_1` | Confirm the SLO name with `symsloprovisioning -sid <sid> list` and use a valid service level like Gold or Silver. |
+    | `Service Level Diamond not found on SRP SRP_1` | List the service levels with `symcfg -sid <sid> list -sl` and use one of those names. |
 Verify the output shows the device listed under the storage group with the correct service level applied. If adding multiple devices, repeat the `add dev` command for each device ID or use a device range: `add dev <first-id>:<last-id>`.
 
 ## Create a Masking View

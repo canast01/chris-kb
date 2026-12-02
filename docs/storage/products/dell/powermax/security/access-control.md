@@ -549,7 +549,7 @@ LEGACY-APP-MV-04
     |---|---|
     | `SYMCLI_C_ARRAY_CONNECTIVITY_ERROR: Cannot connect to Symmetrix array` | Verify the Symmetrix ID is correct and the management port is reachable with `ping` and `telnet <array_ip> 5988`. |
     | `SYMCLI_C_INVALID_INITIATOR_GROUP: Initiator group <ig_name> not found` | Confirm the initiator group name spelling and that it exists on this array using `symaccess list -sid <SID> -type initiator`. |
-    | `SYMCLI_C_INSUFFICIENT_PRIVILEGES: User does not have permission to execute this command` | Request elevated privileges or run commands as the `symadmin` user with appropriate role-based access control. |
+    | `SYMCLI_C_INSUFFICIENT_PRIVILEGES: User does not have permission to execute this command` | Check your roles with `symauth -sid <SID> list -users` and ask the security admin for the role the command needs. |
 ### Quarterly Access Review Export
 
 ```bash
