@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VxRail — Procedures", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vxrail/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Operational procedures for VxRail cluster administration. Covers node maintenance, node expansion, node removal, disk replacement, certificate renewal on...", "dateModified": "2026-12-01", "datePublished": "2026-06-03"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VxRail — Procedures", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vxrail/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Operational procedures for VxRail cluster administration. Covers node maintenance, node expansion, node removal, disk replacement, certificate renewal on...", "dateModified": "2026-12-02", "datePublished": "2026-06-03"}</script>
   
 
   
@@ -10972,8 +10972,9 @@ Operational procedures for VxRail cluster administration. Covers node maintenanc
 </table>
 <p>Select <strong>Full data migration</strong> for any hardware work or LCM upgrade.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># PowerCLI — enter maintenance mode with full vSAN evacuation</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nv">$host</span> <span class="p">=</span> <span class="nb">Get-VMHost</span> <span class="s2">"vxrail-node-01.example.local"</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nb">Set-VMHost</span> <span class="n">-VMHost</span> <span class="nv">$host</span> <span class="n">-State</span> <span class="n">Maintenance</span> <span class="n">-VsanDataMigrationMode</span> <span class="n">Full</span> <span class="n">-Confirm</span><span class="p">:</span><span class="nv">$false</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c"># $host is reserved in PowerShell, so use another name. This command asks before it runs</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nv">$vmHost</span> <span class="p">=</span> <span class="nb">Get-VMHost</span> <span class="n">-Name</span> <span class="s2">"vxrail-node-01.example.local"</span> <span class="n">-Server</span> <span class="nv">$conn</span> <span class="n">-ErrorAction</span> <span class="n">Stop</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="nb">Set-VMHost</span> <span class="n">-VMHost</span> <span class="nv">$vmHost</span> <span class="n">-State</span> <span class="n">Maintenance</span> <span class="n">-VsanDataMigrationMode</span> <span class="n">Full</span>
 </code></pre></div>
 <h3 id="step-3-wait-for-maintenance-mode-to-be-active">Step 3 — Wait for Maintenance Mode to be Active<a class="headerlink" href="#step-3-wait-for-maintenance-mode-to-be-active" title="Permanent link">&para;</a></h3>
 <p><img alt="Step 3 — Wait for Maintenance Mode to be Active" src="../../../../../../assets/vxrail-proc-step-3-wait-for-maintenance-mode-to-be-active.svg" /></p>
@@ -11635,34 +11636,34 @@ Operational procedures for VxRail cluster administration. Covers node maintenanc
 <p>Check that the cluster has sufficient free capacity on remaining nodes to absorb all vSAN objects from the node being removed. Used cluster capacity must be below approximately 60% before starting.</p>
 <h3 id="step-2-migrate-all-vms-off-the-node">Step 2 — Migrate All VMs Off the Node<a class="headerlink" href="#step-2-migrate-all-vms-off-the-node" title="Permanent link">&para;</a></h3>
 <p><img alt="Step 2 — Migrate All VMs Off the Node" src="../../../../../../assets/vxrail-proc-step-2-migrate-all-vms-off-the-node.svg" /></p>
-<p>Use vSphere DRS or manual vMotion to move all running VMs to other cluster nodes. This is a separate step from vSAN evacuation.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a><span class="c"># PowerCLI — vMotion all VMs from the target node</span>
-<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a><span class="nv">$sourceHost</span> <span class="p">=</span> <span class="nb">Get-VMHost</span> <span class="s2">"vxrail-node-04.example.local"</span>
-<a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a><span class="nb">Get-VM</span> <span class="n">-Location</span> <span class="nv">$sourceHost</span> <span class="p">|</span> <span class="nb">Move-VM</span> <span class="n">-Destination</span> <span class="p">(</span><span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">Name</span> <span class="o">-ne</span> <span class="nv">$sourceHost</span><span class="p">.</span><span class="n">Name</span><span class="p">}</span> <span class="p">|</span> <span class="nb">Get-Random</span><span class="p">)</span>
-</code></pre></div>
+<div class="admonition danger">
+<p class="admonition-title">Command that moved VMs to random hosts removed</p>
+<p>The old block moved every VM on the node to a <strong>randomly chosen host anywhere in vCenter</strong>, including hosts in other clusters. It didn't check capacity, affinity rules, networks or storage. If moves may have started, don't stop or repeat them. Check every VM and host in vCenter, and contact the VMware team. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Dell or Broadcom guide.</p>
+</div>
+<p><strong>To move VMs off the node,</strong> let vCenter choose where they go. Use DRS within this cluster, after checking that the remaining nodes have enough capacity. Check any VM that can't move with its owner.</p>
 <h3 id="step-3-enter-maintenance-mode-with-full-data-migration">Step 3 — Enter Maintenance Mode with Full Data Migration<a class="headerlink" href="#step-3-enter-maintenance-mode-with-full-data-migration" title="Permanent link">&para;</a></h3>
 <p><img alt="Step 3 — Enter Maintenance Mode with Full Data Migration" src="../../../../../../assets/vxrail-proc-step-3-enter-maintenance-mode-with-full-data-migration.svg" /></p>
 <p>Put the node in maintenance mode using <strong>Full data migration</strong> so vSAN fully evacuates all objects to remaining nodes. See <a href="#node-maintenance-mode-procedure">Node Maintenance Mode</a> for the detailed steps.</p>
 <p>Wait for resync to reach 0 bytes before proceeding:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>list
-<a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a><span class="c1"># Remaining Bytes must be 0 before Step 4</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>list
+<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a><span class="c1"># Remaining Bytes must be 0 before Step 4</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>Cluster UUID: 52d4a8f1-7c3e-4d92-a1b2-9e8c7f6d5a4b
-<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>Node UUID: esx-node-01.lab.local
-<a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a>Resync Status: In Progress
-<a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a>  Object UUID: 6f8a9c2e-1d4b-4a7f-b3e2-8c5d9a1f7e3b
-<a id="__codelineno-29-5" name="__codelineno-29-5" href="#__codelineno-29-5"></a>  Remaining Bytes: 0
-<a id="__codelineno-29-6" name="__codelineno-29-6" href="#__codelineno-29-6"></a>  Estimated Time Remaining: 0 seconds
-<a id="__codelineno-29-7" name="__codelineno-29-7" href="#__codelineno-29-7"></a>
-<a id="__codelineno-29-8" name="__codelineno-29-8" href="#__codelineno-29-8"></a>  Object UUID: 7g9b0d3f-2e5c-5b8g-c4f3-9d6e0b2g8f4c
-<a id="__codelineno-29-9" name="__codelineno-29-9" href="#__codelineno-29-9"></a>  Remaining Bytes: 2147483648
-<a id="__codelineno-29-10" name="__codelineno-29-10" href="#__codelineno-29-10"></a>  Estimated Time Remaining: 1247 seconds
-<a id="__codelineno-29-11" name="__codelineno-29-11" href="#__codelineno-29-11"></a>
-<a id="__codelineno-29-12" name="__codelineno-29-12" href="#__codelineno-29-12"></a>  Object UUID: 8h0c1e4g-3f6d-6c9h-d5g4-0e7f1c3h9g5d
-<a id="__codelineno-29-13" name="__codelineno-29-13" href="#__codelineno-29-13"></a>  Remaining Bytes: 0
-<a id="__codelineno-29-14" name="__codelineno-29-14" href="#__codelineno-29-14"></a>  Estimated Time Remaining: 0 seconds
-<a id="__codelineno-29-15" name="__codelineno-29-15" href="#__codelineno-29-15"></a>
-<a id="__codelineno-29-16" name="__codelineno-29-16" href="#__codelineno-29-16"></a>Resync Summary: 3 objects, 2 GB remaining
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a>Cluster UUID: 52d4a8f1-7c3e-4d92-a1b2-9e8c7f6d5a4b
+<a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a>Node UUID: esx-node-01.lab.local
+<a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a>Resync Status: In Progress
+<a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a>  Object UUID: 6f8a9c2e-1d4b-4a7f-b3e2-8c5d9a1f7e3b
+<a id="__codelineno-28-5" name="__codelineno-28-5" href="#__codelineno-28-5"></a>  Remaining Bytes: 0
+<a id="__codelineno-28-6" name="__codelineno-28-6" href="#__codelineno-28-6"></a>  Estimated Time Remaining: 0 seconds
+<a id="__codelineno-28-7" name="__codelineno-28-7" href="#__codelineno-28-7"></a>
+<a id="__codelineno-28-8" name="__codelineno-28-8" href="#__codelineno-28-8"></a>  Object UUID: 7g9b0d3f-2e5c-5b8g-c4f3-9d6e0b2g8f4c
+<a id="__codelineno-28-9" name="__codelineno-28-9" href="#__codelineno-28-9"></a>  Remaining Bytes: 2147483648
+<a id="__codelineno-28-10" name="__codelineno-28-10" href="#__codelineno-28-10"></a>  Estimated Time Remaining: 1247 seconds
+<a id="__codelineno-28-11" name="__codelineno-28-11" href="#__codelineno-28-11"></a>
+<a id="__codelineno-28-12" name="__codelineno-28-12" href="#__codelineno-28-12"></a>  Object UUID: 8h0c1e4g-3f6d-6c9h-d5g4-0e7f1c3h9g5d
+<a id="__codelineno-28-13" name="__codelineno-28-13" href="#__codelineno-28-13"></a>  Remaining Bytes: 0
+<a id="__codelineno-28-14" name="__codelineno-28-14" href="#__codelineno-28-14"></a>  Estimated Time Remaining: 0 seconds
+<a id="__codelineno-28-15" name="__codelineno-28-15" href="#__codelineno-28-15"></a>
+<a id="__codelineno-28-16" name="__codelineno-28-16" href="#__codelineno-28-16"></a>Resync Summary: 3 objects, 2 GB remaining
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -11697,25 +11698,25 @@ Operational procedures for VxRail cluster administration. Covers node maintenanc
 </ol>
 <h3 id="step-5-post-removal-validation">Step 5 — Post-Removal Validation<a class="headerlink" href="#step-5-post-removal-validation" title="Permanent link">&para;</a></h3>
 <p><img alt="Step 5 — Post-Removal Validation" src="../../../../../../assets/vxrail-proc-step-5-post-removal-validation.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a><span class="c1"># Confirm vSAN cluster is healthy with the reduced node count</span>
-<a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>health<span class="w"> </span>cluster<span class="w"> </span>get
-<a id="__codelineno-30-3" name="__codelineno-30-3" href="#__codelineno-30-3"></a>
-<a id="__codelineno-30-4" name="__codelineno-30-4" href="#__codelineno-30-4"></a><span class="c1"># Confirm object compliance on remaining nodes</span>
-<a id="__codelineno-30-5" name="__codelineno-30-5" href="#__codelineno-30-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>list
+<div class="highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a><span class="c1"># Confirm vSAN cluster is healthy with the reduced node count</span>
+<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>health<span class="w"> </span>cluster<span class="w"> </span>get
+<a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a>
+<a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a><span class="c1"># Confirm object compliance on remaining nodes</span>
+<a id="__codelineno-29-5" name="__codelineno-29-5" href="#__codelineno-29-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>list
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>Cluster UUID: 52d4a8f1-2e3c-4a5b-9c1d-7e8f9a0b1c2d
-<a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a>Cluster Health State: HEALTHY
-<a id="__codelineno-31-3" name="__codelineno-31-3" href="#__codelineno-31-3"></a>Cluster Health Timestamp: 2024-01-15T14:32:18Z
-<a id="__codelineno-31-4" name="__codelineno-31-4" href="#__codelineno-31-4"></a>Number of nodes: 3
-<a id="__codelineno-31-5" name="__codelineno-31-5" href="#__codelineno-31-5"></a>Number of disk groups: 3
-<a id="__codelineno-31-6" name="__codelineno-31-6" href="#__codelineno-31-6"></a>Number of objects: 247
-<a id="__codelineno-31-7" name="__codelineno-31-7" href="#__codelineno-31-7"></a>Number of components: 742
-<a id="__codelineno-31-8" name="__codelineno-31-8" href="#__codelineno-31-8"></a>
-<a id="__codelineno-31-9" name="__codelineno-31-9" href="#__codelineno-31-9"></a>Resync Objects: 0
-<a id="__codelineno-31-10" name="__codelineno-31-10" href="#__codelineno-31-10"></a>Resync Components: 0
-<a id="__codelineno-31-11" name="__codelineno-31-11" href="#__codelineno-31-11"></a>Resync Bytes: 0 B
-<a id="__codelineno-31-12" name="__codelineno-31-12" href="#__codelineno-31-12"></a>Resync Time Remaining: 0 seconds
-<a id="__codelineno-31-13" name="__codelineno-31-13" href="#__codelineno-31-13"></a>Last Resync Update: 2024-01-15T14:31:45Z
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a>Cluster UUID: 52d4a8f1-2e3c-4a5b-9c1d-7e8f9a0b1c2d
+<a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a>Cluster Health State: HEALTHY
+<a id="__codelineno-30-3" name="__codelineno-30-3" href="#__codelineno-30-3"></a>Cluster Health Timestamp: 2024-01-15T14:32:18Z
+<a id="__codelineno-30-4" name="__codelineno-30-4" href="#__codelineno-30-4"></a>Number of nodes: 3
+<a id="__codelineno-30-5" name="__codelineno-30-5" href="#__codelineno-30-5"></a>Number of disk groups: 3
+<a id="__codelineno-30-6" name="__codelineno-30-6" href="#__codelineno-30-6"></a>Number of objects: 247
+<a id="__codelineno-30-7" name="__codelineno-30-7" href="#__codelineno-30-7"></a>Number of components: 742
+<a id="__codelineno-30-8" name="__codelineno-30-8" href="#__codelineno-30-8"></a>
+<a id="__codelineno-30-9" name="__codelineno-30-9" href="#__codelineno-30-9"></a>Resync Objects: 0
+<a id="__codelineno-30-10" name="__codelineno-30-10" href="#__codelineno-30-10"></a>Resync Components: 0
+<a id="__codelineno-30-11" name="__codelineno-30-11" href="#__codelineno-30-11"></a>Resync Bytes: 0 B
+<a id="__codelineno-30-12" name="__codelineno-30-12" href="#__codelineno-30-12"></a>Resync Time Remaining: 0 seconds
+<a id="__codelineno-30-13" name="__codelineno-30-13" href="#__codelineno-30-13"></a>Last Resync Update: 2024-01-15T14:31:45Z
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -11776,15 +11777,15 @@ Operational procedures for VxRail cluster administration. Covers node maintenanc
 </div>
 <h3 id="step-1-pre-check">Step 1 — Pre-Check<a class="headerlink" href="#step-1-pre-check" title="Permanent link">&para;</a></h3>
 <p><img alt="Step 1 — Pre-Check" src="../../../../../../assets/vxrail-proc-step-1-pre-check.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a><span class="c1"># Confirm vSAN health and resync = 0 before making any network change</span>
-<a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>list
+<div class="highlight"><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a><span class="c1"># Confirm vSAN health and resync = 0 before making any network change</span>
+<a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>list
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a>Cluster UUID: 52e4d8a9-7f2c-4a1b-9e3c-1a2b3c4d5e6f
-<a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a>Node UUID: 4a5b6c7d-8e9f-0a1b-2c3d-4e5f-6a7b-8c9d
-<a id="__codelineno-33-3" name="__codelineno-33-3" href="#__codelineno-33-3"></a>Resync Operations: 0
-<a id="__codelineno-33-4" name="__codelineno-33-4" href="#__codelineno-33-4"></a>Last Updated: 2024-01-15 14:32:18 UTC
-<a id="__codelineno-33-5" name="__codelineno-33-5" href="#__codelineno-33-5"></a>vSAN Health Status: Healthy
-<a id="__codelineno-33-6" name="__codelineno-33-6" href="#__codelineno-33-6"></a>Component Resync Count: 0
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a>Cluster UUID: 52e4d8a9-7f2c-4a1b-9e3c-1a2b3c4d5e6f
+<a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a>Node UUID: 4a5b6c7d-8e9f-0a1b-2c3d-4e5f-6a7b-8c9d
+<a id="__codelineno-32-3" name="__codelineno-32-3" href="#__codelineno-32-3"></a>Resync Operations: 0
+<a id="__codelineno-32-4" name="__codelineno-32-4" href="#__codelineno-32-4"></a>Last Updated: 2024-01-15 14:32:18 UTC
+<a id="__codelineno-32-5" name="__codelineno-32-5" href="#__codelineno-32-5"></a>vSAN Health Status: Healthy
+<a id="__codelineno-32-6" name="__codelineno-32-6" href="#__codelineno-32-6"></a>Component Resync Count: 0
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -11810,8 +11811,9 @@ Operational procedures for VxRail cluster administration. Covers node maintenanc
 <p>Verify all replacement IPs are reserved in IPAM and DNS is updated to the new management IP (forward and reverse).</p>
 <h3 id="step-2-enter-maintenance-mode_1">Step 2 — Enter Maintenance Mode<a class="headerlink" href="#step-2-enter-maintenance-mode_1" title="Permanent link">&para;</a></h3>
 <p><img alt="Step 2 — Enter Maintenance Mode" src="../../../../../../assets/vxrail-proc-step-2-enter-maintenance-mode.svg" /></p>
-<p>Put the node in maintenance mode with <strong>Ensure accessibility</strong> (not Full data migration — IP changes don't require full evacuation):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a><span class="nb">Set-VMHost</span> <span class="n">-VMHost</span> <span class="p">(</span><span class="nb">Get-VMHost</span> <span class="s2">"vxrail-node-02.example.local"</span><span class="p">)</span> <span class="n">-State</span> <span class="n">Maintenance</span> <span class="n">-VsanDataMigrationMode</span> <span class="n">EnsureAccessibility</span> <span class="n">-Confirm</span><span class="p">:</span><span class="nv">$false</span>
+<p><strong>We couldn't confirm which vSAN data option VxRail's IP change needs.</strong> Check Dell's guide for your version, or ask Dell support. Check vSAN health and free space, and that the cluster can run without this node. Then put the node in maintenance mode:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a><span class="c"># Use the vSAN data option that Dell's guide gives. This command asks before it runs</span>
+<a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a><span class="nb">Set-VMHost</span> <span class="n">-VMHost</span> <span class="p">(</span><span class="nb">Get-VMHost</span> <span class="n">-Name</span> <span class="s2">"vxrail-node-02.example.local"</span> <span class="n">-Server</span> <span class="nv">$conn</span> <span class="n">-ErrorAction</span> <span class="n">Stop</span><span class="p">)</span> <span class="n">-State</span> <span class="n">Maintenance</span> <span class="n">-VsanDataMigrationMode</span> <span class="p">&lt;</span><span class="n">option-from-Dell-guide</span><span class="p">&gt;</span>
 </code></pre></div>
 <h3 id="step-3-reconfigure-ips-via-vxrail-manager">Step 3 — Reconfigure IPs via VxRail Manager<a class="headerlink" href="#step-3-reconfigure-ips-via-vxrail-manager" title="Permanent link">&para;</a></h3>
 <p><img alt="Step 3 — Reconfigure IPs via VxRail Manager" src="../../../../../../assets/vxrail-proc-step-3-reconfigure-ips-via-vxrail-manager.svg" /></p>
@@ -11823,14 +11825,14 @@ Operational procedures for VxRail cluster administration. Covers node maintenanc
 <p>Confirm — VxRail Manager updates ESXi vmkernel adapter configurations and updates its own inventory.</p>
 <h3 id="step-4-update-idrac-and-dns">Step 4 — Update iDRAC and DNS<a class="headerlink" href="#step-4-update-idrac-and-dns" title="Permanent link">&para;</a></h3>
 <p><img alt="Step 4 — Update iDRAC and DNS" src="../../../../../../assets/vxrail-proc-step-4-update-idrac-and-dns.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a><span class="c1"># Update iDRAC IP if it also changed</span>
-<a id="__codelineno-35-2" name="__codelineno-35-2" href="#__codelineno-35-2"></a>racadm<span class="w"> </span><span class="nb">set</span><span class="w"> </span>iDRAC.IPv4.Address<span class="w"> </span>&lt;new-idrac-ip&gt;
-<a id="__codelineno-35-3" name="__codelineno-35-3" href="#__codelineno-35-3"></a>racadm<span class="w"> </span><span class="nb">set</span><span class="w"> </span>iDRAC.IPv4.Netmask<span class="w"> </span>&lt;mask&gt;
-<a id="__codelineno-35-4" name="__codelineno-35-4" href="#__codelineno-35-4"></a>racadm<span class="w"> </span><span class="nb">set</span><span class="w"> </span>iDRAC.IPv4.Gateway<span class="w"> </span>&lt;gateway&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a><span class="c1"># Update iDRAC IP if it also changed</span>
+<a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a>racadm<span class="w"> </span><span class="nb">set</span><span class="w"> </span>iDRAC.IPv4.Address<span class="w"> </span>&lt;new-idrac-ip&gt;
+<a id="__codelineno-34-3" name="__codelineno-34-3" href="#__codelineno-34-3"></a>racadm<span class="w"> </span><span class="nb">set</span><span class="w"> </span>iDRAC.IPv4.Netmask<span class="w"> </span>&lt;mask&gt;
+<a id="__codelineno-34-4" name="__codelineno-34-4" href="#__codelineno-34-4"></a>racadm<span class="w"> </span><span class="nb">set</span><span class="w"> </span>iDRAC.IPv4.Gateway<span class="w"> </span>&lt;gateway&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a>RACADM.1.1.0=Command completed successfully.
-<a id="__codelineno-36-2" name="__codelineno-36-2" href="#__codelineno-36-2"></a>RACADM.1.1.0=Command completed successfully.
-<a id="__codelineno-36-3" name="__codelineno-36-3" href="#__codelineno-36-3"></a>RACADM.1.1.0=Command completed successfully.
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a>RACADM.1.1.0=Command completed successfully.
+<a id="__codelineno-35-2" name="__codelineno-35-2" href="#__codelineno-35-2"></a>RACADM.1.1.0=Command completed successfully.
+<a id="__codelineno-35-3" name="__codelineno-35-3" href="#__codelineno-35-3"></a>RACADM.1.1.0=Command completed successfully.
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -11854,13 +11856,13 @@ Operational procedures for VxRail cluster administration. Covers node maintenanc
 </table>
 </div>
 <p>Update DNS: add A and PTR records for the new management IP; remove or update the old records. Verify from another host:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a>nslookup<span class="w"> </span>vxrail-node-02.example.local
+<div class="highlight"><pre><span></span><code><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a>nslookup<span class="w"> </span>vxrail-node-02.example.local
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-38-1" name="__codelineno-38-1" href="#__codelineno-38-1"></a>Server:     10.0.0.1
-<a id="__codelineno-38-2" name="__codelineno-38-2" href="#__codelineno-38-2"></a>Address:    10.0.0.1#53
-<a id="__codelineno-38-3" name="__codelineno-38-3" href="#__codelineno-38-3"></a>
-<a id="__codelineno-38-4" name="__codelineno-38-4" href="#__codelineno-38-4"></a>Name:   vxrail-node-02.example.local
-<a id="__codelineno-38-5" name="__codelineno-38-5" href="#__codelineno-38-5"></a>Address: 192.168.1.42
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a>Server:     10.0.0.1
+<a id="__codelineno-37-2" name="__codelineno-37-2" href="#__codelineno-37-2"></a>Address:    10.0.0.1#53
+<a id="__codelineno-37-3" name="__codelineno-37-3" href="#__codelineno-37-3"></a>
+<a id="__codelineno-37-4" name="__codelineno-37-4" href="#__codelineno-37-4"></a>Name:   vxrail-node-02.example.local
+<a id="__codelineno-37-5" name="__codelineno-37-5" href="#__codelineno-37-5"></a>Address: 192.168.1.42
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -11885,39 +11887,39 @@ Operational procedures for VxRail cluster administration. Covers node maintenanc
 </div>
 <h3 id="step-5-exit-maintenance-mode_1">Step 5 — Exit Maintenance Mode<a class="headerlink" href="#step-5-exit-maintenance-mode_1" title="Permanent link">&para;</a></h3>
 <p><img alt="Step 5 — Exit Maintenance Mode" src="../../../../../../assets/vxrail-proc-step-5-exit-maintenance-mode.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-39-1" name="__codelineno-39-1" href="#__codelineno-39-1"></a><span class="nb">Set-VMHost</span> <span class="n">-VMHost</span> <span class="p">(</span><span class="nb">Get-VMHost</span> <span class="s2">"vxrail-node-02.example.local"</span><span class="p">)</span> <span class="n">-State</span> <span class="n">Connected</span> <span class="n">-Confirm</span><span class="p">:</span><span class="nv">$false</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-38-1" name="__codelineno-38-1" href="#__codelineno-38-1"></a><span class="nb">Set-VMHost</span> <span class="n">-VMHost</span> <span class="p">(</span><span class="nb">Get-VMHost</span> <span class="s2">"vxrail-node-02.example.local"</span><span class="p">)</span> <span class="n">-State</span> <span class="n">Connected</span> <span class="n">-Confirm</span><span class="p">:</span><span class="nv">$false</span>
 </code></pre></div>
 <h3 id="step-6-validate">Step 6 — Validate<a class="headerlink" href="#step-6-validate" title="Permanent link">&para;</a></h3>
 <p><img alt="Step 6 — Validate" src="../../../../../../assets/vxrail-proc-step-6-validate.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-40-1" name="__codelineno-40-1" href="#__codelineno-40-1"></a><span class="c1"># Ping the new management IP from the network</span>
-<a id="__codelineno-40-2" name="__codelineno-40-2" href="#__codelineno-40-2"></a>ping<span class="w"> </span>&lt;new-management-ip&gt;
-<a id="__codelineno-40-3" name="__codelineno-40-3" href="#__codelineno-40-3"></a>
-<a id="__codelineno-40-4" name="__codelineno-40-4" href="#__codelineno-40-4"></a><span class="c1"># Verify vSAN sees the node with the new IPs</span>
-<a id="__codelineno-40-5" name="__codelineno-40-5" href="#__codelineno-40-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>list
-<a id="__codelineno-40-6" name="__codelineno-40-6" href="#__codelineno-40-6"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>health<span class="w"> </span>cluster<span class="w"> </span>get
+<div class="highlight"><pre><span></span><code><a id="__codelineno-39-1" name="__codelineno-39-1" href="#__codelineno-39-1"></a><span class="c1"># Ping the new management IP from the network</span>
+<a id="__codelineno-39-2" name="__codelineno-39-2" href="#__codelineno-39-2"></a>ping<span class="w"> </span>&lt;new-management-ip&gt;
+<a id="__codelineno-39-3" name="__codelineno-39-3" href="#__codelineno-39-3"></a>
+<a id="__codelineno-39-4" name="__codelineno-39-4" href="#__codelineno-39-4"></a><span class="c1"># Verify vSAN sees the node with the new IPs</span>
+<a id="__codelineno-39-5" name="__codelineno-39-5" href="#__codelineno-39-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>list
+<a id="__codelineno-39-6" name="__codelineno-39-6" href="#__codelineno-39-6"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>health<span class="w"> </span>cluster<span class="w"> </span>get
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-41-1" name="__codelineno-41-1" href="#__codelineno-41-1"></a>PING &lt;new-management-ip&gt; (192.168.1.245) 56(84) bytes of data.
-<a id="__codelineno-41-2" name="__codelineno-41-2" href="#__codelineno-41-2"></a>64 bytes from 192.168.1.245: icmp_seq=1 ttl=64 time=2.34 ms
-<a id="__codelineno-41-3" name="__codelineno-41-3" href="#__codelineno-41-3"></a>64 bytes from 192.168.1.245: icmp_seq=2 ttl=64 time=1.98 ms
-<a id="__codelineno-41-4" name="__codelineno-41-4" href="#__codelineno-41-4"></a>64 bytes from 192.168.1.245: icmp_seq=3 ttl=64 time=2.12 ms
-<a id="__codelineno-41-5" name="__codelineno-41-5" href="#__codelineno-41-5"></a>^C
-<a id="__codelineno-41-6" name="__codelineno-41-6" href="#__codelineno-41-6"></a>--- 192.168.1.245 statistics ---
-<a id="__codelineno-41-7" name="__codelineno-41-7" href="#__codelineno-41-7"></a>3 packets transmitted, 3 received, 0% packet loss, time 2003ms
-<a id="__codelineno-41-8" name="__codelineno-41-8" href="#__codelineno-41-8"></a>rtt min/avg/max/stddev = 1.98/2.15/2.34/0.15 ms
-<a id="__codelineno-41-9" name="__codelineno-41-9" href="#__codelineno-41-9"></a>
-<a id="__codelineno-41-10" name="__codelineno-41-10" href="#__codelineno-41-10"></a>Cluster resync status:
-<a id="__codelineno-41-11" name="__codelineno-41-11" href="#__codelineno-41-11"></a>Node: vxrail-node-01.local (UUID: 564d5f81-a2b4-4c8e-9f2e-1a3b5c7d9e0f)
-<a id="__codelineno-41-12" name="__codelineno-41-12" href="#__codelineno-41-12"></a>  Resync objects: 0
-<a id="__codelineno-41-13" name="__codelineno-41-13" href="#__codelineno-41-13"></a>  Resync bytes: 0 B
-<a id="__codelineno-41-14" name="__codelineno-41-14" href="#__codelineno-41-14"></a>  Status: Idle
-<a id="__codelineno-41-15" name="__codelineno-41-15" href="#__codelineno-41-15"></a>
-<a id="__codelineno-41-16" name="__codelineno-41-16" href="#__codelineno-41-16"></a>Cluster Health Status: HEALTHY
-<a id="__codelineno-41-17" name="__codelineno-41-17" href="#__codelineno-41-17"></a>  Cluster UUID: 5a4b3c2d-1e0f-4a5b-6c7d-8e9f-0a1b2c3d4e5f
-<a id="__codelineno-41-18" name="__codelineno-41-18" href="#__codelineno-41-18"></a>  Members: 4
-<a id="__codelineno-41-19" name="__codelineno-41-19" href="#__codelineno-41-19"></a>  Disk groups: 4
-<a id="__codelineno-41-20" name="__codelineno-41-20" href="#__codelineno-41-20"></a>  Physical disks: 16
-<a id="__codelineno-41-21" name="__codelineno-41-21" href="#__codelineno-41-21"></a>  Capacity: 100.5 TB
-<a id="__codelineno-41-22" name="__codelineno-41-22" href="#__codelineno-41-22"></a>  Used capacity: 45.2 TB
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-40-1" name="__codelineno-40-1" href="#__codelineno-40-1"></a>PING &lt;new-management-ip&gt; (192.168.1.245) 56(84) bytes of data.
+<a id="__codelineno-40-2" name="__codelineno-40-2" href="#__codelineno-40-2"></a>64 bytes from 192.168.1.245: icmp_seq=1 ttl=64 time=2.34 ms
+<a id="__codelineno-40-3" name="__codelineno-40-3" href="#__codelineno-40-3"></a>64 bytes from 192.168.1.245: icmp_seq=2 ttl=64 time=1.98 ms
+<a id="__codelineno-40-4" name="__codelineno-40-4" href="#__codelineno-40-4"></a>64 bytes from 192.168.1.245: icmp_seq=3 ttl=64 time=2.12 ms
+<a id="__codelineno-40-5" name="__codelineno-40-5" href="#__codelineno-40-5"></a>^C
+<a id="__codelineno-40-6" name="__codelineno-40-6" href="#__codelineno-40-6"></a>--- 192.168.1.245 statistics ---
+<a id="__codelineno-40-7" name="__codelineno-40-7" href="#__codelineno-40-7"></a>3 packets transmitted, 3 received, 0% packet loss, time 2003ms
+<a id="__codelineno-40-8" name="__codelineno-40-8" href="#__codelineno-40-8"></a>rtt min/avg/max/stddev = 1.98/2.15/2.34/0.15 ms
+<a id="__codelineno-40-9" name="__codelineno-40-9" href="#__codelineno-40-9"></a>
+<a id="__codelineno-40-10" name="__codelineno-40-10" href="#__codelineno-40-10"></a>Cluster resync status:
+<a id="__codelineno-40-11" name="__codelineno-40-11" href="#__codelineno-40-11"></a>Node: vxrail-node-01.local (UUID: 564d5f81-a2b4-4c8e-9f2e-1a3b5c7d9e0f)
+<a id="__codelineno-40-12" name="__codelineno-40-12" href="#__codelineno-40-12"></a>  Resync objects: 0
+<a id="__codelineno-40-13" name="__codelineno-40-13" href="#__codelineno-40-13"></a>  Resync bytes: 0 B
+<a id="__codelineno-40-14" name="__codelineno-40-14" href="#__codelineno-40-14"></a>  Status: Idle
+<a id="__codelineno-40-15" name="__codelineno-40-15" href="#__codelineno-40-15"></a>
+<a id="__codelineno-40-16" name="__codelineno-40-16" href="#__codelineno-40-16"></a>Cluster Health Status: HEALTHY
+<a id="__codelineno-40-17" name="__codelineno-40-17" href="#__codelineno-40-17"></a>  Cluster UUID: 5a4b3c2d-1e0f-4a5b-6c7d-8e9f-0a1b2c3d4e5f
+<a id="__codelineno-40-18" name="__codelineno-40-18" href="#__codelineno-40-18"></a>  Members: 4
+<a id="__codelineno-40-19" name="__codelineno-40-19" href="#__codelineno-40-19"></a>  Disk groups: 4
+<a id="__codelineno-40-20" name="__codelineno-40-20" href="#__codelineno-40-20"></a>  Physical disks: 16
+<a id="__codelineno-40-21" name="__codelineno-40-21" href="#__codelineno-40-21"></a>  Capacity: 100.5 TB
+<a id="__codelineno-40-22" name="__codelineno-40-22" href="#__codelineno-40-22"></a>  Used capacity: 45.2 TB
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -11986,7 +11988,7 @@ Operational procedures for VxRail cluster administration. Covers node maintenanc
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 07:36:03 UTC"><span class="timeago" datetime="2026-12-01T07:36:03+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 07:36:03 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 07:07:19 UTC"><span class="timeago" datetime="2026-12-02T07:07:19+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 07:07:19 UTC">2026-12-02</span>
   </span>
 
     
