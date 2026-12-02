@@ -17,31 +17,35 @@ Top-10 Aria Suite Lifecycle (LCM) REST API calls for product installation, upgra
 
 ```bash
 BASE="https://lcm/lcm/api"
-AUTH="-u admin@local:VMware1!"
+CA=/path/to/lcm-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+read -rsp 'Aria Suite Lifecycle password: ' PW; echo   # typed, not saved in shell history
+# api = curl with the password sent through a curl config, not the command line
+api() { curl -s --cacert "$CA" -K <(printf 'user = "admin@local:%s"\n' "$PW") "$@"; }
 
 # Environments
-curl -sk $AUTH $BASE/v2/environments | python3 -m json.tool                # all environments
-curl -sk $AUTH "$BASE/v2/environments/<env-id>" | python3 -m json.tool     # environment detail
+api $BASE/v2/environments | python3 -m json.tool                # all environments
+api "$BASE/v2/environments/<env-id>" | python3 -m json.tool     # environment detail
 
 # Products in an environment
-curl -sk $AUTH "$BASE/v2/environments/<env-id>/products" | python3 -m json.tool
+api "$BASE/v2/environments/<env-id>/products" | python3 -m json.tool
 
 # Locker (credential store)
-curl -sk $AUTH $BASE/v2/locker/passwords | python3 -m json.tool            # stored passwords
-curl -sk $AUTH $BASE/v2/locker/certificates | python3 -m json.tool         # stored certs
-curl -sk $AUTH $BASE/v2/locker/licenses | python3 -m json.tool             # stored licenses
+api $BASE/v2/locker/passwords | python3 -m json.tool            # stored password entries: may hold sensitive details, never share the output
+api $BASE/v2/locker/certificates | python3 -m json.tool         # stored certs
+api $BASE/v2/locker/licenses | python3 -m json.tool             # stored licenses
 
 # Certificates
-curl -sk $AUTH -X POST $BASE/v2/locker/certificates/import \
+api -X POST $BASE/v2/locker/certificates/import \
   -H "Content-Type: application/json" \
   -d '{"alias":"my-cert","certificateChain":"-----BEGIN CERTIFICATE-----\n..."}' # import cert
 
 # Upgrades
-curl -sk $AUTH $BASE/v2/lcm/upgrades | python3 -m json.tool                # upgrade tasks
-curl -sk $AUTH $BASE/v2/lcm/request/<req-id> | python3 -m json.tool        # request status
+api $BASE/v2/lcm/upgrades | python3 -m json.tool                # upgrade tasks
+api $BASE/v2/lcm/request/<req-id> | python3 -m json.tool        # request status
 
 # Requests (track async ops)
-curl -sk $AUTH $BASE/v2/requests | python3 -m json.tool                    # all recent requests
+api $BASE/v2/requests | python3 -m json.tool                    # all recent requests
+unset PW
 ```
 
 

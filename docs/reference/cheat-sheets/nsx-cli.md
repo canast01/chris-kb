@@ -54,17 +54,21 @@ Essential NSX-T CLI commands for NSX Manager, transport nodes, logical networkin
 
 ```bash
 BASE="https://nsx-mgr"
-AUTH="-u admin:VMware1!"
+CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+read -rsp 'NSX admin password: ' PW; echo   # typed, not saved in shell history
+# api = curl with the password sent through a curl config, not the command line
+api() { curl -s --cacert "$CA" -K <(printf 'user = "admin:%s"\n' "$PW") "$@"; }
 
 # List transport zones
-curl -sk $AUTH $BASE/api/v1/transport-zones | python3 -m json.tool
+api $BASE/api/v1/transport-zones | python3 -m json.tool
 
 # List segments (Policy API)
-curl -sk $AUTH $BASE/policy/api/v1/infra/segments | python3 -m json.tool
+api $BASE/policy/api/v1/infra/segments | python3 -m json.tool
 
 # Get DFW rule count
-curl -sk $AUTH $BASE/policy/api/v1/infra/domains/default/security-policies \
+api $BASE/policy/api/v1/infra/domains/default/security-policies \
   | python3 -c "import sys,json; d=json.load(sys.stdin); print('Policies:', d['result_count'])"
+unset PW
 ```
 
 
