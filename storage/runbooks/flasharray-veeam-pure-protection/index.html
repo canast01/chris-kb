@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Pure Storage FlashArray with Veeam and Pure Protection", "url": "https://chrisanastasiadis.com/storage/runbooks/flasharray-veeam-pure-protection/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Cross-product runbook integrating Pure Storage FlashArray, Veeam Backup and Replication, and Pure Protection with SafeMode immutable snapshots. Covers...", "dateModified": "2026-12-01", "datePublished": "2026-06-21"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Pure Storage FlashArray with Veeam and Pure Protection", "url": "https://chrisanastasiadis.com/storage/runbooks/flasharray-veeam-pure-protection/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Cross-product runbook integrating Pure Storage FlashArray, Veeam Backup and Replication, and Pure Protection with SafeMode immutable snapshots. Covers...", "dateModified": "2026-12-02", "datePublished": "2026-06-21"}</script>
   
 
   
@@ -7592,55 +7592,44 @@ Pure Support before you delete anything.</p>
 <a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>  <span class="nb">Select-Object</span> <span class="n">JobName</span><span class="p">,</span> <span class="n">State</span><span class="p">,</span> <span class="n">Progress</span><span class="p">,</span> <span class="n">EndTime</span> <span class="p">|</span> <span class="nb">Format-Table</span>
 </code></pre></div>
 <h3 id="24-configure-backup-copy-to-object-storage">2.4 Configure Backup Copy to Object Storage<a class="headerlink" href="#24-configure-backup-copy-to-object-storage" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c"># Create S3 object storage repository (if not already done)</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nv">$account</span> <span class="p">=</span> <span class="nb">New-VBRCredentials</span> <span class="n">-User</span> <span class="s2">"s3-access-key"</span> <span class="n">-Password</span> <span class="s2">"s3-secret-key"</span> <span class="n">-Description</span> <span class="s2">"S3 Immutable"</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="nv">$s3repo</span> <span class="p">=</span> <span class="nb">Add-VBRObjectStorageRepository</span> <span class="p">`</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>  <span class="n">-Name</span> <span class="s2">"S3-Immutable-Archive"</span> <span class="p">`</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>  <span class="n">-AmazonS3Compatible</span> <span class="p">`</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>  <span class="n">-ServicePoint</span> <span class="s2">"https://s3.corp.local"</span> <span class="p">`</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>  <span class="n">-Bucket</span> <span class="s2">"veeam-immutable"</span> <span class="p">`</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>  <span class="n">-Credentials</span> <span class="nv">$account</span> <span class="p">`</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>  <span class="n">-EnableSizeLimitGB</span> <span class="n">10240</span> <span class="p">`</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>  <span class="n">-MakeImmutableForDays</span> <span class="n">30</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="c"># Create backup copy job</span>
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="nb">Add-VBRBackupCopyJob</span> <span class="p">`</span>
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>  <span class="n">-Name</span> <span class="s2">"PROD-VMs-BackupCopy-S3"</span> <span class="p">`</span>
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>  <span class="n">-SourceJob</span> <span class="nv">$job</span> <span class="p">`</span>
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>  <span class="n">-TargetRepository</span> <span class="nv">$s3repo</span> <span class="p">`</span>
-<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a>  <span class="n">-RestorePoints</span> <span class="n">30</span> <span class="p">`</span>
-<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a>  <span class="n">-GFSMonthlyBackups</span> <span class="n">12</span>
-</code></pre></div>
+<p>The commands that were here used cmdlet names and options that aren't in Veeam's PowerShell reference, and they put the S3 secret key in the command. <strong>Use the Veeam console, or the cmdlets that Veeam documents:</strong></p>
+<ol>
+<li><code>Add-VBRAmazonAccount</code> to save the S3 access key and secret key. Don't type the secret key into a saved script.</li>
+<li><code>Connect-VBRAmazonS3CompatibleService</code> to connect to the S3 service.</li>
+<li><code>Add-VBRAmazonS3CompatibleRepository</code> with <code>-EnableBackupImmutability</code> and <code>-ImmutabilityPeriod</code> to add the immutable repository. Veeam advises not setting immutability longer than the backup job's retention.</li>
+<li>Create the backup copy job to that repository, and check its restore points and retention with the backup team.</li>
+</ol>
+<p>Check every parameter in the <a href="https://helpcenter.veeam.com/docs/vbr/powershell/add-vbramazons3compatiblerepository.html">Veeam PowerShell reference</a> for your Veeam version.</p>
 <hr />
 <h2 id="phase-3-safemode-verification">Phase 3: SafeMode Verification<a class="headerlink" href="#phase-3-safemode-verification" title="Permanent link">&para;</a></h2>
 <h3 id="31-verify-immutability-from-cli">3.1 Verify Immutability from CLI<a class="headerlink" href="#31-verify-immutability-from-cli" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Connect to FlashArray</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>ssh<span class="w"> </span>pureuser@flasharray01.corp.local
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c1"># List current SafeMode snapshots</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>pureprotection<span class="w"> </span>list<span class="w"> </span>--snap<span class="w"> </span>pg_prod<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="c1"># Attempt to manually delete a SafeMode-protected snapshot</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>pureprotection<span class="w"> </span>delete<span class="w"> </span>--name<span class="w"> </span><span class="s2">"pg_prod.3600"</span>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="c1"># Expected output:</span>
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="c1"># Error: Snapshot pg_prod.3600 cannot be eradicated — SafeMode lock active</span>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="c1"># Remaining lock time: 23h 45m</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Connect to FlashArray</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>ssh<span class="w"> </span>pureuser@flasharray01.corp.local
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># List current SafeMode snapshots</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>pureprotection<span class="w"> </span>list<span class="w"> </span>--snap<span class="w"> </span>pg_prod<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># Attempt to manually delete a SafeMode-protected snapshot</span>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>pureprotection<span class="w"> </span>delete<span class="w"> </span>--name<span class="w"> </span><span class="s2">"pg_prod.3600"</span>
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="c1"># Expected output:</span>
+<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="c1"># Error: Snapshot pg_prod.3600 cannot be eradicated — SafeMode lock active</span>
+<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="c1"># Remaining lock time: 23h 45m</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>Connected to flasharray01.corp.local
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>pureuser@flasharray01.corp.local's password: 
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>Name                          Created                SafeMode Lock  Eradicate After
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>pg_prod.3600                  2024-01-15 14:32:18   Active          2024-01-16 14:17:23
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>pg_prod.3599                  2024-01-15 13:32:05   Active          2024-01-16 13:17:10
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>pg_prod.3598                  2024-01-15 12:32:42   Active          2024-01-16 12:17:45
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>pg_prod.3597                  2024-01-15 11:31:19   Active          2024-01-16 11:16:22
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>pg_prod.3596                  2024-01-15 10:30:51   Active          2024-01-16 10:15:58
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>pg_prod.3595                  2024-01-15 09:29:33   Active          2024-01-16 09:14:40
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>pg_prod.3594                  2024-01-15 08:28:47   Active          2024-01-16 08:13:52
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>...
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>
-<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a>Error: Snapshot pg_prod.3600 cannot be eradicated — SafeMode lock active
-<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a>Remaining lock time: 23h 45m
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Connected to flasharray01.corp.local
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>pureuser@flasharray01.corp.local's password: 
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>Name                          Created                SafeMode Lock  Eradicate After
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>pg_prod.3600                  2024-01-15 14:32:18   Active          2024-01-16 14:17:23
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>pg_prod.3599                  2024-01-15 13:32:05   Active          2024-01-16 13:17:10
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>pg_prod.3598                  2024-01-15 12:32:42   Active          2024-01-16 12:17:45
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>pg_prod.3597                  2024-01-15 11:31:19   Active          2024-01-16 11:16:22
+<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>pg_prod.3596                  2024-01-15 10:30:51   Active          2024-01-16 10:15:58
+<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>pg_prod.3595                  2024-01-15 09:29:33   Active          2024-01-16 09:14:40
+<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>pg_prod.3594                  2024-01-15 08:28:47   Active          2024-01-16 08:13:52
+<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>...
+<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>
+<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>Error: Snapshot pg_prod.3600 cannot be eradicated — SafeMode lock active
+<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>Remaining lock time: 23h 45m
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7686,61 +7675,61 @@ Pure Support before you delete anything.</p>
 <hr />
 <h2 id="phase-4-restore-testing">Phase 4: Restore Testing<a class="headerlink" href="#phase-4-restore-testing" title="Permanent link">&para;</a></h2>
 <h3 id="41-veeam-instant-vm-recovery-from-flasharray-snapshot">4.1 Veeam Instant VM Recovery from FlashArray Snapshot<a class="headerlink" href="#41-veeam-instant-vm-recovery-from-flasharray-snapshot" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c"># On Veeam server — restore VM from latest FlashArray-integrated backup</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="nv">$restorePoint</span> <span class="p">=</span> <span class="nb">Get-VBRRestorePoint</span> <span class="n">-Name</span> <span class="s2">"webvm01"</span> <span class="p">|</span> 
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>  <span class="nb">Sort-Object</span> <span class="n">CreationTime</span> <span class="n">-Descending</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">1</span>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="c"># Start Instant VM Recovery (VM runs directly from backup storage)</span>
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="nv">$session</span> <span class="p">=</span> <span class="nb">Start-VBRRestoreSession</span> <span class="p">`</span>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>  <span class="n">-RestorePoint</span> <span class="nv">$restorePoint</span> <span class="p">`</span>
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>  <span class="n">-Reason</span> <span class="s2">"DR Test - Phase 4 Restore Validation"</span>
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a><span class="c"># Get the recovered VM details</span>
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a><span class="nb">Get-VBRInstantRecoveryMount</span> <span class="p">|</span> <span class="nb">Format-List</span> <span class="n">VMName</span><span class="p">,</span> <span class="n">DatastoreName</span><span class="p">,</span> <span class="n">MountedAt</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c"># On Veeam server — restore VM from latest FlashArray-integrated backup</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="nv">$restorePoint</span> <span class="p">=</span> <span class="nb">Get-VBRRestorePoint</span> <span class="n">-Name</span> <span class="s2">"webvm01"</span> <span class="p">|</span> 
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>  <span class="nb">Sort-Object</span> <span class="n">CreationTime</span> <span class="n">-Descending</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">1</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="c"># Start Instant VM Recovery (VM runs directly from backup storage)</span>
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="nv">$session</span> <span class="p">=</span> <span class="nb">Start-VBRRestoreSession</span> <span class="p">`</span>
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>  <span class="n">-RestorePoint</span> <span class="nv">$restorePoint</span> <span class="p">`</span>
+<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>  <span class="n">-Reason</span> <span class="s2">"DR Test - Phase 4 Restore Validation"</span>
+<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>
+<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="c"># Get the recovered VM details</span>
+<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="nb">Get-VBRInstantRecoveryMount</span> <span class="p">|</span> <span class="nb">Format-List</span> <span class="n">VMName</span><span class="p">,</span> <span class="n">DatastoreName</span><span class="p">,</span> <span class="n">MountedAt</span>
 </code></pre></div>
 <h3 id="42-granular-item-recovery-file-level">4.2 Granular Item Recovery (File-Level)<a class="headerlink" href="#42-granular-item-recovery-file-level" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c"># Mount backup for file-level restore</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="nv">$restorePoint</span> <span class="p">=</span> <span class="nb">Get-VBRRestorePoint</span> <span class="n">-Name</span> <span class="s2">"fileserver01"</span> <span class="p">|</span> 
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>  <span class="nb">Sort-Object</span> <span class="n">CreationTime</span> <span class="n">-Descending</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">1</span>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="c"># Start file-level restore session</span>
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="nb">Start-VBRWindowsFileRestore</span> <span class="n">-RestorePoint</span> <span class="nv">$restorePoint</span>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a><span class="c"># For Linux guests:</span>
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a><span class="nb">Start-VBRLinuxFileRestore</span> <span class="n">-RestorePoint</span> <span class="nv">$restorePoint</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c"># Mount backup for file-level restore</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="nv">$restorePoint</span> <span class="p">=</span> <span class="nb">Get-VBRRestorePoint</span> <span class="n">-Name</span> <span class="s2">"fileserver01"</span> <span class="p">|</span> 
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>  <span class="nb">Sort-Object</span> <span class="n">CreationTime</span> <span class="n">-Descending</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">1</span>
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="c"># Start file-level restore session</span>
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="nb">Start-VBRWindowsFileRestore</span> <span class="n">-RestorePoint</span> <span class="nv">$restorePoint</span>
+<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>
+<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a><span class="c"># For Linux guests:</span>
+<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a><span class="nb">Start-VBRLinuxFileRestore</span> <span class="n">-RestorePoint</span> <span class="nv">$restorePoint</span>
 </code></pre></div>
 <h3 id="43-flasharray-volume-restore-from-pure-protection-snapshot">4.3 FlashArray Volume Restore from Pure Protection Snapshot<a class="headerlink" href="#43-flasharray-volume-restore-from-pure-protection-snapshot" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># SSH to FlashArray</span>
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>ssh<span class="w"> </span>pureuser@flasharray01.corp.local
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="c1"># List available snapshots</span>
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>pureprotection<span class="w"> </span>list<span class="w"> </span>--snap<span class="w"> </span>pg_prod
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="c1"># Copy volume from snapshot to a restore target volume</span>
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>purevol<span class="w"> </span>copy<span class="w"> </span>pg_prod.86400.vol_vmdata01<span class="w"> </span>vol_vmdata01_restore
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a><span class="c1"># Connect restore volume to a test host</span>
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>purevol<span class="w"> </span>connect<span class="w"> </span>--host<span class="w"> </span>esxi-test<span class="w"> </span>vol_vmdata01_restore
-<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>
-<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a><span class="c1"># On ESXi host — rescan and mount the restored datastore</span>
-<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a><span class="c1"># Then power on the VM from restored volume to validate data</span>
-<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>adapter<span class="w"> </span>rescan<span class="w"> </span>--all
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># SSH to FlashArray</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>ssh<span class="w"> </span>pureuser@flasharray01.corp.local
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># List available snapshots</span>
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>pureprotection<span class="w"> </span>list<span class="w"> </span>--snap<span class="w"> </span>pg_prod
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>
+<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="c1"># Copy volume from snapshot to a restore target volume</span>
+<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>purevol<span class="w"> </span>copy<span class="w"> </span>pg_prod.86400.vol_vmdata01<span class="w"> </span>vol_vmdata01_restore
+<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>
+<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="c1"># Connect restore volume to a test host</span>
+<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>purevol<span class="w"> </span>connect<span class="w"> </span>--host<span class="w"> </span>esxi-test<span class="w"> </span>vol_vmdata01_restore
+<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a>
+<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a><span class="c1"># On ESXi host — rescan and mount the restored datastore</span>
+<a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a><span class="c1"># Then power on the VM from restored volume to validate data</span>
+<a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>adapter<span class="w"> </span>rescan<span class="w"> </span>--all
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>pureuser@flasharray01.corp.local's password: 
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>Connected to FlashArray 10.1.2 (FA-405R2)
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>Name                           Created              Size      Source
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>pg_prod.86400.vol_vmdata01     2024-01-15 02:00:15 500.0G    pg_prod
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>pg_prod.172800.vol_vmdata01    2024-01-14 02:00:12 500.0G    pg_prod
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>pg_prod.259200.vol_vmdata01    2024-01-13 02:00:08 500.0G    pg_prod
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>
-<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a>Volume pg_prod.86400.vol_vmdata01 copied to vol_vmdata01_restore (500.0G)
-<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a>
-<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a>Volume vol_vmdata01_restore connected to host esxi-test (LUN 42)
-<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a>
-<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a>HBA 0 rescanned (vmhba0: 256 devices)
-<a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a>HBA 1 rescanned (vmhba1: 256 devices)
-<a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a>HBA 2 rescanned (vmhba2: 256 devices)
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>pureuser@flasharray01.corp.local's password: 
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>Connected to FlashArray 10.1.2 (FA-405R2)
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>Name                           Created              Size      Source
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>pg_prod.86400.vol_vmdata01     2024-01-15 02:00:15 500.0G    pg_prod
+<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>pg_prod.172800.vol_vmdata01    2024-01-14 02:00:12 500.0G    pg_prod
+<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>pg_prod.259200.vol_vmdata01    2024-01-13 02:00:08 500.0G    pg_prod
+<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>
+<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>Volume pg_prod.86400.vol_vmdata01 copied to vol_vmdata01_restore (500.0G)
+<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>
+<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>Volume vol_vmdata01_restore connected to host esxi-test (LUN 42)
+<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>
+<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>HBA 0 rescanned (vmhba0: 256 devices)
+<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a>HBA 1 rescanned (vmhba1: 256 devices)
+<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a>HBA 2 rescanned (vmhba2: 256 devices)
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7820,12 +7809,12 @@ Pure Support before you delete anything.</p>
 <h2 id="rollback">Rollback<a class="headerlink" href="#rollback" title="Permanent link">&para;</a></h2>
 <p>If Veeam integration with FlashArray storage snapshots causes backup failures:</p>
 <h3 id="disable-storage-snapshot-integration">Disable Storage Snapshot Integration<a class="headerlink" href="#disable-storage-snapshot-integration" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c"># Revert to standard VADP backup (no FlashArray integration)</span>
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="nv">$job</span> <span class="p">=</span> <span class="nb">Get-VBRJob</span> <span class="n">-Name</span> <span class="s2">"PROD-VMs-FlashArray"</span>
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="nv">$options</span> <span class="p">=</span> <span class="nv">$job</span><span class="p">.</span><span class="n">GetStorageIntegrationOptions</span><span class="p">()</span>
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="nv">$options</span><span class="p">.</span><span class="n">UseStorageSnapshots</span> <span class="p">=</span> <span class="nv">$false</span>
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="nv">$job</span><span class="p">.</span><span class="n">SetStorageIntegrationOptions</span><span class="p">(</span><span class="nv">$options</span><span class="p">)</span>
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a><span class="nv">$job</span><span class="p">.</span><span class="n">SaveOptions</span><span class="p">()</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c"># Revert to standard VADP backup (no FlashArray integration)</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="nv">$job</span> <span class="p">=</span> <span class="nb">Get-VBRJob</span> <span class="n">-Name</span> <span class="s2">"PROD-VMs-FlashArray"</span>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="nv">$options</span> <span class="p">=</span> <span class="nv">$job</span><span class="p">.</span><span class="n">GetStorageIntegrationOptions</span><span class="p">()</span>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="nv">$options</span><span class="p">.</span><span class="n">UseStorageSnapshots</span> <span class="p">=</span> <span class="nv">$false</span>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="nv">$job</span><span class="p">.</span><span class="n">SetStorageIntegrationOptions</span><span class="p">(</span><span class="nv">$options</span><span class="p">)</span>
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="nv">$job</span><span class="p">.</span><span class="n">SaveOptions</span><span class="p">()</span>
 </code></pre></div>
 <h3 id="disconnect-flasharray-from-veeam-emergency">Disconnect FlashArray from Veeam (Emergency)<a class="headerlink" href="#disconnect-flasharray-from-veeam-emergency" title="Permanent link">&para;</a></h3>
 <ol>
@@ -7876,7 +7865,7 @@ Pure Support before you delete anything.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 17:44:51 UTC"><span class="timeago" datetime="2026-12-01T17:44:51+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 17:44:51 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 09:40:39 UTC"><span class="timeago" datetime="2026-12-02T09:40:39+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 09:40:39 UTC">2026-12-02</span>
   </span>
 
     
