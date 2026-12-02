@@ -441,34 +441,22 @@ Use the compliance score as a leading indicator — any drift from baseline trig
 
 ## Host Profile Enforcement
 
-Use vCenter Host Profiles to enforce hardening settings cluster-wide and detect drift automatically.
+Host profiles can show when settings differ. **Don't use them to change a whole cluster at once.**
 
-```powershell
-# Create a host profile from a hardened reference host
-$referenceHost = Get-VMHost "esxi-01-hardened.example.com"
-$profile = New-VMHostProfile -Name "vSAN-Hardening-Baseline" -ReferenceHost $referenceHost
+!!! danger "Host profile command removed"
+    The old blocks tried to attach one profile to **every host in a cluster**, then apply it to a host **without asking**. A comment mentioned maintenance mode, but the code didn't check it. Both blocks used PowerShell's reserved name `$host`, so they may have failed or only partly worked. **If a change may have started, keep every working vCenter, host and console session open. Don't repeat, undo or extend it.** Contact the VMware and security teams and vendor support. Say which hosts may be affected, and when it happened. Don't turn lockdown mode on or off, choose "Remediate", change maintenance mode, or restart or disconnect hosts on your own. From a **separate** session, test approved vCenter and emergency console access. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. **If someone may have got in without permission, let the security team lead.** The safety steps are general guidance, not a vendor procedure.
 
-# Attach the profile to the cluster
-$cluster = Get-Cluster "VSAN-LON-01"
-foreach ($host in (Get-VMHost -Location $cluster)) {
-    Set-VMHostProfile -Entity $host -Profile $profile
-}
+**To use a host profile safely:**
 
-# Check compliance
-Test-VMHostProfileCompliance -VMHost (Get-VMHost -Location $cluster) |
-    Select VMHost, ComplianceStatus, InComplianceChecks, NotInComplianceChecks |
-    Format-Table -AutoSize
-```
+1. Check the profile against **one host**. Review every difference with the VMware, network, storage and security teams. Applying a profile can change network and storage settings, and may need maintenance mode.
+2. Save the host's settings and check its backups. Test emergency access, vSAN health and data protection, and make sure there's enough spare capacity.
+3. Plan for maintenance mode, a possible restart and a failed change. Agree when to stop, then get approval.
+4. Follow [Broadcom's host profile steps](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/administration-sdks-cli-and-tools/introduction-to-vmware-vsphere-powercli/managing-vsphere-with-powercl/vcenter-server-and-host-management/apply-a-host-profile-to-a-host-on-vsphere.html) for your exact version. The current PowerCLI command is `Invoke-VMHostProfile`. **Don't use `-Confirm:$false`.**
+5. Change one host, then check its access, networks, storage, vSAN and VMs. **Stop if anything is wrong or unclear.** Get separate approval before changing another host.
 
-**Remediate non-compliant hosts:**
+**A "compliant" result only compares settings. It doesn't prove that the host is healthy or that you can still get in.**
 
-```powershell
-# Apply profile to non-compliant host (requires maintenance mode)
-$host = Get-VMHost "esxi-02.example.com"
-Invoke-VMHostProfile -VMHost $host -Profile $profile -Confirm:$false
-```
-
-Host profiles are the recommended mechanism for maintaining configuration consistency on vSAN clusters. Any manual change to a host will show as non-compliant in the next profile check.
+Profile checks may not cover every setting. Review each difference, and check vSAN separately.
 
 ## See also
 

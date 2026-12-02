@@ -224,16 +224,9 @@ This means:
 
 ### Exception User List for Lockdown Mode
 
-The exception user list defines accounts that can access ESXi directly even when lockdown mode is active. Required entries:
+**We haven't confirmed which lockdown mode, accounts or direct host access VxRail needs.** Our local copy of Dell's API cookbook doesn't mention lockdown mode. Check Dell's guide for your exact version and ask Dell support before changing anything. **Don't add or remove Exception Users, even `root` or VxRail service accounts, until Dell, Broadcom and the security team agree.** Removing an account could stop VxRail updates or support tools from working.
 
-| Account | Reason |
-|---|---|
-| VxRail Manager service account | VxRail Manager requires direct host API access for certain LCM operations |
-| `root` (host.local) | Break-glass access if vCenter is unavailable |
-
-**vCenter → Host → Configure → Security Profile → Lockdown Mode → Exception Users → Add**
-
-Keep the exception list minimal. Every exception user is a potential bypass of the lockdown control — review quarterly.
+Broadcom says this list is for service accounts, and adding administrators **"defeats the purpose of lockdown mode"** ([Broadcom's vSphere 7.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html)). **Don't use a fixed list.** Record each account's host, owner, reason and approval. Review the list every three months, but don't remove an account until you know what uses it.
 
 ---
 

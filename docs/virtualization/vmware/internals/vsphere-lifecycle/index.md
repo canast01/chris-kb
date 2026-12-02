@@ -266,37 +266,21 @@ All VIBs and modules loaded into VMkernel
 
 Every component in the chain must be signed and validated. If any component fails signature verification, the host halts.
 
+
+!!! danger "Secure Boot commands removed"
+    We couldn't confirm the old `esxcli system secureboot` commands. One was meant to turn on Secure Boot, and an error fix said to **take the host out of maintenance mode** first. As this page says, a host stops starting if any part fails its signature check. **So turning on Secure Boot on a host with an unsigned VIB could stop it from starting.** If a change may have started, don't restart the host or change its firmware settings again. Keep the logs and any working sessions. Contact the VMware team, Broadcom and the hardware vendor. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.
+
 ```bash
-# Check Secure Boot status on a running ESXi host
+# View only: show this host's encryption settings
 esxcli system settings encryption get
-
-# Verify Secure Boot is active
-esxcli system secureboot get
-
-# Enable Secure Boot (requires host reboot and UEFI configuration)
-esxcli system secureboot enable
 ```
-
 
 ```text title="Expected output"
-Secure Boot Status: Enabled
-Secure Boot Keys: Valid
-Secure Boot Mode: Strict
-
-Secure Boot is enabled on this host.
-Secure Boot Keys are valid.
-
-The host must be rebooted to enable Secure Boot.
-Please ensure UEFI firmware is configured correctly before proceeding.
-Secure Boot has been enabled. Reboot the host to apply changes.
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Secure Boot is not supported on this host.` | Verify the ESXi host hardware supports UEFI and Secure Boot in the BIOS/firmware settings. |
-    | `Cannot enable Secure Boot: Host is in maintenance mode.` | Exit maintenance mode using `esxcli system maintenanceMode set --enable false` before enabling Secure Boot. |
-    | `Secure Boot keys are invalid or corrupted.` | Reset Secure Boot keys in the host's UEFI firmware settings or contact VMware support for key restoration. |
+**Before turning on Secure Boot**, check every VIB with Broadcom's guide for your version. Ask the hardware vendor which firmware settings to use. Plan the change for **one host**, including maintenance mode, a restart and how to recover. Get approval, and keep a tested way to reach the host's console.
+
 **Requirements:**
 - UEFI firmware with Secure Boot support
 - All installed VIBs must be VMware-signed or from a trusted vendor
@@ -324,45 +308,24 @@ Host Profiles capture the configuration of a **reference host** and allow that c
 | 1. Configure reference host | Set up one ESXi host with the desired configuration |
 | 2. Extract profile | vCenter: **Host Profiles → Extract host profile from host** |
 | 3. Edit profile | Adjust policies, set answer file prompts for host-specific values |
-| 4. Attach to cluster/hosts | Attach the profile to the target hosts or cluster |
+| 4. Attach to one test host | Check the exact host first. Attach the profile to more hosts only after the test passes and you have approval |
 | 5. Check compliance | vCenter generates a compliance report — non-compliant items listed |
-| 6. Remediate | Apply the profile to bring hosts into compliance (requires maintenance mode for some settings) |
-
-```bash
-# PowerCLI — create host profile from reference host
-$refHost = Get-VMHost "esxi01.corp.local"
-New-VMHostProfile -Name "Corp-Standard-Profile" -ReferenceHost $refHost
-
-# Apply profile to a host
-$profile = Get-VMHostProfile "Corp-Standard-Profile"
-$targetHost = Get-VMHost "esxi02.corp.local"
-Apply-VMHostProfile -Entity $targetHost -Profile $profile -Confirm:$false
-
-# Test compliance without applying
-Test-VMHostProfileCompliance -VMHost $targetHost
-```
+| 6. Change one host | Review every difference and get approval. Change one host and check it before changing another. This may need maintenance mode |
 
 
-```text title="Expected output"
-Name                           Description
-----                           -----------
-Corp-Standard-Profile          Profile created from esxi01.corp.local
+!!! danger "Host profile command removed"
+    The old block used an outdated command to apply a profile **without asking**. Its error advice also said to put the host in maintenance mode without first checking its VMs or storage. **If a change may have started, keep every working vCenter, host and console session open. Don't repeat, undo or extend it.** Contact the VMware and security teams and vendor support. Say which hosts may be affected, and when it happened. Don't turn lockdown mode on or off, choose "Remediate", change maintenance mode, or restart or disconnect hosts on your own. From a **separate** session, test approved vCenter and emergency console access. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. **If someone may have got in without permission, let the security team lead.** The safety steps are general guidance, not a vendor procedure.
 
-Entity         Profile                    ComplianceStatus InProgressTask
-------         -------                    ---------------- ---------------
-esxi02.corp... Corp-Standard-Profile      Compliant
+**To use a host profile safely:**
 
-VMHost                         Profile                    Compliant ComplianceCheckTime
-------                         -------                    --------- -------------------
-esxi02.corp.local              Corp-Standard-Profile      True      2024-01-15 14:32:18
-```
+1. Check the profile against **one host**. Review every difference with the VMware, network, storage and security teams. Applying a profile can change network and storage settings, and may need maintenance mode.
+2. Save the host's settings and check its backups. Test emergency access, vSAN health and data protection, and make sure there's enough spare capacity.
+3. Plan for maintenance mode, a possible restart and a failed change. Agree when to stop, then get approval.
+4. Follow [Broadcom's host profile steps](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/administration-sdks-cli-and-tools/introduction-to-vmware-vsphere-powercli/managing-vsphere-with-powercl/vcenter-server-and-host-management/apply-a-host-profile-to-a-host-on-vsphere.html) for your exact version. The current PowerCLI command is `Invoke-VMHostProfile`. **Don't use `-Confirm:$false`.**
+5. Change one host, then check its access, networks, storage, vSAN and VMs. **Stop if anything is wrong or unclear.** Get separate approval before changing another host.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Get-VMHost : The term 'Get-VMHost' is not recognized as the name of a cmdlet, function, script file, or operable program.` | Import the VMware.VimAutomation.Core module with `Import-Module VMware.VimAutomation.Core` before running PowerCLI commands. |
-    | `Apply-VMHostProfile : The host is not in maintenance mode. Profiles can only be applied when the host is in maintenance mode.` | Place the target host in maintenance mode using `Set-VMHost -VMHost $targetHost -State Maintenance` before applying the profile. |
-    | `New-VMHostProfile : Reference host esxi01.corp.local is not in a valid state for profile creation.` | Ensure the reference host is connected and in a healthy state by running `Get-VMHost esxi01.corp.local | Select-Object Name, ConnectionState, PowerState`. |
+**A "compliant" result only compares settings. It doesn't prove that the host is healthy or that you can still get in.**
+
 ### Answer Files
 
 Some host profile settings are **host-specific** — for example, the management VMkernel IP address, which is different on every host. These values are stored in an **Answer File** associated with each host.

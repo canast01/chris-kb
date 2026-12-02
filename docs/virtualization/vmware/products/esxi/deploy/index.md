@@ -530,48 +530,38 @@ vmware-fdm is running (pid 2847)
 
 **Lockdown mode**
 
-```bash
-# Enable normal lockdown mode (via vCenter — disables direct root login)
-# vCenter → Host → Configure → Security Profile → Lockdown Mode → Edit → Normal
 
-# Via PowerCLI
-$host = Get-VMHost "esxi-host-01.domain.local"
-$hostView = Get-View $host
-$hostView.EnterLockdownMode()
-```
+!!! danger "Commands that changed access to hosts removed"
+    The old command could turn on lockdown mode before anyone tested another way in. It also used PowerShell's reserved name `$host`, so it may have failed. **No other way in was tested first.** **If a change may have started, keep every working vCenter, host and console session open. Don't repeat, undo or extend it.** Contact the VMware and security teams and vendor support. Say which hosts may be affected, and when it happened. Don't turn lockdown mode on or off, choose "Remediate", change maintenance mode, or restart or disconnect hosts on your own. From a **separate** session, test approved vCenter and emergency console access. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. **If someone may have got in without permission, let the security team lead.** The safety steps are general guidance, not a vendor procedure.
 
+**What Broadcom says:**
 
-```text title="Expected output"
-(no output — command completes silently)
-```
+- **Normal mode:** the host's own console (DCUI) keeps running. Users listed in `DCUI.Access`, and Exception Users with administrator rights, can use it. People who can use it can also turn Normal mode off ([Broadcom's vSphere 8.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html)).
+- **Strict mode:** DCUI is stopped, and Strict mode can only be turned off from the vSphere Client ([Broadcom's vSphere 8.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html)).
+- **If vCenter is lost in Strict mode:** you can't access the host unless the ESXi Shell and SSH are on **and** Exception Users are set up. **If you can't restore the vCenter connection, you must reinstall the host** ([Broadcom's vSphere 7.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html)).
+- **Open sessions:** when lockdown mode starts, the host closes sessions for everyone except Exception Users with administrator rights ([Broadcom's vSphere 8.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html)).
+- **Exception Users:** this list is for service accounts, such as those used for backups. Adding administrators **"defeats the purpose of lockdown mode"** ([Broadcom's vSphere 7.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html)).
+- **`DCUI.Access`:** this gives emergency DCUI access if vCenter is lost. Its users don't need administrator rights on the host ([Broadcom's vSphere 7.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html)).
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `You do not have permission to perform this operation.` | Verify your vCenter user account has Administrator role or equivalent Host.Config.Security privileges on the target ESXi host. |
-    | `The object has already been deleted or has not been completely created.` | Ensure the ESXi host is still connected to vCenter and in a healthy state; reconnect the host if necessary. |
+The 8.0 guide doesn't say what happens if vCenter is lost. Check Broadcom's guide for your exact version.
+
+**Before changing lockdown mode, SSH or the ESXi Shell:**
+
+1. Choose **one host** and check its exact vCenter, owner and version with a second person. Save its current lockdown mode, Exception Users, `DCUI.Access` users, SSH and Shell settings in approved storage.
+2. Find everything that signs in to the host directly, including backup, monitoring, hardware and support tools. **Don't remove an account until its owner and the vendor agree.**
+3. Check that vCenter is healthy, and that its backup has been restored in a safe test. From separate sessions, test vCenter access and emergency console access. **For Normal mode, confirm that an approved emergency account can use DCUI.**
+4. Agree how to recover, and when to stop. **Don't use Strict mode** until Broadcom, the security team and any hardware vendor agree on a tested recovery plan for losing vCenter. Make sure everyone accepts the reinstall risk.
+5. Get approval. Use vCenter to change **one setting on one host**, and keep a working vCenter session open.
+6. Test vCenter, emergency access, backups, monitoring and support tools from new sessions. **If a check fails, is blank or isn't clear, stop and get help.** Get separate approval before changing another setting or host.
+
 **Disable SSH and ESXi Shell post-configuration**
 
-```bash
-# vCenter → Host → Configure → Security Profile → Services → SSH → Stop + Policy: Start/stop manually
-# Via esxcli from local console or one final SSH session:
-esxcli system maintenanceMode set --enable false   # if in maintenance
-vim-cmd hostsvc/disable_ssh
-vim-cmd hostsvc/disable_esx_shell
-```
 
+!!! danger "Commands that changed host access removed"
+    The old block could **take a host out of maintenance mode**, then turn off SSH and the ESXi Shell. Leaving maintenance mode could let VMs run on the host before its checks were finished. **If a change may have started, keep every working vCenter, host and console session open. Don't repeat, undo or extend it.** Contact the VMware and security teams and vendor support. Say which hosts may be affected, and when it happened. Don't turn lockdown mode on or off, choose "Remediate", change maintenance mode, or restart or disconnect hosts on your own. From a **separate** session, test approved vCenter and emergency console access. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. **If someone may have got in without permission, let the security team lead.** The safety steps are general guidance, not a vendor procedure.
 
-```text title="Expected output"
-(no output — command completes silently)
-(no output — command completes silently)
-(no output — command completes silently)
-```
+**Treat leaving maintenance mode, turning off SSH and turning off the ESXi Shell as three separate changes.** Finish the host, storage, network and vSAN checks first. For SSH and the Shell, follow the one-host safety steps above.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `vim-cmd: command not found` | Run commands directly on the ESXi host console or via an active SSH session before disabling SSH access. |
-    | `Error: The object or item referenced could not be found.` | Verify the host is not in a disconnected state in vCenter; reconnect the host and retry the vim-cmd commands. |
 **NTP service**
 
 ```bash

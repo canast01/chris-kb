@@ -309,38 +309,36 @@ esxcli storage filesystem mount --volume-uuid <datastore-uuid>
 
 ## Enable Lockdown Mode
 
-Lockdown mode prevents direct root login to the ESXi host — all management must go through vCenter. Enable it to reduce the attack surface in production clusters.
+!!! danger "Commands that changed access to hosts removed"
+    The old notes said to add an Exception User first, **but the steps did it last**. They also suggested using that list for emergency access, and left out the `DCUI.Access` accounts that can help in Normal mode. **No other way in was tested first.** **If a change may have started, keep every working vCenter, host and console session open. Don't repeat, undo or extend it.** Contact the VMware and security teams and vendor support. Say which hosts may be affected, and when it happened. Don't turn lockdown mode on or off, choose "Remediate", change maintenance mode, or restart or disconnect hosts on your own. From a **separate** session, test approved vCenter and emergency console access. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. **If someone may have got in without permission, let the security team lead.** The safety steps are general guidance, not a vendor procedure.
 
-!!! danger "Host lockout risk"
-    If vCenter becomes unavailable after lockdown mode is enabled, and no Exception Users are configured, there is no way to log in to the host — not even via SSH or the DCUI. Physical console access to disable lockdown via DCUI is the only recovery. Before enabling, add at least one Exception User (a break-glass local account) and confirm vCenter HA or a backup vCenter is available.
+**What Broadcom says:**
 
-**Note:** before enabling, ensure at least one Exception User is configured in DCUI access, and confirm vCenter is reachable and healthy. Lockdown mode cannot be toggled from the host CLI after it is enabled.
+- **Normal mode:** the host's own console (DCUI) keeps running. Users listed in `DCUI.Access`, and Exception Users with administrator rights, can use it. People who can use it can also turn Normal mode off ([Broadcom's vSphere 8.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html)).
+- **Strict mode:** DCUI is stopped, and Strict mode can only be turned off from the vSphere Client ([Broadcom's vSphere 8.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html)).
+- **If vCenter is lost in Strict mode:** you can't access the host unless the ESXi Shell and SSH are on **and** Exception Users are set up. **If you can't restore the vCenter connection, you must reinstall the host** ([Broadcom's vSphere 7.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html)).
+- **Open sessions:** when lockdown mode starts, the host closes sessions for everyone except Exception Users with administrator rights ([Broadcom's vSphere 8.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html)).
+- **Exception Users:** this list is for service accounts, such as those used for backups. Adding administrators **"defeats the purpose of lockdown mode"** ([Broadcom's vSphere 7.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html)).
+- **`DCUI.Access`:** this gives emergency DCUI access if vCenter is lost. Its users don't need administrator rights on the host ([Broadcom's vSphere 7.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html)).
 
-1. Enable normal lockdown mode from the DCUI or vCenter:
+The 8.0 guide doesn't say what happens if vCenter is lost. Check Broadcom's guide for your exact version.
 
-    - **vCenter UI path:** Host → Configure → Security Profile → Lockdown Mode → Edit → Normal
-    - **PowerCLI:**
+**Before changing lockdown mode, SSH or the ESXi Shell:**
 
-    ```powershell
-    $vmhost = Get-VMHost -Name "esxi01.corp.local"
-    $vmhost.ExtensionData.EnterLockdownMode()
-    ```
+1. Choose **one host** and check its exact vCenter, owner and version with a second person. Save its current lockdown mode, Exception Users, `DCUI.Access` users, SSH and Shell settings in approved storage.
+2. Find everything that signs in to the host directly, including backup, monitoring, hardware and support tools. **Don't remove an account until its owner and the vendor agree.**
+3. Check that vCenter is healthy, and that its backup has been restored in a safe test. From separate sessions, test vCenter access and emergency console access. **For Normal mode, confirm that an approved emergency account can use DCUI.**
+4. Agree how to recover, and when to stop. **Don't use Strict mode** until Broadcom, the security team and any hardware vendor agree on a tested recovery plan for losing vCenter. Make sure everyone accepts the reinstall risk.
+5. Get approval. Use vCenter to change **one setting on one host**, and keep a working vCenter session open.
+6. Test vCenter, emergency access, backups, monitoring and support tools from new sessions. **If a check fails, is blank or isn't clear, stop and get help.** Get separate approval before changing another setting or host.
 
-2. Verify lockdown mode is active:
+```powershell
+# View only: check one host. $conn must be your approved vCenter connection
+Get-VMHost -Name "<esxi-host>" -Server $conn -ErrorAction Stop |
+    Select-Object Name, @{N="Lockdown";E={$_.ExtensionData.Config.LockdownMode}}
+```
 
-    ```powershell
-    Get-VMHost -Name "esxi01.corp.local" | Select Name, @{N="Lockdown";E={$_.ExtensionData.Config.LockdownMode}}
-    ```
-
-3. To disable lockdown mode (requires vCenter access or physical DCUI access):
-
-    ```powershell
-    $vmhost.ExtensionData.ExitLockdownMode()
-    ```
-
-4. Add exception users (accounts that can still log in directly during lockdown):
-
-    - vCenter UI path: Host → Configure → Security Profile → Lockdown Mode → Exception Users → Add
+**A blank result or an error means the check failed.** A result only shows the current mode. It doesn't prove that emergency access works.
 
 ---
 

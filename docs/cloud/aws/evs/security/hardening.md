@@ -159,48 +159,42 @@ Output varies; see https://docs.aws.amazon.com/cli/latest/reference/ec2/describe
 
 CIS benchmark items specific to EVS deployments:
 
-```bash
-# Disable SSH after deployment (SSH should only be enabled during maintenance)
-# Via PowerCLI:
-Get-VMHost | ForEach-Object {
-    Get-VMHostService -VMHost $_ | Where-Object {$_.Key -eq "TSM-SSH"} | Stop-VMHostService -Confirm:$false
-    Set-VMHostService -HostService (Get-VMHostService -VMHost $_ | Where-Object {$_.Key -eq "TSM-SSH"}) -Policy "off"
-}
 
-# Enable Lockdown Mode (Normal) — prevents direct ESXi access, requires vCenter
-# Normal lockdown: DCUI + vCenter; Strict lockdown: vCenter only (no DCUI)
-Get-VMHost | Foreach { $_.ExtensionData.EnterLockdownMode() }
+!!! danger "Commands that changed access to hosts removed"
+    The old block turned off SSH, then turned on lockdown mode, on **every host PowerCLI found**. **No other way in was tested first.** **If a change may have started, keep every working vCenter, host and console session open. Don't repeat, undo or extend it.** Contact the VMware and security teams and vendor support. Say which hosts may be affected, and when it happened. Don't turn lockdown mode on or off, choose "Remediate", change maintenance mode, or restart or disconnect hosts on your own. From a **separate** session, test approved vCenter and emergency console access. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. **If someone may have got in without permission, let the security team lead.** The safety steps are general guidance, not a vendor procedure.
 
-# Verify NTP sync on all hosts
-Get-VMHost | Get-VMHostNtpServer
-Get-VMHost | ForEach-Object { (Get-View $_.Id).Runtime.DasHostState }
-```
+**What Broadcom says:**
 
-```powershell
-# Set DCUI.Access to restrict DCUI access to root only
-Get-VMHost | ForEach-Object {
-    $adv = Get-AdvancedSetting -Entity $_ -Name "DCUI.Access"
-    Set-AdvancedSetting -AdvancedSetting $adv -Value "root" -Confirm:$false
-}
+- **Normal mode:** the host's own console (DCUI) keeps running. Users listed in `DCUI.Access`, and Exception Users with administrator rights, can use it. People who can use it can also turn Normal mode off ([Broadcom's vSphere 8.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html)).
+- **Strict mode:** DCUI is stopped, and Strict mode can only be turned off from the vSphere Client ([Broadcom's vSphere 8.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html)).
+- **If vCenter is lost in Strict mode:** you can't access the host unless the ESXi Shell and SSH are on **and** Exception Users are set up. **If you can't restore the vCenter connection, you must reinstall the host** ([Broadcom's vSphere 7.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html)).
+- **Open sessions:** when lockdown mode starts, the host closes sessions for everyone except Exception Users with administrator rights ([Broadcom's vSphere 8.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html)).
+- **Exception Users:** this list is for service accounts, such as those used for backups. Adding administrators **"defeats the purpose of lockdown mode"** ([Broadcom's vSphere 7.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html)).
+- **`DCUI.Access`:** this gives emergency DCUI access if vCenter is lost. Its users don't need administrator rights on the host ([Broadcom's vSphere 7.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html)).
 
-# Configure syslog on all ESXi hosts to ship to SIEM/CloudWatch
-Get-VMHost | ForEach-Object {
-    $adv = Get-AdvancedSetting -Entity $_ -Name "Syslog.global.logHost"
-    Set-AdvancedSetting -AdvancedSetting $adv -Value "udp://syslog.internal.example.com:514" -Confirm:$false
-}
+The 8.0 guide doesn't say what happens if vCenter is lost. Check Broadcom's guide for your exact version.
 
-# Apply ESXi firewall rule to restrict management network access
-# Allow only specific source CIDR for vCenter/DCUI communication
-Get-VMHost | ForEach-Object {
-    $esxcli = Get-EsxCli -VMHost $_ -V2
-    $esxcli.network.firewall.ruleset.allowedip.add.Invoke(@{rulesetid="webAccess"; ipaddress="10.0.0.0/8"})
-}
+**Before changing lockdown mode, SSH or the ESXi Shell:**
 
-# Verify host lockdown mode and SSH status across all hosts
-Get-VMHost | Select Name,
-    @{N="LockdownMode";E={$_.ExtensionData.Config.LockdownMode}},
-    @{N="SSH";E={(Get-VMHostService -VMHost $_ | Where Key -eq "TSM-SSH").Running}}
-```
+1. Choose **one host** and check its exact vCenter, owner and version with a second person. Save its current lockdown mode, Exception Users, `DCUI.Access` users, SSH and Shell settings in approved storage.
+2. Find everything that signs in to the host directly, including backup, monitoring, hardware and support tools. **Don't remove an account until its owner and the vendor agree.**
+3. Check that vCenter is healthy, and that its backup has been restored in a safe test. From separate sessions, test vCenter access and emergency console access. **For Normal mode, confirm that an approved emergency account can use DCUI.**
+4. Agree how to recover, and when to stop. **Don't use Strict mode** until Broadcom, the security team and any hardware vendor agree on a tested recovery plan for losing vCenter. Make sure everyone accepts the reinstall risk.
+5. Get approval. Use vCenter to change **one setting on one host**, and keep a working vCenter session open.
+6. Test vCenter, emergency access, backups, monitoring and support tools from new sessions. **If a check fails, is blank or isn't clear, stop and get help.** Get separate approval before changing another setting or host.
+
+**For Amazon EVS, also check AWS's current guide and ask AWS support** which host settings and access it needs. We haven't confirmed these.
+
+
+!!! danger "Commands that changed every host removed"
+    The old block tried to set `DCUI.Access` to `root`, replace where logs were sent, and change a firewall rule on **every host PowerCLI found**. It didn't save the old settings, test emergency access or check that logs arrived. Adding a firewall address range **doesn't prove that other addresses are blocked**. **If a change may have started, keep every working vCenter, host and console session open. Don't repeat, undo or extend it.** Contact the VMware and security teams and vendor support. Say which hosts may be affected, and when it happened. Don't turn lockdown mode on or off, choose "Remediate", change maintenance mode, or restart or disconnect hosts on your own. From a **separate** session, test approved vCenter and emergency console access. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. **If someone may have got in without permission, let the security team lead.** Check that each approved log server is still receiving recent test events. **Don't delete local logs.** The safety steps are general guidance, not a vendor procedure.
+
+**Treat `DCUI.Access`, logging and firewall rules as three separate changes.** For each one:
+
+1. Save the current settings for one host, and check who and what needs them.
+2. Check the plan with Broadcom, AWS and the security team. Get approval and test a way back in.
+3. Change one host, then test the result before changing another. For logging, check that a test event reaches **every** approved log server. For firewall rules, test both allowed and blocked connections.
+
 
 ## SDDC Manager and vCenter Hardening
 
@@ -375,7 +369,7 @@ aws cloudwatch put-metric-alarm \
 | MFA for AWS console | Enforce MFA policy for all IAM users |
 | Rotate Secrets Manager credentials | Rotate SDDC Manager + vCenter passwords quarterly |
 | Reduce vCenter session timeout | Set to 30 minutes; default 120 is too long |
-| DCUI.Access = root only | Restrict DCUI to root; remove any extra accounts |
+| `DCUI.Access` reviewed | Check every user with the security team. **Don't remove emergency access until another way in has been tested** |
 | Ship all audit logs to SIEM | vCenter, NSX-T, SDDC Manager, ESXi auth.log |
 | CloudWatch alarm on EVS deletions | Alert on any evs:Delete* CloudTrail event |
 

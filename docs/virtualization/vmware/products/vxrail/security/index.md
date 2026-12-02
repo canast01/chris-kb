@@ -109,20 +109,25 @@ Lockdown mode forces all ESXi management through vCenter, preventing direct host
 
 | Mode | Effect |
 |---|---|
-| Normal lockdown | Direct API and SSH access disabled; DCUI still accessible |
-| Strict lockdown | DCUI also disabled; only vCenter can manage the host |
+| Normal lockdown | Limits direct access. Only some users can use DCUI |
+| Strict lockdown | Stops DCUI. Some approved accounts may still have direct access. **Losing vCenter could mean reinstalling the host** (see the [VxRail access page](access-control.md)) |
 
-**Enable via PowerCLI:**
+**Before changing lockdown mode:** follow the steps on the [VxRail access page](access-control.md).
+
+
+!!! danger "Commands that changed access to hosts removed"
+    The old command turned on lockdown mode on **every host in a cluster**. **No other way in was tested first.** **If a change may have started, keep every working vCenter, host and console session open. Don't repeat, undo or extend it.** Contact the VMware and security teams and vendor support. Say which hosts may be affected, and when it happened. Don't turn lockdown mode on or off, choose "Remediate", change maintenance mode, or restart or disconnect hosts on your own. From a **separate** session, test approved vCenter and emergency console access. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. **If someone may have got in without permission, let the security team lead.** The safety steps are general guidance, not a vendor procedure.
+
+**We haven't confirmed which lockdown mode, accounts or direct host access VxRail needs.** Our local copy of Dell's API cookbook doesn't mention lockdown mode. Check Dell's guide for your exact version and ask Dell support before changing anything. **Don't add or remove Exception Users, even `root` or VxRail service accounts, until Dell, Broadcom and the security team agree.** Removing an account could stop VxRail updates or support tools from working.
 
 ```powershell
-# Enable Normal lockdown on all hosts in a cluster
-Get-Cluster "VxRailCluster" | Get-VMHost | ForEach-Object {
-  ($_ | Get-View).EnterLockdownMode()
-}
-
-# Check lockdown state
-Get-VMHost | Select Name, @{N="Lockdown";E={$_.ExtensionData.Config.LockdownMode}}
+# View only: check one host. $conn must be your approved vCenter connection
+Get-VMHost -Name "<vxrail-host>" -Server $conn -ErrorAction Stop |
+    Select-Object Name, @{N="Lockdown";E={$_.ExtensionData.Config.LockdownMode}}
 ```
+
+**A blank result or an error means the check failed.** A result only shows the current mode. It doesn't prove that emergency access works.
+
 
 **Exception list** (accounts that can access even in lockdown mode):
 

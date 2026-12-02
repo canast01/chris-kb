@@ -96,27 +96,34 @@ Assign the `VxRail-VM-Operator` role to AD groups scoped to their resource pool 
 
 ### Normal vs Strict
 
-ESXi lockdown mode prevents direct host access and forces all management through vCenter. VxRail requires **Normal Lockdown** — not Strict.
+**We haven't confirmed which lockdown mode, accounts or direct host access VxRail needs.** Our local copy of Dell's API cookbook doesn't mention lockdown mode. Check Dell's guide for your exact version and ask Dell support before changing anything. **Don't add or remove Exception Users, even `root` or VxRail service accounts, until Dell, Broadcom and the security team agree.** Removing an account could stop VxRail updates or support tools from working.
 
-| Mode | DCUI | SSH | vCenter API path | VxRail Manager impact |
-|---|---|---|---|---|
-| Disabled | Available | Available | Available | No restriction — do not use in production |
-| Normal | Available to exception users | Disabled | Available | VxRail Manager LCM operations work correctly |
-| Strict | Blocked for all | Disabled | Available | **VxRail Manager LCM may fail** — strict blocks DCUI which is required for some operations |
+**What Broadcom says:**
 
-**Why Normal and not Strict for VxRail:**
+- **Normal mode:** the host's own console (DCUI) keeps running. Users listed in `DCUI.Access`, and Exception Users with administrator rights, can use it. People who can use it can also turn Normal mode off ([Broadcom's vSphere 8.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html)).
+- **Strict mode:** DCUI is stopped, and Strict mode can only be turned off from the vSphere Client ([Broadcom's vSphere 8.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html)).
+- **If vCenter is lost in Strict mode:** you can't access the host unless the ESXi Shell and SSH are on **and** Exception Users are set up. **If you can't restore the vCenter connection, you must reinstall the host** ([Broadcom's vSphere 7.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html)).
+- **Open sessions:** when lockdown mode starts, the host closes sessions for everyone except Exception Users with administrator rights ([Broadcom's vSphere 8.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html)).
+- **Exception Users:** this list is for service accounts, such as those used for backups. Adding administrators **"defeats the purpose of lockdown mode"** ([Broadcom's vSphere 7.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html)).
+- **`DCUI.Access`:** this gives emergency DCUI access if vCenter is lost. Its users don't need administrator rights on the host ([Broadcom's vSphere 7.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html)).
 
-VxRail Manager communicates with ESXi hosts via the vCenter API path, which is permitted under Normal Lockdown. Some VxRail LCM operations (node prep, firmware staging) require the DCUI to be reachable — Strict Lockdown blocks this and can cause LCM failures. Always use Normal Lockdown on VxRail ESXi hosts. Verify with the VxRail release notes before upgrading.
+The 8.0 guide doesn't say what happens if vCenter is lost. Check Broadcom's guide for your exact version.
 
 ### Enable Normal Lockdown on All VxRail Hosts
 
-```powershell
-# Enable Normal Lockdown on all VxRail hosts (PowerCLI)
-Get-Cluster "VxRail-Cluster" | Get-VMHost | ForEach-Object {
-    $_.ExtensionData.EnterLockdownMode()
-    Write-Host "Lockdown enabled: $($_.Name)"
-}
-```
+
+!!! danger "Commands that changed access to hosts removed"
+    The old command turned on lockdown mode on **every host in a cluster**. **No other way in was tested first.** **If a change may have started, keep every working vCenter, host and console session open. Don't repeat, undo or extend it.** Contact the VMware and security teams and vendor support. Say which hosts may be affected, and when it happened. Don't turn lockdown mode on or off, choose "Remediate", change maintenance mode, or restart or disconnect hosts on your own. From a **separate** session, test approved vCenter and emergency console access. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. **If someone may have got in without permission, let the security team lead.** The safety steps are general guidance, not a vendor procedure.
+
+**Before changing lockdown mode, SSH or the ESXi Shell:**
+
+1. Choose **one host** and check its exact vCenter, owner and version with a second person. Save its current lockdown mode, Exception Users, `DCUI.Access` users, SSH and Shell settings in approved storage.
+2. Find everything that signs in to the host directly, including backup, monitoring, hardware and support tools. **Don't remove an account until its owner and the vendor agree.**
+3. Check that vCenter is healthy, and that its backup has been restored in a safe test. From separate sessions, test vCenter access and emergency console access. **For Normal mode, confirm that an approved emergency account can use DCUI.**
+4. Agree how to recover, and when to stop. **Don't use Strict mode** until Broadcom, the security team and any hardware vendor agree on a tested recovery plan for losing vCenter. Make sure everyone accepts the reinstall risk.
+5. Get approval. Use vCenter to change **one setting on one host**, and keep a working vCenter session open.
+6. Test vCenter, emergency access, backups, monitoring and support tools from new sessions. **If a check fails, is blank or isn't clear, stop and get help.** Get separate approval before changing another setting or host.
+
 
 ```powershell
 # Verify lockdown mode state on all hosts (PowerCLI)
@@ -132,38 +139,18 @@ The exception user list defines accounts that can access ESXi directly even when
 
 ### How to Add the VxRail Manager Service Account as Exception
 
-VxRail Manager requires direct ESXi host access for certain LCM operations. Add the VxRail Manager service account to the exception list on every VxRail ESXi host.
+!!! danger "Command that changed every exception list removed"
+    The old command tried to add one account to the Exception Users list on **every host in a cluster**. It didn't save the old lists first. It used PowerShell's reserved name `$host`, so it may have failed or only partly worked. **If a change may have started, keep every working vCenter, host and console session open. Don't repeat, undo or extend it.** Contact the VMware and security teams and vendor support. Say which hosts may be affected, and when it happened. Don't turn lockdown mode on or off, choose "Remediate", change maintenance mode, or restart or disconnect hosts on your own. From a **separate** session, test approved vCenter and emergency console access. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. **If someone may have got in without permission, let the security team lead.** The safety steps are general guidance, not a vendor procedure.
 
-**vCenter → Host → Configure → Security Profile → Lockdown Mode → Exception Users → Edit → Add**
+**We haven't confirmed which lockdown mode, accounts or direct host access VxRail needs.** Our local copy of Dell's API cookbook doesn't mention lockdown mode. Check Dell's guide for your exact version and ask Dell support before changing anything. **Don't add or remove Exception Users, even `root` or VxRail service accounts, until Dell, Broadcom and the security team agree.** Removing an account could stop VxRail updates or support tools from working.
 
-Or via PowerCLI:
-
-```powershell
-# Add VxRail Manager service account to ESXi exception list on all hosts
-$exceptionAccount = "svc-vxrail@example.local"
-
-Get-Cluster "VxRail-Cluster" | Get-VMHost | ForEach-Object {
-    $host = $_
-    $configMgr = Get-View -Id $host.ExtensionData.ConfigManager.HostAccessManager
-    $currentList = $configMgr.QueryLockdownExceptions()
-
-    if ($exceptionAccount -notin $currentList) {
-        $configMgr.UpdateLockdownExceptions($currentList + $exceptionAccount)
-        Write-Host "Added exception for $exceptionAccount on $($host.Name)"
-    } else {
-        Write-Host "Already in exception list on $($host.Name)"
-    }
-}
-```
+**If Dell confirms that an account is needed**, save each host's current list, then get approval. Change one host and keep all its existing accounts. Check the list, VxRail, backups and support tools before changing another host.
 
 ### Recommended Exception List
 
-| Account | Reason | Access level |
-|---|---|---|
-| `svc-vxrail@example.local` | VxRail Manager LCM operations | Required by VxRail |
-| `root` (host.local) | Break-glass when vCenter unavailable | Emergency only |
+**Don't use a fixed list.** For each account, record its host, owner, reason, approval and the vendor guide that says it's needed. Broadcom says the list is for service accounts, not administrators ([Broadcom's vSphere 7.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html)). **Don't add or remove `root` or a VxRail account just to match this page.**
 
-Review the exception list quarterly and after every VxRail LCM upgrade. Remove any accounts that are no longer required. Do not add named user accounts — only service accounts with documented justification.
+Review the list every three months and after every VxRail upgrade. Don't add people's accounts. **Before removing an account, check what uses it and get approval from its owner, Dell, Broadcom and the security team.**
 
 ---
 

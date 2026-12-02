@@ -310,18 +310,26 @@ Lockdown mode restricts administrative access to an ESXi host so that all manage
 | Mode | Direct SSH | DCUI | vCenter API | ESXCLI (via vCenter) |
 |---|---|---|---|---|
 | Disabled | Yes | Yes | Yes | Yes |
-| Normal lockdown | No | Yes (limited) | Yes | Yes |
-| Strict lockdown | No | No | Yes | Yes |
+| Normal lockdown | Limited, if SSH is on | Yes (limited) | Yes | Check your version |
+| Strict lockdown | Limited, if SSH is on | No | Yes | Check your version |
 
-**Normal lockdown** — Direct SSH login is blocked. The DCUI (Direct Console User Interface — the physical/iKVM console) remains accessible for emergency access. Users on the DCUI exception list can log in.
+**What Broadcom says:**
 
-**Strict lockdown** — Even the DCUI is disabled. The host is completely sealed from direct access. If vCenter is unavailable, the only recovery path is physical console access and disabling lockdown mode from the DCUI (which is itself disabled — so a host network outage + strict lockdown = potentially inaccessible host).
+- **Normal mode:** the host's own console (DCUI) keeps running. Users listed in `DCUI.Access`, and Exception Users with administrator rights, can use it. People who can use it can also turn Normal mode off ([Broadcom's vSphere 8.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html)).
+- **Strict mode:** DCUI is stopped, and Strict mode can only be turned off from the vSphere Client ([Broadcom's vSphere 8.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html)).
+- **If vCenter is lost in Strict mode:** you can't access the host unless the ESXi Shell and SSH are on **and** Exception Users are set up. **If you can't restore the vCenter connection, you must reinstall the host** ([Broadcom's vSphere 7.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html)).
+- **Open sessions:** when lockdown mode starts, the host closes sessions for everyone except Exception Users with administrator rights ([Broadcom's vSphere 8.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html)).
+- **Exception Users:** this list is for service accounts, such as those used for backups. Adding administrators **"defeats the purpose of lockdown mode"** ([Broadcom's vSphere 7.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html)).
+- **`DCUI.Access`:** this gives emergency DCUI access if vCenter is lost. Its users don't need administrator rights on the host ([Broadcom's vSphere 7.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html)).
 
-> **VCP-DCV Exam Note:** In strict lockdown mode, even local console (DCUI) access is blocked. The exception users list still applies for API access via vCenter but not for DCUI. If both strict lockdown AND vCenter are unavailable, the only recovery is to reboot the host and break into the boot process. For most environments, normal lockdown is the recommended setting.
+The 8.0 guide doesn't say what happens if vCenter is lost. Check Broadcom's guide for your exact version.
+
+!!! danger "Unsafe recovery advice removed"
+    The old exam note said to restart the host and break into its startup process. **Don't do that. It could cause an outage or data loss.** It also said to recover through DCUI, but Strict mode stops it. Don't restart the host to get around lockdown mode. If vCenter is down, keep every working session open. Contact the VMware and security teams and Broadcom support. Restore the vCenter connection using a tested plan. If that isn't possible, let support plan the next steps. **Don't reinstall the host until the VMs, storage and backups have been checked.** Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. The safety steps are general guidance, not a vendor procedure.
 
 ### Exception Users
 
-The exception users list (configured in vCenter for each host) defines accounts that can directly access the host even in lockdown mode via the vSphere API:
+The exception users list (configured in vCenter for each host) lists accounts that can still access a host in lockdown mode, depending on their permissions. Don't add administrators just for emergency access:
 
 ```text
 vSphere Client:
@@ -329,7 +337,7 @@ vSphere Client:
   Edit → Exception Users → Add accounts
 ```
 
-Typical exception users: monitoring service accounts (Aria Operations), backup agents.
+Broadcom says this list is for service accounts, such as those used for backups ([Broadcom's vSphere 7.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html)). Only add an account if its vendor says it needs direct access and the security team approves. **Don't add one just because a monitoring tool uses it.**
 
 ---
 

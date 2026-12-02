@@ -254,26 +254,22 @@ Security settings captured in a Host Profile:
 - VIB acceptance level
 - Lockdown mode
 
-```powershell
-# Create a host profile from the hardened reference host
-New-VMHostProfile -Name "Cluster-Security-Profile" \
-    -ReferenceHost (Get-VMHost "esxi-01.example.local") \
-    -Description "Production security baseline — v1.2"
 
-# Attach profile to all hosts in cluster
-Get-Cluster "CL-PROD" | Get-VMHost | ForEach-Object {
-    Set-VMHost -VMHost $_ -Profile (Get-VMHostProfile "Cluster-Security-Profile")
-}
+!!! danger "Host profile command removed"
+    The old commands tried to attach one profile to **every host in a cluster**. Parts of the PowerShell were also wrong, so they may have failed or only partly worked. **If a change may have started, keep every working vCenter, host and console session open. Don't repeat, undo or extend it.** Contact the VMware and security teams and vendor support. Say which hosts may be affected, and when it happened. Don't turn lockdown mode on or off, choose "Remediate", change maintenance mode, or restart or disconnect hosts on your own. From a **separate** session, test approved vCenter and emergency console access. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. **If someone may have got in without permission, let the security team lead.** The safety steps are general guidance, not a vendor procedure.
 
-# Check compliance — identify drifted hosts
-Get-Cluster "CL-PROD" | Get-VMHost | ForEach-Object {
-    Test-VMHostProfileCompliance -VMHost $_ |
-        Where-Object {$_.ComplianceStatus -ne "Compliant"} |
-        Select-Object VMHost, ComplianceStatus, IncomplianceDescription
-}
-```
+**To use a host profile safely:**
 
-Run **Check Compliance** after every change to a host. Non-compliant hosts should be remediated within the change window.
+1. Check the profile against **one host**. Review every difference with the VMware, network, storage and security teams. Applying a profile can change network and storage settings, and may need maintenance mode.
+2. Save the host's settings and check its backups. Test emergency access, vSAN health and data protection, and make sure there's enough spare capacity.
+3. Plan for maintenance mode, a possible restart and a failed change. Agree when to stop, then get approval.
+4. Follow [Broadcom's host profile steps](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/administration-sdks-cli-and-tools/introduction-to-vmware-vsphere-powercli/managing-vsphere-with-powercl/vcenter-server-and-host-management/apply-a-host-profile-to-a-host-on-vsphere.html) for your exact version. The current PowerCLI command is `Invoke-VMHostProfile`. **Don't use `-Confirm:$false`.**
+5. Change one host, then check its access, networks, storage, vSAN and VMs. **Stop if anything is wrong or unclear.** Get separate approval before changing another host.
+
+**A "compliant" result only compares settings. It doesn't prove that the host is healthy or that you can still get in.**
+
+
+Run **Check Compliance** after every approved change. If a host doesn't match, **review each difference before changing it**. Don't choose "Remediate" just because the change window is ending.
 
 ---
 

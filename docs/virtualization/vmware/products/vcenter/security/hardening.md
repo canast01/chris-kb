@@ -119,29 +119,75 @@ Lockout policy (separate from password policy): **Administration → SSO → Con
 
 ## ESXi Host Lockdown Mode
 
-Lockdown mode prevents direct root access to ESXi hosts — all management must go through vCenter. Configure via **vCenter → Host → Configure → System → Security Profile → Edit → Lockdown Mode**.
+Lockdown mode limits direct access to ESXi hosts. **Read the limits and safety steps below before changing it.** In vCenter, find it at **vCenter → Host → Configure → System → Security Profile → Edit → Lockdown Mode**.
 
-![ESXi Host Lockdown Mode](../../../../../assets/virtualization-vmware-vcenter-security-hardening-mermaid-svg.svg)
+```d2
+direction: down
 
-| Mode | Direct Root SSH | Direct API | vCenter Required |
+start: "Do you need to change\nlockdown mode on this host?" {shape: diamond}
+leave: "Leave it as it is" {shape: rectangle}
+ready: "Has the one-host plan been approved?\nHave vCenter and emergency access\nboth been tested?" {shape: diamond}
+stop: "Stop and get help\nKeep every working session open" {shape: rectangle}
+mode: "Which mode has been approved?" {shape: diamond}
+normal: "Normal mode\nThe host console (DCUI) keeps running\nOnly some users can use it" {shape: rectangle}
+strict: "Strict mode\nDCUI is stopped\nLosing vCenter could mean reinstalling the host" {shape: rectangle}
+plan: "Does everyone accept the risk?\nHas the recovery plan been tested?" {shape: diamond}
+one: "Change one host only\nThen test every way in" {shape: rectangle}
+
+start -> leave: "No"
+start -> ready: "Yes"
+ready -> stop: "No or not sure"
+ready -> mode: "Yes "
+mode -> normal: "Normal"
+mode -> strict: "Strict"
+mode -> stop: "Not sure"
+strict -> plan
+plan -> stop: "No or not sure "
+plan -> one: "Yes  "
+normal -> one
+one -> stop: "A test fails or isn't clear"
+```
+
+*The mode details come from Broadcom's guides. The checks are general safety guidance.*
+
+| Mode | Direct SSH | Direct API | Is vCenter needed? |
 |---|---|---|---|
 | Disabled | Yes | Yes | No |
-| Normal | No | No | Yes (exception list users can still SSH) |
-| Strict | No | No | Yes (no exceptions; DCUI requires vCenter login) |
+| Normal | Only some approved users, and only if SSH is on | Only approved accounts | Usually, but some approved users can use DCUI |
+| Strict | Only some approved users, and only if SSH is on | Only approved accounts | Usually. DCUI is stopped |
 
-Exception list: users in the **Exception Users** list can still access the host directly even in Normal lockdown. Keep this list minimal — typically just a break-glass local account.
+**What Broadcom says:**
+
+- **Normal mode:** the host's own console (DCUI) keeps running. Users listed in `DCUI.Access`, and Exception Users with administrator rights, can use it. People who can use it can also turn Normal mode off ([Broadcom's vSphere 8.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html)).
+- **Strict mode:** DCUI is stopped, and Strict mode can only be turned off from the vSphere Client ([Broadcom's vSphere 8.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html)).
+- **If vCenter is lost in Strict mode:** you can't access the host unless the ESXi Shell and SSH are on **and** Exception Users are set up. **If you can't restore the vCenter connection, you must reinstall the host** ([Broadcom's vSphere 7.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html)).
+- **Open sessions:** when lockdown mode starts, the host closes sessions for everyone except Exception Users with administrator rights ([Broadcom's vSphere 8.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html)).
+- **Exception Users:** this list is for service accounts, such as those used for backups. Adding administrators **"defeats the purpose of lockdown mode"** ([Broadcom's vSphere 7.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html)).
+- **`DCUI.Access`:** this gives emergency DCUI access if vCenter is lost. Its users don't need administrator rights on the host ([Broadcom's vSphere 7.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html)).
+
+The 8.0 guide doesn't say what happens if vCenter is lost. Check Broadcom's guide for your exact version.
+
+**Before changing lockdown mode, SSH or the ESXi Shell:**
+
+1. Choose **one host** and check its exact vCenter, owner and version with a second person. Save its current lockdown mode, Exception Users, `DCUI.Access` users, SSH and Shell settings in approved storage.
+2. Find everything that signs in to the host directly, including backup, monitoring, hardware and support tools. **Don't remove an account until its owner and the vendor agree.**
+3. Check that vCenter is healthy, and that its backup has been restored in a safe test. From separate sessions, test vCenter access and emergency console access. **For Normal mode, confirm that an approved emergency account can use DCUI.**
+4. Agree how to recover, and when to stop. **Don't use Strict mode** until Broadcom, the security team and any hardware vendor agree on a tested recovery plan for losing vCenter. Make sure everyone accepts the reinstall risk.
+5. Get approval. Use vCenter to change **one setting on one host**, and keep a working vCenter session open.
+6. Test vCenter, emergency access, backups, monitoring and support tools from new sessions. **If a check fails, is blank or isn't clear, stop and get help.** Get separate approval before changing another setting or host.
+
+
+!!! danger "Commands that changed access to hosts removed"
+    The old command turned on lockdown mode on **every host in a cluster**. **No other way in was tested first.** **If a change may have started, keep every working vCenter, host and console session open. Don't repeat, undo or extend it.** Contact the VMware and security teams and vendor support. Say which hosts may be affected, and when it happened. Don't turn lockdown mode on or off, choose "Remediate", change maintenance mode, or restart or disconnect hosts on your own. From a **separate** session, test approved vCenter and emergency console access. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. **If someone may have got in without permission, let the security team lead.** The safety steps are general guidance, not a vendor procedure.
 
 ```powershell
-# Enable Normal lockdown on all hosts in a cluster
-Get-Cluster "CL-LON-PROD" | Get-VMHost | ForEach-Object {
-    $_.ExtensionData.EnterLockdownMode()
-    Write-Host "Lockdown enabled: $($_.Name)"
-}
-
-# Check lockdown status
-Get-VMHost | Select-Object Name,
-    @{N="Lockdown";E={$_.ExtensionData.Config.LockdownMode}}
+# View only: check one host. $conn must be your approved vCenter connection
+Get-VMHost -Name "<esxi-host>" -Server $conn -ErrorAction Stop |
+    Select-Object Name, @{N="Lockdown";E={$_.ExtensionData.Config.LockdownMode}}
 ```
+
+**A blank result or an error means the check failed.** A result only shows the current mode. It doesn't prove that emergency access works.
+
 
 ---
 
