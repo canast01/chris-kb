@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Index", "url": "https://chrisanastasiadis.com/storage/products/dell/recoverpoint/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-07-13", "datePublished": "2026-06-04"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Index", "url": "https://chrisanastasiadis.com/storage/products/dell/recoverpoint/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-02", "datePublished": "2026-06-04"}</script>
   
 
   
@@ -8916,34 +8916,9 @@ all RPA management and WAN IPs at both sites.</p>
 </code></pre></div></li>
 </ol>
 <h3 id="step-3-set-hostname">Step 3 — Set Hostname<a class="headerlink" href="#step-3-set-hostname" title="Permanent link">&para;</a></h3>
-<p>Each RPA must have a unique, DNS-resolvable hostname.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>set_hostname<span class="w"> </span>rpa1.site1.corp.local
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Setting hostname to rpa1.site1.corp.local...
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>Hostname updated successfully.
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>command not found: set_hostname</code></td>
-<td>Verify the RecoverPoint deployment script is sourced or use the full path to the set_hostname function.</td>
-</tr>
-<tr>
-<td><code>Permission denied</code></td>
-<td>Run the command with sudo or as root: <code>sudo set_hostname rpa1.site1.corp.local</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<p>Each RPA must have a unique, DNS-resolvable hostname. Set it during deployment, in the Deployment Manager or the
+Installation Manager (log in to the RPA as <code>boxmgmt</code>), as Dell's installation guide for your version describes.
+The <code>set_hostname</code> command that was here isn't in Dell's guides.</p>
 <p>Confirm forward and reverse DNS resolves correctly before proceeding.</p>
 <h3 id="step-4-configure-ntp">Step 4 — Configure NTP<a class="headerlink" href="#step-4-configure-ntp" title="Permanent link">&para;</a></h3>
 <ul>
@@ -9125,8 +9100,8 @@ the state transitions to <strong>Active</strong>.</p>
 <h3 id="step-2-verify-data-consistency">Step 2 — Verify Data Consistency<a class="headerlink" href="#step-2-verify-data-consistency" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Check filesystem integrity on exposed volumes:
-  <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>fsck<span class="w"> </span>/dev/sdX<span class="w">    </span><span class="c1"># Linux</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>chkdsk<span class="w"> </span>D:<span class="w">        </span><span class="c1"># Windows</span>
+  <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>fsck<span class="w"> </span>/dev/sdX<span class="w">    </span><span class="c1"># Linux</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>chkdsk<span class="w"> </span>D:<span class="w">        </span><span class="c1"># Windows</span>
 </code></pre></div></li>
 <li>Open and query a test database to confirm transactional consistency.</li>
 <li>Document the state of the data (timestamp, LSN for SQL, SCN for Oracle).</li>
@@ -9193,7 +9168,7 @@ the state transitions to <strong>Active</strong>.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 23:52:56 UTC"><span class="timeago" datetime="2026-12-02T23:52:56+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 23:52:56 UTC">2026-12-02</span>
   </span>
 
     

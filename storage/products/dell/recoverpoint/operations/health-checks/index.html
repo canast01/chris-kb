@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "RecoverPoint — Health Checks", "url": "https://chrisanastasiadis.com/storage/products/dell/recoverpoint/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-01", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "RecoverPoint — Health Checks", "url": "https://chrisanastasiadis.com/storage/products/dell/recoverpoint/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-02", "datePublished": "2026-05-05"}</script>
   
 
   
@@ -9065,29 +9065,22 @@
 
 <h1 id="recoverpoint-health-checks">RecoverPoint — Health Checks<a class="headerlink" href="#recoverpoint-health-checks" title="Permanent link">&para;</a></h1>
 <p><em>Applies to: Dell EMC Storage</em></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># SSH to RPA cluster management IP</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ssh<span class="w"> </span>admin@&lt;rpa-cluster-ip&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># RecoverPoint CLI; the prompt is "RPA cluster&gt;". Commands from Dell's RP4VMs 6.0.3 CLI Reference Guide</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ssh<span class="w"> </span>&lt;rpa-cluster-mgmt-ip&gt;<span class="w"> </span>-l<span class="w"> </span>admin
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># RPA cluster and node health</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>system<span class="w"> </span>status
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># All CGs — expect ACTIVE for all production CGs</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>groups<span class="w"> </span>status
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Detailed CG view including lag, RPO, and journal fill</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>groups<span class="w"> </span>status<span class="w"> </span>detail
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># Journal utilization for all CGs</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>journals<span class="w"> </span>list
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># Active alarms (hardware and software)</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>alarms<span class="w"> </span>list
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="c1"># Inter-site link statistics (latency, bandwidth)</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>links<span class="w"> </span>statistics
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="c1"># Cluster quorum state</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>cluster<span class="w"> </span>quorum<span class="w"> </span>check
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># System and RPA health</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>get_system_status
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>get_rpa_states
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># All groups, then one group's copies and links</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>get_groups
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>get_group_state<span class="w"> </span><span class="nv">group</span><span class="o">=</span>&lt;cg_name&gt;
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># Events (errors and warnings)</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>get_events_log
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># Traffic between clusters</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>get_cluster_traffic_statistics
 </code></pre></div>
 <p><img alt="RecoverPoint — Health Checks diagram: Run This Routine, Verify" src="kroki-generated-5ebf4d1d-e3f0-3047-b2b1-9536eadbdb3a.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
@@ -9106,114 +9099,42 @@
 </code></pre></div>
    Or review the health dashboard in Unisphere for RecoverPoint.</li>
 <li><strong>Replication link status</strong> — all links must show Status: Active:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>get_links
+   <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>get_group_state<span class="w"> </span><span class="nv">output_entity</span><span class="o">=</span>link
 </code></pre></div></li>
 <li><strong>Consistency group health</strong> — all CGs must show Protection Status: Active:
    <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>get_groups
 </code></pre></div></li>
 <li><strong>RPO compliance</strong> — review each CG's displayed RPO lag; flag any CG reporting "RPO Violated" and escalate immediately.</li>
 <li><strong>Journal space</strong> — verify journal free space is above 20 % per CG:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>get_journal_capacity
-</code></pre></div></li>
+   Check journal usage for each copy in Unisphere for RecoverPoint (classic) or the vSphere plugin (RP4VMs).</li>
 <li><strong>Splitter connectivity</strong> — all splitters must show Status: Connected:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>get_splitters
+   <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>get_splitter_states
 </code></pre></div></li>
 <li><strong>WAN link bandwidth</strong> — check replication throughput against link capacity; sustained &gt;80 % utilisation requires investigation:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>get_statistics
+   <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>get_group_statistics
 </code></pre></div></li>
 <li><strong>RPA firmware consistency</strong> — confirm all RPAs in the cluster run the same firmware version:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>get_rpa_settings
+   <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>get_versions
 </code></pre></div></li>
 <li><strong>RecoverPoint alerts</strong> — review open alerts; acknowledge known ones and investigate any new alerts:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>get_alerts
+   <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>get_events_log
 </code></pre></div></li>
 <li><strong>Fan-out replication</strong> (if configured) — verify all target copies are current within their configured RPO; flag any copy lagging beyond target.</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># List journal volumes with utilization</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>journals<span class="w"> </span>list
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c1"># Expected output columns:</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="c1">#   Journal Name   CG Name         Used%   Free%   Status</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="c1">#   JRN-CG-ORA-DR  CG-ORACLE-PROD  34%     66%     OK</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># On each ESXi host (RP4VMs): the splitter VIB is named RP-Splitter_RPESX-00.&lt;rp-version&gt;</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>esxcli<span class="w"> </span>software<span class="w"> </span>vib<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>RP-Splitter
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># In the RecoverPoint CLI (ssh &lt;rpa-cluster-mgmt-ip&gt; -l admin):</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="c1"># Confirm RPA software versions are consistent across cluster</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>get_versions
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="c1"># Review audit log for unexpected operations (logins, image access events)</span>
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>get_events_log
+<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>
+<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="c1"># Confirm DR site RPA cluster is also healthy</span>
+<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>ssh<span class="w"> </span>&lt;dr-rpa-cluster-ip&gt;<span class="w"> </span>-l<span class="w"> </span>admin<span class="w">   </span><span class="c1"># then run get_system_status and get_groups</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>Journal Name      CG Name           Used%   Free%   Status
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>JRN-CG-ORA-DR     CG-ORACLE-PROD    34%     66%     OK
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>JRN-CG-SQL-DR     CG-SQLSERVER-01   78%     22%     OK
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>JRN-CG-VMW-DR     CG-VMWARE-PROD    45%     55%     OK
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>JRN-CG-SAP-DR     CG-SAP-HANA       91%     9%      WARNING
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>JRN-CG-EXC-DR     CG-EXCHANGE-02    12%     88%     OK
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>JRN-CG-NAS-DR     CG-NETAPP-BACKUP  67%     33%     OK
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>journals: command not found</code></td>
-<td>Verify the RecoverPoint CLI is installed and the PATH includes the RecoverPoint bin directory, or source the environment setup script.</td>
-</tr>
-<tr>
-<td><code>Error: Unable to connect to RecoverPoint cluster at 192.168.1.50</code></td>
-<td>Confirm network connectivity to the RecoverPoint appliance and that credentials are configured via <code>rp_login</code> or environment variables.</td>
-</tr>
-<tr>
-<td><code>Journal JRN-CG-ORA-DR status: CRITICAL (Used% exceeds 95%)</code></td>
-<td>Increase journal volume capacity or reduce the consistency group replication window to prevent write failures.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Confirm splitter health (for RP4VM software splitters on ESXi)</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>esxcli<span class="w"> </span>software<span class="w"> </span>vib<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>rp
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="c1"># Confirm RPA software versions are consistent across cluster</span>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>boxmgmt<span class="w"> </span>verify_rpa_version
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="c1"># Review audit log for unexpected operations (logins, image access events)</span>
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>get_audit_log<span class="w"> </span>-last<span class="w"> </span><span class="m">500</span>
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a><span class="c1"># Confirm DR site RPA cluster is also healthy</span>
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>ssh<span class="w"> </span>admin@&lt;dr-rpa-cluster-ip&gt;<span class="w"> </span><span class="s2">"system status"</span>
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>ssh<span class="w"> </span>admin@&lt;dr-rpa-cluster-ip&gt;<span class="w"> </span><span class="s2">"groups status"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>Name                                    Version                            Vendor Code
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>RecoverPoint-splitter                   5.4.2.1-18294756                   Dell
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>RecoverPoint-splitter-hotfix            5.4.2.1-18294756                   Dell
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>RPA Version Verification Report
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>================================
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>rpa-prod-01.corp.local: 5.4.2.1
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>rpa-prod-02.corp.local: 5.4.2.1
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>rpa-prod-03.corp.local: 5.4.2.1
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a>Status: CONSISTENT
-<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>
-<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a>Audit Log (Last 500 Events)
-<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a>================================
-<a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a>2024-01-15 14:32:18 | admin | LOGIN | 192.168.1.45 | SUCCESS
-<a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a>2024-01-15 14:33:02 | svc_backup | IMAGE_ACCESS | /mnt/rp_images/prod_vm_001 | READ
-<a id="__codelineno-12-16" name="__codelineno-12-16" href="#__codelineno-12-16"></a>2024-01-15 14:35:41 | admin | CONFIG_CHANGE | replication_policy_update | SUCCESS
-<a id="__codelineno-12-17" name="__codelineno-12-17" href="#__codelineno-12-17"></a>2024-01-15 14:38:15 | svc_backup | IMAGE_ACCESS | /mnt/rp_images/prod_vm_002 | READ
-<a id="__codelineno-12-18" name="__codelineno-12-18" href="#__codelineno-12-18"></a>2024-01-15 14:40:22 | admin | LOGOUT | 192.168.1.45 | SUCCESS
-<a id="__codelineno-12-19" name="__codelineno-12-19" href="#__codelineno-12-19"></a>...
-<a id="__codelineno-12-20" name="__codelineno-12-20" href="#__codelineno-12-20"></a>
-<a id="__codelineno-12-21" name="__codelineno-12-21" href="#__codelineno-12-21"></a>System Status (DR Site)
-<a id="__codelineno-12-22" name="__codelineno-12-22" href="#__codelineno-12-22"></a>================================
-<a id="__codelineno-12-23" name="__codelineno-12-23" href="#__codelineno-12-23"></a>System Health: HEALTHY
-<a id="__codelineno-12-24" name="__codelineno-12-24" href="#__codelineno-12-24"></a>Uptime: 42 days 18 hours
-<a id="__codelineno-12-25" name="__codelineno-12-25" href="#__codelineno-12-25"></a>CPU Usage: 34%
-<a id="__codelineno-12-26" name="__codelineno-12-26" href="#__codelineno-12-26"></a>Memory Usage: 58%
-<a id="__codelineno-12-27" name="__codelineno-12-27" href="#__codelineno-12-27"></a>
-<a id="__codelineno-12-28" name="__codelineno-12-28" href="#__codelineno-12-28"></a>Replication Groups Status (DR Site)
-<a id="__codelineno-12-29" name="__codelineno-12-29" href="#__codelineno-12-29"></a>================================
-<a id="__codelineno-12-30" name="__codelineno-12-30" href="#__codelineno-12-30"></a>Group: prod-to-dr-01 | Status: CONSISTENT | RPO: 0s | Lag: 0ms
-<a id="__codelineno-12-31" name="__codelineno-12-31" href="#__codelineno-12-31"></a>Group: prod-to-dr-02 | Status: CONSISTENT | RPO: 0s | Lag: 2ms
-<a id="__codelineno-12-32" name="__codelineno-12-32" href="#__codelineno-12-32"></a>Group: prod-to-dr-03 | Status: CONSISTENT | RPO: 0s | Lag: 1ms
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>(The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9231,11 +9152,7 @@
 </tr>
 <tr>
 <td><code>Permission denied (publickey,password)</code></td>
-<td>Ensure the admin account credentials are correct and SSH key-based authentication is configured, or use <code>ssh -u admin@&lt;dr-rpa-cluster-ip&gt;</code> with password prompt.</td>
-</tr>
-<tr>
-<td><code>boxmgmt: command not found</code></td>
-<td>Source the RecoverPoint environment setup script (typically <code>. /opt/rp/bin/rp_env.sh</code>) or ensure the RPA management tools are in your PATH.</td>
+<td>Check the user name and password. Log in with <code>ssh &lt;address&gt; -l admin</code> (or your own CLI user), not as <code>boxmgmt</code>, which opens the Installation Manager menu.</td>
 </tr>
 </tbody>
 </table>
@@ -9276,7 +9193,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 23:52:56 UTC"><span class="timeago" datetime="2026-12-02T23:52:56+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 23:52:56 UTC">2026-12-02</span>
   </span>
 
     
