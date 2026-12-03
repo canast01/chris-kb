@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell RecoverPoint — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/storage/products/dell/recoverpoint/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common questions about Dell RecoverPoint operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.", "dateModified": "2026-11-22", "datePublished": "2026-06-21"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell RecoverPoint — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/storage/products/dell/recoverpoint/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common questions about Dell RecoverPoint operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.", "dateModified": "2026-12-03", "datePublished": "2026-06-21"}</script>
   
 
   
@@ -9100,19 +9100,19 @@ Common questions about Dell RecoverPoint operations, configuration, and troubles
 <p><img alt="Dell RecoverPoint — Frequently Asked Questions" src="../../../../../../assets/storage-dell-recoverpoint-operations-faq.svg" /></p>
 <h2 id="general">General<a class="headerlink" href="#general" title="Permanent link">&para;</a></h2>
 <p><strong>Q: What RecoverPoint version is recommended?</strong>
-A: RecoverPoint 5.3.x is the current recommendation. Check via RecoverPoint Management Application (RPMA) → System → About.</p>
+A: For RecoverPoint for Virtual Machines, the newest release on Dell's Info Hub (KB 000376653) is 6.0.3. For RecoverPoint (classic), check Dell's support site for the current release. Check the installed version with <code>get_versions</code> in the CLI.</p>
 <p><strong>Q: How do I check the current Dell RecoverPoint version?</strong>
-A: <code>RPMA → System → About</code></p>
+A: Run <code>get_versions</code> in the RecoverPoint CLI (<code>ssh &lt;rpa-cluster-mgmt-ip&gt; -l admin</code>).</p>
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
 <p><strong>Q: What is the default journal size and when should it change?</strong>
 A: Default journal size is 10% of protected volume size. Increase for longer RPO windows or high-change-rate workloads. Under-sized journals cause journal overflow, which forces a full sweep (similar to a full resync).</p>
 <p><strong>Q: How do I enable bookmark-based recovery in RecoverPoint?</strong>
-A: Create a bookmark via RPMA: Consistency Group → Bookmarks → Add Bookmark. Bookmarks mark a specific point in time for recovery. Enable auto-bookmarks on a schedule for regular recovery points.</p>
+A: A bookmark names a point in time that you can test or recover to. In the RP4VMs CLI, run <code>bookmark_image groups=&lt;cg_name&gt; bookmark=&lt;name&gt;</code> (Dell's CLI guide). For RecoverPoint (classic), see Dell's Administrator's Guide for your version.</p>
 <h2 id="operations">Operations<a class="headerlink" href="#operations" title="Permanent link">&para;</a></h2>
 <p><strong>Q: How do I upgrade RecoverPoint Appliances without disrupting replication?</strong>
-A: RecoverPoint upgrades are non-disruptive for most versions. Use RPMA → System → Upgrade. Splitters continue to protect volumes during upgrade. Test failback after upgrade. Schedule during low I/O periods.</p>
+A: Classic RecoverPoint is upgraded with RecoverPoint Deployment Manager. For RP4VMs, upgrade the vRPA clusters first, then the splitter and JAM VIBs. Follow Dell's upgrade guide and release notes for your version, and check that every group is replicating normally afterwards.</p>
 <p><strong>Q: What is the correct procedure to add a new volume to an existing consistency group?</strong>
-A: In RPMA: select the Consistency Group → Volumes → Add Volume. Map source and replica volumes. RecoverPoint begins initial copy (sweep). Monitor sweep progress via RPMA → Consistency Groups → Policies.</p>
+A: In Unisphere for RecoverPoint, select <strong>Protection &gt; Manage Protection</strong>, select the group, open the <strong>Replication Sets</strong> tab and click <strong>Add Replication Sets</strong>. Follow the wizard.</p>
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
 <p><strong>Q: RecoverPoint shows 'Journal overflow'. What does it mean?</strong>
 A: The journal volume is full — incoming writes exceed journal capacity faster than they can be applied to the replica. Increase journal size, reduce protected volume write rate, or reduce RPO target. Overflow forces a full resync.</p>
@@ -9120,7 +9120,7 @@ A: The journal volume is full — incoming writes exceed journal capacity faster
 A: Check WAN bandwidth between RPA clusters. Review journal utilisation. Check RPA CPU and memory. Reduce replication traffic with compression (enabled by default). Throttle non-critical CGs during peak hours.</p>
 <h2 id="backup-and-recovery">Backup and Recovery<a class="headerlink" href="#backup-and-recovery" title="Permanent link">&para;</a></h2>
 <p><strong>Q: How often should I back up RecoverPoint configuration?</strong>
-A: Weekly via RPMA → System → Export Configuration. Back up before any upgrade. Include RPA network configuration in your runbook. Configuration restore requires matching software version.</p>
+A: Dell's guides used here don't describe a configuration export. Before any change, record the settings (<code>get_system_settings</code> and <code>get_group_settings</code> in the CLI) and keep the RPA network configuration in your runbook.</p>
 <p><strong>Q: Can I perform a partial failover for a single volume in a consistency group?</strong>
 A: RecoverPoint fails over consistency groups as a unit to maintain write-order fidelity. To fail over a single volume, it must be in its own consistency group. Review CG design before incident — splitting CGs later requires a full resync.</p>
 <h2 id="see-also">See Also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -9150,7 +9150,7 @@ A: RecoverPoint fails over consistency groups as a unit to maintain write-order 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 22, 2026 18:38:48 UTC"><span class="timeago" datetime="2026-11-22T18:38:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 22, 2026 18:38:48 UTC">2026-11-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 3, 2026 00:33:09 UTC"><span class="timeago" datetime="2026-12-03T00:33:09+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 3, 2026 00:33:09 UTC">2026-12-03</span>
   </span>
 
     
