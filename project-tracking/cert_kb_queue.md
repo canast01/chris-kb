@@ -7372,7 +7372,8 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
     real array.** Follow-up: the full port list and role permissions (needs the Security
     Configuration Guide), REST API content (needs its guide), Gen 3 models, exam pages
     (Phase C: thin clones, quotas, NDMP, vMotion) and the 4.3.0.0 known issues.
-- [ ] storage/products/dell/recoverpoint
+- [x] storage/products/dell/recoverpoint
+  - Pass 2 (2026-12-02, rp2): procedures, install-upgrade, release-notes (RP4VMs Info Hub), FAQ. DONE for B1. Later: architecture/ports.md port list (7225 not in local guides), mixed "Applies to" labels, REST paths unverified (warning on page).
   - Pass 1 (2026-12-02, rp1): 10 pages, invented CLI -> RP4VMs 6.0.3 CLI commands / Unisphere steps, versions, Check 73 rules. OPEN (rp2): operations/install-upgrade.md, operations/scripts.md, rest of operations/procedures.md (invented 'group ... --gname' dialect, failover/failback via CLI), release-notes table, faq 5.3.x.
 - [x] storage/products/dell/srdf-a
   - B1 (2026-11-30): read and replaced all 27 pages using the Solutions Enabler 10.4 SRDF

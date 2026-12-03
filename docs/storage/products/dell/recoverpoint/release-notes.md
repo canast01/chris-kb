@@ -15,18 +15,20 @@ Version history and release notes for Dell RecoverPoint.
 
 ## Version History
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+| Version | Source |
+|---------|--------|
+| RP4VMs 6.0.3 | [Dell RP4VMs Info Hub (KB 000376653)](https://www.dell.com/support/kbdoc/en-us/000376653) |
+| RP4VMs 6.0.2.1 | [Dell RP4VMs Info Hub (KB 000376653)](https://www.dell.com/support/kbdoc/en-us/000376653) |
+| RP4VMs 6.0.2 | [Dell RP4VMs Info Hub (KB 000376653)](https://www.dell.com/support/kbdoc/en-us/000376653) |
+| RP4VMs 6.0.1.2 | [Dell RP4VMs Info Hub (KB 000376653)](https://www.dell.com/support/kbdoc/en-us/000376653) |
+| RP4VMs 6.0.1.1 | [Dell RP4VMs Info Hub (KB 000376653)](https://www.dell.com/support/kbdoc/en-us/000376653) |
+| RP4VMs 6.0.1 | [Dell RP4VMs Info Hub (KB 000376653)](https://www.dell.com/support/kbdoc/en-us/000376653) |
+| RP4VMs 5.3.4.1 | [Dell RP4VMs Info Hub (KB 000376653)](https://www.dell.com/support/kbdoc/en-us/000376653) |
+| RP4VMs 5.3.4 | [Dell RP4VMs Info Hub (KB 000376653)](https://www.dell.com/support/kbdoc/en-us/000376653) |
 
-| Version | Released | Summary | Notes |
-|---------|----------|---------|-------|
-| 6.0 | 2024-Q2 | RecoverPoint 6.0 — VMAX/PowerMax 10 support | Not yet verified |
-| 5.3 | 2023-Q2 | RecoverPoint 5.3 — PowerStore replication GA | Not yet verified |
-| 5.2 | 2022-Q2 | RecoverPoint 5.2 — cloud copy target support | Not yet verified |
-| 5.1 | 2021-Q4 | RecoverPoint 5.1 — scale-out splitter support | Not yet verified |
-| 5.0 | 2021-Q1 | RecoverPoint 5.0 — VMware vSphere 7 support | Not yet verified |
+These are the RecoverPoint for Virtual Machines releases on Dell's Info Hub, newest first. For RecoverPoint (classic),
+the newest Dell guide used here is the 5.1.4.5 Administrator's Guide: check Dell's support site for current classic
+releases. Read each release's notes for its changes.
 
 ## Key Terminology
 

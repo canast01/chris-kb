@@ -17,7 +17,7 @@ Generated: 2026-12-02
 | Pages with kb-summary | 2,594 |
 | Pages with full-width ASCII diagram | 122 |
 | Pages with SVG diagrams | 1,330 |
-| Pages with Mermaid diagrams | 40 |
+| Pages with Mermaid diagrams | 39 |
 | Pages with tags | 2,819 |
 | Audit score | 54 / 55 |
 | MkDocs strict build warnings | 0 |

@@ -46,21 +46,22 @@ RecoverPoint procedures: adding consistency groups, bookmarking for CDP recovery
 ## Incident Triage
 
 **On alert or issue:**
-1. SSH to the RPA cluster and run `groups status detail` to identify which CGs are not replicating and their current error state
-2. Run `alarms list` to check for active hardware or software alarms on the RPA nodes
-3. Run `links statistics` to check for inter-site network issues (high latency, packet loss, zero bandwidth)
-4. If a journal is full (`journals list`), the CG replication will be paused — immediately reduce I/O to the protected volumes or increase journal allocation
-5. If image access is left on from a previous DR test, disable it immediately: `group disable-image-access --gname <cg_name>`
-6. If an RPA node is down, check the RPA hardware health and the underlying network/storage connectivity for that node
+1. Log in to the RecoverPoint CLI (`ssh <rpa-cluster-mgmt-ip> -l admin`) and run `get_groups`, then
+   `get_group_state group=<cg_name>` for each group that isn't replicating
+2. Run `get_events_log` to check for errors and warnings
+3. Run `get_rpa_states` to check every RPA, and `get_cluster_traffic_statistics` for traffic between clusters
+4. If a group is paused or a journal is filling, check its copies and links with `get_group_statistics group=<cg_name>`
+5. If image access was left on after a DR test, finish the test in **Recovery > Manage Recovery** (or run
+   `disable_image_access group=<cg_name> copy=<copy_name>`). This can discard changes made to the test copy, so
+   check with the test owner first
+6. If an RPA is down, check its hardware or VM, its network and its storage, then open a Dell support case
 
 | Symptom | Likely Cause | Action |
 |---|---|---|
-| CG in ERROR or PAUSED state (not manually paused) | Journal full, network failure, or storage issue | Run `journals list` to check journal; run `links statistics` to check network; check RPA alarms |
-| Journal above 80% | Write rate exceeding journal drain rate or link down | Check link bandwidth with `links statistics`, reduce write I/O if possible, expand journal allocation |
-| RPO breach alert (lag > SLA threshold) | Link congestion or insufficient bandwidth | Check `links statistics`, check WAN QoS for RP replication traffic on port 4460 |
-| Image access left active after DR test | DR test was not properly cleaned up | Run `group disable-image-access --gname <cg_name>` immediately, then verify CG returns to ACTIVE |
-| RPA node down | Hardware failure or network issue | Check RPA hardware state with `system status`, check physical/VM health, open Dell support case |
-| CG in MIXED state | Partial subset of volumes replicating | Run `groups status detail` to identify affected volumes, check initiator zones and storage connectivity |
+| Group paused or in error (not paused by you) | Journal full, network failure or storage issue | Check the group with `get_group_state group=<cg_name>` and the events with `get_events_log` |
+| Lag above the RPO | Link congestion or not enough bandwidth | Check `get_cluster_traffic_statistics` and the WAN QoS for replication traffic |
+| Image access left on after a DR test | DR test not finished | Finish the test in **Recovery > Manage Recovery**, after checking with the test owner |
+| RPA down | Hardware, VM or network failure | Check `get_rpa_states`, then the RPA's hardware or VM, and open a Dell support case |
 
 ---
 
@@ -68,46 +69,40 @@ RecoverPoint procedures: adding consistency groups, bookmarking for CDP recovery
 
 **Pausing replication for a storage or server maintenance window:**
 
-1. Confirm all CGs are in Consistent state before pausing
-2. Pause the relevant CGs:
-   ```bash
-   # Pause a specific CG
-   group disable-replication --gname <cg_name>
+!!! warning "Pause transfer. Don't disable the group"
+    Dell's Administrator's Guide says that disabling a consistency group stops all replication, **deletes its
+    journals**, and causes a **full sweep** when the group is enabled again. To stop replication for a short window,
+    use **Pause Transfer**, not **Disable Group**.
 
-   # Or pause all CGs in a group set
-   groups disable-replication
-   ```
-3. Perform the maintenance on the protected storage or servers
-4. Resume replication after maintenance is complete:
-   ```bash
-   group enable-replication --gname <cg_name>
-   ```
-5. Monitor replication resync — watch `groups status detail` until all CGs return to ACTIVE/Consistent state
-6. Confirm RPO returns to within SLA after resync
+1. Confirm every group is replicating normally before you pause it
+2. Pause transfer: in Unisphere for RecoverPoint, select **Protection > Manage Protection**, select the group, and
+   click **Pause Transfer** on the **Status** tab. For all groups in a group set, use **Protection > Group Sets**
+   and click **Pause Transfer**. In the RP4VMs CLI: `pause_transfer group=<cg_name> copy=<copy_name>`
+3. Do the maintenance on the protected storage or servers
+4. Start transfer again the same way (**Start Transfer**, or `start_transfer group=<cg_name> copy=<copy_name>`).
+   A short initialization follows
+5. Watch the group with `get_group_state group=<cg_name>` until it is replicating normally
+6. Confirm the lag is back within your RPO
 
 **DR test image access procedure:**
 
-1. Enable image access on the target copy at the desired point-in-time bookmark:
-   ```bash
-   group enable-image-access --gname <cg_name> --copy DR --image <bookmark_or_timestamp>
-   ```
-2. Perform DR test workload validation
-3. Disable image access immediately after testing is complete:
-   ```bash
-   group disable-image-access --gname <cg_name>
-   ```
-4. Confirm CG returns to ACTIVE replication state
+1. Select **Recovery > Test a Copy** and follow the wizard: choose the copy and the point in time (a bookmark or a
+   time in the protection window)
+2. Run the DR test workload
+3. When the test is done, select **Recovery > Manage Recovery** and choose **Finish Testing** for the copy. This
+   can discard changes made to the test copy: protect anything you need first
+4. Confirm the group is replicating normally again
 
 ---
 
 ## Post-Change Validation
 
-- [ ] All CGs have returned to ACTIVE replication state (`groups status`)
-- [ ] RPO for all production CGs is back within SLA threshold (typically < 15 minutes)
-- [ ] Journal consumption has returned to the pre-change baseline (`journals list`)
+- [ ] Every group is replicating normally (`get_groups`, then `get_group_state group=<cg_name>`)
+- [ ] The lag of every production group is back within its RPO
+- [ ] Journal use is back to the pre-change baseline (check it in Unisphere for RecoverPoint)
 - [ ] No image access sessions are active
-- [ ] `alarms list` shows no new active alarms
-- [ ] DR site cluster is healthy and reachable
+- [ ] `get_events_log` shows no new errors
+- [ ] The DR site's cluster is healthy and reachable
 
 ---
 
@@ -117,7 +112,7 @@ RecoverPoint supports two failover modes:
 
 | Mode | Description | Impact on Replication | When to use |
 |---|---|---|---|
-| Image Access (DR Test) | Non-disruptive — accesses a DR copy snapshot; production replication continues | Replication paused during image access; resumes on disable | Quarterly DR tests; point-in-time validation |
+| Image Access (DR Test) | Non-disruptive — accesses a DR copy snapshot; production replication continues | Transfer continues; distribution to the copy pauses until the test ends | Quarterly DR tests; point-in-time validation |
 | Failover (Production DR) | Disruptive — production copy is demoted; DR copy becomes production | Requires failback procedure to restore normal replication direction | Declared DR events; production site failure |
 
 For planned DR tests, use Image Access. Invoke a full failover only on declared DR events.
@@ -129,14 +124,14 @@ For planned DR tests, use Image Access. Invoke a full failover only on declared 
 ```d2
 direction: right
 
-listBookmarks: "List Available Bookmarks\ngroup list_bookmarks --gname cgname" {shape: rectangle}
+listBookmarks: "List Available Bookmarks\nget_images group=cgname" {shape: rectangle}
 selectBookmark: "Select Target Bookmark\n(or timestamp" {shape: rectangle}
-enableImageAccess: "Enable Image Access\ngroup enable-image-access --gname cgname\n--copy DR_Copy --image bookmark --access-mode virtual" {shape: rectangle}
-confirmImageAccess: "Confirm Image Access Active\ngroup status --gname cgname" {shape: rectangle}
+enableImageAccess: "Enable Image Access\nRecovery > Test a Copy" {shape: rectangle}
+confirmImageAccess: "Confirm Image Access Active\nget_group_state group=cgname" {shape: rectangle}
 mountVolumes: "Mount DR Volumes\n(host-level step — SAN zoning / masking" {shape: rectangle}
 validateApp: "Validate Application Data\n(app team confirms" {shape: rectangle}
-disableImageAccess: "Disable Image Access\ngroup disable-image-access --gname cgname" {shape: rectangle}
-confirmActive: "Confirm CG Returns to ACTIVE\ngroups status" {shape: rectangle}
+disableImageAccess: "Disable Image Access\nManage Recovery > Finish Testing" {shape: rectangle}
+confirmActive: "Confirm CG Returns to ACTIVE\nget_groups" {shape: rectangle}
 
 listBookmarks -> selectBookmark
 selectBookmark -> enableImageAccess
@@ -154,14 +149,14 @@ disableImageAccess -> confirmActive
 ```bash
 ssh <rpa-cluster-mgmt-ip> -l admin   # RecoverPoint CLI; the prompt is "RPA cluster>"
 # Confirm DR copy is now in production role
-groups status detail
+get_groups
 
 # Confirm no stale image access sessions
-groups status | grep -i "image access"
+get_group_state group=<cg_name>
 
 
 # Check for any active alarms
-alarms list
+get_events_log
 ```
 
 
@@ -190,25 +185,18 @@ alarms list
 ```mermaid
 sequenceDiagram
     participant ops as Operations Team
-    participant rpaA as RPA Cluster Site A
-    participant rpaB as RPA Cluster Site B
+    participant rp as Unisphere for RecoverPoint
     participant drHosts as DR Hosts
 
-    Note over ops,drHosts: Declared DR Event
-    ops->>rpaB: enable-image-access --copy DR_Copy --access-mode logged
-    rpaB-->>ops: Image access active
-    ops->>drHosts: Mount DR volumes and start applications
-    drHosts-->>ops: Applications running at DR site
-    ops->>rpaB: recover-production
-    rpaB-->>ops: DR copy is now production
+    Note over ops,drHosts: Declared DR event (approved)
+    ops->>rp: Recovery > Fail Over (Test a Copy and Fail Over wizard)
+    rp-->>ops: DR copy tested, then becomes production
+    ops->>drHosts: Start applications at the DR site
 
-    Note over ops,drHosts: Primary Site Restored — Failback
-    ops->>rpaB: reverse-replication
-    rpaB->>rpaA: Replicate from DR back to primary
-    rpaA-->>rpaB: Primary site caught up
-    ops->>rpaB: failback
-    rpaA-->>ops: Original production copy restored
-    ops->>drHosts: Stop DR applications, unmount DR volumes
+    Note over ops,drHosts: Primary site restored: fail back
+    ops->>rp: Fail over again, to the original production copy
+    rp-->>ops: Original production copy restored
+    ops->>drHosts: Stop DR applications
 ```
 
 ### Failback — Return to Original Production Site
@@ -217,56 +205,13 @@ sequenceDiagram
 
 After DR operations are complete and the primary site is restored:
 
-```bash
-# Step 1 — Ensure primary site storage is ready
-# Step 2 — Initiate reverse replication (DR → Production)
-group reverse-replication --gname <cg_name>
+!!! danger "Get approval and follow Dell's wizard"
+    Failing back changes which copy is production. Get change approval, stop the applications at the DR site
+    first, and make sure only one site writes to the data.
 
-# Step 3 — Wait for primary site to catch up (monitor lag)
-group status --gname <cg_name>
-
-# Step 4 — Enable image access at primary site and validate
-group enable-image-access --gname <cg_name> --copy PROD_Copy \
-  --image latest --access-mode virtual
-
-# Step 5 — Fail back — restore original replication direction
-group failback --gname <cg_name>
-
-# Step 6 — Confirm ACTIVE state with correct production copy
-groups status
-```
-
-
-```text title="Expected output"
-Initiating reverse replication for consistency group: app-db-cg
-Reverse replication started successfully
-Replication direction: DR → Production
-Current RPO lag: 2.3 seconds
-Consistency group: app-db-cg
-Status: ACTIVE
-Production copy: PROD_Copy
-DR copy: DR_Copy
-Last image timestamp: 2024-01-15T14:32:18Z
-Replication lag: 1.8 seconds
-Image access enabled on PROD_Copy
-Virtual image mounted at: /mnt/recoverpoint/app-db-cg/latest
-Access mode: virtual
-Failback initiated for consistency group: app-db-cg
-Replication direction restored: Production → DR
-Failback completed successfully
-Consistency Group Status Summary:
-  app-db-cg          ACTIVE      PROD_Copy    0.9s lag
-  web-tier-cg        ACTIVE      PROD_Copy    1.2s lag
-  cache-cg           ACTIVE      PROD_Copy    0.7s lag
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Consistency group '<cg_name>' not found` | Replace `<cg_name>` with the actual consistency group name from your RecoverPoint configuration. |
-    | `Error: Reverse replication failed — primary site storage capacity exceeded` | Verify primary site has sufficient free storage capacity before initiating reverse replication. |
-    | `Error: Image access denied — copy is currently in use by another operation` | Wait for any ongoing snapshots or replications to complete before enabling image access. |
----
+Failing back is a second failover, back to the original production copy. Select **Recovery > Fail Over** and follow
+Dell's **Test a Copy and Fail Over** steps for your version. The CLI steps that were here (reverse replication,
+then a failback command) aren't in Dell's guides.
 
 ## Recovery
 
@@ -274,7 +219,7 @@ RecoverPoint supports three recovery scenarios, each using the journal to restor
 
 | Scenario | Description | Disruption |
 |---|---|---|
-| DR Test (Image Access) | Mount DR copy at a point in time; validate without impacting replication | Minimal — replication pauses during access |
+| DR Test (Image Access) | Mount DR copy at a point in time; validate without impacting replication | Minimal: transfer continues; distribution to the copy pauses |
 | Full Failover | Production site unavailable; DR copy becomes new production | Disruptive — requires failback to restore direction |
 | Point-in-Time Recovery | Recover to a specific bookmark or timestamp (e.g., before ransomware or corruption) | Targeted — only affects the specific CG |
 
@@ -282,69 +227,26 @@ RecoverPoint supports three recovery scenarios, each using the journal to restor
 
 ![DR Test — Image Access Recovery](../../../../../assets/recoverpoint-proc-dr-test-image-access-recovery.svg)
 
+1. Select **Recovery > Test a Copy** and follow the wizard. Choose the copy and the point in time: a bookmark, or a
+   time in the protection window.
+2. Mount the volumes at the DR site and check the application (a host step).
+3. **STOP before you finish:** finishing can discard changes made to the test copy. Protect anything you need, and
+   get approval before you continue.
+4. Select **Recovery > Manage Recovery** and choose **Finish Testing** for the copy.
+5. Confirm the group is replicating normally again.
+
+To check from the RP4VMs CLI:
+
 ```bash
-# SSH to RPA cluster
-ssh admin@<rpa-cluster-ip>
-
-# Step 1 — List available bookmarks for the CG
-group list_bookmarks --gname <cg_name>
-
-# Step 2 — Enable image access at a specific bookmark (virtual — no data movement)
-group enable-image-access --gname <cg_name> --copy DR_Copy \
-  --image <bookmark_name_or_timestamp> --access-mode virtual
-
-# Step 3 — Confirm image access is active
-group status --gname <cg_name>
-
-# Step 4 — Mount volumes at DR site and validate application (host-level step)
-# Step 5 — STOP: this can discard changes made to the test copy.
-# Protect anything you need, and get approval before you continue
-group disable-image-access --gname <cg_name>
-
-# Step 6 — Confirm CG returns to ACTIVE
-groups status
+ssh <rpa-cluster-mgmt-ip> -l admin   # RecoverPoint CLI; the prompt is "RPA cluster>"
+get_images group=<cg_name> copy=<copy_name>      # points in time you can test
+get_group_state group=<cg_name>                  # image access and replication state
 ```
-
 
 ```text title="Expected output"
-admin@rpa-cluster-01:~$ ssh admin@192.168.50.45
-Password:
-admin@rpa-01:~$ group list_bookmarks --gname Production_DB
-Bookmark Name                          Timestamp            Size (GB)  Type
-prod_db_hourly_2024_01_15_0600        2024-01-15 06:00:12  450.2      Manual
-prod_db_hourly_2024_01_15_0500        2024-01-15 05:00:08  450.2      Manual
-prod_db_hourly_2024_01_15_0400        2024-01-15 04:00:15  450.2      Manual
-prod_db_daily_2024_01_14              2024-01-14 23:59:44  450.2      Scheduled
-...
-
-admin@rpa-01:~$ group enable-image-access --gname Production_DB --copy DR_Copy --image prod_db_hourly_2024_01_15_0600 --access-mode virtual
-Image access enabled for CG 'Production_DB' at bookmark 'prod_db_hourly_2024_01_15_0600' (virtual mode)
-Access ID: img-acc-7f2e9c41-b3d2-4a8f-9e1c-5d6a2b8c0f3a
-
-admin@rpa-01:~$ group status --gname Production_DB
-CG Name: Production_DB
-Status: ACTIVE_IMAGE_ACCESS
-Replication Status: PAUSED (image access active)
-Copy: DR_Copy | State: VIRTUAL_ACCESS | Bookmark: prod_db_hourly_2024_01_15_0600
-Last Sync: 2024-01-15 06:00:12 UTC
-
-admin@rpa-01:~$ group disable-image-access --gname Production_DB
-Image access disabled for CG 'Production_DB'
-Replication resuming...
-
-admin@rpa-01:~$ groups status
-CG Name                    Status         Replication    Last Sync
-Production_DB              ACTIVE         CONSISTENT     2024-01-15 06:15:33 UTC
-Finance_Ledger             ACTIVE         CONSISTENT     2024-01-15 06:14:22 UTC
-HR_Systems                 ACTIVE         CONSISTENT     2024-01-15 06:13:45 UTC
+(The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: CG 'Production_DB' not found or invalid copy name 'DR_Copy'` | Verify the consistency group name and copy name match exactly using `group list_bookmarks --gname <cg_name>` and check for typos. |
-    | `Error: Image access already active on CG 'Production_DB'. Disable current access before enabling new access.` | **Stop. Don't turn off image access to clear this error.** Someone may be using that copy, and its changes could be lost. Find out who's using it, protect their data and get help from the storage team. |
-    | `Error: Bookmark 'prod_db_hourly_2024_01_15_0600' is older than RPO window and unavailable` | Select a more recent bookmark from the list or wait for newer snapshots to be created. |
 ### Full Failover — Production Site Down
 
 ![Full Failover — Production Site Down](../../../../../assets/recoverpoint-proc-full-failover-production-site-down.svg)
@@ -366,17 +268,17 @@ HR_Systems                 ACTIVE         CONSISTENT     2024-01-15 06:13:45 UTC
 ```bash
 ssh <rpa-cluster-mgmt-ip> -l admin   # RecoverPoint CLI; the prompt is "RPA cluster>"
 # Confirm no image access sessions remain active
-groups status | grep -i "image"
+get_group_state group=<cg_name>
 
 # Confirm CG is ACTIVE and replicating
-groups status detail
+get_groups
 
 # Confirm RPO is back within SLA
-group status --gname <cg_name>
+get_group_state group=<cg_name>
 
 
 # Confirm no active alarms
-alarms list
+get_events_log
 ```
 
 
@@ -416,24 +318,12 @@ The `add_volumes_to_group` command that was here isn't in Dell's guides.
 After adding volumes, verify the CG protection status to confirm the new volumes are being replicated:
 
 ```bash
-group status --gname <cg-name>
+get_group_state group=<cg-name>
 ```
 
 
 ```text title="Expected output"
-Group Status Report for: production-db-cg
-Group Name: production-db-cg
-Group ID: 7a3f8c2e-91b4-4d2a-b5e1-6c9d2f4a8b1c
-Status: HEALTHY
-Replication Status: ACTIVE
-Last Consistency Point: 2024-01-15 14:32:18 UTC
-RPO (Recovery Point Objective): 5 minutes
-RTO (Recovery Time Objective): 15 minutes
-Protected VMs: 12
-Replication Lag: 2.3 seconds
-Bandwidth Usage: 450 MB/s
-Last Successful Backup: 2024-01-15 14:30:00 UTC
-Failover Ready: YES
+(The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
 ```
 
 !!! warning "Common errors"
@@ -441,33 +331,36 @@ Failover Ready: YES
     |---|---|
     | `Error: Group '<cg-name>' not found` | Verify the group name with `group list` and use the exact name from the output. |
     | `Error: Connection timeout to RecoverPoint appliance` | Check network connectivity to the RecoverPoint management interface and verify credentials are still valid. |
-    | `Error: Insufficient permissions to query group status` | Ensure your user account has the appropriate role assigned in RecoverPoint's access control settings. |
 Confirm the CG returns to ACTIVE state with all volumes included before closing the change. If the CG shows a degraded state after adding volumes, check storage connectivity and journal capacity.
 
 ---
 
 ## Perform an Image Access (Test Failover)
 
-Image Access allows a point-in-time copy of a CG to be mounted at the recovery site for testing without impacting production replication.
+Image access mounts a point in time of a copy at the recovery site for testing. Transfer from production
+continues while you test.
 
-1. In the RecoverPoint UI, navigate to the Consistency Group and select **Image Access**
-2. Select the desired point in time — choose a bookmark or specify a timestamp within the journal window
-3. Click **Enable Image Access** — RecoverPoint presents the DR copy volumes at the selected point in time
-4. Mount the volumes at the recovery site and run application tests to validate data integrity
-5. Once testing is complete, click **Disable Image Access** (or **Unmount** from the UI) to release the image
-6. Confirm the CG returns to ACTIVE replication state and RPO is back within SLA
+1. Select **Recovery > Test a Copy**
+2. Choose the copy and the point in time: a bookmark, or a time in the protection window
+3. Follow the wizard to give the recovery hosts access to the image
+4. Mount the volumes at the recovery site and test the application
+5. When testing is done, select **Recovery > Manage Recovery** and choose **Finish Testing**. This can discard
+   changes made to the test copy
+6. Confirm the group is replicating normally and the lag is back within the RPO
 
 ---
 
 ## Change RPO Target
 
-Modify the synchronisation interval for a Consistency Group to adjust the RPO target:
+The RPO is set per link in the group's link policy (Dell's default is 25 seconds):
 
-1. In the RecoverPoint UI, navigate to the Consistency Group and open **Settings**
-2. Select **Protection Policy**
-3. Modify the synchronisation interval — lower values reduce RPO but increase journal write rate and bandwidth consumption
-4. Click **Apply** to save the new policy
-5. Monitor the CG cycle time after the change to confirm the new interval is being achieved — check **group status** to verify the actual RPO matches the new target
+1. Select **Protection > Manage Protection**
+2. Select the consistency group and click the **Link Policy** tab
+3. Change the **RPO** for the link (in MB, GB, writes, seconds, minutes or hours)
+4. Apply the change, then watch the group's lag to confirm it meets the new RPO
+
+RecoverPoint doesn't guarantee the RPO unless application regulation is on: by default it tries to meet the RPO
+without slowing the production hosts.
 
 ---
 

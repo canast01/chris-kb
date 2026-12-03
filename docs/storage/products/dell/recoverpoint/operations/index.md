@@ -16,7 +16,7 @@ RecoverPoint day-to-day operations — consistency group management, RPO monitor
 
 <a class="kb-card" href="cli-reference/">
   <strong>CLI Reference</strong>
-  <span>boxmgmt CLI and REST API command reference.</span>
+  <span>RecoverPoint CLI and REST API command reference.</span>
 </a>
 
 <a class="kb-card" href="health-checks/">

@@ -17,10 +17,10 @@ Common questions about Dell RecoverPoint operations, configuration, and troubles
 ## General
 
 **Q: What RecoverPoint version is recommended?**
-A: RecoverPoint 5.3.x is the current recommendation. Check via RecoverPoint Management Application (RPMA) → System → About.
+A: For RecoverPoint for Virtual Machines, the newest release on Dell's Info Hub (KB 000376653) is 6.0.3. For RecoverPoint (classic), check Dell's support site for the current release. Check the installed version with `get_versions` in the CLI.
 
 **Q: How do I check the current Dell RecoverPoint version?**
-A: `RPMA → System → About`
+A: Run `get_versions` in the RecoverPoint CLI (`ssh <rpa-cluster-mgmt-ip> -l admin`).
 
 ## Configuration
 
@@ -28,15 +28,15 @@ A: `RPMA → System → About`
 A: Default journal size is 10% of protected volume size. Increase for longer RPO windows or high-change-rate workloads. Under-sized journals cause journal overflow, which forces a full sweep (similar to a full resync).
 
 **Q: How do I enable bookmark-based recovery in RecoverPoint?**
-A: Create a bookmark via RPMA: Consistency Group → Bookmarks → Add Bookmark. Bookmarks mark a specific point in time for recovery. Enable auto-bookmarks on a schedule for regular recovery points.
+A: A bookmark names a point in time that you can test or recover to. In the RP4VMs CLI, run `bookmark_image groups=<cg_name> bookmark=<name>` (Dell's CLI guide). For RecoverPoint (classic), see Dell's Administrator's Guide for your version.
 
 ## Operations
 
 **Q: How do I upgrade RecoverPoint Appliances without disrupting replication?**
-A: RecoverPoint upgrades are non-disruptive for most versions. Use RPMA → System → Upgrade. Splitters continue to protect volumes during upgrade. Test failback after upgrade. Schedule during low I/O periods.
+A: Classic RecoverPoint is upgraded with RecoverPoint Deployment Manager. For RP4VMs, upgrade the vRPA clusters first, then the splitter and JAM VIBs. Follow Dell's upgrade guide and release notes for your version, and check that every group is replicating normally afterwards.
 
 **Q: What is the correct procedure to add a new volume to an existing consistency group?**
-A: In RPMA: select the Consistency Group → Volumes → Add Volume. Map source and replica volumes. RecoverPoint begins initial copy (sweep). Monitor sweep progress via RPMA → Consistency Groups → Policies.
+A: In Unisphere for RecoverPoint, select **Protection > Manage Protection**, select the group, open the **Replication Sets** tab and click **Add Replication Sets**. Follow the wizard.
 
 ## Troubleshooting
 
@@ -49,7 +49,7 @@ A: Check WAN bandwidth between RPA clusters. Review journal utilisation. Check R
 ## Backup and Recovery
 
 **Q: How often should I back up RecoverPoint configuration?**
-A: Weekly via RPMA → System → Export Configuration. Back up before any upgrade. Include RPA network configuration in your runbook. Configuration restore requires matching software version.
+A: Dell's guides used here don't describe a configuration export. Before any change, record the settings (`get_system_settings` and `get_group_settings` in the CLI) and keep the RPA network configuration in your runbook.
 
 **Q: Can I perform a partial failover for a single volume in a consistency group?**
 A: RecoverPoint fails over consistency groups as a unit to maintain write-order fidelity. To fail over a single volume, it must be in its own consistency group. Review CG design before incident — splitting CGs later requires a full resync.
