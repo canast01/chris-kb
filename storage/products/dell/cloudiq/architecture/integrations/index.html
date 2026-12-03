@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CloudIQ — Integrations", "url": "https://chrisanastasiadis.com/storage/products/dell/cloudiq/architecture/integrations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Integrations reference covering Connectivity and Integration Points, Secure Connect Gateway, Email Notifications, Webhook Notifications, REST API...", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CloudIQ — Integrations", "url": "https://chrisanastasiadis.com/storage/products/dell/cloudiq/architecture/integrations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Integrations reference covering Connectivity and Integration Points, Secure Connect Gateway, Email Notifications, Webhook Notifications, REST API...", "dateModified": "2026-12-03", "datePublished": "2026-05-06"}</script>
   
 
   
@@ -9050,19 +9050,16 @@ Integrations reference covering Connectivity and Integration Points, Secure Conn
 </div>
 <p><img alt="CloudIQ — Integrations" src="../../../../../../assets/storage-dell-cloudiq-architecture-integrations.svg" /></p>
 <h2 id="email-notifications">Email Notifications<a class="headerlink" href="#email-notifications" title="Permanent link">&para;</a></h2>
-<p>CloudIQ sends alert notifications directly from Dell's mail infrastructure — no on-premises SMTP relay is required. Configure notification recipients in the CloudIQ portal under <strong>Settings &gt; Notifications &gt; Email</strong>.</p>
-<ul>
-<li>Add recipient email addresses per notification rule.</li>
-<li>Scope rules by system, severity (CRITICAL, WARNING, INFO), or CloudIQ tag.</li>
-<li>Test the notification configuration using the <strong>Send Test</strong> button in the notification rule.</li>
-</ul>
+<p>CloudIQ sends alert notifications directly from Dell's mail infrastructure — no on-premises SMTP relay is required. Email notifications are set <strong>per user</strong> in <strong>Admin &gt; Settings &gt; Notifications</strong>: each person subscribes to event types (health change, job status change, cybersecurity risk, ransomware incident), picks a daily or weekly digest and can limit emails per day. The <strong>Sites and Systems</strong> filter (Admin &gt; Settings) limits which systems they hear about. There are no shared notification rules with recipient lists (Dell white paper H15691). For a team channel, use a webhook.</p>
 <h2 id="webhook-notifications">Webhook Notifications<a class="headerlink" href="#webhook-notifications" title="Permanent link">&para;</a></h2>
-<p>CloudIQ supports outbound webhook delivery for CRITICAL alerts, enabling integration with Slack, Microsoft Teams, ServiceNow, or any HTTP endpoint that accepts a JSON POST.</p>
-<p>Configure under <strong>Settings &gt; Notifications &gt; Webhook</strong>:</p>
+<p>Webhooks push events to tools such as ServiceNow and Slack. The event types are Health Issue Change, Cybersecurity
+Ransomware Incident, Cybersecurity Misconfiguration Issue, Cybersecurity Configuration and Cybersecurity System Risk
+Score Change (Dell white paper H15691).</p>
+<p>Configure them on the <strong>Integrations</strong> page (Admin menu; DevOps or Cybersecurity DevOps role):</p>
 <ul>
-<li><strong>Endpoint URL</strong>: the Slack incoming webhook URL, Teams connector URL, or ServiceNow REST API URL.</li>
-<li><strong>Method</strong>: POST</li>
-<li><strong>Payload format</strong>: CloudIQ sends a JSON body containing alert severity, system name, description, and timestamp.</li>
+<li><strong>Event Type</strong>, <strong>Name</strong>, <strong>Payload URL</strong> (where the POST goes), <strong>Secret</strong> and <strong>Server Authentication</strong>.</li>
+<li>The secret signs the payload: the signature is sent in a header, and the receiver checks it with its own copy of the secret.</li>
+<li><strong>Test Webhook</strong> sends a test with a NULL payload. Deliveries are listed on the Integrations page, with a <strong>Redeliver</strong> button.</li>
 </ul>
 <h2 id="rest-api-integration">REST API Integration<a class="headerlink" href="#rest-api-integration" title="Permanent link">&para;</a></h2>
 <p>Common integration patterns:</p>
@@ -9096,10 +9093,10 @@ Integrations reference covering Connectivity and Integration Points, Secure Conn
 <p>CloudIQ can automatically create ServiceNow incidents for CRITICAL alerts via the webhook notification feature. Configure as follows:</p>
 <ol>
 <li>In ServiceNow, create or identify an <strong>Inbound REST API</strong> endpoint or a scripted REST API that accepts a JSON POST and creates an incident.</li>
-<li>In CloudIQ under <strong>Settings &gt; Notifications &gt; Webhook</strong>, add a new webhook with the ServiceNow REST API endpoint URL and any required authentication headers (e.g., Basic auth or OAuth token as a custom header).</li>
-<li>Set the notification filter to <strong>CRITICAL</strong> severity to avoid flooding the ITSM tool with low-priority alerts.</li>
+<li>In CloudIQ, on the <strong>Integrations</strong> page, add a webhook with the ServiceNow endpoint as the Payload URL, and a Secret.</li>
+<li>Choose the event type (for example Health Issue Change) and the systems to send.</li>
 <li>Map the CloudIQ JSON payload fields (system name, alert description, severity) to ServiceNow incident fields in the ServiceNow scripted REST handler.</li>
-<li>Test by triggering a test notification from CloudIQ and confirming the incident appears in ServiceNow.</li>
+<li>Click <strong>Test Webhook</strong> (it sends a NULL payload), then check the delivery on the Integrations page.</li>
 </ol>
 <p>For production environments, use a ServiceNow integration user with the minimum required roles (<code>itil</code> for incident creation) rather than a shared admin account.</p>
 <h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
@@ -9150,7 +9147,6 @@ Integrations reference covering Connectivity and Integration Points, Secure Conn
 <h2 id="aria-operations-integration">Aria Operations Integration<a class="headerlink" href="#aria-operations-integration" title="Permanent link">&para;</a></h2>
 <p>The Dell CloudIQ management pack for Aria Operations pulls health score and alert data into vROps for correlated VMware + Dell storage dashboards.</p>
 <p>Aria Operations &gt; Admin &gt; Solutions &gt; Dell CloudIQ Management Pack
-- CloudIQ API URL: https://api.cloudiq.dell.com
 - Client ID / Secret: stored in Aria Operations credential store
 - Collection interval: 15 minutes</p>
 <h2 id="integration-summary">Integration Summary<a class="headerlink" href="#integration-summary" title="Permanent link">&para;</a></h2>
@@ -9170,7 +9166,7 @@ Integrations reference covering Connectivity and Integration Points, Secure Conn
 </tr>
 <tr>
 <td>ServiceNow</td>
-<td>Webhook from CloudIQ alert rules</td>
+<td>Webhook (Health Issue Change events)</td>
 <td>Auto-ticket on CRITICAL alerts</td>
 </tr>
 <tr>
@@ -9190,8 +9186,8 @@ Integrations reference covering Connectivity and Integration Points, Secure Conn
 </tr>
 <tr>
 <td>Email</td>
-<td>CloudIQ notification rules</td>
-<td>WARNING alert distribution to team</td>
+<td>Per-user subscriptions (<strong>Admin &gt; Settings &gt; Notifications</strong>)</td>
+<td>Event emails or a daily/weekly digest to each subscribed user</td>
 </tr>
 </tbody>
 </table>
@@ -9223,7 +9219,7 @@ Integrations reference covering Connectivity and Integration Points, Secure Conn
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 3, 2026 02:49:08 UTC"><span class="timeago" datetime="2026-12-03T02:49:08+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 3, 2026 02:49:08 UTC">2026-12-03</span>
   </span>
 
     

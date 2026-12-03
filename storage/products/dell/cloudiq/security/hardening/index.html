@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CloudIQ — Hardening", "url": "https://chrisanastasiadis.com/storage/products/dell/cloudiq/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "CloudIQ hardening: audit log retention policy, MFA enforcement for admin accounts, IP allowlist configuration, and SIEM integration via syslog or REST API.", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CloudIQ — Hardening", "url": "https://chrisanastasiadis.com/storage/products/dell/cloudiq/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "CloudIQ hardening: audit log retention policy, MFA enforcement for admin accounts, IP allowlist configuration, and SIEM integration via syslog or REST API.", "dateModified": "2026-12-03", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -9000,31 +9000,22 @@ CloudIQ hardening: audit log retention policy, MFA enforcement for admin account
 <hr />
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
+<li><strong>Access:</strong> a Dell AIOps (CloudIQ) account with the Admin or Standard role, which every user needs to sign in. Webhooks and REST API keys on the <strong>Integrations</strong> page also need the DevOps role (Dell white paper H15691)</li>
 <li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
 <li><strong>Rollback plan:</strong> document current state before any security control change</li>
 <li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
 </ul>
 <hr />
 <h2 id="audit-log">Audit Log<a class="headerlink" href="#audit-log" title="Permanent link">&para;</a></h2>
-<p>CloudIQ logs all user actions and API calls in a tamper-evident audit log. Access the audit log under <strong>Admin &gt; Audit Log</strong> in the CloudIQ portal.</p>
-<p>Audit events include:</p>
-<ul>
-<li>User logins and logouts (including source IP)</li>
-<li>Changes to notification rules, user roles, and API credentials</li>
-<li>API calls made by integration accounts</li>
-<li>System registration and deregistration events</li>
-</ul>
-<p>The audit log can be filtered by date, user, and event type and exported as CSV for SIEM ingestion. Integrate with your SIEM (Splunk, Microsoft Sentinel, etc.) by periodically exporting the audit log via the CloudIQ API or by configuring a scheduled export.</p>
-<p>Retain audit log exports for a minimum of 90 days in accordance with your organisation's security policy.</p>
+<p>The <strong>Audit Log</strong> (Admin menu) tracks activities performed in the CloudIQ UI: the time, the type of action, the user who started it, the status and a status message. Only users with the Admin role can see it (Dell white paper H15691). The paper doesn't describe exporting the Audit Log or reading it through the API, so check the current UI and Dell's API reference before you plan SIEM ingestion.</p>
 <h2 id="security-baseline">Security Baseline<a class="headerlink" href="#security-baseline" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Enforce MFA for all non-federated Dell accounts with CloudIQ access</li>
-<li>Configure SSO/federation via Azure AD or Okta where a corporate IdP is available</li>
-<li>Restrict CloudIQ Admin role to named individuals only</li>
+<li>Set up single sign-on with your corporate identity provider where one is available (<strong>Admin &gt; Identity Management</strong>)</li>
+<li>Give the Admin role only to named individuals. Without SSO groups, Admin and Standard follow the user's company admin status in MyService360; with SSO groups enabled you assign them yourself</li>
 <li>Use a dedicated API service account per integration — do not share credentials between integrations</li>
 <li>Rotate API client secrets every 90 days and store in a secrets vault</li>
-<li>Review the audit log monthly for unexpected API access or configuration changes</li>
+<li>Review the Audit Log monthly for unexpected changes made in the UI</li>
 </ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -9055,7 +9046,7 @@ CloudIQ hardening: audit log retention policy, MFA enforcement for admin account
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 3, 2026 02:49:08 UTC"><span class="timeago" datetime="2026-12-03T02:49:08+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 3, 2026 02:49:08 UTC">2026-12-03</span>
   </span>
 
     
