@@ -36,7 +36,7 @@ A: Ensure SupportAssist (formerly Secure Remote Services) is active on the syste
 A: CloudIQ is a SaaS platform — Dell rolls out new features automatically. No action required. Check the CloudIQ What's New page monthly for feature updates. New features may require opt-in for preview.
 
 **Q: What is the correct procedure to add a new storage system to CloudIQ?**
-A: Register the system with SupportAssist (CloudIQ ingests data automatically once SupportAssist is active). Verify in CloudIQ → Systems within 24 hours. Configure notification recipients and thresholds for the new system.
+A: Register the system with SupportAssist (CloudIQ ingests data automatically once SupportAssist is active). Check that it appears under **Monitor > Infrastructure**. Notifications are per user, so check that the new system is inside each user's **Sites and Systems** filter (Admin > Settings).
 
 ## Troubleshooting
 

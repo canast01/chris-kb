@@ -218,7 +218,7 @@ Run through the following checks to confirm the deployment is functioning correc
 **Alerts:**
 
 - Everyone who needs alerts has subscribed in **Admin > Settings > Notifications**, and each webhook has passed **Test Webhook**
-- Review **CloudIQ → Alerts** to confirm open issues are visible and match what is expected for the environment
+- Review the alerts list under **Monitor** to confirm open issues are visible and match what is expected for the environment
 
 **Ongoing:**
 

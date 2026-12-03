@@ -28,10 +28,10 @@ Health Checks reference covering Daily Checks, Health Check Commands, Change Rea
 
 1. **Overall health score:** CloudIQ dashboard → Health Score — note current score and trend
 2. **Active alerts:** read **every** open alert and health issue, not just the critical ones
-3. **Storage system connectivity:** CloudIQ → Systems — all systems Connected and reporting
-4. **Capacity forecast:** CloudIQ → Capacity → flag any system projected to run out in <90 days
-5. **Performance anomalies:** CloudIQ → Performance → check for detected anomalies
-6. **Proactive recommendations:** CloudIQ → Recommendations — review and action outstanding items
+3. **Storage system connectivity:** **Monitor > Infrastructure** (Health view): all systems listed and reporting
+4. **Capacity forecast:** the **Capacity Approaching Full** tile on the Home page: flag anything Imminent, Full, or within a week, month or quarter
+5. **Performance anomalies:** **Monitor > Infrastructure** (Performance view): check for flagged anomalies
+6. **Proactive recommendations:** **Monitor > Health Issues**: review each issue's recommended remediation (Details icon) and plan the fixes
 7. **Data freshness:** check each system's **Last Contact Time**. Some data updates more often than other data. For example, Dell says that Unity XT alerts update every 5 minutes, and capacity updates every hour
 
 ## Change Readiness

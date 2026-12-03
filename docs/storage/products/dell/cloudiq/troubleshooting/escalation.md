@@ -80,7 +80,7 @@ what_not_to_do -> resolution
 | CloudIQ UI accessible | Browse to `cloudiq.dell.com` | Dashboard loads |
 | SCG service running | SCG web UI → Status | Service: Running |
 | SCG connected to CloudIQ | SCG web UI → Connectivity | Connection status: Connected |
-| Array registered in CloudIQ | CloudIQ → Infrastructure → Systems | Affected system appears in list |
+| Array registered in CloudIQ | **Monitor > Infrastructure** | Affected system appears in list |
 | SCG connectivity to array | SCG web UI → Managed Systems | Array shows last contact < 5 min |
 | SCG disk space | SCG appliance: `df -h` | Root volume < 80% full |
 | SCG version current | SCG web UI → About | Version within last 2 releases |

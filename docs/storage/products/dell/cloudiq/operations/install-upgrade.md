@@ -84,11 +84,11 @@ To maintain CloudIQ coverage:
 
 - Audit contract renewal dates annually in the Dell support portal under **My Products and Services**.
 - Renew ProSupport contracts before expiry — lapsed coverage may result in gaps in capacity trend data.
-- When decommissioning a system, remove it from CloudIQ (**Settings > Systems**) to avoid stale alerts.
+- When decommissioning a system, stop it sending data to Dell (remove it from the collector or Secure Connect Gateway). Dell's paper doesn't describe removing a system in the CloudIQ UI; if it stays listed, ask Dell support.
 
 ## Platform Update Model
 
-CloudIQ is a SaaS platform managed entirely by Dell. There is no customer-managed version to upgrade. Feature releases, AI model updates, and API changes are deployed by Dell and communicated via the CloudIQ release notes published in the CloudIQ portal under **Settings > Release Notes**.
+CloudIQ is a SaaS platform managed entirely by Dell. There is no customer-managed version to upgrade. Feature releases, AI model updates, and API changes are deployed by Dell and listed in the portal: click the new-features icon on the top menu bar (Dell white paper H15691).
 
 Customer lifecycle responsibilities are limited to:
 1. Keeping the Secure Connect Gateway (SCG) current
@@ -115,12 +115,12 @@ Rotation procedure:
 
 ## Release Notes Review
 
-Review CloudIQ release notes when notified by Dell (typically monthly). Check for:
+Review the new-features list when it changes. Check for:
 - New platform support (confirm newly deployed systems are supported)
 - API endpoint changes or deprecations
-- Feature changes that affect existing alert rules or notification configurations
+- Feature changes that affect notifications, webhooks or reports
 
-**Location**: CloudIQ portal > Settings > Release Notes
+**Location**: the new-features icon on the top menu bar
 
 ---
 

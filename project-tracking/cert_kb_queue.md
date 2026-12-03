@@ -7346,7 +7346,8 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
     cloud services, `esrs.dell.com` on other Dell pages (check each product's docs), and
     the secure-connect-gateway section (not in this queue; it uses `dsagw` throughout,
     including stop and update).
-- [ ] storage/products/dell/cloudiq
+- [x] storage/products/dell/cloudiq
+  - B1 (2026-12-02, ciq1 + ciq4, 29 page edits): checked against Dell white paper "Dell AIOps: A Detailed Review" (H15691, text in .cache/cert-phase-a/ciq). Removed 16 API blocks (unverified endpoints, write calls to a read-only API), invented notification rules / test buttons / capacity thresholds, alert acknowledge in CloudIQ (alerts are acknowledged on the system only), Dismiss / Schedule with Dell buttons, wrong menu paths and roles. OPEN: `scg` commands and Secure Connect Gateway UI paths on deploy (no SCG guide locally); merge into dell-aiops is a structural decision, not done. Verified API base/token URL are on apex-storage-as-a-service cli-reference (AIOps API guide 1.1.0).
 - [ ] storage/products/dell/cod
 - [ ] storage/products/dell/data-domain
 - [ ] storage/products/dell/dell-aiops
