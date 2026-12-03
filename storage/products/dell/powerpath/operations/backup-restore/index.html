@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerPath — Backup &amp; Restore", "url": "https://chrisanastasiadis.com/storage/products/dell/powerpath/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Backup & Restore reference covering Overview, Configuration File Location, Configuration Backup, Configuration Restore, Post-Restore Validation and 3 more...", "dateModified": "2026-12-01", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerPath — Backup &amp; Restore", "url": "https://chrisanastasiadis.com/storage/products/dell/powerpath/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Backup & Restore reference covering Overview, Configuration File Location, Configuration Backup, Configuration Restore, Post-Restore Validation and 3 more...", "dateModified": "2026-12-03", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -9523,9 +9523,9 @@ Backup & Restore reference covering Overview, Configuration File Location, Confi
 <hr />
 <h2 id="post-restore-validation">Post-Restore Validation<a class="headerlink" href="#post-restore-validation" title="Permanent link">&para;</a></h2>
 <p>After any restore operation, verify the following:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># 1. Confirm policy is correct (CLAROpt for Dell/EMC arrays)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># 1. Confirm each array class has its default policy</span>
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>powermt<span class="w"> </span>display<span class="w"> </span>options
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># Expected: Policy=CLAROpt(co) or similar for all device classes</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># Expected: CLAROpt for Unity/VNX/CLARiiON, ADaptive for PowerMax/PowerStore, SymmOpt for Symmetrix</span>
 <a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>
 <a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="c1"># 2. Confirm all paths are alive</span>
 <a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>all<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"^Pseudo|alive|dead"</span>
@@ -9542,7 +9542,7 @@ Backup & Restore reference covering Overview, Configuration File Location, Confi
 <a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a><span class="c1"># 6. Compare path count per device against the baseline snapshot</span>
 <a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a><span class="c1"># Open the baseline file and compare device-by-device</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Output varies by version. A blank result isn't a pass.
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>(The output depends on your PowerPath version and arrays. See Dell's PowerPath CLI reference for your version.)
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9571,7 +9571,7 @@ Backup & Restore reference covering Overview, Configuration File Location, Confi
 </div>
 <h3 id="post-restore-checklist">Post-Restore Checklist<a class="headerlink" href="#post-restore-checklist" title="Permanent link">&para;</a></h3>
 <ul>
-<li>[ ] <code>powermt display options</code> — policy matches pre-change baseline (CLAROpt for Dell/EMC arrays)</li>
+<li>[ ] <code>powermt display options</code> — policy matches the pre-change baseline (each class's default)</li>
 <li>[ ] <code>powermt display dev=all</code> — all pseudo devices visible; no unexpected additions or removals</li>
 <li>[ ] Every expected device and path is listed and <code>alive</code>. A blank result or a count of zero <strong>isn't</strong> proof</li>
 <li>[ ] <code>powermt display ports class=all</code> — all HBA ports are in <code>alive</code> state</li>
@@ -9670,7 +9670,7 @@ Backup & Restore reference covering Overview, Configuration File Location, Confi
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 07:02:54 UTC"><span class="timeago" datetime="2026-12-01T07:02:54+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 07:02:54 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 3, 2026 01:11:42 UTC"><span class="timeago" datetime="2026-12-03T01:11:42+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 3, 2026 01:11:42 UTC">2026-12-03</span>
   </span>
 
     

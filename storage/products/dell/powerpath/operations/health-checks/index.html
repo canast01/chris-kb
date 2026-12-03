@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerPath — Health Checks", "url": "https://chrisanastasiadis.com/storage/products/dell/powerpath/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Health Checks reference covering Daily Health Check, Pre-Maintenance Health Check, Path State Verification, Port / HBA Check, Policy Verification and 2...", "dateModified": "2026-12-01", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerPath — Health Checks", "url": "https://chrisanastasiadis.com/storage/products/dell/powerpath/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Health Checks reference covering Daily Health Check, Pre-Maintenance Health Check, Path State Verification, Port / HBA Check, Policy Verification and 2...", "dateModified": "2026-12-03", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -9261,8 +9261,8 @@ Health Checks reference covering Daily Health Check, Pre-Maintenance Health Chec
 <td>Compare against the site baseline (typically 4 or 8 paths per device depending on array and fabric redundancy)</td>
 </tr>
 <tr>
-<td>[ ] Confirm the load balancing policy is <code>CLAROpt</code> (co) for all Dell/EMC array classes</td>
-<td><code>CLAROpt</code></td>
+<td>[ ] Confirm each array class has its default policy (co Unity/VNX/CLARiiON, so Symmetrix, ad PowerMax/PowerStore/VPLEX)</td>
+<td>Class default</td>
 <td></td>
 </tr>
 <tr>
@@ -9349,7 +9349,7 @@ Health Checks reference covering Daily Health Check, Pre-Maintenance Health Chec
 <li>[ ] <code>powermt display dev=all</code> — all paths for all pseudo devices are in <code>alive</code> state; no <code>dead</code>, <code>unlic</code>, or missing paths</li>
 <li>[ ] Path count per device matches the site baseline — deviations indicate a fabric, zoning, or array-side masking change</li>
 <li>[ ] <code>powermt display ports class=all</code> — all HBA ports show <code>alive</code>; no ports in <code>dead</code> or <code>inactive</code> state</li>
-<li>[ ] <code>powermt display options</code> — Policy is <code>CLAROpt</code> for all Dell/EMC array device classes</li>
+<li>[ ] <code>powermt display options</code> — Each array class has its default policy (CLAROpt for Unity/VNX/CLARiiON, ADaptive for PowerMax/PowerStore, SymmOpt for Symmetrix)</li>
 <li>[ ] <code>powermt check_registration</code> — license is valid with a future expiry date</li>
 <li>[ ] <code>powermt version</code> — installed PowerPath version is within the supported matrix for the OS kernel and array firmware versions</li>
 <li>[ ] No recent path flap entries in <code>/var/log/messages</code> or Windows Event Log for the last 24 hours</li>
@@ -9603,7 +9603,7 @@ Health Checks reference covering Daily Health Check, Pre-Maintenance Health Chec
 </tbody>
 </table>
 </div>
-<p>Expected: <code>CLAROpt</code> (CLARiiON optimized) or <code>co</code> for Active/Optimized.</p>
+<p>Expected: the class default: <code>CLAROpt</code> for Unity, VNX and CLARiiON, <code>SymmOpt</code> for Symmetrix, <code>ADaptive</code> for PowerMax, PowerStore and VPLEX.</p>
 <h2 id="health-summary-table">Health Summary Table<a class="headerlink" href="#health-summary-table" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -9626,8 +9626,8 @@ Health Checks reference covering Daily Health Check, Pre-Maintenance Health Chec
 </tr>
 <tr>
 <td>Policy</td>
-<td>CLAROpt or co</td>
-<td>Correct with <code>powermt set policy=co dev=all</code></td>
+<td>The class default: CLAROpt (Unity, VNX, CLARiiON), SymmOpt (Symmetrix), ADaptive (PowerMax, PowerStore, VPLEX)</td>
+<td>Set it per class, for example <code>powermt set policy=co class=unity</code></td>
 </tr>
 <tr>
 <td>Devices listed</td>
@@ -9841,7 +9841,7 @@ Health Checks reference covering Daily Health Check, Pre-Maintenance Health Chec
 </tr>
 <tr>
 <td><code>powermt: error: No devices found</code></td>
-<td>Verify that PowerPath-managed storage devices are configured and that the powermt daemon is running with <code>systemctl status powermt</code>.</td>
+<td>Verify that PowerPath-managed storage devices are configured and that the PowerPath service is running with <code>systemctl status powermt</code>.</td>
 </tr>
 </tbody>
 </table>
@@ -10013,7 +10013,7 @@ Health Checks reference covering Daily Health Check, Pre-Maintenance Health Chec
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 07:02:54 UTC"><span class="timeago" datetime="2026-12-01T07:02:54+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 07:02:54 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 3, 2026 01:11:42 UTC"><span class="timeago" datetime="2026-12-03T01:11:42+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 3, 2026 01:11:42 UTC">2026-12-03</span>
   </span>
 
     

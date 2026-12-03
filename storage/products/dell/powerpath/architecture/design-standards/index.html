@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerPath — Standards", "url": "https://chrisanastasiadis.com/storage/products/dell/powerpath/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Standards reference covering Naming Conventions, Sizing and Path Count Model, Build and Deployment Baseline, Configuration Checklist.", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerPath — Standards", "url": "https://chrisanastasiadis.com/storage/products/dell/powerpath/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Standards reference covering Naming Conventions, Sizing and Path Count Model, Build and Deployment Baseline, Configuration Checklist.", "dateModified": "2026-12-03", "datePublished": "2026-05-06"}</script>
   
 
   
@@ -8960,9 +8960,9 @@ Standards reference covering Naming Conventions, Sizing and Path Count Model, Bu
 <td><code>DATA01</code>, <code>LOG01</code></td>
 </tr>
 <tr>
-<td>Path policy alias</td>
-<td>Reference policy by name in documentation: <code>CLAROpt</code>, <code>RoundRobin</code>, <code>BasicFailover</code></td>
-<td><code>CLAROpt</code></td>
+<td>Path policy</td>
+<td>Use the class default (co, so or ad)</td>
+<td><code>co</code> for Unity, <code>ad</code> for PowerMax</td>
 </tr>
 <tr>
 <td>Baseline file</td>
@@ -9009,7 +9009,7 @@ Standards reference covering Naming Conventions, Sizing and Path Count Model, Bu
 <ul>
 <li>Verify OS and kernel version against the Dell PowerPath support matrix before installation; do not install an unsupported combination</li>
 <li>Install PowerPath before connecting additional HBA paths — installing with all paths present avoids a <code>powermt config</code> re-run</li>
-<li>Use the CLAROpt policy for all Dell/EMC arrays; set and persist immediately after installation: <code>powermt set policy=CLAROpt class=all &amp;&amp; powermt save</code></li>
+<li>Keep the array class's default policy: co for Unity, VNX and CLARiiON; so for Symmetrix; ad (adaptive) for PowerMax, PowerStore and VPLEX. To set Unity back to its default and persist it: <code>powermt set policy=co class=unity &amp;&amp; powermt save</code></li>
 <li>Disable DM-Multipath (Linux <code>multipathd</code>) for all devices that will be managed by PowerPath — running both on the same device causes I/O corruption</li>
 <li>On Linux, add a <code>blacklist</code> entry in <code>/etc/multipath.conf</code> for all Dell/EMC array WWIDs to prevent DM-Multipath from claiming those devices</li>
 <li>Run <code>powermt check_registration</code> immediately after installation to confirm the license is valid</li>
@@ -9023,7 +9023,7 @@ Standards reference covering Naming Conventions, Sizing and Path Count Model, Bu
 <li>[ ] PowerPath installed and <code>powermt version</code> returns the expected version</li>
 <li>[ ] License applied and <code>powermt check_registration</code> shows valid registration</li>
 <li>[ ] <code>powermt config</code> run after installation; all expected pseudo devices visible</li>
-<li>[ ] Load balancing policy set to CLAROpt: <code>powermt display options</code> confirms <code>policy=co</code></li>
+<li>[ ] Each device shows its class's default policy in <code>powermt display dev=all</code> (CLAROpt for Unity, VNX and CLARiiON; ADaptive for PowerMax and PowerStore; SymmOpt for Symmetrix)</li>
 <li>[ ] <code>powermt save</code> run to persist configuration</li>
 <li>[ ] Baseline path count per device captured and stored in the runbook</li>
 <li>[ ] All paths show <code>alive</code> in <code>powermt display dev=all</code></li>
@@ -9059,7 +9059,7 @@ Standards reference covering Naming Conventions, Sizing and Path Count Model, Bu
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 3, 2026 01:11:42 UTC"><span class="timeago" datetime="2026-12-03T01:11:42+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 3, 2026 01:11:42 UTC">2026-12-03</span>
   </span>
 
     

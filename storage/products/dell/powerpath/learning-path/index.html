@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell PowerPath — Learning Path", "url": "https://chrisanastasiadis.com/storage/products/dell/powerpath/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Recommended reading order for Dell PowerPath. Follow these stages in order to build a complete mental model before working with it in production.", "dateModified": "2026-12-01", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell PowerPath — Learning Path", "url": "https://chrisanastasiadis.com/storage/products/dell/powerpath/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Recommended reading order for Dell PowerPath. Follow these stages in order to build a complete mental model before working with it in production.", "dateModified": "2026-12-03", "datePublished": "2026-06-13"}</script>
   
 
   
@@ -8731,7 +8731,7 @@ Recommended reading order for Dell PowerPath. Follow these stages in order to bu
 <p><strong>Read in this order</strong>:
 - <a href="../architecture/how-it-works/">How It Works</a> — PowerPath driver placement in the host I/O stack (between application and OS disk layer), path discovery and registration, load-balancing policy engine (Adaptive, CLARiiON, Round Robin, Least Blocks), path failover mechanism (dead path detection and traffic rerouting), and PowerPath/VE (Virtual Edition) architecture for VMware ESXi.
 - <a href="../architecture/design-standards/">Design Standards</a> — Minimum path count requirements (4 paths per LUN recommended), load-balancing policy selection by array type (PowerMax, PowerStore, Unity), PowerPath/VE deployment model (vSphere plugin), registration and licensing per host, and co-existence with native MPIO.
-- <a href="../architecture/integrations/">Integrations</a> — Integration with PowerMax, PowerStore, Unity, and VNX/CLARiiON arrays, VMware vSphere (PowerPath/VE), Windows MPIO co-existence rules, and PowerPath Management Server (PPME) for fleet-wide path management.</p>
+- <a href="../architecture/integrations/">Integrations</a> — Integration with PowerMax, PowerStore, Unity, and VNX/CLARiiON arrays, VMware vSphere (PowerPath/VE), Windows MPIO co-existence rules, and PowerPath Management Appliance (PPMA) (PPMA) for fleet-wide path management.</p>
 <p><strong>Why first</strong>: PowerPath is a host-level driver. Understanding its position in the I/O stack prevents conflicts with native MPIO and explains why path selection looks different from OS-level tools.</p>
 <hr />
 <h2 id="stage-2-deployment">Stage 2 — Deployment<a class="headerlink" href="#stage-2-deployment" title="Permanent link">&para;</a></h2>
@@ -8744,26 +8744,26 @@ Recommended reading order for Dell PowerPath. Follow these stages in order to bu
 <p><strong>Goal</strong>: Monitor path health across the SAN fleet, diagnose dead paths, adjust load-balancing policies, and manage PowerPath through maintenance events.</p>
 <p><strong>Read in this order</strong>:
 - <a href="../operations/health-checks/">Health Checks</a> — run the routine first on every shift; covers active path count per LUN (powermt display), dead or degraded paths, load-balancing policy in use, and PowerPath/VE health in vSphere.
-- <a href="../operations/cli-reference/">CLI Reference</a> — powermt commands: display, manage, restore, check, set policy; and PowerPath Management Server (PPME) commands for fleet-wide management.
+- <a href="../operations/cli-reference/">CLI Reference</a> — powermt commands: display, manage, restore, check, set policy; and PowerPath Management Appliance (PPMA) for fleet-wide management.
 - <a href="../operations/procedures/">Procedures</a> — Changing load-balancing policy per device, removing dead paths, restoring paths after SAN maintenance, PowerPath/VE migration during vSphere upgrades, and replacing a failed HBA without disrupting I/O.
 - <a href="../operations/backup-restore/">Backup &amp; Restore</a> — PowerPath configuration export (powermt save), restoration after OS rebuild, and ensuring path configuration survives host reboots via powermt restore.
-- <a href="../operations/scripts/">Scripts</a> — Automation: fleet-wide dead path detection via PPME API, load-balancing policy audit across hosts, and path count compliance reporting.</p>
+- <a href="../operations/scripts/">Scripts</a> — Automation: fleet-wide dead path detection via PPMA API, load-balancing policy audit across hosts, and path count compliance reporting.</p>
 <p><strong>Why third</strong>: Dead paths silently reduce redundancy. Without daily path health checks, a host can reach a single-path state before the next HBA failure causes an outage.</p>
 <hr />
 <h2 id="stage-4-security">Stage 4 — Security<a class="headerlink" href="#stage-4-security" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Restrict PowerPath management access and secure PowerPath Management Server.</p>
+<p><strong>Goal</strong>: Restrict PowerPath management access and secure PowerPath Management Appliance (PPMA).</p>
 <p><strong>Read</strong>:
-- <a href="../security/access-control/">Access Control</a> — PowerPath Management Server (PPME) user roles, host-level access restriction for powermt commands (root/admin only), and change control gate for load-balancing policy changes.
-- <a href="../security/authentication/">Authentication</a> — PPME user authentication, LDAP integration for PPME console access, and registration key management for licensed hosts.
-- <a href="../security/encryption/">Encryption</a> — PPME management traffic encryption (HTTPS), PowerPath registration communication security, and interaction with array-side D@RE (PowerPath is transparent to at-rest encryption).
-- <a href="../security/hardening/">Hardening</a> — Restrict powermt CLI to root/administrator, PPME management network isolation, audit logging of path policy changes, and change management gate for production host modifications.</p>
+- <a href="../security/access-control/">Access Control</a> — PowerPath Management Appliance (PPMA) user roles, host-level access restriction for powermt commands (root/admin only), and change control gate for load-balancing policy changes.
+- <a href="../security/authentication/">Authentication</a> — PPMA user authentication, LDAP integration for PPMA console access, and registration key management for licensed hosts.
+- <a href="../security/encryption/">Encryption</a> — PPMA management traffic encryption (HTTPS), PowerPath registration communication security, and interaction with array-side D@RE (PowerPath is transparent to at-rest encryption).
+- <a href="../security/hardening/">Hardening</a> — Restrict powermt CLI to root/administrator, PPMA management network isolation, audit logging of path policy changes, and change management gate for production host modifications.</p>
 <p><strong>Why fourth</strong>: PowerPath load-balancing policy changes affect host I/O performance immediately. Access controls prevent unauthorised policy modifications.</p>
 <hr />
 <h2 id="stage-5-troubleshooting">Stage 5 — Troubleshooting<a class="headerlink" href="#stage-5-troubleshooting" title="Permanent link">&para;</a></h2>
 <p><strong>Goal</strong>: Diagnose dead paths, path count drops below minimum, load-balancing policy not applying, and PowerPath/VE issues in vSphere.</p>
 <p><strong>Read</strong>:
 - <a href="../troubleshooting/common-issues/">Common Issues</a> — Dead paths not recovering after SAN fix (powermt restore needed), load-balancing policy reverting to default after host reboot, PowerPath/VE not discovering new LUNs after storage provisioning, and registration key failure after OS rebuild.
-- <a href="../troubleshooting/diagnostics/">Diagnostics</a> — powermt display dev=all output analysis, PPME path health dashboard, HBA driver event log review, vSphere Storage Views for PowerPath/VE, and Dell SupportAssist bundle collection.
+- <a href="../troubleshooting/diagnostics/">Diagnostics</a> — powermt display dev=all output analysis, PPMA path health dashboard, HBA driver event log review, vSphere Storage Views for PowerPath/VE, and Dell SupportAssist bundle collection.
 - <a href="../troubleshooting/escalation/">Escalation</a> — When to open a Dell support case for PowerPath driver issues, required diagnostic outputs (powermt display, HBA driver logs), and escalation path for array-side path table issues.</p>
 <p><strong>Why last</strong>: Troubleshooting makes most sense once you know the normal operating state.</p>
 <hr />
@@ -8794,7 +8794,7 @@ Recommended reading order for Dell PowerPath. Follow these stages in order to bu
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 07:02:54 UTC"><span class="timeago" datetime="2026-12-01T07:02:54+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 07:02:54 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 3, 2026 01:11:42 UTC"><span class="timeago" datetime="2026-12-03T01:11:42+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 3, 2026 01:11:42 UTC">2026-12-03</span>
   </span>
 
     

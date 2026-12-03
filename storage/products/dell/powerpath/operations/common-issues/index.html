@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerPath — Known Issues", "url": "https://chrisanastasiadis.com/storage/products/dell/powerpath/operations/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Known Issues reference covering Incident Triage, Dead Paths After Reboot, Paths Not Recovering After SAN Maintenance, Device Not Visible After LUN...", "dateModified": "2026-12-01", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerPath — Known Issues", "url": "https://chrisanastasiadis.com/storage/products/dell/powerpath/operations/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Known Issues reference covering Incident Triage, Dead Paths After Reboot, Paths Not Recovering After SAN Maintenance, Device Not Visible After LUN...", "dateModified": "2026-12-03", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -9161,7 +9161,7 @@ Known Issues reference covering Incident Triage, Dead Paths After Reboot, Paths 
 <p>When a host reports I/O errors, elevated latency, or a block device is inaccessible, contact your incident lead and Dell Support first. Don't delay that call to work through the checks below.</p>
 <ul>
 <li>[ ] Run <code>powermt display dev=all</code> on the affected host immediately — identify which pseudo devices have dead paths and how many paths remain alive for each</li>
-<li>[ ] Check the PowerPath policy: <code>powermt display options</code> — if policy shows <code>BasicFailover</code> instead of <code>CLAROpt</code>, load balancing is degraded; investigate license and run <code>powermt config</code></li>
+<li>[ ] Check the PowerPath policy: <code>powermt display options</code> — if policy shows <code>BasicFailover</code>, PowerPath may be unlicensed (bf is the unlicensed default for Dell arrays); investigate license and run <code>powermt config</code></li>
 <li>[ ] Run <code>powermt restore</code> to instruct PowerPath to retry all paths currently marked dead — this alone resolves transient path losses caused by brief fabric events</li>
 <li>[ ] Check HBA port states: <code>powermt display ports class=all</code> — a port in <code>dead</code> state indicates the HBA itself has lost fabric connectivity, not just individual paths</li>
 <li>[ ] Review host OS logs for the path failure timestamp: <code>grep -i "powermt\|path\|dead" /var/log/messages</code> — correlate with fabric switch events</li>
@@ -9298,34 +9298,12 @@ guide</a>, and the guide for your version.</p>
 <a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>all
 <a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>
 <a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="c1"># 4. Set the correct policy on newly discovered devices</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>powermt<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="nv">policy</span><span class="o">=</span>CLAROpt<span class="w"> </span><span class="nv">class</span><span class="o">=</span>all
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>powermt<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="nv">policy</span><span class="o">=</span>co<span class="w"> </span><span class="nv">class</span><span class="o">=</span>unity
 <a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>
 <a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="c1"># 5. Persist configuration</span>
 <a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>powermt<span class="w"> </span>save
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>scsi 2:0:0:0: Direct-Access-RW device
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>scsi 2:0:1:0: Direct-Access-RW device
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>scsi 2:0:2:0: Direct-Access-RW device
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>Rescan started for host 0
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>Rescan started for host 1
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>Rescan started for host 2
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>Discovering devices
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>CLARiiON_SYMMETRIX_VRAID: 4 devices
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>SYMMETRIX: 8 devices
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>VMAX: 12 devices
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>Pseudo name=emcpowerf
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>CLARiiON_SYMMETRIX_VRAID [CX480-FA0F]: 4 active paths
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>SYMMETRIX [000195701234]: 8 active paths
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>VMAX [000296701567]: 12 active paths
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>Setting policy CLAROpt for class all
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>CLARiiON_SYMMETRIX_VRAID: policy set to CLAROpt
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>SYMMETRIX: policy set to CLAROpt
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>VMAX: policy set to CLAROpt
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>Configuration saved to /etc/powermt.custom
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>(The output depends on your PowerPath version and arrays. See Dell's PowerPath CLI reference for your version.)
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9380,22 +9358,10 @@ guide</a>, and the guide for your version.</p>
 <a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>all<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>unlic
 <a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>
 <a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="c1"># 5. Set policy and save</span>
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a>powermt<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="nv">policy</span><span class="o">=</span>CLAROpt<span class="w"> </span><span class="nv">class</span><span class="o">=</span>all
+<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a>powermt<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="nv">policy</span><span class="o">=</span>co<span class="w"> </span><span class="nv">class</span><span class="o">=</span>unity
 <a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a>powermt<span class="w"> </span>save
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>PowerPath Registration: Licensed
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>Expiration date: 2026-12-31
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>(no output — command completes silently)
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>Reconfiguring all paths...
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>Configuration complete. 27 devices configured.
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>(no output — command returns empty when no unlicensed paths exist)
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>Setting policy CLAROpt for all device classes...
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>Policy updated successfully.
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>Configuration saved to /etc/powerpath/powerpath.conf
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>(The output depends on your PowerPath version and arrays. See Dell's PowerPath CLI reference for your version.)
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9425,8 +9391,8 @@ guide</a>, and the guide for your version.</p>
 <p><strong>Note:</strong> Paths in <code>unlic</code> state are not managed by PowerPath — I/O may still flow over them via native OS multipath if DM-Multipath is active, but PowerPath provides no failover or load balancing for these paths.</p>
 <hr />
 <h2 id="wrong-load-balancing-policy">Wrong Load Balancing Policy<a class="headerlink" href="#wrong-load-balancing-policy" title="Permanent link">&para;</a></h2>
-<p><strong>Symptom:</strong> <code>powermt display options</code> or <code>powermt display dev=all</code> shows a policy other than <code>CLAROpt</code> (e.g., <code>RoundRobin</code>, <code>BasicFailover</code>) on Dell/EMC arrays.</p>
-<p><strong>Cause:</strong> The policy was not set or persisted after installation; or <code>powermt restore</code> was run without a saved CLAROpt configuration; or a default policy was applied after a PowerPath upgrade.</p>
+<p><strong>Symptom:</strong> <code>powermt display options</code> or <code>powermt display dev=all</code> shows a policy other than the class default (CLAROpt for Unity/VNX/CLARiiON, ADaptive for PowerMax/PowerStore, SymmOpt for Symmetrix).</p>
+<p><strong>Cause:</strong> The policy was not set or persisted after installation; or <code>powermt restore</code> was run without a saved configuration; or a default policy was applied after a PowerPath upgrade.</p>
 <p><strong>Resolution:</strong></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># 1. Check current policy</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>powermt<span class="w"> </span>display<span class="w"> </span>options
@@ -9434,11 +9400,11 @@ guide</a>, and the guide for your version.</p>
 <a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># 2. Check per-device policy</span>
 <a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>all<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>policy
 <a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># 3. Apply CLAROpt to all devices</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>powermt<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="nv">policy</span><span class="o">=</span>CLAROpt<span class="w"> </span><span class="nv">class</span><span class="o">=</span>all
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># 3. Set Unity devices back to their default (co); PowerMax and PowerStore default to ad, Symmetrix to so</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>powermt<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="nv">policy</span><span class="o">=</span>co<span class="w"> </span><span class="nv">class</span><span class="o">=</span>unity
 <a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
 <a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1"># For symmetrix/PowerMax class specifically</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>powermt<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="nv">policy</span><span class="o">=</span>CLAROpt<span class="w"> </span><span class="nv">class</span><span class="o">=</span>symmetrix
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>powermt<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="nv">policy</span><span class="o">=</span>so<span class="w"> </span><span class="nv">class</span><span class="o">=</span>symm
 <a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>
 <a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="c1"># 4. Confirm the change</span>
 <a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>powermt<span class="w"> </span>display<span class="w"> </span>options
@@ -9446,33 +9412,7 @@ guide</a>, and the guide for your version.</p>
 <a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="c1"># 5. Persist — critical step</span>
 <a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>powermt<span class="w"> </span>save
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>PowerPath Release: 6.1.0 (build 234)
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>Symmetrix Device Count: 12
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>VRAID Device Count: 0
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>Fibre Channel Device Count: 12
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>Current policy: SymmOpt
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>Latency Monitor: Enabled
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>Alua Mode: Disabled
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>Device Name       Symmetrix ID      Policy
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>emcpowerb         000297900123      SymmOpt
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>emcpowerc         000297900123      SymmOpt
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>emcpowerd         000297900124      SymmOpt
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>emcpowere         000297900124      SymmOpt
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>...
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>Policy set to CLAROpt for class all
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>Policy set to CLAROpt for class symmetrix
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>PowerPath Release: 6.1.0 (build 234)
-<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>Symmetrix Device Count: 12
-<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a>VRAID Device Count: 0
-<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a>Fibre Channel Device Count: 12
-<a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a>Current policy: CLAROpt
-<a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a>Latency Monitor: Enabled
-<a id="__codelineno-7-25" name="__codelineno-7-25" href="#__codelineno-7-25"></a>Alua Mode: Disabled
-<a id="__codelineno-7-26" name="__codelineno-7-26" href="#__codelineno-7-26"></a>
-<a id="__codelineno-7-27" name="__codelineno-7-27" href="#__codelineno-7-27"></a>Saved PowerPath configuration to /etc/powerpath/powerpath.conf
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>(The output depends on your PowerPath version and arrays. See Dell's PowerPath CLI reference for your version.)
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9714,7 +9654,7 @@ guide</a>, and the guide for your version.</p>
 <tr>
 <td>Wrong policy (RoundRobin, BasicFailover)</td>
 <td>Not set or not persisted</td>
-<td><code>powermt set policy=CLAROpt class=all</code>; <code>powermt save</code></td>
+<td><code>powermt set policy=co class=unity</code>; <code>powermt save</code></td>
 </tr>
 <tr>
 <td>Path flapping</td>
@@ -9782,7 +9722,7 @@ guide</a>, and the guide for your version.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 07:02:54 UTC"><span class="timeago" datetime="2026-12-01T07:02:54+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 07:02:54 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 3, 2026 01:11:42 UTC"><span class="timeago" datetime="2026-12-03T01:11:42+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 3, 2026 01:11:42 UTC">2026-12-03</span>
   </span>
 
     
