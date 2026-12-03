@@ -49,7 +49,7 @@ Health Checks reference covering Daily Health Check, Pre-Maintenance Health Chec
 |---|---|---|
 | [ ] Run `powermt display dev=all` on each managed host and scan for dead paths | `powermt display dev=all` | A dead path requires investigation before the next maintenance window |
 | [ ] Verify all pseudo devices show the expected number of active paths |  | Compare against the site baseline (typically 4 or 8 paths per device depending on array and fabric redundancy) |
-| [ ] Confirm the load balancing policy is `CLAROpt` (co) for all Dell/EMC array classes | `CLAROpt` |  |
+| [ ] Confirm each array class has its default policy (co Unity/VNX/CLARiiON, so Symmetrix, ad PowerMax/PowerStore/VPLEX) | Class default |  |
 | [ ] Check for devices in `pseudo` state with no backing paths | `pseudo` | This indicates a LUN that was removed at the array but not yet cleaned up on the host |
 | [ ] Review host OS multipath logs for path flaps | `/var/log/messages` | Recurring path flap events indicate a marginal cable, SFP, or switch port |
 | [ ] Run `powermt check_registration` on recently upgraded or newly deployed hosts | `powermt check_registration` |  |
@@ -110,7 +110,7 @@ Run these checks before any SAN maintenance or as first-response steps when a ho
 - [ ] `powermt display dev=all` — all paths for all pseudo devices are in `alive` state; no `dead`, `unlic`, or missing paths
 - [ ] Path count per device matches the site baseline — deviations indicate a fabric, zoning, or array-side masking change
 - [ ] `powermt display ports class=all` — all HBA ports show `alive`; no ports in `dead` or `inactive` state
-- [ ] `powermt display options` — Policy is `CLAROpt` for all Dell/EMC array device classes
+- [ ] `powermt display options` — Each array class has its default policy (CLAROpt for Unity/VNX/CLARiiON, ADaptive for PowerMax/PowerStore, SymmOpt for Symmetrix)
 - [ ] `powermt check_registration` — license is valid with a future expiry date
 - [ ] `powermt version` — installed PowerPath version is within the supported matrix for the OS kernel and array firmware versions
 - [ ] No recent path flap entries in `/var/log/messages` or Windows Event Log for the last 24 hours
@@ -302,7 +302,7 @@ Logical device name=emc_clariion_5
     |---|---|
     | `powermt: command not found` | Install EMC PowerPath software or ensure the PowerPath bin directory is in your PATH environment variable. |
     | `grep: (standard input) is empty` | Run `powermt display dev=all` without grep to verify PowerPath is initialized; if no devices appear, rescan storage with `powermt config`. |
-Expected: `CLAROpt` (CLARiiON optimized) or `co` for Active/Optimized.
+Expected: the class default: `CLAROpt` for Unity, VNX and CLARiiON, `SymmOpt` for Symmetrix, `ADaptive` for PowerMax, PowerStore and VPLEX.
 
 ## Health Summary Table
 
@@ -310,7 +310,7 @@ Expected: `CLAROpt` (CLARiiON optimized) or `co` for Active/Optimized.
 |---|---|---|
 | Path state | All alive | Restore paths; check HBA/SAN |
 | Path count | ≥ 2 per device | Investigate missing paths |
-| Policy | CLAROpt or co | Correct with `powermt set policy=co dev=all` |
+| Policy | The class default: CLAROpt (Unity, VNX, CLARiiON), SymmOpt (Symmetrix), ADaptive (PowerMax, PowerStore, VPLEX) | Set it per class, for example `powermt set policy=co class=unity` |
 | Devices listed | All LUNs present | Check zoning and host registration |
 
 ---
@@ -480,7 +480,7 @@ Total Devices: 3
     |---|---|
     | `powermt: Command not found` | Install EMC PowerPath software or verify the installation path is in your $PATH environment variable. |
     | `powermt: error: You must be root to run this command` | Run the command with sudo or as the root user. |
-    | `powermt: error: No devices found` | Verify that PowerPath-managed storage devices are configured and that the powermt daemon is running with `systemctl status powermt`. |
+    | `powermt: error: No devices found` | Verify that PowerPath-managed storage devices are configured and that the PowerPath service is running with `systemctl status powermt`. |
 Count `alive` paths per pseudo device. Compare against expected path count from the storage array zoning design.
 
 ### Host Registration on Array

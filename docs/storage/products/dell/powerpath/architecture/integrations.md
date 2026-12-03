@@ -31,7 +31,7 @@ PowerPath and DM-Multipath (`multipathd`) both manage multipath devices on Linux
 
 | Feature | PowerPath | DM-Multipath |
 |---|---|---|
-| Array-aware policies | CLAROpt (ALUA-aware, Dell/EMC optimised) | Vendor-specific via `device` stanza |
+| Array-aware policies | Per class: co (Unity/VNX/CLARiiON), so (Symmetrix), ad (PowerMax/PowerStore/VPLEX) | Vendor-specific via `device` stanza |
 | License requirement | Yes (per host) | Free (kernel built-in) |
 | Device naming | `/dev/emcpower<x>` | `/dev/mapper/<wwid>` |
 | AIX/HP-UX/Solaris support | Yes | No |
@@ -71,7 +71,7 @@ PowerPath/VE is the ESXi-specific edition. It integrates with VMware vStorage AP
 
 - PowerPath/VE is installed as a VIB (vSphere Installation Bundle) on each ESXi host
 - Managed via vSphere CLI (`esxcli`) or the vSphere Client plug-in
-- CLAROpt policy is supported on ESXi with Dell/EMC arrays
+- PowerPath/VE uses the same per-class policies on ESXi
 - After any zoning change or LUN masking change, rescan HBAs in vSphere and run `esxcli storage core adapter rescan --all`; then verify path counts in vSphere Client → Storage Adapters
 
 ## AIX MPIO Coexistence

@@ -61,7 +61,7 @@ useful_commands_for_case_updates -> resolution
 
 - **Access required:** Root or Administrator access on the affected host; `powermt` command available (in PATH); Dell support account at dell.com/support linked to a valid PowerPath support contract
 - **Check the E-Lab Navigator first:** for path count or compatibility questions after an OS or kernel upgrade, check `elabnavigator.dell.com` — the compatibility matrix may resolve the issue without a support case
-- **Do NOT restart the powermt daemon** (`service powermt restart` or equivalent) during an active I/O outage without Dell guidance — restarting the daemon resets path tables and can cause brief additional I/O disruption
+- **Do NOT restart the PowerPath service** during an active I/O outage without Dell guidance — restarting the daemon resets path tables and can cause brief additional I/O disruption
 - **Do NOT unclaim paths** (`powermt set dev=... unclaim`) without Dell guidance — unclaiming paths removes them from PowerPath management, leaving the device with no I/O path
 
 ---
@@ -242,7 +242,7 @@ Changes in 24h before the issue:
   - 09:05: dmesg: "emcp: dev=sdb, path dead (HBA qla2xxx port XXXXXXXX)"
 E-Lab Navigator check: QLogic 9.08.xx firmware NOT in compatibility matrix for PowerPath 6.4.0.1 + RHEL 9.2
 Steps already taken:
-  - Did NOT restart the powermt daemon
+  - Did NOT restart the PowerPath service
   - Did NOT unclaim any paths
   - Confirmed fabric switch zoning is unchanged; other hosts on same fabric show live paths
 Blast radius: db-prod-01 has lost all PowerPath-managed paths; all database LUNs inaccessible; Oracle DB halted
@@ -298,7 +298,7 @@ Blast radius: db-prod-01 has lost all PowerPath-managed paths; all database LUNs
 
 | Do NOT do this | Why | What to do instead |
 |---|---|---|
-| Restart the powermt daemon during active I/O loss | Restarting resets path tables; on a partially recovered system this can re-trigger the I/O error state | Let Dell assess the current path state before any daemon restart |
+| Restart the PowerPath service during active I/O loss | Restarting resets path tables; on a partially recovered system this can re-trigger the I/O error state | Let Dell assess the current path state before any daemon restart |
 | Unclaim paths without Dell guidance | Unclaiming removes paths from PowerPath management; if the underlying issue is the array side, unclaiming may leave the device with no managed path | Confirm with Dell which paths need to be unclaimed and in what sequence |
 | Remove and re-add storage devices at the OS level | Force-removing and re-scanning SCSI devices can corrupt the PowerPath device table and cause device ID mismatches | Only rescan with Dell's explicit instruction and specific `powermt check` command sequence |
 | Upgrade the HBA driver or firmware during an incident | Adding a new driver version to an already-broken path state creates an additional variable and may delay root cause identification | Freeze all HBA and driver changes until Dell confirms the path issue is resolved |

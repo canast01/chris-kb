@@ -85,11 +85,11 @@ On startup, PowerPath discovers all LUNs visible across all HBA ports and groups
 
 | Policy | Code | Description |
 |---|---|---|
-| CLAROpt | `co` | Dell/EMC optimised — ALUA-aware; prefers active-optimised paths on PowerMax, Unity |
+| CLAROpt | `co` | CLARiiON optimization: default for Unity, VNX and CLARiiON (not available for other classes) |
 | RoundRobin | `rr` | Even distribution across all paths regardless of ALUA state (not recommended for Dell arrays) |
 | BasicFailover | `bf` | Uses one path; fails over to another on failure; no load balancing |
 
-CLAROpt is the recommended policy for all Dell/EMC arrays. It respects ALUA path preferences and avoids non-optimised paths under normal conditions.
+Keep the array class's default policy: co for Unity, VNX and CLARiiON; so for Symmetrix; ad (adaptive) for PowerMax, PowerStore and VPLEX (Dell PowerPath 8.x CLI reference). co is available only for Unity, VNX and CLARiiON.
 
 ## Failover and Recovery
 

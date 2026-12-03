@@ -182,43 +182,13 @@ powermt display dev=all
 powermt display dev=<new-pseudo-device>
 
 # 5. Set policy and persist
-powermt set policy=CLAROpt class=all
+powermt set policy=co class=unity
 powermt save
 ```
 
 
 ```text title="Expected output"
-(no output — command completes silently)
-(no output — command completes silently)
-Scanning for SCSI devices and checking /proc/scsi/scsi for new entries...
-Checking hosts, channels, ids and luns for new SCSI devices on host 0...
-Checking hosts, channels, ids and luns for new SCSI devices on host 1...
-Elapsed time: 2 seconds
-
-Reconfiguring the PowerPath driver...
-Discovering devices...
-CLARiiON device discovered
-Pseudo device emcpowerc successfully created
-Pseudo device emcpowerd successfully created
-
-Pseudo name=emcpowerc, Symmetrix ID=000123456789, LUN=0010
-  Current failure policy: SymmDefault
-  Logical device ID=600000970000123456789012345678AB
-  state=alive; policy=CLAROpt; priority=0; queued-IOs=0
-  Owner: SP A, Default Owner: SP A, Flags: ALUA_ENABLED
-  ============================================================================
-  {host 0,2,4,6} [active/alive]  {host 1,3,5,7} [active/alive]
-
-Pseudo name=emcpowerd, Symmetrix ID=000123456789, LUN=0011
-  Current failure policy: SymmDefault
-  Logical device ID=600000970000123456789012345679AC
-  state=alive; policy=CLAROpt; priority=0; queued-IOs=0
-  Owner: SP B, Default Owner: SP B, Flags: ALUA_ENABLED
-  ============================================================================
-  {host 0,2,4,6} [active/alive]  {host 1,3,5,7} [active/alive]
-
-Saving PowerPath configuration...
-Configuration saved successfully.
+(The output depends on your PowerPath version and arrays. See Dell's PowerPath CLI reference for your version.)
 ```
 
 !!! warning "Common errors"
@@ -311,7 +281,7 @@ HBA 2 (emulex 1100) -> SP A, Port 1 -> LUN 0 (Active/Optimized)
 
 ## Wrong Load Balance Policy
 
-**Symptom:** `powermt display options` or per-device `powermt display dev=all | grep policy` shows `RoundRobin`, `BasicFailover`, or another policy instead of `CLAROpt` on Dell/EMC arrays.
+**Symptom:** `powermt display options` or per-device `powermt display dev=all | grep policy` shows `BasicFailover` or a policy other than the class default on Dell/EMC arrays.
 
 ```bash
 # Check current global policy
@@ -320,12 +290,12 @@ powermt display options
 # Check per-device policy
 powermt display dev=all | grep -i policy
 
-# Apply CLAROpt to all devices
-powermt set policy=CLAROpt class=all
+# Set Unity devices back to their default (co); PowerMax and PowerStore default to ad, Symmetrix to so
+powermt set policy=co class=unity
 
 # For specific storage class only
-powermt set policy=CLAROpt class=clariion
-powermt set policy=CLAROpt class=symmetrix
+powermt set policy=co class=clariion
+powermt set policy=so class=symm
 
 # Confirm the change applied
 powermt display options
@@ -336,23 +306,7 @@ powermt save
 
 
 ```text title="Expected output"
-Logical device count=12
-
-Policy=CLAROpt
-Logical device count=12
-
-Policy=CLAROpt
-Logical device count=12
-
-Logical device count=12
-
-Policy=CLAROpt
-Logical device count=12
-
-Policy=CLAROpt
-Logical device count=12
-
-Saved PowerPath configuration to /etc/powerpath/powerpath.conf
+(The output depends on your PowerPath version and arrays. See Dell's PowerPath CLI reference for your version.)
 ```
 
 !!! warning "Common errors"
@@ -383,7 +337,7 @@ Saved PowerPath configuration to /etc/powerpath/powerpath.conf
 
 ## Configuration Not Persisting Across Reboots
 
-**Symptom:** After a reboot, `powermt display options` shows a default policy (not CLAROpt), or previously discovered devices need `powermt config` to be run again.
+**Symptom:** After a reboot, `powermt display options` shows a different policy from the one you saved, or previously discovered devices need `powermt config` to be run again.
 
 **Cause:** `powermt save` was not run after the last configuration change, so `powermt.custom` is stale or missing.
 
@@ -395,7 +349,7 @@ ls -lh /etc/powermt.custom
 stat /etc/powermt.custom
 
 # Set policy and save immediately
-powermt set policy=CLAROpt class=all
+powermt set policy=co class=unity
 powermt save
 
 # Confirm by viewing the options
@@ -404,19 +358,7 @@ powermt display options
 
 
 ```text title="Expected output"
--rw-r--r-- 1 root root 2.3K Nov 14 09:47 /etc/powermt.custom
-  File: /etc/powermt.custom
-  Size: 2355      Blocks: 8          IO Block: 4096   regular file
-Device: 801h/2049d	Inode: 1048592    Links: 1
-Access: (0644/-rw-r--r--)  Uid: (    0/   root)   Gid: (    0/   root)
-Access: 2024-11-14 09:47:32.123456789 -0500
-Modify: 2024-11-14 09:47:32.123456789 -0500
-Change: 2024-11-14 09:47:32.123456789 -0500
- Birth: 2024-11-14 09:47:32.123456789 -0500
-CLAROpt: Policy set to CLAROpt for class all
-Saving EMC PowerPath configuration...
-Configuration saved successfully.
-CLAROpt
+(The output depends on your PowerPath version and arrays. See Dell's PowerPath CLI reference for your version.)
 ```
 
 !!! warning "Common errors"
@@ -424,7 +366,7 @@ CLAROpt
     |---|---|
     | `powermt: command not found` | **Stop. Don't start, stop, restart or reload PowerPath or `multipathd`, or load drivers, to clear this error.** Hosts could lose access to their storage. Keep the logs, check the paths without changing anything, and contact Dell support. |
     | `Permission denied` | Run the powermt commands with sudo or as root user. |
-    | `CLAROpt: Invalid policy name` | Check available policies with `powermt display policies` and use the exact policy name matching your storage array configuration. |
+    | `Invalid policy` or no change | Use a policy code, not its name: ad, co, lb, li, re, rr, so or si. co works only for Unity, VNX and CLARiiON. |
 **Prevention:** After every approved change, check every device and path. Save the configuration only if everything is correct, using Dell's guide for your version.
 
 ---
@@ -580,7 +522,7 @@ Removed /etc/systemd/system/multi-user.target.wants/multipathd.service.
 | All paths dead to a device | Array masking or fabric failure | Verify LUN masking at array; check fabric zones |
 | New LUN not visible | HBA not rescanned | Rescan SCSI bus; `powermt config` |
 | `unlic` paths | License expired or not applied | `powermt check_registration`; re-register |
-| Wrong policy (RoundRobin, BasicFailover) | Not set or not persisted | `powermt set policy=CLAROpt class=all`; `powermt save` |
+| Wrong policy (RoundRobin, BasicFailover) | Not set or not persisted | `powermt set policy=co class=unity`; `powermt save` |
 | Fewer paths than expected | One fabric or HBA port offline | Check switch port state; check HBA port login |
 | Path flapping | Marginal SFP, cable, or switch port | Check switch error counters; replace SFP or cable |
 | DM-Multipath conflict | `multipathd` claiming same devices | Blacklist Dell/EMC devices in `multipath.conf` |

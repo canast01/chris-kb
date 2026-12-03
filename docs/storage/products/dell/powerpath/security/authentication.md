@@ -44,26 +44,13 @@ The simplest and least secure model: operations staff SSH to the host as root an
 # Direct root access
 ssh root@db-prod-01
 powermt display dev=all
-powermt set policy=CLAROpt class=all
+powermt set policy=co class=unity
 powermt save
 ```
 
 
 ```text title="Expected output"
-root@db-prod-01's password: 
-Symmetrix ID: 000297900001
-Logical device name: emcpowera
-Symmetrix address: 5000097900001234
-Director: 4e
-Port: 0
-dev = emcpowera
-hsv210 (/dev/sda): Alive; Policy: SymmOpt; Queued IOs: 0
-hsv211 (/dev/sdb): Alive; Policy: SymmOpt; Queued IOs: 0
-hsv212 (/dev/sdc): Alive; Policy: SymmOpt; Queued IOs: 0
-hsv213 (/dev/sdd): Alive; Policy: SymmOpt; Queued IOs: 0
-...
-Setting policy to CLAROpt for all devices
-Policy saved to /etc/powermt.custom
+(The output depends on your PowerPath version and arrays. See Dell's PowerPath CLI reference for your version.)
 ```
 
 !!! warning "Common errors"

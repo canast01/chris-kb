@@ -19,7 +19,7 @@ Standards reference covering Naming Conventions, Sizing and Path Count Model, Bu
 |---|---|---|
 | PowerPath pseudo device (Linux) | Auto-assigned by PowerPath: `/dev/emcpower<letter>` | `/dev/emcpowera`, `/dev/emcpowerb` |
 | PowerPath pseudo device (Windows) | Appears as a standard disk in Disk Management; label by LUN purpose | `DATA01`, `LOG01` |
-| Path policy alias | Reference policy by name in documentation: `CLAROpt`, `RoundRobin`, `BasicFailover` | `CLAROpt` |
+| Path policy | Use the class default (co, so or ad) | `co` for Unity, `ad` for PowerMax |
 | Baseline file | `<hostname>-powermt-baseline-<YYYY-MM-DD>.txt` | `lon01-db01-powermt-baseline-2025-01-15.txt` |
 | License registration key file | `powerpath-<hostname>-<YYYY>.reg` | `powerpath-lon01-db01-2025.reg` |
 
@@ -40,7 +40,7 @@ A host with 2 dual-port HBAs connected to 2 storage ports per fabric typically h
 
 - Verify OS and kernel version against the Dell PowerPath support matrix before installation; do not install an unsupported combination
 - Install PowerPath before connecting additional HBA paths — installing with all paths present avoids a `powermt config` re-run
-- Use the CLAROpt policy for all Dell/EMC arrays; set and persist immediately after installation: `powermt set policy=CLAROpt class=all && powermt save`
+- Keep the array class's default policy: co for Unity, VNX and CLARiiON; so for Symmetrix; ad (adaptive) for PowerMax, PowerStore and VPLEX. To set Unity back to its default and persist it: `powermt set policy=co class=unity && powermt save`
 - Disable DM-Multipath (Linux `multipathd`) for all devices that will be managed by PowerPath — running both on the same device causes I/O corruption
 - On Linux, add a `blacklist` entry in `/etc/multipath.conf` for all Dell/EMC array WWIDs to prevent DM-Multipath from claiming those devices
 - Run `powermt check_registration` immediately after installation to confirm the license is valid
@@ -54,7 +54,7 @@ A host with 2 dual-port HBAs connected to 2 storage ports per fabric typically h
 - [ ] PowerPath installed and `powermt version` returns the expected version
 - [ ] License applied and `powermt check_registration` shows valid registration
 - [ ] `powermt config` run after installation; all expected pseudo devices visible
-- [ ] Load balancing policy set to CLAROpt: `powermt display options` confirms `policy=co`
+- [ ] Each device shows its class's default policy in `powermt display dev=all` (CLAROpt for Unity, VNX and CLARiiON; ADaptive for PowerMax and PowerStore; SymmOpt for Symmetrix)
 - [ ] `powermt save` run to persist configuration
 - [ ] Baseline path count per device captured and stored in the runbook
 - [ ] All paths show `alive` in `powermt display dev=all`

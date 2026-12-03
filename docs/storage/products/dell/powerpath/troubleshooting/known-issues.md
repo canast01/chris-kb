@@ -61,8 +61,8 @@ ppma_powerpath_management_appliance -> resolution
 | Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
 |---|---|---|---|---|
 | `powermt: command not found` after install | Linux | PATH not updated for PowerPath binaries | Add `/sbin` or `/usr/sbin` to PATH; or run `powermt` with full path | N/A |
-| `License expired` — paths still active | PowerPath 6.x | Evaluation/trial license expired; permanent license not applied | Apply permanent license: `powermt check_registration -f <license-file>` | N/A |
-| PowerPath upgrade fails with `driver conflict` | Linux | Old PowerPath kernel module not removed | Run `powermt uninstall`; reboot; reinstall new version | N/A |
+| `License expired` — paths still active | PowerPath 6.x | Evaluation/trial license expired; permanent license not applied | Add the permanent license key with `emcpreg -add <key>` (or `emcpreg -install`), then check it with `powermt check_registration` | N/A |
+| PowerPath upgrade fails with `driver conflict` | Linux | Old PowerPath kernel module not removed | Run `rpm -qa | grep EMCpower.LINUX`, then `rpm -ev` with that package name; reboot; reinstall new version | N/A |
 
 ## PPMA (PowerPath Management Appliance)
 

@@ -36,7 +36,7 @@ Known Issues reference covering Incident Triage, Dead Paths After Reboot, Paths 
 When a host reports I/O errors, elevated latency, or a block device is inaccessible, contact your incident lead and Dell Support first. Don't delay that call to work through the checks below.
 
 - [ ] Run `powermt display dev=all` on the affected host immediately — identify which pseudo devices have dead paths and how many paths remain alive for each
-- [ ] Check the PowerPath policy: `powermt display options` — if policy shows `BasicFailover` instead of `CLAROpt`, load balancing is degraded; investigate license and run `powermt config`
+- [ ] Check the PowerPath policy: `powermt display options` — if policy shows `BasicFailover`, PowerPath may be unlicensed (bf is the unlicensed default for Dell arrays); investigate license and run `powermt config`
 - [ ] Run `powermt restore` to instruct PowerPath to retry all paths currently marked dead — this alone resolves transient path losses caused by brief fabric events
 - [ ] Check HBA port states: `powermt display ports class=all` — a port in `dead` state indicates the HBA itself has lost fabric connectivity, not just individual paths
 - [ ] Review host OS logs for the path failure timestamp: `grep -i "powermt\|path\|dead" /var/log/messages` — correlate with fabric switch events
@@ -153,7 +153,7 @@ powermt config
 powermt display dev=all
 
 # 4. Set the correct policy on newly discovered devices
-powermt set policy=CLAROpt class=all
+powermt set policy=co class=unity
 
 # 5. Persist configuration
 powermt save
@@ -161,29 +161,7 @@ powermt save
 
 
 ```text title="Expected output"
-scsi 2:0:0:0: Direct-Access-RW device
-scsi 2:0:1:0: Direct-Access-RW device
-scsi 2:0:2:0: Direct-Access-RW device
-Rescan started for host 0
-Rescan started for host 1
-Rescan started for host 2
-
-Discovering devices
-CLARiiON_SYMMETRIX_VRAID: 4 devices
-SYMMETRIX: 8 devices
-VMAX: 12 devices
-
-Pseudo name=emcpowerf
-CLARiiON_SYMMETRIX_VRAID [CX480-FA0F]: 4 active paths
-SYMMETRIX [000195701234]: 8 active paths
-VMAX [000296701567]: 12 active paths
-
-Setting policy CLAROpt for class all
-CLARiiON_SYMMETRIX_VRAID: policy set to CLAROpt
-SYMMETRIX: policy set to CLAROpt
-VMAX: policy set to CLAROpt
-
-Configuration saved to /etc/powermt.custom
+(The output depends on your PowerPath version and arrays. See Dell's PowerPath CLI reference for your version.)
 ```
 
 !!! warning "Common errors"
@@ -227,25 +205,13 @@ powermt config
 powermt display dev=all | grep unlic
 
 # 5. Set policy and save
-powermt set policy=CLAROpt class=all
+powermt set policy=co class=unity
 powermt save
 ```
 
 
 ```text title="Expected output"
-PowerPath Registration: Licensed
-Expiration date: 2026-12-31
-
-(no output — command completes silently)
-
-Reconfiguring all paths...
-Configuration complete. 27 devices configured.
-
-(no output — command returns empty when no unlicensed paths exist)
-
-Setting policy CLAROpt for all device classes...
-Policy updated successfully.
-Configuration saved to /etc/powerpath/powerpath.conf
+(The output depends on your PowerPath version and arrays. See Dell's PowerPath CLI reference for your version.)
 ```
 
 !!! warning "Common errors"
@@ -260,9 +226,9 @@ Configuration saved to /etc/powerpath/powerpath.conf
 
 ## Wrong Load Balancing Policy
 
-**Symptom:** `powermt display options` or `powermt display dev=all` shows a policy other than `CLAROpt` (e.g., `RoundRobin`, `BasicFailover`) on Dell/EMC arrays.
+**Symptom:** `powermt display options` or `powermt display dev=all` shows a policy other than the class default (CLAROpt for Unity/VNX/CLARiiON, ADaptive for PowerMax/PowerStore, SymmOpt for Symmetrix).
 
-**Cause:** The policy was not set or persisted after installation; or `powermt restore` was run without a saved CLAROpt configuration; or a default policy was applied after a PowerPath upgrade.
+**Cause:** The policy was not set or persisted after installation; or `powermt restore` was run without a saved configuration; or a default policy was applied after a PowerPath upgrade.
 
 **Resolution:**
 
@@ -273,11 +239,11 @@ powermt display options
 # 2. Check per-device policy
 powermt display dev=all | grep -i policy
 
-# 3. Apply CLAROpt to all devices
-powermt set policy=CLAROpt class=all
+# 3. Set Unity devices back to their default (co); PowerMax and PowerStore default to ad, Symmetrix to so
+powermt set policy=co class=unity
 
 # For symmetrix/PowerMax class specifically
-powermt set policy=CLAROpt class=symmetrix
+powermt set policy=so class=symm
 
 # 4. Confirm the change
 powermt display options
@@ -288,33 +254,7 @@ powermt save
 
 
 ```text title="Expected output"
-PowerPath Release: 6.1.0 (build 234)
-Symmetrix Device Count: 12
-VRAID Device Count: 0
-Fibre Channel Device Count: 12
-Current policy: SymmOpt
-Latency Monitor: Enabled
-Alua Mode: Disabled
-
-Device Name       Symmetrix ID      Policy
-emcpowerb         000297900123      SymmOpt
-emcpowerc         000297900123      SymmOpt
-emcpowerd         000297900124      SymmOpt
-emcpowere         000297900124      SymmOpt
-...
-
-Policy set to CLAROpt for class all
-Policy set to CLAROpt for class symmetrix
-
-PowerPath Release: 6.1.0 (build 234)
-Symmetrix Device Count: 12
-VRAID Device Count: 0
-Fibre Channel Device Count: 12
-Current policy: CLAROpt
-Latency Monitor: Enabled
-Alua Mode: Disabled
-
-Saved PowerPath configuration to /etc/powerpath/powerpath.conf
+(The output depends on your PowerPath version and arrays. See Dell's PowerPath CLI reference for your version.)
 ```
 
 !!! warning "Common errors"
@@ -503,7 +443,7 @@ Logical device name(s): dev_000, dev_001, dev_002
 | Paths not recovering after SAN maintenance | The cause isn't known yet | **Don't trigger a LIP**, because it can disrupt other paths. Check the host, switch and array, then contact the storage team and Dell support |
 | New LUN not visible | HBA not rescanned | Rescan SCSI bus; `powermt config` |
 | `unlic` paths | License expired or not applied | `powermt check_registration`; re-register |
-| Wrong policy (RoundRobin, BasicFailover) | Not set or not persisted | `powermt set policy=CLAROpt class=all`; `powermt save` |
+| Wrong policy (RoundRobin, BasicFailover) | Not set or not persisted | `powermt set policy=co class=unity`; `powermt save` |
 | Path flapping | Marginal SFP, cable, or switch port | Check switch port error counters; replace hardware |
 | DM-Multipath conflict | `multipathd` claiming PowerPath devices | Blacklist Dell/EMC devices in `multipath.conf` |
 | PowerPath service not starting | Module not loaded; kernel update | **Stop. Don't start, stop, restart or reload PowerPath or `multipathd`, or load drivers, to clear this error.** Hosts could lose access to their storage. Keep the logs, check the paths without changing anything, and contact Dell support. |

@@ -7354,7 +7354,9 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
 - [ ] storage/products/dell/fod
 - [ ] storage/products/dell/powermax
   - Pass 1 (2026-12-02, pm1): invalid SE commands replaced (checked vs SE 10.5/10.0/10.4 guides), drives -> symdisk, set ttl, versions 10.0-10.5, EOL/9.x removed, Check 73 rules. OPEN: symstat options (46 uses) not in local guides; verify vs SE CLI reference, then tick.
-- [ ] storage/products/dell/powerpath
+- [x] storage/products/dell/powerpath
+  - Done (2026-12-02, pp1, 16 pages). Later: architecture/ports.md PPMA ports 8443/9988 unverified.
+  - B1 findings (2026-12-02, from PowerPath 8.x CLI & System Messages Reference, text in .cache/cert-phase-a/pp): `powermt set policy=` takes only ad|co|lb|li|re|rr|so|si (so `policy=CLAROpt` is invalid syntax; display output does show full names like CLAROpt/SymmOpt/ADaptive). co is available only for clariion/unity/vnx; licensed defaults: co = Unity/VNX/CLARiiON, so = Symmetrix (class symm), ad = PowerMax/PowerStore/VPLEX/SC/XtremIO/NetApp/Hitachi/HP. Pages that say 'CLAROpt for ALL Dell arrays' are wrong. class=symmetrix invalid (symm). Not in CLI ref: powermt daemon/fail/unblock/reset/discover/uninstall, check_registration -f (license: emcpreg -install per KB 000021272).
 - [ ] storage/products/dell/powerscale
 - [x] storage/products/dell/powerstore
   - B1 (2026-11-30): read and updated all 27 pages using the Dell PDFs the user

@@ -60,7 +60,7 @@ Dell PowerPath is host-based multipath I/O software that manages multiple physic
 |---|---|---|
 | Run `powermt display dev=all` and scan for paths in `dead` or `unlic` | `powermt display dev=all` |  |
 | Verify all pseudo devices show the expected number of active paths |  |  |
-| Check that load balancing policy is set to CLAROpt (not RoundRobin or |  |  |
+| Check that each array class has its default load balancing policy (not RoundRobin or |  |  |
 | Confirm `powermt check_registration` shows a valid, non-expired licens | `powermt check_registration` |  |
 | Review OS system logs (`/var/log/messages` on Linux) for HBA or path e | `/var/log/messages` |  |
 | After any fabric or zoning change, recount paths per device and compar |  |  |
@@ -128,14 +128,14 @@ All paths restored. 0 paths marked for retry.
     |---|---|
     | `powermt: Command not found` | Install PowerPath package with `rpm -ivh PowerPath*.rpm` or verify `/opt/emc/powerpath/bin` is in your PATH. |
     | `powermt: Not authorized to run this command` | Run commands with `sudo` or add your user to the `powerpath` group with `usermod -a -G powerpath <username>`. |
-    | `No Symmetrix devices found` | Verify storage array is zoned and LUNs are presented to the host using `powermt discover` to rescan for devices. |
+    | `No Symmetrix devices found` | Verify storage array is zoned and LUNs are presented to the host using `powermt config` to rescan for devices. |
 ## Common Issues
 
 | Symptom | Likely Cause | Action |
 |---|---|---|
 | Path shown as `dead` in `powermt display dev=all` | FC cable/SFP failure, switch port error, or zoning misconfiguration | Check fabric switch logs and HBA port state; run `powermt restore` after fix |
 | Devices showing as `pseudo` with no paths | LUN not presented to host, or `powermt config` not run after new LUN mapping | Verify LUN masking at array; run `powermt config` to discover new devices |
-| Policy shown as `BasicFailover` instead of CLAROpt | License expired or not properly applied | Run `powermt check_registration`; reapply license and run `powermt config` |
+| Policy shown as `BasicFailover` | License expired or not properly applied | Run `powermt check_registration`; reapply license and run `powermt config` |
 | Path state `unlic` | License missing or configured after LUN was already under PowerPath management | Confirm license with `powermt check_registration`; rerun `powermt config` |
 | Path thrashing (intermittent dead/alive cycling) | Flapping SFP, marginal FC cable, or oversubscribed switch port | Inspect physical layer; check switch error counters; replace suspect hardware |
 | Configuration lost after reboot | `powermt save` was not run after last policy or path change | Always run `powermt save` after any configuration change to persist settings |
@@ -145,7 +145,7 @@ All paths restored. 0 paths marked for retry.
 | Task | Command |
 |---|---|
 | After any LUN is added or removed, run `powermt config` followed by `powermt dis |  |
-| Change load balancing policy with `powermt set policy=CLAROpt class=all` and per | `powermt save` |
+| Change load balancing policy per array class, for example `powermt set policy=co class=unity` and per | `powermt save` |
 | After fabric maintenance or zoning changes, run `powermt restore` to bring dead |  |
 | Verify path counts per device against site baseline documentation after any SAN |  |
 | Check registration and license validity with `powermt check_registration` after |  |
@@ -168,7 +168,7 @@ All paths restored. 0 paths marked for retry.
 
 | Recommendation | Detail |
 |---|---|
-| Always use the CLAROpt (`co`) policy for Dell/EMC CLARiiON, Unity, and mid-range arrays | do not use RoundRobin, which ignores array-side optimisation |
+| Use the CLAROpt (`co`) policy for Unity, VNX and CLARiiON, its default; PowerMax and PowerStore default to ad | do not use RoundRobin, which ignores array-side optimisation |
 | Run `powermt save` immediately after every policy change, | Run `powermt save` immediately after every policy change, path addition, or `powermt config` operation to ensure settings persist across reboots |
 | Maintain a documented baseline of expected path counts per host and device | compare after every fabric or zoning change |
 | Run `powermt check_registration` after any OS upgrade or | Run `powermt check_registration` after any OS upgrade or kernel update to confirm the license is still valid |

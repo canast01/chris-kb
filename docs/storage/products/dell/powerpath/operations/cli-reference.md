@@ -81,33 +81,13 @@ powermt display ldev
 
 # Filter by storage class
 powermt display class=clariion
-powermt display class=symmetrix
+powermt display dev=all class=symm
 powermt display class=vplex
 ```
 
 
 ```text title="Expected output"
-PowerPath for Linux Version 6.2.0.0 (build 247)
-Symmetrix ID: 000297900123  Logical Device Count: 24
-Host: prod-storage-01  OS: Linux 5.10.0-8-generic #1 SMP Debian 5.10.60-1
-Fibre Channel: 4 Initiators, 8 Targets, 32 Paths
-Disk Devices: 24
-  Enabled: 24  Dead: 0  Standby: 0  Failed: 0
-
-Name           Attr  Paths  Prio  Owner               Algo  State
-emcpower0      -     4/4    0     prod-storage-01    LB    Alive
-emcpower1      -     4/4    0     prod-storage-01    LB    Alive
-emcpower2      -     4/4    0     prod-storage-01    LB    Alive
-emcpower3      -     2/4    0     prod-storage-01    LB    Alive
-...
-
-PowerPath Version: 6.2.0.0 (build 247)
-License Status: Valid (expires 2025-12-31)
-
-Symmetrix ID: 000297900123
-  Device: emcpower0  Paths: 4  State: Alive  Class: CLARIION
-  Device: emcpower1  Paths: 4  State: Alive  Class: SYMMETRIX
-  Device: emcpower2  Paths: 4  State: Alive  Class: VPLEX
+(The output depends on your PowerPath version and arrays. See Dell's PowerPath CLI reference for your version.)
 ```
 
 !!! warning "Common errors"
@@ -166,14 +146,14 @@ Output varies by version. A blank result isn't a pass.
 
     Don't remove or change any paths. Use PowerPath's display commands and the switch and array tools to find the cause. Then contact the storage team and Dell support, and use Dell's guide for your version. The safety advice is general guidance, not a Dell procedure. Other versions weren't checked.
 
-### Manual Path Failover and Unblock
+### Manual Path Failover Test (HBA)
 
 ```bash
-# Fail a specific path (force I/O off a port — testing/maintenance)
-powermt fail dev=emcpower0 path=<hba_port_id>
+# Disable all paths through one HBA (testing/maintenance). Check that other HBAs carry the I/O first
+powermt disable hba=<hba#>
 
-# Unblock a path (re-enable after manual fail)
-powermt unblock dev=emcpower0 path=<hba_port_id>
+# Enable the HBA's paths again
+powermt enable hba=<hba#>
 ```
 
 
@@ -250,7 +230,7 @@ emcpower3 2
 | Dead paths on one HBA | HBA failure or cable/SFP | Replace HBA or cable |
 | Paths not auto-recovering | `powermt restore` needed | Run `powermt restore` after SAN fix |
 | New LUNs not visible | No rescan | Run `powermt config` |
-| Unbalanced path I/O | Wrong policy | `powermt set policy=co dev=all` |
+| Unbalanced path I/O | Wrong policy | `powermt set policy=co class=unity` |
 
 ---
 
@@ -329,29 +309,14 @@ c2:0         t4        emc0c     DEAD     No
 ### Path Statistics
 
 ```bash
-# Show I/O load per path
-powermt display dev=all stats
+# Per-path state and queued I/Os
+powermt display dev=all
 
-# Reset path statistics (after troubleshooting)
-powermt reset dev=<device_id>
 ```
 
 
 ```text title="Expected output"
-Logical Device Name: emcpowera
-Symmetrix ID: 000123456789ABCD
-Director: 4e Port: 0 Device: 0001
-Avail: Yes Owner: SP A
-Logical Device Name: emcpowerb
-Symmetrix ID: 000123456789ABCD
-Director: 5e Port: 1 Device: 0002
-Avail: Yes Owner: SP B
-
-I/O Statistics:
-Path 0: Read I/Os: 45821 Write I/Os: 128934 Errors: 0
-Path 1: Read I/Os: 46103 Write I/Os: 129456 Errors: 0
-Path 2: Read I/Os: 44956 Write I/Os: 127821 Errors: 0
-Path 3: Read I/Os: 46234 Write I/Os: 130102 Errors: 0
+(The output depends on your PowerPath version and arrays. See Dell's PowerPath CLI reference for your version.)
 ```
 
 !!! warning "Common errors"
@@ -413,7 +378,7 @@ HBA Attributes for 50:00:09:4b:1a:2c:3d:e1:
 | Show all devices | `powermt display dev=all` |
 | Show HBA ports | `powermt display hba` |
 | Show port details | `powermt display port` |
-| Check path load | `powermt display dev=all stats` |
+| Check path load | `powermt display dev=all` |
 | Save configuration | `powermt save` |
 | Restore configuration | `powermt restore` |
 | Check PowerPath version | `powermt version` |
@@ -473,11 +438,11 @@ Policy: SymmOpt
 powermt set policy=co dev=emcpower0
 
 # Set policy across all devices of a specific class
-powermt set policy=co dev=all class=clariion
-powermt set policy=rr dev=all class=symmetrix
+powermt set policy=co class=unity class=clariion
+powermt set policy=rr dev=all class=symm
 
 # Set policy globally
-powermt set policy=co dev=all
+powermt set policy=co class=unity
 
 # Save after changing policy (persists across reboots)
 powermt save
@@ -485,14 +450,7 @@ powermt save
 
 
 ```text title="Expected output"
-Logical device emcpower0: Policy set to co
-Logical device emcpower1: Policy set to co
-Logical device emcpower2: Policy set to co
-Logical device emcpower3: Policy set to co
-4 Symmetrix devices: Policy set to rr
-12 CLARiiON devices: Policy set to co
-Saving EMC PowerPath configuration...
-Configuration saved successfully to /etc/powerpath/powerpath.conf
+(The output depends on your PowerPath version and arrays. See Dell's PowerPath CLI reference for your version.)
 ```
 
 !!! warning "Common errors"

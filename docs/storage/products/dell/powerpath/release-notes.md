@@ -15,18 +15,10 @@ Version history and release notes for Dell PowerPath.
 
 ## Version History
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
-
-| Version | Released | Summary | Notes |
-|---------|----------|---------|-------|
-| 6.4 | 2024-Q2 | PowerPath 6.4 — RHEL 9.4 / SLES 15 SP5 support | Not yet verified |
-| 6.3 | 2023-Q3 | PowerPath 6.3 — PowerStore 3.0 multipath support | Not yet verified |
-| 6.2 | 2022-Q4 | PowerPath 6.2 — NVMe-oF multipath GA | Not yet verified |
-| 6.1 | 2022-Q1 | PowerPath 6.1 — Windows Server 2022 support | Not yet verified |
-| 6.0 | 2021-Q2 | PowerPath 6.0 — CLI management improvements | Not yet verified |
+Current releases on Dell's support site (checked 2025-11-25): PowerPath for Linux 8.2.1 P01, PowerPath for
+Windows 8.0 SP2, PowerPath/VE for VMware 8.2 SP1 P01, and PowerPath Management Appliance 4.0 SP1. Check Dell's
+support site for newer releases and read each release's notes. The version table that was here wasn't from a
+Dell source.
 
 ## Key Terminology
 

@@ -255,9 +255,9 @@ If `powermt.custom` was corrupted or accidentally deleted, restore from the back
 After any restore operation, verify the following:
 
 ```bash
-# 1. Confirm policy is correct (CLAROpt for Dell/EMC arrays)
+# 1. Confirm each array class has its default policy
 powermt display options
-# Expected: Policy=CLAROpt(co) or similar for all device classes
+# Expected: CLAROpt for Unity/VNX/CLARiiON, ADaptive for PowerMax/PowerStore, SymmOpt for Symmetrix
 
 # 2. Confirm all paths are alive
 powermt display dev=all | grep -E "^Pseudo|alive|dead"
@@ -277,7 +277,7 @@ powermt check_registration
 
 
 ```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
+(The output depends on your PowerPath version and arrays. See Dell's PowerPath CLI reference for your version.)
 ```
 
 !!! warning "Common errors"
@@ -288,7 +288,7 @@ Output varies by version. A blank result isn't a pass.
     | `dead` count is non-zero after restore | Run `powermt config` to rescan paths and verify all SAN fabric connectivity and array LUN masking rules are correct. |
 ### Post-Restore Checklist
 
-- [ ] `powermt display options` — policy matches pre-change baseline (CLAROpt for Dell/EMC arrays)
+- [ ] `powermt display options` — policy matches the pre-change baseline (each class's default)
 - [ ] `powermt display dev=all` — all pseudo devices visible; no unexpected additions or removals
 - [ ] Every expected device and path is listed and `alive`. A blank result or a count of zero **isn't** proof
 - [ ] `powermt display ports class=all` — all HBA ports are in `alive` state

@@ -83,7 +83,7 @@ Run these checks after any SAN, fabric, or PowerPath change to confirm multipath
 
 - [ ] `powermt display dev=all` — all paths are alive and path count per device matches the pre-change baseline; no dead paths remain
 - [ ] `powermt display ports class=all` — all HBA ports show `alive`; no ports stuck in `dead` state
-- [ ] `powermt display options` — Policy is `CLAROpt` for all device classes; no policy drift occurred during the change
+- [ ] `powermt display options` — Each array class has its default policy (CLAROpt for Unity/VNX/CLARiiON, ADaptive for PowerMax/PowerStore, SymmOpt for Symmetrix); no policy drift occurred during the change
 - [ ] `powermt check_registration` — license remains valid post-change
 - [ ] No path flap entries in host OS logs in the 30 minutes following the maintenance window
 - [ ] Application owners confirm I/O has resumed normally and no elevated latency is observed

@@ -7,7 +7,7 @@ description: "Host-side multipath I/O driver for Dell/EMC arrays. Intercepts blo
 # PowerPath — Architecture
 
 <div class="kb-summary">
-Host-side multipath I/O driver for Dell/EMC arrays. Intercepts block I/O and distributes it across all available HBA paths with ALUA-aware load balancing (CLAROpt policy) and automatic sub-millisecond failover on path loss.
+Host-side multipath I/O driver for Dell/EMC arrays. Intercepts block I/O and distributes it across all available HBA paths with load balancing (each array class has its own default policy) and automatic sub-millisecond failover on path loss.
 
 *Applies to: PowerPath*
 </div>
@@ -40,14 +40,14 @@ P4 -> ARRAY
 <div class="kb-grid kb-grid-3">
 <a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>How it works, integrations, and design standards.</span></a>
 <a class="kb-card" href="integrations/"><strong>Integrations</strong><span>Integration with PowerMax, Unity, and host OS multipath frameworks.</span></a>
-<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Path count requirements, CLAROpt policy standards, and installation best practices.</span></a>
+<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Path count requirements, load-balancing policy standards, and installation best practices.</span></a>
 </div>
 
 ## Load-Balancing Policies
 
 | Policy | Code | Description |
 |---|---|---|
-| CLAROpt | `co` | ALUA-aware; prefers active-optimised paths — recommended for all Dell arrays |
+| CLAROpt | `co` | CLARiiON optimization: default for Unity, VNX and CLARiiON only |
 | RoundRobin | `rr` | Even distribution across all paths regardless of ALUA state |
 | BasicFailover | `bf` | Single active path; failover only — no load balancing |
 
