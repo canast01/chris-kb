@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="CloudIQ operational procedures: scheduling maintenance windows to suppress alerts, tag management for filtering, custom threshold configuration, and...">
+        <meta name="description" content="CloudIQ operational procedures: maintenance windows, connecting systems, reviewing alerts and health issues, capacity reports, notifications and...">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CloudIQ — Procedures", "url": "https://chrisanastasiadis.com/storage/products/dell/cloudiq/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "CloudIQ operational procedures: scheduling maintenance windows to suppress alerts, tag management for filtering, custom threshold configuration, and...", "dateModified": "2026-12-03", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CloudIQ — Procedures", "url": "https://chrisanastasiadis.com/storage/products/dell/cloudiq/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "CloudIQ operational procedures: maintenance windows, connecting systems, reviewing alerts and health issues, capacity reports, notifications and...", "dateModified": "2026-12-03", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="CloudIQ — Procedures - Chris KB" />
-<meta property="og:description" content="CloudIQ operational procedures: scheduling maintenance windows to suppress alerts, tag management for filtering, custom threshold configuration, and..." />
+<meta property="og:description" content="CloudIQ operational procedures: maintenance windows, connecting systems, reviewing alerts and health issues, capacity reports, notifications and..." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/cloudiq/operations/procedures.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/cloudiq/operations/procedures/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="CloudIQ — Procedures - Chris KB" />
-<meta property="twitter:description" content="CloudIQ operational procedures: scheduling maintenance windows to suppress alerts, tag management for filtering, custom threshold configuration, and..." />
+<meta property="twitter:description" content="CloudIQ operational procedures: maintenance windows, connecting systems, reviewing alerts and health issues, capacity reports, notifications and..." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/cloudiq/operations/procedures.png" />
 </head>
   
@@ -2268,10 +2268,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#acknowledge-an-alert" class="md-nav__link">
+  <a href="#review-an-alert" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Acknowledge an Alert
+        Review an Alert
       
     </span>
   </a>
@@ -2290,10 +2290,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#configure-threshold-based-notifications" class="md-nav__link">
+  <a href="#capacity-and-health-notifications" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Configure Threshold-Based Notifications
+        Capacity and Health Notifications
       
     </span>
   </a>
@@ -2312,10 +2312,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#request-proactive-recommendation-implementation" class="md-nav__link">
+  <a href="#act-on-a-health-issue" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Request Proactive Recommendation Implementation
+        Act on a Health Issue
       
     </span>
   </a>
@@ -9262,7 +9262,7 @@
 
 <h1 id="cloudiq-procedures">CloudIQ — Procedures<a class="headerlink" href="#cloudiq-procedures" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-CloudIQ operational procedures: scheduling maintenance windows to suppress alerts, tag management for filtering, custom threshold configuration, and report export.
+CloudIQ operational procedures: maintenance windows, connecting systems, reviewing alerts and health issues, capacity reports, notifications and inventory export.
 
 *Applies to: CloudIQ*
 </div>
@@ -9271,7 +9271,7 @@ CloudIQ operational procedures: scheduling maintenance windows to suppress alert
 <p>Part of the <a href="../../">CloudIQ</a> reference.</p>
 </blockquote>
 <hr />
-<p><img alt="CloudIQ — Procedures diagram: Maintenance Window, Connect a Storage System to CloudIQ, Acknowledge an Alert, Create a Custom Capacity Report" src="kroki-generated-d99c3a8c-cece-3af4-a232-ddb008bdc8f0.svg" /></p>
+<p><img alt="CloudIQ — Procedures diagram: Maintenance Window, Connect a Storage System to CloudIQ, Review an Alert, Create a Custom Capacity Report" src="kroki-generated-9ca04c3d-0dfa-3527-9134-967a3dd799d9.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Access:</strong> a Dell AIOps (CloudIQ) account with the Admin or Standard role, which every user needs to sign in. Webhooks and REST API keys on the <strong>Integrations</strong> page also need the DevOps role (Dell white paper H15691)</li>
@@ -9299,61 +9299,49 @@ CloudIQ operational procedures: scheduling maintenance windows to suppress alert
 <li>Install the CloudIQ SupportAssist agent (SCG — Secure Connect Gateway) on a VM or physical host in the same management network as the storage system</li>
 <li>In the SCG management UI, add the storage system: enter the management IP, admin username, and password</li>
 <li>SCG begins collecting telemetry and forwarding it to the Dell CloudIQ cloud endpoint over HTTPS (port 443 outbound)</li>
-<li>Log in to the CloudIQ portal (cloudiq.dell.com) and confirm the system appears under <strong>Infrastructure → Storage Systems</strong></li>
+<li>Log in to the CloudIQ portal (cloudiq.dell.com) and confirm the system appears under <strong>Monitor &gt; Infrastructure</strong> (Storage)</li>
 <li>Allow up to 15 minutes for the first telemetry collection to complete; verify health score and capacity data are populating correctly</li>
 </ol>
-<h2 id="acknowledge-an-alert">Acknowledge an Alert<a class="headerlink" href="#acknowledge-an-alert" title="Permanent link">&para;</a></h2>
+<h2 id="review-an-alert">Review an Alert<a class="headerlink" href="#review-an-alert" title="Permanent link">&para;</a></h2>
+<p>Alerts in CloudIQ come from the system. They can only be acknowledged, unacknowledged and cleared <strong>on the system itself</strong>, not in CloudIQ (Dell white paper H15691).</p>
 <ol>
-<li>Log in to the CloudIQ portal and navigate to <strong>Alerts</strong></li>
-<li>Locate the alert using filters (severity, system, date range)</li>
-<li>Select the alert and click <strong>Acknowledge</strong></li>
-<li>Add notes describing the investigation status or known cause</li>
-<li>Optionally assign the alert to an owner (team member or queue)</li>
-<li>Track the alert to resolution — alerts remain in the acknowledged state until manually resolved or auto-closed by CloudIQ when the condition clears</li>
+<li>In the CloudIQ portal, open the alerts list under <strong>Monitor</strong></li>
+<li>Use the Filter icon to narrow by date range, system or product type</li>
+<li>Select the <strong>Details</strong> icon to see more about the alert</li>
+<li>Acknowledge or clear it in the system's own management tool (for example Unisphere). CloudIQ shows it as Acknowledged after the system next reports</li>
+<li>Track the work in your ITSM ticket; CloudIQ has no alert owner or notes field in the paper</li>
 </ol>
 <h2 id="create-a-custom-capacity-report">Create a Custom Capacity Report<a class="headerlink" href="#create-a-custom-capacity-report" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Navigate to <strong>CloudIQ → Capacity</strong></li>
-<li>Use the system selector to choose which storage systems to include in the report</li>
-<li>Apply any desired filters (site, model, tier)</li>
-<li>To export on demand: click <strong>Export</strong> and select CSV format — download the file for use in external reporting tools</li>
-<li>To schedule a recurring report: click <strong>Schedule Report</strong> → set frequency (daily, weekly, monthly) → enter email recipients → save</li>
-<li>Confirm delivery by checking the specified email inbox after the first scheduled run</li>
+<li>For a one-off export: go to <strong>Monitor &gt; Infrastructure</strong>, choose <strong>Capacity</strong> in the drop-down, filter the systems, and select the <strong>Export CSV</strong> icon (top right)</li>
+<li>For a report you can keep and schedule: go to <strong>Reports &gt; Create/View My Reports</strong> (the Report Browser) and add a table or line chart with the capacity data you need</li>
+<li>Export the report as PDF or CSV, or schedule it to be emailed to a list of recipients (Dell white paper H15691)</li>
+<li>Confirm delivery by checking the inbox after the first scheduled run</li>
 </ol>
-<h2 id="configure-threshold-based-notifications">Configure Threshold-Based Notifications<a class="headerlink" href="#configure-threshold-based-notifications" title="Permanent link">&para;</a></h2>
-<ol>
-<li>Navigate to <strong>Admin &gt; Settings &gt; Notifications</strong></li>
-<li>Click <strong>Add Rule</strong> and select the notification type (e.g. capacity threshold)</li>
-<li>Set the threshold value (e.g. pool capacity used &gt; 80%)</li>
-<li>Select the scope: all systems, a specific site, or individual systems</li>
-<li>Configure email recipients for the notification</li>
-<li>Save the rule, then click <strong>Test</strong> to send a test notification and confirm delivery</li>
-<li>Verify the rule appears in the active notifications list</li>
-</ol>
+<h2 id="capacity-and-health-notifications">Capacity and Health Notifications<a class="headerlink" href="#capacity-and-health-notifications" title="Permanent link">&para;</a></h2>
+<p>CloudIQ has no threshold rules to create. Each user subscribes to health change and other notifications in <strong>Admin &gt; Settings &gt; Notifications</strong> (daily or weekly digest, emails per day, health impact level), and CloudIQ predicts time to full on the <strong>Capacity Approaching Full</strong> tile on the Home page (Dell white paper H15691). For a team channel, add a webhook on the <strong>Integrations</strong> page.</p>
 <h2 id="review-performance-anomaly">Review Performance Anomaly<a class="headerlink" href="#review-performance-anomaly" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Navigate to <strong>CloudIQ → Performance</strong> and locate the anomaly (flagged automatically by CloudIQ ML)</li>
+<li>Go to <strong>Monitor &gt; Infrastructure</strong>, choose <strong>Performance</strong> in the drop-down, and open the system. CloudIQ marks performance anomalies on its system and pool performance charts</li>
 <li>Click the anomaly to open the detail view — review the contributing metrics (latency, IOPS, bandwidth) and the time range</li>
 <li>Correlate the anomaly start time with any change activity recorded in the ITSM change log</li>
-<li>If the anomaly aligns with a known change or maintenance window, add a note and <strong>Dismiss</strong> the anomaly</li>
+<li>If the anomaly matches a known change or maintenance window, record that in the ITSM ticket</li>
 <li>If the anomaly is unexplained, drill into the affected volumes or hosts for further investigation and open a Dell support case if needed</li>
 <li>Document the outcome in the ITSM ticket</li>
 </ol>
-<h2 id="request-proactive-recommendation-implementation">Request Proactive Recommendation Implementation<a class="headerlink" href="#request-proactive-recommendation-implementation" title="Permanent link">&para;</a></h2>
+<h2 id="act-on-a-health-issue">Act on a Health Issue<a class="headerlink" href="#act-on-a-health-issue" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Navigate to <strong>CloudIQ → Recommendations</strong></li>
-<li>Review the list of active recommendations — each includes a description, impact assessment, and affected systems</li>
-<li>Select the recommendation and click <strong>View Details</strong> to review the full impact and any prerequisites</li>
-<li>For self-service actions (e.g. configuration tuning): follow the embedded steps and implement within an approved change window</li>
-<li>For actions requiring Dell support (e.g. firmware update, hardware replacement): click <strong>Schedule with Dell</strong> — this opens a Dell support engagement</li>
-<li>After implementation, confirm the recommendation is marked as resolved in CloudIQ</li>
+<li>Go to <strong>Monitor &gt; Health Issues</strong> (grouped by system, or not grouped)</li>
+<li>Select the <strong>Details</strong> icon on the issue to see the recommended remediation (Dell white paper H15691)</li>
+<li>Plan the fix and do it in an approved change window</li>
+<li>If you need Dell, open a service request through Dell support. Open requests are listed on the <strong>Service Requests</strong> page under Monitor</li>
+<li>After the fix, check that the issue is no longer listed and the system's health score has recovered</li>
 </ol>
 <h2 id="export-system-inventory-report">Export System Inventory Report<a class="headerlink" href="#export-system-inventory-report" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Navigate to <strong>CloudIQ → Inventory</strong></li>
-<li>Select the systems to include (or leave unfiltered for all managed systems)</li>
-<li>Click <strong>Export</strong> and select CSV format</li>
-<li>The downloaded file includes model, serial number, firmware version, site, and management IP for each managed system</li>
+<li>Go to <strong>Monitor &gt; Infrastructure</strong> and choose <strong>Inventory</strong> in the drop-down</li>
+<li>Filter the systems if needed (or leave unfiltered for all)</li>
+<li>Select the <strong>Export CSV</strong> icon (top right). The view shows system code version, location, site and contract status (Dell white paper H15691)</li>
 <li>Use the CSV for asset audits, CMDB updates, or capacity planning reviews</li>
 </ol>
 <hr />
@@ -9392,7 +9380,7 @@ CloudIQ operational procedures: scheduling maintenance windows to suppress alert
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 3, 2026 02:49:08 UTC"><span class="timeago" datetime="2026-12-03T02:49:08+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 3, 2026 02:49:08 UTC">2026-12-03</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 3, 2026 03:24:34 UTC"><span class="timeago" datetime="2026-12-03T03:24:34+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 3, 2026 03:24:34 UTC">2026-12-03</span>
   </span>
 
     
