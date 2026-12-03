@@ -15,21 +15,19 @@ Integrations reference covering Connectivity and Integration Points, Secure Conn
 
 ## Email Notifications
 
-CloudIQ sends alert notifications directly from Dell's mail infrastructure — no on-premises SMTP relay is required. Configure notification recipients in the CloudIQ portal under **Settings > Notifications > Email**.
-
-- Add recipient email addresses per notification rule.
-- Scope rules by system, severity (CRITICAL, WARNING, INFO), or CloudIQ tag.
-- Test the notification configuration using the **Send Test** button in the notification rule.
+CloudIQ sends alert notifications directly from Dell's mail infrastructure — no on-premises SMTP relay is required. Email notifications are set **per user** in **Admin > Settings > Notifications**: each person subscribes to event types (health change, job status change, cybersecurity risk, ransomware incident), picks a daily or weekly digest and can limit emails per day. The **Sites and Systems** filter (Admin > Settings) limits which systems they hear about. There are no shared notification rules with recipient lists (Dell white paper H15691). For a team channel, use a webhook.
 
 ## Webhook Notifications
 
-CloudIQ supports outbound webhook delivery for CRITICAL alerts, enabling integration with Slack, Microsoft Teams, ServiceNow, or any HTTP endpoint that accepts a JSON POST.
+Webhooks push events to tools such as ServiceNow and Slack. The event types are Health Issue Change, Cybersecurity
+Ransomware Incident, Cybersecurity Misconfiguration Issue, Cybersecurity Configuration and Cybersecurity System Risk
+Score Change (Dell white paper H15691).
 
-Configure under **Settings > Notifications > Webhook**:
+Configure them on the **Integrations** page (Admin menu; DevOps or Cybersecurity DevOps role):
 
-- **Endpoint URL**: the Slack incoming webhook URL, Teams connector URL, or ServiceNow REST API URL.
-- **Method**: POST
-- **Payload format**: CloudIQ sends a JSON body containing alert severity, system name, description, and timestamp.
+- **Event Type**, **Name**, **Payload URL** (where the POST goes), **Secret** and **Server Authentication**.
+- The secret signs the payload: the signature is sent in a header, and the receiver checks it with its own copy of the secret.
+- **Test Webhook** sends a test with a NULL payload. Deliveries are listed on the Integrations page, with a **Redeliver** button.
 
 ## REST API Integration
 
@@ -47,10 +45,10 @@ Common integration patterns:
 CloudIQ can automatically create ServiceNow incidents for CRITICAL alerts via the webhook notification feature. Configure as follows:
 
 1. In ServiceNow, create or identify an **Inbound REST API** endpoint or a scripted REST API that accepts a JSON POST and creates an incident.
-2. In CloudIQ under **Settings > Notifications > Webhook**, add a new webhook with the ServiceNow REST API endpoint URL and any required authentication headers (e.g., Basic auth or OAuth token as a custom header).
-3. Set the notification filter to **CRITICAL** severity to avoid flooding the ITSM tool with low-priority alerts.
+2. In CloudIQ, on the **Integrations** page, add a webhook with the ServiceNow endpoint as the Payload URL, and a Secret.
+3. Choose the event type (for example Health Issue Change) and the systems to send.
 4. Map the CloudIQ JSON payload fields (system name, alert description, severity) to ServiceNow incident fields in the ServiceNow scripted REST handler.
-5. Test by triggering a test notification from CloudIQ and confirming the incident appears in ServiceNow.
+5. Click **Test Webhook** (it sends a NULL payload), then check the delivery on the Integrations page.
 
 For production environments, use a ServiceNow integration user with the minimum required roles (`itil` for incident creation) rather than a shared admin account.
 
@@ -76,7 +74,6 @@ All Dell storage and server platforms are registered in the SCG and data flows a
 The Dell CloudIQ management pack for Aria Operations pulls health score and alert data into vROps for correlated VMware + Dell storage dashboards.
 
 Aria Operations > Admin > Solutions > Dell CloudIQ Management Pack
-- CloudIQ API URL: https://api.cloudiq.dell.com
 - Client ID / Secret: stored in Aria Operations credential store
 - Collection interval: 15 minutes
 
@@ -85,11 +82,11 @@ Aria Operations > Admin > Solutions > Dell CloudIQ Management Pack
 | Integration | Method | Purpose |
 |---|---|---|
 | PowerMax / PowerStore / PowerScale / Unity / DD | SCG telemetry (native) | Health, capacity, and performance data |
-| ServiceNow | Webhook from CloudIQ alert rules | Auto-ticket on CRITICAL alerts |
+| ServiceNow | Webhook (Health Issue Change events) | Auto-ticket on CRITICAL alerts |
 | Slack / Teams | Webhook notification | Real-time alert notifications to ops channel |
 | Splunk / Grafana | CloudIQ REST API poller | Fleet health and capacity dashboards |
 | Aria Operations | CloudIQ management pack | VMware + Dell storage correlation |
-| Email | CloudIQ notification rules | WARNING alert distribution to team |
+| Email | Per-user subscriptions (**Admin > Settings > Notifications**) | Event emails or a daily/weekly digest to each subscribed user |
 
 ---
 

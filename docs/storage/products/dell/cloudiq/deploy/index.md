@@ -131,21 +131,20 @@ The SCG is the on-premises component that collects telemetry from storage system
 
 ## Configure Alert Notifications
 
-1. In the CloudIQ portal, navigate to **Settings → Notifications**.
-2. Click **Add Notification Rule**.
-3. Configure the rule:
-   - **Name:** descriptive name (e.g. `Critical Storage Alerts - Ops Team`)
-   - **Trigger:** select alert severity (Critical, Warning, or both)
-   - **Resource scope:** all infrastructure, or filter to specific arrays or sites
-   - **Notification channel:** email addresses or webhook URL
-4. Click **Save**.
-5. Test the rule by clicking **Send Test Notification** — confirm the test email or webhook payload is received.
+Email notifications are set **per user**: each person subscribes to the events they want. There are no shared
+notification rules with distribution lists (Dell white paper H15691).
 
-**Recommended rules to create:**
+1. In the CloudIQ portal, go to **Admin > Settings > Notifications**.
+2. Subscribe to the event types you need: health change, job status change, cybersecurity risk and ransomware
+   incident notifications.
+3. Choose a daily or weekly email digest, and set a limit on emails per day if needed.
+4. Set the health issue impact you want to hear about. By default you are notified about issues that lower system
+   health by 30 points or more.
+5. Limit which systems you get notifications for in **Admin > Settings > Sites and Systems** (by system, site or
+   product). This filter also applies to the UI, the mobile app and webhooks.
 
-- Critical alerts to on-call distribution list
-- Warning alerts to storage team distribution list
-- Capacity threshold alerts (e.g. >80% used) to capacity planning team
+To send events to a team tool (ServiceNow, Slack and others), use a webhook on the **Integrations** page instead. See
+[Integrations](../architecture/integrations.md).
 
 ---
 
@@ -218,7 +217,7 @@ Run through the following checks to confirm the deployment is functioning correc
 
 **Alerts:**
 
-- At least one test notification has been sent and received for each notification rule
+- Everyone who needs alerts has subscribed in **Admin > Settings > Notifications**, and each webhook has passed **Test Webhook**
 - Review **CloudIQ → Alerts** to confirm open issues are visible and match what is expected for the environment
 
 **Ongoing:**

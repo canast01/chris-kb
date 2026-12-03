@@ -15,7 +15,7 @@ CloudIQ: Capacity Forecasting and Pool Utilisation reference covering Capacity F
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
+- **Access:** a Dell AIOps (CloudIQ) account with the Admin or Standard role, which every user needs to sign in. Webhooks and REST API keys on the **Integrations** page also need the DevOps role (Dell white paper H15691)
 - **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
 - **Dependencies:** no active upgrades or migrations on the same infrastructure
 - **Logging:** capture command output — paste into the change record on completion
@@ -24,16 +24,9 @@ CloudIQ: Capacity Forecasting and Pool Utilisation reference covering Capacity F
 
 ## Threshold Alerts for Capacity
 
-Configure capacity threshold alerts so the team is notified before pools reach critical levels.
+CloudIQ doesn't have capacity threshold settings to configure. It predicts when pools, clusters, file systems, appliances and subscriptions will run out of space and shows them on the **Capacity Approaching Full** tile as: Imminent (within 24 hours), Full, Within a week, Within a month or Within a quarter (Dell white paper H15691). Imminent is supported for Unity XT, PowerFlex, PowerVault ME, PowerMax/VMAX, PowerStore, PowerScale and VxRail.
 
-Navigation: **CloudIQ > Settings > Notifications > Capacity Thresholds**
-
-| Threshold Type | Recommended Value | Alert Severity |
-|---|---|---|
-| Pool utilisation | 75% | Minor |
-| Pool utilisation | 85% | Major |
-| Days until full | 30 days | Major |
-| Days until full | 7 days | Critical |
+Capacity problems also show as health issues, so users who subscribe to health change notifications in **Admin > Settings > Notifications** hear about them. If your team wants its own levels (for example act at 75% used), record them as team policy and check the tile in the daily review; CloudIQ won't alert on them.
 
 ## Common Capacity Issues
 

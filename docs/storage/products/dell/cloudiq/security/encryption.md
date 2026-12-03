@@ -28,7 +28,7 @@ CloudIQ telemetry does not include: file names, directory paths, user credential
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
+- **Access:** a Dell AIOps (CloudIQ) account with the Admin or Standard role, which every user needs to sign in. Webhooks and REST API keys on the **Integrations** page also need the DevOps role (Dell white paper H15691)
 - **Change management:** security changes require CAB approval in most environments
 - **Rollback plan:** document current state before any security control change
 - **Testing:** validate in a non-production environment first where possible

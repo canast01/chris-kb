@@ -52,7 +52,7 @@ portal -> resolution
 | Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
 |---|---|---|---|---|
 | `Login failed` to cloudiq.dell.com | N/A | SSO provider (Dell SSO) unavailable | Check `status.dell.com`; try alternate browser; clear cookies | N/A |
-| Alert emails not arriving | N/A | Notification rule disabled or email filter | Check CloudIQ → Notification Rules; verify email not in spam | N/A |
+| Alert emails not arriving | N/A | Not subscribed, digest mode, per-day email limit or spam filter | Check your subscriptions in **Admin > Settings > Notifications**; check the spam folder | N/A |
 
 ## See also
 

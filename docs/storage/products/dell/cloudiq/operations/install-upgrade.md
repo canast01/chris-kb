@@ -19,7 +19,7 @@ Install & Upgrade reference covering Platform Updates, API Token Management, Sec
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
+- **Access:** a Dell AIOps (CloudIQ) account with the Admin or Standard role, which every user needs to sign in. Webhooks and REST API keys on the **Integrations** page also need the DevOps role (Dell white paper H15691)
 - **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
 - **Dependencies:** no active upgrades or migrations on the same infrastructure
 - **Logging:** capture command output — paste into the change record on completion
@@ -34,16 +34,16 @@ Because CloudIQ is always current, lifecycle management focuses on the component
 
 ## API Token Management
 
-CloudIQ REST API access uses OAuth2 client credentials (client ID and client secret). Client secrets have a configurable maximum validity and must be rotated before expiry to avoid automation outages.
+CloudIQ REST API access uses OAuth2 client credentials (client ID and client secret). The client credentials are valid for one year and the access token for one hour (Dell white paper H15691). Replace the credentials before they expire to avoid automation outages.
 
 | Token Type | Max Validity | Recommended Rotation Schedule |
 |---|---|---|
-| Client Secret (API credential) | Up to 2 years (configurable at creation) | Every 90 days |
+| Client Secret (API credential) | 1 year | Every 90 days |
 | Access Token (bearer) | 1 hour | Fetched per session by automation; not stored |
 
 Rotation process:
 
-1. Create a new client credential pair in CloudIQ under **Settings > API Access**.
+1. Create a new client credential pair in CloudIQ under **Admin > Integrations** (API tab).
 2. Update all automation scripts and vaults with the new client ID and secret.
 3. Validate that scripts authenticate successfully using the new credential.
 4. Delete the old client credential from CloudIQ.
@@ -108,7 +108,7 @@ The SCG has its own version lifecycle and must be kept current for compatibility
 CloudIQ REST API tokens use OAuth2 client credentials. Tokens should be rotated annually.
 
 Rotation procedure:
-1. CloudIQ portal > Settings > API Clients > [Client] > Rotate Secret
+1. **Admin > Integrations** (API tab)
 2. Update the new client_secret in the team secrets manager
 3. Redeploy or restart any automation scripts that use the old secret
 4. Verify API scripts return HTTP 200 after rotation

@@ -8,35 +8,10 @@ tags:
 *Applies to: Dell CloudIQ*
 ![Dell CloudIQ Backup and Restore](../../../../../assets/storage-dell-cloudiq-operations-backup-restore.svg)
 
-```bash
-# Verify your secrets vault has the following stored per API client:
-# - Client ID (shown on the API Access page)
-# - Client Secret (copy at creation time only)
-# - Date created
-# - Date of next scheduled rotation
-# - Associated integrations (e.g., "Splunk poller", "Ansible pre-check")
+The REST API is **read-only**: it reads inventory, configuration, performance and capacity data. It uses OAuth2. A user with the DevOps role creates an API key on the **Integrations** page (Admin menu) and selects **View Key** to get the Client ID and Client Secret. These are exchanged for an access token that lasts one hour; the client credentials last one year (Dell white paper H15691). Store the secret in a vault, not in scripts.
 
-# Verify that a stored secret is still valid
-CLIENT_ID="<stored-client-id>"
-CLIENT_SECRET="<stored-client-secret>"
+The endpoint paths and fields that were here aren't in Dell's documents used for this page. Take them from Dell's API reference: https://developer.dell.com/apis/products/analytics/cloudiq.
 
-curl -s -X POST "https://cloudiq.apis.dell.com/auth/oauth/v2/token" \
-  -H "Content-Type: application/x-www-form-urlencoded" \
-  -d "grant_type=client_credentials&client_id=${CLIENT_ID}&client_secret=${CLIENT_SECRET}" \
-  | python3 -c "import sys,json; d=json.load(sys.stdin); print('OK' if 'access_token' in d else 'FAIL')"
-```
-
-
-```text title="Expected output"
-OK
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (6) Could not resolve host: cloudiq.apis.dell.com` | Verify network connectivity and DNS resolution; check if your firewall or proxy is blocking access to Dell's API endpoint. |
-    | `FAIL` | Confirm the CLIENT_ID and CLIENT_SECRET values are correct and have not expired; regenerate credentials from the Dell CloudIQ API Access page if necessary. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
 ```bash
 # Export audit log via CloudIQ portal
 # Admin > Audit Log > Export as CSV
@@ -60,81 +35,11 @@ OK
 # Veeam → Jobs → Backup Job → Add SCG VM
 # Recommended: daily backup; retain 7 days of restore points
 ```
-```bash
-# Create a new notification rule via REST API (example: email rule for CRITICAL alerts)
-curl -s -X POST "${BASE}/notification-rules" \
-  -H "Authorization: Bearer ${TOKEN}" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "name": "storage-ops-critical-email",
-    "severity": ["CRITICAL"],
-    "notification_type": "EMAIL",
-    "recipients": ["storage-ops@corp.example.com"],
-    "enabled": true
-  }' | python3 -m json.tool
+Email notifications are set per user in **Admin > Settings > Notifications**: subscribe to event types, choose a daily or weekly digest, and limit emails per day. Webhooks are set on the **Integrations** page. The REST API is read-only and can't create notification rules.
 
-# Create webhook notification rule for ServiceNow
-curl -s -X POST "${BASE}/notification-rules" \
-  -H "Authorization: Bearer ${TOKEN}" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "name": "servicenow-incident-critical",
-    "severity": ["CRITICAL"],
-    "notification_type": "WEBHOOK",
-    "webhook_url": "https://your-instance.service-now.com/api/now/table/incident",
-    "enabled": true
-  }' | python3 -m json.tool
-
-# Send a test notification to validate
-curl -s -X POST "${BASE}/notification-rules/<rule-id>/test" \
-  -H "Authorization: Bearer ${TOKEN}"
-```
-
-
-```text title="Expected output"
-{
-  "id": "rule-5f8c2a1b-9e4d-47c3-b2f1-3d7a8c9e0f5a",
-  "name": "storage-ops-critical-email",
-  "severity": [
-    "CRITICAL"
-  ],
-  "notification_type": "EMAIL",
-  "recipients": [
-    "storage-ops@corp.example.com"
-  ],
-  "enabled": true,
-  "created_at": "2024-01-15T14:32:18Z",
-  "updated_at": "2024-01-15T14:32:18Z"
-}
-{
-  "id": "rule-7d3e9f2c-1a5b-48d9-a6e2-4c8b1f3d7e9a",
-  "name": "servicenow-incident-critical",
-  "severity": [
-    "CRITICAL"
-  ],
-  "notification_type": "WEBHOOK",
-  "webhook_url": "https://your-instance.service-now.com/api/now/table/incident",
-  "enabled": true,
-  "created_at": "2024-01-15T14:32:25Z",
-  "updated_at": "2024-01-15T14:32:25Z"
-}
-{
-  "status": "success",
-  "message": "Test notification sent successfully",
-  "rule_id": "rule-5f8c2a1b-9e4d-47c3-b2f1-3d7a8c9e0f5a",
-  "timestamp": "2024-01-15T14:32:31Z"
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (7) Failed to connect to cloudiq.example.com port 443: Connection refused` | Verify the BASE URL is correct and the CloudIQ API endpoint is reachable with `curl -I ${BASE}/notification-rules`. |
-    | `{"error": "Unauthorized", "code": 401}` | Ensure the TOKEN variable is set correctly and has not expired by re-authenticating with your CloudIQ credentials. |
-    | `{"error": "Invalid webhook URL", "code": 400}` | Confirm the webhook_url is accessible and the ServiceNow instance credentials/permissions allow API writes from the CloudIQ server. |
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
+- **Access:** a Dell AIOps (CloudIQ) account with the Admin or Standard role, which every user needs to sign in. Webhooks and REST API keys on the **Integrations** page also need the DevOps role (Dell white paper H15691)
 - **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
 - **Dependencies:** no active upgrades or migrations on the same infrastructure
 - **Logging:** capture command output — paste into the change record on completion

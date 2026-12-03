@@ -19,17 +19,24 @@ CloudIQ role-based access control — user management, RBAC configuration, and a
 
 CloudIQ provides role-based access control to limit what each user can view and modify.
 
-| Role | Permissions |
+| Role | What it gives |
 |---|---|
-| CloudIQ Admin | Full access: manage users, roles, notification rules, API credentials, and all system data |
-| System Admin | Manage and view assigned systems; cannot manage users or global settings |
-| Viewer | Read-only access to dashboards, health scores, capacity, and alerts; cannot modify settings or acknowledge alerts |
+| Admin | Administration, including Identity Management. Company Administrators get it automatically unless SSO Groups are enabled |
+| Standard | Standard access. Other users get it automatically unless SSO Groups are enabled |
+| DevOps | The Integrations page: webhooks and REST API credentials |
+| Cybersecurity Admin, DevOps, Operator, Viewer | Cybersecurity features, from managing policies (Admin) to view-only (Viewer) |
+| Resource Operator | Remote management of PowerEdge servers |
+| Advisor | Given to invited advisors; not managed in CloudIQ |
+| APM Admin, APM Viewer | APM (Instana) access |
 
-Assign roles under **Settings > Users**. Apply the principle of least privilege — most operational users should be Viewer or System Admin; CloudIQ Admin should be restricted to a small number of named individuals.
+A user needs the Admin or the Standard role to use CloudIQ at all. Admins must assign themselves any extra role they
+need (Dell white paper H15691).
+
+Assign roles to SSO groups in **Admin > Identity Management** (Manage Assignments). Give the DevOps and Cybersecurity roles only to the people who need them.
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
+- **Access:** a Dell AIOps (CloudIQ) account with the Admin or Standard role, which every user needs to sign in. Webhooks and REST API keys on the **Integrations** page also need the DevOps role (Dell white paper H15691)
 - **Change management:** security changes require CAB approval in most environments
 - **Rollback plan:** document current state before any security control change
 - **Testing:** validate in a non-production environment first where possible

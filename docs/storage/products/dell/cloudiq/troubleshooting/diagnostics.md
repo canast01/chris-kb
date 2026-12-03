@@ -145,7 +145,6 @@ Testing HTTPS connectivity to CloudIQ endpoints...
   cloudiq.dell.com:443 ............................ Reachable
   esrs3.emc.com:443 ............................... Reachable
   telemetry.dell.com:443 .......................... Reachable
-  api.cloudiq.dell.com:443 ........................ Reachable
 All endpoints reachable. Configuration valid.
 
 *   Trying 143.166.84.52...
@@ -306,7 +305,7 @@ SCG Service: running (PID 3847)
 Connected Devices: 3/5
 Last Telemetry Upload: 2024-01-15 09:45:12 UTC
 === scg connectivity --test ===
-Testing connectivity to CloudIQ endpoint (api.cloudiq.dell.com)...
+Testing connectivity to CloudIQ...
 ✓ DNS resolution: OK
 ✓ TCP connection: OK
 ✗ TLS certificate validation: FAILED (untrusted CA)

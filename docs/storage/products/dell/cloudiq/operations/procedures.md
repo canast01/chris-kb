@@ -35,7 +35,7 @@ configure_thresholdbased_notificatio -> review_performance_anomaly
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
+- **Access:** a Dell AIOps (CloudIQ) account with the Admin or Standard role, which every user needs to sign in. Webhooks and REST API keys on the **Integrations** page also need the DevOps role (Dell white paper H15691)
 - **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
 - **Dependencies:** no active upgrades or migrations on the same infrastructure
 - **Logging:** capture command output — paste into the change record on completion
@@ -84,7 +84,7 @@ configure_thresholdbased_notificatio -> review_performance_anomaly
 
 ## Configure Threshold-Based Notifications
 
-1. Navigate to **CloudIQ → Settings → Notifications**
+1. Navigate to **Admin > Settings > Notifications**
 2. Click **Add Rule** and select the notification type (e.g. capacity threshold)
 3. Set the threshold value (e.g. pool capacity used > 80%)
 4. Select the scope: all systems, a specific site, or individual systems

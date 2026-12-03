@@ -19,13 +19,13 @@ Authentication reference covering API Authentication, Related Reference.
 
 CloudIQ uses Dell account-based authentication for portal access. Accounts are managed at [https://www.dell.com/account](https://www.dell.com/account).
 
-- **SSO/Federation**: CloudIQ supports identity federation via Azure AD and Okta. Configure federation under **Settings > Identity Provider** in the CloudIQ admin console. With federation enabled, users authenticate via your corporate IdP and CloudIQ accepts the SAML assertion.
+- **SSO/Federation**: in **Admin > Identity Management**, an administrator invites your identity provider (IdP) experts to become Dell Identity Admins, who federate Dell with your IdP. With single sign-on enabled you can use SSO groups that map CloudIQ roles to Active Directory groups (Dell white paper H15691).
 - **MFA**: Enforce multi-factor authentication on all Dell accounts that have access to CloudIQ. For federated accounts, MFA enforcement is managed by your IdP. For non-federated Dell accounts, enable MFA in **My Dell Account** settings.
 - **Session management**: CloudIQ sessions have a fixed idle timeout; users are required to re-authenticate after inactivity.
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
+- **Access:** a Dell AIOps (CloudIQ) account with the Admin or Standard role, which every user needs to sign in. Webhooks and REST API keys on the **Integrations** page also need the DevOps role (Dell white paper H15691)
 - **Change management:** security changes require CAB approval in most environments
 - **Rollback plan:** document current state before any security control change
 - **Testing:** validate in a non-production environment first where possible

@@ -140,9 +140,9 @@ Apply at minimum three tags per system: site, environment, and platform. This en
 - Deploy the Secure Connect Gateway virtual appliance per the Dell SCG Installation Guide before onboarding systems to CloudIQ
 - Register each Dell storage system to SCG from the system's management interface (Unisphere, SYMCLI) before the system will appear in CloudIQ
 - Confirm SCG → CloudIQ telemetry is flowing: all systems should appear in the CloudIQ dashboard within 30 minutes of SCG registration
-- Create a dedicated API client (`svc-cloudiq-monitoring`) in CloudIQ → Settings → API Access for all automation; do not use personal user accounts in scripts
+- Create a dedicated API client (`svc-cloudiq-monitoring`) in **Admin > Integrations** (API tab) for all automation; do not use personal user accounts in scripts
 - Apply tags to all systems at onboarding; do not leave systems untagged
-- Configure notification rules for CRITICAL and ERROR severity alerts at minimum — direct to a monitoring email list or webhook
+- Have each on-call engineer subscribe to health change notifications (email is per user, in **Admin > Settings > Notifications**), and send events to the team through a webhook
 - Set up a webhook to the ITSM system (ServiceNow or equivalent) for CRITICAL alerts to trigger automatic incident creation
 - Rotate API client secrets annually; maintain the secret in a secrets vault (not in plaintext scripts)
 
@@ -152,8 +152,8 @@ Apply at minimum three tags per system: site, environment, and platform. This en
 - [ ] All Dell storage systems registered to SCG and visible in CloudIQ dashboard
 - [ ] All systems tagged with site, environment, and platform tags
 - [ ] Health scores visible for all systems (no system showing "No Data" after 30 minutes)
-- [ ] Notification rules configured for CRITICAL alerts → email distribution list
-- [ ] Notification rules configured for CRITICAL alerts → ITSM webhook (ServiceNow or equivalent)
+- [ ] On-call engineers subscribed to health change notifications (per user)
+- [ ] Health Issue Change webhook to the ITSM tool (ServiceNow or equivalent) passed **Test Webhook**
 - [ ] API client created (`svc-cloudiq-monitoring`) with `client_id` and `client_secret` stored in secrets vault
 - [ ] API token generation tested: `curl` to auth endpoint returns a valid `access_token`
 - [ ] Capacity forecasting enabled and baseline trends visible (requires at least 7 days of telemetry)
@@ -183,7 +183,7 @@ Apply at minimum three tags per system: site, environment, and platform. This en
 | WARNING | Email — storage-ops distribution list | Review within 4 hours |
 | INFO | CloudIQ portal only | Review in daily checklist |
 
-Notification rules are configured in **CloudIQ portal > Settings > Notifications**. Each rule must be documented with the owner team and review date.
+CloudIQ has no shared notification rules: email is subscribed per user in **Admin > Settings > Notifications**, and webhooks are set on the **Integrations** page (Dell white paper H15691). Document which people and webhooks cover each row, with the owner team and review date.
 
 ## Capacity Warning Levels
 

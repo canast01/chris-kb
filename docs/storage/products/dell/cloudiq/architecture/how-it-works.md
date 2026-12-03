@@ -48,7 +48,7 @@ Dell CloudIQ is a cloud-native AIOps SaaS platform hosted by Dell. It receives t
 2. The SCG polls the registered systems for telemetry (capacity metrics, performance counters, hardware health) and forwards it to the Dell CloudIQ back-end over outbound HTTPS (port 443)
 3. CloudIQ ingests the telemetry, applies ML-based health scoring, and generates alerts when scores drop or anomalies are detected
 4. Users access results via the CloudIQ web dashboard or the REST API
-5. Notifications are sent via email or webhook based on configured notification rules
+5. Notifications go by email to users who subscribed, and to webhooks set on the Integrations page
 
 Health scores range from 0 to 100. *Dell AIOps: A Detailed Review* (H15691.13, September 2026) uses these ranges: **95–100 is Good, 71–94 is Fair and 0–70 is Poor**. A **gray score with a number** means there's a connection problem, so the score is uncertain. A blue dash means a new system doesn't have a score yet. A good score doesn't rule out a fault, so read the alerts and health issues too.
 
@@ -68,7 +68,7 @@ Health scores range from 0 to 100. *Dell AIOps: A Detailed Review* (H15691.13, S
 | Capability | Description |
 |---|---|
 | Health scoring | 0–100 score per system; ML-based anomaly detection flags degraded conditions |
-| Capacity forecasting | Trend-based projection of when systems will reach capacity thresholds |
+| Capacity forecasting | Predicts when pools, clusters, file systems and appliances will run out of space (Capacity Approaching Full) |
 | Proactive recommendations | AI-generated configuration and performance improvement suggestions |
 | Cross-platform visibility | Unified dashboard across all registered Dell systems |
 | API access | REST API for integrating CloudIQ data into ITSM and capacity planning tools |

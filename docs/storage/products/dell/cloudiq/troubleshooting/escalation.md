@@ -57,7 +57,7 @@ what_not_to_do -> resolution
 
 ## Before you begin
 
-- **Access:** Storage admin credentials on affected arrays; CloudIQ admin role (Settings access); Dell support portal account with entitlement to the affected systems
+- **Access:** Storage admin credentials on affected arrays; the CloudIQ Admin role (Admin menu, including the Audit Log); Dell support portal account with entitlement to the affected systems
 - **Gather first:** affected system name and serial number, time window of the data gap or error, and whether SCG shows connectivity to the affected array
 - **Status check:** check the Dell support portal status page before escalating — CloudIQ SaaS maintenance windows are announced there
 - **Scope:** confirm whether the issue affects one system, all systems in the org, or the CloudIQ platform globally (check other tenants if you have access)
@@ -84,7 +84,7 @@ what_not_to_do -> resolution
 | SCG connectivity to array | SCG web UI → Managed Systems | Array shows last contact < 5 min |
 | SCG disk space | SCG appliance: `df -h` | Root volume < 80% full |
 | SCG version current | SCG web UI → About | Version within last 2 releases |
-| API accessible | `curl -s https://cloudiq.dell.com/cloudiq/api/v1/systems -H "Authorization: Bearer <token>"` | HTTP 200 |
+| API accessible | A token request and one GET from Dell's API reference (https://developer.dell.com/apis/products/analytics/cloudiq) succeed | HTTP 200 |
 
 ---
 
@@ -244,74 +244,10 @@ Last Sync: 2025-01-15 14:35:22 UTC
     | `scg: command not found` | Verify the scg CLI tool is installed and in PATH by running `which scg`, or reinstall Secure Connect Gateway and open a new shell. |
 ### 4. Collect CloudIQ API diagnostics
 
-```bash
-# Get CloudIQ OAuth token (from CloudIQ Settings → API Keys)
-TOKEN="<your-api-key>"
+The REST API is **read-only**: it reads inventory, configuration, performance and capacity data. It uses OAuth2. A user with the DevOps role creates an API key on the **Integrations** page (Admin menu) and selects **View Key** to get the Client ID and Client Secret. These are exchanged for an access token that lasts one hour; the client credentials last one year (Dell white paper H15691). Store the secret in a vault, not in scripts.
 
-# List all systems in CloudIQ
-curl -s "https://cloudiq.dell.com/cloudiq/api/v1/systems" \
-  -H "Authorization: Bearer $TOKEN" \
-  -H "Accept: application/json" | python3 -m json.tool > /tmp/cloudiq-systems.json
+The endpoint paths and fields that were here aren't in Dell's documents used for this page. Take them from Dell's API reference: https://developer.dell.com/apis/products/analytics/cloudiq.
 
-# Get last ingestion time for a specific system
-SYSTEM_ID="<system-id-from-cloudiq-ui>"
-curl -s "https://cloudiq.dell.com/cloudiq/api/v1/systems/${SYSTEM_ID}" \
-  -H "Authorization: Bearer $TOKEN" | python3 -c "
-import sys, json
-data = json.load(sys.stdin)
-print(f'System: {data.get(\"system_name\")}')
-print(f'Type: {data.get(\"system_type\")}')
-print(f'Last telemetry: {data.get(\"last_seen_timestamp\")}')
-print(f'Health: {data.get(\"system_health_score\")}')
-"
-
-# If UI issue — browser console errors
-# F12 → Console tab → reload the page → Export Console as file
-```
-
-
-```text title="Expected output"
-{
-  "systems": [
-    {
-      "system_id": "sys-a1b2c3d4e5f6",
-      "system_name": "VMAX-Production-01",
-      "system_type": "VMAX",
-      "last_seen_timestamp": "2024-01-15T14:32:18Z",
-      "system_health_score": 92
-    },
-    {
-      "system_id": "sys-f6e5d4c3b2a1",
-      "system_name": "PowerFlex-Cluster-West",
-      "system_type": "PowerFlex",
-      "last_seen_timestamp": "2024-01-15T14:28:45Z",
-      "system_health_score": 87
-    },
-    {
-      "system_id": "sys-9x8y7z6w5v4u",
-      "system_name": "Unity-XT-DC2",
-      "system_type": "Unity",
-      "last_seen_timestamp": "2024-01-15T14:15:22Z",
-      "system_health_score": 95
-    }
-  ],
-  "page_info": {
-    "total_systems": 12,
-    "returned": 3
-  }
-}
-System: VMAX-Production-01
-Type: VMAX
-Last telemetry: 2024-01-15T14:32:18Z
-Health: 92
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"error": "Unauthorized", "code": 401}` | Verify your API token is valid and not expired by regenerating it in CloudIQ Settings → API Keys. |
-    | `curl: (7) Failed to connect to cloudiq.dell.com port 443: Connection refused` | Check your network connectivity and firewall rules; confirm CloudIQ API endpoint is accessible from your location. |
 ### 5. Write the timeline
 
 ```text
@@ -408,10 +344,6 @@ scg system list | grep -E "System Name|Status|Last Contact"
 
 # Check SCG disk space (low disk causes log collection failures)
 df -h /var/log
-
-# Test CloudIQ API endpoint reachability from SCG
-curl -s -o /dev/null -w "%{http_code} %{time_total}s\n" \
-  https://cloudiq.dell.com/cloudiq/api/v1/systems
 
 # Count recent errors in SCG application log
 grep -c "ERROR" /var/log/dsagw/application.log

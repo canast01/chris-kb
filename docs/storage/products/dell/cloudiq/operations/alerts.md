@@ -15,7 +15,7 @@ CloudIQ: Alert Types, Severity, and Notification Configuration reference coverin
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
+- **Access:** a Dell AIOps (CloudIQ) account with the Admin or Standard role, which every user needs to sign in. Webhooks and REST API keys on the **Integrations** page also need the DevOps role (Dell white paper H15691)
 - **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
 - **Dependencies:** no active upgrades or migrations on the same infrastructure
 - **Logging:** capture command output — paste into the change record on completion
@@ -27,10 +27,8 @@ CloudIQ: Alert Types, Severity, and Notification Configuration reference coverin
 | Issue | Likely Cause | Fix |
 |---|---|---|
 | No alerts appearing | System not registered or phone-home blocked | Check system connectivity and SRS/ESRS config |
-| Email notifications not received | Recipient not added or spam filter | Verify recipients in Settings > Notifications |
-| Alerts not clearing after fix | System has not reported resolved state | Wait for next telemetry cycle (up to 30 min) |
-| Duplicate alerts for same event | Multiple notification rules overlapping | Review and deduplicate notification rules |
-| Historical alerts missing | Retention limit reached | CloudIQ retains 90 days of alert history by default |
+| Email notifications not received | Not subscribed, a daily or weekly digest, the per-day email limit, or a spam filter | The user checks their own subscriptions in **Admin > Settings > Notifications** and their spam folder |
+| Alerts not clearing after fix | The system has not reported the resolved state yet | Alerts are cleared on the system itself, not in CloudIQ (Dell white paper H15691). Check the system, then wait for its next upload |
 
 ---
 
