@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Diagnosing Aria Suite Lifecycle upgrade failures, certificate errors, and product deployment issues.">
+        <meta name="description" content="Aria Suite Lifecycle troubleshooting: failed requests, log files and Broadcom's documented issues, from the 8.18 documentation.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Aria Suite Lifecycle — Troubleshooting", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/aria-suite-lifecycle/troubleshooting/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Diagnosing Aria Suite Lifecycle upgrade failures, certificate errors, and product deployment issues.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Aria Suite Lifecycle — Troubleshooting", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/aria-suite-lifecycle/troubleshooting/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Aria Suite Lifecycle troubleshooting: failed requests, log files and Broadcom's documented issues, from the 8.18 documentation.", "dateModified": "2026-12-09", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Aria Suite Lifecycle — Troubleshooting - Chris KB" />
-<meta property="og:description" content="Diagnosing Aria Suite Lifecycle upgrade failures, certificate errors, and product deployment issues." />
+<meta property="og:description" content="Aria Suite Lifecycle troubleshooting: failed requests, log files and Broadcom's documented issues, from the 8.18 documentation." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/aria-suite-lifecycle/troubleshooting/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/aria-suite-lifecycle/troubleshooting/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Aria Suite Lifecycle — Troubleshooting - Chris KB" />
-<meta property="twitter:description" content="Diagnosing Aria Suite Lifecycle upgrade failures, certificate errors, and product deployment issues." />
+<meta property="twitter:description" content="Aria Suite Lifecycle troubleshooting: failed requests, log files and Broadcom's documented issues, from the 8.18 documentation." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/aria-suite-lifecycle/troubleshooting/index.png" />
 </head>
   
@@ -1521,7 +1521,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Aria Suite Lifecycle — Release Notes
+    Aria Suite Lifecycle — Release Notes
   
 
     
@@ -2042,7 +2042,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Aria Suite Lifecycle — Known Issues and Error Codes
+    Aria Suite Lifecycle — Known Issues
   
 
     
@@ -8981,29 +8981,25 @@
 
 <h1 id="aria-suite-lifecycle-troubleshooting">Aria Suite Lifecycle — Troubleshooting<a class="headerlink" href="#aria-suite-lifecycle-troubleshooting" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Diagnosing Aria Suite Lifecycle upgrade failures, certificate errors, and product deployment issues.
+Troubleshooting VMware Aria Suite Lifecycle 8.18: reading the failed request, the engine and service-layer logs, and the problems Broadcom's guide documents.
 
-*Applies to: Aria LCM 8.x*
+*Applies to: VMware Aria Suite Lifecycle 8.18 (up to Patch 10)*
 </div>
-<p><img alt="Aria Suite Lifecycle — Troubleshooting" src="../../../../../assets/virtualization-vmware-aria-suite-lifecycle-troubleshooting-i.svg" /></p>
-<div class="kb-grid kb-grid-3">
 
-<a class="kb-card" href="common-issues/">
-  <strong>Common Issues</strong>
-  <span>Frequently seen problems and resolution steps.</span>
-</a>
-
-<a class="kb-card" href="diagnostics/">
-  <strong>Diagnostics</strong>
-  <span>Log locations, diagnostic commands, and data collection.</span>
-</a>
-
-<a class="kb-card" href="escalation/">
-  <strong>Escalation</strong>
-  <span>When and how to escalate to VMware support.</span>
-</a>
-
-</div>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<!-- b1-asl -->
+<p>Facts come from Broadcom's <strong>VMware Aria Suite Lifecycle 8.18</strong> documentation (<a href="https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-suite-lifecycle/vmware-aria-suite-lifecycle-8-18.pdf">PDF</a>). Nothing was run on a real system. Open the failed request in <strong>Requests</strong> first: it shows the step and error.</p>
+<p><img alt="Before you begin diagram: Failed request, Request details, vrlcm-server.log vrlcm-xserver.log, Common Issues, Broadcom Support" src="kroki-generated-7bdd1e82-ba5d-3476-adcf-3d2a75359a19.svg" /></p>
+<ul>
+<li><a href="common-issues/">Common Issues</a></li>
+<li><a href="diagnostics/">Diagnostics</a></li>
+<li><a href="known-issues/">Known Issues</a></li>
+<li><a href="escalation/">Escalation</a></li>
+</ul>
+<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
+<ul>
+<li>The request succeeds when retried, and the product is healthy</li>
+</ul>
 
 
 
@@ -9026,7 +9022,7 @@ Diagnosing Aria Suite Lifecycle upgrade failures, certificate errors, and produc
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 09:34:39 UTC"><span class="timeago" datetime="2026-12-09T09:34:39+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 09:34:39 UTC">2026-12-09</span>
   </span>
 
     

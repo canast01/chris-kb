@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Authentication reference covering Workspace ONE Access Integration, Active Directory Group Sync via VIDM, API Authentication, Local Accounts, Certificate...">
+        <meta name="description" content="Aria Suite Lifecycle authentication: admin@local, VMware Identity Manager users and appliance accounts, from Broadcom's 8.18 documentation.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Aria Suite Lifecycle — Authentication", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/aria-suite-lifecycle/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Authentication reference covering Workspace ONE Access Integration, Active Directory Group Sync via VIDM, API Authentication, Local Accounts, Certificate...", "dateModified": "2026-12-02", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Aria Suite Lifecycle — Authentication", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/aria-suite-lifecycle/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Aria Suite Lifecycle authentication: admin@local, VMware Identity Manager users and appliance accounts, from Broadcom's 8.18 documentation.", "dateModified": "2026-12-09", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Aria Suite Lifecycle — Authentication - Chris KB" />
-<meta property="og:description" content="Authentication reference covering Workspace ONE Access Integration, Active Directory Group Sync via VIDM, API Authentication, Local Accounts, Certificate..." />
+<meta property="og:description" content="Aria Suite Lifecycle authentication: admin@local, VMware Identity Manager users and appliance accounts, from Broadcom's 8.18 documentation." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/aria-suite-lifecycle/security/authentication.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/aria-suite-lifecycle/security/authentication/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Aria Suite Lifecycle — Authentication - Chris KB" />
-<meta property="twitter:description" content="Authentication reference covering Workspace ONE Access Integration, Active Directory Group Sync via VIDM, API Authentication, Local Accounts, Certificate..." />
+<meta property="twitter:description" content="Aria Suite Lifecycle authentication: admin@local, VMware Identity Manager users and appliance accounts, from Broadcom's 8.18 documentation." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/aria-suite-lifecycle/security/authentication.png" />
 </head>
   
@@ -1521,7 +1521,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Aria Suite Lifecycle — Release Notes
+    Aria Suite Lifecycle — Release Notes
   
 
     
@@ -1982,65 +1982,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#active-directory-group-sync-via-vidm" class="md-nav__link">
+  <a href="#accounts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Active Directory Group Sync via VIDM
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#api-authentication" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        API Authentication
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#local-accounts" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Local Accounts
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#certificate-trust-for-api-clients" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Certificate Trust for API Clients
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#session-and-token-policies" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Session and Token Policies
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#related-reference" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Related Reference
+        Accounts
       
     </span>
   </a>
@@ -9116,303 +9061,25 @@
 
 <h1 id="aria-suite-lifecycle-authentication">Aria Suite Lifecycle — Authentication<a class="headerlink" href="#aria-suite-lifecycle-authentication" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Authentication reference covering Workspace ONE Access Integration, Active Directory Group Sync via VIDM, API Authentication, Local Accounts, Certificate Trust for API Clients and 2 more sections.
+How people sign in to VMware Aria Suite Lifecycle 8.18: the built-in admin@local application administrator, and directory users through VMware Identity Manager once it's set up in the global environment.
 
-*Applies to: Aria LCM 8.x*
+*Applies to: VMware Aria Suite Lifecycle 8.18 (up to Patch 10)*
 </div>
-<p><img alt="Aria Suite Lifecycle — Authentication" src="../../../../../../assets/virtualization-vmware-aria-suite-lifecycle-security-authenti.svg" /></p>
-<p>LCM Authentication Architecture</p>
-<p>Provide:
-- VIDM FQDN (must be resolvable from LCM)
-- VIDM admin credentials
-- Accept the VIDM SSL certificate (or ensure it is trusted by the LCM appliance trust store)</p>
-<p>Verify VIDM connectivity from LCM:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/vidm-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ssh<span class="w"> </span>admin@lcm-prod-01.example.local
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>https://vidm.example.local/SAAS/API/1.0/REST/system/health
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Expected: {"status": "UP"}</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>admin@lcm-prod-01.example.local's password: 
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>{"status":"UP","timestamp":"2024-01-15T09:42:33.847Z","components":{"database":"UP","cache":"UP","messaging":"UP"},"version":"8.10.2"}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-<tr>
-<td><code>curl: (7) Failed to connect to vidm.example.local port 443: Connection refused</code></td>
-<td>Verify the vIDM hostname/IP is correct, the service is running (<code>systemctl status vidm</code>), and network connectivity exists from lcm-prod-01 to the vIDM appliance.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>After registration, the LCM login page shows a "Log In with Workspace ONE" button that redirects to VIDM for authentication.</p>
-<hr />
+
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<!-- b1-asl -->
+<p>Facts come from Broadcom's <strong>VMware Aria Suite Lifecycle 8.18</strong> documentation (<a href="https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-suite-lifecycle/vmware-aria-suite-lifecycle-8-18.pdf">PDF</a>). Nothing was run on a real system.</p>
+<p><img alt="Before you begin diagram: admin@local, Aria Suite Lifecycle, Directory users, VMware Identity Manager" src="kroki-generated-c90bbb0b-baaf-397f-8cb2-f8b87a4e4896.svg" /></p>
+<h2 id="accounts">Accounts<a class="headerlink" href="#accounts" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> vCenter Administrator role</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>admin@local</strong> is the built-in application administrator. It's the only account with every right in Identity and
+  Tenant Management and the only provider admin for tenants.</li>
+<li>Directory users sign in through <strong>VMware Identity Manager</strong> once it's deployed in the global environment.</li>
+<li>The appliance's own accounts are <strong>root</strong>, <strong>sshuser</strong> and the admin user; change their passwords through Lifecycle's
+  settings.</li>
 </ul>
+<p>API calls authenticate with the administrator's user name and password, according to the guide.</p>
 <hr />
-<h2 id="active-directory-group-sync-via-vidm">Active Directory Group Sync via VIDM<a class="headerlink" href="#active-directory-group-sync-via-vidm" title="Permanent link">&para;</a></h2>
-<p>LCM does not connect to AD directly. AD group membership is resolved through VIDM.</p>
-<p><strong>Configure AD connector in VIDM:</strong></p>
-<ol>
-<li>VIDM console → <strong>Catalog → Connectors</strong> → select the connector appliance</li>
-<li><strong>Add Directory</strong> → Active Directory over LDAP/LDAPS</li>
-<li>Provide:</li>
-<li>Domain controller FQDN (use LDAPS port 636 for production)</li>
-<li>Bind DN: <code>CN=svc-vidm,OU=Service Accounts,DC=corp,DC=local</code></li>
-<li>Bind password</li>
-<li>Base DN: <code>DC=corp,DC=local</code></li>
-<li>Sync scope: select specific OUs containing admin groups (avoid syncing the entire domain)</li>
-<li>Map user attributes: <code>sAMAccountName</code> → Username, <code>mail</code> → Email</li>
-<li>Schedule group sync: every 60 minutes</li>
-</ol>
-<p><strong>Map AD groups to LCM roles:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>LCM → Settings → Access Control → Add Role Assignment
-</code></pre></div>
-<table>
-<thead>
-<tr>
-<th>AD Group</th>
-<th>LCM Role</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>GG-LCM-Admins</code></td>
-<td>LCM Admin</td>
-</tr>
-<tr>
-<td><code>GG-LCM-Operators</code></td>
-<td>LCM Content Developer</td>
-</tr>
-<tr>
-<td><code>GG-LCM-Viewers</code></td>
-<td>Viewer</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="api-authentication">API Authentication<a class="headerlink" href="#api-authentication" title="Permanent link">&para;</a></h2>
-<p>Service accounts and automation scripts use the LCM REST API with token-based authentication.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/lcm-prod-01-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># Obtain a session token (token is valid for 30 minutes by default)</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nb">read</span><span class="w"> </span>-rsp<span class="w"> </span><span class="s1">'svc-lcm-api@local password: '</span><span class="w"> </span>PW<span class="p">;</span><span class="w"> </span><span class="nb">echo</span><span class="w">   </span><span class="c1"># typed, not saved in shell history or the command line</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="nv">TOKEN</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"https://lcm-prod-01.example.local/lcm/authz/api/v2/login"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span>--data<span class="w"> </span>@&lt;<span class="o">(</span><span class="nb">printf</span><span class="w"> </span><span class="s1">'{"username":"svc-lcm-api@local","password":"%s"}'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$PW</span><span class="s2">"</span><span class="k">)</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.token'</span><span class="o">)</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="nb">unset</span><span class="w"> </span>PW
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c1"># Use the token in subsequent calls</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">"x-xenon-auth-token: </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">  </span><span class="s2">"https://lcm-prod-01.example.local/lcm/lcmservice/api/v2/environments"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>{
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>  "documentSelfLink": "/lcm/lcmservice/api/v2/environments",
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>  "queryTimeMicros": 1234567,
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>  "pageSize": 100,
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>  "documentLinks": [
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    "/lcm/lcmservice/api/v2/environments/environment-prod-01",
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>    "/lcm/lcmservice/api/v2/environments/environment-prod-02",
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>    "/lcm/lcmservice/api/v2/environments/environment-staging-01"
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>  ],
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>  "documentCount": 3,
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>  "currentPageLink": "/lcm/lcmservice/api/v2/environments?pageSize=100",
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>  "nextPageLink": null
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-<tr>
-<td><code>jq: parse error: Cannot index null with string "token"</code></td>
-<td>Verify credentials are correct and the login endpoint is accessible; check response with <code>curl -s --cacert "$CA" ... | jq '.'</code> to see actual error message.</td>
-</tr>
-<tr>
-<td><code>curl: (7) Failed to connect to lcm-prod-01.example.local port 443: Connection refused</code></td>
-<td>Confirm the LCM hostname/IP is correct and the service is running with <code>curl -s --cacert "$CA" https://lcm-prod-01.example.local/lcm/health</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>For automation pipelines, store the service account password in a secrets manager (HashiCorp Vault, CyberArk) and retrieve it at runtime rather than hardcoding in scripts.</p>
-<hr />
-<h2 id="local-accounts">Local Accounts<a class="headerlink" href="#local-accounts" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Account</th>
-<th>Default Username</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>LCM Admin</td>
-<td><code>admin@local</code></td>
-<td>Web UI and API access — break-glass fallback</td>
-</tr>
-<tr>
-<td>Appliance SSH</td>
-<td><code>root</code></td>
-<td>OS-level shell — restrict to privileged users</td>
-</tr>
-<tr>
-<td>Appliance SSH (non-root)</td>
-<td><code>admin</code></td>
-<td>Limited shell — use for diagnostics</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Hardening local accounts:</strong></p>
-<ul>
-<li>Change the <code>admin@local</code> password immediately after deployment</li>
-<li>Disable or rotate <code>root</code> SSH access — prefer <code>admin</code> for routine access</li>
-<li>Do not share credentials — use named VIDM-backed accounts for day-to-day access</li>
-<li>Store break-glass passwords in an offline vault or privileged access workstation</li>
-</ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/lcm-prod-01-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="c1"># Change local admin password via API</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-X<span class="w"> </span>PATCH<span class="w"> </span>-H<span class="w"> </span><span class="s2">"x-xenon-auth-token: </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">  </span><span class="s2">"https://lcm-prod-01.example.local/lcm/authz/api/v2/user/password"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"oldPassword":"&lt;old&gt;","newPassword":"&lt;new&gt;"}'</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>{"documentSelfLink":"/core/authz/user/admin","documentKind":"com:vmware:lcm:authz:user:UserState","documentVersion":0,"documentUpdateTimeMicros":1702847392156000,"documentExpirationTimeMicros":0,"name":"admin","email":"admin@example.local","passwordLastChangedTime":1702847392156,"passwordExpirationTime":1735425792156,"locked":false}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-<tr>
-<td><code>{"errorCode":401,"message":"Invalid or expired authentication token"}</code></td>
-<td>Verify the <code>$TOKEN</code> variable is set correctly with <code>echo $TOKEN</code> and re-authenticate if expired.</td>
-</tr>
-<tr>
-<td><code>{"errorCode":400,"message":"oldPassword does not match current password"}</code></td>
-<td>Confirm the old password value in the JSON payload matches the current admin password exactly.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="certificate-trust-for-api-clients">Certificate Trust for API Clients<a class="headerlink" href="#certificate-trust-for-api-clients" title="Permanent link">&para;</a></h2>
-<p>LCM uses TLS for all API endpoints. Scripts connecting to LCM must either:</p>
-<ol>
-<li>Trust the LCM certificate CA (add CA to the OS trust store on the client)</li>
-<li>Use <code>-sk</code> (skip verify) for internal tooling only — not acceptable for production pipelines</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Add LCM CA to trust store (Linux/macOS) so scripts can omit -k</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>cp<span class="w"> </span>lcm-ca.crt<span class="w"> </span>/usr/local/share/ca-certificates/lcm-ca.crt
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>update-ca-certificates<span class="w">   </span><span class="c1"># Debian/Ubuntu</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># or</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>trust<span class="w"> </span>anchor<span class="w"> </span>lcm-ca.crt<span class="w">  </span><span class="c1"># RHEL/Fedora</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>cp: cannot create regular file '/usr/local/share/ca-certificates/lcm-ca.crt': Permission denied</code></td>
-<td>Run the command with <code>sudo</code> or as root user.</td>
-</tr>
-<tr>
-<td><code>update-ca-certificates: command not found</code></td>
-<td>Use <code>trust anchor lcm-ca.crt</code> instead if on RHEL/Fedora, or install <code>ca-certificates</code> package on Debian/Ubuntu.</td>
-</tr>
-<tr>
-<td><code>trust: command not found</code></td>
-<td>Install the <code>p11-kit</code> package which provides the <code>trust</code> utility, or use <code>update-ca-certificates</code> on Debian/Ubuntu systems.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="session-and-token-policies">Session and Token Policies<a class="headerlink" href="#session-and-token-policies" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Setting</th>
-<th>Value</th>
-<th>Location</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>API token lifetime</td>
-<td>30 minutes (default)</td>
-<td>LCM internal — not configurable via UI</td>
-</tr>
-<tr>
-<td>VIDM session timeout</td>
-<td>8 hours (configurable)</td>
-<td>VIDM console → Policies → Session Policies</td>
-</tr>
-<tr>
-<td>Failed login lockout</td>
-<td>5 attempts (VIDM default)</td>
-<td>VIDM console → Policies → Password Policies</td>
-</tr>
-<tr>
-<td>MFA enforcement</td>
-<td>Via VIDM access policies</td>
-<td>VIDM console → Policies → Access Policies</td>
-</tr>
-<tr>
-<td>---</td>
-<td></td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<h2 id="related-reference">Related Reference<a class="headerlink" href="#related-reference" title="Permanent link">&para;</a></h2>
-<ul>
-<li><a href="../../../../../../security/ldap-integration/">Standard LDAP Integration</a> — field reference, service account standards, TLS requirements, and connectivity testing</li>
-<li><a href="../../../../../../security/saml-configuration/">Standard SAML Configuration</a> — SP/IdP setup, Azure AD and Okta steps, attribute mapping, and security requirements</li>
-</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../access-control/">Aria Suite Lifecycle — Access Control</a></li>
@@ -9440,7 +9107,7 @@ Authentication reference covering Workspace ONE Access Integration, Active Direc
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 11:12:53 UTC"><span class="timeago" datetime="2026-12-02T11:12:53+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 11:12:53 UTC">2026-12-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 09:34:39 UTC"><span class="timeago" datetime="2026-12-09T09:34:39+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 09:34:39 UTC">2026-12-09</span>
   </span>
 
     

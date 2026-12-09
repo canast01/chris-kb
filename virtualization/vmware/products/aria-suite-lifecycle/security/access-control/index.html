@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Access Control reference covering Service Account for API Automation, Separation of Duties, Auditing Access.">
+        <meta name="description" content="Aria Suite Lifecycle access control: admin@local, LCM Cloud Admin and role assignment to VMware Identity Manager users, from Broadcom's 8.18 documentation.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Aria Suite Lifecycle — Access Control", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/aria-suite-lifecycle/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Access Control reference covering Service Account for API Automation, Separation of Duties, Auditing Access.", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Aria Suite Lifecycle — Access Control", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/aria-suite-lifecycle/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Aria Suite Lifecycle access control: admin@local, LCM Cloud Admin and role assignment to VMware Identity Manager users, from Broadcom's 8.18 documentation.", "dateModified": "2026-12-09", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Aria Suite Lifecycle — Access Control - Chris KB" />
-<meta property="og:description" content="Access Control reference covering Service Account for API Automation, Separation of Duties, Auditing Access." />
+<meta property="og:description" content="Aria Suite Lifecycle access control: admin@local, LCM Cloud Admin and role assignment to VMware Identity Manager users, from Broadcom's 8.18 documentation." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/aria-suite-lifecycle/security/access-control.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/aria-suite-lifecycle/security/access-control/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Aria Suite Lifecycle — Access Control - Chris KB" />
-<meta property="twitter:description" content="Access Control reference covering Service Account for API Automation, Separation of Duties, Auditing Access." />
+<meta property="twitter:description" content="Aria Suite Lifecycle access control: admin@local, LCM Cloud Admin and role assignment to VMware Identity Manager users, from Broadcom's 8.18 documentation." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/aria-suite-lifecycle/security/access-control.png" />
 </head>
   
@@ -1521,7 +1521,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Aria Suite Lifecycle — Release Notes
+    Aria Suite Lifecycle — Release Notes
   
 
     
@@ -1954,10 +1954,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#separation-of-duties" class="md-nav__link">
+  <a href="#roles" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Separation of Duties
+        Roles
       
     </span>
   </a>
@@ -1965,10 +1965,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#auditing-access" class="md-nav__link">
+  <a href="#good-practice" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Auditing Access
+        Good Practice
       
     </span>
   </a>
@@ -9072,150 +9072,29 @@
 
 <h1 id="aria-suite-lifecycle-access-control">Aria Suite Lifecycle — Access Control<a class="headerlink" href="#aria-suite-lifecycle-access-control" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Access Control reference covering Service Account for API Automation, Separation of Duties, Auditing Access.
+Access control in VMware Aria Suite Lifecycle 8.18: admin@local, the LCM Cloud Admin role, other roles given to VMware Identity Manager users, and limiting who can change products.
 
-*Applies to: Aria LCM 8.x*
+*Applies to: VMware Aria Suite Lifecycle 8.18 (up to Patch 10)*
 </div>
-<p><img alt="Aria Suite Lifecycle — Access Control" src="../../../../../../assets/virtualization-vmware-aria-suite-lifecycle-security-access-c.svg" /></p>
-<p>LCM RBAC — AD Groups → LCM Roles</p>
-<p>Assign the minimum role required for the automation task — use <code>LCM_CONTENT_DEVELOPER</code> for scripts that only query health; use <code>LCM_ADMIN</code> only for scripts that trigger upgrades or certificate replacements.</p>
-<hr />
+
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<!-- b1-asl -->
+<p>Facts come from Broadcom's <strong>VMware Aria Suite Lifecycle 8.18</strong> documentation (<a href="https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-suite-lifecycle/vmware-aria-suite-lifecycle-8-18.pdf">PDF</a>). Nothing was run on a real system.</p>
+<p><img alt="Before you begin diagram: vIDM user or group, Lifecycle role, Services they can use" src="kroki-generated-a63b21d8-d767-3157-be48-b0f7b5462a81.svg" /></p>
+<h2 id="roles">Roles<a class="headerlink" href="#roles" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> vCenter Administrator role</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>admin@local</strong> has all rights.</li>
+<li><strong>LCM Cloud Admin</strong> also has access to all settings in Identity and Tenant Management.</li>
+<li>Other roles can be given to VMware Identity Manager users in <strong>User Management</strong>; the guide's role list describes
+  what each allows.</li>
+</ul>
+<h2 id="good-practice">Good Practice<a class="headerlink" href="#good-practice" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Keep admin@local for break-glass use and store its password in a vault.</li>
+<li>Give named administrators roles through VMware Identity Manager groups.</li>
+<li>Review role assignments when people change jobs.</li>
 </ul>
 <hr />
-<h2 id="separation-of-duties">Separation of Duties<a class="headerlink" href="#separation-of-duties" title="Permanent link">&para;</a></h2>
-<p>Apply the principle of least privilege across team functions:</p>
-<table>
-<thead>
-<tr>
-<th>Function</th>
-<th>Required Role</th>
-<th>Team</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Deploy/upgrade Aria products</td>
-<td>LCM Admin</td>
-<td>Platform team lead</td>
-</tr>
-<tr>
-<td>Manage Locker certificates</td>
-<td>LCM Admin</td>
-<td>Platform team / PKI team</td>
-</tr>
-<tr>
-<td>Rotate Locker passwords</td>
-<td>LCM Admin</td>
-<td>Platform team</td>
-</tr>
-<tr>
-<td>View environment health</td>
-<td>Viewer</td>
-<td>Any team</td>
-</tr>
-<tr>
-<td>Extract/deploy content packs</td>
-<td>LCM Content Developer</td>
-<td>Operations team</td>
-</tr>
-<tr>
-<td>API health monitoring</td>
-<td>LCM Content Developer</td>
-<td>Monitoring team (service account)</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="auditing-access">Auditing Access<a class="headerlink" href="#auditing-access" title="Permanent link">&para;</a></h2>
-<p>LCM logs all write operations (deploy, upgrade, certificate import) to the application log. Parse for audit records:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># List all login events</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"login\|authenticated\|logout"</span><span class="w"> </span>/var/log/vmware/vrlcm/lcm-app.log<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>grep<span class="w"> </span>-v<span class="w"> </span><span class="s2">"health\|ping"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-100
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># List all Locker write operations (certificate/password imports and updates)</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"locker\|certificate\|password"</span><span class="w"> </span>/var/log/vmware/vrlcm/lcm-app.log<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"import\|update\|delete\|create"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-100
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># List all upgrade/deploy requests with user attribution</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"upgrade\|deploy\|install"</span><span class="w"> </span>/var/log/vmware/vrlcm/lcm-app.log<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"user\|request"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-100
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>2024-01-15T09:23:47.123Z INFO [AuthenticationManager] User 'admin@vsphere.local' authenticated successfully from 192.168.1.45
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>2024-01-15T09:24:12.456Z INFO [SessionManager] Login event for user 'svc-automation' - Session ID: a7f3e9c2-1b4d-4e8f-9a2c-5d6e7f8g9h0i
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>2024-01-15T09:45:33.789Z WARN [AuthenticationManager] Failed login attempt for user 'operator' from 192.168.1.102 - Invalid credentials
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>2024-01-15T10:12:05.234Z INFO [SessionManager] Logout event for user 'admin@vsphere.local' - Session duration: 1847 seconds
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>2024-01-15T10:33:22.567Z INFO [LockerService] Certificate import operation initiated by user 'admin@vsphere.local' - Cert ID: vmware-root-ca-2024
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>2024-01-15T10:33:45.891Z INFO [LockerService] Password update for credential 'vcenter-sso-bind' completed successfully
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>2024-01-15T10:34:12.123Z INFO [LockerService] Certificate delete operation for expired cert 'old-intermediate-ca' by user 'admin@vsphere.local'
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>2024-01-15T11:02:18.456Z INFO [DeploymentManager] Upgrade request submitted by user 'svc-automation' - Target version: 8.12.1, Request ID: req-2024-001847
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>2024-01-15T11:15:33.789Z INFO [DeploymentManager] Deploy operation for product 'vRealize Automation' initiated - User: 'admin@vsphere.local', Environment: production
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>2024-01-15T11:45:22.234Z INFO [InstallationService] Install request processed - Component: 'Identity Manager', User attribution: svc-automation, Status: in-progress
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>2024-01-15T12:03:11.567Z WARN [DeploymentManager] Upgrade rollback initiated for failed deployment req-2024-001847 by user 'admin@vsphere.local'
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>grep: /var/log/vmware/vrlcm/lcm-app.log: No such file or directory</code></td>
-<td>Verify the log file path is correct and the vRealize Lifecycle Manager service is running with <code>systemctl status vrlcm</code>.</td>
-</tr>
-<tr>
-<td><code>grep: (standard input): line 1234 is too long (exceeding 32767 bytes)</code></td>
-<td>Pipe the output through <code>sed 's/.\{32000\}/&amp;\n/g'</code> to handle extremely long log lines, or check for corrupted log entries.</td>
-</tr>
-<tr>
-<td><code>tail: cannot open '/var/log/vmware/vrlcm/lcm-app.log' for reading: Permission denied</code></td>
-<td>Run the command with <code>sudo</code> or ensure your user is in the appropriate group with <code>groups $USER</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>For formal audit trails, forward the LCM syslog to Aria Operations for Logs or a SIEM:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Configure syslog forwarding from LCM appliance</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># Edit /etc/rsyslog.d/lcm-remote.conf (create if not present)</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nb">echo</span><span class="w"> </span><span class="s1">'*.* @@vrli-prod-01.example.local:514'</span><span class="w"> </span>&gt;<span class="w"> </span>/etc/rsyslog.d/lcm-remote.conf
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>systemctl<span class="w"> </span>restart<span class="w"> </span>rsyslog
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Failed to restart service rsyslog: Unit rsyslog.service not found.</code></td>
-<td>Verify rsyslog is installed with <code>apt-get install rsyslog</code> or <code>yum install rsyslog</code> depending on your OS.</td>
-</tr>
-<tr>
-<td><code>Permission denied</code></td>
-<td>Run the commands with <code>sudo</code> or as root user since <code>/etc/rsyslog.d/</code> requires elevated privileges.</td>
-</tr>
-<tr>
-<td><code>Name or service not known</code></td>
-<td>Ensure the syslog server hostname <code>vrli-prod-01.example.local</code> is resolvable; test with <code>nslookup vrli-prod-01.example.local</code> or update <code>/etc/hosts</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../authentication/">Aria Suite Lifecycle — Authentication</a></li>
@@ -9243,7 +9122,7 @@ Access Control reference covering Service Account for API Automation, Separation
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 09:34:39 UTC"><span class="timeago" datetime="2026-12-09T09:34:39+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 09:34:39 UTC">2026-12-09</span>
   </span>
 
     
