@@ -1,63 +1,36 @@
 ---
+description: "Aria Automation scripts: APIs, source control, credential handling and safe shell checks, from Broadcom's 8.18 documentation."
 tags:
   - aria-automation
   - operations
   - vmware
 ---
-# Aria Automation — Scripts Reference
+# Aria Automation — Scripts
 
-*Applies to: VMware Aria 8.x*
-![Aria Automation — Scripts Reference](../../../../../assets/virtualization-vmware-aria-automation-operations-scripts.svg)
+<div class="kb-summary">
+Guidance for scripting VMware Aria Automation: use its REST APIs as documented for your version, keep cloud templates and pipelines in source control, keep credentials out of scripts, and run shell checks with commands from Broadcom's guide only.
 
-```powershell
-# Get-FailedDeployments.ps1
-# Returns all deployments that failed in the last 24 hours.
-
-param(
-    [Parameter(Mandatory)][string]$Server,
-    [Parameter(Mandatory)][string]$Username,
-    [Parameter(Mandatory)][SecureString]$Password
-)
-
-$PlainPass = [System.Runtime.InteropServices.Marshal]::PtrToStringAuto(
-    [System.Runtime.InteropServices.Marshal]::SecureStringToBSTR($Password)
-)
-
-# Authenticate
-$LoginBody = @{ username = $Username; password = $PlainPass } | ConvertTo-Json
-$TokenResponse = Invoke-RestMethod -Method POST `
-    -Uri "https://$Server/csp/gateway/am/api/login" `
-    -Body $LoginBody -ContentType "application/json"
-$Token = $TokenResponse.access_token
-
-$Headers = @{ Authorization = "Bearer $Token" }
-
-# Fetch deployments with status FAILED
-$Deployments = Invoke-RestMethod -Method GET `
-    -Uri "https://$Server/deployment/api/deployments?status=FAILED&`$top=100" `
-    -Headers $Headers
-
-$CutOff = (Get-Date).AddHours(-24)
-
-$Results = $Deployments.content | Where-Object {
-    [datetime]$_.lastUpdatedAt -ge $CutOff
-} | Select-Object name, id, status, lastUpdatedAt
-
-if ($Results) {
-    $Results | Format-Table -AutoSize
-} else {
-    Write-Host "No failed deployments in the last 24 hours."
-}
-```
+*Applies to: VMware Aria Automation 8.18 (8.18.0 and 8.18.1)*
+</div>
 
 ## Before you begin
 
-- **Access:** vCenter read-only minimum; Administrator role for remediation steps
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+<!-- b1-aau -->
+Facts come from Broadcom's **VMware Aria Automation 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-automation/vmware-aria-automation-8-18.pdf)). Nothing was run on a real system. Earlier versions of this page used vracli subcommands that don't exist; they've been removed.
 
----
+```mermaid
+flowchart LR
+    A["API calls<br/>(documented)"] --> B["Templates and<br/>pipelines in Git"] --> C["Shell checks:<br/>vracli status, kubectl"]
+```
+
+## Guidance
+
+- Use the API documentation for your version; don't guess endpoint paths.
+- Keep cloud templates and pipelines in source control; Assembler and Pipelines integrate with Git.
+- For appliance checks, script only documented commands such as `vracli status` and
+  `kubectl get pods --all-namespaces`.
+- Read credentials from a vault or prompt, never from the script or command line.
+- Treat errors, timeouts and empty results as UNKNOWN, not healthy.
 
 ---
 
@@ -65,9 +38,3 @@ if ($Results) {
 
 - [Aria Automation — CLI Reference](../cli-reference/)
 - [Aria Automation — Operational Procedures](../procedures/)
-
-## Verify
-
-- **Alarms:** vSphere Client → Home → Alarms — no new critical alarms after the operation
-- **Events:** monitor the vCenter Events view for the affected object for 5 minutes
-- **Health check:** run the morning health-check sequence for the affected product tier

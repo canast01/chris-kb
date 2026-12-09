@@ -1,97 +1,44 @@
 ---
+description: "How Aria Automation works: services, cloud accounts, cloud zones, projects, cloud templates, catalog and extensibility, from Broadcom's 8.18 documentation."
 tags:
   - architecture
   - aria-automation
   - vmware
-description: "How It Works reference covering Overview, Deployment Models, Cluster Topology, Cloud Account Types, Appliance Sizing and 2 more sections."
+
 ---
 # Aria Automation — How It Works
 
 <div class="kb-summary">
-How It Works reference covering Overview, Deployment Models, Cluster Topology, Cloud Account Types, Appliance Sizing and 2 more sections.
+How VMware Aria Automation works: cloud accounts connect endpoints, cloud zones and projects decide where and for whom resources are placed, cloud templates in Automation Assembler describe deployments, Service Broker publishes them in a catalog, and Orchestrator and ABX actions extend them.
 
-*Applies to: Aria Automation 8.x*
+*Applies to: VMware Aria Automation 8.18 (8.18.0 and 8.18.1)*
 </div>
-![Aria Automation — How It Works](../../../../../assets/virtualization-vmware-aria-automation-architecture-how-it-wo.svg)
 
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
+## Services
 
-actor "Developer" as DEV
-participant "Service Broker\n(catalog)" as SB
-participant "Assembler\n(blueprint)" as AB
-participant "Orchestrator\n(ABX / vRO)" as ORC
-participant "Cloud Account\n(vSphere / AWS / Azure)" as CA
-participant "IPAM / CMDB" as CMDB
+<!-- b1-aau -->
+Facts come from Broadcom's **VMware Aria Automation 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-automation/vmware-aria-automation-8-18.pdf)). Nothing was run on a real system.
 
-DEV -> SB: Request catalog item
-SB -> AB: Resolve blueprint version
-AB -> ORC: Execute extensibility action
-ORC -> CA: Provision infrastructure
-ORC -> CMDB: Update CMDB record
-CA --> ORC: Resource IDs
-ORC --> AB: Provisioning complete
-AB --> SB: Deployment created
-SB --> DEV: Access details
-@enduml
+```mermaid
+flowchart LR
+    CA["Cloud accounts"] --> CZ["Cloud zones"] --> P["Projects"] --> T["Cloud templates<br/>(Assembler)"] --> SB["Catalog<br/>(Service Broker)"] --> D["Deployments"]
+    X["Orchestrator, ABX"] -.-> D
 ```
 
-## Overview
-
-Aria Automation (formerly vRealize Automation) is available as a **SaaS offering** or an **on-premises appliance cluster**. The on-premises deployment is a Kubernetes-based microservices platform. All infrastructure provisioning flows through cloud templates (YAML IaC), projects, and cloud zones — Aria Automation resolves placement constraints and orchestrates provisioning without hardcoded infrastructure references.
-
-## Deployment Models
-
-| Model | Description |
+| Service | What it does |
 |---|---|
-| SaaS (Cloud) | VMware-hosted; no infrastructure to manage; connected via cloud extensibility proxy |
-| On-Premises | 1 or 3 appliance cluster; self-managed; supports air-gap environments |
+| Automation Assembler | Cloud accounts, cloud zones, projects, cloud templates and deployments |
+| Automation Service Broker | Self-service catalog, content sources and policies (approval, day-2, lease) |
+| Automation Pipelines | Release pipelines for applications and templates |
+| Automation Orchestrator | Workflows for extensibility and integration |
+| Automation Config | Configuration management (Salt-based) |
 
-## Cluster Topology
+## On the Appliance
 
-!!! warning "Diagram removed: don't use old copies"
-    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
+The services run as Kubernetes pods on each appliance. In a three-node cluster you should see three instances of every
+service when it's healthy.
 
-## Cloud Account Types
-
-| Cloud Account | Managed Resources |
-|---|---|
-| vCenter (vSphere) | VMs, networks, datastores, clusters |
-| NSX-T | Overlay segments, security groups, load balancers |
-| AWS | EC2, VPC, S3 |
-| Azure | VMs, VNets, storage |
-| GCP | Compute Engine, VPC |
-| Kubernetes | Pod deployments, services |
-
-## Appliance Sizing
-
-| Size | vCPUs | RAM | Disk | Deployments/day |
-|---|---|---|---|---|
-| Small (1 node) | 8 | 32 GB | 100 GB | Up to 100 |
-| Medium (3 nodes) | 16 per node | 48 GB per node | 100 GB per node | Up to 500 |
-| Large (3 nodes) | 24 per node | 64 GB per node | 150 GB per node | 500+ |
-
-## Network Ports
-
-| Port | Protocol | Direction | Purpose |
-|---|---|---|---|
-| 443 | TCP | Inbound | Web UI and REST API |
-| 22 | TCP | Inbound | SSH admin access |
-| 5480 | TCP | Inbound | VAMI appliance management |
-| 443 | TCP | Outbound | vCenter, NSX, Orchestrator, VIDM APIs |
-| 5432 | TCP | Cluster-internal | PostgreSQL replication |
-| 5671/5672 | TCP | Cluster-internal | RabbitMQ messaging |
-
-## Event Broker Topics (ABX / Extensibility)
-
-| Event Topic | When It Fires |
-|---|---|
-| `Deployment.Provision.Post` | After all resources provisioned successfully |
-| `Deployment.Provision.Pre` | Before provisioning (use for validation) |
-| `Deployment.Destroy.Post` | After deployment deleted |
-| `Deployment.Resize.Post` | After a VM resize Day-2 action |
+---
 
 ## See also
 

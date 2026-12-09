@@ -7492,7 +7492,7 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
     4.22 (release notes and the bare-metal guide differ), a tested serving-CSR approver,
     GitOps, ACM and ODF guides (not read), support severity levels, OVN-Kubernetes pod
     names, and checks against 5.0. Unsafe sequences that span lines have no rule.
-- [ ] virtualization/vmware/products/aria-automation
+- [x] virtualization/vmware/products/aria-automation
 - [x] virtualization/vmware/products/aria-operations
 - [x] virtualization/vmware/products/aria-operations-for-logs
 - [ ] virtualization/vmware/products/aria-operations-for-networks

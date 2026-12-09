@@ -1,60 +1,52 @@
 ---
+description: "Aria Automation FAQ: installation, sizing, identity, start and stop, logs and backup, from Broadcom's 8.18 documentation."
 tags:
   - aria-automation
   - faq
   - operations
-description: "Common questions about VMware Aria Automation operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section."
----
-# VMware Aria Automation — Frequently Asked Questions
 
-*Applies to: VMware Aria 8.x*
+---
+# Aria Automation — FAQ
 
 <div class="kb-summary">
-Common questions about VMware Aria Automation operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Answers to common VMware Aria Automation questions from Broadcom's 8.18 documentation: installation, sizing, identity, starting and stopping, logs and backup.
+
+*Applies to: VMware Aria Automation 8.18 (8.18.0 and 8.18.1)*
 </div>
-![VMware Aria Automation — Frequently Asked Questions](../../../../../assets/virtualization-vmware-aria-automation-operations-faq.svg)
 
-## General
+## Design
 
-**Q: What Aria Automation version is recommended?**
-A: Aria Automation 8.16.x is the current recommendation. Check via Aria Automation UI → Help → About. Aria Suite Lifecycle Manager (LCM) is the recommended upgrade mechanism.
+<!-- b1-aau -->
+Facts come from Broadcom's **VMware Aria Automation 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-automation/vmware-aria-automation-8-18.pdf)). Nothing was run on a real system.
 
-**Q: How do I check the current VMware Aria Automation version?**
-A: `Aria Automation UI → Help → About`
+```mermaid
+flowchart LR
+    Q["Question"] --> F["This FAQ"] --> G["Broadcom 8.18 guide"]
+```
 
-## Configuration
+### How is it installed?
 
-**Q: What is the default cloud zone configuration and when should it change?**
-A: Cloud zones are empty by default — you must configure them for each connected vCenter/cloud account. Assign datastores, compute clusters, and networks. Use placement policies (must, should) to control where workloads are provisioned.
+With Aria Suite Lifecycle, using the Easy Installer or an existing Lifecycle environment.
 
-**Q: How do I enable Aria Automation Orchestrator integration?**
-A: In Aria Automation, go to Infrastructure → Integrations → Orchestrator. Add the vRO endpoint (embedded or external). Once connected, vRO workflows appear as extensibility actions in blueprints.
+### Does it need Workspace ONE Access?
+
+Yes. You import an existing instance or deploy a new one during installation.
+
+### How big is an appliance?
+
+Medium profile 12 vCPU, 54 GB, 246 GB; extra large 24 vCPU, 96 GB, 246 GB.
 
 ## Operations
 
-**Q: How do I upgrade Aria Automation using Aria Suite Lifecycle Manager?**
-A: In LCM → Lifecycle Operations → Environment → select the Aria Automation instance → Upgrade. LCM handles the upgrade sequence. For clustered deployments, nodes upgrade sequentially. Typical upgrade time: 2-3 hours.
+### How do I stop and start it safely?
 
-**Q: What is the correct procedure to add a new vCenter cloud account?**
-A: Aria Automation → Infrastructure → Cloud Accounts → Add Account → vCenter. Provide vCenter FQDN and credentials. After connection, configure cloud zones and network/storage profiles.
+`/opt/scripts/deploy.sh --shutdown`, power off; power on, `/opt/scripts/deploy.sh`. Start Workspace ONE Access and load
+balancers first.
 
-## Troubleshooting
+### How do I collect logs for support?
 
-**Q: Aria Automation shows 'Deployment failed — resource not available'. What does it mean?**
-A: The placement engine could not find a suitable compute, storage, or network resource matching the blueprint constraints. Check cloud zone capacity, placement policies, and network profile assignments. Review the deployment request details for specific constraints.
+`vracli log-bundle` on one node.
 
-**Q: Aria Automation deployments are slow to complete — where do I start?**
-A: Check vRO workflow execution logs for bottlenecks. Review NSX segment creation time if networking is involved. Check vCenter task queue for concurrent provisioning load. Verify Aria Automation appliance CPU/memory is within spec.
+### Is there a vracli backup command?
 
-## Backup and Recovery
-
-**Q: How often should I back up Aria Automation?**
-A: Daily via LCM → Lifecycle Operations → Environment → Backup. Backup includes all service content (blueprints, cloud accounts, deployments). Store off-appliance. Test restore to a lab environment quarterly.
-
-**Q: Can I restore a single blueprint without a full Aria Automation restore?**
-A: Yes — export the blueprint to YAML (Cloud Template → Export). Re-import via Content Sources or directly via the Aria Automation API. Blueprint content is separate from the platform data and can be restored independently.
-
-## See Also
-
-- [VMware Aria Automation Operations](index.md)
-- [VMware Aria Automation Troubleshooting](../troubleshooting/index.md)
+No. Use Broadcom's Aria Suite backup and restore guides.

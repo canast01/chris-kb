@@ -1,36 +1,41 @@
 ---
+description: "Aria Automation troubleshooting: failed deployments, pods, load balancers, log bundles and escalation, from Broadcom's 8.18 documentation."
 tags:
   - aria-automation
   - troubleshooting
   - vmware
 search:
   boost: 1.5
-description: "Diagnosing Aria Automation deployment failures, vRO workflow errors, integration issues, and catalog problems."
+
 ---
 # Aria Automation — Troubleshooting
 
 <div class="kb-summary">
-Diagnosing Aria Automation deployment failures, vRO workflow errors, integration issues, and catalog problems.
+Troubleshooting VMware Aria Automation 8.18: failed deployments in Assembler, pods that aren't running, load balancer problems documented by Broadcom, log bundles and escalation.
 
-*Applies to: Aria Automation 8.x*
+*Applies to: VMware Aria Automation 8.18 (8.18.0 and 8.18.1)*
 </div>
 
-<div class="kb-grid kb-grid-3">
+## Before you begin
 
-<a class="kb-card" href="common-issues/">
-  <strong>Common Issues</strong>
-  <span>Frequently seen problems and resolution steps.</span>
-</a>
+<!-- b1-aau -->
+Facts come from Broadcom's **VMware Aria Automation 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-automation/vmware-aria-automation-8-18.pdf)). Nothing was run on a real system. Decide first whether one deployment failed (start in Assembler) or the platform is unhealthy (start with
+the pods).
 
-<a class="kb-card" href="diagnostics/">
-  <strong>Diagnostics</strong>
-  <span>Log locations, diagnostic commands, and data collection.</span>
-</a>
+```mermaid
+flowchart LR
+    S["Symptom"] --> Q{"One deployment<br/>or platform?"}
+    Q -->|"deployment"| D["Assembler: deployment<br/>history and errors"]
+    Q -->|"platform"| P["kubectl get pods,<br/>vracli status"]
+    D --> B["vracli log-bundle,<br/>Broadcom case"]
+    P --> B
+```
 
-<a class="kb-card" href="escalation/">
-  <strong>Escalation</strong>
-  <span>When and how to escalate to VMware support.</span>
-</a>
+- [Common Issues](common-issues.md)
+- [Diagnostics](diagnostics.md)
+- [Known Issues](known-issues.md)
+- [Escalation](escalation.md)
 
-</div>
+## Verify resolution
 
+- The deployment succeeds when retried, and all pods are Running or Completed

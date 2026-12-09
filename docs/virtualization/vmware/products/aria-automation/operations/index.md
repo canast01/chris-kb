@@ -1,49 +1,30 @@
 ---
+description: "Aria Automation operations: health, start and stop order, logs, upgrades and backup, from Broadcom's 8.18 documentation."
 tags:
   - aria-automation
   - operations
   - vmware
-description: "Aria Automation day-to-day operations — blueprint publishing, request management, approval workflows, and catalog maintenance."
+
 ---
 # Aria Automation — Operations
 
 <div class="kb-summary">
-Aria Automation day-to-day operations — blueprint publishing, request management, approval workflows, and catalog maintenance.
+Running VMware Aria Automation day to day: checking pods and services, starting and stopping the cluster in the right order, logs and log bundles, upgrades through Aria Suite Lifecycle, and backups.
 
-*Applies to: Aria Automation 8.x*
+*Applies to: VMware Aria Automation 8.18 (8.18.0 and 8.18.1)*
 </div>
 
-<div class="kb-grid kb-grid-3">
+## Before you begin
 
-<a class="kb-card" href="cli-reference/">
-  <strong>CLI Reference</strong>
-  <span>Commands, syntax, and quick reference.</span>
-</a>
+<!-- b1-aau -->
+Facts come from Broadcom's **VMware Aria Automation 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-automation/vmware-aria-automation-8-18.pdf)). Nothing was run on a real system. Shell tasks need SSH or console access to an appliance as root.
 
-<a class="kb-card" href="health-checks/">
-  <strong>Health Checks</strong>
-  <span>Routine checks, service validation, and status verification.</span>
-</a>
+```mermaid
+flowchart LR
+    A["Pods healthy"] --> B["Logs forwarded"] --> C["Upgrades via<br/>Lifecycle"] --> D["Backups"]
+```
 
-<a class="kb-card" href="procedures/">
-  <strong>Procedures</strong>
-  <span>Day-to-day operational tasks and how-to guides.</span>
-</a>
+## Pages
 
-<a class="kb-card" href="install-upgrade/">
-  <strong>Install & Upgrade</strong>
-  <span>Installation, upgrade, patching, and decommission.</span>
-</a>
-
-<a class="kb-card" href="backup-restore/">
-  <strong>Backup & Restore</strong>
-  <span>Backup configuration, restore procedures, and validation.</span>
-</a>
-
-<a class="kb-card" href="scripts/">
-  <strong>Scripts</strong>
-  <span>Automation scripts and reusable code.</span>
-</a>
-
-  <a class="kb-card" href="faq/"><strong>FAQ</strong><span>Frequently asked questions, common issues, and quick answers for day-to-day operations.</span></a>
-</div>
+- [Health Checks](health-checks.md), [Procedures](procedures.md), [Backup and Restore](backup-restore.md)
+- [Install and Upgrade](install-upgrade.md), [CLI Reference](cli-reference.md), [Scripts](scripts.md), [FAQ](faq.md)
