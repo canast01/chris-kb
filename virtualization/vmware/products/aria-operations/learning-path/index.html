@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Recommended reading order for Aria Operations (vROps). Follow these stages in order to build a complete mental model before working with it in production.">
+        <meta name="description" content="Aria Operations learning path: reading order through architecture, deployment, operations, security and troubleshooting pages.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Aria Operations — Learning Path", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/aria-operations/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Recommended reading order for Aria Operations (vROps). Follow these stages in order to build a complete mental model before working with it in production.", "dateModified": "2026-07-13", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Aria Operations — Learning Path", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/aria-operations/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Aria Operations learning path: reading order through architecture, deployment, operations, security and troubleshooting pages.", "dateModified": "2026-12-09", "datePublished": "2026-06-13"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Aria Operations — Learning Path - Chris KB" />
-<meta property="og:description" content="Recommended reading order for Aria Operations (vROps). Follow these stages in order to build a complete mental model before working with it in production." />
+<meta property="og:description" content="Aria Operations learning path: reading order through architecture, deployment, operations, security and troubleshooting pages." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/aria-operations/learning-path/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/aria-operations/learning-path/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Aria Operations — Learning Path - Chris KB" />
-<meta property="twitter:description" content="Recommended reading order for Aria Operations (vROps). Follow these stages in order to build a complete mental model before working with it in production." />
+<meta property="twitter:description" content="Aria Operations learning path: reading order through architecture, deployment, operations, security and troubleshooting pages." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/aria-operations/learning-path/index.png" />
 </head>
   
@@ -1299,7 +1299,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Aria Operations — Release Notes
+    Aria Operations — Release Notes
   
 
     
@@ -8886,53 +8886,25 @@
 
 <h1 id="aria-operations-learning-path">Aria Operations — Learning Path<a class="headerlink" href="#aria-operations-learning-path" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Recommended reading order for Aria Operations (vROps). Follow these stages in order to build a complete mental model before working with it in production.
+Recommended reading order for VMware Aria Operations: architecture and design, deployment, daily operations (alerts, dashboards, capacity), upgrades and backup, security and troubleshooting.
 
-*Applies to: Aria Operations 8.x*
+*Applies to: VMware Aria Operations 8.18 (up to 8.18.8)*
 </div>
 
-<p><img alt="Aria Operations — Learning Path diagram: Architecture, Deploy, Operations, Security, Troubleshoot" src="kroki-generated-3070ed01-b8fb-39d5-add4-fc104417d747.svg" /></p>
-<h2 id="stage-1-architecture">Stage 1 — Architecture<a class="headerlink" href="#stage-1-architecture" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Understand how Aria Operations collects, processes, and surfaces metrics across a vSphere environment.
-<strong>Read in this order</strong>:
-- <a href="../architecture/how-it-works/">How It Works</a> — adapter framework, collector groups, and the analytics engine that drives capacity models
-- <a href="../architecture/design-standards/">Design Standards</a> — node sizing, remote collector placement, and cluster topology decisions
-- <a href="../architecture/integrations/">Integrations</a> — management pack ecosystem, vCenter/NSX/storage adapters, and LDAP integration for role assignment</p>
-<p><strong>Why first</strong>: Aria Operations is metric-centric; knowing how data flows from adapter → collector → analytics cluster prevents misdiagnosis of alert noise and capacity model drift later.</p>
-<hr />
-<h2 id="stage-2-deployment">Stage 2 — Deployment<a class="headerlink" href="#stage-2-deployment" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Deploy a production-ready Aria Operations cluster with remote collectors and management packs registered.
-<strong>Read</strong>:
-- <a href="../deploy/">Deploy</a> — OVA deployment sequence, cluster formation, and initial licensing
-- <a href="../operations/install-upgrade/">Install &amp; Upgrade</a> — PAK-based upgrade path, pre-upgrade health checks, and rollback considerations</p>
-<p><strong>Why second</strong>: Cluster topology decisions made at deploy time are hard to reverse; reading architecture first ensures the right node count and remote collector placement before any OVA is deployed.</p>
-<hr />
-<h2 id="stage-3-operations">Stage 3 — Operations<a class="headerlink" href="#stage-3-operations" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Run day-to-day monitoring, tune alert policies, and maintain capacity model accuracy.
-<strong>Read in this order</strong>:
-- <a href="../operations/health-checks/">Health Checks</a> — run the routine first on every shift
-- <a href="../operations/cli-reference/">CLI Reference</a> — vracli and admin UI API commands for adapter restarts, certificate resets, and cluster status
-- <a href="../operations/procedures/">Procedures</a> — alert policy tuning, super metric creation, dashboard publishing, and symptom definition management
-- <a href="../operations/backup-restore/">Backup &amp; Restore</a> — schedule, retention, and restore-from-backup recovery sequence
-- <a href="../operations/scripts/">Scripts</a> — PowerCLI and REST API scripts for bulk policy assignment and report automation</p>
-<p><strong>Why third</strong>: Operational tasks require a working cluster and baseline understanding of what normal capacity model output looks like.</p>
-<hr />
-<h2 id="stage-4-security">Stage 4 — Security<a class="headerlink" href="#stage-4-security" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Lock down access via LDAP-backed roles and enforce least-privilege across adapter credentials.
-<strong>Read</strong>:
-- <a href="../security/access-control/">Access Control</a> — role-based access, object-scope filtering, and sharing controls for dashboards and reports
-- <a href="../security/authentication/">Authentication</a> — LDAP/Active Directory integration, SSO with vCenter, and local account hardening
-- <a href="../security/encryption/">Encryption</a> — credential store encryption, collector communication TLS, and certificate rotation
-- <a href="../security/hardening/">Hardening</a> — disabling unused services, adapter credential vaulting, and audit log configuration</p>
-<p><strong>Why fourth</strong>: Security configuration requires the adapter and collector topology to be stable; changing LDAP groups or credential vaulting mid-deployment disrupts data collection.</p>
-<hr />
-<h2 id="stage-5-troubleshooting">Stage 5 — Troubleshooting<a class="headerlink" href="#stage-5-troubleshooting" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Diagnose adapter collection gaps, false-positive alerts, and capacity model anomalies quickly.
-<strong>Read</strong>:
-- <a href="../troubleshooting/common-issues/">Common Issues</a> — adapter collection failures, remote collector connectivity loss, and stale object accumulation
-- <a href="../troubleshooting/diagnostics/">Diagnostics</a> — support bundle collection, log file locations, and collector thread-dump analysis
-- <a href="../troubleshooting/escalation/">Escalation</a> — VMware GSS data requirements, log bundle packaging, and SR severity classification</p>
-<p><strong>Why last</strong>: Troubleshooting makes most sense once you know the normal operating state.</p>
+<h2 id="reading-order">Reading Order<a class="headerlink" href="#reading-order" title="Permanent link">&para;</a></h2>
+<!-- b1-aop -->
+<p><img alt="Reading Order diagram: Architecture, Deploy, Operations, Security, Troubleshoot" src="kroki-generated-8ded6796-83b8-354e-b092-4baab834de77.svg" /></p>
+<ol>
+<li><a href="../architecture/how-it-works/">How It Works</a> and <a href="../architecture/design-standards/">Design Standards</a>.</li>
+<li><a href="../deploy/">Deploy</a>.</li>
+<li><a href="../operations/alerts/">Alerts</a>, <a href="../operations/dashboards/">Dashboards</a>, <a href="../operations/capacity/">Capacity</a>
+   and <a href="../operations/reports/">Reports</a>.</li>
+<li><a href="../operations/health-checks/">Health Checks</a>, <a href="../operations/install-upgrade/">Install and Upgrade</a> and
+   <a href="../operations/backup-restore/">Backup and Restore</a>.</li>
+<li><a href="../security/">Security</a> and <a href="../troubleshooting/">Troubleshooting</a>.</li>
+</ol>
+<p>Broadcom's full 8.18 guide is a free
+<a href="https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations/vmware-aria-operations-8-18.pdf">PDF</a>.</p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -8962,7 +8934,7 @@ Recommended reading order for Aria Operations (vROps). Follow these stages in or
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 10:08:48 UTC"><span class="timeago" datetime="2026-12-09T10:08:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 10:08:48 UTC">2026-12-09</span>
   </span>
 
     

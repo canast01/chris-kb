@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Aria Operations hardening: media checksums, root password and expiry, SSH, AllowGroups, FIPS and firewall hardening, from Broadcom's 8.18 documentation.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Aria Operations Security Hardening - Chris KB</title>
+        <title>Aria Operations — Hardening - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Aria Operations Security Hardening", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/aria-operations/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-01", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Aria Operations — Hardening", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/aria-operations/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Aria Operations hardening: media checksums, root password and expiry, SSH, AllowGroups, FIPS and firewall hardening, from Broadcom's 8.18 documentation.", "dateModified": "2026-12-09", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Aria Operations Security Hardening - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:title" content="Aria Operations — Hardening - Chris KB" />
+<meta property="og:description" content="Aria Operations hardening: media checksums, root password and expiry, SSH, AllowGroups, FIPS and firewall hardening, from Broadcom's 8.18 documentation." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/aria-operations/security/hardening.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/aria-operations/security/hardening/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Aria Operations Security Hardening - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:title" content="Aria Operations — Hardening - Chris KB" />
+<meta property="twitter:description" content="Aria Operations hardening: media checksums, root password and expiry, SSH, AllowGroups, FIPS and firewall hardening, from Broadcom's 8.18 documentation." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/aria-operations/security/hardening.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#aria-operations-security-hardening" class="md-skip">
+        <a href="#aria-operations-hardening" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Aria Operations Security Hardening
+              Aria Operations — Hardening
             
           </span>
         </div>
@@ -1299,7 +1299,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Aria Operations — Release Notes
+    Aria Operations — Release Notes
   
 
     
@@ -1783,7 +1783,7 @@
   <span class="md-ellipsis">
     
   
-    Aria Operations Security Hardening
+    Aria Operations — Hardening
   
 
     
@@ -1801,7 +1801,7 @@
   <span class="md-ellipsis">
     
   
-    Aria Operations Security Hardening
+    Aria Operations — Hardening
   
 
     
@@ -1831,6 +1831,17 @@
     <span class="md-ellipsis">
       
         Before you begin
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#checklist" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Checklist
       
     </span>
   </a>
@@ -9070,128 +9081,29 @@
   
 
 
-<h1 id="aria-operations-security-hardening">Aria Operations Security Hardening<a class="headerlink" href="#aria-operations-security-hardening" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: VMware Aria 8.x</em>
-<img alt="Aria Operations Security Hardening" src="../../../../../../assets/virtualization-vmware-aria-operations-security-hardening.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Verify current certificate subject and expiry</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">echo</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>vrops-prod-01.example.local:443<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-subject<span class="w"> </span>-dates<span class="w"> </span>-issuer
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Confirm it is self-signed (Issuer == Subject)</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>subject=CN = vrops-prod-01.example.local, O = VMware, C = US
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>notBefore=Jan 15 10:23:45 2023 GMT
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>notAfter=Jan 15 10:23:45 2025 GMT
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>issuer=CN = vrops-prod-01.example.local, O = VMware, C = US
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>unable to connect to vrops-prod-01.example.local:443</code></td>
-<td>Verify the hostname is correct, the vROps appliance is running, and port 443 is accessible from your current network location.</td>
-</tr>
-<tr>
-<td><code>error:0900006e:PEM routines:PEM_read_bio:no start line</code></td>
-<td>Ensure the openssl s_client connection succeeded; if the host is unreachable, the pipe receives no certificate data and x509 parsing fails.</td>
-</tr>
-</tbody>
-</table>
+<h1 id="aria-operations-hardening">Aria Operations — Hardening<a class="headerlink" href="#aria-operations-hardening" title="Permanent link">&para;</a></h1>
+<div class="kb-summary">
+Hardening VMware Aria Operations 8.18 following Broadcom's guide: check installation media, set a strong sha512 root password and expiry, keep SSH off except for troubleshooting, restrict SSH to a group, and turn on FIPS and firewall hardening where required.
+
+*Applies to: VMware Aria Operations 8.18 (up to 8.18.8)*
 </div>
-<div class="admonition danger">
-<p class="admonition-title">SSH settings and restart steps removed</p>
-<p>The old block added <code>ALL: ALL</code> to <code>/etc/hosts.deny</code>. On systems that use that file, it <strong>could block more than SSH</strong>. It added the lines again each time it ran, then restarted SSH <strong>without first checking the settings or testing a new sign-in</strong>. <strong>If someone used it, keep every working session open, even if sign-ins still work.</strong> Contact the Aria and security teams, and check approved console access. From a <strong>separate</strong> session, test an allowed account, emergency access and important services. <strong>Don't restart SSH or the system, turn off the firewall, or keep changing settings.</strong> Keep the logs. If people or services have lost access, treat it as an outage. <strong>Contact vendor support before changing anything else.</strong> This is general safety guidance. It wasn't checked against a vendor guide.</p>
-</div>
-<p><strong>Use the vendor's current guide for your exact version.</strong> Standard Linux changes may be unsupported, replaced by an update, or stop the product from working.</p>
-<ol>
-<li>Get the product owner and vendor support to confirm which sign-in settings you can change.</li>
-<li>List every account and system that connects, including management, backup, monitoring, cluster and support access.</li>
-<li>Back up the settings and test the recovery plan. Keep a session open and check approved console access.</li>
-<li>Test allowed keys or accounts from a <strong>separate</strong> session. Make sure blocked accounts can't sign in.</li>
-<li>Get approval and follow the vendor's plan for <strong>one system at a time</strong>. Check all services and connections before changing another.</li>
-<li>If anything fails, stop and contact support. <strong>Don't rebuild keys, create accounts, restart services or weaken security to clear an error.</strong></li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Configure syslog forwarding from Aria Operations appliance</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>cat<span class="w"> </span>&gt;&gt;<span class="w"> </span>/etc/rsyslog.d/vrops-remote.conf<span class="w"> </span><span class="s">&lt;&lt; 'EOF'</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="s">*.* @@vrli-prod-01.example.local:514</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="s">EOF</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>systemctl<span class="w"> </span>restart<span class="w"> </span>rsyslog
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>(no output — command completes silently)
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Job for rsyslog.service failed because the control process exited with error code.</code></td>
-<td>Verify the rsyslog configuration syntax with <code>rsyslog -N1</code> before restarting, and check <code>/var/log/messages</code> for parsing errors in the appended configuration.</td>
-</tr>
-<tr>
-<td><code>Name or service not known</code></td>
-<td>Ensure the syslog server hostname <code>vrli-prod-01.example.local</code> is resolvable by testing with <code>nslookup vrli-prod-01.example.local</code> or updating <code>/etc/hosts</code> if DNS is unavailable.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># View authentication and admin action logs on the appliance</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>tail<span class="w"> </span>-f<span class="w"> </span>/data/vcops/log/casa.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"login\|logout\|admin\|role"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>2024-01-15 14:23:47,892 [INFO] User 'admin' login successful from 192.168.1.105
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>2024-01-15 14:24:12,445 [INFO] Role assignment: user 'jsmith' granted 'Administrator' role by 'admin'
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>2024-01-15 14:25:33,721 [WARN] Failed login attempt for user 'operator' from 192.168.1.110 - invalid credentials
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>2024-01-15 14:26:01,334 [INFO] User 'jsmith' logout from session 7f3e9c2a-1b4d-4e8f-9a2c-5d6e7f8g9h0i
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>2024-01-15 14:27:15,889 [INFO] Admin action: password policy updated by 'admin'
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>2024-01-15 14:28:44,556 [INFO] User 'operator' login successful from 192.168.1.112
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>2024-01-15 14:29:22,113 [INFO] Role revocation: user 'kchen' removed from 'ReadOnly' role by 'admin'
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>2024-01-15 14:30:05,667 [WARN] Suspicious login attempt - multiple failed logins from 192.168.1.115
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>tail: cannot open '/data/vcops/log/casa.log' for reading: No such file or directory</code></td>
-<td>Verify the Aria Operations appliance is fully deployed and the log directory exists; check mount points with <code>df -h /data</code>.</td>
-</tr>
-<tr>
-<td><code>tail: inotify resources exhausted</code></td>
-<td>Increase the system's inotify watch limit by running <code>echo fs.inotify.max_user_watches=524288 | sudo tee -a /etc/sysctl.conf &amp;&amp; sudo sysctl -p</code>.</td>
-</tr>
-<tr>
-<td><code>grep: (standard input): Permission denied</code></td>
-<td>Run the command with <code>sudo</code> or ensure your user has read permissions on the casa.log file with <code>sudo chmod 644 /data/vcops/log/casa.log</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
+
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> vCenter Administrator role</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
-</ul>
+<!-- b1-aop -->
+<p>Facts come from Broadcom's <strong>VMware Aria Operations 8.18</strong> documentation (<a href="https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations/vmware-aria-operations-8-18.pdf">PDF</a>). Nothing was run on a real system.</p>
+<p><img alt="Before you begin diagram: Check media checksum, Root password and expiry, SSH off, FIPS and firewall hardening" src="kroki-generated-cf9b677f-dba0-3fc3-a73d-2bd7934aa23c.svg" /></p>
+<h2 id="checklist">Checklist<a class="headerlink" href="#checklist" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Check the checksum of every OVA, bundle and patch you download.</li>
+<li>The root password must use a sha512 hash (it starts with <code>$6$</code> in <code>/etc/shadow</code>); change it with <code>passwd</code> if not.</li>
+<li>Root passwords expire after 365 days by default and can't be reinstated once expired. Set expiry with
+   <code>passwd -x 365 root</code> and track it.</li>
+<li>SSH is off by default. Turn it on only to troubleshoot (<code>systemctl enable sshd</code>, <code>systemctl start sshd</code>) and stop it
+   afterwards (<code>systemctl stop sshd</code>). Turn off SSH as root as soon as you can.</li>
+<li>SSH is limited to the <code>wheel</code> group by <code>AllowGroups</code> in <code>/etc/ssh/sshd_config</code>; change the group if you need
+   separation of duties.</li>
+<li>Turn on <strong>FIPS</strong> and <strong>firewall hardening</strong> if your policy requires them.</li>
+</ol>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -9221,7 +9133,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 22:13:51 UTC"><span class="timeago" datetime="2026-12-01T22:13:51+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 22:13:51 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 10:08:48 UTC"><span class="timeago" datetime="2026-12-09T10:08:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 10:08:48 UTC">2026-12-09</span>
   </span>
 
     

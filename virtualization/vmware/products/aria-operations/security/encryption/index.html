@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Encryption reference covering TLS Certificate Replacement, Cluster-Internal TLS, Data at Rest Encryption, Credential Encryption in Adapters, Certificate...">
+        <meta name="description" content="Aria Operations encryption: custom certificate requirements, internal certificate renewal, cloud proxy certificates and FIPS, from Broadcom's 8.18 documentation.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Aria Operations — Encryption", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/aria-operations/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Encryption reference covering TLS Certificate Replacement, Cluster-Internal TLS, Data at Rest Encryption, Credential Encryption in Adapters, Certificate...", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Aria Operations — Encryption", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/aria-operations/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Aria Operations encryption: custom certificate requirements, internal certificate renewal, cloud proxy certificates and FIPS, from Broadcom's 8.18 documentation.", "dateModified": "2026-12-09", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Aria Operations — Encryption - Chris KB" />
-<meta property="og:description" content="Encryption reference covering TLS Certificate Replacement, Cluster-Internal TLS, Data at Rest Encryption, Credential Encryption in Adapters, Certificate..." />
+<meta property="og:description" content="Aria Operations encryption: custom certificate requirements, internal certificate renewal, cloud proxy certificates and FIPS, from Broadcom's 8.18 documentation." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/aria-operations/security/encryption.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/aria-operations/security/encryption/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Aria Operations — Encryption - Chris KB" />
-<meta property="twitter:description" content="Encryption reference covering TLS Certificate Replacement, Cluster-Internal TLS, Data at Rest Encryption, Credential Encryption in Adapters, Certificate..." />
+<meta property="twitter:description" content="Aria Operations encryption: custom certificate requirements, internal certificate renewal, cloud proxy certificates and FIPS, from Broadcom's 8.18 documentation." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/aria-operations/security/encryption.png" />
 </head>
   
@@ -1299,7 +1299,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Aria Operations — Release Notes
+    Aria Operations — Release Notes
   
 
     
@@ -1810,10 +1810,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#tls-certificate-replacement" class="md-nav__link">
+  <a href="#custom-web-certificate" class="md-nav__link">
     <span class="md-ellipsis">
       
-        TLS Certificate Replacement
+        Custom Web Certificate
       
     </span>
   </a>
@@ -1821,10 +1821,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#data-at-rest-encryption" class="md-nav__link">
+  <a href="#other-certificates" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Data at Rest Encryption
+        Other Certificates
       
     </span>
   </a>
@@ -1832,32 +1832,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#credential-encryption-in-adapters" class="md-nav__link">
+  <a href="#fips" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Credential Encryption in Adapters
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#certificate-expiry-monitoring" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Certificate Expiry Monitoring
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#fips-mode" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        FIPS Mode
+        FIPS
       
     </span>
   </a>
@@ -1898,7 +1876,7 @@
   <span class="md-ellipsis">
     
   
-    Aria Operations Security Hardening
+    Aria Operations — Hardening
   
 
     
@@ -9086,7 +9064,7 @@
 
     
     <a href="../hardening/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">Aria Operations Security Hardening</span>
+      <span class="kb-topnav__title">Aria Operations — Hardening</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -9127,95 +9105,30 @@
 
 <h1 id="aria-operations-encryption">Aria Operations — Encryption<a class="headerlink" href="#aria-operations-encryption" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Encryption reference covering TLS Certificate Replacement, Cluster-Internal TLS, Data at Rest Encryption, Credential Encryption in Adapters, Certificate Expiry Monitoring and 1 more sections.
+Certificates and encryption in VMware Aria Operations 8.18: default and custom web certificates (PEM, leaf first, with key and chain), internal certificates renewed at upgrade, cloud proxy certificate replacement, and FIPS mode.
 
-*Applies to: Aria Ops 8.x*
+*Applies to: VMware Aria Operations 8.18 (up to 8.18.8)*
 </div>
-<p><img alt="Aria Operations — Encryption" src="../../../../../../assets/virtualization-vmware-aria-operations-security-encryption.svg" /></p>
+
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<!-- b1-aop -->
+<p>Facts come from Broadcom's <strong>VMware Aria Operations 8.18</strong> documentation (<a href="https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations/vmware-aria-operations-8-18.pdf">PDF</a>). Nothing was run on a real system.</p>
+<p><img alt="Before you begin diagram: Custom web certificate (PEM), Aria Operations, Internal certs renewed at upgrade, cprc-cli -rc, Cloud proxy" src="kroki-generated-5bcf2a34-5893-34a6-ba77-b2bc4d8f8b5c.svg" /></p>
+<h2 id="custom-web-certificate">Custom Web Certificate<a class="headerlink" href="#custom-web-certificate" title="Permanent link">&para;</a></h2>
+<p>You can upload one during the first node's setup or later. The file must:</p>
 <ul>
-<li><strong>Access:</strong> vCenter Administrator role</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li>Contain the leaf certificate first, then the private key and all issuing certificates.</li>
+<li>Use PEM encoding throughout (not PFX, PKCS12, PKCS7 or DER).</li>
 </ul>
-<hr />
-<h2 id="tls-certificate-replacement">TLS Certificate Replacement<a class="headerlink" href="#tls-certificate-replacement" title="Permanent link">&para;</a></h2>
-<p>Aria Operations ships with a self-signed certificate. Replace with a CA-signed certificate for production to avoid browser warnings, API trust failures, and integration issues with other Aria products.</p>
-<p><strong>Via UI:</strong></p>
-<hr />
-<h2 id="data-at-rest-encryption">Data at Rest Encryption<a class="headerlink" href="#data-at-rest-encryption" title="Permanent link">&para;</a></h2>
-<p>Aria Operations does not natively encrypt metric data at rest. Apply encryption at the storage layer:</p>
+<h2 id="other-certificates">Other Certificates<a class="headerlink" href="#other-certificates" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>vSAN</strong>: enable vSAN Data-at-Rest Encryption on the datastore hosting Aria Operations VMs</li>
-<li><strong>External storage (SAN/NAS)</strong>: enable volume-level encryption on the LUN or NFS export</li>
-<li><strong>VM-level encryption</strong>: vSphere VM Encryption can encrypt the VM's virtual disks independently of the storage layer</li>
+<li>Since 8.6, internal certificates are renewed at each upgrade, with a new 5-year root CA. This doesn't change custom
+  certificates.</li>
+<li>Replace a cloud proxy's self-signed certificate with <code>cprc-cli -rc</code> (KB 89583); check with <code>cprc-cli -cs</code>.</li>
 </ul>
-<p>Verify VM encryption status:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># PowerCLI — check if Aria Operations VMs have encrypted disks</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-VM</span> <span class="s2">"vrops-prod-01"</span> <span class="p">|</span> <span class="nb">Get-HardDisk</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">StorageFormat</span><span class="p">,</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"Encrypted"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">Backing</span><span class="p">.</span><span class="n">KeyId</span> <span class="o">-ne</span> <span class="nv">$null</span><span class="p">}}</span>
-</code></pre></div>
+<h2 id="fips">FIPS<a class="headerlink" href="#fips" title="Permanent link">&para;</a></h2>
+<p>FIPS can be turned on at first deployment or on a running cluster, and <code>cprc-cli -fm</code> turns it on for a cloud proxy.</p>
 <hr />
-<h2 id="credential-encryption-in-adapters">Credential Encryption in Adapters<a class="headerlink" href="#credential-encryption-in-adapters" title="Permanent link">&para;</a></h2>
-<p>Adapter credentials (vCenter, NSX, storage) are stored encrypted in the Aria Operations Postgres database. The encryption key is derived from the node's unique identifier.</p>
-<ul>
-<li>Do not move adapter credentials between cluster deployments by copying the database directly</li>
-<li>After a restore, re-enter all adapter credentials via the UI — they cannot be decrypted on a different cluster instance</li>
-</ul>
-<hr />
-<h2 id="certificate-expiry-monitoring">Certificate Expiry Monitoring<a class="headerlink" href="#certificate-expiry-monitoring" title="Permanent link">&para;</a></h2>
-<p>Check certificate expiry from the command line or via API:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Check expiry of the current UI certificate</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">echo</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>vrops-prod-01.example.local:443<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-dates
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># Check expiry of each cluster node's certificate</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="k">for</span><span class="w"> </span>node<span class="w"> </span><span class="k">in</span><span class="w"> </span>vrops-prod-01<span class="w"> </span>vrops-prod-02<span class="w"> </span>vrops-prod-03<span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="nv">$node</span><span class="s2">.example.local: "</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span><span class="s2">"</span><span class="nv">$node</span><span class="s2">.example.local:443"</span><span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">    </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-enddate<span class="w"> </span><span class="m">2</span>&gt;/dev/null
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="k">done</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>notBefore=Jan 15 08:23:47 2023 GMT
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>notAfter=Jan 15 08:23:47 2025 GMT
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>vrops-prod-01.example.local: notAfter=Jan 15 08:23:47 2025 GMT
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>vrops-prod-02.example.local: notAfter=Jan 14 10:45:22 2024 GMT
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>vrops-prod-03.example.local: notAfter=Jan 15 08:23:47 2025 GMT
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>connect: Connection refused</code></td>
-<td>Verify the vROps node is running and port 443 is accessible; check firewall rules and service status with <code>systemctl status vmware-vcopssvc</code>.</td>
-</tr>
-<tr>
-<td><code>unable to load certificate</code></td>
-<td>The node may be using a self-signed certificate or the connection was interrupted; retry the command or check node connectivity with <code>ping</code>.</td>
-</tr>
-<tr>
-<td><code>Name or service not known</code></td>
-<td>Ensure DNS resolution is working for the vROps hostnames; verify <code>/etc/hosts</code> entries or DNS server configuration.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Set a monitoring alert in Aria Operations itself for the synthetic metric <code>ssl_certificate_days_until_expiry</code> on the self-monitoring adapter.</p>
-<hr />
-<h2 id="fips-mode">FIPS Mode<a class="headerlink" href="#fips-mode" title="Permanent link">&para;</a></h2>
-<p>Aria Operations 8.x supports FIPS 140-2 compliant cryptography. Enable FIPS only at deployment time — it cannot be enabled on an existing cluster without redeployment.</p>
-<p>If FIPS is required:
-- Deploy a new cluster with FIPS mode selected in the OVA deployment wizard
-- All management pack integrations must also support FIPS — verify compatibility before enabling
-- Note: FIPS mode disables some cipher suites and hash algorithms — test all adapter connections after deployment</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../hardening/">Aria Operations Security Hardening</a></li>
@@ -9243,7 +9156,7 @@ Encryption reference covering TLS Certificate Replacement, Cluster-Internal TLS,
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 10:08:48 UTC"><span class="timeago" datetime="2026-12-09T10:08:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 10:08:48 UTC">2026-12-09</span>
   </span>
 
     
@@ -9291,7 +9204,7 @@ Encryption reference covering TLS Certificate Replacement, Cluster-Internal TLS,
 
     
     <a href="../hardening/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">Aria Operations Security Hardening</span>
+      <span class="kb-topnav__title">Aria Operations — Hardening</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -9310,7 +9223,7 @@ Encryption reference covering TLS Certificate Replacement, Cluster-Internal TLS,
     </a>
 
     
-    <a href="../hardening/" class="kb-mobile-nav__btn" title="Next: Aria Operations Security Hardening">
+    <a href="../hardening/" class="kb-mobile-nav__btn" title="Next: Aria Operations — Hardening">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -9355,13 +9268,13 @@ Encryption reference covering TLS Certificate Replacement, Cluster-Internal TLS,
         
         
           
-          <a href="../hardening/" class="md-footer__link md-footer__link--next" aria-label="Next: Aria Operations Security Hardening">
+          <a href="../hardening/" class="md-footer__link md-footer__link--next" aria-label="Next: Aria Operations — Hardening">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Aria Operations Security Hardening
+                Aria Operations — Hardening
               </div>
             </div>
             <div class="md-footer__button md-icon">

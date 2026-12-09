@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Aria Operations backup and restore: whole-cluster VM backups, offline backups, no quiescing, restore rules and Site Recovery Manager DR, from Broadcom's 8.18 documentation.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Aria Operations Backup & Restore - Chris KB</title>
+        <title>Aria Operations — Backup and Restore - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Aria Operations Backup &amp; Restore", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/aria-operations/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-02", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Aria Operations — Backup and Restore", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/aria-operations/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Aria Operations backup and restore: whole-cluster VM backups, offline backups, no quiescing, restore rules and Site Recovery Manager DR, from Broadcom's 8.18 documentation.", "dateModified": "2026-12-09", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Aria Operations Backup &amp; Restore - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:title" content="Aria Operations — Backup and Restore - Chris KB" />
+<meta property="og:description" content="Aria Operations backup and restore: whole-cluster VM backups, offline backups, no quiescing, restore rules and Site Recovery Manager DR, from Broadcom's 8.18 documentation." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/aria-operations/operations/backup-restore.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/aria-operations/operations/backup-restore/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Aria Operations Backup &amp; Restore - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:title" content="Aria Operations — Backup and Restore - Chris KB" />
+<meta property="twitter:description" content="Aria Operations backup and restore: whole-cluster VM backups, offline backups, no quiescing, restore rules and Site Recovery Manager DR, from Broadcom's 8.18 documentation." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/aria-operations/operations/backup-restore.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#aria-operations-backup-restore" class="md-skip">
+        <a href="#aria-operations-backup-and-restore" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Aria Operations Backup &amp; Restore
+              Aria Operations — Backup and Restore
             
           </span>
         </div>
@@ -1299,7 +1299,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Aria Operations — Release Notes
+    Aria Operations — Release Notes
   
 
     
@@ -1622,7 +1622,7 @@
   <span class="md-ellipsis">
     
   
-    Alert Management
+    Aria Operations — Alert Management
   
 
     
@@ -1650,7 +1650,7 @@
   <span class="md-ellipsis">
     
   
-    Aria Operations: Alert Definitions and Policies
+    Aria Operations — Alerts
   
 
     
@@ -1687,7 +1687,7 @@
   <span class="md-ellipsis">
     
   
-    Aria Operations Backup &amp; Restore
+    Aria Operations — Backup and Restore
   
 
     
@@ -1705,7 +1705,7 @@
   <span class="md-ellipsis">
     
   
-    Aria Operations Backup &amp; Restore
+    Aria Operations — Backup and Restore
   
 
     
@@ -1731,10 +1731,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#see-also" class="md-nav__link">
+  <a href="#before-you-begin" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        Before you begin
       
     </span>
   </a>
@@ -1742,10 +1742,43 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#verify" class="md-nav__link">
+  <a href="#backup" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Verify
+        Backup
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#restore" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Restore
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#disaster-recovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Disaster Recovery
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#see-also" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        See also
       
     </span>
   </a>
@@ -1775,7 +1808,7 @@
   <span class="md-ellipsis">
     
   
-    Capacity Forecasting
+    Aria Operations — Capacity Forecasting
   
 
     
@@ -1803,7 +1836,7 @@
   <span class="md-ellipsis">
     
   
-    Aria Operations: Capacity Analytics and Rightsizing
+    Aria Operations — Capacity
   
 
     
@@ -1859,7 +1892,7 @@
   <span class="md-ellipsis">
     
   
-    Monitoring Dashboard Standards
+    Aria Operations — Dashboard Standards
   
 
     
@@ -1887,7 +1920,7 @@
   <span class="md-ellipsis">
     
   
-    Aria Operations: Dashboards — Creating, Editing, and Sharing
+    Aria Operations — Dashboards
   
 
     
@@ -1915,7 +1948,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Aria Operations — Frequently Asked Questions
+    Aria Operations — FAQ
   
 
     
@@ -1943,7 +1976,7 @@
   <span class="md-ellipsis">
     
   
-    Aria Operations Health Checks
+    Aria Operations — Health Checks
   
 
     
@@ -1971,7 +2004,7 @@
   <span class="md-ellipsis">
     
   
-    Infrastructure Health Monitoring
+    Aria Operations — Health Monitoring
   
 
     
@@ -1999,7 +2032,7 @@
   <span class="md-ellipsis">
     
   
-    Aria Operations Install &amp; Upgrade
+    Aria Operations — Install and Upgrade
   
 
     
@@ -2027,7 +2060,7 @@
   <span class="md-ellipsis">
     
   
-    Performance Metrics Baseline
+    Aria Operations — Metrics Baseline
   
 
     
@@ -2055,7 +2088,7 @@
   <span class="md-ellipsis">
     
   
-    Performance — Baselining
+    Aria Operations — Performance Baselining
   
 
     
@@ -2083,7 +2116,7 @@
   <span class="md-ellipsis">
     
   
-    Aria Operations Procedures
+    Aria Operations — Procedures
   
 
     
@@ -2111,7 +2144,7 @@
   <span class="md-ellipsis">
     
   
-    Aria Operations: Scheduled Reports and PDF Export
+    Aria Operations — Reports
   
 
     
@@ -2139,7 +2172,7 @@
   <span class="md-ellipsis">
     
   
-    Performance — Resource Optimisation
+    Aria Operations — Resource Optimization
   
 
     
@@ -2167,7 +2200,7 @@
   <span class="md-ellipsis">
     
   
-    Aria Operations Scripts
+    Aria Operations — Scripts
   
 
     
@@ -9412,7 +9445,7 @@
     
     <a href="../alerts/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Aria Operations: Alert Definitions and Policies</span>
+      <span class="kb-topnav__title">Aria Operations — Alerts</span>
     </a>
     
 
@@ -9423,7 +9456,7 @@
 
     
     <a href="../capacity-forecasting/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">Capacity Forecasting</span>
+      <span class="kb-topnav__title">Aria Operations — Capacity Forecasting</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -9462,165 +9495,40 @@
   
 
 
-<h1 id="aria-operations-backup-restore">Aria Operations Backup &amp; Restore<a class="headerlink" href="#aria-operations-backup-restore" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: VMware Aria 8.x</em>
-<img alt="Aria Operations Backup &amp; Restore" src="../../../../../../assets/virtualization-vmware-aria-operations-operations-backup-rest.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ssh<span class="w"> </span>admin@vrops-prod-01.example.local
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1">## Before you begin</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>-<span class="w"> </span>**Access:**<span class="w"> </span>vCenter<span class="w"> </span>read-only<span class="w"> </span>minimum<span class="p">;</span><span class="w"> </span>Administrator<span class="w"> </span>role<span class="w"> </span><span class="k">for</span><span class="w"> </span>remediation<span class="w"> </span>steps
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>-<span class="w"> </span>**Timing:**<span class="w"> </span>don<span class="err">'</span>t<span class="w"> </span>assume<span class="w"> </span>any<span class="w"> </span>step<span class="w"> </span>is<span class="w"> </span>safe<span class="w"> </span>during<span class="w"> </span>business<span class="w"> </span>hours,<span class="w"> </span>even<span class="w"> </span><span class="k">if</span><span class="w"> </span>it<span class="w"> </span>has<span class="w"> </span>no<span class="w"> </span>warning.<span class="w"> </span>Check<span class="w"> </span>its<span class="w"> </span>impact<span class="w"> </span>first,<span class="w"> </span>and<span class="w"> </span>use<span class="w"> </span>an<span class="w"> </span>approved<span class="w"> </span>change<span class="w"> </span>window<span class="w"> </span><span class="k">if</span><span class="w"> </span>it<span class="w"> </span>could<span class="w"> </span>interrupt<span class="w"> </span>service<span class="w"> </span>or<span class="w"> </span>change<span class="w"> </span>data<span class="w"> </span>or<span class="w"> </span>settings.<span class="w"> </span>This<span class="w"> </span>is<span class="w"> </span>a<span class="w"> </span>general<span class="w"> </span>safety<span class="w"> </span>rule
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>-<span class="w"> </span>**Dependencies:**<span class="w"> </span>no<span class="w"> </span>active<span class="w"> </span>upgrades<span class="w"> </span>or<span class="w"> </span>migrations<span class="w"> </span>on<span class="w"> </span>the<span class="w"> </span>same<span class="w"> </span>infrastructure
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>-<span class="w"> </span>**Logging:**<span class="w"> </span>capture<span class="w"> </span><span class="nb">command</span><span class="w"> </span>output<span class="w"> </span>—<span class="w"> </span>paste<span class="w"> </span>into<span class="w"> </span>the<span class="w"> </span>change<span class="w"> </span>record<span class="w"> </span>on<span class="w"> </span>completion
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>---
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1">## Trigger an immediate backup using the vracli tool</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>vracli<span class="w"> </span>backup<span class="w"> </span>--location<span class="w"> </span>&lt;backup-id&gt;
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1">## &lt;backup-id&gt; is the ID of the configured external location (visible in UI)</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1">## List configured backup locations</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>vracli<span class="w"> </span>backup<span class="w"> </span>list-locations
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="c1">## Check backup status</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>vracli<span class="w"> </span>backup<span class="w"> </span>status
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>admin@vrops-prod-01.example.local's password: 
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Welcome to VMware Aria Operations 8.14.2
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Last login: Wed Jan 15 14:32:18 UTC 2025 from 10.45.120.88
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>vrops-prod-01:~&gt; vracli backup list-locations
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>Backup Locations:
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>  ID: backup-s3-prod
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>  Name: S3 Production Backup
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>  Type: S3
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>  Endpoint: s3.us-east-1.amazonaws.com
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>  Bucket: aria-ops-backups
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>  Status: Connected
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>  ID: backup-nfs-dr
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>  Name: NFS DR Site
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>  Type: NFS
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>  Endpoint: 10.50.200.15:/mnt/backups
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>  Status: Connected
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>vrops-prod-01:~&gt; vracli backup --location backup-s3-prod
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>Backup initiated successfully
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>Backup ID: backup_20250115_143245_a7f2c9e1
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>Location: backup-s3-prod
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>Estimated duration: 45 minutes
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>vrops-prod-01:~&gt; vracli backup status
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>Backup Status:
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>  Current Backup ID: backup_20250115_143245_a7f2c9e1
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>  Status: In Progress
-<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>  Progress: 34%
-<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>  Elapsed Time: 15 minutes
-<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>  Estimated Remaining: 30 minutes
-<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>  Last Successful Backup: 2025-01-14 02:15:33 UTC
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Backup location 'backup-s3-prod' not found or inaccessible</code></td>
-<td>Verify the backup location ID exists in the UI under Administration &gt; Backup and the credentials are still valid.</td>
-</tr>
-<tr>
-<td><code>Error: Insufficient disk space for backup staging (required: 250GB, available: 45GB)</code></td>
-<td>Increase available storage on the Aria Operations appliance or configure a remote staging location before retrying.</td>
-</tr>
-</tbody>
-</table>
+<h1 id="aria-operations-backup-and-restore">Aria Operations — Backup and Restore<a class="headerlink" href="#aria-operations-backup-and-restore" title="Permanent link">&para;</a></h1>
+<div class="kb-summary">
+Backing up and restoring VMware Aria Operations following Broadcom's best practices: back up the whole cluster at the same time, ideally offline, without quiescing, and use Site Recovery Manager for disaster recovery.
+
+*Applies to: VMware Aria Operations 8.18 (up to 8.18.8)*
 </div>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/vrops-prod-01-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1">## Authenticate</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nb">read</span><span class="w"> </span>-rsp<span class="w"> </span><span class="s1">'admin password: '</span><span class="w"> </span>PW<span class="p">;</span><span class="w"> </span><span class="nb">echo</span><span class="w">   </span><span class="c1"># typed, not saved in shell history or the command line</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="nv">TOKEN</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"https://vrops-prod-01.example.local/suite-api/api/auth/token/acquire"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span>--data<span class="w"> </span>@&lt;<span class="o">(</span><span class="nb">printf</span><span class="w"> </span><span class="s1">'{"username":"admin","password":"%s","authSource":"Local"}'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$PW</span><span class="s2">"</span><span class="k">)</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.token'</span><span class="o">)</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="nb">unset</span><span class="w"> </span>PW
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1">## List backup configurations</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: vRealizeOpsToken </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">  </span><span class="s2">"https://vrops-prod-01.example.local/suite-api/api/backups"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.'</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="c1">## Trigger an immediate backup</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: vRealizeOpsToken </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">  </span><span class="s2">"https://vrops-prod-01.example.local/suite-api/api/backups/&lt;backup-config-id&gt;/actions/backup"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">  </span>jq<span class="w"> </span><span class="s1">'.'</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Administration → Backup/Restore → Restore → select backup → Restore
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>ssh<span class="w"> </span>admin@vrops-prod-01.example.local
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>vracli<span class="w"> </span>restore<span class="w"> </span>--backup-id<span class="w"> </span>&lt;backup-timestamp-id&gt;
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Administration → Solutions → select adapter → Edit Instance → update credentials → Test Connection
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1">## After restoring all nodes from VM backup, run Cassandra repair on the primary node</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>ssh<span class="w"> </span>admin@vrops-prod-01.example.local
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>vracli<span class="w"> </span>cluster<span class="w"> </span>cassandra<span class="w"> </span>repair
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1">## This can take hours on large deployments — monitor progress in /storage/log/cassandra.log</span>
-</code></pre></div></p>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>admin@vrops-prod-01.example.local's password: 
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>Welcome to vRealize Operations Command Line Interface
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>vracli 8.6.0.18012345
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>Cassandra repair initiated on cluster
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>Repair started at 2024-01-15 14:32:18 UTC
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>Keyspace: system
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>  Repair progress: 12% complete (estimated 3h 45m remaining)
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>Keyspace: vrops
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>  Repair progress: 8% complete (estimated 4h 12m remaining)
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>Monitor progress with: tail -f /storage/log/cassandra.log
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>vracli: command not found</code></td>
-<td>SSH to the primary node and verify vracli is in the PATH or source the vRealize Operations environment setup script.</td>
-</tr>
-<tr>
-<td><code>Error: Cluster is not healthy. Cannot start repair.</code></td>
-<td>Verify all cluster nodes are online with <code>vracli cluster status</code> before attempting repair.</td>
-</tr>
-<tr>
-<td><code>Permission denied: user 'admin' does not have cluster repair privileges</code></td>
-<td>Ensure the admin user account has sufficient vRealize Operations administrative permissions or use a service account with cluster management rights.</td>
-</tr>
-</tbody>
-</table>
-</div>
+
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<!-- b1-aop -->
+<p>Facts come from Broadcom's <strong>VMware Aria Operations 8.18</strong> documentation (<a href="https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations/vmware-aria-operations-8-18.pdf">PDF</a>). Nothing was run on a real system. Aria Operations has no built-in backup feature; you back up its VMs with your backup tool. Earlier versions
+of this page described a backup API that isn't in Broadcom's guide; it's been removed.</p>
+<p><img alt="Before you begin diagram: Quiet period, Take cluster offline, Back up all nodes at the same time, Bring online" src="kroki-generated-ca8dbfe4-3216-3db7-9ef7-fd948e7196cb.svg" /></p>
+<h2 id="backup">Backup<a class="headerlink" href="#backup" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Back up during quiet periods, outside the 2:00 am, 6:00 pm and 9:00 am internal jobs.</li>
+<li>Take the cluster offline first if you can. If it stays online, don't quiesce the file system.</li>
+<li>Back up the whole cluster (primary, replica, data, witness and cloud proxies), all VMDKs, starting at the same time.</li>
+<li>Use resolvable host names and static IP addresses for every node.</li>
+</ul>
+<h2 id="restore">Restore<a class="headerlink" href="#restore" title="Permanent link">&para;</a></h2>
+<ul>
+<li>When restoring to the same infrastructure, power off and delete the existing cluster first.</li>
+<li>Remove cloud proxies that are down and add replacements.</li>
+<li>If IP addresses change, change them before bringing the cluster online.</li>
+<li>Restoring only part of a cluster isn't supported.</li>
+</ul>
+<h2 id="disaster-recovery">Disaster Recovery<a class="headerlink" href="#disaster-recovery" title="Permanent link">&para;</a></h2>
+<p>Site Recovery Manager is the only supported DR tool. Test recovery plans and clean up after tests.</p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../procedures/">Aria Operations Procedures</a></li>
 <li><a href="../../troubleshooting/common-issues/">Aria Operations Common Issues</a></li>
 <li><a href="../health-checks/">Aria Operations Health Checks</a></li>
-</ul>
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Alarms:</strong> vSphere Client → Home → Alarms — no new critical alarms after the operation</li>
-<li><strong>Events:</strong> monitor the vCenter Events view for the affected object for 5 minutes</li>
-<li><strong>Health check:</strong> run the morning health-check sequence for the affected product tier</li>
 </ul>
 
 
@@ -9644,7 +9552,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 11:12:53 UTC"><span class="timeago" datetime="2026-12-02T11:12:53+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 11:12:53 UTC">2026-12-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 10:08:48 UTC"><span class="timeago" datetime="2026-12-09T10:08:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 10:08:48 UTC">2026-12-09</span>
   </span>
 
     
@@ -9681,7 +9589,7 @@
     
     <a href="../alerts/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Aria Operations: Alert Definitions and Policies</span>
+      <span class="kb-topnav__title">Aria Operations — Alerts</span>
     </a>
     
 
@@ -9692,7 +9600,7 @@
 
     
     <a href="../capacity-forecasting/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">Capacity Forecasting</span>
+      <span class="kb-topnav__title">Aria Operations — Capacity Forecasting</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -9701,7 +9609,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../alerts/" class="kb-mobile-nav__btn" title="Previous: Aria Operations: Alert Definitions and Policies">
+    <a href="../alerts/" class="kb-mobile-nav__btn" title="Previous: Aria Operations — Alerts">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -9711,7 +9619,7 @@
     </a>
 
     
-    <a href="../capacity-forecasting/" class="kb-mobile-nav__btn" title="Next: Capacity Forecasting">
+    <a href="../capacity-forecasting/" class="kb-mobile-nav__btn" title="Next: Aria Operations — Capacity Forecasting">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -9739,7 +9647,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../alerts/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Aria Operations: Alert Definitions and Policies">
+          <a href="../alerts/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Aria Operations — Alerts">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -9749,20 +9657,20 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                Aria Operations: Alert Definitions and Policies
+                Aria Operations — Alerts
               </div>
             </div>
           </a>
         
         
           
-          <a href="../capacity-forecasting/" class="md-footer__link md-footer__link--next" aria-label="Next: Capacity Forecasting">
+          <a href="../capacity-forecasting/" class="md-footer__link md-footer__link--next" aria-label="Next: Aria Operations — Capacity Forecasting">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Capacity Forecasting
+                Aria Operations — Capacity Forecasting
               </div>
             </div>
             <div class="md-footer__button md-icon">
