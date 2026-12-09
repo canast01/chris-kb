@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Backup & Restore reference covering Overview, Protection Method Selection, Native Snapshots, Snapshot Schedules, Veeam Backup & Replication Integration...">
+        <meta name="description" content="Unity XT data protection: snapshots, schedules, what restore does, backup applications, NDMP and replication, with read-only CLI checks and a restore checklist.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Unity — Backup &amp; Restore", "url": "https://chrisanastasiadis.com/storage/products/dell/unity/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Backup & Restore reference covering Overview, Protection Method Selection, Native Snapshots, Snapshot Schedules, Veeam Backup & Replication Integration...", "dateModified": "2026-12-01", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Unity — Backup &amp; Restore", "url": "https://chrisanastasiadis.com/storage/products/dell/unity/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Unity XT data protection: snapshots, schedules, what restore does, backup applications, NDMP and replication, with read-only CLI checks and a restore checklist.", "dateModified": "2026-12-09", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Unity — Backup &amp; Restore - Chris KB" />
-<meta property="og:description" content="Backup & Restore reference covering Overview, Protection Method Selection, Native Snapshots, Snapshot Schedules, Veeam Backup & Replication Integration..." />
+<meta property="og:description" content="Unity XT data protection: snapshots, schedules, what restore does, backup applications, NDMP and replication, with read-only CLI checks and a restore checklist." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/unity/operations/backup-restore.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/unity/operations/backup-restore/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Unity — Backup &amp; Restore - Chris KB" />
-<meta property="twitter:description" content="Backup & Restore reference covering Overview, Protection Method Selection, Native Snapshots, Snapshot Schedules, Veeam Backup & Replication Integration..." />
+<meta property="twitter:description" content="Unity XT data protection: snapshots, schedules, what restore does, backup applications, NDMP and replication, with read-only CLI checks and a restore checklist." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/unity/operations/backup-restore.png" />
 </head>
   
@@ -3080,10 +3080,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#overview" class="md-nav__link">
+  <a href="#protection-methods" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Overview
+        Protection Methods
       
     </span>
   </a>
@@ -3091,10 +3091,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#protection-method-selection" class="md-nav__link">
+  <a href="#snapshots" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Protection Method Selection
+        Snapshots
       
     </span>
   </a>
@@ -3102,63 +3102,13 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#native-snapshots" class="md-nav__link">
+  <a href="#restoring-from-a-snapshot" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Native Snapshots
+        Restoring from a Snapshot
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Native Snapshots">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#snapshot-basics" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Snapshot Basics
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#creating-snapshots" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Creating Snapshots
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#restoring-from-snapshot" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Restoring from Snapshot
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#deleting-snapshots" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Deleting Snapshots
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -3171,80 +3121,13 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Snapshot Schedules">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#recommended-snapshot-schedule" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Recommended Snapshot Schedule
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
       
         <li class="md-nav__item">
-  <a href="#veeam-backup-replication-integration" class="md-nav__link">
+  <a href="#backup-applications" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Veeam Backup &amp; Replication Integration
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Veeam Backup &amp; Replication Integration">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#requirements" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Requirements
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#configuration-steps" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Configuration Steps
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#verifying-veeam-snapshot-integration" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Verifying Veeam Snapshot Integration
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#commvault-intellisnap-integration" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        CommVault IntelliSnap Integration
+        Backup Applications
       
     </span>
   </a>
@@ -3256,17 +3139,6 @@
     <span class="md-ellipsis">
       
         NDMP Backup (NAS File Systems)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#replication-failover-and-failback-flow" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Replication Failover and Failback Flow
       
     </span>
   </a>
@@ -3297,10 +3169,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#post-snapshot-restore-checklist" class="md-nav__link">
+  <a href="#after-a-restore" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Post-Snapshot Restore Checklist
+        After a restore
       
     </span>
   </a>
@@ -3308,10 +3180,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#backup-testing-schedule" class="md-nav__link">
+  <a href="#backup-testing" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Backup Testing Schedule
+        Backup testing
       
     </span>
   </a>
@@ -3331,23 +3203,6 @@
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Snapshot Capacity Management">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#pool-capacity-alerts-for-snapshots" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Pool Capacity Alerts for Snapshots
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -9326,548 +9181,196 @@
 
 <h1 id="unity-backup-restore">Unity — Backup &amp; Restore<a class="headerlink" href="#unity-backup-restore" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Backup & Restore reference covering Overview, Protection Method Selection, Native Snapshots, Snapshot Schedules, Veeam Backup & Replication Integration and 6 more sections.
+Protecting Unity XT data: snapshots and schedules, what a snapshot restore does, backup applications, NDMP and replication, with read-only checks from Dell's Unisphere CLI guide and a restore checklist.
 
 *Applies to: Unity XT*
 </div>
 
-<div class="admonition danger">
-<p class="admonition-title">Don't rely on the Unity commands on this page</p>
-<p>Some of the commands use paths that <strong>aren't in Dell's <em>Unity Unisphere CLI User Guide</em> (version 5.5.5, Rev. A19, September 2026)</strong>. Other versions weren't checked. Even when a path is in the guide, the options and sample output here may be wrong. If a health check or script ignores an error, a problem can look healthy. <strong>Don't copy commands or scripts from this page.</strong> Use Unisphere or Dell's guide for your version.</p>
-</div>
 <p><img alt="Unity — Backup &amp; Restore" src="../../../../../../assets/storage-dell-unity-operations-backup-restore.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<p>Commands and Dell statements come from Dell's <strong>Unity Unisphere CLI User Guide</strong> (version 5.5.5, Rev. A19, September
+2026). The protection design and checklists are general advice. Nothing here was run on a real array.</p>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> the <strong>Operator</strong> role (view only) is enough for the checks. Creating snapshots or schedules needs the
+  Storage Administrator role and an approved change</li>
+<li><strong>Connection:</strong> replace <code>&lt;switches&gt;</code> with your approved connection options, <strong>including <code>-d &lt;array&gt;</code></strong>. See
+  <a href="../cli-reference/#connect-safely">CLI Reference</a></li>
+<li><strong>Logging:</strong> save each command and its output in the change record</li>
 </ul>
-<hr />
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>Dell Unity provides multiple data protection mechanisms that can be used independently or in combination. Match the protection method to the recovery objective:</p>
+<div class="admonition danger">
+<p class="admonition-title">A snapshot isn't a backup</p>
+<p>Snapshots live in the same pool on the same array. If the pool or array is lost, the snapshots are lost too. Keep
+a tested backup on a <strong>separate</strong> system.</p>
+</div>
+<h2 id="protection-methods">Protection Methods<a class="headerlink" href="#protection-methods" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Method</th>
-<th>RPO</th>
-<th>RTO</th>
-<th>Use Case</th>
+<th>Protects against</th>
+<th>Doesn't protect against</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Native snapshots</td>
-<td>Near-zero (last snapshot)</td>
-<td>Minutes (attach and read)</td>
-<td>Operational recovery — file deletion, LUN corruption</td>
+<td>Snapshots</td>
+<td>Deleted or damaged data on a working array</td>
+<td>Loss of the pool or the array</td>
 </tr>
 <tr>
-<td>Replication (async)</td>
-<td>Minutes to hours (configurable)</td>
-<td>30–60 minutes (failover)</td>
-<td>Disaster recovery to secondary site</td>
+<td>Replication</td>
+<td>Loss of the site or array (a copy on another array)</td>
+<td>Damage that is replicated, such as deleted or encrypted data, unless the destination keeps older snapshots</td>
 </tr>
 <tr>
-<td>Replication (sync)</td>
-<td>Zero (synchronous)</td>
-<td>Minutes</td>
-<td>DR for zero data loss requirements</td>
+<td>Backup application (with or without array snapshots)</td>
+<td>Most loss, if the backup is on separate storage and tested</td>
+<td>Nothing restores faster than your tested restore process</td>
 </tr>
 <tr>
-<td>Veeam Storage Snapshots</td>
-<td>Last Veeam job run</td>
-<td>Hours (restore from Veeam)</td>
-<td>VM-level backup with Unity snapshot integration</td>
-</tr>
-<tr>
-<td>NDMP backup</td>
-<td>Last backup job</td>
-<td>Hours (restore from tape/object)</td>
-<td>NAS file system backup to external media</td>
-</tr>
-<tr>
-<td>Clone (thin clone)</td>
-<td>Point-in-time</td>
-<td>Seconds (clone attach)</td>
-<td>Dev/test environment refresh from production</td>
+<td>NDMP backup of NAS file systems</td>
+<td>Loss of file data, backed up by an NDMP application</td>
+<td>Restores that were never tested</td>
 </tr>
 </tbody>
 </table>
-<h2 id="protection-method-selection">Protection Method Selection<a class="headerlink" href="#protection-method-selection" title="Permanent link">&para;</a></h2>
-<div class="admonition warning">
-<p class="admonition-title">Diagram removed: don't use old copies</p>
-<p>The diagram that was here had lost some of its labels or arrows, so it could be misleading. <strong>Don't use saved or printed copies of it to plan or make changes.</strong> Check the vendor's guide for your exact version instead.</p>
-</div>
-<h2 id="native-snapshots">Native Snapshots<a class="headerlink" href="#native-snapshots" title="Permanent link">&para;</a></h2>
-<p>Unity snapshots are space-efficient redirect-on-write copies stored within the same storage pool as the source resource. They consume space only for changed blocks after the snapshot is taken.</p>
-<h3 id="snapshot-basics">Snapshot Basics<a class="headerlink" href="#snapshot-basics" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># List all snapshots (all resources)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/prot/snap<span class="w"> </span>show
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># List snapshots for a specific LUN</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/prot/snap<span class="w"> </span>show<span class="w"> </span>-res<span class="w"> </span>&lt;lun_id&gt;
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># List snapshots for a specific file system</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/prot/snap<span class="w"> </span>show<span class="w"> </span>-res<span class="w"> </span>&lt;fs_id&gt;
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Detailed snapshot view — creation time, expiry, size, state</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/prot/snap<span class="w"> </span>show<span class="w"> </span>-detail
+<p>Recovery times depend on your design and must be tested; this page doesn't give figures.</p>
+<h2 id="snapshots">Snapshots<a class="headerlink" href="#snapshots" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>uemcli &lt;switches&gt; /prot/snap show                         # all snapshots
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>uemcli &lt;switches&gt; /prot/snap -source &lt;resource_id&gt; show   # snapshots of one LUN or file system
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>uemcli &lt;switches&gt; /stor/config/pool show -detail          # pool space: snapshots use pool space
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>You are not logged in
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Please enter your password:
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Snapshot ID: snap_123456789
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Resource ID: sv_1
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>Resource Type: LUN
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>Creation Time: 2024-01-15 14:32:18
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>Expiry Time: 2024-02-15 14:32:18
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>Size: 107374182400
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>State: Ready
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>Snapshot ID: snap_987654321
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>Resource ID: sv_1
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>Resource Type: LUN
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>Creation Time: 2024-01-10 09:15:42
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>Expiry Time: 2024-02-10 09:15:42
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>Size: 53687091200
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>State: Ready
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>Snapshot ID: snap_456789012
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>Resource ID: fs_42
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>Resource Type: FileSystem
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>Creation Time: 2024-01-12 11:47:05
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>Expiry Time: 2024-01-19 11:47:05
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>Size: 21474836480
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>State: Ready
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>...
+<p>To take a snapshot (a change; example shape from Dell's guide):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>uemcli &lt;switches&gt; /prot/snap create -source &lt;resource_id&gt; -name &lt;snap_name&gt; -keepFor 7d
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Invalid resource ID &lt;lun_id&gt;</code></td>
-<td>Verify the LUN ID exists using <code>uemcli -d &lt;ip&gt; -u admin /stor/lun show</code> and use the correct resource identifier format.</td>
-</tr>
-<tr>
-<td><code>Error: Connection refused to &lt;ip&gt;:443</code></td>
-<td>Confirm the Unity array IP address is correct, reachable on the network, and the management interface is responding.</td>
-</tr>
-<tr>
-<td><code>Error: Authentication failed for user admin</code></td>
-<td>Ensure the password is correct and the admin account has not been locked due to failed login attempts.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="creating-snapshots">Creating Snapshots<a class="headerlink" href="#creating-snapshots" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Create a LUN snapshot</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/prot/snap<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span>-name<span class="w"> </span>prod-oracle-lun01.20260507<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span>-res<span class="w"> </span>&lt;lun_id&gt;
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># Create a file system snapshot</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/prot/snap<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">    </span>-name<span class="w"> </span>fs-oracle-prod.20260507<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">    </span>-res<span class="w"> </span>&lt;fs_id&gt;
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1"># Create a snapshot with an expiry time (auto-delete after 7 days)</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/prot/snap<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">    </span>-name<span class="w"> </span>prod-oracle-lun01.20260507<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">    </span>-res<span class="w"> </span>&lt;lun_id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">    </span>-retentionDuration<span class="w"> </span>7d
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="c1"># Create a consistency group snapshot (multiple LUNs, crash-consistent)</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/prot/snap<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="w">    </span>-name<span class="w"> </span>cg-oracle-prod.20260507<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="w">    </span>-res<span class="w"> </span>&lt;consistency_group_id&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Create snapshot 'prod-oracle-lun01.20260507' for LUN 'lun_123456'? (yes/no): yes
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>Snapshot created successfully. ID: snap_987654321
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>Create snapshot 'fs-oracle-prod.20260507' for filesystem 'fs_789012'? (yes/no): yes
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>Snapshot created successfully. ID: snap_987654322
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>Create snapshot 'prod-oracle-lun01.20260507' with 7-day retention for LUN 'lun_123456'? (yes/no): yes
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>Snapshot created successfully. ID: snap_987654323
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>Retention policy set: auto-delete after 7 days
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>Create snapshot 'cg-oracle-prod.20260507' for consistency group 'cg_345678'? (yes/no): yes
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>Snapshot created successfully. ID: snap_987654324
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>Consistency group snapshot created (4 LUNs included, crash-consistent)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Invalid resource ID &lt;lun_id&gt;</code></td>
-<td>Verify the LUN ID exists by running <code>uemcli -d &lt;ip&gt; -u admin /stor/lun list</code> and use the correct ID from the output.</td>
-</tr>
-<tr>
-<td><code>Error: Authentication failed for user 'admin'</code></td>
-<td>Ensure the password is correct and the admin user has snapshot creation privileges; use <code>-p</code> flag to provide password interactively if needed.</td>
-</tr>
-<tr>
-<td><code>Error: Snapshot name 'prod-oracle-lun01.20260507' already exists</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="restoring-from-snapshot">Restoring from Snapshot<a class="headerlink" href="#restoring-from-snapshot" title="Permanent link">&para;</a></h3>
-<p><strong>LUN restore — full restore to point-in-time state:</strong></p>
+<p><code>-keepFor</code> takes hours or days, such as <code>10h</code> or <code>7d</code>. A snapshot rule's <code>-access</code> makes snapshots a read-only
+checkpoint (<code>ckpt</code>, the default) or read/write for SMB shares and NFS exports (<code>share</code>).</p>
+<h2 id="restoring-from-a-snapshot">Restoring from a Snapshot<a class="headerlink" href="#restoring-from-a-snapshot" title="Permanent link">&para;</a></h2>
 <div class="admonition danger">
-<p class="admonition-title">Snapshot restore, detach and delete commands removed</p>
-<p>According to Dell's <em>Unity Unisphere CLI User Guide</em> (version 5.5.5, Rev. A19, September 2026), a restore <strong>replaces everything</strong> in the storage resource. Unity automatically saves a snapshot of its current state first. <code>-backupName</code> only sets that snapshot's name. <code>-backupSnap</code> isn't a listed option, and there's no listed way to skip the snapshot. Don't delete snapshots or backups to make room for it. All hosts must finish reading and writing first. For a LUN, any attached snapshot must be detached and connected hosts disconnected, so plan this with their owners. Detaching a snapshot cuts off hosts that are using it. <strong>A deleted snapshot can't be used for recovery.</strong> Don't remove anything that depends on a snapshot, force a delete, or delete snapshots in bulk. Check the exact item with a second person and find out what uses it. Protect the data and test a restore, then get approval. Use Unisphere or Dell's guide for your version, or contact Dell support. The safety advice is general guidance, not a Dell procedure.</p>
+<p class="admonition-title">Snapshot restore, detach and delete commands aren't on this page</p>
+<p>According to Dell's guide, a restore <strong>replaces everything</strong> in the storage resource with the snapshot's
+contents. Unity automatically saves a snapshot of its current state first, but you still lose any writes after
+the snapshot you restore. <strong>Get the data owner's approval and check which snapshot is correct</strong> before any
+restore, and follow Dell's guide for your version.</p>
 </div>
-<p><strong>LUN restore — attach snapshot for partial recovery:</strong></p>
-<div class="admonition danger">
-<p class="admonition-title">Snapshot restore, detach and delete commands removed</p>
-<p>According to Dell's <em>Unity Unisphere CLI User Guide</em> (version 5.5.5, Rev. A19, September 2026), a restore <strong>replaces everything</strong> in the storage resource. Unity automatically saves a snapshot of its current state first. <code>-backupName</code> only sets that snapshot's name. <code>-backupSnap</code> isn't a listed option, and there's no listed way to skip the snapshot. Don't delete snapshots or backups to make room for it. All hosts must finish reading and writing first. For a LUN, any attached snapshot must be detached and connected hosts disconnected, so plan this with their owners. Detaching a snapshot cuts off hosts that are using it. <strong>A deleted snapshot can't be used for recovery.</strong> Don't remove anything that depends on a snapshot, force a delete, or delete snapshots in bulk. Check the exact item with a second person and find out what uses it. Protect the data and test a restore, then get approval. Use Unisphere or Dell's guide for your version, or contact Dell support. The safety advice is general guidance, not a Dell procedure.</p>
-</div>
-<p><strong>File system snapshot — recover individual files:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Access snapshot content via the .ckpt directory on the NAS server</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># On a Linux NFS client, the snapshot appears under:</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>ls<span class="w"> </span>/mnt/nfs-mount/.ckpt/&lt;snapshot_name&gt;/
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># For SMB clients, access via Previous Versions (right-click &gt; Restore previous versions)</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1"># or browse to \\&lt;nas-ip&gt;\&lt;share&gt;\.snapshot\&lt;snapshot_name&gt;\</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>total 48
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>drwxr-xr-x  12 root root  4096 Nov 15 10:23 .
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>drwxr-xr-x   3 root root  4096 Nov 15 10:23 ..
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>-rw-r--r--   1 user1 group1 2048576 Nov 15 09:45 database_backup.sql
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>-rw-r--r--   1 user1 group1 1024000 Nov 15 09:47 config_archive.tar.gz
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>drwxr-xr-x   5 user1 group1  4096 Nov 15 09:50 application_data/
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>-rw-r--r--   1 user1 group1 512000 Nov 15 09:52 logs_2024-11-15.zip
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>drwxr-xr-x   3 user1 group1  4096 Nov 15 09:55 reports/
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ls: cannot access '/mnt/nfs-mount/.ckpt/&lt;snapshot_name&gt;/': No such file or directory</code></td>
-<td>Verify the NFS mount point is active with <code>mount | grep nfs</code> and confirm the snapshot name is correct and exists on the Unity array.</td>
-</tr>
-<tr>
-<td><code>Permission denied</code></td>
-<td>Ensure your user has read permissions on the snapshot directory; check with <code>getfacl /mnt/nfs-mount/.ckpt/&lt;snapshot_name&gt;/</code> and request access from the storage administrator if needed.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>File system restore — full restore:</strong></p>
-<div class="admonition danger">
-<p class="admonition-title">Snapshot restore, detach and delete commands removed</p>
-<p>According to Dell's <em>Unity Unisphere CLI User Guide</em> (version 5.5.5, Rev. A19, September 2026), a restore <strong>replaces everything</strong> in the storage resource. Unity automatically saves a snapshot of its current state first. <code>-backupName</code> only sets that snapshot's name. <code>-backupSnap</code> isn't a listed option, and there's no listed way to skip the snapshot. Don't delete snapshots or backups to make room for it. All hosts must finish reading and writing first. For a LUN, any attached snapshot must be detached and connected hosts disconnected, so plan this with their owners. Detaching a snapshot cuts off hosts that are using it. <strong>A deleted snapshot can't be used for recovery.</strong> Don't remove anything that depends on a snapshot, force a delete, or delete snapshots in bulk. Check the exact item with a second person and find out what uses it. Protect the data and test a restore, then get approval. Use Unisphere or Dell's guide for your version, or contact Dell support. The safety advice is general guidance, not a Dell procedure.</p>
-</div>
-<h3 id="deleting-snapshots">Deleting Snapshots<a class="headerlink" href="#deleting-snapshots" title="Permanent link">&para;</a></h3>
-<div class="admonition danger">
-<p class="admonition-title">Snapshot restore, detach and delete commands removed</p>
-<p>According to Dell's <em>Unity Unisphere CLI User Guide</em> (version 5.5.5, Rev. A19, September 2026), a restore <strong>replaces everything</strong> in the storage resource. Unity automatically saves a snapshot of its current state first. <code>-backupName</code> only sets that snapshot's name. <code>-backupSnap</code> isn't a listed option, and there's no listed way to skip the snapshot. Don't delete snapshots or backups to make room for it. All hosts must finish reading and writing first. For a LUN, any attached snapshot must be detached and connected hosts disconnected, so plan this with their owners. Detaching a snapshot cuts off hosts that are using it. <strong>A deleted snapshot can't be used for recovery.</strong> Don't remove anything that depends on a snapshot, force a delete, or delete snapshots in bulk. Check the exact item with a second person and find out what uses it. Protect the data and test a restore, then get approval. Use Unisphere or Dell's guide for your version, or contact Dell support. The safety advice is general guidance, not a Dell procedure.</p>
-</div>
+<p>What Dell's guide says before restoring a LUN:</p>
+<ul>
+<li><strong>Disconnect the host from the LUN first</strong>: on Windows, disable the LUN in Device Manager (this may need a reboot);
+  on Linux or UNIX, unmount it. Then restore, and enable and mount it again on the host</li>
+<li>To recover only some data, <strong>attach</strong> a snapshot to a host (<code>/prot/snap ... attach</code>) or use a read/write snapshot
+  share, and copy what you need. This leaves the source unchanged</li>
+</ul>
+<p>For file systems, recovering single files from a snapshot share or export is safer than restoring the whole file
+system.</p>
 <h2 id="snapshot-schedules">Snapshot Schedules<a class="headerlink" href="#snapshot-schedules" title="Permanent link">&para;</a></h2>
-<p>Automate snapshot creation with schedules. Unity supports daily, weekly, and interval-based schedules with configurable retention.</p>
-<div class="admonition danger">
-<p class="admonition-title">Snapshot schedule commands removed</p>
-<p>One block set up a schedule, then removed it from a LUN and tried to delete it. That could leave data without scheduled snapshots. If you used it, check every schedule in Unisphere. <strong>Don't delete any snapshots.</strong> Check the exact item with a second person and find out what uses it. Protect the data and test a restore, then get approval. Use Unisphere or Dell's guide for your version, or contact Dell support. The safety advice is general guidance, not a Dell procedure.</p>
-</div>
-<h3 id="recommended-snapshot-schedule">Recommended Snapshot Schedule<a class="headerlink" href="#recommended-snapshot-schedule" title="Permanent link">&para;</a></h3>
+<p>A LUN or file system takes <strong>one</strong> schedule (<code>-sched &lt;schedule_id&gt;</code>). A schedule can have <strong>several rules</strong>, such as
+hourly and daily, each with its own retention. See <a href="../procedures/#create-a-snapshot-schedule">Procedures</a> for the
+rule options.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>uemcli &lt;switches&gt; /sys/task/sched show    # schedules
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>uemcli &lt;switches&gt; /sys/task/rule show     # their rules
+</code></pre></div>
+<p>Example tiers (general advice; set them from your recovery objectives and pool space):</p>
 <table>
 <thead>
 <tr>
-<th>Protection Tier</th>
-<th>Schedule</th>
-<th>Retention</th>
-<th>Use Case</th>
+<th>Rule</th>
+<th>Runs</th>
+<th>Keep for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Hourly</td>
-<td>Every 1 hour</td>
-<td>24 copies (24 hours)</td>
-<td>Active databases, high-churn workloads</td>
+<td><code>-type hoursinterval -every 1</code></td>
+<td><code>-keepFor 24h</code></td>
 </tr>
 <tr>
 <td>Daily</td>
-<td>02:00 daily</td>
-<td>7 copies (1 week)</td>
-<td>All production LUNs and file systems</td>
+<td><code>-type daysinterval -every 1 -at 2:00</code></td>
+<td><code>-keepFor 7d</code></td>
 </tr>
 <tr>
 <td>Weekly</td>
-<td>00:00 Sunday</td>
-<td>4 copies (4 weeks)</td>
-<td>Monthly point-in-time access for compliance</td>
-</tr>
-<tr>
-<td>Monthly</td>
-<td>00:00 1st of month</td>
-<td>12 copies (1 year)</td>
-<td>Long-term retention for regulated data</td>
+<td><code>-type weekdayslist -days sun -at 0:00</code></td>
+<td><code>-keepFor 28d</code></td>
 </tr>
 </tbody>
 </table>
-<p>Stack schedules on critical resources — assign both an hourly and a daily schedule to the same LUN or file system.</p>
-<h2 id="veeam-backup-replication-integration">Veeam Backup &amp; Replication Integration<a class="headerlink" href="#veeam-backup-replication-integration" title="Permanent link">&para;</a></h2>
-<p>Veeam integrates with Unity via the Dell Unity Storage Plugin for Veeam. When configured, Veeam triggers Unity snapshots as part of its backup job, enabling:</p>
-<p><img alt="Veeam Backup &amp; Replication Integration diagram: Veeam B&amp;R Server, Unity REST API, VMware ESXi / VM, Veeam Repo" src="kroki-generated-4c796ff8-fdf5-3054-bbf4-cc8710fccaec.svg" /></p>
+<p>Don't remove a schedule from a resource or delete a schedule without the data owner's approval: the resource would
+stop getting snapshots.</p>
+<h2 id="backup-applications">Backup Applications<a class="headerlink" href="#backup-applications" title="Permanent link">&para;</a></h2>
+<p>Backup applications such as Veeam Backup &amp; Replication and Commvault can use Unity snapshots during backups. The
+setup steps, licences and permissions are in <strong>each vendor's own documentation</strong> for your versions; follow those. In
+general:</p>
 <ul>
-<li>Crash-consistent Unity-level snapshots for VMs on Unity-backed datastores.</li>
-<li>Near-instant VM restore from Unity snapshots without reading backup media.</li>
-<li>SureBackup verification using snapshot-mounted VMs.</li>
+<li>Give the backup application its own Unity account with the least role it needs, and check the array's certificate</li>
+<li>Check that the application deletes its own snapshots after each job. Snapshots left behind use pool space</li>
+<li>The backup is only as good as its last tested restore</li>
 </ul>
-<h3 id="requirements">Requirements<a class="headerlink" href="#requirements" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Veeam Backup &amp; Replication Enterprise or Enterprise Plus license.</li>
-<li>Dell Unity Storage Plugin for Veeam (download from Dell support portal).</li>
-<li>Unity credentials with <strong>Storage Administrator</strong> role for Veeam's service account.</li>
-<li>Unity array reachable from the Veeam Backup Server on port 443 (HTTPS/REST API).</li>
-</ul>
-<h3 id="configuration-steps">Configuration Steps<a class="headerlink" href="#configuration-steps" title="Permanent link">&para;</a></h3>
-<ol>
-<li>Install the Dell Unity Storage Plugin on the Veeam Backup Server.</li>
-<li>In Veeam: <strong>Storage Infrastructure &gt; Add Storage &gt; Dell EMC &gt; Unity</strong>.</li>
-<li>Enter the Unity management IP, credentials, and click <strong>Connect</strong>.</li>
-<li>Veeam discovers Unity volumes and can now trigger snapshots during backup jobs.</li>
-<li>In the Veeam backup job settings: <strong>Storage &gt; Guest processing &gt; Application-aware processing</strong> — enable for VSS-consistent snapshots of VMs.</li>
-</ol>
-<h3 id="verifying-veeam-snapshot-integration">Verifying Veeam Snapshot Integration<a class="headerlink" href="#verifying-veeam-snapshot-integration" title="Permanent link">&para;</a></h3>
-<p>After the first backup job:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Confirm Veeam-triggered snapshots appear in Unity</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/prot/snap<span class="w"> </span>show<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>veeam
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Check snapshot consumption — Veeam snapshots should be cleaned up after backup</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/prot/snap<span class="w"> </span>show<span class="w"> </span>-detail<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Name|Size|State"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Name: veeam_backup_vm01_20240115_0200
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>Size: 47.5 GB
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>State: Ready
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>Name: veeam_backup_vm02_20240115_0200
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>Size: 52.3 GB
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>State: Ready
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>Name: veeam_backup_vm03_20240115_0145
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>Size: 38.9 GB
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>State: Ready
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>Name: veeam_backup_db_prod_20240114_2300
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>Size: 156.7 GB
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>State: Ready
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Authentication failed</code></td>
-<td>Verify the Unity array IP is reachable and credentials are correct with <code>uemcli -d &lt;ip&gt; -u admin /sys show</code>.</td>
-</tr>
-<tr>
-<td><code>Command: show not found</code></td>
-<td>Ensure you are using the correct uemcli syntax; try <code>/prot/snap show</code> without additional flags first to confirm the command structure.</td>
-</tr>
-<tr>
-<td><code>No snapshots found</code></td>
-<td>Confirm that Veeam backup jobs have completed and snapshots were created by checking Veeam job logs and Unity array event logs.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Veeam should delete its Unity snapshots after transferring the data to the backup repository. If Veeam snapshots accumulate, investigate the Veeam job logs for errors during snapshot deletion.</p>
-<h2 id="commvault-intellisnap-integration">CommVault IntelliSnap Integration<a class="headerlink" href="#commvault-intellisnap-integration" title="Permanent link">&para;</a></h2>
-<p>CommVault integrates with Unity using the IntelliSnap module. Configure Unity as a snap array in CommVault:</p>
-<ol>
-<li>In CommVault, navigate to <strong>Storage Resources &gt; Arrays &gt; Add Array</strong>.</li>
-<li>Select <strong>Dell EMC Unity</strong> as the array type.</li>
-<li>Enter the Unity management IP, credentials, and configure the snap engine.</li>
-<li>Test the array connection.</li>
-<li>Assign Unity snap policies to subclient configurations.</li>
-</ol>
-<p>CommVault triggers Unity snapshots at backup time, mounts them to a proxy server for data transfer, and then deletes the snap after the backup completes. Retain at least one IntelliSnap per backup cycle in the Unity snap pool as a fast-recovery option.</p>
 <h2 id="ndmp-backup-nas-file-systems">NDMP Backup (NAS File Systems)<a class="headerlink" href="#ndmp-backup-nas-file-systems" title="Permanent link">&para;</a></h2>
-<p>Unity NAS servers support NDMP (Network Data Management Protocol) for direct backup of NAS file systems to tape or object storage media without routing data through an application server.</p>
-<div class="admonition danger">
-<p class="admonition-title">NDMP setup and removal commands removed</p>
-<p>They were in one block, so pasting it all could stop NDMP backups. <strong>Don't put passwords in commands.</strong> Plan any change with the backup team, and make sure there's a tested backup. Use Unisphere or Dell's guide for your version. If you used a real password in the old command, or the sample password on a real system, change it and tell the security team. The safety advice is general guidance, not a Dell procedure.</p>
-</div>
-<p>Point the NDMP backup application to the NAS server IP and port 10000. Supported NDMP backup applications include Veritas NetBackup, IBM Tivoli Storage Manager, and Commvault (NDMP mode).</p>
-<h2 id="replication-failover-and-failback-flow">Replication Failover and Failback Flow<a class="headerlink" href="#replication-failover-and-failback-flow" title="Permanent link">&para;</a></h2>
-<p><img alt="Replication Failover and Failback Flow diagram: A switch between sites is needed, Follow the approved guide Have the owners check the data, No or not sure, Yes" src="kroki-generated-a3673621-7f0d-3d49-ab5d-5dea709dfc84.svg" /></p>
-<p><em>This is a general safety rule, not a Dell procedure.</em></p>
+<p>NAS servers can serve NDMP so a backup application can back up file systems directly.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>uemcli &lt;switches&gt; /net/nas/ndmp show    # NDMP settings per NAS server
+</code></pre></div>
+<p>Turning NDMP on or off (<code>/net/nas/ndmp -server &lt;nas_id&gt; set -enabled ...</code>) is a change. Plan it with the backup team
+and use <code>-passwdSecure</code> for the NDMP password. NDMP normally uses TCP port 10000; check your backup application's
+documentation.</p>
 <h2 id="replication-as-dr-protection">Replication as DR Protection<a class="headerlink" href="#replication-as-dr-protection" title="Permanent link">&para;</a></h2>
-<p>Unity asynchronous replication provides RPO-based protection to a secondary Unity or PowerStore array. See the <a href="../cli-reference/#replication">CLI Reference — Replication</a> section for full replication commands.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>uemcli &lt;switches&gt; /remote/sys show            # connections to other systems
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>uemcli &lt;switches&gt; /prot/rep/session show      # sessions: Health state, Sync State, Time of last sync
+</code></pre></div>
 <div class="admonition danger">
-<p class="admonition-title">Replication commands removed: they could lose data or leave both copies in use</p>
-<p>They put steps such as pause, sync, failover and failback together without safety checks between them. <strong>Don't fail over, fail back, pause or sync from this page.</strong> Make sure the copy you're leaving is stopped, or fully cut off from users and storage. Losing contact with it doesn't prove it's off. Check that the final copy succeeded, or get written approval for what will be lost. Protect both copies, then use Dell's replication steps for your version or contact Dell support. The safety advice is general guidance, not a Dell procedure.</p>
+<p class="admonition-title">Failover, failback, pause and sync aren't on this page</p>
+<p><strong>Don't fail over, fail back, pause or sync from this page.</strong> Make sure the copy you're leaving is stopped, or
+fully cut off from users and storage, before any failover. Losing contact with it doesn't prove this. Follow your
+DR plan, Dell's guide for your version, and contact Dell Support if you're not sure.</p>
 </div>
-<p>For DR procedures including planned failover, failback, and reverse replication, see the <a href="../procedures/">Procedures</a> page.</p>
 <h2 id="restore-validation">Restore Validation<a class="headerlink" href="#restore-validation" title="Permanent link">&para;</a></h2>
-<p>After any restore operation, run this validation sequence before declaring recovery complete:</p>
-<h3 id="post-snapshot-restore-checklist">Post-Snapshot Restore Checklist<a class="headerlink" href="#post-snapshot-restore-checklist" title="Permanent link">&para;</a></h3>
+<h3 id="after-a-restore">After a restore<a class="headerlink" href="#after-a-restore" title="Permanent link">&para;</a></h3>
 <ul>
-<li>[ ] System health in Unisphere loads and shows OK after the restore (a blank result isn't a pass)</li>
-<li>[ ] <code>uemcli /stor/config/pool show -detail</code> — pool capacity within acceptable range after restore; snapshot space has not caused pool to exceed 85% used</li>
-<li>[ ] LUN or file system is accessible from the target host (rescan SCSI bus on Linux, refresh disk on Windows)</li>
-<li>[ ] Application can read and write data from the restored volume — run application-level validation (database consistency check, application startup, file access test)</li>
-<li>[ ] Snapshot schedule remains active after restore — confirm the schedule still shows as assigned on the resource</li>
-<li>[ ] Document the restore: time, snapshot used, resource name, engineer, and application owner sign-off</li>
+<li>[ ] <code>/sys/general show -detail</code> shows OK (5), with no new alerts</li>
+<li>[ ] The pool still has enough space after the restore</li>
+<li>[ ] The host can reach the LUN or file system again</li>
+<li>[ ] The application owner has checked the data (database check, application start-up, file test)</li>
+<li>[ ] The snapshot schedule is still assigned to the resource</li>
+<li>[ ] The restore is recorded: time, snapshot used, resource, engineer and owner sign-off</li>
 </ul>
-<h3 id="backup-testing-schedule">Backup Testing Schedule<a class="headerlink" href="#backup-testing-schedule" title="Permanent link">&para;</a></h3>
+<h3 id="backup-testing">Backup testing<a class="headerlink" href="#backup-testing" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
 <th>Activity</th>
-<th>Frequency</th>
+<th>Suggested frequency (general advice)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Snapshot restore test (LUN)</td>
-<td>Monthly — restore to a test host and validate data integrity</td>
+<td>Restore a LUN snapshot to a test host and check the data</td>
+<td>Monthly</td>
 </tr>
 <tr>
-<td>Snapshot restore test (NAS)</td>
-<td>Monthly — restore a file system to a test NAS server and verify file access</td>
+<td>Recover files from a file system snapshot</td>
+<td>Monthly</td>
 </tr>
 <tr>
-<td>Replication failover test</td>
-<td>Quarterly — planned failover to DR site, confirm host connectivity, fail back</td>
+<td>Restore from the backup application to a test system</td>
+<td>Quarterly, or as your policy says</td>
 </tr>
 <tr>
-<td>Veeam instant VM recovery test</td>
-<td>Quarterly — power on a recovered VM from snapshot, confirm application starts</td>
-</tr>
-<tr>
-<td>Full DR exercise</td>
-<td>Annually — complete production-equivalent failover and failback with application owners</td>
+<td>DR test of replicated resources, following the DR plan</td>
+<td>At least yearly</td>
 </tr>
 </tbody>
 </table>
-<p>Document all test outcomes including test date, resource tested, snapshot age, recovery time, and any issues encountered.</p>
 <h2 id="snapshot-capacity-management">Snapshot Capacity Management<a class="headerlink" href="#snapshot-capacity-management" title="Permanent link">&para;</a></h2>
-<p>Snapshots consume pool space for changed blocks. Uncontrolled snapshot growth can fill the pool and cause Unity to automatically invalidate older snapshots, which results in data loss.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Show total snapshot space consumption per pool</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/stor/config/pool<span class="w"> </span>show<span class="w"> </span>-detail<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Snap|Subscribed"</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Show space used by individual snapshots</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/prot/snap<span class="w"> </span>show<span class="w"> </span>-detail<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Name|Size"</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># Find the largest snapshots</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/prot/snap<span class="w"> </span>show<span class="w"> </span>-detail<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Name|Size"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-k3<span class="w"> </span>-rh<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>uemcli &lt;switches&gt; /stor/config/pool show -detail   # Remaining space, Alert threshold, Protection size used
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Pool Name: pool_sas_01
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>Snap Space Subscribed: 2.3 TB
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>Snap Space Used: 1.8 TB
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>Pool Name: pool_sas_02
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>Snap Space Subscribed: 5.7 TB
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>Snap Space Used: 4.2 TB
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>Name: backup_db_prod_20240115
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>Size: 847.5 GB
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>Name: backup_db_prod_20240114
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>Size: 623.2 GB
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>Name: backup_vm_cluster_20240115
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a>Size: 512.8 GB
-<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a>
-<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a>Name: backup_db_prod_20240113
-<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a>Size: 489.1 GB
-<a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a>
-<a id="__codelineno-9-21" name="__codelineno-9-21" href="#__codelineno-9-21"></a>Name: archive_monthly_jan2024
-<a id="__codelineno-9-22" name="__codelineno-9-22" href="#__codelineno-9-22"></a>Size: 356.4 GB
-<a id="__codelineno-9-23" name="__codelineno-9-23" href="#__codelineno-9-23"></a>...
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>uemcli: command not found</code></td>
-<td>Install the Dell EMC CLI package or add its installation directory to your PATH environment variable.</td>
-</tr>
-<tr>
-<td><code>Authentication failed for user 'admin'</code></td>
-<td>Verify the IP address is correct and the admin credentials are valid; use <code>-u &lt;username&gt; -p</code> to provide a password interactively if needed.</td>
-</tr>
-<tr>
-<td><code>Connection timeout to &lt;ip&gt;:443</code></td>
-<td>Confirm the Unity array is reachable on the network and that port 443 is not blocked by a firewall.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="pool-capacity-alerts-for-snapshots">Pool Capacity Alerts for Snapshots<a class="headerlink" href="#pool-capacity-alerts-for-snapshots" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Pool Free Space</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>&gt; 25%</td>
-<td>Healthy — snapshots accumulating normally</td>
-</tr>
-<tr>
-<td>15–25%</td>
-<td><strong>Don't delete LUNs, data or snapshots just to free space.</strong> Find out what's using it, and plan more space. Get help from the storage team and Dell support. If the pool is almost full, say it's urgent.</td>
-</tr>
-<tr>
-<td>10–15%</td>
-<td><strong>Don't delete LUNs, data or snapshots just to free space.</strong> Find out what's using it, and plan more space. Get help from the storage team and Dell support. If the pool is almost full, say it's urgent.</td>
-</tr>
-<tr>
-<td>&lt; 10%</td>
-<td>Contact the storage team and Dell support <strong>straight away</strong>. Ask if any snapshots could be deleted automatically, and protect the ones you need. Don't delete LUNs, data or snapshots just to free space.</td>
-</tr>
-<tr>
-<td>&lt; 5%</td>
-<td>Unity may invalidate snapshots and replication sessions to protect primary I/O — data loss risk</td>
-</tr>
-</tbody>
-</table>
-<p>Set capacity alerts in Unisphere at 70% and 80% consumed to get early warning before snapshot auto-deletion begins.</p>
-<hr />
+<p><strong>Don't delete snapshots just to free space.</strong> Find out what's using the space and plan more capacity with the storage
+team. If the pool is almost full, say it's urgent.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>Every important LUN and file system has a schedule and a backup on separate storage</li>
+<li>The last restore test worked and is recorded</li>
+<li>Pools have room for the snapshots you keep</li>
 </ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -9898,7 +9401,7 @@ Backup & Restore reference covering Overview, Protection Method Selection, Nativ
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 06:13:04 UTC"><span class="timeago" datetime="2026-12-01T06:13:04+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 06:13:04 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 06:40:58 UTC"><span class="timeago" datetime="2026-12-09T06:40:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 06:40:58 UTC">2026-12-09</span>
   </span>
 
     

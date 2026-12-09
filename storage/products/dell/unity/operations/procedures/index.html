@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Procedures reference covering Change Readiness, Maintenance Window, Post-Change Validation, LUN Management, NAS Server Management.">
+        <meta name="description" content="Unity XT change procedures with documented uemcli syntax: readiness checks, LUNs and host access, snapshots and schedules, NAS servers, file systems, NFS shares and pool expansion.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Unity — Procedures", "url": "https://chrisanastasiadis.com/storage/products/dell/unity/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Procedures reference covering Change Readiness, Maintenance Window, Post-Change Validation, LUN Management, NAS Server Management.", "dateModified": "2026-12-01", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Unity — Procedures", "url": "https://chrisanastasiadis.com/storage/products/dell/unity/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Unity XT change procedures with documented uemcli syntax: readiness checks, LUNs and host access, snapshots and schedules, NAS servers, file systems, NFS shares and pool expansion.", "dateModified": "2026-12-09", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Unity — Procedures - Chris KB" />
-<meta property="og:description" content="Procedures reference covering Change Readiness, Maintenance Window, Post-Change Validation, LUN Management, NAS Server Management." />
+<meta property="og:description" content="Unity XT change procedures with documented uemcli syntax: readiness checks, LUNs and host access, snapshots and schedules, NAS servers, file systems, NFS shares and pool expansion." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/unity/operations/procedures.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/unity/operations/procedures/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Unity — Procedures - Chris KB" />
-<meta property="twitter:description" content="Procedures reference covering Change Readiness, Maintenance Window, Post-Change Validation, LUN Management, NAS Server Management." />
+<meta property="twitter:description" content="Unity XT change procedures with documented uemcli syntax: readiness checks, LUNs and host access, snapshots and schedules, NAS servers, file systems, NFS shares and pool expansion." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/unity/operations/procedures.png" />
 </head>
   
@@ -3253,29 +3253,17 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#lun-management" class="md-nav__link">
+  <a href="#luns-list-and-inspect" class="md-nav__link">
     <span class="md-ellipsis">
       
-        LUN Management
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="LUN Management">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#lun-overview" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        LUN Overview
+        LUNs: List and Inspect
       
     </span>
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
+      
+        <li class="md-nav__item">
   <a href="#create-a-lun" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3285,177 +3273,67 @@
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
-  <a href="#modify-and-expand" class="md-nav__link">
+      
+        <li class="md-nav__item">
+  <a href="#give-another-host-access-to-an-existing-lun" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Modify and Expand
+        Give Another Host Access to an Existing LUN
       
     </span>
   </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#host-access-lun-mapping" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Host Access (LUN Mapping)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#lun-snapshots" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        LUN Snapshots
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#delete-a-lun" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Delete a LUN
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#host-side-validation-after-mapping" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Host-Side Validation (After Mapping)
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#nas-server-management" class="md-nav__link">
+  <a href="#expand-a-lun" class="md-nav__link">
     <span class="md-ellipsis">
       
-        NAS Server Management
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="NAS Server Management">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#overview" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Overview
+        Expand a LUN
       
     </span>
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
-  <a href="#list-and-inspect" class="md-nav__link">
+      
+        <li class="md-nav__item">
+  <a href="#take-a-snapshot" class="md-nav__link">
     <span class="md-ellipsis">
       
-        List and Inspect
+        Take a Snapshot
       
     </span>
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
+      
+        <li class="md-nav__item">
+  <a href="#host-side-checks-after-giving-access" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Host-Side Checks After Giving Access
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#nas-servers-list-and-inspect" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NAS Servers: List and Inspect
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#create-a-nas-server" class="md-nav__link">
     <span class="md-ellipsis">
       
         Create a NAS Server
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#ad-ldap-authentication" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        AD / LDAP Authentication
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#file-interfaces-network" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        File Interfaces (Network)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#file-systems-on-the-nas-server" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        File Systems (on the NAS Server)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#failover-sp-rebalance" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Failover / SP Rebalance
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#troubleshooting" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Troubleshooting
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#create-a-lun_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Create a LUN
       
     </span>
   </a>
@@ -3467,6 +3345,17 @@
     <span class="md-ellipsis">
       
         Create an NFS File System and Share
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#move-a-nas-server-to-the-other-sp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Move a NAS Server to the Other SP
       
     </span>
   </a>
@@ -9330,35 +9219,40 @@
 
 <h1 id="unity-procedures">Unity — Procedures<a class="headerlink" href="#unity-procedures" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Procedures reference covering Change Readiness, Maintenance Window, Post-Change Validation, LUN Management, NAS Server Management.
+Unity XT change procedures with commands from Dell's Unisphere CLI guide: readiness checks, creating LUNs and giving hosts access, expanding LUNs, snapshots and snapshot schedules, NAS servers, interfaces, file systems and NFS shares, and expanding a pool.
 
 *Applies to: Unity XT*
 </div>
 
-<div class="admonition danger">
-<p class="admonition-title">Don't rely on the Unity commands on this page</p>
-<p>Some of the commands use paths that <strong>aren't in Dell's <em>Unity Unisphere CLI User Guide</em> (version 5.5.5, Rev. A19, September 2026)</strong>. Other versions weren't checked. Even when a path is in the guide, the options and sample output here may be wrong. If a health check or script ignores an error, a problem can look healthy. <strong>Don't copy commands or scripts from this page.</strong> Use Unisphere or Dell's guide for your version.</p>
-</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<p>Command syntax comes from Dell's <strong>Unity Unisphere CLI User Guide</strong> (version 5.5.5, Rev. A19, September 2026). The
+order of steps and the safety checks are general advice. Nothing here was run on a real array. <strong>Check each command
+against the guide for your OE version, or with <code>&lt;object&gt; &lt;action&gt; -help</code>, before you use it.</strong></p>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> an account with the <strong>Storage Administrator</strong> role for storage changes</li>
+<li><strong>Connection:</strong> replace <code>&lt;switches&gt;</code> with your approved connection options, <strong>including <code>-d &lt;array&gt;</code></strong>. See
+  <a href="../cli-reference/#connect-safely">CLI Reference</a>. Never type a password in the command</li>
+<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first,
+  and use an approved change window if it could interrupt service or change data or settings. This is a general safety
+  rule</li>
+<li><strong>Logging:</strong> save each command and its output in the change record</li>
 </ul>
-<hr />
+<div class="admonition danger">
+<p class="admonition-title">Deleting storage isn't covered here</p>
+<p>This page has no commands that delete LUNs, file systems, shares, snapshots or NAS servers, or that remove host
+access. Those need their own approved plan, a confirmed backup, and the owner's sign-off.</p>
+</div>
 <h2 id="change-readiness">Change Readiness<a class="headerlink" href="#change-readiness" title="Permanent link">&para;</a></h2>
-<p>Verify these items before performing any change on the Unity array — pool expansions, LUN provisioning, replication configuration changes, or firmware upgrades.</p>
-<ul>
-<li>[ ] System health in Unisphere loads and shows OK <strong>before</strong> the change (a blank result isn't a pass)</li>
-<li>[ ] Both SPs are Active: <code>uemcli /env/sp show</code> — do not proceed with a firmware upgrade or disruptive change with only one SP active</li>
-<li>[ ] Pool capacity headroom confirmed: <code>uemcli /stor/pool show -detail</code> — ensure the pool targeted by the change has at least 20% free capacity</li>
-<li>[ ] Replication session state confirmed: <code>uemcli /rep/session show</code> — note the current state for all sessions; confirm no session is in a degraded state before starting</li>
-<li>[ ] Snapshot reserve checked: <code>uemcli /stor/snap show</code> — confirm snapshot consumption is not crowding pool capacity</li>
-<li>[ ] No active alerts that relate to the component being changed: <code>uemcli /sys/alert show</code></li>
-<li>[ ] Notify host owners if the change involves a LUN or NAS server they use; coordinate I/O quiesce if needed</li>
-<li>[ ] Confirm the Unisphere System Health Check has been run: <code>uemcli /sys/general healthcheck</code></li>
-</ul>
+<p>Run these read-only checks before any change and save the output:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>uemcli &lt;switches&gt; /sys/general show -detail          # Health state OK (5)
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>uemcli &lt;switches&gt; /sys/general healthcheck           # Dell's full system health check
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>uemcli &lt;switches&gt; /env/sp show                       # spa and spb: Mode = Normal, OK (5)
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>uemcli &lt;switches&gt; /stor/config/pool show -detail     # target pool: OK (5), Remaining space, not rebalancing
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>uemcli &lt;switches&gt; /prot/rep/session show             # record every session's state
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>uemcli &lt;switches&gt; /event/alert/hist show -severity warning
+</code></pre></div>
+<p>Dell's guide says a system health check <strong>must</strong> pass before a software upgrade, and the upgrade fails if any component
+is degraded.</p>
 <table>
 <thead>
 <tr>
@@ -9369,27 +9263,32 @@ Procedures reference covering Change Readiness, Maintenance Window, Post-Change 
 </thead>
 <tbody>
 <tr>
-<td>No pre-existing health faults</td>
+<td>Health state OK (5); health check passed</td>
 <td></td>
 <td></td>
 </tr>
 <tr>
-<td>SP A and SP B both Active</td>
+<td>spa and spb: Mode = Normal, OK (5)</td>
 <td></td>
 <td></td>
 </tr>
 <tr>
-<td>Pool capacity headroom ≥ 20%</td>
+<td>Target pool OK, with enough space after the change</td>
 <td></td>
 <td></td>
 </tr>
 <tr>
-<td>Replication sessions Active</td>
+<td>Replication sessions recorded and healthy</td>
 <td></td>
 <td></td>
 </tr>
 <tr>
-<td>No unacknowledged critical alerts</td>
+<td>No unexplained critical or error alerts</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Host and data owners told</td>
 <td></td>
 <td></td>
 </tr>
@@ -9398,941 +9297,173 @@ Procedures reference covering Change Readiness, Maintenance Window, Post-Change 
 <h2 id="maintenance-window">Maintenance Window<a class="headerlink" href="#maintenance-window" title="Permanent link">&para;</a></h2>
 <div class="admonition danger">
 <p class="admonition-title">A blank result isn't a pass</p>
-<p>The old steps used a health command whose path isn't in Dell's <em>Unity Unisphere CLI User Guide</em> (version 5.5.5, Rev. A19, September 2026). Other versions weren't checked. They treated no output as healthy, so a failed command could look like a pass. <strong>Don't use saved copies, especially before an upgrade or a storage processor restart.</strong> If you've already relied on this check, check the system in Unisphere and contact Dell support about any errors. The steps below are general safety guidance, not a Dell procedure.</p>
+<p>If a check fails, returns an error or shows nothing, stop and look in Unisphere. Don't treat it as healthy.</p>
 </div>
 <ol>
 <li>Agree on the change window and a way to go back with the host, app and data owners. Read Dell's guide and release notes for your exact version.</li>
-<li>In Unisphere, check system health, alerts, both storage processors, pools, disks and replication. <strong>Every check must load and look healthy.</strong> If any of them fails, is blank or shows an error, stop and contact Dell support.</li>
+<li>Run the readiness checks above. <strong>Every check must work and look healthy.</strong> If any of them fails, is blank or shows an error, stop and contact Dell support.</li>
 <li>Check that every host can reach its storage through <strong>both</strong> storage processors.</li>
-<li>Make sure there's a tested backup on a <strong>separate</strong> system. A snapshot on the same Unity isn't a backup. If you also need a snapshot, create it in Unisphere.</li>
+<li>Make sure there's a tested backup on a <strong>separate</strong> system. A snapshot on the same Unity isn't a backup.</li>
 <li>Record the state of every replication session. Don't pause or resume any unless Dell's guide and the approved plan say to.</li>
 <li>Follow the approved plan and Dell's guide. If anything unexpected happens, <strong>stop, and don't restart anything</strong>. Contact Dell support.</li>
 <li>Use the checks below. If you can't confirm one, get help before you close the window.</li>
 </ol>
 <h2 id="post-change-validation">Post-Change Validation<a class="headerlink" href="#post-change-validation" title="Permanent link">&para;</a></h2>
-<p>Do these checks in Unisphere. If a page doesn't load or a result is blank, <strong>that isn't a pass</strong>.</p>
 <ul>
-<li>[ ] System health shows OK, with no new alerts</li>
-<li>[ ] Both storage processors are healthy</li>
-<li>[ ] Pools and disks are healthy, with enough free space</li>
+<li>[ ] <code>/sys/general show -detail</code> shows OK (5), with no new alerts</li>
+<li>[ ] Both storage processors are <code>Mode = Normal</code> and OK (5)</li>
+<li>[ ] Pools and drives are OK (5), with enough free space</li>
 <li>[ ] Every replication session is healthy. If one is paused or has an error, <strong>don't resume it yet</strong>. Find the cause and check which copy is correct, or contact Dell support</li>
-<li>[ ] After an upgrade, the software version is correct</li>
+<li>[ ] After an upgrade, <code>/sys/soft/ver show</code> shows the right version</li>
 <li>[ ] Every host can reach its storage through <strong>both</strong> storage processors</li>
 <li>[ ] The app and data owners have checked their systems</li>
 </ul>
-<h2 id="lun-management">LUN Management<a class="headerlink" href="#lun-management" title="Permanent link">&para;</a></h2>
-<p>LUN lifecycle management on Dell Unity — create, map, expand, and manage snapshots.</p>
-<div class="admonition warning">
-<p class="admonition-title">Diagram removed: don't use old copies</p>
-<p>The diagram that was here had lost some of its labels or arrows, so it could be misleading. <strong>Don't use saved or printed copies of it to plan or make changes.</strong> Check the vendor's guide for your exact version instead.</p>
-</div>
-<h3 id="lun-overview">LUN Overview<a class="headerlink" href="#lun-overview" title="Permanent link">&para;</a></h3>
-<p><img alt="LUN Overview" src="../../../../../../assets/unity-proc-lun-overview.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># List all LUNs</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/stor/config/lun<span class="w"> </span>show
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/stor/config/lun<span class="w"> </span>show<span class="w"> </span>-detail
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># View a specific LUN</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/stor/config/lun<span class="w"> </span>-id<span class="w"> </span>&lt;lun_id&gt;<span class="w"> </span>show<span class="w"> </span>-detail
+<h2 id="luns-list-and-inspect">LUNs: List and Inspect<a class="headerlink" href="#luns-list-and-inspect" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>uemcli &lt;switches&gt; /stor/prov/luns/lun show
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>uemcli &lt;switches&gt; /stor/prov/luns/lun -id &lt;lun_id&gt; show -detail
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>uemcli &lt;switches&gt; /remote/host show                          # host IDs for host access
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>uemcli &lt;switches&gt; /remote/host/hlu -host &lt;host_id&gt; show      # LUNs a host can already see
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>LUN ID    Name                    Size        Pool          Type      Status
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>0         prod_db_lun_01          500.0 GB    pool_ssd_01   Thick     OK
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>1         backup_lun_02           2.0 TB      pool_sas_01   Thin      OK
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>2         vmware_datastore_03     1.5 TB      pool_ssd_01   Thick     OK
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>3         archive_lun_04          5.0 TB      pool_sas_02   Thin      OK
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>4         test_lun_05             250.0 GB    pool_ssd_02   Thick     OK
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>LUN ID: 0
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>Name: prod_db_lun_01
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>Size: 500.0 GB
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>Pool: pool_ssd_01
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>Type: Thick
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>Status: OK
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>Thin Enabled: No
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>Snapshots: 2
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>Replication: Enabled
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>LUN ID: 0
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>Name: prod_db_lun_01
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>Size: 500.0 GB
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>Pool: pool_ssd_01
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>Type: Thick
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>Status: OK
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>Thin Enabled: No
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>Snapshots: 2
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>Replication: Enabled
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>Last Modified: 2024-01-15 14:32:18
+<h2 id="create-a-lun">Create a LUN<a class="headerlink" href="#create-a-lun" title="Permanent link">&para;</a></h2>
+<p>How a LUN reaches a host (from Dell's Unisphere CLI guide):</p>
+<p><img alt="Create a LUN diagram: Pool, LUN, Host access, Host sees the LUN" src="kroki-generated-35137a29-9091-3c5e-8b6b-c5f18d026a10.svg" /></p>
+<p>Example from Dell's guide (shape only; use your own names and values):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>uemcli &lt;switches&gt; /stor/prov/luns/lun create -name "&lt;lun_name&gt;" -descr "&lt;description&gt;" \
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    -pool &lt;pool_id&gt; -size &lt;size&gt; -thin yes
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: The system cannot be reached at &lt;ip&gt;</code></td>
-<td>Verify the storage array IP address is correct and reachable with <code>ping &lt;ip&gt;</code>.</td>
-</tr>
-<tr>
-<td><code>Error: Authentication failed for user 'admin'</code></td>
-<td>Confirm the admin credentials are correct and the user account is not locked; reset the password if needed.</td>
-</tr>
-<tr>
-<td><code>Error: LUN ID &lt;lun_id&gt; not found</code></td>
-<td>List all available LUNs with <code>uemcli -d &lt;ip&gt; -u admin /stor/config/lun show</code> to verify the correct LUN ID exists.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="create-a-lun">Create a LUN<a class="headerlink" href="#create-a-lun" title="Permanent link">&para;</a></h3>
-<p><img alt="Create a LUN" src="../../../../../../assets/unity-proc-create-a-lun.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Create a basic thin LUN in a pool</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/stor/config/lun<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span>-name<span class="w"> </span>&lt;lun_name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span>-pool<span class="w"> </span>&lt;pool_id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">    </span>-size<span class="w"> </span>500G
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Create with a description</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/stor/config/lun<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">    </span>-name<span class="w"> </span>db-prod-01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">    </span>-pool<span class="w"> </span>pool_1<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">    </span>-size<span class="w"> </span>1T<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">    </span>-descr<span class="w"> </span><span class="s2">"Production database LUN"</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="c1"># Create with a host access directly</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/stor/config/lun<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">    </span>-name<span class="w"> </span>app-lun-01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">    </span>-pool<span class="w"> </span>pool_1<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="w">    </span>-size<span class="w"> </span>200G<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="w">    </span>-host<span class="w"> </span>&lt;host_id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="w">    </span>-accessMask<span class="w"> </span>nohostaccess<span class="w">   </span><span class="c1"># assign access separately</span>
+<ul>
+<li><code>-size</code> takes a number with a unit, such as <code>100M</code>, <code>500G</code> or <code>2.4T</code>. Units are case-sensitive (<code>K</code>, <code>M</code>, <code>G</code>, <code>T</code>, <code>P</code>)</li>
+<li>To give hosts access when you create it, add <code>-lunHosts &lt;host_id&gt;[,&lt;host_id&gt;...]</code></li>
+<li>Other options in Dell's guide include <code>-spOwner</code>, <code>-sched</code> (a snapshot schedule), <code>-dataReduction</code> and <code>-ioLimit</code></li>
+<li>Check the result with <code>/stor/prov/luns/lun -id &lt;lun_id&gt; show -detail</code></li>
+</ul>
+<h2 id="give-another-host-access-to-an-existing-lun">Give Another Host Access to an Existing LUN<a class="headerlink" href="#give-another-host-access-to-an-existing-lun" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>uemcli &lt;switches&gt; /stor/prov/luns/lun -id &lt;lun_id&gt; set -addHosts &lt;host_id&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Create LUN: db-prod-01
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>LUN ID: lun_1
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>LUN Name: db-prod-01
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>Pool: pool_1
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>Size: 1099511627776 bytes (1.0 TB)
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>Thin Provisioned: Yes
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>Description: Production database LUN
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>State: Ready
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>Created: 2024-01-15 14:32:18
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>Create LUN: app-lun-01
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>LUN ID: lun_2
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>LUN Name: app-lun-01
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>Pool: pool_1
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>Size: 214748364800 bytes (200.0 GB)
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>Thin Provisioned: Yes
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>State: Ready
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>Created: 2024-01-15 14:32:45
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Pool pool_1 not found or is offline</code></td>
-<td>Verify the pool ID exists and is healthy using <code>uemcli -d &lt;ip&gt; -u admin /stor/config/pool show</code>.</td>
-</tr>
-<tr>
-<td><code>Error: Insufficient space in pool pool_1 (available: 450G, requested: 1T)</code></td>
-<td>Reduce the LUN size or add capacity to the pool before retrying the create command.</td>
-</tr>
-<tr>
-<td><code>Error: Authentication failed for user admin</code></td>
-<td>Ensure the Unity array IP is correct and admin credentials are valid, or use <code>-p</code> flag to prompt for password interactively.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="modify-and-expand">Modify and Expand<a class="headerlink" href="#modify-and-expand" title="Permanent link">&para;</a></h3>
-<p><img alt="Modify and Expand" src="../../../../../../assets/unity-proc-modify-and-expand.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Expand LUN size (can only increase)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/stor/config/lun<span class="w"> </span>-id<span class="w"> </span>&lt;lun_id&gt;<span class="w"> </span><span class="nb">set</span><span class="w"> </span>-size<span class="w"> </span>2T
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Rename a LUN</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/stor/config/lun<span class="w"> </span>-id<span class="w"> </span>&lt;lun_id&gt;<span class="w"> </span><span class="nb">set</span><span class="w"> </span>-name<span class="w"> </span>&lt;new_name&gt;
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Change description</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/stor/config/lun<span class="w"> </span>-id<span class="w"> </span>&lt;lun_id&gt;<span class="w"> </span><span class="nb">set</span><span class="w"> </span>-descr<span class="w"> </span><span class="s2">"Updated description"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>You are not authenticated. Please login first.
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>Login successful.
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>LUN 123 size expanded from 1.0 TB to 2.0 TB successfully.
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>LUN 123 renamed from 'prod_data_01' to 'prod_data_02' successfully.
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>LUN 123 description updated to 'Updated description' successfully.
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>You are not authenticated. Please login first.</code></td>
-<td>Add <code>-u admin -p &lt;password&gt;</code> or configure credentials in <code>~/.uemcli/credentials</code> before running the command.</td>
-</tr>
-<tr>
-<td><code>LUN size can only be increased, not decreased.</code></td>
-<td>Specify a new size larger than the current size; shrinking LUNs is not supported.</td>
-</tr>
-<tr>
-<td><code>LUN &lt;lun_id&gt; not found.</code></td>
-<td>Verify the LUN ID exists by running <code>uemcli -d &lt;ip&gt; -u admin /stor/config/lun list</code> and use the correct ID from the output.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="host-access-lun-mapping">Host Access (LUN Mapping)<a class="headerlink" href="#host-access-lun-mapping" title="Permanent link">&para;</a></h3>
-<p><img alt="Host Access (LUN Mapping)" src="../../../../../../assets/unity-proc-host-access-lun-mapping.svg" /></p>
 <div class="admonition danger">
-<p class="admonition-title">Storage delete and access removal commands removed</p>
-<p>They could destroy data or cut off users. According to Dell's <em>Unity Unisphere CLI User Guide</em> (version 5.5.5, Rev. A19, September 2026), once a file system is deleted, its files <strong>can't be restored from snapshots</strong>. For any other storage, don't assume that snapshots will let you recover it. <strong>Don't remove access, disconnect users or delete snapshots just so that a delete works.</strong> Check the exact item with a second person and find out what uses it. Protect the data and test a restore, then get approval. Use Unisphere or Dell's guide for your version, or contact Dell support. The safety advice is general guidance, not a Dell procedure.</p>
+<p class="admonition-title">Use <code>-addHosts</code>, not <code>-lunHosts</code>, on an existing LUN</p>
+<p>Dell's guide says <code>-lunHosts</code> <strong>must list every host that should keep access</strong>. A host you leave out of the list
+loses access to the LUN. <code>-addHosts</code> adds hosts without changing the others. Removing access (<code>-removeHosts</code>)
+is a separate change that needs the LUN owner's approval.</p>
 </div>
-<h3 id="lun-snapshots">LUN Snapshots<a class="headerlink" href="#lun-snapshots" title="Permanent link">&para;</a></h3>
-<p><img alt="LUN Snapshots" src="../../../../../../assets/unity-proc-lun-snapshots.svg" /></p>
-<div class="admonition danger">
-<p class="admonition-title">Snapshot restore, detach and delete commands removed</p>
-<p>According to Dell's <em>Unity Unisphere CLI User Guide</em> (version 5.5.5, Rev. A19, September 2026), a restore <strong>replaces everything</strong> in the storage resource. Unity automatically saves a snapshot of its current state first. <code>-backupName</code> only sets that snapshot's name. <code>-backupSnap</code> isn't a listed option, and there's no listed way to skip the snapshot. Don't delete snapshots or backups to make room for it. All hosts must finish reading and writing first. For a LUN, any attached snapshot must be detached and connected hosts disconnected, so plan this with their owners. Detaching a snapshot cuts off hosts that are using it. <strong>A deleted snapshot can't be used for recovery.</strong> Don't remove anything that depends on a snapshot, force a delete, or delete snapshots in bulk. Check the exact item with a second person and find out what uses it. Protect the data and test a restore, then get approval. Use Unisphere or Dell's guide for your version, or contact Dell support. The safety advice is general guidance, not a Dell procedure.</p>
-</div>
-<h3 id="delete-a-lun">Delete a LUN<a class="headerlink" href="#delete-a-lun" title="Permanent link">&para;</a></h3>
-<p><img alt="Delete a LUN" src="../../../../../../assets/unity-proc-delete-a-lun.svg" /></p>
-<div class="admonition danger">
-<p class="admonition-title">Storage delete and access removal commands removed</p>
-<p>They could destroy data or cut off users. According to Dell's <em>Unity Unisphere CLI User Guide</em> (version 5.5.5, Rev. A19, September 2026), once a file system is deleted, its files <strong>can't be restored from snapshots</strong>. For any other storage, don't assume that snapshots will let you recover it. <strong>Don't remove access, disconnect users or delete snapshots just so that a delete works.</strong> Check the exact item with a second person and find out what uses it. Protect the data and test a restore, then get approval. Use Unisphere or Dell's guide for your version, or contact Dell support. The safety advice is general guidance, not a Dell procedure.</p>
-</div>
-<div class="admonition danger">
-<p class="admonition-title">Snapshot restore, detach and delete commands removed</p>
-<p>According to Dell's <em>Unity Unisphere CLI User Guide</em> (version 5.5.5, Rev. A19, September 2026), a restore <strong>replaces everything</strong> in the storage resource. Unity automatically saves a snapshot of its current state first. <code>-backupName</code> only sets that snapshot's name. <code>-backupSnap</code> isn't a listed option, and there's no listed way to skip the snapshot. Don't delete snapshots or backups to make room for it. All hosts must finish reading and writing first. For a LUN, any attached snapshot must be detached and connected hosts disconnected, so plan this with their owners. Detaching a snapshot cuts off hosts that are using it. <strong>A deleted snapshot can't be used for recovery.</strong> Don't remove anything that depends on a snapshot, force a delete, or delete snapshots in bulk. Check the exact item with a second person and find out what uses it. Protect the data and test a restore, then get approval. Use Unisphere or Dell's guide for your version, or contact Dell support. The safety advice is general guidance, not a Dell procedure.</p>
-</div>
-<h3 id="host-side-validation-after-mapping">Host-Side Validation (After Mapping)<a class="headerlink" href="#host-side-validation-after-mapping" title="Permanent link">&para;</a></h3>
-<p><img alt="Host-Side Validation (After Mapping)" src="../../../../../../assets/unity-proc-host-side-validation-after-mapping.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Linux — rescan and discover new LUN</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>rescan-scsi-bus.sh
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>multipath<span class="w"> </span>-ll
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># Windows — rescan disks</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>Get-Disk<span class="w"> </span><span class="p">|</span><span class="w"> </span>Where-Object<span class="w"> </span>OperationalStatus<span class="w"> </span>-eq<span class="w"> </span><span class="s2">"Offline"</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>Set-Disk<span class="w"> </span>-Number<span class="w"> </span>&lt;n&gt;<span class="w"> </span>-IsOffline<span class="w"> </span><span class="nv">$false</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>Initialize-Disk<span class="w"> </span>-Number<span class="w"> </span>&lt;n&gt;
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>New-Partition<span class="w"> </span>-DiskNumber<span class="w"> </span>&lt;n&gt;<span class="w"> </span>-UseMaximumSize<span class="w"> </span>-AssignDriveLetter
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>Format-Volume<span class="w"> </span>-DriveLetter<span class="w"> </span>&lt;X&gt;<span class="w"> </span>-FileSystem<span class="w"> </span>NTFS
+<p>Only give a LUN to more than one host if those hosts are a cluster that is built to share it.</p>
+<h2 id="expand-a-lun">Expand a LUN<a class="headerlink" href="#expand-a-lun" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>uemcli &lt;switches&gt; /stor/prov/luns/lun -id &lt;lun_id&gt; set -size &lt;new_larger_size&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a># Linux — rescan and scsi-bus.sh output
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>Scanning for new SCSI devices...
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>Scanning host 0 for SCSI target IDs 0:0:0:0 to 0:0:31:0 ...
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a> Scanning for device 0 2 0 0 ...
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>NEW: Host: scsi4 Channel: 00 Id: 00 Lun: 00
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>  Vendor: DELL     Model: Unity 450F       Rev: 5.1.0
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>  Type:   Direct-Access                    ANSI  SCSI revision: 05
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>Attached scsi generic sg3 at lun 0, /dev/sdc
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>mpatha (360060e80057900000057900000b0001) dm-0 DELL,UNITY 450F
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>size=500G features='1 queue_if_no_path' hwhandler='1 alua' wp=rw
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>|-+- policy='service-time 0' prio=50 status=active
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>| `- 2:0:0:0 sdc 8:32 active ready running
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>`-+- policy='service-time 0' prio=10 status=enabled
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>  `- 3:0:0:0 sdd 8:48 active ready running
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a># Windows — PowerShell output
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>Number IsOffline HealthStatus OperationalStatus FriendlyName
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>------ ---------- ------------ ------------------- ----------------
-<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>     2 True       Healthy      Offline            DELL Unity 450F LUN 1
-<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a>
-<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a>Confirm
-<a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a>Are you sure you want to perform this action?
-<a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a>Performing the operation "Set disk offline status" on target "Disk 2".
-<a id="__codelineno-7-25" name="__codelineno-7-25" href="#__codelineno-7-25"></a>[Y] Yes  [A] Yes to All  [N] No  [L] No to All  [?] Help (default is "Y"): Y
-<a id="__codelineno-7-26" name="__codelineno-7-26" href="#__codelineno-7-26"></a>
-<a id="__codelineno-7-27" name="__codelineno-7-27" href="#__codelineno-7-27"></a>Number IsOffline HealthStatus OperationalStatus FriendlyName
-<a id="__codelineno-7-28" name="__codelineno-7-28" href="#__codelineno-7-28"></a>------ ---------- ------------ ------------------- ----------------
-<a id="__codelineno-7-29" name="__codelineno-7-29" href="#__codelineno-7-29"></a>     2 False      Healthy      Online            DELL Unity 450F LUN 1
-<a id="__codelineno-7-30" name="__codelineno-7-30" href="#__codelineno-7-30"></a>
-<a id="__codelineno-7-31" name="__codelineno-7-31" href="#__codelineno-7-31"></a>DiskNumber : 2
-<a id="__codelineno-7-32" name="__codelineno-7-32" href="#__codelineno-7-32"></a>PartitionStyle : RAW
-<a id="__codelineno-7-33" name="__codelineno-7-33" href="#__codelineno-7-33"></a>OperationalStatus : Online
-<a id="__codelineno-7-34" name="__codelineno-7-34" href="#__codelineno-7-34"></a>
-<a id="__codelineno-7-35" name="__codelineno-7-35" href="#__codelineno-7-35"></a>DriveLetter : X
-<a id="__codelineno-7-36" name="__codelineno-7-36" href="#__codelineno-7-36"></a>FileSystem : NTFS
-<a id="__codelineno-7-37" name="__codelineno-7-37" href="#__codelineno-7-37"></a>DriveType : Fixed
-<a id="__codelineno-7-38" name="__codelineno-7-38" href="#__codelineno-7-38"></a>HealthStatus : Healthy
-<a id="__codelineno-7-39" name="__codelineno-7-39" href="#__codelineno-7-39"></a>SizeRemaining : 499.9 GB
-<a id="__codelineno-7-40" name="__codelineno-7-40" href="#__codelineno-7-40"></a>Size : 500 GB
+<p>Check the pool has the space first, and only make a LUN larger. Then grow the partition and file system on the host,
+following the host's own procedure.</p>
+<h2 id="take-a-snapshot">Take a Snapshot<a class="headerlink" href="#take-a-snapshot" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>uemcli &lt;switches&gt; /prot/snap create -source &lt;lun_or_fs_id&gt; -name &lt;snap_name&gt; -keepFor 7d
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>rescan-scsi-bus.sh: command not found</code></td>
-<td>Install sg3-utils package with <code>apt-get install sg3-utils</code> or <code>yum install sg3-utils</code>.</td>
-</tr>
-<tr>
-<td><code>Get-Disk : No matching SCSI disks were found</code></td>
-<td>Verify the LUN is presented to the Windows host and visible in Disk Management; check Dell Unity array for export/masking configuration.</td>
-</tr>
-<tr>
-<td><code>Initialize-Disk : Access Denied</code></td>
-<td>Run PowerShell as Administrator or use <code>sudo</code> equivalent for the session.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h2 id="nas-server-management">NAS Server Management<a class="headerlink" href="#nas-server-management" title="Permanent link">&para;</a></h2>
-<p>NAS server lifecycle management — create, configure, and troubleshoot NAS servers on Dell Unity.</p>
-<h3 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h3>
-<p><img alt="Overview" src="../../../../../../assets/unity-proc-overview.svg" /></p>
-<p>A NAS server on Dell Unity is a logical entity that owns file interfaces (network ports), AD/LDAP authentication configuration, and NFS/SMB protocol settings. Each NAS server runs on one storage processor and can fail over to the peer SP.</p>
-<p><img alt="Overview" src="../../../../../../assets/storage-dell-unity-operations-procedures-mermaid-svg.svg" /></p>
-<h3 id="list-and-inspect">List and Inspect<a class="headerlink" href="#list-and-inspect" title="Permanent link">&para;</a></h3>
-<p><img alt="List and Inspect" src="../../../../../../assets/unity-proc-list-and-inspect.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># List all NAS servers</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/nas/server<span class="w"> </span>show
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/nas/server<span class="w"> </span>show<span class="w"> </span>-detail
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="c1"># View a specific NAS server</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/nas/server<span class="w"> </span>-id<span class="w"> </span>&lt;nas_id&gt;<span class="w"> </span>show<span class="w"> </span>-detail
+<p><code>-keepFor</code> takes hours or days, such as <code>10h</code> or <code>7d</code>. A snapshot on the same array <strong>isn't a backup</strong>: it's lost if the
+pool or array is lost. Snapshots also use pool space.</p>
+<h2 id="host-side-checks-after-giving-access">Host-Side Checks After Giving Access<a class="headerlink" href="#host-side-checks-after-giving-access" title="Permanent link">&para;</a></h2>
+<p>These only show information:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Linux</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>rescan-scsi-bus.sh<span class="w">          </span><span class="c1"># from sg3_utils: looks for new devices</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>multipath<span class="w"> </span>-ll<span class="w">               </span><span class="c1"># the new LUN should have paths through both SPs</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>ID                          | Name              | SP                | Health State
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>----------------------------|-------------------|-------------------|---------------
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>nas_1                       | NAS_Server_01     | spa               | OK
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>nas_2                       | NAS_Server_02     | spb               | OK
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>nas_3                       | NAS_Server_03     | spa               | OK
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>nas_4                       | NAS_Server_04     | spb               | Degraded
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>nas_5                       | NAS_Server_05     | spa               | OK
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>ID                          | Name              | SP                | Health State   | Protocols      | Interfaces
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>----------------------------|-------------------|-------------------|----------------|----------------|------------------
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>nas_1                       | NAS_Server_01     | spa               | OK             | NFS,CIFS       | eth0,eth1
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>nas_2                       | NAS_Server_02     | spb               | OK             | NFS,CIFS       | eth0,eth1
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>nas_3                       | NAS_Server_03     | spa               | OK             | NFS            | eth0
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>nas_4                       | NAS_Server_04     | spb               | Degraded       | CIFS           | eth0
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>nas_5                       | NAS_Server_05     | spa               | OK             | NFS,CIFS,FTP   | eth0,eth1,eth2
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a>
-<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a>ID                          | Name              | SP                | Health State   | Protocols      | Interfaces
-<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a>nas_2                       | NAS_Server_02     | spb               | OK             | NFS,CIFS       | eth0,eth1
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c"># Windows</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nb">Update-HostStorageCache</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="nb">Get-Disk</span> <span class="p">|</span> <span class="nb">Format-Table</span> <span class="n">Number</span><span class="p">,</span> <span class="n">FriendlyName</span><span class="p">,</span> <span class="n">SerialNumber</span><span class="p">,</span> <span class="n">Size</span><span class="p">,</span> <span class="n">OperationalStatus</span>
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Connection refused (111)</code></td>
-<td>Verify the Unity array IP address is correct and reachable with <code>ping &lt;ip&gt;</code>, and ensure the management interface is accessible.</td>
-</tr>
-<tr>
-<td><code>Error: Authentication failed for user 'admin'</code></td>
-<td>Confirm the admin credentials are correct and the user account has not been locked; reset the password via the Unisphere GUI if needed.</td>
-</tr>
-<tr>
-<td><code>Error: Invalid NAS server ID '&lt;nas_id&gt;'</code></td>
-<td>List all available NAS server IDs using the first command without the <code>-id</code> parameter to find the correct identifier.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="create-a-nas-server">Create a NAS Server<a class="headerlink" href="#create-a-nas-server" title="Permanent link">&para;</a></h3>
-<p><img alt="Create a NAS Server" src="../../../../../../assets/unity-proc-create-a-nas-server.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Create NAS server on a specific SP</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/nas/server<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="w">    </span>-name<span class="w"> </span>&lt;nas_name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">    </span>-sp<span class="w"> </span>&lt;spa_or_spb&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="w">    </span>-pool<span class="w"> </span>&lt;pool_id&gt;
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="c1"># Enable both NFS and SMB protocols</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/nas/server<span class="w"> </span>-id<span class="w"> </span>&lt;nas_id&gt;<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="w">    </span>-fileInterface<span class="w"> </span>&lt;if_id&gt;
+<p>Bringing a disk online, initialising and formatting it <strong>destroy anything on it</strong>. Do that only on the new disk, after
+matching its serial number or LUN ID with the storage team, and follow the host owner's procedure.</p>
+<h2 id="nas-servers-list-and-inspect">NAS Servers: List and Inspect<a class="headerlink" href="#nas-servers-list-and-inspect" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>uemcli &lt;switches&gt; /net/nas/server show -detail
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>uemcli &lt;switches&gt; /net/nas/if show
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>uemcli &lt;switches&gt; /stor/prov/fs show
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>uemcli &lt;switches&gt; /stor/prov/fs/nfs show
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>uemcli &lt;switches&gt; /stor/prov/fs/cifs show
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Creating NAS server...
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>NAS server created successfully.
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>ID: nas_1
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>Name: nas-prod-01
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>SP: SPA
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>Pool: pool_2
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>Status: Ready
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>Setting file interface...
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>File interface configured successfully.
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>Interface ID: if_0
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>NFS: Enabled
-<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>SMB: Enabled
-<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>NAS Server ID: nas_1
+<h2 id="create-a-nas-server">Create a NAS Server<a class="headerlink" href="#create-a-nas-server" title="Permanent link">&para;</a></h2>
+<p>Example from Dell's guide (shape only):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>uemcli &lt;switches&gt; /net/nas/server create -name &lt;nas_name&gt; -sp spa -pool &lt;pool_id&gt;
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Invalid pool ID &lt;pool_id&gt;</code></td>
-<td>Verify the pool exists and is available by running <code>uemcli -d &lt;ip&gt; -u admin /pool list</code>.</td>
-</tr>
-<tr>
-<td><code>Error: SP &lt;spa_or_spb&gt; not found or not operational</code></td>
-<td>Confirm the Storage Processor is online and use the correct identifier (SPA or SPB) with <code>uemcli -d &lt;ip&gt; -u admin /sp list</code>.</td>
-</tr>
-<tr>
-<td><code>Error: NAS server &lt;nas_id&gt; not found</code></td>
-<td>Ensure the NAS server was created successfully in the first command before attempting to configure its file interface.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="ad-ldap-authentication">AD / LDAP Authentication<a class="headerlink" href="#ad-ldap-authentication" title="Permanent link">&para;</a></h3>
-<p><img alt="AD / LDAP Authentication" src="../../../../../../assets/unity-proc-ad-ldap-authentication.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Join NAS server to Active Directory</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/nas/ad<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="w">    </span>-server<span class="w"> </span>&lt;nas_id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="w">    </span>-domain<span class="w"> </span>corp.local<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="w">    </span>-username<span class="w"> </span>&lt;ad_admin_user&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="w">    </span>-passwd<span class="w"> </span>&lt;password&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="w">    </span>-organizationalUnit<span class="w"> </span><span class="s2">"OU=Servers,DC=corp,DC=local"</span>
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a><span class="c1"># List AD configurations</span>
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/nas/ad<span class="w"> </span>show
-<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>
-<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a><span class="c1"># LDAP configuration (for NFS UID/GID mapping)</span>
-<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/nas/ldap<span class="w"> </span>show
+<p>Then give it a network interface (example from Dell's guide):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>uemcli &lt;switches&gt; /net/nas/if create -server &lt;nas_id&gt; -port &lt;port_id&gt; -addr &lt;ip_address&gt; \
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>    -netmask &lt;netmask&gt; -gateway &lt;gateway&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>The Active Directory join operation is in progress...
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>Active Directory join completed successfully.
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>Server nas-01 joined to domain corp.local
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>Organizational Unit: OU=Servers,DC=corp,DC=local
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>Join timestamp: 2024-01-15 14:32:18 UTC
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>Active Directory Configurations:
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>ID          Domain          Status      Server
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>ad_1        corp.local      Joined      nas-01
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>ad_2        corp.local      Joined      nas-02
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>
-<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>LDAP Configurations:
-<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>ID          Server          Status      Protocol
-<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a>ldap_1      nas-01          Enabled     LDAP
-<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a>ldap_2      nas-02          Enabled     LDAP+SSL
-<a id="__codelineno-13-16" name="__codelineno-13-16" href="#__codelineno-13-16"></a>...
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: The specified organizational unit does not exist</code></td>
-<td>Verify the OU path exists in Active Directory using <code>dsquery ou -name "Servers"</code> on a domain controller.</td>
-</tr>
-<tr>
-<td><code>Error: Authentication failed for user &lt;ad_admin_user&gt;</code></td>
-<td>Confirm the AD admin credentials are correct and the account has sufficient permissions to join computers to the domain.</td>
-</tr>
-<tr>
-<td><code>Error: Unable to resolve domain corp.local</code></td>
-<td>Ensure the NAS server can reach the domain controller by checking DNS resolution with <code>nslookup corp.local</code> from the NAS management interface.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="file-interfaces-network">File Interfaces (Network)<a class="headerlink" href="#file-interfaces-network" title="Permanent link">&para;</a></h3>
-<p><img alt="File Interfaces (Network)" src="../../../../../../assets/unity-proc-file-interfaces-network.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># List file interfaces (IPs on the NAS server)</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/net/nas/if<span class="w"> </span>show
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/net/nas/if<span class="w"> </span>show<span class="w"> </span>-detail
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="c1"># Create a file interface (IP for NFS/SMB access)</span>
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/net/nas/if<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="w">    </span>-server<span class="w"> </span>&lt;nas_id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="w">    </span>-port<span class="w"> </span>&lt;sp_port_id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a><span class="w">    </span>-addr<span class="w"> </span>&lt;ip_address&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a><span class="w">    </span>-netmask<span class="w"> </span>&lt;mask&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a><span class="w">    </span>-gateway<span class="w"> </span>&lt;gateway&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a># List file interfaces (IPs on the NAS server)
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>ID          IP Address      Netmask         Gateway         Server  Port    Role
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>if_1        192.168.1.100   255.255.255.0   192.168.1.1     nas_1   sp_a    Primary
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>if_2        192.168.1.101   255.255.255.0   192.168.1.1     nas_1   sp_b    Secondary
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>if_3        10.20.30.50     255.255.255.0   10.20.30.1      nas_2   sp_a    Primary
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>if_4        10.20.30.51     255.255.255.0   10.20.30.1      nas_2   sp_b    Secondary
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>ID          IP Address      Netmask         Gateway         Server  Port    Role        MTU     DNS1            DNS2
-<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>if_1        192.168.1.100   255.255.255.0   192.168.1.1     nas_1   sp_a    Primary     1500    8.8.8.8         8.8.4.4
-<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>if_2        192.168.1.101   255.255.255.0   192.168.1.1     nas_1   sp_b    Secondary   1500    8.8.8.8         8.8.4.4
-<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a>if_3        10.20.30.50     255.255.255.0   10.20.30.1      nas_2   sp_a    Primary     1500    8.8.8.8         8.8.4.4
-<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a>if_4        10.20.30.51     255.255.255.0   10.20.30.1      nas_2   sp_b    Secondary   1500    8.8.8.8         8.8.4.4
-<a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a>
-<a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a># Create a file interface (IP for NFS/SMB access)
-<a id="__codelineno-15-15" name="__codelineno-15-15" href="#__codelineno-15-15"></a>The specified NAS server object nas_3 does not exist.
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>The specified NAS server object &lt;nas_id&gt; does not exist.</code></td>
-<td>Verify the NAS server ID exists by running <code>uemcli -d &lt;ip&gt; -u admin /net/nas show</code> and use a valid server identifier.</td>
-</tr>
-<tr>
-<td><code>The specified port &lt;sp_port_id&gt; is not available or already in use.</code></td>
-<td>Check available ports with <code>uemcli -d &lt;ip&gt; -u admin /net/nas/if show</code> and select an unused port on the target storage processor.</td>
-</tr>
-<tr>
-<td><code>Invalid IP address &lt;ip_address&gt; or netmask &lt;mask&gt; format.</code></td>
-<td>Ensure the IP address and netmask are in valid dotted-decimal notation (e.g., 192.168.1.100 and 255.255.255.0).</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="file-systems-on-the-nas-server">File Systems (on the NAS Server)<a class="headerlink" href="#file-systems-on-the-nas-server" title="Permanent link">&para;</a></h3>
-<p><img alt="File Systems (on the NAS Server)" src="../../../../../../assets/unity-proc-file-systems-on-the-nas-server.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># List file systems</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/stor/config/fs<span class="w"> </span>show
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/stor/config/fs<span class="w"> </span>show<span class="w"> </span>-detail
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="c1"># Create a file system</span>
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/stor/config/fs<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a><span class="w">    </span>-name<span class="w"> </span>&lt;fs_name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a><span class="w">    </span>-nasServer<span class="w"> </span>&lt;nas_id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a><span class="w">    </span>-pool<span class="w"> </span>&lt;pool_id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a><span class="w">    </span>-size<span class="w"> </span>5T<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a><span class="w">    </span>-supportedProtocols<span class="w"> </span>Mixed<span class="w">   </span><span class="c1"># NFS + SMB</span>
-<a id="__codelineno-16-12" name="__codelineno-16-12" href="#__codelineno-16-12"></a>
-<a id="__codelineno-16-13" name="__codelineno-16-13" href="#__codelineno-16-13"></a><span class="c1"># Create NFS share on a file system</span>
-<a id="__codelineno-16-14" name="__codelineno-16-14" href="#__codelineno-16-14"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/prot/nfs<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-16-15" name="__codelineno-16-15" href="#__codelineno-16-15"></a><span class="w">    </span>-server<span class="w"> </span>&lt;nas_id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-16-16" name="__codelineno-16-16" href="#__codelineno-16-16"></a><span class="w">    </span>-path<span class="w"> </span>/<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-16-17" name="__codelineno-16-17" href="#__codelineno-16-17"></a><span class="w">    </span>-fs<span class="w"> </span>&lt;fs_id&gt;
-<a id="__codelineno-16-18" name="__codelineno-16-18" href="#__codelineno-16-18"></a>
-<a id="__codelineno-16-19" name="__codelineno-16-19" href="#__codelineno-16-19"></a><span class="c1"># Create SMB share on a file system</span>
-<a id="__codelineno-16-20" name="__codelineno-16-20" href="#__codelineno-16-20"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/prot/smb<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-16-21" name="__codelineno-16-21" href="#__codelineno-16-21"></a><span class="w">    </span>-name<span class="w"> </span>&lt;share_name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-16-22" name="__codelineno-16-22" href="#__codelineno-16-22"></a><span class="w">    </span>-server<span class="w"> </span>&lt;nas_id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-16-23" name="__codelineno-16-23" href="#__codelineno-16-23"></a><span class="w">    </span>-path<span class="w"> </span>/<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-16-24" name="__codelineno-16-24" href="#__codelineno-16-24"></a><span class="w">    </span>-fs<span class="w"> </span>&lt;fs_id&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>ID    Name              SizeTotal  SizeFree   Pool              NasServer  Protocol
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>fs_1  data_vol_01       5.0TB      4.8TB      pool_sas_01       nas_1      Mixed
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>fs_2  backup_share      2.0TB      1.2TB      pool_sas_02       nas_2      NFS
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>fs_3  archive_nfs       10.0TB     9.5TB      pool_nl_sas_01    nas_1      NFS
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>fs_4  user_home         3.0TB      2.1TB      pool_sas_01       nas_3      Mixed
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>
-<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>File System "data_vol_01" created successfully.
-<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a>ID: fs_5
-<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a>Name: data_vol_01
-<a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a>Size: 5.0TB
-<a id="__codelineno-17-11" name="__codelineno-17-11" href="#__codelineno-17-11"></a>NAS Server: nas_1
-<a id="__codelineno-17-12" name="__codelineno-17-12" href="#__codelineno-17-12"></a>Pool: pool_sas_01
-<a id="__codelineno-17-13" name="__codelineno-17-13" href="#__codelineno-17-13"></a>Supported Protocols: NFS, SMB
-<a id="__codelineno-17-14" name="__codelineno-17-14" href="#__codelineno-17-14"></a>State: Ready
-<a id="__codelineno-17-15" name="__codelineno-17-15" href="#__codelineno-17-15"></a>
-<a id="__codelineno-17-16" name="__codelineno-17-16" href="#__codelineno-17-16"></a>NFS share created successfully on fs_5
-<a id="__codelineno-17-17" name="__codelineno-17-17" href="#__codelineno-17-17"></a>Server: nas_1
-<a id="__codelineno-17-18" name="__codelineno-17-18" href="#__codelineno-17-18"></a>Path: /
-<a id="__codelineno-17-19" name="__codelineno-17-19" href="#__codelineno-17-19"></a>Export Name: fs_5
-<a id="__codelineno-17-20" name="__codelineno-17-20" href="#__codelineno-17-20"></a>
-<a id="__codelineno-17-21" name="__codelineno-17-21" href="#__codelineno-17-21"></a>SMB share "user_share" created successfully on fs_5
-<a id="__codelineno-17-22" name="__codelineno-17-22" href="#__codelineno-17-22"></a>Server: nas_1
-<a id="__codelineno-17-23" name="__codelineno-17-23" href="#__codelineno-17-23"></a>Path: /
-<a id="__codelineno-17-24" name="__codelineno-17-24" href="#__codelineno-17-24"></a>Share Name: user_share
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Invalid pool ID 'pool_invalid'. Available pools: pool_sas_01, pool_sas_02, pool_nl_sas_01</code></td>
-<td>Verify the pool ID exists by running <code>uemcli -d &lt;ip&gt; -u admin /stor/config/pool show</code> and use a valid pool name.</td>
-</tr>
-<tr>
-<td><code>Error: NAS Server 'nas_99' not found or not responding</code></td>
-<td>Confirm the NAS server ID is correct and the server is online using <code>uemcli -d &lt;ip&gt; -u admin /net/nas show</code>.</td>
-</tr>
-<tr>
-<td><code>Error: File system size 5T exceeds available pool capacity</code></td>
-<td>Check available pool space with <code>uemcli -d &lt;ip&gt; -u admin /stor/config/pool show -detail</code> and request a smaller size or use a different pool.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="failover-sp-rebalance">Failover / SP Rebalance<a class="headerlink" href="#failover-sp-rebalance" title="Permanent link">&para;</a></h3>
-<p><img alt="Failover / SP Rebalance" src="../../../../../../assets/unity-proc-failover-sp-rebalance.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># Move NAS server to the other SP (planned rebalance)</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/nas/server<span class="w"> </span>-id<span class="w"> </span>&lt;nas_id&gt;<span class="w"> </span><span class="nb">set</span><span class="w"> </span>-sp<span class="w"> </span>&lt;spb&gt;
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="c1"># Check SP ownership after failover</span>
-<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/nas/server<span class="w"> </span>show<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Name|SP"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>The operation completed successfully.
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>Name: nas_server_01
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>SP: SP B
-<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>Name: nas_server_02
-<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>SP: SP A
-<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>Name: nas_server_03
-<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a>SP: SP B
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error Code: 0x7d000001 - The NAS server is not in the expected state for this operation</code></td>
-<td>Ensure the NAS server is in a healthy state and not currently processing other operations by running <code>uemcli -d &lt;ip&gt; -u admin /nas/server show -id &lt;nas_id&gt;</code> first.</td>
-</tr>
-<tr>
-<td><code>Error Code: 0x7d000009 - SP B is not available or does not have sufficient resources</code></td>
-<td>Verify SP B is online and has adequate capacity by checking <code>uemcli -d &lt;ip&gt; -u admin /spa show</code> and <code>uemcli -d &lt;ip&gt; -u admin /spb show</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h3>
-<p><img alt="Troubleshooting" src="../../../../../../assets/unity-proc-troubleshooting.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="c1"># Check NAS server health</span>
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/nas/server<span class="w"> </span>-id<span class="w"> </span>&lt;nas_id&gt;<span class="w"> </span>show<span class="w"> </span>-detail<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Health|State"</span>
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>
-<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a><span class="c1"># Check file interface status</span>
-<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/net/nas/if<span class="w"> </span>show<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Health|Addr"</span>
-<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a>
-<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a><span class="c1"># Active NFS sessions</span>
-<a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/prot/nfs/session<span class="w"> </span>show
-<a id="__codelineno-20-9" name="__codelineno-20-9" href="#__codelineno-20-9"></a>
-<a id="__codelineno-20-10" name="__codelineno-20-10" href="#__codelineno-20-10"></a><span class="c1"># Active SMB sessions</span>
-<a id="__codelineno-20-11" name="__codelineno-20-11" href="#__codelineno-20-11"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/prot/smb/session<span class="w"> </span>show
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>Health: OK
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>State: Active
-<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>Health: OK
-<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a>Addr: 192.168.1.50
-<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a>Health: OK
-<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a>Addr: 192.168.1.51
-<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a>
-<a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a>ID    Client_IP        Protocol  User           Connected_Since
-<a id="__codelineno-21-9" name="__codelineno-21-9" href="#__codelineno-21-9"></a>1     10.20.30.45      NFSv3     root           2024-01-15 09:23:14
-<a id="__codelineno-21-10" name="__codelineno-21-10" href="#__codelineno-21-10"></a>2     10.20.30.46      NFSv4     datauser       2024-01-15 10:15:22
-<a id="__codelineno-21-11" name="__codelineno-21-11" href="#__codelineno-21-11"></a>3     10.20.30.47      NFSv3     backup_svc     2024-01-15 08:45:09
-<a id="__codelineno-21-12" name="__codelineno-21-12" href="#__codelineno-21-12"></a>
-<a id="__codelineno-21-13" name="__codelineno-21-13" href="#__codelineno-21-13"></a>ID    Client_IP        User              Domain         Connected_Since
-<a id="__codelineno-21-14" name="__codelineno-21-14" href="#__codelineno-21-14"></a>101   172.16.5.120     jsmith            CORP           2024-01-15 09:18:45
-<a id="__codelineno-21-15" name="__codelineno-21-15" href="#__codelineno-21-15"></a>102   172.16.5.121     mchen             CORP           2024-01-15 10:02:33
-<a id="__codelineno-21-16" name="__codelineno-21-16" href="#__codelineno-21-16"></a>103   172.16.5.122     svc_account       CORP           2024-01-15 07:30:12
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Connection refused (10.0.0.1:443)</code></td>
-<td>Verify the NAS IP address is correct and the management interface is reachable with <code>ping &lt;ip&gt;</code>.</td>
-</tr>
-<tr>
-<td><code>Error: Invalid credentials for user 'admin'</code></td>
-<td>Confirm the admin password is correct and hasn't expired; reset credentials in the Unity web UI if needed.</td>
-</tr>
-<tr>
-<td><code>Error: NAS server &lt;nas_id&gt; not found</code></td>
-<td>Replace <code>&lt;nas_id&gt;</code> with a valid server ID from <code>uemcli -d &lt;ip&gt; -u admin /nas/server show</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h2 id="create-a-lun_1">Create a LUN<a class="headerlink" href="#create-a-lun_1" title="Permanent link">&para;</a></h2>
-<p>Use this procedure to provision a new block LUN on Dell Unity. Confirm pool capacity headroom is at least 20% before starting.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="c1"># Step 1 — Create the LUN</span>
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>uemcli<span class="w"> </span>/stor/prov/luns/lun<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a><span class="w">    </span>-name<span class="w"> </span>&lt;name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a><span class="w">    </span>-pool<span class="w"> </span>&lt;pool-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a><span class="w">    </span>-size<span class="w"> </span>&lt;size&gt;G
-<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a>
-<a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a><span class="c1"># Step 2 — Verify the LUN was created</span>
-<a id="__codelineno-22-8" name="__codelineno-22-8" href="#__codelineno-22-8"></a>uemcli<span class="w"> </span>/stor/prov/luns/lun<span class="w"> </span>show
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>The operation completed successfully.
-<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>LUN ID: lun_1
-<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>LUN Name: prod_db_lun_01
-<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a>Pool ID: pool_2
-<a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a>Size: 500 GB
-<a id="__codelineno-23-6" name="__codelineno-23-6" href="#__codelineno-23-6"></a>State: Ready
-<a id="__codelineno-23-7" name="__codelineno-23-7" href="#__codelineno-23-7"></a>Health: OK
-<a id="__codelineno-23-8" name="__codelineno-23-8" href="#__codelineno-23-8"></a>
-<a id="__codelineno-23-9" name="__codelineno-23-9" href="#__codelineno-23-9"></a>LUN ID          LUN Name              Pool ID    Size      State    Health
-<a id="__codelineno-23-10" name="__codelineno-23-10" href="#__codelineno-23-10"></a>lun_1           prod_db_lun_01        pool_2     500 GB    Ready    OK
-<a id="__codelineno-23-11" name="__codelineno-23-11" href="#__codelineno-23-11"></a>lun_2           backup_lun_02         pool_1     250 GB    Ready    OK
-<a id="__codelineno-23-12" name="__codelineno-23-12" href="#__codelineno-23-12"></a>lun_3           archive_lun_03        pool_3     1 TB      Ready    OK
-<a id="__codelineno-23-13" name="__codelineno-23-13" href="#__codelineno-23-13"></a>lun_4           test_lun_04           pool_2     100 GB    Ready    OK
-<a id="__codelineno-23-14" name="__codelineno-23-14" href="#__codelineno-23-14"></a>...
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error Code: 0x7d13d001 - Pool does not exist or is not available</code></td>
-<td>Verify the pool ID exists by running <code>uemcli /stor/prov/pools/pool show</code> and use a valid pool ID.</td>
-</tr>
-<tr>
-<td><code>Error Code: 0x7d13d004 - Insufficient space in pool</code></td>
-<td>Reduce the requested LUN size or add capacity to the pool using <code>uemcli /stor/prov/pools/pool expand</code>.</td>
-</tr>
-<tr>
-<td><code>Error Code: 0x7d13d005 - LUN name already exists</code></td>
-<td>Choose a unique LUN name that does not conflict with existing LUNs in the system.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Note the LUN ID returned by the create command — it is needed for host access mapping and snapshot operations. Grant host access with: <code>uemcli /stor/config/lunacl create -lun &lt;lun-id&gt; -host &lt;host-id&gt;</code>.</p>
+<p>Find port IDs with <code>/net/port/eth show</code>. Check the address isn't already in use before you add it.</p>
+<p>For SMB, the NAS server joins Active Directory (<code>/net/nas/cifs create ... -domain &lt;domain&gt; -username &lt;user&gt;
+-passwdSecure</code>). Plan that with the AD team; see <a href="../../security/authentication/">Authentication</a>.</p>
 <h2 id="create-an-nfs-file-system-and-share">Create an NFS File System and Share<a class="headerlink" href="#create-an-nfs-file-system-and-share" title="Permanent link">&para;</a></h2>
-<p>Use this procedure to provision a new NFS file system on a Unity NAS server and export it for client access.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="c1"># Step 1 — Create the file system on a NAS server and pool</span>
-<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>uemcli<span class="w"> </span>/stor/prov/fs<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a><span class="w">    </span>-name<span class="w"> </span>&lt;fs&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a><span class="w">    </span>-pool<span class="w"> </span>&lt;pool-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a><span class="w">    </span>-size<span class="w"> </span>&lt;size&gt;G<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a><span class="w">    </span>-nasServer<span class="w"> </span>&lt;nas-id&gt;
-<a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a>
-<a id="__codelineno-24-8" name="__codelineno-24-8" href="#__codelineno-24-8"></a><span class="c1"># Step 2 — Create an NFS export at the root of the file system</span>
-<a id="__codelineno-24-9" name="__codelineno-24-9" href="#__codelineno-24-9"></a>uemcli<span class="w"> </span>/stor/prov/nfs<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-24-10" name="__codelineno-24-10" href="#__codelineno-24-10"></a><span class="w">    </span>-fs<span class="w"> </span>&lt;fs-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-24-11" name="__codelineno-24-11" href="#__codelineno-24-11"></a><span class="w">    </span>-path<span class="w"> </span>/
-<a id="__codelineno-24-12" name="__codelineno-24-12" href="#__codelineno-24-12"></a>
-<a id="__codelineno-24-13" name="__codelineno-24-13" href="#__codelineno-24-13"></a><span class="c1"># Verify the NFS share is listed</span>
-<a id="__codelineno-24-14" name="__codelineno-24-14" href="#__codelineno-24-14"></a>uemcli<span class="w"> </span>/stor/prov/nfs<span class="w"> </span>show
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>uemcli &lt;switches&gt; /stor/prov/fs create -name &lt;fs_name&gt; -server &lt;nas_id&gt; -pool &lt;pool_id&gt; \
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>    -size &lt;size&gt; -type nfs
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>uemcli &lt;switches&gt; /stor/prov/fs/nfs create -name &lt;share_name&gt; -fs &lt;fs_id&gt; -path / \
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>    -defAccess na -rwHosts &lt;host_id&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>Create file system 'data_vol_01' on pool 'pool_0' (500GB)...
-<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>File system created successfully.
-<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a>ID: fs_1
-<a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a>Name: data_vol_01
-<a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a>Pool: pool_0
-<a id="__codelineno-25-6" name="__codelineno-25-6" href="#__codelineno-25-6"></a>Size: 500GB
-<a id="__codelineno-25-7" name="__codelineno-25-7" href="#__codelineno-25-7"></a>NAS Server: nas_1
-<a id="__codelineno-25-8" name="__codelineno-25-8" href="#__codelineno-25-8"></a>
-<a id="__codelineno-25-9" name="__codelineno-25-9" href="#__codelineno-25-9"></a>Create NFS export for file system 'fs_1' at path '/'...
-<a id="__codelineno-25-10" name="__codelineno-25-10" href="#__codelineno-25-10"></a>NFS export created successfully.
-<a id="__codelineno-25-11" name="__codelineno-25-11" href="#__codelineno-25-11"></a>ID: nfs_1
-<a id="__codelineno-25-12" name="__codelineno-25-12" href="#__codelineno-25-12"></a>File System: fs_1
-<a id="__codelineno-25-13" name="__codelineno-25-13" href="#__codelineno-25-13"></a>Path: /
-<a id="__codelineno-25-14" name="__codelineno-25-14" href="#__codelineno-25-14"></a>Access: 0.0.0.0/0
-<a id="__codelineno-25-15" name="__codelineno-25-15" href="#__codelineno-25-15"></a>
-<a id="__codelineno-25-16" name="__codelineno-25-16" href="#__codelineno-25-16"></a>NFS Exports:
-<a id="__codelineno-25-17" name="__codelineno-25-17" href="#__codelineno-25-17"></a>ID          | FS Name      | Path | Access
-<a id="__codelineno-25-18" name="__codelineno-25-18" href="#__codelineno-25-18"></a>nfs_1       | data_vol_01  | /    | 0.0.0.0/0
-<a id="__codelineno-25-19" name="__codelineno-25-19" href="#__codelineno-25-19"></a>nfs_2       | backup_vol   | /    | 192.168.1.0/24
-<a id="__codelineno-25-20" name="__codelineno-25-20" href="#__codelineno-25-20"></a>nfs_3       | archive_vol  | /    | 10.0.0.0/8
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Invalid pool ID '&lt;pool-id&gt;'</code></td>
-<td>Replace <code>&lt;pool-id&gt;</code> with an actual pool identifier from <code>uemcli /stor/prov/pool show</code>.</td>
-</tr>
-<tr>
-<td><code>Error: NAS Server '&lt;nas-id&gt;' not found</code></td>
-<td>Verify the NAS server exists and is online using <code>uemcli /nas/server show</code>.</td>
-</tr>
-<tr>
-<td><code>Error: File system '&lt;fs-id&gt;' does not exist</code></td>
-<td>Ensure the file system creation completed successfully before creating the NFS export; check the returned <code>fs_</code> ID from Step 1.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>After the export is created, mount it from a client: <code>mount -t nfs &lt;nas-ip&gt;:/&lt;fs-name&gt; /mnt/target</code>. Confirm read/write access before closing the change.</p>
+<p>Keep <code>-defAccess na</code> (no access for hosts that aren't listed) and list the hosts that need access. By default, host
+lists are IDs of hosts registered with <code>/remote/host</code>. See
+<a href="../../security/access-control/#nfs-share-access">Access Control</a> for the access levels.</p>
+<h2 id="move-a-nas-server-to-the-other-sp">Move a NAS Server to the Other SP<a class="headerlink" href="#move-a-nas-server-to-the-other-sp" title="Permanent link">&para;</a></h2>
+<p><code>/net/nas/server -id &lt;nas_id&gt; set -sp {spa | spb}</code> moves a NAS server to the other storage processor. <strong>Clients can
+lose access while it moves.</strong> Treat it as a disruptive change: check the other SP is <code>Mode = Normal</code> and OK (5), agree
+a window with the share owners, and follow Dell's guidance for your OE version.</p>
 <h2 id="create-a-snapshot-schedule">Create a Snapshot Schedule<a class="headerlink" href="#create-a-snapshot-schedule" title="Permanent link">&para;</a></h2>
-<p>Snapshot schedules automate periodic point-in-time copies of LUNs or file systems. Create the schedule rule first, then attach it to the resource.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="c1"># Step 1 — Create a snapshot rule (every 4 hours, retain 24 snapshots)</span>
-<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>uemcli<span class="w"> </span>/prot/snap/rule<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a><span class="w">    </span>-name<span class="w"> </span>&lt;rule&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a><span class="w">    </span>-interval<span class="w"> </span>4h<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-5" name="__codelineno-26-5" href="#__codelineno-26-5"></a><span class="w">    </span>-retCount<span class="w"> </span><span class="m">24</span>
-<a id="__codelineno-26-6" name="__codelineno-26-6" href="#__codelineno-26-6"></a>
-<a id="__codelineno-26-7" name="__codelineno-26-7" href="#__codelineno-26-7"></a><span class="c1"># Step 2 — Attach the snapshot rule to a LUN</span>
-<a id="__codelineno-26-8" name="__codelineno-26-8" href="#__codelineno-26-8"></a>uemcli<span class="w"> </span>/stor/prov/luns/lun<span class="w"> </span>modify<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-9" name="__codelineno-26-9" href="#__codelineno-26-9"></a><span class="w">    </span>-id<span class="w"> </span>&lt;id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-10" name="__codelineno-26-10" href="#__codelineno-26-10"></a><span class="w">    </span>-snapRule<span class="w"> </span>&lt;rule-id&gt;
-<a id="__codelineno-26-11" name="__codelineno-26-11" href="#__codelineno-26-11"></a>
-<a id="__codelineno-26-12" name="__codelineno-26-12" href="#__codelineno-26-12"></a><span class="c1"># Verify the rule is attached</span>
-<a id="__codelineno-26-13" name="__codelineno-26-13" href="#__codelineno-26-13"></a>uemcli<span class="w"> </span>/stor/prov/luns/lun<span class="w"> </span>show<span class="w"> </span>-detail<span class="w"> </span>-id<span class="w"> </span>&lt;id&gt;
+<p>A schedule is made of rules. Creating a rule with a new <code>-schedName</code> also creates the schedule. Example shape from
+Dell's guide:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>uemcli &lt;switches&gt; /sys/task/rule create -schedName &lt;schedule_name&gt; -type daysinterval -every 1 -at 2:00 -keepFor 7d
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>uemcli &lt;switches&gt; /sys/task/sched show                                   # find the schedule ID
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>uemcli &lt;switches&gt; /stor/prov/luns/lun -id &lt;lun_id&gt; set -sched &lt;sched_id&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>Creating snapshot rule 'hourly_backup'...
-<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>Rule ID: sv_123456789abcdef0123456789
-<a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a>Interval: 4h
-<a id="__codelineno-27-4" name="__codelineno-27-4" href="#__codelineno-27-4"></a>Retention Count: 24
-<a id="__codelineno-27-5" name="__codelineno-27-5" href="#__codelineno-27-5"></a>Rule created successfully.
-<a id="__codelineno-27-6" name="__codelineno-27-6" href="#__codelineno-27-6"></a>
-<a id="__codelineno-27-7" name="__codelineno-27-7" href="#__codelineno-27-7"></a>Modifying LUN 'sv_1'...
-<a id="__codelineno-27-8" name="__codelineno-27-8" href="#__codelineno-27-8"></a>LUN ID: sv_1
-<a id="__codelineno-27-9" name="__codelineno-27-9" href="#__codelineno-27-9"></a>Snapshot Rule: sv_123456789abcdef0123456789
-<a id="__codelineno-27-10" name="__codelineno-27-10" href="#__codelineno-27-10"></a>LUN modified successfully.
-<a id="__codelineno-27-11" name="__codelineno-27-11" href="#__codelineno-27-11"></a>
-<a id="__codelineno-27-12" name="__codelineno-27-12" href="#__codelineno-27-12"></a>LUN ID:                    sv_1
-<a id="__codelineno-27-13" name="__codelineno-27-13" href="#__codelineno-27-13"></a>Name:                      production_data
-<a id="__codelineno-27-14" name="__codelineno-27-14" href="#__codelineno-27-14"></a>Snapshot Rule:             sv_123456789abcdef0123456789
-<a id="__codelineno-27-15" name="__codelineno-27-15" href="#__codelineno-27-15"></a>Snapshot Rule Name:        hourly_backup
-<a id="__codelineno-27-16" name="__codelineno-27-16" href="#__codelineno-27-16"></a>Current Snapshots:         0
-<a id="__codelineno-27-17" name="__codelineno-27-17" href="#__codelineno-27-17"></a>Max Snapshots:             24
-<a id="__codelineno-27-18" name="__codelineno-27-18" href="#__codelineno-27-18"></a>Thin Provisioned:          Yes
-<a id="__codelineno-27-19" name="__codelineno-27-19" href="#__codelineno-27-19"></a>Size:                      500 GB
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th><code>-type</code></th>
+<th>Runs</th>
+<th>Other options</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Error: Invalid rule name '&lt;rule&gt;'</code></td>
-<td>Replace <code>&lt;rule&gt;</code> with an alphanumeric string (e.g., <code>hourly_backup</code>) and ensure the name doesn't exceed 63 characters.</td>
+<td><code>hoursinterval</code></td>
+<td>Every 1–24 hours</td>
+<td><code>-every</code>, <code>-at</code> minutes past the hour</td>
 </tr>
 <tr>
-<td><code>Error: LUN ID '&lt;id&gt;' not found</code></td>
-<td>Verify the LUN ID exists by running <code>uemcli /stor/prov/luns/lun show</code> and use the correct ID from the output.</td>
+<td><code>hourslist</code></td>
+<td>At listed hours</td>
+<td><code>-hours</code> (0–23), <code>-at</code> minutes</td>
 </tr>
 <tr>
-<td><code>Error: Snapshot rule '&lt;rule-id&gt;' does not exist</code></td>
-<td>Confirm the rule was created successfully in Step 1 and use the correct rule ID returned from the creation command.</td>
+<td><code>daysinterval</code></td>
+<td>Every 1–31 days</td>
+<td><code>-every</code>, <code>-at &lt;HH&gt;[:MM]</code></td>
+</tr>
+<tr>
+<td><code>weekdayslist</code></td>
+<td>On listed weekdays</td>
+<td><code>-days mon,tue,...</code>, <code>-at &lt;HH&gt;[:MM]</code></td>
+</tr>
+<tr>
+<td><code>monthdayslist</code></td>
+<td>On one day of the month</td>
+<td><code>-days</code> (1–31), <code>-at &lt;HH&gt;[:MM]</code></td>
 </tr>
 </tbody>
 </table>
-</div>
-<p>The same rule can be attached to a file system using <code>uemcli /stor/prov/fs modify -id &lt;fs-id&gt; -snapRule &lt;rule-id&gt;</code>. Verify that auto-snapshots begin appearing after the first scheduled interval.</p>
+<p>Plan the pool space that the kept snapshots will use.</p>
 <h2 id="expand-a-pool">Expand a Pool<a class="headerlink" href="#expand-a-pool" title="Permanent link">&para;</a></h2>
-<p>Expand a Unity storage pool by adding drives or increasing drive count. Pool expansion is non-disruptive.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="c1"># Option 1 — Add drives via CLI (speed-class drives)</span>
-<a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a>uemcli<span class="w"> </span>/stor/config/pool<span class="w"> </span>modify<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a><span class="w">    </span>-id<span class="w"> </span>&lt;pool-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a><span class="w">    </span>-addSpeedDriveCount<span class="w"> </span>&lt;n&gt;
-<a id="__codelineno-28-5" name="__codelineno-28-5" href="#__codelineno-28-5"></a>
-<a id="__codelineno-28-6" name="__codelineno-28-6" href="#__codelineno-28-6"></a><span class="c1"># Verify the new capacity after the expansion</span>
-<a id="__codelineno-28-7" name="__codelineno-28-7" href="#__codelineno-28-7"></a>uemcli<span class="w"> </span>/stor/config/pool<span class="w"> </span>show<span class="w"> </span>-detail<span class="w"> </span>-id<span class="w"> </span>&lt;pool-id&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>uemcli &lt;switches&gt; /env/disk -unused show       # drives not in use
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>uemcli &lt;switches&gt; /stor/config/dg show         # drive groups
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>uemcli &lt;switches&gt; /stor/config/pool -id &lt;pool_id&gt; show -detail
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>Pool ID: pool_1
-<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>Pool Name: SAS_Pool_01
-<a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a>Total Capacity: 45.6 TB
-<a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a>Available Capacity: 12.3 TB
-<a id="__codelineno-29-5" name="__codelineno-29-5" href="#__codelineno-29-5"></a>State: OK
-<a id="__codelineno-29-6" name="__codelineno-29-6" href="#__codelineno-29-6"></a>Health: OK
-<a id="__codelineno-29-7" name="__codelineno-29-7" href="#__codelineno-29-7"></a>RAID Type: RAID 5
-<a id="__codelineno-29-8" name="__codelineno-29-8" href="#__codelineno-29-8"></a>Drive Count: 14
-<a id="__codelineno-29-9" name="__codelineno-29-9" href="#__codelineno-29-9"></a>Speed Class: SAS 15K
-<a id="__codelineno-29-10" name="__codelineno-29-10" href="#__codelineno-29-10"></a>Thin Provisioning: Enabled
-<a id="__codelineno-29-11" name="__codelineno-29-11" href="#__codelineno-29-11"></a>Snapshots: 3
-<a id="__codelineno-29-12" name="__codelineno-29-12" href="#__codelineno-29-12"></a>
-<a id="__codelineno-29-13" name="__codelineno-29-13" href="#__codelineno-29-13"></a>Pool ID: pool_1
-<a id="__codelineno-29-14" name="__codelineno-29-14" href="#__codelineno-29-14"></a>Pool Name: SAS_Pool_01
-<a id="__codelineno-29-15" name="__codelineno-29-15" href="#__codelineno-29-15"></a>Total Capacity: 68.4 TB
-<a id="__codelineno-29-16" name="__codelineno-29-16" href="#__codelineno-29-16"></a>Available Capacity: 35.1 TB
-<a id="__codelineno-29-17" name="__codelineno-29-17" href="#__codelineno-29-17"></a>State: OK
-<a id="__codelineno-29-18" name="__codelineno-29-18" href="#__codelineno-29-18"></a>Health: OK
-<a id="__codelineno-29-19" name="__codelineno-29-19" href="#__codelineno-29-19"></a>RAID Type: RAID 5
-<a id="__codelineno-29-20" name="__codelineno-29-20" href="#__codelineno-29-20"></a>Drive Count: 21
-<a id="__codelineno-29-21" name="__codelineno-29-21" href="#__codelineno-29-21"></a>Speed Class: SAS 15K
-<a id="__codelineno-29-22" name="__codelineno-29-22" href="#__codelineno-29-22"></a>Thin Provisioning: Enabled
-<a id="__codelineno-29-23" name="__codelineno-29-23" href="#__codelineno-29-23"></a>Snapshots: 3
-<a id="__codelineno-29-24" name="__codelineno-29-24" href="#__codelineno-29-24"></a>Last Modified: 2024-01-15 14:32:18 UTC
+<p>Example shape from Dell's guide (physical arrays):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>uemcli &lt;switches&gt; /stor/config/pool -id &lt;pool_id&gt; extend -diskGroup &lt;dg_id&gt; -drivesNumber &lt;n&gt; -storProfile &lt;profile_id&gt;
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error Code: 0x7d000001 — Invalid pool ID specified</code></td>
-<td>Verify the pool ID exists by running <code>uemcli /stor/config/pool show</code> and use the correct pool identifier.</td>
-</tr>
-<tr>
-<td><code>Error Code: 0x7d000009 — Insufficient available drives in the system</code></td>
-<td>Ensure enough unbound speed-class drives are available; check with <code>uemcli /stor/config/drive show -filter "health==OK,speed_class==SAS_15K"</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Alternatively, add drives to the pool via Unisphere: navigate to <strong>Storage → Pools → select pool → Add Drives</strong> and select the drive count and type. Monitor pool rebuild progress in Unisphere until the pool returns to <code>Normal</code> health status. Confirm the new usable capacity is visible before closing the change.</p>
-<hr />
+<ul>
+<li>Dell's guide warns that without <code>-storProfile</code> the operation may fail if the number of drives doesn't match the default
+  RAID configuration</li>
+<li>Plan the drive count with Dell or your design. Treat drives added to a pool as permanent</li>
+<li>Don't expand a pool while it, or any drive, isn't OK (5)</li>
+<li>After expanding, the pool may rebalance data; watch <code>Rebalancing</code> in <code>/stor/config/pool show -detail</code></li>
+</ul>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>The Post-Change Validation checks above pass</li>
+<li>The new or changed object shows the expected settings in <code>show -detail</code></li>
+<li>Hosts or clients can use the storage, and the owner has confirmed it</li>
 </ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -10363,7 +9494,7 @@ Procedures reference covering Change Readiness, Maintenance Window, Post-Change 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 06:13:04 UTC"><span class="timeago" datetime="2026-12-01T06:13:04+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 06:13:04 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 06:40:58 UTC"><span class="timeago" datetime="2026-12-09T06:40:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 06:40:58 UTC">2026-12-09</span>
   </span>
 
     

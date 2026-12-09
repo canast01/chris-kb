@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Index", "url": "https://chrisanastasiadis.com/storage/products/dell/unity/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-01", "datePublished": "2026-06-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Index", "url": "https://chrisanastasiadis.com/storage/products/dell/unity/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-09", "datePublished": "2026-06-06"}</script>
   
 
   
@@ -8788,9 +8788,11 @@
 </ul>
 <hr />
 <h1 id="dell-unity-xt-initial-deployment">Dell Unity XT — Initial Deployment<a class="headerlink" href="#dell-unity-xt-initial-deployment" title="Permanent link">&para;</a></h1>
-<div class="admonition danger">
-<p class="admonition-title">Don't rely on the Unity commands on this page</p>
-<p>Some of the commands use paths that <strong>aren't in Dell's <em>Unity Unisphere CLI User Guide</em> (version 5.5.5, Rev. A19, September 2026)</strong>. Other versions weren't checked. Even when a path is in the guide, the options and sample output here may be wrong. If a health check or script ignores an error, a problem can look healthy. <strong>Don't copy commands or scripts from this page.</strong> Use Unisphere or Dell's guide for your version.</p>
+<div class="admonition warning">
+<p class="admonition-title">Only the Unity commands on this page were checked</p>
+<p>The <code>uemcli</code> commands were checked against Dell's <em>Unity Unisphere CLI User Guide</em> (version 5.5.5, Rev. A19,
+September 2026). The rest of this page, including sample output, version numbers and other vendors' steps,
+hasn't been checked yet. Check those details in Dell's documentation for your version.</p>
 </div>
 <p>This guide covers the initial deployment of a Dell Unity XT array from physical installation through validated host access. Applies to Unity XT 380, 480, 680, and 880 models running OE 5.x.</p>
 <hr />
@@ -8909,52 +8911,16 @@
 <li>Click <strong>Create</strong>. Pool initialization runs in the background and takes a few minutes.</li>
 </ol>
 <p>Verify pool status:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>uemcli<span class="w"> </span>/stor/config/pool<span class="w"> </span>show<span class="w"> </span>-detail
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>uemcli &lt;switches&gt; /stor/config/pool show -detail
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Pool ID: pool_1
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Pool Name: SSD_Pool_01
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Pool Type: RAID 5
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Total Capacity: 10.73 TB
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>Available Capacity: 7.42 TB
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>Consumed Capacity: 3.31 TB
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>Health Status: OK
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>RAID Type: RAID 5 (4+1)
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>Disk Count: 5
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>Stripe Width: 4
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>Block Size: 4 KB
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>Thin Provisioning: Enabled
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>Snapshots: 12
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>Replication: Enabled
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>Pool ID: pool_2
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>Pool Name: NL_SAS_Pool_02
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>Pool Type: RAID 6
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>Total Capacity: 45.28 TB
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>Available Capacity: 38.91 TB
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>Consumed Capacity: 6.37 TB
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>Health Status: OK
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>...
+<p>Example from Dell's guide (selected lines):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>1:    ID                    = pool_13
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>      Total space           = 3815810007040 (3.4T)
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>      Remaining space       = 2777770098688 (2.5T)
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>      Subscription percent  = 31%
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>      Alert threshold       = 70%
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>      Health state          = OK (5)
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Invalid command or syntax</code></td>
-<td>Verify the uemcli binary is installed and in your PATH, or use the full path <code>/opt/emc/uemcli/uemcli</code>.</td>
-</tr>
-<tr>
-<td><code>Error: Connection refused to management interface</code></td>
-<td>Ensure the Unity array management IP is reachable and uemcli is configured with correct credentials via <code>-u</code> and <code>-p</code> flags or environment variables.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <hr />
 <h2 id="configure-iscsi-or-fc-host-access">Configure iSCSI or FC Host Access<a class="headerlink" href="#configure-iscsi-or-fc-host-access" title="Permanent link">&para;</a></h2>
 <p><strong>iSCSI initiator registration:</strong></p>
@@ -9107,67 +9073,33 @@
 <li>Unisphere dashboard should show all components green. Navigate to <strong>System &gt; Hardware</strong> and verify all SP, disk, and PSU LEDs match physical status.</li>
 <li>Run the built-in health check:</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>uemcli<span class="w"> </span>/sys/time<span class="w"> </span>show
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>uemcli<span class="w"> </span>/sys/health<span class="w"> </span>show
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>uemcli &lt;switches&gt; /sys/time show
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>uemcli &lt;switches&gt; /sys/general healthcheck      # Dell's full system health check
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>uemcli &lt;switches&gt; /sys/general show -detail     # Health state should be OK (5)
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>System Time
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>  Timezone: UTC
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>  Current Time: 2024-01-15 14:32:47
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>  NTP Server: 10.20.50.1
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>  NTP Status: synchronized
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>System Health
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>  Overall Health: OK
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>  CPU Health: OK
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>  Memory Health: OK
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>  Disk Health: OK
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>  Temperature: 42°C (Normal)
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>  Power Supply 1: OK
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>  Power Supply 2: OK
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>  Battery Backup Unit: OK
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a>  SSD Health: OK
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Connection refused (111)</code></td>
-<td>Verify the Unity array is reachable and uemcli service is running with <code>systemctl status uemcli</code>.</td>
-</tr>
-<tr>
-<td><code>Error: Authentication failed</code></td>
-<td>Ensure you have valid credentials configured in <code>/etc/uemcli/credentials</code> or pass <code>-u</code> and <code>-p</code> flags to authenticate.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<p>Replace <code>&lt;switches&gt;</code> with your approved connection options, <strong>including <code>-d &lt;array&gt;</code></strong>, and never put a password on
+the command line; see <a href="../operations/cli-reference/#connect-safely">CLI Reference</a>. If a check fails or shows
+nothing, stop and check in Unisphere.</p>
 <p><strong>Verify LUN path count from host:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>multipath<span class="w"> </span>-ll
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="c1"># Each LUN should show 4 active paths (2 per SP) for dual-fabric iSCSI or FC</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>multipath<span class="w"> </span>-ll
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="c1"># Each LUN should show 4 active paths (2 per SP) for dual-fabric iSCSI or FC</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>mpatha (36006016054d02700ca44a9d9d4e8e111) dm-0 DELL,UNITY
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>size=500G features='1 queue_if_no_path' hwhandler='1 alua' wp=rw
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>|-+- policy='service-time 0' prio=50 status=active
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>| |- 2:0:0:1 sda 8:0   active ready running
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>| `- 3:0:0:1 sdb 8:16  active ready running
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>`-+- policy='service-time 0' prio=10 status=enabled
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>  |- 4:0:0:1 sdc 8:32  active ready running
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>  `- 5:0:0:1 sdd 8:48  active ready running
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>mpathb (36006016054d02700ca44a9d9d4e8e222) dm-1 DELL,UNITY
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>size=250G features='1 queue_if_no_path' hwhandler='1 alua' wp=rw
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>|-+- policy='service-time 0' prio=50 status=active
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>| |- 2:0:1:1 sde 8:64  active ready running
-<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>| `- 3:0:1:1 sdf 8:80  active ready running
-<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>`-+- policy='service-time 0' prio=10 status=enabled
-<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a>  |- 4:0:1:1 sdg 8:96  active ready running
-<a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a>  `- 5:0:1:1 sdh 8:112 active ready running
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>mpatha (36006016054d02700ca44a9d9d4e8e111) dm-0 DELL,UNITY
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>size=500G features='1 queue_if_no_path' hwhandler='1 alua' wp=rw
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>|-+- policy='service-time 0' prio=50 status=active
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>| |- 2:0:0:1 sda 8:0   active ready running
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>| `- 3:0:0:1 sdb 8:16  active ready running
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>`-+- policy='service-time 0' prio=10 status=enabled
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>  |- 4:0:0:1 sdc 8:32  active ready running
+<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>  `- 5:0:0:1 sdd 8:48  active ready running
+<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>mpathb (36006016054d02700ca44a9d9d4e8e222) dm-1 DELL,UNITY
+<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>size=250G features='1 queue_if_no_path' hwhandler='1 alua' wp=rw
+<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>|-+- policy='service-time 0' prio=50 status=active
+<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>| |- 2:0:1:1 sde 8:64  active ready running
+<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>| `- 3:0:1:1 sdf 8:80  active ready running
+<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a>`-+- policy='service-time 0' prio=10 status=enabled
+<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a>  |- 4:0:1:1 sdg 8:96  active ready running
+<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a>  `- 5:0:1:1 sdh 8:112 active ready running
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9231,7 +9163,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 06:13:04 UTC"><span class="timeago" datetime="2026-12-01T06:13:04+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 06:13:04 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 06:40:58 UTC"><span class="timeago" datetime="2026-12-09T06:40:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 06:40:58 UTC">2026-12-09</span>
   </span>
 
     

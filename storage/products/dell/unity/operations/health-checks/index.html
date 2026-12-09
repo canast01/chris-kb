@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Unity — Health Checks", "url": "https://chrisanastasiadis.com/storage/products/dell/unity/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Daily and pre/post-change health checks for Dell Unity storage systems.", "dateModified": "2026-12-01", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Unity — Health Checks", "url": "https://chrisanastasiadis.com/storage/products/dell/unity/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Daily and pre/post-change health checks for Dell Unity storage systems.", "dateModified": "2026-12-09", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -3175,98 +3175,60 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#daily-checks" class="md-nav__link">
+  <a href="#what-healthy-looks-like" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Daily Checks
+        What Healthy Looks Like
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="What Healthy Looks Like">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#alerts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Alerts
       
     </span>
   </a>
   
 </li>
-      
-        <li class="md-nav__item">
-  <a href="#health-check" class="md-nav__link">
+        
+          <li class="md-nav__item">
+  <a href="#replication" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Health Check
+        Replication
       
     </span>
   </a>
   
 </li>
-      
-        <li class="md-nav__item">
-  <a href="#system-status-commands" class="md-nav__link">
+        
+          <li class="md-nav__item">
+  <a href="#-filter-picks-columns-not-rows" class="md-nav__link">
     <span class="md-ellipsis">
       
-        System Status Commands
+        -filter picks columns, not rows
       
     </span>
   </a>
   
 </li>
-      
-        <li class="md-nav__item">
-  <a href="#alerts-and-events" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Alerts and Events
-      
-    </span>
-  </a>
+        
+      </ul>
+    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#hardware" class="md-nav__link">
+  <a href="#before-a-change" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Hardware
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#storage-pool-capacity" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Storage Pool Capacity
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#lun-status" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        LUN Status
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#replication-sessions" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Replication Sessions
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#network-interfaces" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Network Interfaces
+        Before a Change
       
     </span>
   </a>
@@ -9191,597 +9153,231 @@ Daily and pre/post-change health checks for Dell Unity storage systems.
 *Applies to: Unity XT*
 </div>
 
-<div class="admonition danger">
-<p class="admonition-title">Don't rely on the Unity commands on this page</p>
-<p>Some of the commands use paths that <strong>aren't in Dell's <em>Unity Unisphere CLI User Guide</em> (version 5.5.5, Rev. A19, September 2026)</strong>. Other versions weren't checked. Even when a path is in the guide, the options and sample output here may be wrong. If a health check or script ignores an error, a problem can look healthy. <strong>Don't copy commands or scripts from this page.</strong> Use Unisphere or Dell's guide for your version.</p>
-</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<p>Commands, fields and values come from Dell's <strong>Unity Unisphere CLI User Guide</strong> (version 5.5.5, Rev. A19, September
+2026). The routine, the order and the thresholds you compare against are general advice. Nothing here was run on a real
+array.</p>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> a Unisphere account with the <strong>Operator</strong> role (view only) is enough. Don't use an administrator account
+  for routine checks</li>
+<li><strong>Connection:</strong> replace <code>&lt;switches&gt;</code> with your approved connection options, <strong>including <code>-d &lt;array&gt;</code></strong>. See
+  <a href="../cli-reference/#connect-safely">CLI Reference</a>. Don't put a password on the command line</li>
+<li><strong>Changes:</strong> these checks only show information. Fixing a problem is a change: use an approved change window</li>
+<li><strong>Logging:</strong> save the output in the change record or the daily log</li>
 </ul>
-<hr />
+<div class="admonition warning">
+<p class="admonition-title">A blank or failed result isn't a pass</p>
+<p>If a command returns an error or no output, <strong>treat the check as failed</strong> and look in Unisphere. Don't assume the
+array is healthy.</p>
+</div>
 <h2 id="run-this-routine">Run This Routine<a class="headerlink" href="#run-this-routine" title="Permanent link">&para;</a></h2>
-<ol>
-<li><strong>System health:</strong> <code>uemcli /sys/general show</code> — check Health field</li>
-<li><strong>Hardware status:</strong> <code>uemcli /sys/component/disk show</code> — all disks Enabled</li>
-<li><strong>Pool health:</strong> <code>uemcli /stor/config/pool show</code> — check Health, free capacity</li>
-<li><strong>SP (Storage Processor) status:</strong> <code>uemcli /sys/component/sp show</code></li>
-<li><strong>LUN and filesystem health:</strong> <code>uemcli /stor/prov/luns/lun show | grep -i health</code></li>
-<li><strong>Active alerts:</strong> <code>uemcli /event/alert/hist show -filter "state eq active"</code> — investigate open alerts</li>
-<li><strong>Fan and power:</strong> <code>uemcli /sys/component/fan show</code> and <code>uemcli /sys/component/psu show</code></li>
-</ol>
-<h2 id="daily-checks">Daily Checks<a class="headerlink" href="#daily-checks" title="Permanent link">&para;</a></h2>
 <p><img alt="Daily Checks" src="../../../../../../assets/storage-dell-unity-hc-daily-checks.svg" /></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>uemcli &lt;switches&gt; /sys/general show -detail                # 1. system health state
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>uemcli &lt;switches&gt; /event/alert/hist show                   # 2. active alerts (the default shows only active ones)
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>uemcli &lt;switches&gt; /env/sp show                             # 3. storage processors spa and spb
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>uemcli &lt;switches&gt; /env/disk show                           # 4. drives
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>uemcli &lt;switches&gt; /stor/config/pool show -detail           # 5. pools: space and health
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>uemcli &lt;switches&gt; /stor/prov/luns/lun show                 # 6. LUNs
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>uemcli &lt;switches&gt; /stor/prov/fs show                       # 7. file systems
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>uemcli &lt;switches&gt; /prot/rep/session show                   # 8. replication sessions
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>uemcli &lt;switches&gt; /env/ps show                             # 9. power supplies
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>uemcli &lt;switches&gt; /env/fan show                            #    fans
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>uemcli &lt;switches&gt; /env/bat show                            #    batteries
+</code></pre></div>
+<p><code>/env/ps</code>, <code>/env/fan</code> and <code>/env/bat</code> exist only on physical arrays, not on UnityVSA.</p>
+<h2 id="what-healthy-looks-like">What Healthy Looks Like<a class="headerlink" href="#what-healthy-looks-like" title="Permanent link">&para;</a></h2>
+<p>Every object above has a <strong>Health state</strong> line. Anything other than <strong>OK (5)</strong> needs a look.</p>
+<table>
+<thead>
+<tr>
+<th>Health state</th>
+<th>Meaning (Dell's guide)</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OK (5)</td>
+<td>Working correctly</td>
+<td>Nothing</td>
+</tr>
+<tr>
+<td>OK BUT (7)</td>
+<td>Working correctly, but there could be a problem</td>
+<td>Read <strong>Health details</strong> and record it</td>
+</tr>
+<tr>
+<td>Degraded/Warning (10)</td>
+<td>Working, but performance may not be optimum</td>
+<td>Investigate today</td>
+</tr>
+<tr>
+<td>Minor failure (15)</td>
+<td>Performance degraded</td>
+<td>Plan a fix</td>
+</tr>
+<tr>
+<td>Major failure (20)</td>
+<td>Some or all functions may not be working</td>
+<td>Escalate now</td>
+</tr>
+<tr>
+<td>Critical failure (25)</td>
+<td>Failed; data loss has happened</td>
+<td>Escalate now; contact Dell Support</td>
+</tr>
+<tr>
+<td>Non-recoverable error (30)</td>
+<td>Completely failed</td>
+<td>Escalate now; contact Dell Support</td>
+</tr>
+<tr>
+<td>Unknown (0)</td>
+<td>Status is unknown</td>
+<td>Check in Unisphere; treat as failed until you know</td>
+</tr>
+</tbody>
+</table>
 <table>
 <thead>
 <tr>
 <th>Check</th>
-<th>Command</th>
-<th>Notes</th>
+<th>Field to read</th>
+<th>Healthy</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>[ ] Run <code>uemcli /env/health show -filter "health.value ne OK"</code></td>
-<td><code>uemcli /env/health show -filter "health.value ne OK"</code></td>
-<td>any non-OK result requires immediate investigation before proceeding with other work</td>
+<td>System</td>
+<td><code>Health state</code> in <code>/sys/general show -detail</code></td>
+<td>OK (5)</td>
 </tr>
 <tr>
-<td>[ ] Check active alerts</td>
-<td><code>uemcli /sys/alert show</code></td>
-<td>triage by severity; acknowledge alerts that have been resolved to keep the alert list clean</td>
+<td>Alerts</td>
+<td><code>Severity</code>, <code>State</code>, <code>Acknowledged</code> in <code>/event/alert/hist show</code></td>
+<td>No active <code>critical</code> or <code>error</code> alerts you don't already know about</td>
 </tr>
 <tr>
-<td>[ ] Check pool capacity</td>
-<td><code>uemcli /stor/pool show -detail</code></td>
-<td>alert if any pool is above 80% consumed or over-subscribed</td>
+<td>Storage processors</td>
+<td><code>Mode</code> and <code>Health state</code> for <strong>spa and spb</strong> in <code>/env/sp show</code></td>
+<td>Both <code>Mode = Normal</code>, both OK (5)</td>
 </tr>
 <tr>
-<td>[ ] Verify both SPs are Active</td>
-<td><code>uemcli /env/sp show</code></td>
-<td>SP A and SP B should both report <code>Active</code>; a single SP active indicates a failover has occurred</td>
+<td>Drives</td>
+<td><code>Health state</code> in <code>/env/disk show</code></td>
+<td>All OK (5)</td>
 </tr>
 <tr>
-<td>[ ] Check replication sessions</td>
-<td><code>uemcli /rep/session show</code></td>
-<td>all sessions should show <code>Active</code> state; investigate any session in <code>Error</code>, <code>Paused</code>, or <code>Interrupted</code> state</td>
+<td>Pools</td>
+<td><code>Subscription percent</code>, <code>Remaining space</code>, <code>Alert threshold</code>, <code>Rebalancing</code>, <code>Health state</code></td>
+<td>Used space below the pool's own <strong>Alert threshold</strong>; OK (5)</td>
 </tr>
 <tr>
-<td>[ ] Check disk health</td>
-<td><code>uemcli /stor/disk show</code></td>
-<td>confirm no disks in <code>Faulted</code> or <code>Degraded</code> state</td>
+<td>LUNs and file systems</td>
+<td><code>Health state</code></td>
+<td>All OK (5)</td>
 </tr>
 <tr>
-<td>[ ] Review snapshot capacity consumption</td>
-<td><code>uemcli /stor/snap show</code></td>
-<td>confirm snapshots are not consuming unexpected pool space</td>
-</tr>
-<tr>
-<td>[ ] Review Unisphere Dashboard for any threshold warnings or capacity</td>
-<td></td>
-<td></td>
+<td>Replication</td>
+<td><code>Health state</code>, <code>Sync State</code>, <code>Time of last sync</code> in <code>/prot/rep/session show</code></td>
+<td>OK (5); last sync within the RPO</td>
 </tr>
 </tbody>
 </table>
-<h2 id="health-check">Health Check<a class="headerlink" href="#health-check" title="Permanent link">&para;</a></h2>
-<p><img alt="Health Check" src="../../../../../../assets/storage-dell-unity-hc-health-check.svg" /></p>
-<p>Run these checks before any planned change or as first-response steps when investigating a reported issue.</p>
-<ul>
-<li>[ ] System health in Unisphere loads and shows OK (a blank result isn't a pass)</li>
-<li>[ ] <code>uemcli /env/sp show</code> — both SP A and SP B are <code>Active</code> with no faults</li>
-<li>[ ] <code>uemcli /stor/pool show -detail</code> — all pools below 80% consumed; FAST Cache status is Enabled if configured</li>
-<li>[ ] <code>uemcli /sys/alert show</code> — no unacknowledged alerts of severity <code>ERROR</code> or <code>CRITICAL</code></li>
-<li>[ ] <code>uemcli /rep/session show</code> — all replication sessions in <code>Active</code> state</li>
-<li>[ ] <code>uemcli /stor/disk show</code> — no faulted or degraded disks</li>
-<li>[ ] <code>uemcli /stor/snap show</code> — no snapshot schedule failures; snapshot count not approaching pool capacity limits</li>
-<li>[ ] <code>uemcli /sys/sw show</code> — current software version noted; no pending updates flagged as critical</li>
-</ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Show all components not in an OK health state</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>uemcli<span class="w"> </span>/env/health<span class="w"> </span>show<span class="w"> </span>-filter<span class="w"> </span><span class="s2">"health.value ne OK"</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Show both SP health and current state</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>uemcli<span class="w"> </span>/env/sp<span class="w"> </span>show
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Show detailed pool capacity, health, and FAST Cache status</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>uemcli<span class="w"> </span>/stor/pool<span class="w"> </span>show<span class="w"> </span>-detail
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Show all active system alerts</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>uemcli<span class="w"> </span>/sys/alert<span class="w"> </span>show
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># Show all replication sessions and their current state</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>uemcli<span class="w"> </span>/rep/session<span class="w"> </span>show
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># Show all disks and their health state</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>uemcli<span class="w"> </span>/stor/disk<span class="w"> </span>show
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="c1"># Show all snapshots and their pool consumption</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>uemcli<span class="w"> </span>/stor/snap<span class="w"> </span>show
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="c1"># Show installed software version and any pending upgrades</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>uemcli<span class="w"> </span>/sys/sw<span class="w"> </span>show
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="c1"># Show all LUNs with pool assignment and capacity</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>uemcli<span class="w"> </span>/store/lun<span class="w"> </span>show
+<p>Check the storage processors. The output below is Dell's own example from the guide (first SP):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>uemcli<span class="w"> </span>&lt;switches&gt;<span class="w"> </span>/env/sp<span class="w"> </span>show
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Health Status Report:
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>ID                          Health          Component
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>sp_a                        DEGRADED        Storage Processor
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>dae_0_0                      WARNING         Disk Array Enclosure
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>battery_sp_b                 CRITICAL        Battery Module
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>Storage Processor Status:
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>ID          Health          State           IP Address
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>sp_a        OK              Present         192.168.1.10
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>sp_b        OK              Present         192.168.1.11
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>Pool Capacity and Health:
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>ID          Health          Total Capacity  Free Capacity  FAST Cache
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>pool_0      OK              10.0 TB         3.2 TB         Enabled
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>pool_1      DEGRADED        5.0 TB          0.8 TB         Disabled
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>Active System Alerts:
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>ID          Severity        Message                              Time
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>alert_1024  CRITICAL        Battery backup module failure        2024-01-15 14:32:15
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>alert_1025  WARNING         Disk predictive failure detected     2024-01-15 13:45:22
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>alert_1026  INFO            Scheduled maintenance window         2024-01-15 12:00:00
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>Replication Sessions:
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>ID              Source Pool     Destination     Status          Last Sync
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>rep_session_01  pool_0          10.20.30.40     Synchronized    2024-01-15 14:30:00
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>rep_session_02  pool_1          10.20.30.41     In Progress     2024-01-15 14:35:22
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>Disk Status:
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>ID              Health          Slot            Capacity
-<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>disk_0_0_0      OK              DAE 0, Slot 0   600 GB
-<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>disk_0_0_1      OK              DAE 0, Slot 1   600 GB
-<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>disk_0_1_2      PREDICTIVE_FAIL DAE 0, Slot 2   600 GB
-<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>...
-<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>
-<a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>Snapshots:
-<a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a>ID              Pool            Consumed Space  State
-<a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a>snap_lun_001    pool_0          256 GB          Ready
-<a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a>snap_lun_002    pool_0          512 GB          Ready
-<a id="__codelineno-1-39" name="__codelineno-1-39" href="#__codelineno-1-39"></a>
-<a id="__codelineno-1-40" name="__codelineno-1-40" href="#__codelineno-1-40"></a>Software Version:
-<a id="__codelineno-1-41" name="__codelineno-1-41" href="#__codelineno-1-41"></a>Current Version: 5.2.0.0 (Build 12345)
-<a id="__codelineno-1-42" name="__codelineno-1-42" href="#__codelineno-1-42"></a>Pending Upgrades: None
-<a id="__codelineno-1-43" name="__codelineno-1-43" href="#__codelineno-1-43"></a>
-<a id="__codelineno-1-44" name="__codelineno-1-44" href="#__codelineno-1-44"></a>LUNs:
-<a id="__codelineno-1-45" name="__codelineno-1-45" href="#__codelineno-1-45"></a>ID              Pool            Size            State
-<a id="__codelineno-1-46" name="__codelineno-1-46" href="#__codelineno-1-46"></a>lun_001         pool_0          500 GB          Ready
-<a id="__codelineno-1-47" name="__codelineno-1-47" href="#__codelineno-1-47"></a>lun_002         pool_0          1.0 TB          Ready
-<a id="__codelineno-1-48" name="__codelineno-1-48" href="#__codelineno-1-48"></a>lun_003         pool_1          2.0 TB          Ready
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>1:         ID             = spa
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>           Name           = SP A
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>           Mode           = Normal
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>           Health state   = OK (5)
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>           Health details = "The component is operating normally. No action is required."
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Connection refused — Verify the Unity array management IP is reachable and uemcli is configured with correct credentials using 'uemcli -login' first.</code></td>
-<td>Verify the Unity array management IP is reachable and uemcli is configured with correct credentials using 'uemcli -login' first.</td>
-</tr>
-<tr>
-<td><code>Error: Invalid filter syntax in command — Check filter expression syntax; use 'uemcli /env/health show -help' to view supported filter operators and properties.</code></td>
-<td>Check filter expression syntax; use 'uemcli /env/health show -help' to view supported filter operators and properties.</td>
-</tr>
-<tr>
-<td><code>Error: The specified resource does not exist</code></td>
-<td>Confirm the resource path (e.g., /stor/pool, /store/lun) is correct for your Unity software version by running 'uemcli -help' to list available resources.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h2 id="system-status-commands">System Status Commands<a class="headerlink" href="#system-status-commands" title="Permanent link">&para;</a></h2>
-<p><img alt="System Status Commands" src="../../../../../../assets/storage-dell-unity-hc-system-status-commands.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># System general info and health</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/sys/general<span class="w"> </span>show<span class="w"> </span>-detail
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Software version</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/sys/sw/version<span class="w"> </span>show
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Storage processor status</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/sys/sp<span class="w"> </span>show
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/sys/sp<span class="w"> </span>show<span class="w"> </span>-detail<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Health|State|Model"</span>
+<p>Example from Dell's guide (<code>/stor/config/pool show -detail</code>, selected lines):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>1:    ID                    = pool_13
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>      Total space           = 3815810007040 (3.4T)
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>      Remaining space       = 2777770098688 (2.5T)
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>      Subscription percent  = 31%
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>      Alert threshold       = 70%
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>      Rebalancing           = no
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>      Health state          = OK (5)
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>You are not authenticated. Please login first.
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>Login successful.
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>System Information:
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>  Name:                          UNITY-SYS-001
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>  Serial Number:                 APM00123456789
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>  Model:                         Unity 380
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>  System Version:                5.1.0.0.5.999
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>  Health:                        OK
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>  Operational Status:            OK
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>  Current Power Consumption:      2847 W
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>  Installed Capacity:            100 TB
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>Software Version Information:
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>  Release:                       5.1.0.0.5.999
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>  Build:                         5.1.0.0.5.999.1
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>  Installed Date:                2024-01-15 14:32:18
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>Storage Processor Status:
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>  SP A:
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>    Health:                      OK
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>    State:                       Ready
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>    Model:                       SP-400
-<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>  SP B:
-<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>    Health:                      OK
-<a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a>    State:                       Ready
-<a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a>    Model:                       SP-400
-<a id="__codelineno-3-28" name="__codelineno-3-28" href="#__codelineno-3-28"></a>
-<a id="__codelineno-3-29" name="__codelineno-3-29" href="#__codelineno-3-29"></a>Health: OK
-<a id="__codelineno-3-30" name="__codelineno-3-30" href="#__codelineno-3-30"></a>State: Ready
-<a id="__codelineno-3-31" name="__codelineno-3-31" href="#__codelineno-3-31"></a>Model: SP-400
-<a id="__codelineno-3-32" name="__codelineno-3-32" href="#__codelineno-3-32"></a>Health: OK
-<a id="__codelineno-3-33" name="__codelineno-3-33" href="#__codelineno-3-33"></a>State: Ready
-<a id="__codelineno-3-34" name="__codelineno-3-34" href="#__codelineno-3-34"></a>Model: SP-400
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>You are not authenticated. Please login first.</code></td>
-<td>Add <code>-p &lt;password&gt;</code> flag or use <code>uemcli -d &lt;ip&gt; -u admin -p &lt;password&gt;</code> with credentials.</td>
-</tr>
-<tr>
-<td><code>Connection refused</code></td>
-<td>Verify the Unity array IP address is correct and reachable with <code>ping &lt;ip&gt;</code>, and confirm the management interface is accessible.</td>
-</tr>
-<tr>
-<td><code>Invalid command</code></td>
-<td>Ensure you are using the correct uemcli syntax; check the Unity CLI version compatibility with <code>uemcli -version</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h2 id="alerts-and-events">Alerts and Events<a class="headerlink" href="#alerts-and-events" title="Permanent link">&para;</a></h2>
+<h3 id="alerts">Alerts<a class="headerlink" href="#alerts" title="Permanent link">&para;</a></h3>
 <p><img alt="Alerts and Events" src="../../../../../../assets/storage-dell-unity-hc-alerts-and-events.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Active alerts — any critical alerts require immediate attention</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/prac/alert<span class="w"> </span>show
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/prac/alert<span class="w"> </span>show<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"Critical\|Error"</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Event log</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/event/syslog<span class="w"> </span>show
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>uemcli &lt;switches&gt; /event/alert/hist show -severity error           # active alerts of severity error and worse
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>uemcli &lt;switches&gt; /event/alert/hist show -state Active_Manual      # active alerts that someone must mark inactive
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>uemcli &lt;switches&gt; /event/alert/hist show -acknowledged no          # active alerts nobody has acknowledged
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Alert ID                    Severity        Component           Message
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>alert_001                   Warning         Storage Pool        Pool capacity at 78%
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>alert_002                   Critical        RAID Group          RAID 6 degraded — 1 disk failed
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>alert_003                   Info            System              Firmware update available
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>alert_004                   Critical        Connectivity        SAN port 0 link down
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>alert_005                   Warning         Cache               Battery backup unit low charge
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>alert_002                   Critical        RAID Group          RAID 6 degraded — 1 disk failed
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>alert_004                   Critical        Connectivity        SAN port 0 link down
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>Timestamp                   Severity        Source              Event
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>2024-01-15 14:32:18         Critical        RAID Manager        Disk 2.0.5 failed in RAID group RG_001
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>2024-01-15 14:31:45         Warning         Storage Pool        Pool SPA_001 capacity threshold exceeded
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>2024-01-15 14:30:12         Info            System              Configuration backup completed
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>2024-01-15 14:29:33         Critical        FC Port             FC port 0 link down — check cable
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>2024-01-15 14:28:01         Warning         Cache               Battery backup unit needs replacement
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Authentication failed for user 'admin' on &lt;ip&gt;</code></td>
-<td>Verify the IP address is correct and admin credentials are current; reset password if needed.</td>
-</tr>
-<tr>
-<td><code>Error: Connection timeout — unable to reach &lt;ip&gt;:443</code></td>
-<td>Confirm the storage array is powered on and reachable on the network; check firewall rules allowing management port access.</td>
-</tr>
-<tr>
-<td><code>Error: uemcli: command not found</code></td>
-<td>Install the EMC Unity CLI package or add its installation directory to your system PATH.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h2 id="hardware">Hardware<a class="headerlink" href="#hardware" title="Permanent link">&para;</a></h2>
-<p><img alt="Hardware" src="../../../../../../assets/storage-dell-unity-hc-hardware.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Disk health</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/stor/config/disk<span class="w"> </span>show
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/stor/config/disk<span class="w"> </span>show<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span><span class="s2">"Normal"</span><span class="w">   </span><span class="c1"># Flag non-normal disks</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># Disk groups</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/stor/config/dg<span class="w"> </span>show<span class="w"> </span>-detail<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Health|RAID|Disks"</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="c1"># Storage processors</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/sys/sp<span class="w"> </span>show<span class="w"> </span>-detail<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Health|Power|Temp"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Disk 0_0_0                                    Normal
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>Disk 0_0_1                                    Normal
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>Disk 0_0_2                                    Normal
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>Disk 0_0_3                                    Degraded
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>Disk 0_0_4                                    Normal
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>Disk 0_0_5                                    Normal
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>...
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>Disk 0_0_3                                    Degraded
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>Health                                        OK
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>RAID Level                                    RAID 5
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>Disks                                         6
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>Health                                        OK
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>RAID Level                                    RAID 6
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>Disks                                         8
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>Health                                        OK
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>Power Status                                  Present
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>Temperature                                   32C
-<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>Health                                        OK
-<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a>Power Status                                  Present
-<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a>Temperature                                   35C
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Authentication failed: Invalid credentials</code></td>
-<td>Verify the admin username and password are correct, or use <code>-p</code> flag to enter password interactively.</td>
-</tr>
-<tr>
-<td><code>Error: Connection timeout to &lt;ip&gt;</code></td>
-<td>Confirm the Dell Unity array IP is reachable and uemcli is installed; check network connectivity with <code>ping &lt;ip&gt;</code>.</td>
-</tr>
-<tr>
-<td><code>Command not found: uemcli</code></td>
-<td>Install the Dell EMC CLI tools or add the uemcli binary path to your system PATH environment variable.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h2 id="storage-pool-capacity">Storage Pool Capacity<a class="headerlink" href="#storage-pool-capacity" title="Permanent link">&para;</a></h2>
-<p><img alt="Storage Pool Capacity" src="../../../../../../assets/storage-dell-unity-hc-storage-pool-capacity.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Pool list with capacity and health</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/stor/config/pool<span class="w"> </span>show<span class="w"> </span>-detail
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Flag pools above 80% used</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/stor/config/pool<span class="w"> </span>show<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="s1">    /Free/ { getline; if ($3 + 0 &lt; 20) print "WARNING: Pool near full:", $0 }'</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Pool ID                    Name              Total Capacity    Free Space    Health Status
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>pool_1                     SAS_Pool_01       10.95 TB          2.19 TB       OK
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>pool_2                     NL_SAS_Pool_02    21.89 TB          3.28 TB       OK
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>pool_3                     SSD_Pool_03       5.49 TB          0.82 TB       DEGRADED
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>pool_4                     Archive_Pool_04   43.78 TB          7.00 TB       OK
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>WARNING: Pool near full: pool_3                     SSD_Pool_03       5.49 TB          0.82 TB       DEGRADED
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>uemcli: error: Unable to connect to &lt;ip&gt;:443</code></td>
-<td>Verify the storage array IP address is reachable and the management interface is responding with <code>ping &lt;ip&gt;</code>.</td>
-</tr>
-<tr>
-<td><code>uemcli: error: Authentication failed for user 'admin'</code></td>
-<td>Confirm the admin password is correct and the user account has not been locked; reset credentials in Unisphere if needed.</td>
-</tr>
-<tr>
-<td><code>uemcli: error: Command not found</code></td>
-<td>Install the EMC CLI package or add the uemcli binary directory to your PATH environment variable.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h2 id="lun-status">LUN Status<a class="headerlink" href="#lun-status" title="Permanent link">&para;</a></h2>
-<p><img alt="LUN Status" src="../../../../../../assets/storage-dell-unity-hc-lun-status.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># All LUNs and health</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/stor/config/lun<span class="w"> </span>show<span class="w"> </span>-detail<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Name|Health|Size"</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># LUNs with non-OK health</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/stor/config/lun<span class="w"> </span>show<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span><span class="s2">"OK\|Name"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Name: lun_prod_db_01
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>Health: OK
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>Size: 500 GB
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>Name: lun_prod_db_02
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>Health: OK
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>Size: 1 TB
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>Name: lun_backup_tier1
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>Health: OK
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>Size: 2 TB
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>
-<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>Name: lun_archive_cold
-<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>Health: Degraded
-<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a>Size: 500 GB
-<a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a>
-<a id="__codelineno-11-17" name="__codelineno-11-17" href="#__codelineno-11-17"></a>Name: lun_test_dev
-<a id="__codelineno-11-18" name="__codelineno-11-18" href="#__codelineno-11-18"></a>Health: OK
-<a id="__codelineno-11-19" name="__codelineno-11-19" href="#__codelineno-11-19"></a>Size: 250 GB
-<a id="__codelineno-11-20" name="__codelineno-11-20" href="#__codelineno-11-20"></a>
-<a id="__codelineno-11-21" name="__codelineno-11-21" href="#__codelineno-11-21"></a>lun_archive_cold                 Degraded         500 GB
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Connection refused (111)</code></td>
-<td>Verify the Unity array IP address is correct and reachable with <code>ping &lt;ip&gt;</code>, and ensure the management interface is accessible.</td>
-</tr>
-<tr>
-<td><code>Error: Authentication failed for user 'admin'</code></td>
-<td>Confirm the admin password is correct and the user account has not been locked; reset credentials via the Unity web UI if needed.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h2 id="replication-sessions">Replication Sessions<a class="headerlink" href="#replication-sessions" title="Permanent link">&para;</a></h2>
+<p><code>-severity</code> is the <strong>lowest</strong> severity to show (<code>critical</code>, <code>error</code>, <code>warning</code>, <code>notice</code> or <code>info</code>). Without <code>-state</code>,
+only active alerts are shown; <code>-state All</code> shows resolved ones too. A command shows up to 100 records. Acknowledging
+or deactivating an alert changes the alert record: do it only after the cause is understood.</p>
+<h3 id="replication">Replication<a class="headerlink" href="#replication" title="Permanent link">&para;</a></h3>
 <p><img alt="Replication Sessions" src="../../../../../../assets/storage-dell-unity-hc-replication-sessions.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># All replication sessions</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/prot/rep/session<span class="w"> </span>show
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># Sessions not in OK state</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/prot/rep/session<span class="w"> </span>show<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span><span class="s2">"OK\|Session ID"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Session ID                          State       Bytes Transferred    Last Sync Time
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>rep_session_001                     OK          1099511627776       2024-01-15 14:32:18
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>rep_session_002                     OK          549755813888        2024-01-15 14:31:45
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>rep_session_003                     SYNCING     274877906944        2024-01-15 14:33:02
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>rep_session_004                     PAUSED      137438953472        2024-01-14 22:15:33
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>rep_session_005                     FAILED      0                   2024-01-14 18:42:11
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>rep_session_003                     SYNCING     274877906944        2024-01-15 14:33:02
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>rep_session_004                     PAUSED      137438953472        2024-01-14 22:15:33
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>rep_session_005                     FAILED      0                   2024-01-14 18:42:11
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>uemcli: command not found</code></td>
-<td>Install the EMC CLI tools package or add the uemcli binary directory to your PATH environment variable.</td>
-</tr>
-<tr>
-<td><code>Authentication failed for user admin</code></td>
-<td>Verify the Dell Unity array IP address is correct and the admin credentials are valid; check network connectivity to the management interface.</td>
-</tr>
-<tr>
-<td><code>Connection refused on &lt;ip&gt;:443</code></td>
-<td>Ensure the Dell Unity array management IP is reachable and the management service is running; verify firewall rules allow HTTPS access.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h2 id="network-interfaces">Network Interfaces<a class="headerlink" href="#network-interfaces" title="Permanent link">&para;</a></h2>
-<p><img alt="Network Interfaces" src="../../../../../../assets/storage-dell-unity-hc-network-interfaces.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Network interface status</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/net/if<span class="w"> </span>show<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"ID|Health|IP"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>ID                                          Health              IP
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>eth0                                        OK                  192.168.1.45
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>eth1                                        OK                  192.168.1.46
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>eth2                                        OK                  10.0.0.50
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>eth3                                        Degraded            10.0.0.51
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>mgmt0                                       OK                  192.168.100.10
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Connection refused</code></td>
-<td>Verify the Unity array IP address is correct and reachable with <code>ping &lt;ip&gt;</code>, and ensure the management port is accessible.</td>
-</tr>
-<tr>
-<td><code>Error: Authentication failed</code></td>
-<td>Confirm the admin credentials are correct and the user account has sufficient privileges; try <code>uemcli -d &lt;ip&gt; -u admin -p</code> to enter the password interactively.</td>
-</tr>
-<tr>
-<td><code>Error: uemcli: command not found</code></td>
-<td>Install the EMC Unity CLI package or add its installation directory to your PATH environment variable.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<p>For <strong>asynchronous</strong> sessions, <code>Sync State</code> is <code>idle</code>, <code>manual</code> or <code>auto syncing</code>. For <strong>synchronous</strong> sessions it is
+<code>in sync</code> when the destination is an exact copy; <code>out of sync</code>, <code>inconsistent</code> or <code>unknown</code> need a look. A
+<strong>Degraded/Warning</strong> health state can mean the session was paused or has failed over. <strong>Don't pause, resume, fail over
+or fail back a session to "fix" a check.</strong> Find the cause with the storage team first.</p>
+<h3 id="-filter-picks-columns-not-rows"><code>-filter</code> picks columns, not rows<a class="headerlink" href="#-filter-picks-columns-not-rows" title="Permanent link">&para;</a></h3>
+<p><img alt="System Status Commands" src="../../../../../../assets/storage-dell-unity-hc-system-status-commands.svg" /></p>
+<p><code>-filter</code> only chooses <strong>which attributes</strong> to show, for example
+<code>uemcli &lt;switches&gt; /env/disk show -filter "ID,Health state"</code>. It <strong>doesn't</strong> select rows, so you can't use it to
+show only unhealthy objects. Read the Health state of every row instead. Add <code>-output csv</code> to make the
+output easier to check in a script.</p>
+<h2 id="before-a-change">Before a Change<a class="headerlink" href="#before-a-change" title="Permanent link">&para;</a></h2>
+<p>Run the routine above, record the results, and stop if any of these are true:</p>
+<ul>
+<li>Any Health state is not OK (5), and the change isn't the fix for it</li>
+<li>An SP isn't in <code>Normal</code> mode</li>
+<li>A pool is above its Alert threshold or is rebalancing</li>
+<li>A replication session is not healthy, or its last sync is older than its RPO</li>
+<li>There are active <code>critical</code> or <code>error</code> alerts you can't explain</li>
+</ul>
+<p>After the change, run the routine again and compare the two results.</p>
 <h2 id="health-check-summary">Health Check Summary<a class="headerlink" href="#health-check-summary" title="Permanent link">&para;</a></h2>
 <p><img alt="Health Check Summary" src="../../../../../../assets/storage-dell-unity-hc-health-check-summary.svg" /></p>
 <table>
 <thead>
 <tr>
 <th>Check</th>
-<th>Command</th>
+<th>Command (after <code>uemcli &lt;switches&gt;</code>)</th>
 <th>Healthy</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>System health</td>
-<td><code>/sys/general show</code></td>
-<td>Health = OK</td>
+<td><code>/sys/general show -detail</code></td>
+<td>OK (5)</td>
 </tr>
 <tr>
-<td>No critical alerts</td>
-<td><code>/prac/alert show</code></td>
-<td>0 critical alerts</td>
+<td>No unexplained alerts</td>
+<td><code>/event/alert/hist show -severity error</code></td>
+<td>None you don't already know about</td>
 </tr>
 <tr>
-<td>All disks normal</td>
-<td><code>/stor/config/disk show</code></td>
-<td>All = Normal</td>
+<td>Both SPs normal</td>
+<td><code>/env/sp show</code></td>
+<td>spa and spb: <code>Mode = Normal</code>, OK (5)</td>
 </tr>
 <tr>
-<td>Pools &lt; 80% used</td>
-<td><code>/stor/config/pool show</code></td>
-<td>Free &gt; 20%</td>
+<td>All drives OK</td>
+<td><code>/env/disk show</code></td>
+<td>All OK (5)</td>
 </tr>
 <tr>
-<td>All LUNs OK</td>
-<td><code>/stor/config/lun show</code></td>
-<td>All health = OK</td>
+<td>Pools have space</td>
+<td><code>/stor/config/pool show -detail</code></td>
+<td>Below the pool's Alert threshold; OK (5)</td>
 </tr>
 <tr>
-<td>Replication sessions OK</td>
+<td>LUNs and file systems OK</td>
+<td><code>/stor/prov/luns/lun show</code>, <code>/stor/prov/fs show</code></td>
+<td>All OK (5)</td>
+</tr>
+<tr>
+<td>Replication OK</td>
 <td><code>/prot/rep/session show</code></td>
-<td>All OK / Synced</td>
-</tr>
-<tr>
-<td>Both SPs online</td>
-<td><code>/sys/sp show</code></td>
-<td>Both = OK</td>
+<td>OK (5); last sync within RPO</td>
 </tr>
 </tbody>
 </table>
@@ -9789,12 +9385,11 @@ Daily and pre/post-change health checks for Dell Unity storage systems.
 <p><img alt="Daily Health Check Sequence" src="../../../../../../assets/storage-dell-unity-hc-daily-health-check-sequence.svg" /></p>
 <p><img alt="Daily Health Check Sequence diagram: Did every check load, with no errors?, Is there enough free space in every pool?, Record the results" src="kroki-generated-7164582e-4075-3442-a400-224d4eba69ee.svg" /></p>
 <p><em>This is a general safety rule, not a Dell procedure.</em></p>
-<hr />
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>Every command returned output from the right array (its own name and serial number in <code>/sys/general show</code>)</li>
+<li>Every Health state was read, not only the first screen</li>
+<li>Results, and any problem found, are in the log or change record</li>
 </ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -9825,7 +9420,7 @@ Daily and pre/post-change health checks for Dell Unity storage systems.
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 06:13:04 UTC"><span class="timeago" datetime="2026-12-01T06:13:04+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 06:13:04 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 06:40:58 UTC"><span class="timeago" datetime="2026-12-09T06:40:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 06:40:58 UTC">2026-12-09</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Authentication reference covering Authentication Overview, Unisphere — Active Directory Integration, NAS Server — Active Directory Domain Join, NAS Server...">
+        <meta name="description" content="Unity XT authentication with read-only uemcli checks: local and LDAP management accounts, NAS server AD, Kerberos and LDAP, iSCSI CHAP and sign-in logging.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Unity — Authentication", "url": "https://chrisanastasiadis.com/storage/products/dell/unity/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Authentication reference covering Authentication Overview, Unisphere — Active Directory Integration, NAS Server — Active Directory Domain Join, NAS Server...", "dateModified": "2026-12-02", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Unity — Authentication", "url": "https://chrisanastasiadis.com/storage/products/dell/unity/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Unity XT authentication with read-only uemcli checks: local and LDAP management accounts, NAS server AD, Kerberos and LDAP, iSCSI CHAP and sign-in logging.", "dateModified": "2026-12-09", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Unity — Authentication - Chris KB" />
-<meta property="og:description" content="Authentication reference covering Authentication Overview, Unisphere — Active Directory Integration, NAS Server — Active Directory Domain Join, NAS Server..." />
+<meta property="og:description" content="Unity XT authentication with read-only uemcli checks: local and LDAP management accounts, NAS server AD, Kerberos and LDAP, iSCSI CHAP and sign-in logging." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/unity/security/authentication.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/unity/security/authentication/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Unity — Authentication - Chris KB" />
-<meta property="twitter:description" content="Authentication reference covering Authentication Overview, Unisphere — Active Directory Integration, NAS Server — Active Directory Domain Join, NAS Server..." />
+<meta property="twitter:description" content="Unity XT authentication with read-only uemcli checks: local and LDAP management accounts, NAS server AD, Kerberos and LDAP, iSCSI CHAP and sign-in logging." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/unity/security/authentication.png" />
 </head>
   
@@ -3187,80 +3187,24 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#unisphere-active-directory-integration" class="md-nav__link">
+  <a href="#management-sign-in-local-and-ldap-accounts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Unisphere — Active Directory Integration
+        Management Sign-in: Local and LDAP Accounts
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Unisphere — Active Directory Integration">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#configuration-unisphere-gui" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Configuration (Unisphere GUI)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#configuration-uemcli" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Configuration (UEMCLI)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#protocol-recommendations" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Protocol Recommendations
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#nas-server-active-directory-domain-join" class="md-nav__link">
+  <a href="#nas-server-active-directory" class="md-nav__link">
     <span class="md-ellipsis">
       
-        NAS Server — Active Directory Domain Join
+        NAS Server: Active Directory
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="NAS Server — Active Directory Domain Join">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#pre-requisites-for-ad-domain-join" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Pre-requisites for AD Domain Join
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -3268,7 +3212,7 @@
   <a href="#nas-server-nfs-with-kerberos" class="md-nav__link">
     <span class="md-ellipsis">
       
-        NAS Server — NFS with Kerberos
+        NAS Server: NFS with Kerberos
       
     </span>
   </a>
@@ -3276,10 +3220,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#ldap-for-nfs-uidgid-mapping" class="md-nav__link">
+  <a href="#nas-server-ldap-for-nfs-ids" class="md-nav__link">
     <span class="md-ellipsis">
       
-        LDAP for NFS UID/GID Mapping
+        NAS Server: LDAP for NFS IDs
       
     </span>
   </a>
@@ -3287,10 +3231,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#local-authentication" class="md-nav__link">
+  <a href="#iscsi-chap" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Local Authentication
+        iSCSI CHAP
       
     </span>
   </a>
@@ -3298,71 +3242,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#audit-logging" class="md-nav__link">
+  <a href="#logging-sign-ins" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Audit Logging
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Audit Logging">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#viewing-the-audit-log-unisphere" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Viewing the Audit Log (Unisphere)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#audit-log-via-uemcli" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Audit Log via UEMCLI
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#syslog-forwarding-for-siem-integration" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Syslog Forwarding for SIEM Integration
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#audit-retention-requirements" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Audit Retention Requirements
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#rest-api-authentication" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        REST API Authentication
+        Logging Sign-ins
       
     </span>
   </a>
@@ -3370,10 +3253,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#rest-api-sessions-expire-after-the-configured-session-timeout-default-30-minutes-of-inactivity-service-accounts-used-for-automation-should-use-session-authentication-to-avoid-repeated-credential-transmission" class="md-nav__link">
+  <a href="#rest-api" class="md-nav__link">
     <span class="md-ellipsis">
       
-        REST API sessions expire after the configured session timeout (default 30 minutes of inactivity). Service accounts used for automation should use session authentication to avoid repeated credential transmission.
+        REST API
       
     </span>
   </a>
@@ -3381,10 +3264,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#related-reference" class="md-nav__link">
+  <a href="#verify" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Related Reference
+        Verify
       
     </span>
   </a>
@@ -9175,510 +9058,125 @@
 
 <h1 id="unity-authentication">Unity — Authentication<a class="headerlink" href="#unity-authentication" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Authentication reference covering Authentication Overview, Unisphere — Active Directory Integration, NAS Server — Active Directory Domain Join, NAS Server — NFS with Kerberos, LDAP for NFS UID/GID Mapping and 4 more sections.
+How people, NAS clients and hosts sign in to Unity XT, with read-only checks from Dell's Unisphere CLI guide: local and LDAP accounts for management, NAS server Active Directory, Kerberos and LDAP, iSCSI CHAP, logging of sign-ins, and where the REST API is documented.
 
 *Applies to: Unity XT*
 </div>
 
-<div class="admonition danger">
-<p class="admonition-title">Don't rely on the Unity commands on this page</p>
-<p>Some of the commands use paths that <strong>aren't in Dell's <em>Unity Unisphere CLI User Guide</em> (version 5.5.5, Rev. A19, September 2026)</strong>. Other versions weren't checked. Even when a path is in the guide, the options and sample output here may be wrong. If a health check or script ignores an error, a problem can look healthy. <strong>Don't copy commands or scripts from this page.</strong> Use Unisphere or Dell's guide for your version.</p>
-</div>
 <p><img alt="Unity — Authentication" src="../../../../../../assets/storage-dell-unity-security-authentication.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<p>Commands and options come from Dell's <strong>Unity Unisphere CLI User Guide</strong> (version 5.5.5, Rev. A19, September 2026).
+Recommendations are general security advice. Nothing here was run on a real array.</p>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> the <strong>Operator</strong> role (view only) is enough for the checks. Changes need an administrator or security
+  administrator account and an approved change</li>
+<li><strong>Connection:</strong> replace <code>&lt;switches&gt;</code> with your approved connection options, <strong>including <code>-d &lt;array&gt;</code></strong>. See
+  <a href="../../operations/cli-reference/#connect-safely">CLI Reference</a></li>
+<li><strong>Never type a password in a command.</strong> Every command that sets a password or secret has a <code>...Secure</code> form that
+  prompts for it, such as <code>-passwdSecure</code>, <code>-bindPasswdSecure</code> or <code>-secretSecure</code></li>
 </ul>
-<hr />
 <h2 id="authentication-overview">Authentication Overview<a class="headerlink" href="#authentication-overview" title="Permanent link">&para;</a></h2>
-<p>Dell Unity supports two authentication pathways that serve distinct purposes:</p>
-<p><img alt="Authentication Overview" src="../../../../../../assets/storage-dell-unity-security-authentication-mermaid-svg.svg" /></p>
 <table>
 <thead>
 <tr>
-<th>Authentication Target</th>
-<th>Mechanism</th>
-<th>Purpose</th>
+<th>Who signs in</th>
+<th>To what</th>
+<th>How (Dell's guide)</th>
+<th>Check (after <code>uemcli &lt;switches&gt;</code>)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Unisphere management access</td>
-<td>Local accounts or LDAP/AD group mapping</td>
-<td>Administrators log in to Unisphere GUI, REST API, and uemcli</td>
+<td>Administrators and operators</td>
+<td>Unisphere, Unisphere CLI, REST API</td>
+<td>Local accounts, or LDAP users and groups</td>
+<td><code>/user/account show</code>, <code>/net/ldap show</code></td>
 </tr>
 <tr>
-<td>NAS server (CIFS/SMB)</td>
-<td>Active Directory domain join per NAS server</td>
-<td>Kerberos / NTLM authentication for SMB shares</td>
+<td>SMB clients</td>
+<td>NAS server</td>
+<td>NAS server joined to an Active Directory domain</td>
+<td><code>/net/nas/cifs show</code></td>
 </tr>
 <tr>
-<td>NAS server (NFS with Kerberos)</td>
-<td>AD domain join + NFS Kerberos configuration</td>
-<td>Secure NFS v4 with identity verification</td>
+<td>NFS clients</td>
+<td>NAS server</td>
+<td>Share security <code>sys</code>, or Kerberos (<code>krb5</code>, <code>krb5i</code>, <code>krb5p</code>)</td>
+<td><code>/net/nas/kerberos show</code>, <code>/stor/prov/fs/nfs show -detail</code></td>
 </tr>
 <tr>
-<td>iSCSI initiator authentication</td>
+<td>NFS user and group IDs</td>
+<td>NAS server</td>
+<td>LDAP for the NAS server</td>
+<td><code>/net/nas/ldap show</code></td>
+</tr>
+<tr>
+<td>iSCSI hosts</td>
+<td>iSCSI targets</td>
 <td>CHAP (one-way or mutual)</td>
-<td>Authenticate iSCSI hosts before LUN access is granted</td>
+<td><code>/net/iscsi/config show</code>, <code>/remote/iscsi/chap show</code></td>
 </tr>
 </tbody>
 </table>
-<h2 id="unisphere-active-directory-integration">Unisphere — Active Directory Integration<a class="headerlink" href="#unisphere-active-directory-integration" title="Permanent link">&para;</a></h2>
-<p>Integrate Unisphere with Active Directory to allow AD users to log in to Unisphere using their domain credentials. Users are mapped to Unity roles based on their AD group membership.</p>
-<h3 id="configuration-unisphere-gui">Configuration (Unisphere GUI)<a class="headerlink" href="#configuration-unisphere-gui" title="Permanent link">&para;</a></h3>
-<ol>
-<li>Navigate to <strong>Settings &gt; Access &gt; Directory Services</strong>.</li>
-<li>Click <strong>Add Directory Service</strong>.</li>
-<li>Enter the LDAP/AD server address, base DN, bind account credentials, and role group mappings.</li>
-<li>Click <strong>Test Connection</strong> to verify reachability and bind authentication.</li>
-<li>Save the configuration.</li>
-</ol>
-<h3 id="configuration-uemcli">Configuration (UEMCLI)<a class="headerlink" href="#configuration-uemcli" title="Permanent link">&para;</a></h3>
-<div class="admonition danger">
-<p class="admonition-title">Commands with a sample password removed</p>
-<p>A password typed in a command can be saved in shell history. Dell's <em>Unity Unisphere CLI User Guide</em> (version 5.5.5, Rev. A19, September 2026) lists options that prompt for it instead, such as <code>-passwdSecure</code> for <code>/user/account</code>. Check the exact command and options for your version, or use Unisphere. Before any sign-in change, make sure another administrator can sign in. If you used a real password in the old command, or the sample password on a real system, change it and tell the security team. The safety advice is general guidance, not a Dell procedure.</p>
-</div>
-<h3 id="protocol-recommendations">Protocol Recommendations<a class="headerlink" href="#protocol-recommendations" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Protocol</th>
-<th>Port</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>LDAP</td>
-<td>389</td>
-<td>Clear-text; acceptable only on isolated management networks</td>
-</tr>
-<tr>
-<td>LDAPS</td>
-<td>636</td>
-<td>Encrypted LDAP over TLS; recommended for all environments</td>
-</tr>
-<tr>
-<td>LDAP + StartTLS</td>
-<td>389</td>
-<td>Upgrades plain LDAP to TLS; use if LDAPS is not supported</td>
-</tr>
-</tbody>
-</table>
-<p>Use LDAPS (LDAP over TLS, port 636) or StartTLS for all directory service connections. Plain LDAP transmits bind credentials unencrypted and must not be used on shared networks.</p>
-<h2 id="nas-server-active-directory-domain-join">NAS Server — Active Directory Domain Join<a class="headerlink" href="#nas-server-active-directory-domain-join" title="Permanent link">&para;</a></h2>
-<p>Each NAS server on Unity must be individually joined to the Active Directory domain to enable CIFS/SMB authentication (Kerberos and NTLM). The NAS server creates a computer account in AD at the specified OU.</p>
-<div class="admonition danger">
-<p class="admonition-title">Commands that could remove access or logging removed</p>
-<p>They mixed setup commands with ones that removed accounts, roles, the Active Directory connection or security logging. <strong>Don't put passwords in commands</strong>, because they can be saved in shell history. Before any change, record the current settings, make sure another administrator can sign in, and have a tested way to undo it. Get approval from the security team, then use Unisphere or Dell's guide for your version. If you used a real password in one of the old commands, or a sample password on a real system, change it and tell the security team. The safety advice is general guidance, not a Dell procedure.</p>
-</div>
-<h3 id="pre-requisites-for-ad-domain-join">Pre-requisites for AD Domain Join<a class="headerlink" href="#pre-requisites-for-ad-domain-join" title="Permanent link">&para;</a></h3>
+<h2 id="management-sign-in-local-and-ldap-accounts">Management Sign-in: Local and LDAP Accounts<a class="headerlink" href="#management-sign-in-local-and-ldap-accounts" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>uemcli &lt;switches&gt; /user/account show    # each account: Type (local, LDAP user, LDAP group) and Role
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>uemcli &lt;switches&gt; /net/ldap show        # directory settings for management sign-in
+</code></pre></div>
 <ul>
-<li>The NAS server must have a file interface IP configured and reachable.</li>
-<li>DNS on the NAS server must resolve the AD domain name and domain controllers.</li>
-<li>The bind account must have permission to create computer objects in the specified OU. A dedicated delegated account with only <code>Create Computer Objects</code> in the target OU is preferred over using a Domain Admin account.</li>
-<li>Time synchronisation: the NAS server must have NTP configured and synchronised. Kerberos requires clock skew to be under 5 minutes between the NAS server and domain controllers.</li>
+<li>An account's type is <code>local</code>, <code>ldapuser</code> or <code>ldapgroup</code>. Giving an <strong>LDAP group</strong> a role lets everyone in that
+  group sign in with that role. The role is one of <code>administrator</code>, <code>storageadmin</code>, <code>operator</code> (view only),
+  <code>securityadministrator</code> or <code>vmadmin</code></li>
+<li>LDAP names are case-sensitive: use the same case as in the directory, without the domain name</li>
+<li>Use <strong>LDAPS</strong> (<code>-protocol ldaps</code> with the CA certificate) so directory passwords aren't sent in clear text, and a
+  dedicated bind account with only the rights it needs</li>
+<li>When you sign in with <code>uemcli</code>, local accounts use the <code>Local/&lt;user&gt;</code> form</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Confirm NTP is configured on the array</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/sys/ntp<span class="w"> </span>show
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Confirm DNS resolves the AD domain from the NAS server perspective</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># (done via NAS server network configuration — check DNS settings on the NAS server)</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/net/nas/if<span class="w"> </span>show<span class="w"> </span>-detail<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>dns
+<p>Dell's password rules for local accounts: 8–64 characters, no spaces, at least one upper case letter, one lower case
+letter and a number, no <code>'</code> or <code>&amp;</code>, and none of the last three passwords. STIG systems can set stricter rules; see
+<a href="../hardening/#password-and-lockout-settings">Hardening</a>.</p>
+<h2 id="nas-server-active-directory">NAS Server: Active Directory<a class="headerlink" href="#nas-server-active-directory" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>uemcli &lt;switches&gt; /net/nas/cifs show      # SMB servers: domain, NetBIOS name
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>uemcli &lt;switches&gt; /net/dns/config show    # DNS used to find domain controllers
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>uemcli &lt;switches&gt; /net/ntp/server show    # time source
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>uemcli &lt;switches&gt; /sys/time show          # array time
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>NTP Server:             ntp.company.local
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>NTP Server IP:          10.20.30.40
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>NTP Status:             SYNCHRONIZED
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Last Update:            2024-01-15 14:32:18
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>Stratum:                2
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>Offset (ms):            0.234
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>DNS Server 1:           10.20.1.10
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>DNS Server 2:           10.20.1.11
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>DNS Domain:             corp.internal
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>DNS Search Domains:     corp.internal, subsidiary.local
+<p>Before a NAS server joins a domain, check that its DNS finds the domain controllers and that the array, clients and
+domain controllers use the same time source (Kerberos allows 5 minutes of difference by default). Joining or leaving a
+domain (<code>/net/nas/cifs create</code> or <code>set</code> with <code>-domain</code>) is a change. Use the <code>-passwdSecure</code> form for the domain
+account's password.</p>
+<h2 id="nas-server-nfs-with-kerberos">NAS Server: NFS with Kerberos<a class="headerlink" href="#nas-server-nfs-with-kerberos" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>uemcli &lt;switches&gt; /net/nas/kerberos show            # Kerberos realm and KDC settings per NAS server
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>uemcli &lt;switches&gt; /stor/prov/fs/nfs show -detail    # each share's Minimum security
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Connection refused</code></td>
-<td>Verify the Unity array IP address is correct and the management interface is reachable with <code>ping &lt;ip&gt;</code>.</td>
-</tr>
-<tr>
-<td><code>Error: Authentication failed for user 'admin'</code></td>
-<td>Confirm the admin credentials are correct and the user has sufficient privileges to query system settings.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h2 id="nas-server-nfs-with-kerberos">NAS Server — NFS with Kerberos<a class="headerlink" href="#nas-server-nfs-with-kerberos" title="Permanent link">&para;</a></h2>
-<p>NFS v4 with Kerberos provides strong identity verification for NFS mounts — the NFS client is authenticated by the KDC (AD domain controller) before access is granted. This is required for environments where NFS traffic crosses untrusted networks or where NFS root squash alone is insufficient.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Configure Kerberos on an NFS export</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># First: ensure the NAS server is joined to AD (see above)</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Then create the NFS export with Kerberos security</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/prot/nfs<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">    </span>-server<span class="w"> </span>&lt;nas_id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">    </span>-fs<span class="w"> </span>&lt;fs_id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">    </span>-path<span class="w"> </span>/<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">    </span>-securityFlavors<span class="w"> </span>krb5i<span class="w">    </span><span class="c1"># Options: sys, krb5, krb5i, krb5p</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1"># Security flavour reference:</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="c1"># sys    — AUTH_SYS (UID/GID mapping, no Kerberos)</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c1"># krb5   — Kerberos authentication only (no integrity or privacy)</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="c1"># krb5i  — Kerberos authentication + data integrity (recommended)</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="c1"># krb5p  — Kerberos authentication + integrity + encryption (highest security)</span>
+<p>A share's <strong>Minimum security</strong> is <code>sys</code> (no Kerberos), <code>krb5</code> (authentication), <code>krb5i</code> (adds integrity) or <code>krb5p</code>
+(adds encryption). Raising it is a change: clients that can't use that level can't mount the share.</p>
+<h2 id="nas-server-ldap-for-nfs-ids">NAS Server: LDAP for NFS IDs<a class="headerlink" href="#nas-server-ldap-for-nfs-ids" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>uemcli &lt;switches&gt; /net/nas/ldap show    # LDAP servers, protocol (ldap or ldaps) and certificate checking
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Creation of NFS export started.
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>NFS export created successfully.
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>Export path: /
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>Security flavors: krb5i
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>NAS Server ID: nas_001
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>File System ID: fs_pool_01
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>Export ID: nfs_export_12847
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>Status: Ready
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>Kerberos realm: CORP.LOCAL
+<p>Use <code>ldaps</code> with certificate checking turned on (<code>-verifyCert yes</code>) where your directory supports it.</p>
+<h2 id="iscsi-chap">iSCSI CHAP<a class="headerlink" href="#iscsi-chap" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>uemcli &lt;switches&gt; /net/iscsi/config show        # CHAP required = yes or no
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>uemcli &lt;switches&gt; /remote/iscsi/chap show       # one-way CHAP accounts for hosts
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>uemcli &lt;switches&gt; /net/iscsi/reversechap show   # reverse (mutual) CHAP
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: NAS server &lt;nas_id&gt; is not joined to Active Directory</code></td>
-<td>Verify the NAS server is domain-joined by running <code>uemcli -d &lt;ip&gt; -u admin /sys/domain show</code> and join to AD if needed before creating the export.</td>
-</tr>
-<tr>
-<td><code>Error: File system &lt;fs_id&gt; does not exist or is not accessible</code></td>
-<td>Confirm the file system exists and is online using <code>uemcli -d &lt;ip&gt; -u admin /stor/pool show -pool &lt;pool_id&gt;</code> before attempting export creation.</td>
-</tr>
-<tr>
-<td><code>Error: Kerberos keytab not configured on NAS server</code></td>
-<td>Generate and import the Kerberos keytab on the NAS server using <code>uemcli -d &lt;ip&gt; -u admin /prot/nfs/krb5 create -server &lt;nas_id&gt; -realm &lt;realm_name&gt;</code> before creating the export.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>On the Linux NFS client side, install <code>krb5-user</code> and <code>nfs-common</code>, configure <code>/etc/krb5.conf</code> to point to the AD domain controllers, and obtain a Kerberos TGT (<code>kinit</code>) before mounting:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Linux client — mount NFS export with Kerberos integrity</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>mount<span class="w"> </span>-t<span class="w"> </span>nfs4<span class="w"> </span>-o<span class="w"> </span><span class="nv">sec</span><span class="o">=</span>krb5i<span class="w"> </span>&lt;nas-ip&gt;:/export/path<span class="w"> </span>/mnt/target
+<p>CHAP checks identity only; it doesn't encrypt iSCSI traffic. See <a href="../encryption/#iscsi-chap-authentication">Encryption</a>.</p>
+<h2 id="logging-sign-ins">Logging Sign-ins<a class="headerlink" href="#logging-sign-ins" title="Permanent link">&para;</a></h2>
+<p>Unity sends <strong>user</strong>, <strong>audit</strong> and <strong>authentication</strong> messages to a remote log server when remote logging is set up:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>uemcli &lt;switches&gt; /sys/rlog show    # Enabled, Host, Port, Protocol, Facility, Category, Severity
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>mount.nfs4: access denied by server while mounting &lt;nas-ip&gt;:/export/path</code></td>
-<td>Verify the NFS export permissions on the Dell Unity array and ensure the client's Kerberos principal is listed in the export ACL.</td>
-</tr>
-<tr>
-<td><code>mount.nfs4: No such file or directory</code></td>
-<td>Confirm the export path exists on the NAS and the mount target directory (<code>/mnt/target</code>) exists on the client with <code>mkdir -p /mnt/target</code>.</td>
-</tr>
-<tr>
-<td><code>GSSAPI: Credentials have expired</code></td>
-<td>Renew the Kerberos ticket on the client using <code>kinit &lt;username&gt;</code> before attempting the mount.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h2 id="ldap-for-nfs-uidgid-mapping">LDAP for NFS UID/GID Mapping<a class="headerlink" href="#ldap-for-nfs-uidgid-mapping" title="Permanent link">&para;</a></h2>
-<p>For NFS environments without Active Directory, Unity NAS servers can use LDAP for UID/GID resolution. This maps NFS client UIDs and GIDs to directory service identities.</p>
-<div class="admonition danger">
-<p class="admonition-title">Commands with a sample password removed</p>
-<p>A password typed in a command can be saved in shell history. Dell's <em>Unity Unisphere CLI User Guide</em> (version 5.5.5, Rev. A19, September 2026) lists options that prompt for it instead, such as <code>-passwdSecure</code> for <code>/user/account</code>. Check the exact command and options for your version, or use Unisphere. Before any sign-in change, make sure another administrator can sign in. If you used a real password in the old command, or the sample password on a real system, change it and tell the security team. The safety advice is general guidance, not a Dell procedure.</p>
-</div>
-<h2 id="local-authentication">Local Authentication<a class="headerlink" href="#local-authentication" title="Permanent link">&para;</a></h2>
-<p>For environments without LDAP or AD, Unity management uses local accounts. Local authentication is always available as a fallback even when directory services are configured.</p>
-<div class="admonition danger">
-<p class="admonition-title">Commands with a sample password removed</p>
-<p>A password typed in a command can be saved in shell history. Dell's <em>Unity Unisphere CLI User Guide</em> (version 5.5.5, Rev. A19, September 2026) lists options that prompt for it instead, such as <code>-passwdSecure</code> for <code>/user/account</code>. Check the exact command and options for your version, or use Unisphere. Before any sign-in change, make sure another administrator can sign in. If you used a real password in the old command, or the sample password on a real system, change it and tell the security team. The safety advice is general guidance, not a Dell procedure.</p>
-</div>
-<h2 id="audit-logging">Audit Logging<a class="headerlink" href="#audit-logging" title="Permanent link">&para;</a></h2>
-<p>Unity OE records all administrative actions — login, logout, configuration changes, and alert acknowledgements — in an audit log available in the Unisphere event viewer and via syslog.</p>
-<h3 id="viewing-the-audit-log-unisphere">Viewing the Audit Log (Unisphere)<a class="headerlink" href="#viewing-the-audit-log-unisphere" title="Permanent link">&para;</a></h3>
-<p>Navigate to <strong>System &gt; Events</strong> in Unisphere. Filter by:
-- <strong>Type</strong>: Administrative (shows all config changes) or Security (shows authentication events).
-- <strong>Time range</strong>: narrow to the window of interest.
-- <strong>User</strong>: filter by a specific user account to review their actions.</p>
-<h3 id="audit-log-via-uemcli">Audit Log via UEMCLI<a class="headerlink" href="#audit-log-via-uemcli" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># View recent audit events</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/event/audit<span class="w"> </span>show
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># View all system events including authentication</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/event/syslog<span class="w"> </span>show
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># Filter alerts by severity for security events</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>uemcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>/prac/alert<span class="w"> </span>show<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"auth\|login\|fail"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Event ID: 12847
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>Timestamp: 2024-01-15 14:32:18
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>User: admin
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>Action: Login
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>Source IP: 192.168.1.105
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>Status: Success
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>Event ID: 12846
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>Timestamp: 2024-01-15 14:28:52
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>User: service_account
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>Action: Configuration Change
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>Source IP: 10.0.50.22
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>Status: Success
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>Event ID: 12845
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>Timestamp: 2024-01-15 13:45:10
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>User: readonly_user
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>Action: Login
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>Source IP: 192.168.1.110
-<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>Status: Success
-<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a>
-<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a>---
-<a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a>
-<a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a>Alert ID: SEC-4521
-<a id="__codelineno-7-25" name="__codelineno-7-25" href="#__codelineno-7-25"></a>Severity: Warning
-<a id="__codelineno-7-26" name="__codelineno-7-26" href="#__codelineno-7-26"></a>Message: Failed login attempt detected
-<a id="__codelineno-7-27" name="__codelineno-7-27" href="#__codelineno-7-27"></a>Timestamp: 2024-01-15 12:15:33
-<a id="__codelineno-7-28" name="__codelineno-7-28" href="#__codelineno-7-28"></a>Source: 192.168.1.200
-<a id="__codelineno-7-29" name="__codelineno-7-29" href="#__codelineno-7-29"></a>
-<a id="__codelineno-7-30" name="__codelineno-7-30" href="#__codelineno-7-30"></a>Alert ID: SEC-4519
-<a id="__codelineno-7-31" name="__codelineno-7-31" href="#__codelineno-7-31"></a>Severity: Critical
-<a id="__codelineno-7-32" name="__codelineno-7-32" href="#__codelineno-7-32"></a>Message: Authentication service restart
-<a id="__codelineno-7-33" name="__codelineno-7-33" href="#__codelineno-7-33"></a>Timestamp: 2024-01-15 11:02:47
-<a id="__codelineno-7-34" name="__codelineno-7-34" href="#__codelineno-7-34"></a>Source: Local
-<a id="__codelineno-7-35" name="__codelineno-7-35" href="#__codelineno-7-35"></a>
-<a id="__codelineno-7-36" name="__codelineno-7-36" href="#__codelineno-7-36"></a>Alert ID: SEC-4518
-<a id="__codelineno-7-37" name="__codelineno-7-37" href="#__codelineno-7-37"></a>Severity: Warning
-<a id="__codelineno-7-38" name="__codelineno-7-38" href="#__codelineno-7-38"></a>Message: Login timeout threshold exceeded
-<a id="__codelineno-7-39" name="__codelineno-7-39" href="#__codelineno-7-39"></a>Timestamp: 2024-01-15 10:30:15
-<a id="__codelineno-7-40" name="__codelineno-7-40" href="#__codelineno-7-40"></a>Source: 192.168.1.205
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Connection refused on &lt;ip&gt;:443</code></td>
-<td>Verify the storage array IP is reachable and the management interface is responding with <code>ping &lt;ip&gt;</code> and check firewall rules.</td>
-</tr>
-<tr>
-<td><code>Error: Authentication failed for user admin</code></td>
-<td>Confirm the admin credentials are correct and the account is not locked by running <code>uemcli -d &lt;ip&gt; -u admin /user show</code>.</td>
-</tr>
-<tr>
-<td><code>Error: Command not found: uemcli</code></td>
-<td>Install the EMC CLI tools or verify the installation path is in your system PATH environment variable.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="syslog-forwarding-for-siem-integration">Syslog Forwarding for SIEM Integration<a class="headerlink" href="#syslog-forwarding-for-siem-integration" title="Permanent link">&para;</a></h3>
-<p>Forward Unity audit events to a central SIEM for long-term retention, correlation, and alerting:</p>
-<div class="admonition danger">
-<p class="admonition-title">Commands that could remove access or logging removed</p>
-<p>They mixed setup commands with ones that removed accounts, roles, the Active Directory connection or security logging. <strong>Don't put passwords in commands</strong>, because they can be saved in shell history. Before any change, record the current settings, make sure another administrator can sign in, and have a tested way to undo it. Get approval from the security team, then use Unisphere or Dell's guide for your version. If you used a real password in one of the old commands, or a sample password on a real system, change it and tell the security team. The safety advice is general guidance, not a Dell procedure.</p>
-</div>
-<h3 id="audit-retention-requirements">Audit Retention Requirements<a class="headerlink" href="#audit-retention-requirements" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Standard</th>
-<th>Minimum Retention</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>PCI DSS</td>
-<td>1 year (3 months immediately accessible)</td>
-</tr>
-<tr>
-<td>SOX</td>
-<td>7 years</td>
-</tr>
-<tr>
-<td>HIPAA</td>
-<td>6 years</td>
-</tr>
-<tr>
-<td>General best practice</td>
-<td>90 days online, 1 year archived</td>
-</tr>
-</tbody>
-</table>
-<p>Ensure the syslog destination retains data for the required period. Unity's internal event log has limited storage and should not be relied upon as the sole audit record.</p>
-<h2 id="rest-api-authentication">REST API Authentication<a class="headerlink" href="#rest-api-authentication" title="Permanent link">&para;</a></h2>
-<p>The Unisphere REST API supports two authentication methods:</p>
-<p><strong>Basic Authentication</strong> — Suitable for single requests:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/sp-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="c1"># curl asks for the password (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># GET with Basic auth (authenticate on every request)</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>curl<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">    </span>-H<span class="w"> </span><span class="s2">"X-EMC-REST-CLIENT: true"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">    </span><span class="s2">"https://&lt;sp-ip&gt;/api/types/system/instances"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>{
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>  "content": [
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>    {
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>      "id": "0",
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>      "name": "UNITY-SP-001",
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>      "model": "Unity 380",
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>      "serialNumber": "APM00123456789",
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>      "softwareVersion": "5.1.0.0.5.007",
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>      "health": {
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>        "value": 0,
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>        "descriptionIds": [
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>          "ALRT_SYSTEM_OK"
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>        ]
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>      },
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>      "currentPower": 2847,
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a>      "avgPower": 2756,
-<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a>      "isEULAAccepted": true,
-<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a>      "isUpgradeComplete": true
-<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a>    }
-<a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a>  ]
-<a id="__codelineno-9-21" name="__codelineno-9-21" href="#__codelineno-9-21"></a>}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-<tr>
-<td><code>curl: (401) Unauthorized</code></td>
-<td>Verify the admin password is correct; use <code>-u admin:$(echo -n 'password' | jq -sRr @uri)</code> for special chars.</td>
-</tr>
-<tr>
-<td><code>curl: (7) Failed to connect to &lt;sp-ip&gt; port 443: Connection refused</code></td>
-<td>Confirm the Storage Processor IP is correct and reachable; test with <code>ping &lt;sp-ip&gt;</code> or verify the management network is configured.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Session Authentication</strong> — Recommended for scripts making multiple requests:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/sp-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="c1"># Step 1 — authenticate and save session cookie</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>curl<span class="w"> </span>-c<span class="w"> </span>cookie.txt<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">    </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="w">    </span>-H<span class="w"> </span><span class="s2">"X-EMC-REST-CLIENT: true"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="w">    </span><span class="s2">"https://&lt;sp-ip&gt;/api/types/loginSessionInfo/instances"</span>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="c1"># Step 2 — extract CSRF token from cookie and use for subsequent requests</span>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="nv">CSRF</span><span class="o">=</span><span class="k">$(</span>grep<span class="w"> </span><span class="s2">"EMC-CSRF-TOKEN"</span><span class="w"> </span>cookie.txt<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'{print $7}'</span><span class="k">)</span>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>curl<span class="w"> </span>-b<span class="w"> </span>cookie.txt<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="w">    </span>-H<span class="w"> </span><span class="s2">"X-EMC-REST-CLIENT: true"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a><span class="w">    </span>-H<span class="w"> </span><span class="s2">"EMC-CSRF-TOKEN: </span><span class="nv">$CSRF</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a><span class="w">    </span><span class="s2">"https://&lt;sp-ip&gt;/api/types/pool/instances?fields=name,sizeTotal,health"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>{
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>  "content": [
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>    {
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>      "id": "0",
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>      "username": "admin",
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>      "isPasswordChangeRequired": false,
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>      "sessionId": "5f8c3a2b-9e1d-47f6-8b2c-1a4d6e9f3c5b",
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>      "creationTime": 1699564823000,
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>      "expirationTime": 1699568423000
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>    }
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>  ]
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>}
-<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>{
-<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>  "content": [
-<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a>    {
-<a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a>      "id": "pool_1",
-<a id="__codelineno-11-17" name="__codelineno-11-17" href="#__codelineno-11-17"></a>      "name": "SAS_Pool_01",
-<a id="__codelineno-11-18" name="__codelineno-11-18" href="#__codelineno-11-18"></a>      "sizeTotal": 109951162777600,
-<a id="__codelineno-11-19" name="__codelineno-11-19" href="#__codelineno-11-19"></a>      "health": {
-<a id="__codelineno-11-20" name="__codelineno-11-20" href="#__codelineno-11-20"></a>        "value": 0
-<a id="__codelineno-11-21" name="__codelineno-11-21" href="#__codelineno-11-21"></a>      }
-<a id="__codelineno-11-22" name="__codelineno-11-22" href="#__codelineno-11-22"></a>    },
-<a id="__codelineno-11-23" name="__codelineno-11-23" href="#__codelineno-11-23"></a>    {
-<a id="__codelineno-11-24" name="__codelineno-11-24" href="#__codelineno-11-24"></a>      "id": "pool_2",
-<a id="__codelineno-11-25" name="__codelineno-11-25" href="#__codelineno-11-25"></a>      "name": "NL_SAS_Pool_02",
-<a id="__codelineno-11-26" name="__codelineno-11-26" href="#__codelineno-11-26"></a>      "sizeTotal": 219902325555200,
-<a id="__codelineno-11-27" name="__codelineno-11-27" href="#__codelineno-11-27"></a>      "health": {
-<a id="__codelineno-11-28" name="__codelineno-11-28" href="#__codelineno-11-28"></a>        "value": 0
-<a id="__codelineno-11-29" name="__codelineno-11-29" href="#__codelineno-11-29"></a>      }
-<a id="__codelineno-11-30" name="__codelineno-11-30" href="#__codelineno-11-30"></a>    },
-<a id="__codelineno-11-31" name="__codelineno-11-31" href="#__codelineno-11-31"></a>    {
-<a id="__codelineno-11-32" name="__codelineno-11-32" href="#__codelineno-11-32"></a>      "id": "pool_3",
-<a id="__codelineno-11-33" name="__codelineno-11-33" href="#__codelineno-11-33"></a>      "name": "SSD_Pool_03",
-<a id="__codelineno-11-34" name="__codelineno-11-34" href="#__codelineno-11-34"></a>      "sizeTotal": 54975581388800,
-<a id="__codelineno-11-35" name="__codelineno-11-35" href="#__codelineno-11-35"></a>      "health": {
-<a id="__codelineno-11-36" name="__codelineno-11-36" href="#__codelineno-11-36"></a>        "value": 0
-<a id="__codelineno-11-37" name="__codelineno-11-37" href="#__codelineno-11-37"></a>      }
-<a id="__codelineno-11-38" name="__codelineno-11-38" href="#__codelineno-11-38"></a>    }
-<a id="__codelineno-11-39" name="__codelineno-11-39" href="#__codelineno-11-39"></a>  ]
-<a id="__codelineno-11-40" name="__codelineno-11-40" href="#__codelineno-11-40"></a>}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-<tr>
-<td><code>grep: EMC-CSRF-TOKEN: No such file or directory</code></td>
-<td>Verify the cookie.txt file was created successfully in Step 1 by checking <code>cat cookie.txt</code> and confirm the login credentials are correct.</td>
-</tr>
-<tr>
-<td><code>"error": "The CSRF token is invalid or expired"</code></td>
-<td>Ensure the CSRF token extraction uses the correct field position with <code>awk '{print $7}'</code> and re-run Step 1 to obtain a fresh token if the session has expired.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h2 id="rest-api-sessions-expire-after-the-configured-session-timeout-default-30-minutes-of-inactivity-service-accounts-used-for-automation-should-use-session-authentication-to-avoid-repeated-credential-transmission">REST API sessions expire after the configured session timeout (default 30 minutes of inactivity). Service accounts used for automation should use session authentication to avoid repeated credential transmission.<a class="headerlink" href="#rest-api-sessions-expire-after-the-configured-session-timeout-default-30-minutes-of-inactivity-service-accounts-used-for-automation-should-use-session-authentication-to-avoid-repeated-credential-transmission" title="Permanent link">&para;</a></h2>
-<h2 id="related-reference">Related Reference<a class="headerlink" href="#related-reference" title="Permanent link">&para;</a></h2>
+<p>Make sure the category includes <code>audit</code> and <code>authentication</code> (the default is <code>all</code>), and keep the logs as long as your
+policy says. Alerts are in <code>/event/alert/hist show</code> and the event log in <code>/event/log show</code>.</p>
+<h2 id="rest-api">REST API<a class="headerlink" href="#rest-api" title="Permanent link">&para;</a></h2>
+<p>The Unisphere Management REST API uses the same accounts and roles as Unisphere. Its sign-in, session and request
+details are in Dell's <strong>Unisphere Management REST API</strong> guides for your OE version; they're not covered here.
+For scripts, use an account with the <strong>operator</strong> role where it only needs to read, check the array's certificate
+(never turn certificate checking off), and keep the password out of the command line and the script.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../../../../../security/ldap-integration/">Standard LDAP Integration</a> — field reference, service account standards, TLS requirements, and connectivity testing</li>
+<li><code>/user/account show</code> lists only named accounts with the roles you expect</li>
+<li>Directory sign-in (management and NAS) uses LDAPS or Kerberos, as your policy says</li>
+<li>Remote logging sends <code>audit</code> and <code>authentication</code> messages to your log server</li>
+<li>No password was typed on a command line</li>
 </ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -9709,7 +9207,7 @@ Authentication reference covering Authentication Overview, Unisphere — Active 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 12:07:52 UTC"><span class="timeago" datetime="2026-12-02T12:07:52+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 12:07:52 UTC">2026-12-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 06:40:58 UTC"><span class="timeago" datetime="2026-12-09T06:40:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 06:40:58 UTC">2026-12-09</span>
   </span>
 
     

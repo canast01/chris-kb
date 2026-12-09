@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Unity — How It Works", "url": "https://chrisanastasiadis.com/storage/products/dell/unity/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How It Works reference covering Overview, Architecture, HA and Write Cache Mirroring, Hardware Models, Storage Pool Architecture and 3 more sections.", "dateModified": "2026-12-01", "datePublished": "2026-05-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Unity — How It Works", "url": "https://chrisanastasiadis.com/storage/products/dell/unity/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How It Works reference covering Overview, Architecture, HA and Write Cache Mirroring, Hardware Models, Storage Pool Architecture and 3 more sections.", "dateModified": "2026-12-09", "datePublished": "2026-05-14"}</script>
   
 
   
@@ -9041,9 +9041,11 @@ How It Works reference covering Overview, Architecture, HA and Write Cache Mirro
 *Applies to: Unity XT*
 </div>
 
-<div class="admonition danger">
-<p class="admonition-title">Don't rely on the Unity commands on this page</p>
-<p>Some of the commands use paths that <strong>aren't in Dell's <em>Unity Unisphere CLI User Guide</em> (version 5.5.5, Rev. A19, September 2026)</strong>. Other versions weren't checked. Even when a path is in the guide, the options and sample output here may be wrong. If a health check or script ignores an error, a problem can look healthy. <strong>Don't copy commands or scripts from this page.</strong> Use Unisphere or Dell's guide for your version.</p>
+<div class="admonition warning">
+<p class="admonition-title">Only the Unity commands on this page were checked</p>
+<p>The <code>uemcli</code> commands were checked against Dell's <em>Unity Unisphere CLI User Guide</em> (version 5.5.5, Rev. A19,
+September 2026). The rest of this page, including sample output, version numbers and other vendors' steps,
+hasn't been checked yet. Check those details in Dell's documentation for your version.</p>
 </div>
 <p><img alt="Unity — How It Works" src="../../../../../../assets/storage-dell-unity-architecture-how-it-works.svg" /></p>
 <p><img alt="Unity — How It Works diagram: Host (FC / iSCSI / NFS / SMB), Storage Processor A (active), Storage Processor B (standby / HA), Cache (DRAM + SSD)" src="kroki-generated-ca72fbe2-3663-3d51-8981-a66d36ff6959.svg" /></p>
@@ -9202,68 +9204,17 @@ How It Works reference covering Overview, Architecture, HA and Write Cache Mirro
 </tbody>
 </table>
 <h2 id="key-cli-commands">Key CLI Commands<a class="headerlink" href="#key-cli-commands" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>uemcli<span class="w"> </span>/env/health<span class="w"> </span>show<span class="w"> </span>-filter<span class="w"> </span><span class="s2">"health.value ne OK"</span><span class="w">  </span><span class="c1"># health check</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>uemcli<span class="w"> </span>/stor/pool<span class="w"> </span>show<span class="w"> </span>-detail<span class="w">                         </span><span class="c1"># pool capacity + FAST Cache</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>uemcli<span class="w"> </span>/sys/alert<span class="w"> </span>show<span class="w">                                 </span><span class="c1"># active alerts</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>uemcli<span class="w"> </span>/rep/session<span class="w"> </span>show<span class="w">                               </span><span class="c1"># replication session state</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>uemcli<span class="w"> </span>/sys/sw<span class="w"> </span>show<span class="w">                                    </span><span class="c1"># installed OE version</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>uemcli<span class="w"> </span>/stor/snap<span class="w"> </span>show<span class="w">                                 </span><span class="c1"># snapshot inventory</span>
+<p>These only show information (Dell's <em>Unity Unisphere CLI User Guide</em> 5.5.5). Replace <code>&lt;switches&gt;</code> with your approved
+connection options, <strong>including <code>-d &lt;array&gt;</code></strong>; see <a href="../../operations/cli-reference/#connect-safely">CLI Reference</a>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>uemcli &lt;switches&gt; /sys/general show -detail        # system health state
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>uemcli &lt;switches&gt; /stor/config/pool show -detail   # pool space, FAST Cache, health
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>uemcli &lt;switches&gt; /event/alert/hist show           # active alerts
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>uemcli &lt;switches&gt; /prot/rep/session show           # replication session state
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>uemcli &lt;switches&gt; /sys/soft/ver show               # installed OE version
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>uemcli &lt;switches&gt; /prot/snap show                  # snapshots
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Health Status (Non-OK Items):
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>  ID                          Health          Severity
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>  spa_dae_0_disk_0            DEGRADED        WARNING
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>  spa_dae_1_disk_3            DEGRADED        WARNING
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>Pool Capacity and FAST Cache:
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>  Pool ID  Pool Name        Total Capacity  Used Capacity   FAST Cache
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>  pool_0   SAS_RAID5        10.7 TB         7.2 TB          256 GB
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>  pool_1   NL_SAS_RAID6     21.4 TB         18.9 TB         512 GB
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>Active Alerts:
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>  Alert ID  Severity  Component              Message
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>  12847     WARNING   spa_dae_0_disk_0       Disk predictive failure
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>  12851     CRITICAL  spa_spa_0_fc_port_0    FC port link down
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>Replication Session State:
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>  Session ID  Source Pool  Destination  Status      Last Sync
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>  rep_001     pool_0       10.20.1.45    ACTIVE      2024-01-15 14:32:18
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>  rep_002     pool_1       10.20.1.46    IDLE        2024-01-14 09:15:42
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>Installed OE Version:
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>  Version: 5.2.0.0 (Build 1234.567)
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>  Release Date: 2023-11-20
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>Snapshot Inventory:
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>  Snapshot ID      LUN ID  Pool ID  Size      Created
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>  snap_lun_001_1   lun_1   pool_0   512 GB    2024-01-15 10:22:00
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>  snap_lun_002_1   lun_2   pool_0   768 GB    2024-01-15 08:45:30
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>  snap_lun_003_1   lun_3   pool_1   1.2 TB    2024-01-14 22:10:15
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Connection refused (10.20.1.10:443)</code></td>
-<td>Verify the Unity array IP address is reachable and the management port is accessible; check firewall rules and array network configuration.</td>
-</tr>
-<tr>
-<td><code>Error: Authentication failed - Invalid credentials</code></td>
-<td>Ensure the uemcli user account has appropriate permissions and the password is correct; verify credentials in the uemcli login session.</td>
-</tr>
-<tr>
-<td><code>Error: Command not found: uemcli</code></td>
-<td>Install the EMC Unity CLI package or add the uemcli binary path to your system PATH environment variable.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<p>Every object has a <strong>Health state</strong>; anything other than <strong>OK (5)</strong> needs a look. See
+<a href="../../operations/health-checks/">Health Checks</a> for what each value means.</p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -9293,7 +9244,7 @@ How It Works reference covering Overview, Architecture, HA and Write Cache Mirro
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 06:13:04 UTC"><span class="timeago" datetime="2026-12-01T06:13:04+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 06:13:04 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 06:40:58 UTC"><span class="timeago" datetime="2026-12-09T06:40:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 06:40:58 UTC">2026-12-09</span>
   </span>
 
     

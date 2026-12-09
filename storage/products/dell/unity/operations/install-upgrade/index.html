@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Install & Upgrade reference covering Unity OE Version Matrix, Upgrade Paths, Hardware Refresh, EOL Tracking.">
+        <meta name="description" content="Unity OE versions from Dell's OE Matrix, documented uemcli upgrade steps, OE 5.5 prerequisites (TLS 1.2, XML licence) and end-of-life tracking.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Unity — Install &amp; Upgrade", "url": "https://chrisanastasiadis.com/storage/products/dell/unity/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Install & Upgrade reference covering Unity OE Version Matrix, Upgrade Paths, Hardware Refresh, EOL Tracking.", "dateModified": "2026-12-01", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Unity — Install &amp; Upgrade", "url": "https://chrisanastasiadis.com/storage/products/dell/unity/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Unity OE versions from Dell's OE Matrix, documented uemcli upgrade steps, OE 5.5 prerequisites (TLS 1.2, XML licence) and end-of-life tracking.", "dateModified": "2026-12-09", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Unity — Install &amp; Upgrade - Chris KB" />
-<meta property="og:description" content="Install & Upgrade reference covering Unity OE Version Matrix, Upgrade Paths, Hardware Refresh, EOL Tracking." />
+<meta property="og:description" content="Unity OE versions from Dell's OE Matrix, documented uemcli upgrade steps, OE 5.5 prerequisites (TLS 1.2, XML licence) and end-of-life tracking." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/unity/operations/install-upgrade.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/unity/operations/install-upgrade/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Unity — Install &amp; Upgrade - Chris KB" />
-<meta property="twitter:description" content="Install & Upgrade reference covering Unity OE Version Matrix, Upgrade Paths, Hardware Refresh, EOL Tracking." />
+<meta property="twitter:description" content="Unity OE versions from Dell's OE Matrix, documented uemcli upgrade steps, OE 5.5 prerequisites (TLS 1.2, XML licence) and end-of-life tracking." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/unity/operations/install-upgrade.png" />
 </head>
   
@@ -3192,10 +3192,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#unity-oe-version-matrix" class="md-nav__link">
+  <a href="#unity-oe-versions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Unity OE Version Matrix
+        Unity OE Versions
       
     </span>
   </a>
@@ -3203,10 +3203,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#upgrade-paths" class="md-nav__link">
+  <a href="#upgrade-steps" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Upgrade Paths
+        Upgrade Steps
       
     </span>
   </a>
@@ -3214,10 +3214,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#hardware-refresh" class="md-nav__link">
+  <a href="#hardware-refresh-and-end-of-life" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Hardware Refresh
+        Hardware Refresh and End of Life
       
     </span>
   </a>
@@ -9098,133 +9098,136 @@
 
 <h1 id="unity-install-upgrade">Unity — Install &amp; Upgrade<a class="headerlink" href="#unity-install-upgrade" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Install & Upgrade reference covering Unity OE Version Matrix, Upgrade Paths, Hardware Refresh, EOL Tracking.
+Unity OE versions from Dell's Unity OE Matrix, the documented Unisphere CLI upgrade commands, the prerequisites Dell lists for OE 5.5, and how to track end of life.
 
 *Applies to: Unity XT*
 </div>
 
-<div class="admonition danger">
-<p class="admonition-title">Don't rely on the Unity commands on this page</p>
-<p>Some of the commands use paths that <strong>aren't in Dell's <em>Unity Unisphere CLI User Guide</em> (version 5.5.5, Rev. A19, September 2026)</strong>. Other versions weren't checked. Even when a path is in the guide, the options and sample output here may be wrong. If a health check or script ignores an error, a problem can look healthy. <strong>Don't copy commands or scripts from this page.</strong> Use Unisphere or Dell's guide for your version.</p>
-</div>
 <p><img alt="Unity — Install &amp; Upgrade" src="../../../../../../assets/storage-dell-unity-operations-install-upgrade.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<p>Versions and prerequisites come from Dell's <strong>Unity OE Matrix</strong> (KB 000020641, last modified 28 Oct 2026). Commands come
+from Dell's <strong>Unity Unisphere CLI User Guide</strong> (version 5.5.5, Rev. A19, September 2026). Nothing here was run on a
+real array.</p>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> an administrator account. Upgrades are approved changes</li>
+<li><strong>Connection:</strong> replace <code>&lt;switches&gt;</code> with your approved connection options, <strong>including <code>-d &lt;array&gt;</code></strong>. See
+  <a href="../cli-reference/#connect-safely">CLI Reference</a></li>
+<li><strong>Dell's caution:</strong> before any Unity upgrade, generate the procedure for your exact upgrade in <strong>SolVe Online</strong>. It
+  lists the KB articles that apply to your upgrade</li>
+<li><strong>Logging:</strong> save each command and its output in the change record</li>
 </ul>
-<hr />
-<h2 id="unity-oe-version-matrix">Unity OE Version Matrix<a class="headerlink" href="#unity-oe-version-matrix" title="Permanent link">&para;</a></h2>
-<p>Unity OE (Operating Environment) releases follow a major.minor.patch scheme. Dell publishes end-of-support dates for each release; versions past their end-of-support date no longer receive security patches or bug fixes.</p>
+<h2 id="unity-oe-versions">Unity OE Versions<a class="headerlink" href="#unity-oe-versions" title="Permanent link">&para;</a></h2>
+<p>From Dell's <a href="https://www.dell.com/support/kbdoc/en-us/000020641">Unity OE Matrix (KB 000020641)</a>, last modified
+28 Oct 2026:</p>
 <table>
 <thead>
 <tr>
-<th>Unity OE Version</th>
-<th>Release</th>
-<th>End of Primary Support</th>
-<th>Notes</th>
+<th>Unity OE</th>
+<th>Release date</th>
+<th>Recommended code (target)</th>
+<th>Notes (Dell)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>5.4.x</td>
-<td>2024</td>
-<td>TBA</td>
-<td>Current recommended release</td>
+<td>5.5.5.0.5.073</td>
+<td>1 Oct 2026</td>
+<td></td>
+<td>5.5 SP5 (latest)</td>
 </tr>
 <tr>
-<td>5.3.x</td>
-<td>2023</td>
-<td>TBA</td>
-<td>Supported; upgrade to 5.4.x recommended</td>
+<td>5.5.4.0.5.037</td>
+<td>28 May 2026</td>
+<td><strong>24 Aug 2026 → present</strong></td>
+<td>5.5 SP4; see Note 4</td>
 </tr>
 <tr>
-<td>5.2.x</td>
-<td>2022</td>
-<td>2025</td>
-<td>Near end-of-support; plan upgrade</td>
+<td>5.5.3.0.5.057</td>
+<td>12 Feb 2026</td>
+<td></td>
+<td>5.5 SP3; see Note 4</td>
 </tr>
 <tr>
-<td>5.1.x</td>
-<td>2021</td>
-<td>2024</td>
-<td>End of primary support reached</td>
+<td>5.5.2.0.5.014</td>
+<td>29 Oct 2025</td>
+<td>26 Jan 2026 → 24 Aug 2026</td>
+<td>5.5 SP2</td>
 </tr>
 <tr>
-<td>5.0.x</td>
-<td>2020</td>
-<td>2023</td>
-<td>End of support; no further patches</td>
+<td>5.5.0.0.5.259</td>
+<td>26 Mar 2025</td>
+<td></td>
+<td>Minor release; see Note 3</td>
 </tr>
 <tr>
-<td>4.x and below</td>
-<td>Pre-2020</td>
-<td>Expired</td>
-<td>Must upgrade immediately</td>
+<td>5.4.1.0.5.006</td>
+<td>12 Dec 2024</td>
+<td>9 Jun 2025 → 26 Jan 2026</td>
+<td>5.4 SP1</td>
 </tr>
 </tbody>
 </table>
-<p>Unity XT hardware is end-of-new-sales. Dell continues to support existing Unity XT systems under ProSupport contracts until the published hardware EOL date. The strategic migration path is to Dell PowerStore.</p>
-<h2 id="upgrade-paths">Upgrade Paths<a class="headerlink" href="#upgrade-paths" title="Permanent link">&para;</a></h2>
-<p>Unity OE supports <strong>Non-Disruptive Upgrade (NDU)</strong> — I/O continues from host perspective while each SP is restarted sequentially.</p>
-<p>Supported upgrade path: any version within two major versions back can typically upgrade directly. Consult the Dell Unity Compatibility Matrix on the support portal for your specific version pair before beginning.</p>
-<p><strong>Upgrade procedure:</strong></p>
+<ul>
+<li><strong>Note 3:</strong> before upgrading to OE 5.5, disable TLS 1.0 and 1.1 and enable TLS 1.2</li>
+<li><strong>Note 4:</strong> before upgrading to OE 5.5.3 or later, convert the Unity licence from <code>.LIC</code> to <code>.XML</code> format</li>
+<li>Dell's matrix also notes that Unity XT (x80/F) models need at least OE 5.0</li>
+</ul>
+<p>Check the matrix for the current recommended code before you plan; it changes.</p>
+<h2 id="upgrade-steps">Upgrade Steps<a class="headerlink" href="#upgrade-steps" title="Permanent link">&para;</a></h2>
+<p>Plan the upgrade with SolVe Online and Dell's release notes for the target version. These are the documented CLI
+commands for each stage:</p>
 <ol>
-<li>Run <code>uemcli /env/health show -filter "health.value ne OK"</code> and resolve all faults. Do not upgrade with a degraded pool or faulted SP.</li>
-<li>Confirm both SPs are online and healthy: <code>uemcli /env/sp show</code>.</li>
-<li>Confirm all replication sessions are in Active state: <code>uemcli /rep/session show</code>.</li>
-<li>Download the OE upgrade package from <a href="https://www.dell.com/support">https://www.dell.com/support</a> and verify the SHA256 checksum.</li>
-<li>Upload the package to the array: <strong>Unisphere &gt; Maintenance &gt; Software Upgrades &gt; Upload Package</strong>, or via <code>uemcli /sys/sw upload</code>.</li>
-<li>Initiate the upgrade from Unisphere or <code>uemcli /sys/sw upgrade</code>. The system upgrades SP B first, then SP A. I/O continues via the active SP throughout.</li>
-<li>Monitor upgrade progress in Unisphere. Each SP restart takes 10–20 minutes. Do not interrupt the process.</li>
-<li>After completion, verify both SPs return to Normal state, confirm <code>uemcli /sys/sw show</code> shows the new version, and re-check all pools and replication sessions.</li>
+<li>
+<p><strong>Check the system.</strong> Dell's guide says a system health check must pass before a software upgrade, and the upgrade
+   fails if any component is degraded:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>uemcli<span class="w"> </span>&lt;switches&gt;<span class="w"> </span>/sys/general<span class="w"> </span>healthcheck
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>uemcli<span class="w"> </span>&lt;switches&gt;<span class="w"> </span>/sys/general<span class="w"> </span>show<span class="w"> </span>-detail
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>uemcli<span class="w"> </span>&lt;switches&gt;<span class="w"> </span>/env/sp<span class="w"> </span>show<span class="w">                 </span><span class="c1"># spa and spb: Mode = Normal, OK (5)</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>uemcli<span class="w"> </span>&lt;switches&gt;<span class="w"> </span>/prot/rep/session<span class="w"> </span>show<span class="w">       </span><span class="c1"># record every session's state</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>uemcli<span class="w"> </span>&lt;switches&gt;<span class="w"> </span>/sys/security<span class="w"> </span>show<span class="w">           </span><span class="c1"># TLS mode before an OE 5.5 upgrade (Note 3)</span>
+</code></pre></div>
+</li>
+<li>
+<p><strong>Check the prerequisites</strong> for your target: TLS 1.2 (Note 3), the XML licence (Note 4), and replication partners'
+   OE versions (raising the TLS mode breaks replication with OE versions earlier than 4.3).</p>
+</li>
+<li><strong>Get the package</strong> from Dell Support for your model and check it as the download page says.</li>
+<li>
+<p><strong>Upload it</strong> as an upgrade candidate:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>uemcli<span class="w"> </span>&lt;switches&gt;<span class="w"> </span>-upload<span class="w"> </span>-f<span class="w"> </span>&lt;package_file&gt;<span class="w"> </span>upgrade
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>uemcli<span class="w"> </span>&lt;switches&gt;<span class="w"> </span>/sys/soft/ver<span class="w"> </span>show<span class="w">            </span><span class="c1"># installed and candidate versions</span>
+</code></pre></div>
+</li>
+<li>
+<p><strong>Start the upgrade</strong> in the approved window:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>uemcli<span class="w"> </span>&lt;switches&gt;<span class="w"> </span>/sys/upgrade<span class="w"> </span>create<span class="w"> </span>-type<span class="w"> </span>software
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>uemcli<span class="w"> </span>&lt;switches&gt;<span class="w"> </span>/sys/upgrade<span class="w"> </span>show<span class="w">             </span><span class="c1"># progress and status</span>
+</code></pre></div>
+<p>Dell's guide also lists <code>-candId</code> (choose a candidate) and <code>-pauseBeforeReboot</code>. Unisphere has the same upgrade
+wizard.</p>
+</li>
+<li>
+<p><strong>Don't interrupt it.</strong> If something unexpected happens, don't restart anything; contact Dell Support.</p>
+</li>
+<li><strong>Check afterwards:</strong> <code>/sys/soft/ver show</code> shows the new version, both SPs are <code>Mode = Normal</code> and OK (5), pools and
+   replication sessions are healthy, and hosts can reach their storage through both SPs.</li>
 </ol>
-<h2 id="hardware-refresh">Hardware Refresh<a class="headerlink" href="#hardware-refresh" title="Permanent link">&para;</a></h2>
-<p>Dell Unity XT is end-of-new-sales. Organisations still running Unity XT should plan a migration to Dell PowerStore.</p>
-<p>Migration options:</p>
-<table>
-<thead>
-<tr>
-<th>Migration Method</th>
-<th>Description</th>
-<th>Best For</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Dell Migration Services</td>
-<td>Dell Professional Services migrates data using native replication or VPLEX</td>
-<td>Large environments; minimal host downtime</td>
-</tr>
-<tr>
-<td>Host-based migration</td>
-<td>Applications quiesced, data mirrored to PowerStore volumes, host re-zoned</td>
-<td>Small environments; full control over cutover</td>
-</tr>
-<tr>
-<td>VPLEX non-disruptive migration</td>
-<td>Unity LUN federated via VPLEX, then migrated behind VPLEX to PowerStore</td>
-<td>Zero-downtime for VPLEX-connected environments</td>
-</tr>
-</tbody>
-</table>
-<p>Request a Dell-led migration assessment via your account team to determine the best approach for your workload mix.</p>
+<h2 id="hardware-refresh-and-end-of-life">Hardware Refresh and End of Life<a class="headerlink" href="#hardware-refresh-and-end-of-life" title="Permanent link">&para;</a></h2>
+<p>Ask your Dell account team or Dell Support for the end-of-life dates of your models and OE version, and for the
+supported ways to move data to newer storage. Plan a refresh well before support ends.</p>
 <h2 id="eol-tracking">EOL Tracking<a class="headerlink" href="#eol-tracking" title="Permanent link">&para;</a></h2>
-<p>Monitor the following sources for Unity EOL announcements:</p>
 <ul>
-<li>Dell Support Portal: <a href="https://www.dell.com/support">https://www.dell.com/support</a> — search for "Unity XT End of Life" under Product Notifications.</li>
-<li>Dell Technical Advisories: subscribe to email notifications for Unity XT product advisories.</li>
-<li>ProSupport contract renewal: EOL hardware loses ProSupport coverage at the hardware EOL date even if a support contract is active.</li>
+<li>Dell's Unity OE Matrix (KB 000020641) for current and recommended versions</li>
+<li>Dell Support product notifications and technical advisories for your Unity models</li>
+<li>Your support contract's end date for each system</li>
 </ul>
-<p>Maintain a lifecycle register that records each Unity system's hardware model, current OE version, ProSupport expiry date, and planned refresh date. Review and update the register quarterly.</p>
-<hr />
+<p>Keep a register with each system's model, serial number, OE version, support end date and planned refresh date, and
+review it regularly.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li><code>/sys/soft/ver show</code> shows the expected version</li>
+<li>The Post-Change Validation checks in <a href="../procedures/#post-change-validation">Procedures</a> pass</li>
+<li>The change record holds the output of each step</li>
 </ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -9255,7 +9258,7 @@ Install & Upgrade reference covering Unity OE Version Matrix, Upgrade Paths, Har
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 06:13:04 UTC"><span class="timeago" datetime="2026-12-01T06:13:04+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 06:13:04 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 06:40:58 UTC"><span class="timeago" datetime="2026-12-09T06:40:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 06:40:58 UTC">2026-12-09</span>
   </span>
 
     

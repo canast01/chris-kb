@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell Unity — Known Issues and Error Codes", "url": "https://chrisanastasiadis.com/storage/products/dell/unity/troubleshooting/known-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Catalog of known Unity XT bugs, error codes, and workarounds covering Unisphere for Unity, NAS, SAN, and replication.", "dateModified": "2026-12-01", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell Unity — Known Issues and Error Codes", "url": "https://chrisanastasiadis.com/storage/products/dell/unity/troubleshooting/known-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Catalog of known Unity XT bugs, error codes, and workarounds covering Unisphere for Unity, NAS, SAN, and replication.", "dateModified": "2026-12-09", "datePublished": "2026-06-14"}</script>
   
 
   
@@ -9011,16 +9011,18 @@ Catalog of known Unity XT bugs, error codes, and workarounds covering Unisphere 
 *Applies to: Unity XT / UnityVSA, OE 5.x*
 </div>
 
-<div class="admonition danger">
-<p class="admonition-title">Don't rely on the Unity commands on this page</p>
-<p>Some of the commands use paths that <strong>aren't in Dell's <em>Unity Unisphere CLI User Guide</em> (version 5.5.5, Rev. A19, September 2026)</strong>. Other versions weren't checked. Even when a path is in the guide, the options and sample output here may be wrong. If a health check or script ignores an error, a problem can look healthy. <strong>Don't copy commands or scripts from this page.</strong> Use Unisphere or Dell's guide for your version.</p>
+<div class="admonition warning">
+<p class="admonition-title">Only the Unity commands on this page were checked</p>
+<p>The <code>uemcli</code> commands were checked against Dell's <em>Unity Unisphere CLI User Guide</em> (version 5.5.5, Rev. A19,
+September 2026). The rest of this page, including sample output, version numbers and other vendors' steps,
+hasn't been checked yet. Check those details in Dell's documentation for your version.</p>
 </div>
 <p><img alt="Dell Unity — Known Issues and Error Codes" src="../../../../../../assets/storage-dell-unity-troubleshooting-known-issues.svg" /></p>
 <p><img alt="Dell Unity — Known Issues and Error Codes diagram: Host Connectivity, Replication, Unisphere for Unity" src="kroki-generated-4b50d501-641b-3b8a-8050-12d873a6796e.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Unity alerts appear in Unisphere for Unity → Alerts.</li>
-<li>Logs: <code>uemcli /sys/support/uemcli show</code> for service state; use service login for detailed logs.</li>
+<li>Health and alerts: <code>uemcli &lt;switches&gt; /sys/general show -detail</code> and <code>uemcli &lt;switches&gt; /event/alert/hist show</code>. Service information is collected only when Dell Support asks, with service user credentials.</li>
 <li>ESRS / SRS must be active for proactive Dell support.</li>
 </ul>
 <h2 id="host-connectivity">Host Connectivity<a class="headerlink" href="#host-connectivity" title="Permanent link">&para;</a></h2>
@@ -9101,8 +9103,8 @@ Catalog of known Unity XT bugs, error codes, and workarounds covering Unisphere 
 <tr>
 <td><code>uemcli login failed</code> after password change</td>
 <td>Unity OE 5.x</td>
-<td>Cached credential in uemcli config stale</td>
-<td>Delete <code>~/.emc/unisphere/Unisphere.xml</code> and reconnect</td>
+<td>Saved credentials in the local lockbox are out of date</td>
+<td>Remove them with <code>uemcli -d &lt;array&gt; -removeUser</code>, then save the new ones with <code>-saveUser</code></td>
 <td>N/A</td>
 </tr>
 </tbody>
@@ -9134,7 +9136,7 @@ Catalog of known Unity XT bugs, error codes, and workarounds covering Unisphere 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 06:13:04 UTC"><span class="timeago" datetime="2026-12-01T06:13:04+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 06:13:04 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 06:40:58 UTC"><span class="timeago" datetime="2026-12-09T06:40:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 06:40:58 UTC">2026-12-09</span>
   </span>
 
     
