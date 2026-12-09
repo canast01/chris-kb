@@ -1,60 +1,52 @@
 ---
+description: "Aria Suite Lifecycle FAQ: managed products, sizing, VMware Identity Manager support, upgrades, patches and logs, from Broadcom's 8.18 documentation."
 tags:
   - aria-suite-lifecycle
   - faq
   - operations
-description: "Common questions about VMware Aria Suite Lifecycle Manager operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations..."
----
-# VMware Aria Suite Lifecycle Manager — Frequently Asked Questions
 
-*Applies to: VMware Aria 8.x*
+---
+# Aria Suite Lifecycle — FAQ
 
 <div class="kb-summary">
-Common questions about VMware Aria Suite Lifecycle Manager operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Answers to common VMware Aria Suite Lifecycle questions from Broadcom's 8.18 documentation: what it manages, sizing, identity, upgrades and logs.
+
+*Applies to: VMware Aria Suite Lifecycle 8.18 (up to Patch 10)*
 </div>
-![VMware Aria Suite Lifecycle Manager — Frequently Asked Questions](../../../../../assets/virtualization-vmware-aria-suite-lifecycle-operations-faq.svg)
 
 ## General
 
-**Q: What Aria Suite Lifecycle Manager version is recommended?**
-A: LCM 8.16.x is the current recommendation — it must be upgraded first before any Aria Suite products. Check via Administration → System Details → Product Version.
+<!-- b1-asl -->
+Facts come from Broadcom's **VMware Aria Suite Lifecycle 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-suite-lifecycle/vmware-aria-suite-lifecycle-8-18.pdf)). Nothing was run on a real system.
 
-**Q: How do I check the current VMware Aria Suite Lifecycle Manager version?**
-A: `Administration → System Details → Product Version`
+```mermaid
+flowchart LR
+    Q["Question"] --> F["This FAQ"] --> G["Broadcom 8.18 guide"]
+```
 
-## Configuration
+### What was it called before?
 
-**Q: What is the default certificate management approach in LCM?**
-A: LCM uses its own internal CA by default for Aria Suite product certificates. For production, integrate with your enterprise CA under Lifecycle Operations → Certificate Management → Request Certificate. This avoids browser certificate warnings.
+vRealize Suite Lifecycle Manager. From VCF 9.0 the function is part of VCF Operations.
 
-**Q: How do I enable LCM integration with vRealize Easy Installer for greenfield deployments?**
-A: Download the Aria Suite Easy Installer OVA from VMware Customer Connect. Deploy it and run the installer wizard, which deploys and configures LCM, Identity Manager, and selected Aria Suite products in the correct order.
+### What does it manage?
 
-## Operations
+Aria Automation, Automation Config, Automation Orchestrator, Aria Operations, Operations for Logs, Operations for
+Networks and VMware Identity Manager 3.3.
 
-**Q: What is the correct upgrade order for Aria Suite products via LCM?**
-A: Always upgrade in this order: 1) LCM itself, 2) VMware Identity Manager (Workspace ONE Access), 3) Aria Operations for Logs, 4) Aria Operations, 5) Aria Operations for Networks, 6) Aria Automation. Never skip this sequence.
+### How big is the appliance?
 
-**Q: What is the correct procedure to add a new environment to LCM?**
-A: LCM → Lifecycle Operations → Create Environment. Specify datacenter and vCenter. Add product installers to the binary mapping. LCM will deploy and configure the product within the environment.
+2 vCPU, 6 GB memory and 78 GB thick-provisioned disk.
 
-## Troubleshooting
+## Maintenance
 
-**Q: LCM shows 'Precheck failed: certificate validation error'. What does it mean?**
-A: LCM cannot validate SSL certificates for connected products — usually caused by certificate expiry or a CA mismatch. Renew the certificate via LCM → Locker → Certificates before retrying the upgrade.
+### Does it support Workspace ONE Access 20.x?
 
-**Q: LCM upgrades are timing out mid-way — where do I start?**
-A: Check LCM appliance resources (CPU, memory, disk). Verify network connectivity to all product appliances. Review LCM logs: `tail -f /var/log/vlcm/vlcm-app.log`. Increase LCM VM memory if running multiple product upgrades simultaneously.
+No. It uses VMware Identity Manager 3.3.
 
-## Backup and Recovery
+### Is vracli available on Lifecycle?
 
-**Q: How often should I back up LCM?**
-A: Weekly LCM backup via Administration → System Details → Request Backup. LCM backup includes all product mappings, environments, and locker content (certificates, passwords). Store off-appliance.
+No. `vracli` is the Aria Automation appliance's tool.
 
-**Q: Can I restore LCM without restoring all managed Aria Suite products?**
-A: Yes — LCM restore only restores the LCM management plane (inventory, mappings, locker). The Aria Suite products themselves are unaffected by an LCM restore. Reconnect products to the restored LCM after restore.
+### Where are the logs?
 
-## See Also
-
-- [VMware Aria Suite Lifecycle Manager Operations](index.md)
-- [VMware Aria Suite Lifecycle Manager Troubleshooting](../troubleshooting/index.md)
+`/var/log/vrlcm/vrlcm-server.log` (engine) and `/var/log/vrlcm/vrlcm-xserver.log` (service layer).

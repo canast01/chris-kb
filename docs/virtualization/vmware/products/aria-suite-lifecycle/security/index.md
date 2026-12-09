@@ -1,39 +1,32 @@
 ---
+description: "Aria Suite Lifecycle security overview: accounts, passwords, SSH, certificates and hardening, from Broadcom's 8.18 documentation."
 tags:
   - aria-lcm
   - security
   - vmware
-description: "Aria Suite Lifecycle hardening — certificate management, RBAC, locker credential security, and audit logging."
+
 ---
 # Aria Suite Lifecycle — Security
 
 <div class="kb-summary">
-Aria Suite Lifecycle hardening — certificate management, RBAC, locker credential security, and audit logging.
+Security for VMware Aria Suite Lifecycle 8.18: the admin@local account and VMware Identity Manager sign-in, appliance passwords and SSH, certificates in the Locker, and hardening from Broadcom's guide.
 
-*Applies to: Aria LCM 8.x*
+*Applies to: VMware Aria Suite Lifecycle 8.18 (up to Patch 10)*
 </div>
 
-<div class="kb-grid kb-grid-3">
+## Before you begin
 
-<a class="kb-card" href="authentication/">
-  <strong>Authentication</strong>
-  <span>Workspace ONE Access SSO, identity sources, and local accounts.</span>
-</a>
+<!-- b1-asl -->
+Facts come from Broadcom's **VMware Aria Suite Lifecycle 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-suite-lifecycle/vmware-aria-suite-lifecycle-8-18.pdf)). Nothing was run on a real system. Lifecycle holds credentials for every product it manages, so protect its accounts carefully.
 
-<a class="kb-card" href="access-control/">
-  <strong>Access Control</strong>
-  <span>LCM roles, RBAC, and AD group assignment.</span>
-</a>
+```mermaid
+flowchart LR
+    U["Admins"] --> A["admin@local or<br/>vIDM users"] --> L["Aria Suite Lifecycle"] --> K["Locker: certs,<br/>licenses, passwords"]
+```
 
-<a class="kb-card" href="encryption/">
-  <strong>Encryption</strong>
-  <span>Locker certificate management, TLS, and password vault.</span>
-</a>
+## Pages
 
-<a class="kb-card" href="hardening/">
-  <strong>Hardening</strong>
-  <span>Security baselines and compliance configuration.</span>
-</a>
-
-</div>
-
+- [Authentication](authentication.md): admin@local and VMware Identity Manager users
+- [Access Control](access-control.md): roles
+- [Encryption](encryption.md): certificates and the Locker
+- [Hardening](hardening.md): passwords, SSH and ports

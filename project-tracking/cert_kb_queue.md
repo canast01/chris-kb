@@ -7496,7 +7496,7 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
 - [ ] virtualization/vmware/products/aria-operations
 - [x] virtualization/vmware/products/aria-operations-for-logs
 - [ ] virtualization/vmware/products/aria-operations-for-networks
-- [ ] virtualization/vmware/products/aria-suite-lifecycle
+- [x] virtualization/vmware/products/aria-suite-lifecycle
 - [ ] virtualization/vmware/products/horizon
 - [x] virtualization/vmware/products/powercli
   - B1 (2026-11-29): read all 26 pages and rewrote or corrected them against Broadcom's

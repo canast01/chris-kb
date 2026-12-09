@@ -1,49 +1,37 @@
 ---
+description: "Aria Suite Lifecycle operations: requests, notifications, inventory sync, Locker, upgrades and day-2 actions, from Broadcom's 8.18 documentation."
 tags:
   - aria-lcm
   - operations
   - vmware
-description: "Aria Suite Lifecycle daily operations — product upgrades, patch management, locker management, and environment health checks."
+
 ---
 # Aria Suite Lifecycle — Operations
 
 <div class="kb-summary">
-Aria Suite Lifecycle daily operations — product upgrades, patch management, locker management, and environment health checks.
+Running VMware Aria Suite Lifecycle day to day: watching requests and notifications, keeping environments in sync, managing the Locker, and the pages for upgrades, patches and day-2 actions.
 
-*Applies to: Aria LCM 8.x*
+*Applies to: VMware Aria Suite Lifecycle 8.18 (up to Patch 10)*
 </div>
 
-<div class="kb-grid kb-grid-3">
+## Before you begin
 
-<a class="kb-card" href="cli-reference/">
-  <strong>CLI Reference</strong>
-  <span>Commands, syntax, and quick reference.</span>
-</a>
+<!-- b1-asl -->
+Facts come from Broadcom's **VMware Aria Suite Lifecycle 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-suite-lifecycle/vmware-aria-suite-lifecycle-8-18.pdf)). Nothing was run on a real system. Sign in as admin@local or a user with the LCM Cloud Admin role.
 
-<a class="kb-card" href="health-checks/">
-  <strong>Health Checks</strong>
-  <span>Routine checks, service validation, and status verification.</span>
-</a>
+```mermaid
+flowchart LR
+    A["Requests:<br/>no failures"] --> B["Notifications"] --> C["Environments<br/>in sync"] --> D["Locker: certs<br/>and passwords valid"]
+```
 
-<a class="kb-card" href="procedures/">
-  <strong>Procedures</strong>
-  <span>Day-to-day operational tasks and how-to guides.</span>
-</a>
+## Routine
 
-<a class="kb-card" href="install-upgrade/">
-  <strong>Install & Upgrade</strong>
-  <span>Installation, upgrade, patching, and decommission.</span>
-</a>
+1. **Requests**: no failed or stuck requests.
+2. **Notifications**: certificate expiry, patch and health notices.
+3. **Environments**: run an inventory sync after changes made outside Lifecycle.
+4. **Locker**: certificates aren't close to expiry; passwords are current.
 
-<a class="kb-card" href="backup-restore/">
-  <strong>Backup & Restore</strong>
-  <span>Backup configuration, restore procedures, and validation.</span>
-</a>
+## Pages
 
-<a class="kb-card" href="scripts/">
-  <strong>Scripts</strong>
-  <span>Automation scripts and reusable code.</span>
-</a>
-
-  <a class="kb-card" href="faq/"><strong>FAQ</strong><span>Frequently asked questions, common issues, and quick answers for day-to-day operations.</span></a>
-</div>
+- [Health Checks](health-checks.md), [Procedures](procedures.md), [Backup and Restore](backup-restore.md)
+- [Install and Upgrade](install-upgrade.md), [CLI Reference](cli-reference.md), [Scripts](scripts.md), [FAQ](faq.md)

@@ -1,68 +1,46 @@
 ---
+description: "Aria Suite Lifecycle known limits: VMware Identity Manager 3.3 only, upgrade ISO type, private repository authentication and SSH defaults, from Broadcom's 8.18 documentation."
 tags:
   - troubleshooting
   - aria-suite-lifecycle
   - vmware
   - known-issues
-description: "Catalog of known Aria Suite Lifecycle (LCM) bugs, error codes, and workarounds covering product deployment, certificate management, and upgrade operations."
+
 ---
-# VMware Aria Suite Lifecycle — Known Issues and Error Codes
+# Aria Suite Lifecycle — Known Issues
 
 <div class="kb-summary">
-Catalog of known Aria Suite Lifecycle (LCM) bugs, error codes, and workarounds covering product deployment, certificate management, and upgrade operations.
+Known limits of VMware Aria Suite Lifecycle 8.18 stated in Broadcom's documentation, and where to find each patch's known issues.
 
-*Applies to: Aria Suite Lifecycle 8.x*
+*Applies to: VMware Aria Suite Lifecycle 8.18 (up to Patch 10)*
 </div>
-![VMware Aria Suite Lifecycle — Known Issues and Error Codes](../../../../../assets/virtualization-vmware-aria-suite-lifecycle-troubleshooting-k.svg)
-
-
-
-
-
-```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-product_deployment: "Product Deployment" {shape: rectangle}
-certificate_management: "Certificate Management" {shape: rectangle}
-upgrade: "Upgrade" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> product_deployment: investigate
-symptom -> certificate_management: investigate
-symptom -> upgrade: investigate
-product_deployment -> resolution
-certificate_management -> resolution
-upgrade -> resolution
-```
 
 ## Before you begin
 
-- Aria LCM errors appear in `Lifecycle Operations → Requests`.
-- Logs: SSH to Aria LCM appliance; logs under `/var/log/vmware/vrlcm/`.
-- NTP sync and DNS resolution are the most common root causes of Aria LCM deployment failures.
+<!-- b1-asl -->
+Facts come from Broadcom's **VMware Aria Suite Lifecycle 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-suite-lifecycle/vmware-aria-suite-lifecycle-8-18.pdf)). Nothing was run on a real system. The issues earlier versions of this page listed couldn't be traced to Broadcom's documents and have been
+removed.
 
-## Product Deployment
+```mermaid
+flowchart LR
+    L["Limit"] --> G["8.18 guide"]
+    P["Patch issues"] --> R["Patch release notes"]
+```
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| Deployment fails: `OVF deploy error — datastore insufficient space` | LCM 8.x | Target datastore lacks space for thin-provisioned product VM | Free datastore space; or select different datastore in LCM environment settings | N/A |
-| `Product health check failed after deployment` | LCM 8.x | Deployed product services not started within timeout (often NTP issue) | Verify NTP sync on all deployed VMs; retry health check | N/A |
-| `Cannot connect to vCenter for OVF deploy` | LCM 8.x | Aria LCM cannot reach vCenter on port 443 | Check 443 from LCM appliance to vCenter; verify credentials in LCM → vCenter Inventory | N/A |
+| Limit | Details |
+|---|---|
+| Workspace ONE Access 20.x and later | Not supported; Lifecycle uses VMware Identity Manager 3.3 |
+| Upgrade ISO | The Aria Automation Easy Installer ISO can't upgrade Lifecycle; use the updaterepo ISO |
+| Private upgrade repository | Mustn't need authentication to read files |
+| SSH on installed products | On by default; turn it off using each product's hardening guide |
+| Running requests during upgrade | The upgrade reboots the appliance and can corrupt running requests |
 
-## Certificate Management
+## Patch Issues
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| Certificate replacement fails: `Product not in STARTED state` | LCM 8.x | Target product service degraded before cert rotation | Restore product to healthy state first; retry certificate operation | N/A |
-| `VMCA certificate import failed` | LCM 8.x | VMCA root CA not imported into Aria LCM trust store | Import vCenter CA into Aria LCM: `Settings → Certificates → Add CA` | N/A |
+Each patch's release notes in Broadcom's [8.18 documentation](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-suite-lifecycle/vmware-aria-suite-lifecycle-8-18.pdf)
+list its known issues.
 
-## Upgrade
-
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| Product upgrade fails: `Snapshot creation failed` | LCM 8.x | vCenter snapshot quota exceeded or vSAN space insufficient | Free vSAN space; increase snapshot max per VM in vCenter; retry | N/A |
-| `Binary mapping not found` for upgrade | LCM 8.x | Product binary not loaded into LCM binary mapping | Upload product binary to LCM → Lifecycle Operations → Settings → Binary Mapping | N/A |
+---
 
 ## See also
 

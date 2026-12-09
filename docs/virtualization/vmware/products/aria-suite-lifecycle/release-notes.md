@@ -1,48 +1,33 @@
 ---
+description: "Aria Suite Lifecycle release notes: 8.18, the product support pack and Patches 1 to 10, from Broadcom's documentation."
 tags:
   - aria-lcm
   - vmware
-description: "Version history and release notes for VMware Aria Suite Lifecycle."
----
-# VMware Aria Suite Lifecycle — Release Notes
 
-*Applies to: VMware Aria 8.x*
+---
+# Aria Suite Lifecycle — Release Notes
 
 <div class="kb-summary">
-Version history and release notes for VMware Aria Suite Lifecycle.
+VMware Aria Suite Lifecycle 8.18 releases listed in Broadcom's documentation: 8.18, a product support pack, and patches up to Patch 10. From VCF 9.0 this function is part of VCF Operations.
+
+*Applies to: VMware Aria Suite Lifecycle 8.18 (up to Patch 10)*
 </div>
 
-![Release Notes](../../../../assets/aria-suite-lifecycle-release-notes.svg)
+## Releases
 
-## Version History
+<!-- b1-asl -->
+Facts come from Broadcom's **VMware Aria Suite Lifecycle 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-suite-lifecycle/vmware-aria-suite-lifecycle-8-18.pdf)). Nothing was run on a real system.
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+```mermaid
+flowchart LR
+    A["8.18"] --> B["Product support pack"] --> C["Patches 1 to 10"] --> D["VCF 9.x"]
+```
 
-| Version | Released | Summary | Notes |
-|---------|----------|---------|-------|
-| 8.18 | 2024-Q3 | Aria Suite Lifecycle 8.18 — GitOps config management | Not yet verified |
-| 8.16 | 2024-Q1 | Aria Suite Lifecycle 8.16 — upgrade orchestration | Not yet verified |
-| 8.14 | 2023-Q3 | Aria Suite Lifecycle 8.14 — vRSLCM rebrand to Aria | Not yet verified |
-| 8.12 | 2023-Q1 | Aria Suite Lifecycle 8.12 — certificate automation | Not yet verified |
-| 8.10 | 2022-Q3 | vRSLCM 8.10 — environment health dashboard | Not yet verified |
+| Release | Notes | Source |
+|---|---|---|
+| 8.18 Patch 10 | Latest in the 8.18 documentation. Snapshot first; install the VMware Identity Manager 3.3.7 security patch first if Lifecycle manages it (KB 456519) | [8.18 documentation (PDF)](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-suite-lifecycle/vmware-aria-suite-lifecycle-8-18.pdf) |
+| 8.18 Patches 1 to 9 | Earlier patches (there's no Patch 4 in the list) | Same PDF |
+| 8.18 Product Support Pack | Adds support for newer product versions | Same PDF |
+| 8.18 | Base release | Same PDF |
 
-## Key Terminology
-
-**Major Version**
-: A release containing significant new features or architectural changes; may require additional planning and testing.
-
-**Patch Release**
-: A targeted fix release that addresses bugs or security issues within a major/minor version.
-
-**EOL (End of Life)**
-: Date after which the vendor no longer provides updates, security patches, or technical support.
-
-**Upgrade Path**
-: The supported sequence of versions a system must traverse to reach a target version (some versions cannot be skipped).
-
-## Upgrade Path
-
-Review the vendor's official upgrade documentation and compatibility matrix before beginning any version change. Validate that all dependent components (OS, drivers, integration plugins) support the target version. Perform upgrades in a staged approach: dev/test environment first, then production. Capture a snapshot or backup immediately prior to the upgrade window. After the upgrade, run post-validation health checks and confirm all services are operating normally.
+Patch files are named `vrslcm-8.##.0-PatchX.patch`. See [Install and Upgrade](operations/install-upgrade.md).
