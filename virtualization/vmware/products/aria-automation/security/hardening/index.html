@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Hardening reference covering Default Account Hardening, Certificate Replacement, Service Account Principle of Least Privilege, SSH and Console Access...">
+        <meta name="description" content="Aria Automation hardening: root password, SSH, network and ports, FIPS and Lifecycle password management, from Broadcom's 8.18 documentation.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Aria Automation — Hardening", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/aria-automation/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Hardening reference covering Default Account Hardening, Certificate Replacement, Service Account Principle of Least Privilege, SSH and Console Access...", "dateModified": "2026-12-02", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Aria Automation — Hardening", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/aria-automation/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Aria Automation hardening: root password, SSH, network and ports, FIPS and Lifecycle password management, from Broadcom's 8.18 documentation.", "dateModified": "2026-12-09", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Aria Automation — Hardening - Chris KB" />
-<meta property="og:description" content="Hardening reference covering Default Account Hardening, Certificate Replacement, Service Account Principle of Least Privilege, SSH and Console Access..." />
+<meta property="og:description" content="Aria Automation hardening: root password, SSH, network and ports, FIPS and Lifecycle password management, from Broadcom's 8.18 documentation." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/aria-automation/security/hardening.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/aria-automation/security/hardening/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Aria Automation — Hardening - Chris KB" />
-<meta property="twitter:description" content="Hardening reference covering Default Account Hardening, Certificate Replacement, Service Account Principle of Least Privilege, SSH and Console Access..." />
+<meta property="twitter:description" content="Aria Automation hardening: root password, SSH, network and ports, FIPS and Lifecycle password management, from Broadcom's 8.18 documentation." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/aria-automation/security/hardening.png" />
 </head>
   
@@ -1225,7 +1225,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Aria Automation — Release Notes
+    Aria Automation — Release Notes
   
 
     
@@ -1742,76 +1742,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#default-account-hardening" class="md-nav__link">
+  <a href="#checklist" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Default Account Hardening
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#service-account-principle-of-least-privilege" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Service Account Principle of Least Privilege
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#ssh-and-console-access" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        SSH and Console Access
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#kubernetes-security" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Kubernetes Security
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#network-firewall-rules" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Network Firewall Rules
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#audit-and-compliance" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Audit and Compliance
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#hardening-checklist" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Hardening Checklist
+        Checklist
       
     </span>
   </a>
@@ -9127,361 +9061,27 @@
 
 <h1 id="aria-automation-hardening">Aria Automation — Hardening<a class="headerlink" href="#aria-automation-hardening" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Hardening reference covering Default Account Hardening, Certificate Replacement, Service Account Principle of Least Privilege, SSH and Console Access, Kubernetes Security and 3 more sections.
+Hardening VMware Aria Automation 8.18: protect and track the root password (Broadcom documents a GRUB-based reset if it's lost), keep SSH use to administrators, keep appliances layer 2 adjacent with only the documented ports open, and turn on FIPS if required.
 
-*Applies to: Aria Automation 8.x*
+*Applies to: VMware Aria Automation 8.18 (8.18.0 and 8.18.1)*
 </div>
-<p><img alt="Aria Automation — Hardening" src="../../../../../../assets/virtualization-vmware-aria-automation-security-hardening.svg" /></p>
+
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> vCenter Administrator role</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
-</ul>
-<hr />
-<h2 id="default-account-hardening">Default Account Hardening<a class="headerlink" href="#default-account-hardening" title="Permanent link">&para;</a></h2>
-<p>The <code>admin</code> account is a local system account in the VIDM System Domain. Change its password immediately after deployment:</p>
-<p><strong>Via vracli (standalone deployments):</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ssh<span class="w"> </span>root@vra-prod-01.example.local
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Import certificate</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>vracli<span class="w"> </span>certificate<span class="w"> </span>import<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--cert<span class="w"> </span>/tmp/vra-prod-01.pem<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>--key<span class="w"> </span>/tmp/vra-prod-01.key<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>--ca<span class="w"> </span>/tmp/chain.pem
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Verify the certificate is active</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="nb">echo</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>vra-prod-01.example.local:443<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-subject<span class="w"> </span>-issuer<span class="w"> </span>-dates
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>root@vra-prod-01:~# vracli certificate import \
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>&gt;   --cert /tmp/vra-prod-01.pem \
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>&gt;   --key /tmp/vra-prod-01.key \
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>&gt;   --ca /tmp/chain.pem
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>Certificate import initiated...
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>Validating certificate chain...
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>Installing certificate to keystore...
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>Certificate successfully imported and activated.
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>Restarting services: nginx, tomcat
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>Service restart completed successfully.
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>subject=CN = vra-prod-01.example.local, O = Example Corp, C = US
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>issuer=CN = Example Corp Intermediate CA, O = Example Corp, C = US
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>notBefore=Jan 15 09:23:45 2024 GMT
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>notAfter=Jan 14 09:23:45 2025 GMT
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Certificate import initiated... Error: Unable to read certificate file /tmp/vra-prod-01.pem</code></td>
-<td>Verify the certificate file exists and is readable with <code>ls -la /tmp/vra-prod-01.pem</code>.</td>
-</tr>
-<tr>
-<td><code>Error: Private key does not match certificate</code></td>
-<td>Ensure the key and certificate were generated as a pair; regenerate both or use the correct matching key file.</td>
-</tr>
-<tr>
-<td><code>Error: Certificate chain validation failed - untrusted root</code></td>
-<td>Verify the CA chain file contains all intermediate and root certificates in the correct order from leaf to root.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="service-account-principle-of-least-privilege">Service Account Principle of Least Privilege<a class="headerlink" href="#service-account-principle-of-least-privilege" title="Permanent link">&para;</a></h2>
-<p>The vCenter service account used for Aria Automation cloud accounts should have only the required permissions — not the <code>Administrator</code> role:</p>
-<table>
-<thead>
-<tr>
-<th>Permission</th>
-<th>Scope</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Virtual Machine — Create New</td>
-<td>Target folders/clusters</td>
-</tr>
-<tr>
-<td>Virtual Machine — Power (on/off/reset)</td>
-<td>All VMs in project scope</td>
-</tr>
-<tr>
-<td>Virtual Machine — Config (all)</td>
-<td>All VMs in project scope</td>
-</tr>
-<tr>
-<td>Datastore — Allocate Space</td>
-<td>Target datastores</td>
-</tr>
-<tr>
-<td>Network — Assign Network</td>
-<td>Target port groups</td>
-</tr>
-<tr>
-<td>Resource — Assign VM to Pool</td>
-<td>Target resource pools</td>
-</tr>
-<tr>
-<td>vApp — Import</td>
-<td>Datacenter</td>
-</tr>
-</tbody>
-</table>
-<p>Create a dedicated service account: <code>svc-vra@vsphere.local</code> or a domain account <code>svc-vra@corp.local</code>. Store the password in the enterprise vault and rotate annually (or after any staff change).</p>
-<hr />
-<h2 id="ssh-and-console-access">SSH and Console Access<a class="headerlink" href="#ssh-and-console-access" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">SSH settings and restart steps removed</p>
-<p>The old block added <code>ALL: ALL</code> to <code>/etc/hosts.deny</code>. On systems that use that file, it <strong>could block more than SSH</strong>. It added the lines again each time it ran, then restarted SSH <strong>without first checking the settings or testing a new sign-in</strong>. <strong>If someone used it, keep every working session open, even if sign-ins still work.</strong> Contact the Aria and security teams, and check approved console access. From a <strong>separate</strong> session, test an allowed account, emergency access and important services. <strong>Don't restart SSH or the system, turn off the firewall, or keep changing settings.</strong> Keep the logs. If people or services have lost access, treat it as an outage. <strong>Contact vendor support before changing anything else.</strong> This is general safety guidance. It wasn't checked against a vendor guide.</p>
-</div>
-<p><strong>Use the vendor's current guide for your exact version.</strong> Standard Linux changes may be unsupported, replaced by an update, or stop the product from working.</p>
+<!-- b1-aau -->
+<p>Facts come from Broadcom's <strong>VMware Aria Automation 8.18</strong> documentation (<a href="https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-automation/vmware-aria-automation-8-18.pdf">PDF</a>). Nothing was run on a real system. Earlier versions of this page had hardening commands we couldn't find in Broadcom's guide; they've been
+removed.</p>
+<p><img alt="Before you begin diagram: Root password in a vault, SSH for admins only, Documented ports only, FIPS if required" src="kroki-generated-ba35b8fd-043c-3e1b-b939-14b287e5ccee.svg" /></p>
+<h2 id="checklist">Checklist<a class="headerlink" href="#checklist" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Get the product owner and vendor support to confirm which sign-in settings you can change.</li>
-<li>List every account and system that connects, including management, backup, monitoring, cluster and support access.</li>
-<li>Back up the settings and test the recovery plan. Keep a session open and check approved console access.</li>
-<li>Test allowed keys or accounts from a <strong>separate</strong> session. Make sure blocked accounts can't sign in.</li>
-<li>Get approval and follow the vendor's plan for <strong>one system at a time</strong>. Check all services and connections before changing another.</li>
-<li>If anything fails, stop and contact support. <strong>Don't rebuild keys, create accounts, restart services or weaken security to clear an error.</strong></li>
+<li>Store the root password in a vault and manage passwords through Aria Suite Lifecycle (KB 92245).</li>
+<li>If the root password is lost, Broadcom's guide documents a reset through the GRUB boot menu from the vCenter console
+   ("How do I reset the root password").</li>
+<li>Limit SSH to administrators who need it.</li>
+<li>Open only the <a href="../../architecture/ports/">documented ports</a>; the cluster ports are needed only between appliances.</li>
+<li>Turn on FIPS with <code>vracli security fips</code> if your policy requires it.</li>
+<li>Review Organization Owner and administrator role holders regularly.</li>
 </ol>
-<p>For the VAMI (port 5480), restrict access to the management network at the firewall level — VAMI does not natively support IP-based access control.</p>
 <hr />
-<h2 id="kubernetes-security">Kubernetes Security<a class="headerlink" href="#kubernetes-security" title="Permanent link">&para;</a></h2>
-<p>The embedded Kubernetes cluster should not be accessible outside the appliance:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Verify kubectl is only usable from within the appliance (localhost)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>kubectl<span class="w"> </span>config<span class="w"> </span>view<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"server:"</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Should show: server: https://127.0.0.1:&lt;port&gt;</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>server: https://127.0.0.1:6443
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>error: unable to read client-key /root/.kube/config for user "kubernetes-admin": permission denied</code></td>
-<td>Ensure the kubeconfig file has correct permissions with <code>chmod 600 ~/.kube/config</code>.</td>
-</tr>
-<tr>
-<td><code>The connection to the server 127.0.0.1:6443 was refused - did you mean to run "minikube start"?</code></td>
-<td>Verify the Kubernetes API server is running on the appliance with <code>kubectl cluster-info</code> or restart the service.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Do not expose the Kubernetes API port externally. All management is done via <code>kubectl</code> on the appliance SSH session or via the Aria Automation REST API.</p>
-<hr />
-<h2 id="network-firewall-rules">Network Firewall Rules<a class="headerlink" href="#network-firewall-rules" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Source</th>
-<th>Destination</th>
-<th>Port</th>
-<th>Protocol</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Admin workstations</td>
-<td>vra-prod-*</td>
-<td>443</td>
-<td>TCP</td>
-<td>Web UI and API</td>
-</tr>
-<tr>
-<td>Admin workstations</td>
-<td>vra-prod-*</td>
-<td>5480</td>
-<td>TCP</td>
-<td>VAMI (restrict to admins only)</td>
-</tr>
-<tr>
-<td>Admin workstations</td>
-<td>vra-prod-*</td>
-<td>22</td>
-<td>TCP</td>
-<td>SSH</td>
-</tr>
-<tr>
-<td>vra-prod-*</td>
-<td>vCenter</td>
-<td>443</td>
-<td>TCP</td>
-<td>vSphere cloud account</td>
-</tr>
-<tr>
-<td>vra-prod-*</td>
-<td>NSX Manager</td>
-<td>443</td>
-<td>TCP</td>
-<td>NSX cloud account</td>
-</tr>
-<tr>
-<td>vra-prod-*</td>
-<td>VIDM</td>
-<td>443</td>
-<td>TCP</td>
-<td>SSO</td>
-</tr>
-<tr>
-<td>vra-prod-*</td>
-<td>SMTP relay</td>
-<td>25/587</td>
-<td>TCP</td>
-<td>Notifications</td>
-</tr>
-<tr>
-<td>vra-prod-*</td>
-<td>DNS</td>
-<td>53</td>
-<td>UDP</td>
-<td>Name resolution</td>
-</tr>
-<tr>
-<td>vra-prod-*</td>
-<td>NTP</td>
-<td>123</td>
-<td>UDP</td>
-<td>Time sync</td>
-</tr>
-<tr>
-<td>vra-prod-*</td>
-<td>Code repo (GitHub/GitLab)</td>
-<td>443</td>
-<td>TCP</td>
-<td>Blueprint Git sync (if enabled)</td>
-</tr>
-</tbody>
-</table>
-<p>Block all other inbound traffic, especially direct access to internal Kubernetes ports.</p>
-<hr />
-<h2 id="audit-and-compliance">Audit and Compliance<a class="headerlink" href="#audit-and-compliance" title="Permanent link">&para;</a></h2>
-<p>Aria Automation logs all deployment requests, approval decisions, and administrative actions in the audit log.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/vra-prod-01-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># Access audit events via API</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nv">TOKEN</span><span class="o">=</span>&lt;your-token&gt;
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span><span class="s2">"https://vra-prod-01.example.local/audit/api/events?size=100&amp;sort=timestamp,desc"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span>jq<span class="w"> </span><span class="s1">'.content[] | {type: .type, user: .principal, resource: .resource, time: .timestamp}'</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>{
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>  "type": "RESOURCE_ACTION",
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>  "user": "admin@example.local",
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>  "resource": "/resources/deployments/dep-a7f2c9e1-4b3d",
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>  "time": "2024-01-15T14:32:18.456Z"
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>}
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>{
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>  "type": "POLICY_UPDATE",
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>  "user": "policy-svc@example.local",
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>  "resource": "/policies/governance/pol-8d2f1a9c",
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>  "time": "2024-01-15T14:28:05.123Z"
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>}
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>{
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>  "type": "BLUEPRINT_DEPLOY",
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>  "user": "devops-team@example.local",
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>  "resource": "/blueprints/prod-web-tier/bp-3c6e2f41",
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>  "time": "2024-01-15T14:15:42.789Z"
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>}
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>{
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>  "type": "USER_LOGIN",
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>  "user": "svc-automation@example.local",
-<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a>  "resource": "/auth/sessions",
-<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a>  "time": "2024-01-15T14:02:19.234Z"
-<a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a>}
-<a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a>{
-<a id="__codelineno-5-26" name="__codelineno-5-26" href="#__codelineno-5-26"></a>  "type": "RESOURCE_DELETE",
-<a id="__codelineno-5-27" name="__codelineno-5-27" href="#__codelineno-5-27"></a>  "user": "admin@example.local",
-<a id="__codelineno-5-28" name="__codelineno-5-28" href="#__codelineno-5-28"></a>  "resource": "/resources/vms/vm-prod-db-02",
-<a id="__codelineno-5-29" name="__codelineno-5-29" href="#__codelineno-5-29"></a>  "time": "2024-01-15T13:45:33.567Z"
-<a id="__codelineno-5-30" name="__codelineno-5-30" href="#__codelineno-5-30"></a>}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-<tr>
-<td><code>jq: parse error: Cannot index string with string "content"</code></td>
-<td>Verify the API endpoint returns valid JSON and check that your TOKEN is valid by testing with <code>curl -s --cacert "$CA" -H "Authorization: Bearer $TOKEN" "https://vra-prod-01.example.local/audit/api/events?size=1"</code> first.</td>
-</tr>
-<tr>
-<td><code>401 Unauthorized</code></td>
-<td>Ensure the TOKEN variable is set correctly and has not expired; regenerate a new API token from the vRA console under Administration &gt; API Tokens.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Forward syslog to Aria Ops for Logs or SIEM for centralised audit trail:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nb">echo</span><span class="w"> </span><span class="s1">'*.* @@vrli-prod-01.example.local:514'</span><span class="w"> </span>&gt;<span class="w"> </span>/etc/rsyslog.d/vra-audit.conf
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>systemctl<span class="w"> </span>restart<span class="w"> </span>rsyslog
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>(no output — command completes silently)
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Permission denied</code></td>
-<td>Run the commands with <code>sudo</code> or as the root user.</td>
-</tr>
-<tr>
-<td><code>Failed to restart rsyslog: Unit rsyslog.service not found.</code></td>
-<td>Install rsyslog with <code>sudo apt-get install rsyslog</code> (Debian/Ubuntu) or <code>sudo yum install rsyslog</code> (RHEL/CentOS), or use the correct service name for your distribution.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="hardening-checklist">Hardening Checklist<a class="headerlink" href="#hardening-checklist" title="Permanent link">&para;</a></h2>
-<ul>
-<li>[ ] Admin password changed and stored in vault</li>
-<li>[ ] Self-signed certificate replaced with CA-signed certificate</li>
-<li>[ ] VIDM AD integration configured; AD groups mapped to Aria Automation roles</li>
-<li>[ ] Local admin account not used for day-to-day access</li>
-<li>[ ] vCenter service account follows least privilege — not using Administrator role</li>
-<li>[ ] SSH restricted to management network CIDR</li>
-<li>[ ] VAMI (port 5480) access restricted at firewall to admin team</li>
-<li>[ ] Blueprint Git content source uses a service account with read-only repository access</li>
-<li>[ ] Encrypted Property Groups used for all secrets in cloud templates — no plaintext passwords</li>
-<li>[ ] Syslog forwarding to Aria Ops for Logs or SIEM configured</li>
-<li>[ ] Aria Automation software at current patch level (verify via LCM or VAMI)</li>
-<li>[ ] Certificate expiry tracked and renewal scheduled before 30-day warning</li>
-<li>[ ] NTP configured and synchronised: <code>chronyc tracking</code> on each appliance node</li>
-</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../access-control/">Aria Automation — Access Control</a></li>
@@ -9510,7 +9110,7 @@ Hardening reference covering Default Account Hardening, Certificate Replacement,
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 21:53:26 UTC"><span class="timeago" datetime="2026-12-02T21:53:26+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 21:53:26 UTC">2026-12-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 10:42:45 UTC"><span class="timeago" datetime="2026-12-09T10:42:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 10:42:45 UTC">2026-12-09</span>
   </span>
 
     

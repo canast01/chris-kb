@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Authentication reference covering Authentication Architecture, Active Directory Integration via VIDM, API Authentication, API Service Account, Session and...">
+        <meta name="description" content="Aria Automation authentication: Workspace ONE Access, directory users and groups, and Identity & Access Management, from Broadcom's 8.18 documentation.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Aria Automation — Authentication", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/aria-automation/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Authentication reference covering Authentication Architecture, Active Directory Integration via VIDM, API Authentication, API Service Account, Session and...", "dateModified": "2026-12-02", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Aria Automation — Authentication", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/aria-automation/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Aria Automation authentication: Workspace ONE Access, directory users and groups, and Identity & Access Management, from Broadcom's 8.18 documentation.", "dateModified": "2026-12-09", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Aria Automation — Authentication - Chris KB" />
-<meta property="og:description" content="Authentication reference covering Authentication Architecture, Active Directory Integration via VIDM, API Authentication, API Service Account, Session and..." />
+<meta property="og:description" content="Aria Automation authentication: Workspace ONE Access, directory users and groups, and Identity & Access Management, from Broadcom's 8.18 documentation." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/aria-automation/security/authentication.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/aria-automation/security/authentication/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Aria Automation — Authentication - Chris KB" />
-<meta property="twitter:description" content="Authentication reference covering Authentication Architecture, Active Directory Integration via VIDM, API Authentication, API Service Account, Session and..." />
+<meta property="twitter:description" content="Aria Automation authentication: Workspace ONE Access, directory users and groups, and Identity & Access Management, from Broadcom's 8.18 documentation." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/aria-automation/security/authentication.png" />
 </head>
   
@@ -1225,7 +1225,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Aria Automation — Release Notes
+    Aria Automation — Release Notes
   
 
     
@@ -1686,54 +1686,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#authentication-architecture" class="md-nav__link">
+  <a href="#how-it-works" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Authentication Architecture
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#api-service-account" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        API Service Account
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#session-and-token-policies" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Session and Token Policies
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#certificate-trust-for-api-clients" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Certificate Trust for API Clients
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#related-reference" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Related Reference
+        How It Works
       
     </span>
   </a>
@@ -9105,196 +9061,25 @@
 
 <h1 id="aria-automation-authentication">Aria Automation — Authentication<a class="headerlink" href="#aria-automation-authentication" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Authentication reference covering Authentication Architecture, Active Directory Integration via VIDM, API Authentication, API Service Account, Session and Token Policies and 2 more sections.
+How users sign in to VMware Aria Automation 8.18: through Workspace ONE Access (VMware Identity Manager), which imports users and groups from your directory. Role assignments are managed in Identity & Access Management.
 
-*Applies to: Aria Automation 8.x*
+*Applies to: VMware Aria Automation 8.18 (8.18.0 and 8.18.1)*
 </div>
-<p><img alt="Aria Automation — Authentication" src="../../../../../../assets/virtualization-vmware-aria-automation-security-authenticatio.svg" /></p>
+
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<!-- b1-aau -->
+<p>Facts come from Broadcom's <strong>VMware Aria Automation 8.18</strong> documentation (<a href="https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-automation/vmware-aria-automation-8-18.pdf">PDF</a>). Nothing was run on a real system.</p>
+<p><img alt="Before you begin diagram: Directory (AD, LDAP), Workspace ONE Access, Aria Automation: Identity &amp; Access Management" src="kroki-generated-8f8769cd-ff94-337e-ab70-4489f54536a1.svg" /></p>
+<h2 id="how-it-works">How It Works<a class="headerlink" href="#how-it-works" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> vCenter Administrator role</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li>Aria Automation uses <strong>Workspace ONE Access</strong> to import and manage users and groups. You import an existing instance
+  or deploy a new one when installing.</li>
+<li>If Lifecycle deployed Workspace ONE Access, users and groups are managed through Lifecycle and Workspace ONE Access.</li>
+<li>Role assignments for single-tenant deployments are made on the <strong>Identity &amp; Access Management</strong> page.</li>
+<li>Avoid <code>vracli reset vidm</code>: it resets Workspace ONE Access settings and breaks the link between users and their
+  resources.</li>
 </ul>
 <hr />
-<h2 id="authentication-architecture">Authentication Architecture<a class="headerlink" href="#authentication-architecture" title="Permanent link">&para;</a></h2>
-<p>Aria Automation delegates all authentication to <strong>Workspace ONE Access (VIDM)</strong>. There is no standalone AD/LDAP connector in Aria Automation itself — VIDM acts as the identity broker between Aria Automation and Active Directory.</p>
-<p><strong>Acquire a token (AD user):</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/vra-prod-01-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">read</span><span class="w"> </span>-rsp<span class="w"> </span><span class="s1">'svc.vra@corp.local password: '</span><span class="w"> </span>PW<span class="p">;</span><span class="w"> </span><span class="nb">echo</span><span class="w">   </span><span class="c1"># typed, not saved in shell history or the command line</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nv">TOKEN</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="s2">"https://vra-prod-01.example.local/csp/gateway/am/api/login"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>--data<span class="w"> </span>@&lt;<span class="o">(</span><span class="nb">printf</span><span class="w"> </span><span class="s1">'{"username":"svc.vra@corp.local","password":"%s","domain":"corp.local"}'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$PW</span><span class="s2">"</span><span class="k">)</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.token'</span><span class="o">)</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nb">unset</span><span class="w"> </span>PW
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzdmMudnJhQGNvcnAubG9jYWwiLCJpc3MiOiJjc3AtZ2F0ZXdheSIsImV4cCI6MTcwOTMxNjgwMCwiaWF0IjoxNzA5MzAwNDAwLCJqdGkiOiI0ZjU2YTdjMi1lZTM5LTQyYzAtOWY3ZC1hYzU4ZjM5ZDJlNDMifQ.kX9mZ2pL5qR8vN3wY7jK4hB6cD9eF2gT1sU5xW8yZ0a
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-<tr>
-<td><code>jq: error (at &lt;stdin&gt;:1): Cannot index null with string "token"</code></td>
-<td>Verify credentials are correct and the CSP gateway is responding; check the actual response with <code>curl -s --cacert "$CA" ... | jq '.'</code> to see the error message.</td>
-</tr>
-<tr>
-<td><code>command not found: jq</code></td>
-<td>Install jq with <code>apt-get install jq</code> (Debian/Ubuntu) or <code>yum install jq</code> (RHEL/CentOS).</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Token validity:</strong> 8 hours by default. For long-running scripts, implement token refresh logic:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/vra-prod-01-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># Refresh token before expiry (every 7 hours)</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nb">read</span><span class="w"> </span>-rsp<span class="w"> </span><span class="s1">'svc-vra-api password: '</span><span class="w"> </span>PW<span class="p">;</span><span class="w"> </span><span class="nb">echo</span><span class="w">   </span><span class="c1"># typed, not saved in shell history or the command line</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="nv">TOKEN</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span><span class="s2">"https://vra-prod-01.example.local/csp/gateway/am/api/login"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span>--data<span class="w"> </span>@&lt;<span class="o">(</span><span class="nb">printf</span><span class="w"> </span><span class="s1">'{"username":"svc-vra-api","password":"%s","domain":"System Domain"}'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$PW</span><span class="s2">"</span><span class="k">)</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.token'</span><span class="o">)</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="nb">unset</span><span class="w"> </span>PW
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzdmMtdnJhLWFwaSIsImlhdCI6MTcwOTMxMjAwMCwiZXhwIjoxNzA5MzMzNjAwLCJpc3MiOiJodHRwczovL3ZyYS1wcm9kLTAxLmV4YW1wbGUubG9jYWwifQ.kR9mN2pQxL8vZ5jW3tY6aB4cD7eF9gH0iJ1kL2mN3oP
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-<tr>
-<td><code>jq: parse error: Cannot index string with string "token"</code></td>
-<td>Verify the API response is valid JSON and the login credentials are correct; check vRA gateway logs with <code>tail -f /var/log/vra/gateway.log</code>.</td>
-</tr>
-<tr>
-<td><code>command not found: jq</code></td>
-<td>Install jq with <code>apt-get install jq</code> (Debian/Ubuntu) or <code>yum install jq</code> (RHEL/CentOS).</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="api-service-account">API Service Account<a class="headerlink" href="#api-service-account" title="Permanent link">&para;</a></h2>
-<p>Create a dedicated local account for API access rather than using the platform <code>admin</code> account:</p>
-<ol>
-<li>Log in to VIDM with admin credentials</li>
-<li><strong>VIDM console → Users &amp; Groups → Users → Add User</strong></li>
-<li>Create user <code>svc-vra-api</code> in the <strong>System Domain</strong></li>
-<li>Set a strong password; store in enterprise vault</li>
-<li>Assign the minimum required Aria Automation role in <strong>Identity &amp; Access Management → Aria Automation → Role Assignments</strong></li>
-</ol>
-<hr />
-<h2 id="session-and-token-policies">Session and Token Policies<a class="headerlink" href="#session-and-token-policies" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Setting</th>
-<th>Default</th>
-<th>Configuration</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>API token lifetime</td>
-<td>8 hours</td>
-<td>VIDM console → Identity &amp; Access Management → Policies</td>
-</tr>
-<tr>
-<td>UI session timeout</td>
-<td>8 hours</td>
-<td>VIDM console → Policies → Session Policies</td>
-</tr>
-<tr>
-<td>AD group sync interval</td>
-<td>60 minutes</td>
-<td>VIDM → Directories → edit directory</td>
-</tr>
-<tr>
-<td>MFA enforcement</td>
-<td>Via VIDM access policies</td>
-<td>VIDM console → Policies → Access Policies → add MFA step</td>
-</tr>
-<tr>
-<td>Failed login lockout</td>
-<td>5 attempts (VIDM default)</td>
-<td>VIDM console → Policies → Password Policies</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="certificate-trust-for-api-clients">Certificate Trust for API Clients<a class="headerlink" href="#certificate-trust-for-api-clients" title="Permanent link">&para;</a></h2>
-<p>Aria Automation uses TLS for all API endpoints. Clients must trust the CA that signed the Aria Automation certificate:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Add Aria Automation CA to the OS trust store on a Linux client</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>cp<span class="w"> </span>internal-ca.pem<span class="w"> </span>/usr/local/share/ca-certificates/internal-ca.crt
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>update-ca-certificates<span class="w">   </span><span class="c1"># Debian/Ubuntu</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Python clients</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>import<span class="w"> </span>requests
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>requests.get<span class="o">(</span><span class="s2">"https://vra-prod-01.example.local/iaas/api/zones"</span>,
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">             </span><span class="nv">headers</span><span class="o">={</span><span class="s2">"Authorization"</span>:<span class="w"> </span>f<span class="s2">"Bearer {token}"</span><span class="o">}</span>,
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">             </span><span class="nv">verify</span><span class="o">=</span><span class="s2">"/etc/ssl/certs/ca-certificates.crt"</span><span class="o">)</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>cp: cannot stat 'internal-ca.pem': No such file or directory
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>(Assuming file exists, cp completes silently)
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>Updating certificates in /etc/ssl/certs...
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>rehash: warning: skipping ca-certificates.crt, it is not a certificate or crl
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>Processing triggers for ca-certificates (20230311) ...
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>update-ca-certificates: 1 added, 0 removed; 0 removed unlisted.
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>(Python script runs silently if successful; returns HTTP 200 response with zone data)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>cp: cannot stat 'internal-ca.pem': No such file or directory</code></td>
-<td>Verify the CA certificate file path is correct and exists in the current working directory, or provide the full absolute path.</td>
-</tr>
-<tr>
-<td><code>requests.exceptions.SSLError: [SSL: CERTIFICATE_VERIFY_FAILED]</code></td>
-<td>Run <code>update-ca-certificates</code> with sudo and ensure the certificate was copied to <code>/usr/local/share/ca-certificates/</code> with a <code>.crt</code> extension before updating.</td>
-</tr>
-<tr>
-<td><code>requests.exceptions.ConnectionError: HTTPSConnectionPool(host='vra-prod-01.example.local')</code></td>
-<td>Verify the Aria Automation hostname resolves correctly and is reachable from the client, and confirm the token has not expired.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="related-reference">Related Reference<a class="headerlink" href="#related-reference" title="Permanent link">&para;</a></h2>
-<ul>
-<li><a href="../../../../../../security/ldap-integration/">Standard LDAP Integration</a> — field reference, service account standards, TLS requirements, and connectivity testing</li>
-<li><a href="../../../../../../security/saml-configuration/">Standard SAML Configuration</a> — SP/IdP setup, Azure AD and Okta steps, attribute mapping, and security requirements</li>
-</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../access-control/">Aria Automation — Access Control</a></li>
@@ -9322,7 +9107,7 @@ Authentication reference covering Authentication Architecture, Active Directory 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 11:12:53 UTC"><span class="timeago" datetime="2026-12-02T11:12:53+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 11:12:53 UTC">2026-12-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 10:42:45 UTC"><span class="timeago" datetime="2026-12-09T10:42:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 10:42:45 UTC">2026-12-09</span>
   </span>
 
     

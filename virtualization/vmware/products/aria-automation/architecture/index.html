@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Kubernetes-based microservices platform for infrastructure self-service automation. Cloud templates (YAML IaC) define resources declaratively; Aria...">
+        <meta name="description" content="Aria Automation architecture: appliances, services, identity, Lifecycle and load balancers, from Broadcom's 8.18 documentation.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Aria Automation — Architecture", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/aria-automation/architecture/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Kubernetes-based microservices platform for infrastructure self-service automation. Cloud templates (YAML IaC) define resources declaratively; Aria...", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Aria Automation — Architecture", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/aria-automation/architecture/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Aria Automation architecture: appliances, services, identity, Lifecycle and load balancers, from Broadcom's 8.18 documentation.", "dateModified": "2026-12-09", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Aria Automation — Architecture - Chris KB" />
-<meta property="og:description" content="Kubernetes-based microservices platform for infrastructure self-service automation. Cloud templates (YAML IaC) define resources declaratively; Aria..." />
+<meta property="og:description" content="Aria Automation architecture: appliances, services, identity, Lifecycle and load balancers, from Broadcom's 8.18 documentation." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/aria-automation/architecture/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/aria-automation/architecture/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Aria Automation — Architecture - Chris KB" />
-<meta property="twitter:description" content="Kubernetes-based microservices platform for infrastructure self-service automation. Cloud templates (YAML IaC) define resources declaratively; Aria..." />
+<meta property="twitter:description" content="Aria Automation architecture: appliances, services, identity, Lifecycle and load balancers, from Broadcom's 8.18 documentation." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/aria-automation/architecture/index.png" />
 </head>
   
@@ -1225,7 +1225,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Aria Automation — Release Notes
+    Aria Automation — Release Notes
   
 
     
@@ -1332,7 +1332,7 @@
   <span class="md-ellipsis">
     
   
-    Aria Automation — Standards
+    Aria Automation — Design Standards
   
 
     
@@ -1416,7 +1416,7 @@
   <span class="md-ellipsis">
     
   
-    Aria Automation — Ports and Network Requirements
+    Aria Automation — Ports
   
 
     
@@ -8929,7 +8929,7 @@
     
     <a href="../release-notes/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">VMware Aria Automation — Release Notes</span>
+      <span class="kb-topnav__title">Aria Automation — Release Notes</span>
     </a>
     
 
@@ -8940,7 +8940,7 @@
 
     
     <a href="design-standards/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">Aria Automation — Standards</span>
+      <span class="kb-topnav__title">Aria Automation — Design Standards</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8981,38 +8981,21 @@
 
 <h1 id="aria-automation-architecture">Aria Automation — Architecture<a class="headerlink" href="#aria-automation-architecture" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Kubernetes-based microservices platform for infrastructure self-service automation. Cloud templates (YAML IaC) define resources declaratively; Aria Automation resolves placement and orchestrates provisioning across vSphere, NSX, and public cloud.
+How VMware Aria Automation is built: one or three appliances running services on Kubernetes, with Workspace ONE Access (VMware Identity Manager) for identity and Aria Suite Lifecycle for installation and upgrades.
 
-*Applies to: Aria Automation 8.x*
+*Applies to: VMware Aria Automation 8.18 (8.18.0 and 8.18.1)*
 </div>
 
-<p><img alt="Aria Automation — Architecture — Diagram" src="../../../../../assets/virtualization-vmware-aria-automation-architecture-diagram.svg" />
-<img alt="Aria Automation Architecture" src="../../../../../assets/aria-automation-architecture-overview.svg" /></p>
-<div class="kb-grid kb-grid-3">
-<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>How it works, integrations, and design standards.</span></a>
-<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>Integration with vCenter, NSX, cloud providers, and external tools.</span></a>
-<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Sizing guidelines, HA design, and configuration best practices.</span></a>
-</div>
-
-<h2 id="deployment-models">Deployment Models<a class="headerlink" href="#deployment-models" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Model</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>SaaS (Cloud)</td>
-<td>VMware-hosted; no infrastructure to manage; connected via cloud extensibility proxy</td>
-</tr>
-<tr>
-<td>On-Premises</td>
-<td>1 or 3 appliance cluster; self-managed; supports air-gap environments</td>
-</tr>
-</tbody>
-</table>
+<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
+<!-- b1-aau -->
+<p>Facts come from Broadcom's <strong>VMware Aria Automation 8.18</strong> documentation (<a href="https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-automation/vmware-aria-automation-8-18.pdf">PDF</a>). Nothing was run on a real system.</p>
+<p><img alt="Overview diagram: Users, Load balancer VIP (clustered only), Aria Automation appliances (1 or 3), Workspace ONE Access, Aria Suite Lifecycle" src="kroki-generated-e22ec9a1-8165-3cea-ae37-b9bf51235a4a.svg" /></p>
+<ul>
+<li><a href="how-it-works/">How It Works</a>: services and objects</li>
+<li><a href="design-standards/">Design Standards</a>: sizing, small and large deployments, network ranges</li>
+<li><a href="ports/">Ports</a>: Broadcom's port table</li>
+<li><a href="integrations/">Integrations</a>: cloud accounts, identity, logs and Orchestrator</li>
+</ul>
 
 
 
@@ -9035,7 +9018,7 @@ Kubernetes-based microservices platform for infrastructure self-service automati
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 10:42:45 UTC"><span class="timeago" datetime="2026-12-09T10:42:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 10:42:45 UTC">2026-12-09</span>
   </span>
 
     
@@ -9072,7 +9055,7 @@ Kubernetes-based microservices platform for infrastructure self-service automati
     
     <a href="../release-notes/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">VMware Aria Automation — Release Notes</span>
+      <span class="kb-topnav__title">Aria Automation — Release Notes</span>
     </a>
     
 
@@ -9083,7 +9066,7 @@ Kubernetes-based microservices platform for infrastructure self-service automati
 
     
     <a href="design-standards/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">Aria Automation — Standards</span>
+      <span class="kb-topnav__title">Aria Automation — Design Standards</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -9092,7 +9075,7 @@ Kubernetes-based microservices platform for infrastructure self-service automati
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../release-notes/" class="kb-mobile-nav__btn" title="Previous: VMware Aria Automation — Release Notes">
+    <a href="../release-notes/" class="kb-mobile-nav__btn" title="Previous: Aria Automation — Release Notes">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -9102,7 +9085,7 @@ Kubernetes-based microservices platform for infrastructure self-service automati
     </a>
 
     
-    <a href="design-standards/" class="kb-mobile-nav__btn" title="Next: Aria Automation — Standards">
+    <a href="design-standards/" class="kb-mobile-nav__btn" title="Next: Aria Automation — Design Standards">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -9130,7 +9113,7 @@ Kubernetes-based microservices platform for infrastructure self-service automati
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../release-notes/" class="md-footer__link md-footer__link--prev" aria-label="Previous: VMware Aria Automation — Release Notes">
+          <a href="../release-notes/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Aria Automation — Release Notes">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -9140,20 +9123,20 @@ Kubernetes-based microservices platform for infrastructure self-service automati
                 Previous
               </span>
               <div class="md-ellipsis">
-                VMware Aria Automation — Release Notes
+                Aria Automation — Release Notes
               </div>
             </div>
           </a>
         
         
           
-          <a href="design-standards/" class="md-footer__link md-footer__link--next" aria-label="Next: Aria Automation — Standards">
+          <a href="design-standards/" class="md-footer__link md-footer__link--next" aria-label="Next: Aria Automation — Design Standards">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Aria Automation — Standards
+                Aria Automation — Design Standards
               </div>
             </div>
             <div class="md-footer__button md-icon">

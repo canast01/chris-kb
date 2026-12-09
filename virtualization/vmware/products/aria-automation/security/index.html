@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Aria Automation hardening — RBAC configuration, endpoint credentials, certificate management, and audit logging.">
+        <meta name="description" content="Aria Automation security overview: identity, roles, certificates, FIPS and root account, from Broadcom's 8.18 documentation.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Aria Automation — Security", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/aria-automation/security/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Aria Automation hardening — RBAC configuration, endpoint credentials, certificate management, and audit logging.", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Aria Automation — Security", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/aria-automation/security/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Aria Automation security overview: identity, roles, certificates, FIPS and root account, from Broadcom's 8.18 documentation.", "dateModified": "2026-12-09", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Aria Automation — Security - Chris KB" />
-<meta property="og:description" content="Aria Automation hardening — RBAC configuration, endpoint credentials, certificate management, and audit logging." />
+<meta property="og:description" content="Aria Automation security overview: identity, roles, certificates, FIPS and root account, from Broadcom's 8.18 documentation." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/aria-automation/security/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/aria-automation/security/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Aria Automation — Security - Chris KB" />
-<meta property="twitter:description" content="Aria Automation hardening — RBAC configuration, endpoint credentials, certificate management, and audit logging." />
+<meta property="twitter:description" content="Aria Automation security overview: identity, roles, certificates, FIPS and root account, from Broadcom's 8.18 documentation." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/aria-automation/security/index.png" />
 </head>
   
@@ -1225,7 +1225,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Aria Automation — Release Notes
+    Aria Automation — Release Notes
   
 
     
@@ -8929,7 +8929,7 @@
     
     <a href="../operations/scripts/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Aria Automation — Scripts Reference</span>
+      <span class="kb-topnav__title">Aria Automation — Scripts</span>
     </a>
     
 
@@ -8981,34 +8981,23 @@
 
 <h1 id="aria-automation-security">Aria Automation — Security<a class="headerlink" href="#aria-automation-security" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Aria Automation hardening — RBAC configuration, endpoint credentials, certificate management, and audit logging.
+Security for VMware Aria Automation 8.18: identity through Workspace ONE Access, organization, service and project roles, certificates managed with Aria Suite Lifecycle and vracli, FIPS, and protecting the root account.
 
-*Applies to: Aria Automation 8.x*
+*Applies to: VMware Aria Automation 8.18 (8.18.0 and 8.18.1)*
 </div>
 
-<div class="kb-grid kb-grid-3">
-
-<a class="kb-card" href="authentication/">
-  <strong>Authentication</strong>
-  <span>SSO, Workspace ONE Access, and identity sources.</span>
-</a>
-
-<a class="kb-card" href="access-control/">
-  <strong>Access Control</strong>
-  <span>Project-based RBAC, roles, and least privilege access.</span>
-</a>
-
-<a class="kb-card" href="encryption/">
-  <strong>Encryption</strong>
-  <span>TLS certificates, secrets management, and Vault integration.</span>
-</a>
-
-<a class="kb-card" href="hardening/">
-  <strong>Hardening</strong>
-  <span>Security baselines and compliance configuration.</span>
-</a>
-
-</div>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<!-- b1-aau -->
+<p>Facts come from Broadcom's <strong>VMware Aria Automation 8.18</strong> documentation (<a href="https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-automation/vmware-aria-automation-8-18.pdf">PDF</a>). Nothing was run on a real system. Aria Automation holds credentials for every cloud account it manages, so protect administrator roles
+carefully.</p>
+<p><img alt="Before you begin diagram: Users, Workspace ONE Access, Organization, service and project roles, Aria Automation, Lifecycle, Certificates, passwords" src="kroki-generated-db324c95-b92d-380b-b3f4-8b0c5fa42ce1.svg" /></p>
+<h2 id="pages">Pages<a class="headerlink" href="#pages" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="authentication/">Authentication</a>: Workspace ONE Access</li>
+<li><a href="access-control/">Access Control</a>: roles</li>
+<li><a href="encryption/">Encryption</a>: certificates and FIPS</li>
+<li><a href="hardening/">Hardening</a>: root account, SSH and network</li>
+</ul>
 
 
 
@@ -9031,7 +9020,7 @@ Aria Automation hardening — RBAC configuration, endpoint credentials, certific
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 10:42:45 UTC"><span class="timeago" datetime="2026-12-09T10:42:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 10:42:45 UTC">2026-12-09</span>
   </span>
 
     
@@ -9068,7 +9057,7 @@ Aria Automation hardening — RBAC configuration, endpoint credentials, certific
     
     <a href="../operations/scripts/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Aria Automation — Scripts Reference</span>
+      <span class="kb-topnav__title">Aria Automation — Scripts</span>
     </a>
     
 
@@ -9088,7 +9077,7 @@ Aria Automation hardening — RBAC configuration, endpoint credentials, certific
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../operations/scripts/" class="kb-mobile-nav__btn" title="Previous: Aria Automation — Scripts Reference">
+    <a href="../operations/scripts/" class="kb-mobile-nav__btn" title="Previous: Aria Automation — Scripts">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -9126,7 +9115,7 @@ Aria Automation hardening — RBAC configuration, endpoint credentials, certific
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../operations/scripts/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Aria Automation — Scripts Reference">
+          <a href="../operations/scripts/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Aria Automation — Scripts">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -9136,7 +9125,7 @@ Aria Automation hardening — RBAC configuration, endpoint credentials, certific
                 Previous
               </span>
               <div class="md-ellipsis">
-                Aria Automation — Scripts Reference
+                Aria Automation — Scripts
               </div>
             </div>
           </a>
