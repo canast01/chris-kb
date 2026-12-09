@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Recommended reading order for Dell VPLEX. Follow these stages in order to build a complete mental model before working with it in production.">
+        <meta name="description" content="Dell VPLEX learning path: architecture, deployment, operations, security and troubleshooting pages in order, based on Dell's GeoSynchrony 6.2 SP2 CLI guide and release notes.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell VPLEX — Learning Path", "url": "https://chrisanastasiadis.com/storage/products/dell/vplex/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Recommended reading order for Dell VPLEX. Follow these stages in order to build a complete mental model before working with it in production.", "dateModified": "2026-07-13", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell VPLEX — Learning Path", "url": "https://chrisanastasiadis.com/storage/products/dell/vplex/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Dell VPLEX learning path: architecture, deployment, operations, security and troubleshooting pages in order, based on Dell's GeoSynchrony 6.2 SP2 CLI guide and release notes.", "dateModified": "2026-12-09", "datePublished": "2026-06-13"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Dell VPLEX — Learning Path - Chris KB" />
-<meta property="og:description" content="Recommended reading order for Dell VPLEX. Follow these stages in order to build a complete mental model before working with it in production." />
+<meta property="og:description" content="Dell VPLEX learning path: architecture, deployment, operations, security and troubleshooting pages in order, based on Dell's GeoSynchrony 6.2 SP2 CLI guide and release notes." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/vplex/learning-path/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/vplex/learning-path/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Dell VPLEX — Learning Path - Chris KB" />
-<meta property="twitter:description" content="Recommended reading order for Dell VPLEX. Follow these stages in order to build a complete mental model before working with it in production." />
+<meta property="twitter:description" content="Dell VPLEX learning path: architecture, deployment, operations, security and troubleshooting pages in order, based on Dell's GeoSynchrony 6.2 SP2 CLI guide and release notes." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/vplex/learning-path/index.png" />
 </head>
   
@@ -8773,53 +8773,54 @@
 
 <h1 id="dell-vplex-learning-path">Dell VPLEX — Learning Path<a class="headerlink" href="#dell-vplex-learning-path" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Recommended reading order for Dell VPLEX. Follow these stages in order to build a complete mental model before working with it in production.
+Recommended reading order for Dell VPLEX, from how it works to troubleshooting. The pages use Dell's GeoSynchrony 6.2 SP2 CLI guide and release notes; read them in order before working on a production system.
 
 *Applies to: VPLEX*
 </div>
 
-<p><img alt="Dell VPLEX — Learning Path diagram: Architecture, Deploy, Operations, Security, Troubleshoot" src="kroki-generated-3070ed01-b8fb-39d5-add4-fc104417d747.svg" /></p>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<p>The pages below were rewritten from Dell's <strong>VPLEX GeoSynchrony 6.2 SP2 CLI Reference Guide</strong> (6.2.2, Rev. A00,
+April 2026) and the <strong>6.2 SP2 P1 release notes</strong>. Practise on a lab system, not production.</p>
+<p><img alt="Before you begin diagram: 1. Architecture, 2. Deployment, 3. Operations, 4. Security, 5. Troubleshooting" src="kroki-generated-1ff413f5-0d2c-34f9-8cfd-c80bacb9fada.svg" /></p>
 <h2 id="stage-1-architecture">Stage 1 — Architecture<a class="headerlink" href="#stage-1-architecture" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Understand how VPLEX federates storage from multiple arrays into distributed volumes that hosts access concurrently from two sites.</p>
-<p><strong>Read in this order</strong>:
-- <a href="../architecture/how-it-works/">How It Works</a> — VPLEX cluster architecture (VS2, VS6), distributed volumes and virtual volumes, WAN link (inter-cluster communication), cache coherency protocol between sites, VPLEX Metro (concurrent access) vs VPLEX Geo (non-concurrent), and witness appliance role in split-brain resolution.
-- <a href="../architecture/design-standards/">Design Standards</a> — Distributed volume design (which back-end arrays to federate), WAN latency and bandwidth requirements for Metro, cache size planning, consistency group membership for VPLEX Metro, and witness placement.
-- <a href="../architecture/integrations/">Integrations</a> — PowerMax, PowerStore, and Unity back-end storage connectivity, VMware vSphere Metro Storage Cluster (vMSC) for HA across sites, Site Recovery Manager for orchestrated failover, and VPLEX management (Management Server) REST API.</p>
-<p><strong>Why first</strong>: VPLEX's cache coherency model and the role of the witness are unique. Without understanding them, split-brain scenarios during a site outage cause data integrity failures.</p>
-<hr />
+<p><strong>Goal:</strong> understand how VPLEX turns back-end LUNs into virtual volumes, and how a Metro behaves when the clusters
+lose contact.</p>
+<ul>
+<li><a href="../architecture/how-it-works/">How It Works</a> — Local and Metro, the object hierarchy, write-through cache,
+  detach rules and Cluster Witness</li>
+<li><a href="../architecture/design-standards/">Design Standards</a> — naming, storage views, zoning and Metro requirements</li>
+<li><a href="../architecture/integrations/">Integrations</a> — back-end arrays, hosts and vSphere, RecoverPoint, notifications</li>
+<li><a href="../architecture/ports/">Ports</a> — what's confirmed and what to check in the Security Configuration Guide</li>
+</ul>
+<p><strong>Why first:</strong> in a Metro, choosing the wrong winning cluster after a link outage discards the other cluster's
+writes. You need the model before you touch the system.</p>
 <h2 id="stage-2-deployment">Stage 2 — Deployment<a class="headerlink" href="#stage-2-deployment" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Deploy VPLEX clusters at both sites, federate back-end storage, create distributed volumes, and present them to host clusters.</p>
-<p><strong>Read</strong>:
-- <a href="../deploy/">Deploy</a> — Management Server configuration, back-end storage discovery and claim, virtual volume creation from storage views, distributed device creation across clusters, host view (initiator group, port group, storage view) configuration, and WAN link setup.
-- <a href="../operations/install-upgrade/">Install &amp; Upgrade</a> — VPLEX GeoSynchrony software upgrades (non-disruptive rolling procedure), hardware component replacement, and post-upgrade distributed volume health validation.</p>
-<p><strong>Why second</strong>: Back-end storage visibility and distributed device composition decisions are permanent post-creation. Adding new back-end arrays post-deploy requires careful migration planning.</p>
-<hr />
+<ul>
+<li><a href="../deploy/">Deploy</a> — EZ-Setup, claiming storage, building volumes and storage views</li>
+<li><a href="../operations/install-upgrade/">Install and Upgrade</a> — supported versions and non-disruptive upgrades</li>
+</ul>
 <h2 id="stage-3-operations">Stage 3 — Operations<a class="headerlink" href="#stage-3-operations" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Monitor distributed volume consistency, manage site mobility, and execute Metro failover when a site goes offline.</p>
-<p><strong>Read in this order</strong>:
-- <a href="../operations/health-checks/">Health Checks</a> — run the routine first on every shift; covers distributed device sync state, WAN link status and throughput, cache hit ratio at both clusters, witness connectivity, and back-end array health.
-- <a href="../operations/cli-reference/">CLI Reference</a> — VPLEX CLI (Management Server shell) commands for distributed device, consistency group, storage view, and WAN link management; and Management Server REST API.
-- <a href="../operations/procedures/">Procedures</a> — Planned site migration (move distributed volume to one cluster), Metro failover and failback, consistency group suspend and resume, adding new initiators to storage views, and back-end volume expansion.
-- <a href="../operations/backup-restore/">Backup &amp; Restore</a> — Snapshot from the back-end array (PowerMax SnapVX) on VPLEX-fronted volumes, and RecoverPoint for VPLEX (RPfVPLEX) integration for journal-based CDP.
-- <a href="../operations/scripts/">Scripts</a> — Automation: distributed device health monitoring, WAN link latency alerting, and storage view audit reporting via REST API.</p>
-<p><strong>Why third</strong>: VPLEX Metro failover requires understanding which cluster wins I/O ownership post-split. Operators who skip this can cause data corruption during an unplanned site event.</p>
-<hr />
+<ul>
+<li><a href="../operations/cli-reference/">CLI Reference</a> — logging in, the context tree and the main commands</li>
+<li><a href="../operations/health-checks/">Health Checks</a> — the daily routine</li>
+<li><a href="../operations/procedures/">Procedures</a> — consistency groups, link-outage recovery, provisioning and migration</li>
+<li><a href="../operations/backup-restore/">Backup and Restore</a> — meta-volume backups and recovery checks</li>
+<li><a href="../operations/scripts/">Scripts</a> — repeatable checks with <code>source</code> and <code>capture</code></li>
+</ul>
 <h2 id="stage-4-security">Stage 4 — Security<a class="headerlink" href="#stage-4-security" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Restrict VPLEX management access and secure inter-cluster communication.</p>
-<p><strong>Read</strong>:
-- <a href="../security/access-control/">Access Control</a> — Management Server roles (Monitor, Architect, Operations, Superuser), storage view access restrictions, and separation of duties for Metro failover operations.
-- <a href="../security/authentication/">Authentication</a> — LDAP integration for Management Server users, certificate-based inter-cluster authentication, and management API token management.
-- <a href="../security/encryption/">Encryption</a> — WAN link encryption between VPLEX clusters, back-end array encryption co-existence with distributed volumes, and key management coordination.
-- <a href="../security/hardening/">Hardening</a> — Management Server network isolation, TLS enforcement for REST API, audit logging for storage view and distributed device changes, and witness access restriction.</p>
-<p><strong>Why fourth</strong>: VPLEX Metro failover is a critical operation. Management access controls must be validated before the platform handles production Metro workloads.</p>
-<hr />
+<ul>
+<li><a href="../security/authentication/">Authentication</a> — accounts, directory services and password policy</li>
+<li><a href="../security/access-control/">Access Control</a> — users, shell limits and storage views</li>
+<li><a href="../security/encryption/">Encryption</a> — data at rest on the arrays, certificates and the inter-cluster VPN</li>
+<li><a href="../security/hardening/">Hardening</a> — a checklist</li>
+</ul>
 <h2 id="stage-5-troubleshooting">Stage 5 — Troubleshooting<a class="headerlink" href="#stage-5-troubleshooting" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Diagnose WAN link failures, cache coherency errors, split-brain conditions, and back-end storage path issues.</p>
-<p><strong>Read</strong>:
-- <a href="../troubleshooting/common-issues/">Common Issues</a> — WAN link down causing Metro degraded mode, witness unreachable blocking automatic failover, back-end array path loss causing distributed device degradation, and storage view masking issues.
-- <a href="../troubleshooting/diagnostics/">Diagnostics</a> — Management Server log collection, distributed device state query, WAN link diagnostics, back-end array connectivity checks, and SupportAssist bundle generation.
-- <a href="../troubleshooting/escalation/">Escalation</a> — When to engage Dell support for VPLEX hardware, required Management Server log bundles, and escalation path for GeoSynchrony software defects.</p>
-<p><strong>Why last</strong>: Troubleshooting makes most sense once you know the normal operating state.</p>
+<ul>
+<li><a href="../troubleshooting/common-issues/">Common Issues</a> — symptoms and first checks</li>
+<li><a href="../troubleshooting/diagnostics/">Diagnostics</a> — read-only investigation, step by step</li>
+<li><a href="../troubleshooting/known-issues/">Known Issues</a> — from Dell's release notes</li>
+<li><a href="../troubleshooting/escalation/">Escalation</a> — working with Dell Support</li>
+</ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -8849,7 +8850,7 @@ Recommended reading order for Dell VPLEX. Follow these stages in order to build 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 07:16:32 UTC"><span class="timeago" datetime="2026-12-09T07:16:32+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 07:16:32 UTC">2026-12-09</span>
   </span>
 
     

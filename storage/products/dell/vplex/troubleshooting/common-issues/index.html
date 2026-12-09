@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Dell VPLEX common issues — path and virtual volume failures, backend LUN errors, Metro cluster connectivity problems, Witness quorum events, and...">
+        <meta name="description" content="Common Dell VPLEX problems (lost host access, suspended I/O, rebuilds, Metro link outages, director faults, back-end paths) with read-only first checks from Dell's GeoSynchrony 6.2 SP2 CLI guide.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell VPLEX — Common Issues", "url": "https://chrisanastasiadis.com/storage/products/dell/vplex/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Dell VPLEX common issues — path and virtual volume failures, backend LUN errors, Metro cluster connectivity problems, Witness quorum events, and...", "dateModified": "2026-11-30", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell VPLEX — Common Issues", "url": "https://chrisanastasiadis.com/storage/products/dell/vplex/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common Dell VPLEX problems (lost host access, suspended I/O, rebuilds, Metro link outages, director faults, back-end paths) with read-only first checks from Dell's GeoSynchrony 6.2 SP2 CLI guide.", "dateModified": "2026-12-09", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Dell VPLEX — Common Issues - Chris KB" />
-<meta property="og:description" content="Dell VPLEX common issues — path and virtual volume failures, backend LUN errors, Metro cluster connectivity problems, Witness quorum events, and..." />
+<meta property="og:description" content="Common Dell VPLEX problems (lost host access, suspended I/O, rebuilds, Metro link outages, director faults, back-end paths) with read-only first checks from Dell's GeoSynchrony 6.2 SP2 CLI guide." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/vplex/troubleshooting/common-issues.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/vplex/troubleshooting/common-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Dell VPLEX — Common Issues - Chris KB" />
-<meta property="twitter:description" content="Dell VPLEX common issues — path and virtual volume failures, backend LUN errors, Metro cluster connectivity problems, Witness quorum events, and..." />
+<meta property="twitter:description" content="Common Dell VPLEX problems (lost host access, suspended I/O, rebuilds, Metro link outages, director faults, back-end paths) with read-only first checks from Dell's GeoSynchrony 6.2 SP2 CLI guide." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/vplex/troubleshooting/common-issues.png" />
 </head>
   
@@ -3279,17 +3279,6 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#diagnostic-flow" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Diagnostic Flow
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#before-you-begin" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3320,107 +3309,13 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Issue Reference">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#host-loses-access-to-all-vplex-volumes" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Host Loses Access to All VPLEX Volumes
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#distributed-device-out-of-sync" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Distributed Device Out-of-Sync
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#io-suspended-on-consistency-group-volumes" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        I/O Suspended on Consistency Group Volumes
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#single-host-loses-access-to-one-or-more-volumes" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Single Host Loses Access to One or More Volumes
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#director-shows-major-failure-in-health-indications" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Director Shows major-failure in Health Indications
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#witness-not-reachable-from-one-cluster" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Witness Not Reachable from One Cluster
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#health-check-full-reports-warnings" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        health-check --full Reports Warnings
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#recoverpoint-cli-commands-hang" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        RecoverPoint CLI Commands Hang
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
       
         <li class="md-nav__item">
-  <a href="#common-issues-quick-reference" class="md-nav__link">
+  <a href="#what-not-to-do" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Common Issues — Quick Reference
+        What Not to Do
       
     </span>
   </a>
@@ -9108,849 +9003,118 @@
 
 <h1 id="dell-vplex-common-issues">Dell VPLEX — Common Issues<a class="headerlink" href="#dell-vplex-common-issues" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Dell VPLEX common issues — path and virtual volume failures, backend LUN errors, Metro cluster connectivity problems, Witness quorum events, and authentication failures. Symptom-to-resolution quick reference with diagnostic steps and escalation path.
+Common Dell VPLEX problems and where to start for each, using read-only commands from Dell's GeoSynchrony 6.2 SP2 CLI guide. Fixes that change the configuration belong in an approved change, and Metro link-outage recovery follows the documented choose-winner and resume-at-loser steps.
 
 *Applies to: VPLEX*
 </div>
+
 <p><img alt="Dell VPLEX — Common Issues" src="../../../../../../assets/storage-dell-vplex-troubleshooting-common-issues.svg" /></p>
-<p><img alt="Dell VPLEX — Common Issues diagram: Diagnostic Flow, Incident Triage, Issue Reference, Common Issues — Quick Reference, Verify resolution" src="kroki-generated-52ba996a-d23e-3e8c-88fd-0880f9da9cf4.svg" /></p>
-<h2 id="diagnostic-flow">Diagnostic Flow<a class="headerlink" href="#diagnostic-flow" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
-</div>
-<hr />
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
-</ul>
-<hr />
+<p>Commands come from Dell's <strong>VPLEX GeoSynchrony 6.2 SP2 CLI Reference Guide</strong> (6.2.2, Rev. A00, April 2026). They
+weren't run on a real system. The checks below only show information; for the full sequence see
+<a href="../diagnostics/">Diagnostics</a>.</p>
+<div class="admonition danger">
+<p class="admonition-title">Don't guess in a Metro</p>
+<p>During a link outage, choosing the wrong winning cluster discards the writes made at the other cluster. Use the
+documented steps in <a href="../../operations/procedures/#metro-inter-cluster-link-outage">Procedures</a>, and open a Dell
+case if you aren't sure.</p>
+</div>
 <h2 id="incident-triage">Incident Triage<a class="headerlink" href="#incident-triage" title="Permanent link">&para;</a></h2>
-<p>When hosts report I/O suspension, a distributed device is out-of-sync, or a director is unreachable, work through this sequence first.</p>
-<p><img alt="Incident Triage diagram: Host I/O issue / Alert received, ll /clusters//health-indications/ Cluster non-ok?, ll /clusters//cluster-witness/ Witness unreachable?" src="kroki-generated-494d34e5-803e-38f4-bac8-e8a95f3d4461.svg" /></p>
-<ul>
-<li>[ ] Run <code>ll /clusters/*/health-indications/</code> immediately — identify which cluster has entered a non-ok health state and note when the state change occurred</li>
-<li>[ ] Check distributed device sync state: <code>ll /distributed-storage/distributed-devices/*/health-indications/</code> — an <code>out-of-sync</code> device means one leg of the distributed device is not being written to; identify which cluster leg is affected</li>
-<li>[ ] Check Witness status for Metro deployments: <code>ll /clusters/*/cluster-witness/</code> — if Witness is unreachable from one cluster and the ICL is also interrupted, VPLEX suspends I/O on consistency groups to preserve write-order consistency</li>
-<li>[ ] Check director health: <code>ll /engines/*/directors/*/hardware/</code> — a director in a faulted state reduces redundancy and may cause host path failures</li>
-<li>[ ] Verify ICL connectivity between Metro clusters — an ICL interruption is the most common cause of distributed device out-of-sync events; check the WAN or dark fibre connection between sites</li>
-<li>[ ] Check consistency group state: <code>ll /distributed-storage/consistency-groups/</code> — identify any groups that have suspended I/O and determine the cause before resuming</li>
-<li>[ ] Verify storage views are intact: <code>ll /clusters/*/exports/storage-views/</code> — a missing or corrupted storage view can cause a specific host to lose access to its volumes</li>
-<li>[ ] Run <code>health-check --full</code> to get a system-wide view of all faults; use this output when opening a Dell Support case</li>
-</ul>
-<table>
-<thead>
-<tr>
-<th>Question</th>
-<th>Answer</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Which cluster shows non-ok health-state?</td>
-<td></td>
-</tr>
-<tr>
-<td>Which distributed devices are out-of-sync?</td>
-<td></td>
-</tr>
-<tr>
-<td>Is the Witness connected and reachable from both clusters?</td>
-<td></td>
-</tr>
-<tr>
-<td>Is the ICL between Metro clusters up?</td>
-<td></td>
-</tr>
-<tr>
-<td>Which directors or director components are faulted?</td>
-<td></td>
-</tr>
-<tr>
-<td>When did the issue start?</td>
-<td></td>
-</tr>
-<tr>
-<td>What changed recently?</td>
-<td></td>
-</tr>
-</tbody>
-</table>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>VPlexcli:/&gt; health-check
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>VPlexcli:/&gt; cluster status
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>VPlexcli:/&gt; consistency-group summary
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>VPlexcli:/&gt; rebuild status
+</code></pre></div>
 <h2 id="issue-reference">Issue Reference<a class="headerlink" href="#issue-reference" title="Permanent link">&para;</a></h2>
-<h3 id="host-loses-access-to-all-vplex-volumes">Host Loses Access to All VPLEX Volumes<a class="headerlink" href="#host-loses-access-to-all-vplex-volumes" title="Permanent link">&para;</a></h3>
-<p><strong>Likely causes:</strong>
-- Both directors in a pair have failed (director pair failure)
-- Storage view was deleted or its front-end ports were removed
-- All FC zones between the host and VPLEX front-end ports have been disrupted (fabric issue)</p>
-<p><strong>Diagnostic steps:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Check director health on the cluster serving this host</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /engines/*/directors/*/hardware/"</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Check that the storage view exists and contains the expected volumes and ports</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /clusters/cluster-1/exports/storage-views/&lt;view_name&gt;/"</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Confirm the host initiator is registered</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /clusters/cluster-1/exports/initiator-ports/"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>/engines/VPLEX-01/directors/director-1/hardware/
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>  Name                          Status      Temperature  Power
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>  -------                       ---------   -----------  -----
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>  director-1-cm                 OK          38°C         OK
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>  director-1-dm-a               OK          42°C         OK
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>  director-1-dm-b               OK          41°C         OK
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>  director-1-sp-a               OK          Normal       OK
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>  director-1-sp-b               OK          Normal       OK
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>/clusters/cluster-1/exports/storage-views/sv-prod-db-01/
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>  Name                          Volumes     Ports       Status
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>  -------                       ---------   ---------   ------
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>  sv-prod-db-01                 vol-001     FA-2E:0     Active
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>                                vol-002     FA-2E:1     Active
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>                                vol-003     FA-2F:0     Active
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>/clusters/cluster-1/exports/initiator-ports/
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>  Name                          WWPN                      Status    View
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>  -------                       ------------------------  --------  --------
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>  host-db-01-hba0               50:00:14:40:5a:2b:c1:01   Registered sv-prod-db-01
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>  host-db-01-hba1               50:00:14:40:5a:2b:c1:02   Registered sv-prod-db-01
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>  host-app-02-hba0              50:00:14:40:5a:2c:d2:03   Registered sv-prod-app-02
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Invalid path /clusters/cluster-1/exports/storage-views/&lt;view_name&gt;/</code></td>
-<td>Replace <code>&lt;view_name&gt;</code> with the actual storage view name (e.g., <code>sv-prod-db-01</code>).</td>
-</tr>
-<tr>
-<td><code>Error: Connection refused to VPLEX management interface</code></td>
-<td>Verify vplexcli is installed, the VPLEX cluster IP is reachable, and credentials are configured in <code>~/.vplexrc</code> or via environment variables.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>On the host:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Linux: check that FC HBAs can see any VPLEX ports</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>systool<span class="w"> </span>-c<span class="w"> </span>fc_host<span class="w"> </span>-v<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"port_state\|port_name"</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># EMC PowerPath: check path states</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>all
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># VMware ESXi: rescan and check adapter status</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>adapter<span class="w"> </span>rescan<span class="w"> </span>--all
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>nmp<span class="w"> </span>path<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"state\|transport"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Class = "fc_host"
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>  Device = "host0"
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>    port_state = "Online"
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    port_name = "50:00:09:73:00:1a:2b:4c"
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>  Device = "host1"
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    port_state = "Online"
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>    port_name = "50:00:09:73:00:1a:2b:4d"
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>  Device = "host2"
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>    port_state = "Offline"
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>    port_name = "50:00:09:73:00:1a:2b:4e"
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>Pseudo name=vplex_lun01
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a> CLARiiON ID=APM00123456789 [vplex-array-01]
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a> Logical device ID=6006048000019003a533533030313233
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a> state=enabled; policy=SymmOpt; priority=0; queued-IOs=0;
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a> ===================================
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a> host  :dev(  %),disk( %),Q-IOs(  0) state: ENABLED
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a> dmpd  :dev(  %),disk( %),Q-IOs(  0) state: ENABLED
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a> dmpd  :dev(  %),disk( %),Q-IOs(  0) state: ENABLED
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a> dmpd  :dev(  %),disk( %),Q-IOs(  0) state: DEAD
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>Rescan started for HBA vmhba2...
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>Rescan started for HBA vmhba3...
-<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>Rescan completed successfully.
-<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>
-<a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a>Name: vmhba2:C0:T0:L0
-<a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a>   State: active
-<a id="__codelineno-3-28" name="__codelineno-3-28" href="#__codelineno-3-28"></a>   Transport: fiber
-<a id="__codelineno-3-29" name="__codelineno-3-29" href="#__codelineno-3-29"></a>Name: vmhba2:C0:T1:L0
-<a id="__codelineno-3-30" name="__codelineno-3-30" href="#__codelineno-3-30"></a>   State: active
-<a id="__codelineno-3-31" name="__codelineno-3-31" href="#__codelineno-3-31"></a>   Transport: fiber
-<a id="__codelineno-3-32" name="__codelineno-3-32" href="#__codelineno-3-32"></a>Name: vmhba3:C0:T0:L0
-<a id="__codelineno-3-33" name="__codelineno-3-33" href="#__codelineno-3-33"></a>   State: standby
-<a id="__codelineno-3-34" name="__codelineno-3-34" href="#__codelineno-3-34"></a>   Transport: fiber
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>systool: command not found</code></td>
-<td>Install sysfstools package with <code>apt-get install sysfstools</code> or <code>yum install sysfstools</code>.</td>
-</tr>
-<tr>
-<td><code>powermt: command not found</code></td>
-<td>Verify EMC PowerPath is installed and the powermt binary is in PATH; check <code>/opt/emc/powerpath/bin/powermt display dev=all</code>.</td>
-</tr>
-<tr>
-<td><code>Error: Unknown command or namespace esxcli storage core adapter rescan</code></td>
-<td>Verify ESXi version supports the command; use <code>esxcli storage core adapter list</code> first to confirm adapter presence.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Resolution:</strong> Replace failed director hardware (engage Dell Support). Recreate the storage view if it was accidentally deleted. Restore SAN zoning if the fabric was disrupted.</p>
-<hr />
-<h3 id="distributed-device-out-of-sync">Distributed Device Out-of-Sync<a class="headerlink" href="#distributed-device-out-of-sync" title="Permanent link">&para;</a></h3>
-<p><strong>Likely cause:</strong> ICL interruption between Metro clusters during a write — one leg did not receive the write, setting the dirty bit on the distributed device.</p>
-<p><strong>Diagnostic steps:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Confirm which device is out-of-sync and which leg is affected</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /distributed-storage/distributed-devices/*/health-indications/"</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /distributed-storage/distributed-devices/&lt;device_name&gt;/"</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Check ICL status</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /clusters/cluster-1/communication/inter-cluster-links/"</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /clusters/cluster-2/communication/inter-cluster-links/"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>health-indications/
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>  device-1/
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>    out-of-sync-indication
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    consistency-status: INCONSISTENT
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>  device-2/
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>    out-of-sync-indication
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>    consistency-status: CONSISTENT
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>  device-3/
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>    out-of-sync-indication
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>    consistency-status: CONSISTENT
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>Name                          Health-State    Operational-Status
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>device-1                      DEGRADED        RUNNING
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>  leg-a (cluster-1)           HEALTHY         RUNNING
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>  leg-b (cluster-2)           UNHEALTHY       RUNNING
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>inter-cluster-links/
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>  link-1-to-2-a               HEALTHY         UP
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>  link-1-to-2-b               HEALTHY         UP
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>  link-1-to-2-c               UNHEALTHY       DOWN
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>
-<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a>inter-cluster-links/
-<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a>  link-2-to-1-a               HEALTHY         UP
-<a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a>  link-2-to-1-b               HEALTHY         UP
-<a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a>  link-2-to-1-c               UNHEALTHY       DOWN
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>vplexcli: command not found</code></td>
-<td>Ensure vplexcli is installed and in your PATH, or use the full path to the binary (typically <code>/opt/dell/vplex/bin/vplexcli</code>).</td>
-</tr>
-<tr>
-<td><code>Error: Invalid path '/distributed-storage/distributed-devices/&lt;device_name&gt;/'</code></td>
-<td>Replace the literal <code>&lt;device_name&gt;</code> placeholder with an actual device name from the first command's output (e.g., <code>device-1</code>).</td>
-</tr>
-<tr>
-<td><code>Error: Connection refused on management console</code></td>
-<td>Verify the VPLEX management console is reachable and vplexcli credentials are configured (check <code>/root/.vplexcli/config</code> or use <code>-u</code> and <code>-p</code> flags).</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Resolution:</strong></p>
-<ol>
-<li>Restore the ICL if it is still interrupted.</li>
-<li>Once the ICL is healthy, VPLEX begins automatic resync. Monitor:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /distributed-storage/distributed-devices/&lt;device_name&gt;/"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"health-state\|rebuild-progress"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>health-state                                    OK
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>rebuild-progress                                100%
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Unable to connect to VPLEX management server at localhost:443</code></td>
-<td>Verify the VPLEX management IP is reachable and vplexcli is configured with the correct <code>-h</code> hostname parameter.</td>
-</tr>
-<tr>
-<td><code>Error: Invalid device name '&lt;device_name&gt;'</code></td>
-<td>Replace <code>&lt;device_name&gt;</code> with an actual device name from your VPLEX cluster (e.g., <code>device-1</code> or <code>raid-group-01</code>).</td>
-</tr>
-</tbody>
-</table>
-</div>
-<ol>
-<li>If resync does not start automatically within 10 minutes of ICL recovery, initiate manually:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"device rebuild \</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="s2">  --device /distributed-storage/distributed-devices/&lt;device_name&gt;"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Rebuild initiated for device: EMC-VPLEX-device-prod-01
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>Device: /distributed-storage/distributed-devices/EMC-VPLEX-device-prod-01
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>Status: REBUILDING
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>Progress: 0%
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>Estimated time remaining: 4h 32m
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>Current rebuild rate: 125 MB/s
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>Rebuild started at: 2024-01-15 14:23:47 UTC
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: device not found: /distributed-storage/distributed-devices/&lt;device_name&gt;</code></td>
-<td>Replace <code>&lt;device_name&gt;</code> with the actual device name from <code>vplexcli -e "device list"</code>.</td>
-</tr>
-<tr>
-<td><code>Error: device is already rebuilding</code></td>
-<td>Wait for the current rebuild to complete or use <code>vplexcli -e "device rebuild --cancel"</code> to stop it first.</td>
-</tr>
-<tr>
-<td><code>Error: insufficient cluster connectivity</code></td>
-<td>Verify both VPLEX cluster nodes are online and communicating using <code>vplexcli -e "cluster status"</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<ol>
-<li>Do not perform maintenance on the out-of-sync cluster leg during rebuild.</li>
-</ol>
-<hr />
-<h3 id="io-suspended-on-consistency-group-volumes">I/O Suspended on Consistency Group Volumes<a class="headerlink" href="#io-suspended-on-consistency-group-volumes" title="Permanent link">&para;</a></h3>
-<p><strong>Likely cause:</strong> The ICL failed while the Witness was also unreachable, or the Witness was not configured. VPLEX suspends I/O on consistency groups to prevent split-brain data divergence.</p>
-<p><strong>Diagnostic steps:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Confirm CG suspension</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /distributed-storage/consistency-groups/"</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># Check Witness status from both clusters</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /clusters/cluster-1/cluster-witness/"</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /clusters/cluster-2/cluster-witness/"</span>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="c1"># Check ICL status</span>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /clusters/cluster-1/communication/inter-cluster-links/"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Name                           Health    Operational-Status
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>cg-prod-db-01                  OK        suspended
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>cg-prod-db-02                  OK        suspended
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>cg-prod-app-tier               WARNING   suspended
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>cg-dr-replica                  OK        suspended
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>Name                           Health    Operational-Status
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>cluster-witness                OK        connected
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>witness-link-1                 OK        active
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>witness-link-2                 OK        active
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>Name                           Health    Operational-Status
-<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>cluster-witness                OK        connected
-<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>witness-link-1                 OK        active
-<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a>witness-link-2                 OK        active
-<a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a>
-<a id="__codelineno-11-17" name="__codelineno-11-17" href="#__codelineno-11-17"></a>Name                           Health    Operational-Status
-<a id="__codelineno-11-18" name="__codelineno-11-18" href="#__codelineno-11-18"></a>icl-link-cluster-1-to-2        OK        connected
-<a id="__codelineno-11-19" name="__codelineno-11-19" href="#__codelineno-11-19"></a>icl-link-cluster-2-to-1        OK        connected
-<a id="__codelineno-11-20" name="__codelineno-11-20" href="#__codelineno-11-20"></a>icl-redundancy-link            OK        active
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: cluster-witness not found or unreachable</code></td>
-<td>Verify witness connectivity and network routing between clusters using <code>vplexcli -e "ll /clusters/cluster-1/health/"</code></td>
-</tr>
-<tr>
-<td><code>Error: inter-cluster-links communication timeout</code></td>
-<td>Check ICL network interfaces are up with <code>ip link show</code> and confirm no firewall rules are blocking port 8443 between cluster nodes.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Resolution:</strong></p>
-<ol>
-<li>Restore ICL connectivity first.</li>
-<li>Restore Witness connectivity (check Witness VM is running and reachable on the management network).</li>
-<li>Once both ICL and Witness are healthy, VPLEX typically resumes I/O automatically.</li>
-<li>If manual resume is required after verifying the active cluster with Dell Support:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"device resume \</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="s2">  --device /distributed-storage/distributed-devices/&lt;device_name&gt;"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Device resume initiated for device: /distributed-storage/distributed-devices/device-001
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>Resume status: IN_PROGRESS
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>Current rebuild percentage: 0%
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>Estimated time remaining: 45 minutes
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>Device state transitioning from PAUSED to ONLINE
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>Resume operation queued successfully
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Device not found at path /distributed-storage/distributed-devices/&lt;device_name&gt;</code></td>
-<td>Replace <code>&lt;device_name&gt;</code> with the actual device name from <code>vplexcli -e "device list"</code> output.</td>
-</tr>
-<tr>
-<td><code>Error: Device is already in ONLINE state, resume not applicable</code></td>
-<td>Verify the device is actually in PAUSED state using <code>vplexcli -e "device status --device /distributed-storage/distributed-devices/&lt;device_name&gt;"</code> before attempting resume.</td>
-</tr>
-<tr>
-<td><code>Error: Insufficient permissions to resume device</code></td>
-<td>Ensure your vplexcli user account has administrative privileges or run the command with appropriate credentials.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Do not manually resume without understanding which cluster leg holds the most recent data.</strong> Incorrect manual resume risks undetected data divergence.</p>
-<hr />
-<h3 id="single-host-loses-access-to-one-or-more-volumes">Single Host Loses Access to One or More Volumes<a class="headerlink" href="#single-host-loses-access-to-one-or-more-volumes" title="Permanent link">&para;</a></h3>
-<p><strong>Likely causes:</strong>
-- Storage view membership changed (volume or initiator removed accidentally)
-- Host HBA failed or was replaced with a new WWN that is not registered
-- SAN zone disrupted between host HBA and VPLEX front-end port</p>
-<p><strong>Diagnostic steps:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Confirm storage view still has the host initiator and the target volume</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /clusters/cluster-1/exports/storage-views/&lt;view_name&gt;/"</span>
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c1"># Confirm the initiator is registered</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /clusters/cluster-1/exports/initiator-ports/&lt;initiator_name&gt;/"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>/clusters/cluster-1/exports/storage-views/sv-prod-db-01/
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>  initiators:
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>    iqn.1991-05.com.example:db-server-01
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>    iqn.1991-05.com.example:db-server-02
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>  volumes:
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>    v-lun-001
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>    v-lun-002
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>  host-initiators:
-<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>    host-01-initiator-a
-<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>    host-01-initiator-b
-<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a>
-<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a>/clusters/cluster-1/exports/initiator-ports/host-01-initiator-a/
-<a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a>  name: host-01-initiator-a
-<a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a>  type: iSCSI
-<a id="__codelineno-15-15" name="__codelineno-15-15" href="#__codelineno-15-15"></a>  port-address: iqn.1991-05.com.example:db-server-01
-<a id="__codelineno-15-16" name="__codelineno-15-16" href="#__codelineno-15-16"></a>  status: registered
-<a id="__codelineno-15-17" name="__codelineno-15-17" href="#__codelineno-15-17"></a>  registered-at: 2024-01-15T09:47:23Z
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Invalid path /clusters/cluster-1/exports/storage-views/&lt;view_name&gt;/</code></td>
-<td>Replace <code>&lt;view_name&gt;</code> with the actual storage view name (e.g., <code>sv-prod-db-01</code>).</td>
-</tr>
-<tr>
-<td><code>Error: No such object</code></td>
-<td>Verify the initiator or storage view exists by running <code>vplexcli -q -e "ll /clusters/cluster-1/exports/"</code> to list available objects.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>On the host:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># Linux: show all FC paths</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>multipath<span class="w"> </span>-ll
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="c1"># VMware ESXi: list paths for the affected datastore device</span>
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>nmp<span class="w"> </span>path<span class="w"> </span>list<span class="w"> </span>-d<span class="w"> </span>&lt;naa_id&gt;
-</code></pre></div>
-<p><div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a># multipath -ll output (Linux):
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>mpatha (360014056b1d45e8fa6e4f7a9c8d2b1f) dm-0 DELL,VRAID
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>size=2.0T features='1 queue_if_no_path' hwhandler='1 alua' wp=rw
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>|-+- policy='service-time 0' prio=50 status=active
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>| |- 2:0:0:0 sda 8:0   active ready running
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>| `- 3:0:0:0 sdb 8:16  active ready running
-<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>`-+- policy='service-time 0' prio=10 status=enabled
-<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a>  |- 4:0:0:0 sdc 8:32  active ready running
-<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a>  `- 5:0:0:0 sdd 8:48  active ready running
-<a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a>
-<a id="__codelineno-17-11" name="__codelineno-17-11" href="#__codelineno-17-11"></a>mpathb (360014056b1d45e8fa6e4f7a9c8d2b2g) dm-1 DELL,VRAID
-<a id="__codelineno-17-12" name="__codelineno-17-12" href="#__codelineno-17-12"></a>size=1.5T features='1 queue_if_no_path' hwhandler='1 alua' wp=rw
-<a id="__codelineno-17-13" name="__codelineno-17-13" href="#__codelineno-17-13"></a>|-+- policy='service-time 0' prio=50 status=active
-<a id="__codelineno-17-14" name="__codelineno-17-14" href="#__codelineno-17-14"></a>| `- 6:0:0:0 sde 8:64  active ready running
-<a id="__codelineno-17-15" name="__codelineno-17-15" href="#__codelineno-17-15"></a>`-+- policy='service-time 0' prio=10 status=enabled
-<a id="__codelineno-17-16" name="__codelineno-17-16" href="#__codelineno-17-16"></a>  `- 7:0:0:0 sdf 8:80  failed faulty offline
-<a id="__codelineno-17-17" name="__codelineno-17-17" href="#__codelineno-17-17"></a>
-<a id="__codelineno-17-18" name="__codelineno-17-18" href="#__codelineno-17-18"></a># esxcli storage nmp path list output (ESXi):
-<a id="__codelineno-17-19" name="__codelineno-17-19" href="#__codelineno-17-19"></a>fc.20000024ff45a1b2:21000024ff45a1b2-50:0a:09:20 : fc.20000024ff45a1b2:21000024ff45a1b2-50:0a:09:20
-<a id="__codelineno-17-20" name="__codelineno-17-20" href="#__codelineno-17-20"></a>   Runtime Name: vmhba2:C0:T0:L0
-<a id="__codelineno-17-21" name="__codelineno-17-21" href="#__codelineno-17-21"></a>   Device: naa.60014056b1d45e8fa6e4f7a9c8d2b1f
-<a id="__codelineno-17-22" name="__codelineno-17-22" href="#__codelineno-17-22"></a>   Device Display Name: DELL VRAID (naa.60014056b1d45e8fa6e4f7a9c8d2b1f)
-<a id="__codelineno-17-23" name="__codelineno-17-23" href="#__codelineno-17-23"></a>   Adapter: vmhba2  Channel: 0  Target: 0  LUN: 0
-<a id="__codelineno-17-24" name="__codelineno-17-24" href="#__codelineno-17-24"></a>   Plugin: NMP  Transport: FC  Extentions: ALUA
-<a id="__codelineno-17-25" name="__codelineno-17-25" href="#__codelineno-17-25"></a>   State: active  Status: OK
-<a id="__codelineno-17-26" name="__codelineno-17-26" href="#__codelineno-17-26"></a>
-<a id="__codelineno-17-27" name="__codelineno-17-27" href="#__codelineno-17-27"></a>fc.20000024ff45a1b3:21000024ff45a1b3-50:0a:09:20 : fc.20000024ff45a1b3:21000024ff45a1b3-50:0a:09:20
-<a id="__codelineno-17-28" name="__codelineno-17-28" href="#__codelineno-17-28"></a>   Runtime Name: vmhba3:C0:T0:L0
-<a id="__codelineno-17-29" name="__codelineno-17-29" href="#__codelineno-17-29"></a>   Device: naa.60014056b1d45e8fa6e4f7a9c8d2b1f
-<a id="__codelineno-17-30" name="__codelineno-17-30" href="#__codelineno-17-30"></a>   Device Display Name: DELL VRAID (naa.60014056b1d45e8fa6e4f7a9c8d2b1f)
-<a id="__codelineno-17-31" name="__codelineno-17-31" href="#__codelineno-17-31"></a>   Adapter: vmhba3  Channel: 0  Target: 0  LUN: 0
-<a id="__codelineno-17-32" name="__codelineno-17-32" href="#__codelineno-17-32"></a>   Plugin: NMP  Transport: FC  Extentions: ALUA
-<a id="__codelineno-17-33" name="__codelineno-17-33" href="#__codelineno-17-33"></a>   State: stand
-</code></pre></div>
-Check SAN fabric zoning for the host HBA → VPLEX FE port zone.</p>
-<p><strong>Resolution:</strong> Add the initiator back to the storage view if it was removed. Register the new HBA WWN if the HBA was replaced. Restore SAN zoning if the zone was deleted or modified.</p>
-<hr />
-<h3 id="director-shows-major-failure-in-health-indications">Director Shows <code>major-failure</code> in Health Indications<a class="headerlink" href="#director-shows-major-failure-in-health-indications" title="Permanent link">&para;</a></h3>
-<p><strong>Likely cause:</strong> Hardware fault on the director — failed component (fan, PSU, cache module, FC port, or the director board itself).</p>
-<p><strong>Diagnostic steps:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># Identify the specific failed component</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /engines/engine-1-1/directors/director-1-1-A/hardware/"</span>
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="c1"># Check all ports on the faulted director for port-level faults</span>
-<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /engines/engine-1-1/directors/director-1-1-A/hardware/ports/"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>Name                                    Attributes
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>----                                    ----------
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>director-1-1-A                          (object)
-<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>  hardware                              (object)
-<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>    fan-modules                         (object)
-<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>    power-supplies                      (object)
-<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a>    temperature-sensors                 (object)
-<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a>    ports                               (object)
-<a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a>
-<a id="__codelineno-19-10" name="__codelineno-19-10" href="#__codelineno-19-10"></a>Name                                    Attributes
-<a id="__codelineno-19-11" name="__codelineno-19-11" href="#__codelineno-19-11"></a>----                                    ----------
-<a id="__codelineno-19-12" name="__codelineno-19-12" href="#__codelineno-19-12"></a>port-0                                  health=DEGRADED, speed=8Gb/s, state=ONLINE
-<a id="__codelineno-19-13" name="__codelineno-19-13" href="#__codelineno-19-13"></a>port-1                                  health=HEALTHY, speed=8Gb/s, state=ONLINE
-<a id="__codelineno-19-14" name="__codelineno-19-14" href="#__codelineno-19-14"></a>port-2                                  health=FAULT, speed=unknown, state=OFFLINE
-<a id="__codelineno-19-15" name="__codelineno-19-15" href="#__codelineno-19-15"></a>port-3                                  health=HEALTHY, speed=8Gb/s, state=ONLINE
-<a id="__codelineno-19-16" name="__codelineno-19-16" href="#__codelineno-19-16"></a>port-4                                  health=FAULT, speed=unknown, state=OFFLINE
-<a id="__codelineno-19-17" name="__codelineno-19-17" href="#__codelineno-19-17"></a>port-5                                  health=HEALTHY, speed=8Gb/s, state=ONLINE
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Invalid path /engines/engine-1-1/directors/director-1-1-A/hardware/</code></td>
-<td>Verify the correct engine and director names using <code>vplexcli -q -e "ll /engines/"</code> and adjust the path accordingly.</td>
-</tr>
-<tr>
-<td><code>Error: vplexcli: command not found</code></td>
-<td>Ensure you are logged into the VPLEX management console or add the vplexcli binary path to your $PATH environment variable.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Immediate actions:</strong></p>
-<ol>
-<li>Confirm the surviving director in the pair is healthy — I/O continues on the surviving director.</li>
-<li>Verify that all host paths to the surviving director are active: <code>powermt display dev=all</code> or <code>multipath -ll</code> on affected hosts.</li>
-<li>Open a Dell Support case (Severity 2 — degraded system) and attach the support bundle.</li>
-<li>Do not attempt to remove or reseat the faulted director without Dell Support guidance — incorrect handling can impact the surviving director's cache.</li>
-</ol>
-<hr />
-<h3 id="witness-not-reachable-from-one-cluster">Witness Not Reachable from One Cluster<a class="headerlink" href="#witness-not-reachable-from-one-cluster" title="Permanent link">&para;</a></h3>
-<p><strong>Likely causes:</strong>
-- Witness VM is powered off or crashed
-- Management network between a VPLEX cluster and the Witness VM is disrupted
-- Witness IP address changed without updating VPLEX configuration</p>
-<p><strong>Diagnostic steps:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="c1"># Check Witness status from both clusters</span>
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /clusters/cluster-1/cluster-witness/"</span>
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /clusters/cluster-2/cluster-witness/"</span>
-<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>
-<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a><span class="c1"># Ping the Witness VM from the VMS management interface</span>
-<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a>ping<span class="w"> </span>-c<span class="w"> </span><span class="m">5</span><span class="w"> </span>&lt;witness_VM_IP&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>Witness:
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>  Witness-1 (enabled)
-<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>    IP Address: 192.168.100.45
-<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a>    Status: ALIVE
-<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a>    Cluster: cluster-1
-<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a>    Last Heartbeat: 2024-01-15 14:32:18 UTC
-<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a>
-<a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a>Witness:
-<a id="__codelineno-21-9" name="__codelineno-21-9" href="#__codelineno-21-9"></a>  Witness-1 (enabled)
-<a id="__codelineno-21-10" name="__codelineno-21-10" href="#__codelineno-21-10"></a>    IP Address: 192.168.100.45
-<a id="__codelineno-21-11" name="__codelineno-21-11" href="#__codelineno-21-11"></a>    Status: ALIVE
-<a id="__codelineno-21-12" name="__codelineno-21-12" href="#__codelineno-21-12"></a>    Cluster: cluster-2
-<a id="__codelineno-21-13" name="__codelineno-21-13" href="#__codelineno-21-13"></a>    Last Heartbeat: 2024-01-15 14:32:19 UTC
-<a id="__codelineno-21-14" name="__codelineno-21-14" href="#__codelineno-21-14"></a>
-<a id="__codelineno-21-15" name="__codelineno-21-15" href="#__codelineno-21-15"></a>PING 192.168.100.45 (192.168.100.45) 56(84) bytes of data.
-<a id="__codelineno-21-16" name="__codelineno-21-16" href="#__codelineno-21-16"></a>64 bytes from 192.168.100.45: icmp_seq=1 ttl=64 time=2.34 ms
-<a id="__codelineno-21-17" name="__codelineno-21-17" href="#__codelineno-21-17"></a>64 bytes from 192.168.100.45: icmp_seq=2 ttl=64 time=2.41 ms
-<a id="__codelineno-21-18" name="__codelineno-21-18" href="#__codelineno-21-18"></a>64 bytes from 192.168.100.45: icmp_seq=3 ttl=64 time=2.38 ms
-<a id="__codelineno-21-19" name="__codelineno-21-19" href="#__codelineno-21-19"></a>64 bytes from 192.168.100.45: icmp_seq=4 ttl=64 time=2.39 ms
-<a id="__codelineno-21-20" name="__codelineno-21-20" href="#__codelineno-21-20"></a>64 bytes from 192.168.100.45: icmp_seq=5 ttl=64 time=2.36 ms
-<a id="__codelineno-21-21" name="__codelineno-21-21" href="#__codelineno-21-21"></a>
-<a id="__codelineno-21-22" name="__codelineno-21-22" href="#__codelineno-21-22"></a>--- 192.168.100.45 statistics ---
-<a id="__codelineno-21-23" name="__codelineno-21-23" href="#__codelineno-21-23"></a>5 packets transmitted, 5 received, 0% packet loss, time 4012ms
-<a id="__codelineno-21-24" name="__codelineno-21-24" href="#__codelineno-21-24"></a>rtt min/avg/max/stddev = 2.34/2.38/2.41/0.03 ms
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Witness: UNREACHABLE</code></td>
-<td>Verify the Witness VM is powered on and check network connectivity from the management interface to the Witness IP address.</td>
-</tr>
-<tr>
-<td><code>ping: unknown host &lt;witness_VM_IP&gt;</code></td>
-<td>Replace <code>&lt;witness_VM_IP&gt;</code> with the actual Witness VM IP address (e.g., 192.168.100.45) or verify DNS resolution is working.</td>
-</tr>
-<tr>
-<td><code>vplexcli: command not found</code></td>
-<td>Ensure you are running this command from a VPLEX management console or node with vplexcli installed in the PATH.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Resolution:</strong></p>
-<ol>
-<li>If the Witness VM is powered off, power it on and wait for the Witness service to start.</li>
-<li>If it is a network issue, restore management network connectivity between the affected cluster and the Witness network segment.</li>
-<li>Once the Witness is reachable, verify the VPLEX Witness configuration reflects the correct IP.</li>
-</ol>
-<p><strong>Risk while Witness is unreachable:</strong> If an ICL failure occurs while the Witness is unreachable, VPLEX cannot arbitrate and will suspend I/O on consistency groups. Treat Witness unreachability as a Severity 2 condition — resolve immediately.</p>
-<hr />
-<h3 id="health-check-full-reports-warnings"><code>health-check --full</code> Reports Warnings<a class="headerlink" href="#health-check-full-reports-warnings" title="Permanent link">&para;</a></h3>
-<p><strong>Approach:</strong> Review each warning individually. <code>health-check --full</code> output groups warnings by component type.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="c1"># Capture full health check output to a file for review</span>
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"health-check --full"</span><span class="w"> </span>&gt;<span class="w"> </span>/tmp/vplex_healthcheck_<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d_%H%M<span class="k">)</span>.txt
-<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>
-<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a><span class="c1"># Common warning patterns and their meaning:</span>
-<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a><span class="c1"># "health-state: minor-failure" on a director component — check the specific component</span>
-<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a><span class="c1"># "rebuild-allowed: false" on a distributed device — a rebuild is blocked; find and fix the blocking condition</span>
-<a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a><span class="c1"># "operational-status: degraded" on a CG — one or more member volumes are not in-sync</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>vplexcli -q -e "health-check --full" &gt; /tmp/vplex_healthcheck_20240115_1423.txt
-<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>Health check initiated on cluster: vplexcluster-01
-<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>Scanning 12 storage arrays...
-<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a>Scanning 4 director nodes...
-<a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a>Scanning 18 consistency groups...
-<a id="__codelineno-23-6" name="__codelineno-23-6" href="#__codelineno-23-6"></a>Scanning 156 virtual volumes...
-<a id="__codelineno-23-7" name="__codelineno-23-7" href="#__codelineno-23-7"></a>Health check completed successfully in 47 seconds
-<a id="__codelineno-23-8" name="__codelineno-23-8" href="#__codelineno-23-8"></a>Results written to: /tmp/vplex_healthcheck_20240115_1423.txt
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>vplexcli: command not found</code></td>
-<td>Ensure the VPLEX CLI tools are installed and the PATH includes the VPLEX bin directory (typically <code>/opt/vplex/bin</code>).</td>
-</tr>
-<tr>
-<td><code>Error: Unable to connect to management server at localhost:443</code></td>
-<td>Verify the VPLEX management console is running and accessible; check network connectivity and firewall rules for port 443.</td>
-</tr>
-<tr>
-<td><code>Permission denied: Cannot write to /tmp/vplex_healthcheck_*.txt</code></td>
-<td>Run the command with appropriate privileges (sudo) or redirect output to a directory where the current user has write permissions.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>For each flagged component, drill into the component path for detail:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="c1"># If a specific engine/director is flagged:</span>
-<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /engines/&lt;engine_name&gt;/directors/&lt;director_name&gt;/hardware/"</span>
-<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>
-<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a><span class="c1"># If a specific distributed device is flagged:</span>
-<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /distributed-storage/distributed-devices/&lt;device_name&gt;/"</span>
-<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a>
-<a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a><span class="c1"># If a specific CG is flagged:</span>
-<a id="__codelineno-24-8" name="__codelineno-24-8" href="#__codelineno-24-8"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /distributed-storage/consistency-groups/&lt;cg_name&gt;/"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>engine-1/directors/director-1/hardware/
-<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>  Type: directory
-<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a>  State: ok
-<a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a>  Health: ok
-<a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a>  Last Modified: 2024-01-15 14:32:18 UTC
-<a id="__codelineno-25-6" name="__codelineno-25-6" href="#__codelineno-25-6"></a>
-<a id="__codelineno-25-7" name="__codelineno-25-7" href="#__codelineno-25-7"></a>distributed-storage/distributed-devices/dev-prod-lun-001/
-<a id="__codelineno-25-8" name="__codelineno-25-8" href="#__codelineno-25-8"></a>  Type: device
-<a id="__codelineno-25-9" name="__codelineno-25-9" href="#__codelineno-25-9"></a>  State: ok
-<a id="__codelineno-25-10" name="__codelineno-25-10" href="#__codelineno-25-10"></a>  Health: ok
-<a id="__codelineno-25-11" name="__codelineno-25-11" href="#__codelineno-25-11"></a>  Capacity: 2.0 TB
-<a id="__codelineno-25-12" name="__codelineno-25-12" href="#__codelineno-25-12"></a>  Used: 1.847 TB
-<a id="__codelineno-25-13" name="__codelineno-25-13" href="#__codelineno-25-13"></a>  Last Modified: 2024-01-15 14:28:45 UTC
-<a id="__codelineno-25-14" name="__codelineno-25-14" href="#__codelineno-25-14"></a>
-<a id="__codelineno-25-15" name="__codelineno-25-15" href="#__codelineno-25-15"></a>distributed-storage/consistency-groups/cg-finance-tier1/
-<a id="__codelineno-25-16" name="__codelineno-25-16" href="#__codelineno-25-16"></a>  Type: consistency-group
-<a id="__codelineno-25-17" name="__codelineno-25-17" href="#__codelineno-25-17"></a>  State: ok
-<a id="__codelineno-25-18" name="__codelineno-25-18" href="#__codelineno-25-18"></a>  Health: ok
-<a id="__codelineno-25-19" name="__codelineno-25-19" href="#__codelineno-25-19"></a>  Member Count: 12
-<a id="__codelineno-25-20" name="__codelineno-25-20" href="#__codelineno-25-20"></a>  Last Modified: 2024-01-15 13:55:22 UTC
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Invalid path /engines/&lt;engine_name&gt;/directors/&lt;director_name&gt;/hardware/</code></td>
-<td>Replace <code>&lt;engine_name&gt;</code> and <code>&lt;director_name&gt;</code> with actual values from <code>vplexcli -e "ll /engines/"</code>.</td>
-</tr>
-<tr>
-<td><code>Error: Object not found: /distributed-storage/distributed-devices/&lt;device_name&gt;/</code></td>
-<td>Verify the device name exists using <code>vplexcli -e "ll /distributed-storage/distributed-devices/"</code> and check for typos.</td>
-</tr>
-<tr>
-<td><code>Error: vplexcli: command not found</code></td>
-<td>Ensure you are logged into the VPLEX Management Console or have the VPLEX CLI tools installed and in your PATH.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h3 id="recoverpoint-cli-commands-hang">RecoverPoint CLI Commands Hang<a class="headerlink" href="#recoverpoint-cli-commands-hang" title="Permanent link">&para;</a></h3>
-<p><strong>Likely cause:</strong> RecoverPoint–VPLEX communication timeout is blocking the vplexcli session.</p>
-<p><strong>Resolution:</strong></p>
-<ol>
-<li>Press <code>Ctrl+C</code> to interrupt the hanging vplexcli command.</li>
-<li>Exit vplexcli and start a new session.</li>
-<li>Check RecoverPoint appliance status from the RecoverPoint management interface.</li>
-<li>Verify IP connectivity between VPLEX directors and RecoverPoint appliances.</li>
-<li>If RecoverPoint is unhealthy, engage the RecoverPoint support process first; VPLEX management will stabilise once the RecoverPoint session is restored.</li>
-</ol>
-<hr />
-<h2 id="common-issues-quick-reference">Common Issues — Quick Reference<a class="headerlink" href="#common-issues-quick-reference" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Symptom</th>
-<th>Likely Cause</th>
-<th>First Action</th>
+<th>Likely areas</th>
+<th>First checks</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Host loses access to all VPLEX volumes</td>
-<td>Director pair failure or all zones disrupted</td>
-<td>Check <code>ll /engines/*/directors/*/hardware/</code>; verify storage views</td>
+<td>A host loses access to all its VPLEX volumes</td>
+<td>Host zoning or HBA, the storage view, front-end ports</td>
+<td><code>export initiator-port show-logins *</code>, <code>export storage-view summary</code>, <code>export port summary</code></td>
 </tr>
 <tr>
-<td>Distributed device out-of-sync</td>
-<td>ICL interruption between Metro clusters</td>
-<td>Restore ICL; monitor auto-resync</td>
+<td>A host loses one volume</td>
+<td>The volume was removed from the view, or a back-end path or array problem</td>
+<td><code>export storage-view checkconfig</code>, <code>virtual-volume summary</code>, <code>connectivity validate-be -d</code></td>
 </tr>
 <tr>
-<td>I/O suspended on CG volumes</td>
-<td>ICL down + Witness unreachable (split-brain protection)</td>
-<td>Restore ICL and Witness; do not manually resume without understanding which leg is current</td>
+<td>I/O suspended on a consistency group (Metro)</td>
+<td>Inter-cluster link outage and the detach rules</td>
+<td><code>cluster status</code> (look for cluster departure), <code>consistency-group summary</code>, <code>connectivity validate-wan-com</code></td>
 </tr>
 <tr>
-<td>Single host loses access to volumes</td>
-<td>Storage view issue or HBA path failure</td>
-<td>Check storage view initiator membership; verify FC zones; rescan host</td>
+<td>Group shows requires-resume-at-loser</td>
+<td>The link healed; the losing cluster waits for you</td>
+<td>Stop applications at the losing cluster, then follow <a href="../../operations/procedures/#metro-inter-cluster-link-outage">Procedures</a></td>
 </tr>
 <tr>
-<td>Director shows <code>major-failure</code></td>
-<td>Director hardware fault</td>
-<td>Confirm surviving director is healthy; open Dell Sev-2 case</td>
+<td>Distributed device rebuilding</td>
+<td>Normal after a link outage or a leg coming back</td>
+<td><code>rebuild status</code>; watch progress until complete</td>
 </tr>
 <tr>
-<td>Witness not reachable from one cluster</td>
-<td>Witness VM down or management network issue</td>
-<td>Start Witness VM; restore management network path</td>
+<td>Cluster health minor failure</td>
+<td>Often unreachable storage volumes</td>
+<td><code>connectivity validate-be -d</code>, <code>storage-volume summary</code></td>
 </tr>
 <tr>
-<td><code>health-check</code> reports warnings</td>
-<td>Various component-level issues</td>
-<td>Drill into the specific flagged component for detail</td>
+<td>Director missing or restarted</td>
+<td>Hardware or software fault</td>
+<td><code>ll /engines/*/directors</code>, <code>director uptime</code>; open a Dell case</td>
 </tr>
 <tr>
-<td>RecoverPoint vplexcli commands hang</td>
-<td>RP–VPLEX communication timeout</td>
-<td>Interrupt the command; check RecoverPoint appliance health</td>
+<td>Cluster Witness not reachable (Metro)</td>
+<td>Network to the Witness server</td>
+<td><code>ll /cluster-witness</code>, <code>health-check --cluster_witness</code></td>
 </tr>
 <tr>
-<td>Volume not visible to host after zoning</td>
-<td>Initiator WWN not registered in storage view</td>
-<td>Register the WWN and add to the storage view; rescan host</td>
-</tr>
-<tr>
-<td>High write latency on Metro volumes</td>
-<td>ICL latency approaching or exceeding 5ms</td>
-<td>Measure ICL RTT; investigate network path; check ICL utilisation</td>
+<td><code>health-check --full</code> reports warnings</td>
+<td>Configuration not optimal (for example a single-port view)</td>
+<td>Read each warning; <code>export storage-view checkconfig</code></td>
 </tr>
 </tbody>
 </table>
-<hr />
+<h2 id="what-not-to-do">What Not to Do<a class="headerlink" href="#what-not-to-do" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Don't</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Choose both clusters as the winner</td>
+<td>Both clusters write independently; one side's changes are lost later</td>
+</tr>
+<tr>
+<td>Run resume-at-loser with applications still running at the losing cluster</td>
+<td>Applications see data change under them</td>
+</tr>
+<tr>
+<td>Destroy, unclaim or detach objects to "reset" them</td>
+<td>Data loss</td>
+</tr>
+<tr>
+<td>Restart directors one after another without Dell</td>
+<td>Hosts can lose all paths</td>
+</tr>
+</tbody>
+</table>
 <h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the original symptom no longer occurs</li>
-<li>Check logs for any residual errors related to the issue</li>
-<li>Monitor for 10–15 minutes to confirm the fix is stable</li>
+<li><code>health-check</code> shows no errors and <code>cluster status</code> shows <strong>ok</strong></li>
+<li><code>consistency-group summary</code> shows no suspended groups</li>
+<li><code>rebuild status</code> shows nothing unexpected</li>
+<li>Every affected host has all its paths back</li>
 </ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -9981,7 +9145,7 @@ Check SAN fabric zoning for the host HBA → VPLEX FE port zone.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 20:46:48 UTC"><span class="timeago" datetime="2026-11-30T20:46:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 20:46:48 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 07:16:32 UTC"><span class="timeago" datetime="2026-12-09T07:16:32+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 07:16:32 UTC">2026-12-09</span>
   </span>
 
     

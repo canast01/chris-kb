@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Authentication for VPLEX management is split across two interfaces: SSH-based vplexcli access (local VMS accounts only) and the Unisphere for VPLEX web...">
+        <meta name="description" content="Dell VPLEX authentication: service and admin accounts, VPlexcli login, user add, LDAP/AD directory services, password-policy, and Metro and VS6 account notes, from Dell's GeoSynchrony 6.2 SP2 CLI guide.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell VPLEX — Authentication", "url": "https://chrisanastasiadis.com/storage/products/dell/vplex/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Authentication for VPLEX management is split across two interfaces: SSH-based vplexcli access (local VMS accounts only) and the Unisphere for VPLEX web...", "dateModified": "2026-12-01", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell VPLEX — Authentication", "url": "https://chrisanastasiadis.com/storage/products/dell/vplex/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Dell VPLEX authentication: service and admin accounts, VPlexcli login, user add, LDAP/AD directory services, password-policy, and Metro and VS6 account notes, from Dell's GeoSynchrony 6.2 SP2 CLI guide.", "dateModified": "2026-12-09", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Dell VPLEX — Authentication - Chris KB" />
-<meta property="og:description" content="Authentication for VPLEX management is split across two interfaces: SSH-based vplexcli access (local VMS accounts only) and the Unisphere for VPLEX web..." />
+<meta property="og:description" content="Dell VPLEX authentication: service and admin accounts, VPlexcli login, user add, LDAP/AD directory services, password-policy, and Metro and VS6 account notes, from Dell's GeoSynchrony 6.2 SP2 CLI guide." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/vplex/security/authentication.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/vplex/security/authentication/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Dell VPLEX — Authentication - Chris KB" />
-<meta property="twitter:description" content="Authentication for VPLEX management is split across two interfaces: SSH-based vplexcli access (local VMS accounts only) and the Unisphere for VPLEX web..." />
+<meta property="twitter:description" content="Dell VPLEX authentication: service and admin accounts, VPlexcli login, user add, LDAP/AD directory services, password-policy, and Metro and VS6 account notes, from Dell's GeoSynchrony 6.2 SP2 CLI guide." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/vplex/security/authentication.png" />
 </head>
   
@@ -3250,18 +3250,50 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#local-accounts" class="md-nav__link">
+  <a href="#how-sign-in-works" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Local Accounts
+        How Sign-In Works
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Local Accounts">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#built-in-accounts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Built-In Accounts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#local-users" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Local Users
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#directory-services-ldap-or-ad" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Directory Services (LDAP or AD)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#password-policy" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3271,106 +3303,12 @@
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
-  <a href="#ssh-key-authentication" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        SSH Key Authentication
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
       
         <li class="md-nav__item">
-  <a href="#ldap-active-directory-integration" class="md-nav__link">
+  <a href="#good-practice" class="md-nav__link">
     <span class="md-ellipsis">
       
-        LDAP / Active Directory Integration
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="LDAP / Active Directory Integration">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#supported-configurations" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Supported Configurations
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#configuring-ldap-in-unisphere" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Configuring LDAP in Unisphere
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#group-to-role-mapping" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Group-to-Role Mapping
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#audit-logging" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Audit Logging
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Audit Logging">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#forwarding-logs-to-siem" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Forwarding Logs to SIEM
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#session-management" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Session Management
+        Good Practice
       
     </span>
   </a>
@@ -3378,10 +3316,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#related-reference" class="md-nav__link">
+  <a href="#verify" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Related Reference
+        Verify
       
     </span>
   </a>
@@ -9098,355 +9036,73 @@
 
 <h1 id="dell-vplex-authentication">Dell VPLEX — Authentication<a class="headerlink" href="#dell-vplex-authentication" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Authentication for VPLEX management is split across two interfaces: SSH-based `vplexcli` access (local VMS accounts only) and the Unisphere for VPLEX web GUI (local accounts or LDAP/AD-integrated accounts).
+How people sign in to Dell VPLEX: SSH to the management server (or MMCS-A on VS6) as service, then the VPlexcli; the built-in admin and service accounts; users added with user add; directory services; and the password policy, from Dell's GeoSynchrony 6.2 SP2 CLI guide.
 
 *Applies to: VPLEX*
 </div>
+
 <p><img alt="Dell VPLEX — Authentication" src="../../../../../../assets/storage-dell-vplex-security-authentication.svg" /></p>
-<p><img alt="Dell VPLEX — Authentication" src="../../../../../../assets/storage-dell-vplex-security-authentication-mermaid-svg.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
-</ul>
-<hr />
-<h2 id="local-accounts">Local Accounts<a class="headerlink" href="#local-accounts" title="Permanent link">&para;</a></h2>
-<p>VPLEX management access is provided through local accounts on the VPLEX Management Server (VMS).</p>
+<p>Facts come from Dell's <strong>VPLEX GeoSynchrony 6.2 SP2 CLI Reference Guide</strong> (6.2.2, Rev. A00, April 2026). Nothing
+here was run on a real system. Dell's <strong>VPLEX Security Configuration Guide</strong> is the full reference (including the
+default passwords and role names); this page hasn't checked it.</p>
+<h2 id="how-sign-in-works">How Sign-In Works<a class="headerlink" href="#how-sign-in-works" title="Permanent link">&para;</a></h2>
+<ol>
+<li>SSH (port 22) to the <strong>management server</strong> (VS2) or <strong>MMCS-A</strong> (VS6).</li>
+<li>Sign in as <strong>service</strong> (or another account an administrator created).</li>
+<li>Type <code>vplexcli</code>. Starting VPlexcli no longer asks for a user name and password.</li>
+</ol>
+<p>Dell's guide says to check that no automated script passes user names or passwords to VPlexcli.</p>
+<h2 id="built-in-accounts">Built-In Accounts<a class="headerlink" href="#built-in-accounts" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Account</th>
-<th>Purpose</th>
-<th>Access Method</th>
+<th>What Dell's guide says</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>service</code></td>
-<td>Primary CLI management account; used for <code>vplexcli</code> access</td>
-<td>SSH to VMS, then <code>vplexcli</code></td>
+<td>The service user; the only account with shell access under role-based access. Its password is changed during EZ-Setup and must be given to Dell service</td>
 </tr>
 <tr>
 <td><code>admin</code></td>
-<td>VMS OS-level administrative access</td>
-<td>SSH to VMS OS shell; restrict to break-glass use</td>
-</tr>
-<tr>
-<td>Custom automation accounts</td>
-<td>Named accounts for scripts and monitoring</td>
-<td>SSH key authentication; no interactive login</td>
+<td>Manages user accounts. Its password must be reset the first time it's used</td>
 </tr>
 </tbody>
 </table>
-<h3 id="password-policy">Password Policy<a class="headerlink" href="#password-policy" title="Permanent link">&para;</a></h3>
+<p>Neither can be removed. Other users have no shell; their SCP access is limited to <code>/diag/share/in</code> and
+<code>/diag/share/out</code>.</p>
+<h2 id="local-users">Local Users<a class="headerlink" href="#local-users" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>VPlexcli:/&gt; user list
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>VPlexcli:/&gt; user add -u &lt;username&gt; -r &lt;rolename&gt;
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>VPlexcli:/&gt; user passwd -u &lt;username&gt;
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>VPlexcli:/&gt; user reset -u &lt;username&gt;
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>VPlexcli:/&gt; user remove -u &lt;username&gt;
+</code></pre></div>
+<p>The commands prompt for passwords. In a <strong>Metro</strong>, accounts aren't copied between the two management servers. On
+<strong>VS6</strong>, <code>security configure-mmcs-users</code> syncs the service password to the peer MMCS.</p>
+<h2 id="directory-services-ldap-or-ad">Directory Services (LDAP or AD)<a class="headerlink" href="#directory-services-ldap-or-ad" title="Permanent link">&para;</a></h2>
+<p><code>configuration configure-auth-service</code> sets up an LDAP or Active Directory server to authenticate VPLEX users.
+<code>authentication directory-service show</code> shows the setup, and <code>authentication directory-service unconfigure</code> removes
+it. Dell's guide notes that password policies don't apply to LDAP users.</p>
+<h2 id="password-policy">Password Policy<a class="headerlink" href="#password-policy" title="Permanent link">&para;</a></h2>
+<p><code>password-policy</code> lists and sets the password rules: minimum length, minimum and maximum age, the expiry warning, the
+grace period after expiry, and no reuse of the last 20 passwords. Dell's guide says the inactive-days rule doesn't
+apply to the admin account, so admin can't be locked out.</p>
+<h2 id="good-practice">Good Practice<a class="headerlink" href="#good-practice" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Change all default passwords immediately after initial VPLEX deployment.</li>
-<li>Enforce minimum password length of 16 characters for VMS local accounts.</li>
-<li>Rotate the <code>service</code> account password after any personnel change for staff with access.</li>
-<li>Store credentials in a privileged access management (PAM) system or secrets manager — not in plain-text runbooks.</li>
-<li>Do not share the <code>service</code> account interactively; use named accounts for individual operators where possible.</li>
+<li>Give each person their own account; don't share <code>admin</code> or <code>service</code></li>
+<li>Keep the admin and service passwords in a password vault, and change them when staff leave</li>
+<li>Use directory accounts where you can, and review <code>user list</code> on each management server</li>
+<li>Don't change SSH settings on the management server yourself; ask Dell which settings are supported</li>
 </ul>
-<h3 id="ssh-key-authentication">SSH Key Authentication<a class="headerlink" href="#ssh-key-authentication" title="Permanent link">&para;</a></h3>
-<p>Configure SSH key authentication for the <code>service</code> account and any automation accounts:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># On the operator/automation host: generate an SSH key pair (if not already done)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ssh-keygen<span class="w"> </span>-t<span class="w"> </span>ed25519<span class="w"> </span>-C<span class="w"> </span><span class="s2">"vplex-automation@example.com"</span><span class="w"> </span>-f<span class="w"> </span>~/.ssh/vplex_ed25519
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Copy the public key to the VMS (first-time setup requires password authentication)</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>ssh-copy-id<span class="w"> </span>-i<span class="w"> </span>~/.ssh/vplex_ed25519.pub<span class="w"> </span>service@&lt;VMS_IP&gt;
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Verify key-based login works</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>ssh<span class="w"> </span>-i<span class="w"> </span>~/.ssh/vplex_ed25519<span class="w"> </span>service@&lt;VMS_IP&gt;<span class="w"> </span><span class="s2">"vplexcli -q -e 'health-check'"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Generating public/private ed25519 key pair.
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Enter passphrase (empty for no passphrase): 
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Enter same passphrase again: 
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Your identification has been saved in /home/automation/.ssh/vplex_ed25519
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>Your public key has been saved in /home/automation/.ssh/vplex_ed25519.pub
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>The key fingerprint is:
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>SHA256:kR9mL2pQxZ7vN4jH8sT1wY3aB5cD6eF9gH0iJ2kL3mN vplex-automation@example.com
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>The key's randomart image is:
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>+--[ED25519 256]--+
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>|        .o+o.    |
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>|       o.o.o .   |
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>|      . + o . .  |
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>+----[SHA256]-----+
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>/home/automation/.ssh/vplex_ed25519.pub)
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>Number of key(s) added: 1
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>Now try logging in with:    "ssh -i '/home/automation/.ssh/vplex_ed25519' 'service@192.168.50.42'"
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>CLUSTER_STATUS: HEALTHY
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>COMPONENT_STATUS: OK
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>LAST_CHECK: 2024-01-15T09:47:33Z
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Permission denied (publickey,password).</code></td>
-<td>Verify the public key was copied to <code>~service/.ssh/authorized_keys</code> on the VMS and check that SSH permissions are 600 on the key file and 700 on the .ssh directory.</td>
-</tr>
-<tr>
-<td><code>ssh-copy-id: INFO: Source of key(s) to be installed: "/home/automation/.ssh/vplex_ed25519.pub" ... Permission denied (password).</code></td>
-<td>Ensure the service account password is correct and SSH password authentication is enabled on the VMS (check <code>PasswordAuthentication yes</code> in <code>/etc/ssh/sshd_config</code>).</td>
-</tr>
-<tr>
-<td><code>vplexcli: command not found</code></td>
-<td>Confirm the vplexcli binary is installed and in the PATH on the VMS, or use the full path to the executable.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>After SSH key authentication is confirmed to work for all operators and automation accounts, disable password-based SSH authentication on the VMS:</p>
-<div class="admonition danger">
-<p class="admonition-title">SSH settings and restart steps removed</p>
-<p>The old block turned off password sign-ins and restarted SSH. The page said to test keys first, <strong>but didn't check the settings before the restart</strong>. <strong>If someone used it, keep every working session open, even if sign-ins still work.</strong> Contact the storage and security teams, and check approved console access. From a <strong>separate</strong> session, test an allowed account, emergency access and important services. <strong>Don't restart SSH or the system, turn off the firewall, or keep changing settings.</strong> Keep the logs. If people or services have lost access, treat it as an outage. <strong>Contact vendor support before changing anything else.</strong> This is general safety guidance. It wasn't checked against a vendor guide.</p>
-</div>
-<p><strong>Use the vendor's current guide for your exact version.</strong> Standard Linux changes may be unsupported, replaced by an update, or stop the product from working.</p>
-<ol>
-<li>Get the product owner and vendor support to confirm which sign-in settings you can change.</li>
-<li>List every account and system that connects, including management, backup, monitoring, cluster and support access.</li>
-<li>Back up the settings and test the recovery plan. Keep a session open and check approved console access.</li>
-<li>Test allowed keys or accounts from a <strong>separate</strong> session. Make sure blocked accounts can't sign in.</li>
-<li>Get approval and follow the vendor's plan for <strong>one system at a time</strong>. Check all services and connections before changing another.</li>
-<li>If anything fails, stop and contact support. <strong>Don't rebuild keys, create accounts, restart services or weaken security to clear an error.</strong></li>
-</ol>
-<p><strong>Before and after any approved change, test every allowed account from a separate session.</strong> Keep an existing session open the whole time.</p>
-<h2 id="ldap-active-directory-integration">LDAP / Active Directory Integration<a class="headerlink" href="#ldap-active-directory-integration" title="Permanent link">&para;</a></h2>
-<p>VPLEX supports LDAP and Active Directory integration for authentication to the Unisphere for VPLEX web GUI. <code>vplexcli</code> via SSH always uses local VMS accounts regardless of LDAP configuration.</p>
-<h3 id="supported-configurations">Supported Configurations<a class="headerlink" href="#supported-configurations" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Configuration</th>
-<th>Support</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Active Directory (via LDAP)</td>
-<td>Supported for Unisphere web GUI</td>
-</tr>
-<tr>
-<td>OpenLDAP</td>
-<td>Supported for Unisphere web GUI</td>
-</tr>
-<tr>
-<td>LDAPS (LDAP over TLS)</td>
-<td>Recommended; requires the AD/LDAP server certificate to be trusted by VMS</td>
-</tr>
-<tr>
-<td>SAML / SSO</td>
-<td>Not natively supported; manage access via LDAP group mapping</td>
-</tr>
-</tbody>
-</table>
-<h3 id="configuring-ldap-in-unisphere">Configuring LDAP in Unisphere<a class="headerlink" href="#configuring-ldap-in-unisphere" title="Permanent link">&para;</a></h3>
-<ol>
-<li>Log in to Unisphere for VPLEX (<code>https://&lt;VMS_IP&gt;/</code>) with a local administrator account.</li>
-<li>Navigate to <strong>Settings → Authentication → Directory Services</strong>.</li>
-<li>Click <strong>Add</strong> and enter:</li>
-</ol>
-<table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Value</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Directory service type</td>
-<td>Active Directory or LDAP</td>
-</tr>
-<tr>
-<td>Server address</td>
-<td>FQDN or IP of domain controller / LDAP server</td>
-</tr>
-<tr>
-<td>Port</td>
-<td>389 (LDAP) or 636 (LDAPS)</td>
-</tr>
-<tr>
-<td>Base DN</td>
-<td>e.g., <code>DC=example,DC=com</code></td>
-</tr>
-<tr>
-<td>Bind DN</td>
-<td>Service account DN, e.g., <code>CN=vplex-bind,OU=ServiceAccounts,DC=example,DC=com</code></td>
-</tr>
-<tr>
-<td>Bind password</td>
-<td>Service account password</td>
-</tr>
-<tr>
-<td>User search base</td>
-<td>OU containing VPLEX users</td>
-</tr>
-<tr>
-<td>User attribute</td>
-<td><code>sAMAccountName</code> (AD) or <code>uid</code> (OpenLDAP)</td>
-</tr>
-<tr>
-<td>Group search base</td>
-<td>OU containing VPLEX groups</td>
-</tr>
-</tbody>
-</table>
-<ol>
-<li>Test the LDAP connection before saving.</li>
-<li>Map LDAP groups to VPLEX roles under <strong>Settings → Authentication → Roles</strong>.</li>
-</ol>
-<h3 id="group-to-role-mapping">Group-to-Role Mapping<a class="headerlink" href="#group-to-role-mapping" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>LDAP Group</th>
-<th>VPLEX Role</th>
-<th>Permissions</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>vplex-admins</code></td>
-<td>Administrator</td>
-<td>Full read/write access</td>
-</tr>
-<tr>
-<td><code>vplex-operators</code></td>
-<td>Monitor</td>
-<td>Read-only; no configuration changes</td>
-</tr>
-<tr>
-<td><code>vplex-automation</code></td>
-<td>Service</td>
-<td>CLI access via local account only</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Recommendation</strong>: maintain at least one local administrator account that is not dependent on LDAP, for break-glass access when AD is unavailable.</p>
-<h2 id="audit-logging">Audit Logging<a class="headerlink" href="#audit-logging" title="Permanent link">&para;</a></h2>
-<p>All VPLEX management actions are logged on the VMS. These logs are the authoritative audit trail for change management and incident investigation.</p>
-<table>
-<thead>
-<tr>
-<th>Log</th>
-<th>Path</th>
-<th>Content</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>vplexcli command history</td>
-<td><code>/var/log/VPlex/cli/vplexcli.log</code></td>
-<td>Every CLI command with timestamp and result</td>
-</tr>
-<tr>
-<td>VPLEX management events</td>
-<td><code>/var/log/VPlex/vplexmanagement.log</code></td>
-<td>Configuration changes, director events, health state changes</td>
-</tr>
-<tr>
-<td>Unisphere web access</td>
-<td><code>/var/log/VPlex/</code></td>
-<td>HTTP access log including authenticated user</td>
-</tr>
-<tr>
-<td>VMS OS auth log</td>
-<td><code>/var/log/secure</code> or <code>/var/log/auth.log</code></td>
-<td>SSH login attempts, PAM events</td>
-</tr>
-</tbody>
-</table>
-<h3 id="forwarding-logs-to-siem">Forwarding Logs to SIEM<a class="headerlink" href="#forwarding-logs-to-siem" title="Permanent link">&para;</a></h3>
-<p>Configure syslog forwarding from VMS to the centralised SIEM immediately after deployment:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># On VMS (as admin), create /etc/rsyslog.d/vplex-siem.conf:</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># Forward all VPLEX logs to the SIEM</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="k">if</span><span class="w"> </span><span class="nv">$programname</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s1">'vplexcli'</span><span class="w"> </span><span class="k">then</span><span class="w"> </span>@&lt;SIEM_IP&gt;:514
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="k">if</span><span class="w"> </span><span class="nv">$programname</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s1">'vplexmanagement'</span><span class="w"> </span><span class="k">then</span><span class="w"> </span>@&lt;SIEM_IP&gt;:514
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>*.*<span class="w"> </span>@&lt;SIEM_IP&gt;:514
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Apply the configuration</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>systemctl<span class="w"> </span>restart<span class="w"> </span>rsyslog
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Job for rsyslog.service failed because the control process exited with error code.</code></td>
-<td>Validate rsyslog syntax with <code>rsyslog -N1</code> before restarting, as malformed rules in vplex-siem.conf will prevent the service from starting.</td>
-</tr>
-<tr>
-<td><code>Cannot assign requested address</code></td>
-<td>Replace <code>&lt;SIEM_IP&gt;</code> with an actual IP address (e.g., <code>192.168.1.100</code>) and verify network connectivity to the SIEM server with <code>ping &lt;SIEM_IP&gt;</code>.</td>
-</tr>
-<tr>
-<td><code>Permission denied</code></td>
-<td>Run the entire configuration block with <code>sudo</code> or as the root user, since <code>/etc/rsyslog.d/</code> requires elevated privileges.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Verify log ingestion in the SIEM within 24 hours of configuration. Set up SIEM alerts for:</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Multiple failed SSH login attempts to VMS (brute-force indicator)</li>
-<li>Storage view creation or deletion (host access changes)</li>
-<li>Consistency group detach or suspend events (potential I/O impact)</li>
-<li>Director hardware fault events</li>
-</ul>
-<h2 id="session-management">Session Management<a class="headerlink" href="#session-management" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Setting</th>
-<th>Recommendation</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>SSH session timeout</td>
-<td>Ask Dell support which timeout settings are supported for your version. Don't edit <code>sshd_config</code> using this page</td>
-</tr>
-<tr>
-<td>Unisphere session timeout</td>
-<td>Configure via Unisphere → Settings → Session; set to 15–30 minutes for production</td>
-</tr>
-<tr>
-<td>Concurrent sessions</td>
-<td>Limit concurrent SSH sessions to VMS to reduce exposure; enforce via PAM if required</td>
-</tr>
-<tr>
-<td>MFA for SSH</td>
-<td>Configure if the PAM infrastructure supports it (e.g., Duo PAM module); not natively provided by VPLEX</td>
-</tr>
-<tr>
-<td>---</td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<h2 id="related-reference">Related Reference<a class="headerlink" href="#related-reference" title="Permanent link">&para;</a></h2>
-<ul>
-<li><a href="../../../../../../security/ldap-integration/">Standard LDAP Integration</a> — field reference, service account standards, TLS requirements, and connectivity testing</li>
-<li><a href="../../../../../../security/saml-configuration/">Standard SAML Configuration</a> — SP/IdP setup, Azure AD and Okta steps, attribute mapping, and security requirements</li>
+<li><code>user list</code> shows only expected accounts on each management server</li>
+<li>A new user can sign in and is limited as expected</li>
+<li><code>authentication directory-service show</code> matches your directory setup</li>
 </ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -9477,7 +9133,7 @@ Authentication for VPLEX management is split across two interfaces: SSH-based `v
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 22:13:51 UTC"><span class="timeago" datetime="2026-12-01T22:13:51+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 22:13:51 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 07:16:32 UTC"><span class="timeago" datetime="2026-12-09T07:16:32+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 07:16:32 UTC">2026-12-09</span>
   </span>
 
     

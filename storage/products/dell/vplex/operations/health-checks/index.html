@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Health Checks reference covering Daily Checks, Health Check, Cluster Status, Director Health, Pre-Change Checklist and 1 more sections.">
+        <meta name="description" content="Dell VPLEX health checks: a daily routine of read-only VPlexcli commands (health-check, cluster status, validate-system-configuration, rebuild status, connectivity) from Dell's GeoSynchrony 6.2 SP2 CLI guide.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell VPLEX — Health Checks", "url": "https://chrisanastasiadis.com/storage/products/dell/vplex/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Health Checks reference covering Daily Checks, Health Check, Cluster Status, Director Health, Pre-Change Checklist and 1 more sections.", "dateModified": "2026-12-01", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell VPLEX — Health Checks", "url": "https://chrisanastasiadis.com/storage/products/dell/vplex/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Dell VPLEX health checks: a daily routine of read-only VPlexcli commands (health-check, cluster status, validate-system-configuration, rebuild status, connectivity) from Dell's GeoSynchrony 6.2 SP2 CLI guide.", "dateModified": "2026-12-09", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Dell VPLEX — Health Checks - Chris KB" />
-<meta property="og:description" content="Health Checks reference covering Daily Checks, Health Check, Cluster Status, Director Health, Pre-Change Checklist and 1 more sections." />
+<meta property="og:description" content="Dell VPLEX health checks: a daily routine of read-only VPlexcli commands (health-check, cluster status, validate-system-configuration, rebuild status, connectivity) from Dell's GeoSynchrony 6.2 SP2 CLI guide." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/vplex/operations/health-checks.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/vplex/operations/health-checks/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Dell VPLEX — Health Checks - Chris KB" />
-<meta property="twitter:description" content="Health Checks reference covering Daily Checks, Health Check, Cluster Status, Director Health, Pre-Change Checklist and 1 more sections." />
+<meta property="twitter:description" content="Dell VPLEX health checks: a daily routine of read-only VPlexcli commands (health-check, cluster status, validate-system-configuration, rebuild status, connectivity) from Dell's GeoSynchrony 6.2 SP2 CLI guide." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/vplex/operations/health-checks.png" />
 </head>
   
@@ -3297,17 +3297,6 @@
     <span class="md-ellipsis">
       
         Pre-Change Checklist
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#health-summary-table" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Health Summary Table
       
     </span>
   </a>
@@ -9131,331 +9120,141 @@
 
 <h1 id="dell-vplex-health-checks">Dell VPLEX — Health Checks<a class="headerlink" href="#dell-vplex-health-checks" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Health Checks reference covering Daily Checks, Health Check, Cluster Status, Director Health, Pre-Change Checklist and 1 more sections.
+Read-only health checks for Dell VPLEX using commands from Dell's GeoSynchrony 6.2 SP2 CLI guide: health-check, cluster status, validate-system-configuration, rebuild status, back-end and WAN connectivity, and Cluster Witness.
 
 *Applies to: VPLEX*
 </div>
 
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
-</ul>
-<hr />
+<p>Commands come from Dell's <strong>VPLEX GeoSynchrony 6.2 SP2 CLI Reference Guide</strong> (6.2.2, Rev. A00, April 2026). They
+weren't run on a real system. Run them at the <code>VPlexcli:/&gt;</code> prompt; see <a href="../cli-reference/">CLI Reference</a> for how to
+log in. Everything on this page only shows information.</p>
 <h2 id="run-this-routine">Run This Routine<a class="headerlink" href="#run-this-routine" title="Permanent link">&para;</a></h2>
-<ol>
-<li><strong>Cluster health:</strong> <code>ll /clusters/</code> — all clusters Healthy</li>
-<li><strong>Director status:</strong> <code>ll /engines/*/directors/*</code> — all directors Healthy</li>
-<li><strong>Distributed device health:</strong> <code>ll /clusters/*/distributed-devices/*</code> — check operational status</li>
-<li><strong>Port health:</strong> <code>ll /engines/*/directors/*/ports/*</code> — all ports Logged-In</li>
-<li><strong>Consistency group health:</strong> <code>ll /clusters/*/consistency-groups/*</code> — all CGs Healthy</li>
-<li><strong>Witness health (Metro):</strong> <code>ll /clusters/*/witness/*</code> — witness Connected</li>
-<li><strong>Backend volume status:</strong> <code>ll /clusters/*/storage-volumes/*</code> — check for degraded volumes</li>
-</ol>
+<p>Connect to the management server (VS2) or MMCS-A (VS6) as described in the CLI guide, start the CLI, and run these commands at the <code>VPlexcli:/&gt;</code> prompt:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ssh<span class="w"> </span>service@&lt;management-server&gt;
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>vplexcli
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>VPlexcli:/&gt; health-check
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>VPlexcli:/&gt; cluster status
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>VPlexcli:/&gt; validate-system-configuration
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>VPlexcli:/&gt; rebuild status
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>VPlexcli:/&gt; connectivity validate-be
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>VPlexcli:/&gt; ds summary
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>VPlexcli:/&gt; consistency-group summary
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>VPlexcli:/&gt; ll /cluster-witness
+</code></pre></div>
+<p>Skip <code>ds summary</code> and the Cluster Witness check on a VPLEX Local. A blank or failed result isn't a pass: check it in
+Unisphere for VPLEX too.</p>
 <h2 id="daily-checks">Daily Checks<a class="headerlink" href="#daily-checks" title="Permanent link">&para;</a></h2>
 <p><img alt="Daily Checks" src="../../../../../../assets/storage-dell-vplex-hc-daily-checks.svg" /></p>
-<p><img alt="Daily Checks" src="../../../../../../assets/storage-dell-vplex-operations-health-checks-mermaid-svg.svg" /></p>
 <table>
 <thead>
 <tr>
 <th>Check</th>
 <th>Command</th>
-<th>Notes</th>
+<th>Healthy result</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Check cluster health indications</td>
-<td><code>ll /clusters/*/health-indications/</code></td>
-<td>All health-indications should show <code>health-state: ok</code>; investigate any cluster showing a non-ok state</td>
+<td>Overall health</td>
+<td><code>health-check</code></td>
+<td>No errors. <code>--full</code> runs every check</td>
 </tr>
 <tr>
-<td>Check distributed device health</td>
-<td><code>ll /distributed-storage/distributed-devices/*/health-indications/</code></td>
-<td>All distributed devices should show <code>health-state: ok</code> and <code>rebuild-allowed: true</code>; an <code>out-of-sync</code> device requires immediate attention</td>
+<td>Clusters</td>
+<td><code>cluster status</code></td>
+<td>Health state <strong>ok</strong>; operational status <strong>ok</strong></td>
 </tr>
 <tr>
-<td>Check director hardware health</td>
-<td><code>ll /engines/*/directors/*/hardware/</code></td>
-<td>All directors should show healthy component states; a faulted director reduces redundancy and must be escalated</td>
+<td>Configuration</td>
+<td><code>validate-system-configuration</code></td>
+<td>Cache mirroring, logging volume, meta-volume and back-end checks all <strong>ok</strong></td>
 </tr>
 <tr>
-<td>Verify Witness connectivity for Metro deployments</td>
-<td><code>ll /metro-node/*/witness/</code></td>
-<td>Witness should show <code>connected: true</code> and <code>reachable: true</code>; loss of Witness connectivity risks I/O suspension on a subsequent site failure</td>
+<td>Rebuilds</td>
+<td><code>rebuild status</code></td>
+<td>No active rebuilds you didn't expect</td>
 </tr>
 <tr>
-<td>Check consistency group state</td>
-<td><code>ll /distributed-storage/consistency-groups/</code></td>
-<td>All groups should show <code>operational-status: ok</code></td>
+<td>Back-end paths</td>
+<td><code>connectivity validate-be</code></td>
+<td>No dead or unreachable storage volumes; each has 2 or more paths. <code>-d</code> gives details</td>
 </tr>
 <tr>
-<td>Verify storage views are intact for all hosts</td>
-<td><code>ll /clusters/*/exports/storage-views/</code></td>
-<td>Confirm the expected number of storage views and initiator-to-port mappings</td>
+<td>WAN (Metro)</td>
+<td><code>connectivity validate-wan-com</code></td>
+<td>Expected connectivity on every port group</td>
 </tr>
 <tr>
-<td>Review any active alerts in Unisphere for VPLEX or from email/SNMP</td>
-<td></td>
-<td></td>
+<td>Distributed devices (Metro)</td>
+<td><code>ds summary</code></td>
+<td>No unhealthy or suspended devices</td>
+</tr>
+<tr>
+<td>Consistency groups</td>
+<td><code>consistency-group summary</code></td>
+<td>No suspended groups</td>
 </tr>
 </tbody>
 </table>
 <h2 id="health-check">Health Check<a class="headerlink" href="#health-check" title="Permanent link">&para;</a></h2>
 <p><img alt="Health Check" src="../../../../../../assets/storage-dell-vplex-hc-health-check.svg" /></p>
-<p>Run these checks before any VPLEX maintenance or as first-response steps when a host reports I/O issues.</p>
-<ul>
-<li>[ ] <code>ll /clusters/*/health-indications/</code> — all clusters show <code>health-state: ok</code></li>
-<li>[ ] <code>ll /distributed-storage/distributed-devices/*/health-indications/</code> — all distributed devices show <code>health-state: ok</code>; no devices in <code>out-of-sync</code> or <code>rebuilding</code> state</li>
-<li>[ ] <code>ll /engines/*/directors/*/hardware/</code> — all directors across all engines are healthy; no director components in a faulted state</li>
-<li>[ ] <code>ll /metro-node/*/witness/</code> — Witness is <code>connected</code> and <code>reachable</code> from both clusters (Metro deployments)</li>
-<li>[ ] <code>ll /distributed-storage/consistency-groups/</code> — all consistency groups show <code>operational-status: ok</code></li>
-<li>[ ] <code>ll /clusters/*/exports/storage-views/</code> — storage views are present with the expected initiator and port bindings</li>
-<li>[ ] <code>health-check --full</code> — system-level health check returns no warnings or errors</li>
-<li>[ ] ICL (inter-cluster link) latency between Metro sites is within the expected sub-10ms threshold</li>
-</ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Check cluster-level health indications</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ll<span class="w"> </span>/clusters/*/health-indications/
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Check all distributed device health states</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>ll<span class="w"> </span>/distributed-storage/distributed-devices/*/health-indications/
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Check director hardware health across all engines</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>ll<span class="w"> </span>/engines/*/directors/*/hardware/
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Check Witness connectivity (Metro deployments)</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>ll<span class="w"> </span>/metro-node/*/witness/
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># Check consistency group operational status</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>ll<span class="w"> </span>/distributed-storage/consistency-groups/
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># List all storage views and their initiator-to-port bindings</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>ll<span class="w"> </span>/clusters/*/exports/storage-views/
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="c1"># Run a full system health check</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>health-check<span class="w"> </span>--full
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="c1"># Show cluster hardware inventory</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>ll<span class="w"> </span>/clusters/*/hardware/
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>total 48
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>drwxr-xr-x 3 root root 4096 Jan 15 10:23 cluster-1/
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>drwxr-xr-x 3 root root 4096 Jan 15 10:23 cluster-2/
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>total 156
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>drwxr-xr-x 2 root root 4096 Jan 15 10:22 dev-0/
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>drwxr-xr-x 2 root root 4096 Jan 15 10:22 dev-1/
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>drwxr-xr-x 2 root root 4096 Jan 15 10:22 dev-2/
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>drwxr-xr-x 2 root root 4096 Jan 15 10:22 dev-3/
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>total 92
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>drwxr-xr-x 4 root root 4096 Jan 15 10:21 engine-1-director-1/
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>drwxr-xr-x 4 root root 4096 Jan 15 10:21 engine-2-director-1/
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>total 28
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>drwxr-xr-x 2 root root 4096 Jan 15 10:20 witness-node-a/
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>drwxr-xr-x 2 root root 4096 Jan 15 10:20 witness-node-b/
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>total 64
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>drwxr-xr-x 3 root root 4096 Jan 15 10:19 cg-prod-01/
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>drwxr-xr-x 3 root root 4096 Jan 15 10:19 cg-prod-02/
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>drwxr-xr-x 3 root root 4096 Jan 15 10:19 cg-dr-01/
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>total 112
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>drwxr-xr-x 5 root root 4096 Jan 15 10:18 sv-esx-cluster-01/
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>drwxr-xr-x 5 root root 4096 Jan 15 10:18 sv-database-tier/
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>drwxr-xr-x 5 root root 4096 Jan 15 10:18 sv-backup-01/
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>System Health Check Results:
-<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>  Cluster Status: HEALTHY
-<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>  Distributed Devices: 4/4 ONLINE
-<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>  Director Hardware: 2/2 OPERATIONAL
-<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>  Witness Connectivity: CONNECTED
-<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>  Consistency Groups: 3/3 SYNCHRONIZED
-<a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>  Overall System Status: OPTIMAL
-<a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a>
-<a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a>total 204
-<a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a>drwxr-xr-x 3 root root 4096 Jan 15 10:17 cluster-1/
-<a id="__codelineno-1-39" name="__codelineno-1-39" href="#__codelineno-1-39"></a>drwxr-xr-x 3 root root 4096 Jan 15 10:17 cluster-2/
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ls: cannot access '/clusters/*/health-indications/': No such file or directory</code></td>
-<td>Verify the VPLEX management console is running and the cluster paths are correctly mounted with <code>mount | grep clusters</code>.</td>
-</tr>
-<tr>
-<td><code>health-check: command not found</code></td>
-<td>Ensure you are logged into the VPLEX management CLI with proper credentials and the health-check utility is in your PATH.</td>
-</tr>
-<tr>
-<td><code>Permission denied</code></td>
-<td>Run the commands with appropriate VPLEX administrative privileges.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<p><code>health-check</code> gives a high-level view by default (<code>-m</code>). It combines <code>version</code>, <code>cluster status</code>,
+<code>cluster summary</code>, <code>connectivity validate-be</code>, <code>connectivity validate-wan-com</code>, <code>ds summary</code>,
+<code>export storage-view summary</code>, <code>virtual-volume summary</code>, <code>storage-volume summary</code> and a listing of the system
+volumes. Options from the guide run one area at a time: <code>--configuration</code>, <code>--back-end</code>, <code>--front-end</code>, <code>--cache</code>,
+<code>--consistency-group</code>, <code>--wan</code>, <code>--cluster_witness</code>, and <code>--limits</code> (configuration limits).</p>
 <h2 id="cluster-status">Cluster Status<a class="headerlink" href="#cluster-status" title="Permanent link">&para;</a></h2>
 <p><img alt="Cluster Status" src="../../../../../../assets/storage-dell-vplex-hc-cluster-status.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>VPlexcli:/&gt;<span class="w"> </span>ll<span class="w"> </span>/clusters/
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>VPlexcli:/&gt;<span class="w"> </span>ll<span class="w"> </span>/clusters/cluster-1/
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>VPlexcli:/&gt;<span class="w"> </span>ll<span class="w"> </span>/clusters/cluster-2/
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>VPlexcli:/&gt; ll /clusters/
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>    cluster-1
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>    cluster-2
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>VPlexcli:/&gt; ll /clusters/cluster-1/
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    director-1
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>    director-2
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>    storage-array-1
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>    storage-array-2
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>VPlexcli:/&gt; ll /clusters/cluster-2/
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>    director-1
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>    director-2
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>    storage-array-3
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>    storage-array-4
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p>Values Dell's guide gives for <code>cluster status</code>:</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Field</th>
+<th>Values that need a look</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Error: path does not exist</code></td>
-<td>Verify the cluster name is correct and the cluster is online using <code>ll /clusters/</code> first.</td>
+<td>Health state</td>
+<td>degraded, minor failure (for example unreachable storage volumes), major failure, critical failure, unknown</td>
 </tr>
 <tr>
-<td><code>Error: insufficient privileges</code></td>
-<td>Ensure your VPlexcli user account has read permissions; contact your VPLEX administrator to grant access.</td>
+<td>Operational status</td>
+<td>cluster departure, degraded, device out of date, expelled, suspended exports, transitioning</td>
+</tr>
+<tr>
+<td>Health indications</td>
+<td>Explains any health state other than <strong>ok</strong></td>
+</tr>
+<tr>
+<td>local-com</td>
+<td>warning, error, fail</td>
 </tr>
 </tbody>
 </table>
-</div>
-<p>All clusters should show <code>operational-status: ok</code>.</p>
+<p><strong>suspended exports</strong> can mean VPLEX is waiting for you to confirm that I/O should resume, after a link failure or
+the loss of a director. Find out why before you resume anything; see <a href="../procedures/">Procedures</a>.</p>
 <h2 id="director-health">Director Health<a class="headerlink" href="#director-health" title="Permanent link">&para;</a></h2>
 <p><img alt="Director Health" src="../../../../../../assets/storage-dell-vplex-hc-director-health.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>VPlexcli:/&gt;<span class="w"> </span>ll<span class="w"> </span>/engines/*/directors/
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>VPlexcli:/&gt;<span class="w"> </span>ll<span class="w"> </span>/engines/engine-1-1/directors/
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>VPlexcli:/&gt; ll /engines/*/directors
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>VPlexcli:/&gt; director uptime
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>VPlexcli:/&gt; version -a
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>/engines/engine-1-1/directors/:
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>  director-1-1-a
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>  director-1-1-b
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>  director-1-2-a
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>  director-1-2-b
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>/engines/engine-1-2/directors/:
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>  director-1-2-a
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>  director-1-2-b
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>  director-1-3-a
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>  director-1-3-b
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>/engines/engine-2-1/directors/:
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>  director-2-1-a
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>  director-2-1-b
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>  director-2-2-a
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>  director-2-2-b
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>/engines/engine-1-1/directors/:
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>  director-1-1-a
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>  director-1-1-b
-<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a>  director-1-2-a
-<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a>  director-1-2-b
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Invalid path /engines/*/directors/</code></td>
-<td>Use the full engine name (e.g., <code>/engines/engine-1-1/directors/</code>) as wildcard expansion is not supported in VPlexcli.</td>
-</tr>
-<tr>
-<td><code>No such object: /engines/engine-1-1/directors/</code></td>
-<td>Verify the engine is online and the director objects exist by running <code>ll /engines/engine-1-1/</code> first to confirm the engine name.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>All directors should be <code>operational-status: ok</code> and <code>health-state: ok</code>.</p>
+<p>Each director should be present and running, with the same software version as the others.</p>
 <h2 id="pre-change-checklist">Pre-Change Checklist<a class="headerlink" href="#pre-change-checklist" title="Permanent link">&para;</a></h2>
 <ul>
-<li>[ ] All directors <code>operational-status: ok</code></li>
-<li>[ ] All storage volumes <code>operational-status: ok</code></li>
-<li>[ ] Distributed devices <code>service-status: running</code></li>
-<li>[ ] No active critical alerts</li>
-<li>[ ] Inter-cluster connectivity healthy</li>
+<li>[ ] <code>health-check</code> and <code>cluster status</code> are clean, and you saved the output</li>
+<li>[ ] <code>validate-system-configuration</code> reports no errors</li>
+<li>[ ] <code>rebuild status</code> shows no active rebuilds</li>
+<li>[ ] For a Metro: WAN connectivity and Cluster Witness are healthy</li>
 </ul>
-<h2 id="health-summary-table">Health Summary Table<a class="headerlink" href="#health-summary-table" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Component</th>
-<th>Check</th>
-<th>Expected</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Cluster</td>
-<td><code>ll /clusters/</code></td>
-<td>operational-status: ok</td>
-</tr>
-<tr>
-<td>Directors</td>
-<td><code>ll /engines/*/directors/</code></td>
-<td>health-state: ok</td>
-</tr>
-<tr>
-<td>Storage volumes</td>
-<td><code>ll .../storage-volumes/</code></td>
-<td>operational-status: ok</td>
-</tr>
-<tr>
-<td>Virtual volumes</td>
-<td><code>ll .../virtual-volumes/</code></td>
-<td>operational-status: ok</td>
-</tr>
-<tr>
-<td>WAN COM</td>
-<td><code>ll .../connectivity/</code></td>
-<td>operational-status: ok</td>
-</tr>
-<tr>
-<td>Alerts</td>
-<td><code>ll /alerts/</code></td>
-<td>No critical alerts</td>
-</tr>
-</tbody>
-</table>
-<hr />
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>Every command in <a href="#run-this-routine">Run This Routine</a> gives a healthy result</li>
+<li>Unisphere for VPLEX shows no unexpected alerts</li>
+<li>Hosts have all their paths to their VPLEX volumes</li>
 </ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -9486,7 +9285,7 @@ Health Checks reference covering Daily Checks, Health Check, Cluster Status, Dir
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 07:16:32 UTC"><span class="timeago" datetime="2026-12-09T07:16:32+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 07:16:32 UTC">2026-12-09</span>
   </span>
 
     

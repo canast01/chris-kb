@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Backup configuration, restore procedures, and validation for Dell VPLEX.">
+        <meta name="description" content="Dell VPLEX backup and recovery: meta-volume backups, configuration records, collect-diagnostics, and checks after director, WAN or site failures, from Dell's GeoSynchrony 6.2 SP2 CLI guide.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell VPLEX — Backup &amp; Restore", "url": "https://chrisanastasiadis.com/storage/products/dell/vplex/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Backup configuration, restore procedures, and validation for Dell VPLEX.", "dateModified": "2026-12-01", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell VPLEX — Backup &amp; Restore", "url": "https://chrisanastasiadis.com/storage/products/dell/vplex/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Dell VPLEX backup and recovery: meta-volume backups, configuration records, collect-diagnostics, and checks after director, WAN or site failures, from Dell's GeoSynchrony 6.2 SP2 CLI guide.", "dateModified": "2026-12-09", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Dell VPLEX — Backup &amp; Restore - Chris KB" />
-<meta property="og:description" content="Backup configuration, restore procedures, and validation for Dell VPLEX." />
+<meta property="og:description" content="Dell VPLEX backup and recovery: meta-volume backups, configuration records, collect-diagnostics, and checks after director, WAN or site failures, from Dell's GeoSynchrony 6.2 SP2 CLI guide." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/vplex/operations/backup-restore.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/vplex/operations/backup-restore/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Dell VPLEX — Backup &amp; Restore - Chris KB" />
-<meta property="twitter:description" content="Backup configuration, restore procedures, and validation for Dell VPLEX." />
+<meta property="twitter:description" content="Dell VPLEX backup and recovery: meta-volume backups, configuration records, collect-diagnostics, and checks after director, WAN or site failures, from Dell's GeoSynchrony 6.2 SP2 CLI guide." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/vplex/operations/backup-restore.png" />
 </head>
   
@@ -3154,10 +3154,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#overview" class="md-nav__link">
+  <a href="#what-to-back-up" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Overview
+        What to Back Up
       
     </span>
   </a>
@@ -3165,21 +3165,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#configuration-backup" class="md-nav__link">
+  <a href="#diagnostics-for-dell-support" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Configuration Backup
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#collecting-a-support-bundle" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Collecting a Support Bundle
+        Diagnostics for Dell Support
       
     </span>
   </a>
@@ -3191,17 +3180,6 @@
     <span class="md-ellipsis">
       
         Recovery Scenarios
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#validation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Validation
       
     </span>
   </a>
@@ -9109,134 +9087,72 @@
 
 <h1 id="dell-vplex-backup-restore">Dell VPLEX — Backup &amp; Restore<a class="headerlink" href="#dell-vplex-backup-restore" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Backup configuration, restore procedures, and validation for Dell VPLEX.
+What to back up on Dell VPLEX and how recovery works: meta-volume backups with configuration metadata-backup, saved records of views, groups and devices, diagnostics for Dell, and the documented checks after a director, link or site failure, from Dell's GeoSynchrony 6.2 SP2 CLI guide.
 
 *Applies to: VPLEX*
 </div>
+
 <p><img alt="Dell VPLEX — Backup &amp; Restore" src="../../../../../../assets/storage-dell-vplex-operations-backup-restore.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
-</ul>
-<hr />
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>VPLEX is a storage virtualisation layer; it does not store data itself — data resides on the backend arrays. VPLEX configuration backup covers the management and virtualisation layer. Data protection is the responsibility of the backend arrays and the applications using VPLEX volumes.</p>
-<h2 id="configuration-backup">Configuration Backup<a class="headerlink" href="#configuration-backup" title="Permanent link">&para;</a></h2>
-<p>Back up the following VPLEX configuration artefacts regularly:</p>
+<p>Commands come from Dell's <strong>VPLEX GeoSynchrony 6.2 SP2 CLI Reference Guide</strong> (6.2.2, Rev. A00, April 2026). They
+weren't run on a real system. VPLEX doesn't back up host data: the back-end arrays and your backup software do
+that. This page covers the VPLEX configuration.</p>
+<h2 id="what-to-back-up">What to Back Up<a class="headerlink" href="#what-to-back-up" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Artefact</th>
-<th>Method</th>
-<th>Frequency</th>
+<th>Item</th>
+<th>How (from the CLI guide)</th>
+<th>When</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>VMS VM snapshot</td>
-<td>Hypervisor snapshot or backup</td>
-<td>Before every change and weekly</td>
+<td>Meta-volume (the VPLEX configuration)</td>
+<td><code>configuration metadata-backup</code> selects the backup volumes and creates the first backup; <code>meta-volume backup</code> backs up to chosen volumes</td>
+<td>Set up at installation; check before every change</td>
 </tr>
 <tr>
-<td>VPLEX configuration export</td>
-<td><code>vplexcli</code> configuration export commands</td>
-<td>Weekly and before major changes</td>
+<td>Storage views</td>
+<td>Save the output of <code>export storage-view summary</code> and <code>ll /clusters/cluster-1/exports/storage-views</code></td>
+<td>Before changes, and regularly</td>
 </tr>
 <tr>
-<td>Storage view inventory</td>
-<td><code>ll /clusters/*/exports/storage-views/</code> export</td>
-<td>Weekly</td>
+<td>Consistency groups</td>
+<td>Save <code>consistency-group summary</code> and <code>ll /clusters/cluster-1/consistency-groups</code></td>
+<td>Before changes, and regularly</td>
 </tr>
 <tr>
-<td>Consistency group membership</td>
-<td><code>ll /distributed-storage/consistency-groups/</code> export</td>
-<td>Weekly</td>
+<td>Distributed devices (Metro)</td>
+<td>Save <code>ds summary</code> and <code>ll /distributed-storage/distributed-devices</code></td>
+<td>Before changes, and regularly</td>
 </tr>
 <tr>
-<td>Distributed device mapping</td>
-<td><code>ll /distributed-storage/distributed-devices/</code> export</td>
-<td>Weekly</td>
+<td>Versions</td>
+<td>Save <code>version -a</code></td>
+<td>Before upgrades</td>
 </tr>
 </tbody>
 </table>
-<p><strong>VMS VM backup is critical</strong>: VMS is a management plane VM. Its loss does not affect I/O (hosts continue to access volumes), but without a VMS backup, configuration recovery requires manual re-creation or Dell support assistance.</p>
-<h2 id="collecting-a-support-bundle">Collecting a Support Bundle<a class="headerlink" href="#collecting-a-support-bundle" title="Permanent link">&para;</a></h2>
-<p>A VPLEX support bundle captures configuration, logs, and health state for troubleshooting and support case submission:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># From within vplexcli</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>collect-support-log<span class="w"> </span>-f<span class="w"> </span>/var/log/support_bundle.tar.gz
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Copy to a jump host from VMS OS shell</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>scp<span class="w"> </span>service@&lt;VMS_IP&gt;:/var/log/support_bundle.tar.gz<span class="w"> </span>admin@&lt;jump_host&gt;:/tmp/
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Collecting support logs from VPLEX cluster...
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Gathering system diagnostics...
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Compressing log files...
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Support bundle created successfully: /var/log/support_bundle.tar.gz
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>Bundle size: 487.3 MB
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>Timestamp: 2024-01-15T14:32:18Z
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>service@192.168.1.45's password:
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>support_bundle.tar.gz                                    100%  487MB   12.4MB/s   00:39
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Permission denied (publickey,password).</code></td>
-<td>Verify the service account credentials and ensure SSH key-based authentication is configured, or use <code>scp -o PubkeyAuthentication=no</code> to force password prompt.</td>
-</tr>
-<tr>
-<td><code>No such file or directory</code></td>
-<td>Confirm the support bundle was successfully created by running <code>ls -lh /var/log/support_bundle.tar.gz</code> on the VPLEX management station before attempting the SCP transfer.</td>
-</tr>
-<tr>
-<td><code>Connection refused</code></td>
-<td>Ensure the jump host SSH daemon is running and accessible on port 22, or specify an alternate port with <code>scp -P &lt;port_number&gt;</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<p>Dell's guide says each meta-volume backup volume must be at least as large as the active meta-volume, currently 78 GB
+per storage volume.</p>
+<h2 id="diagnostics-for-dell-support">Diagnostics for Dell Support<a class="headerlink" href="#diagnostics-for-dell-support" title="Permanent link">&para;</a></h2>
+<p>Run <code>collect-diagnostics</code> <strong>only when Dell Support asks</strong>. It writes a base file and a larger extended file to
+<code>/diag/collect-diagnostics-out</code> on the management server. Send them only through your Dell case.</p>
 <h2 id="recovery-scenarios">Recovery Scenarios<a class="headerlink" href="#recovery-scenarios" title="Permanent link">&para;</a></h2>
-<p><strong>VMS loss (management plane only):</strong>
-- Host I/O continues uninterrupted — VPLEX directors do not depend on VMS for data path
-- Restore the VMS VM from the most recent backup or snapshot
-- If no backup exists, VMS must be re-deployed and the VPLEX configuration re-imported; engage Dell support</p>
-<p><strong>Director failure:</strong>
-- A single director failure within a director pair reduces redundancy but does not interrupt I/O (cache mirroring continues on the surviving director)
-- Replace the failed director hardware using the Dell VPLEX Director Replacement guide
-- Verify director health post-replacement: <code>ll /engines/*/directors/*/hardware/</code></p>
-<p><strong>Metro site failure:</strong>
-- The Witness automatically grants quorum to the surviving cluster
-- Hosts at the surviving site continue I/O on distributed volumes
-- After the failed site recovers: reconnect the ICL, verify Witness connectivity, allow distributed devices to resync
-- Monitor resync progress: <code>ll /distributed-storage/distributed-devices/*/health-indications/</code></p>
-<p><img alt="Recovery Scenarios" src="../../../../../../assets/storage-dell-vplex-operations-backup-restore-mermaid-svg.svg" /></p>
-<h2 id="validation">Validation<a class="headerlink" href="#validation" title="Permanent link">&para;</a></h2>
-<p>After any recovery:</p>
-<ul>
-<li>[ ] <code>health-check --full</code> returns no errors</li>
-<li>[ ] <code>ll /distributed-storage/distributed-devices/*/health-indications/</code> — all devices <code>health-state: ok</code></li>
-<li>[ ] <code>ll /distributed-storage/consistency-groups/</code> — all CGs <code>operational-status: ok</code></li>
-<li>[ ] Host path validation: <code>powermt display dev=all</code> or <code>multipath -ll</code> shows all expected paths active</li>
-<li>[ ] Application owners confirm I/O has resumed normally</li>
-</ul>
-<hr />
+<p><strong>Director failure:</strong> check <code>ll /engines/*/directors</code> and <code>cluster status</code>, and open a Dell case. Director
+replacement follows Dell's procedures (SolVe Desktop).</p>
+<p><strong>Inter-cluster link outage (Metro):</strong> what happens depends on the detach rules and Cluster Witness. If I/O stops and
+someone must choose a winner, follow <a href="../procedures/#metro-inter-cluster-link-outage">Procedures</a>: the winner keeps its
+writes, and the losing cluster's changes during the outage are discarded.</p>
+<p><strong>After a site or link comes back:</strong> the losing cluster may wait in <strong>requires-resume-at-loser</strong>. Stop its
+applications, then run <code>consistency-group resume-at-loser</code>, and watch <code>rebuild status</code> until the resync finishes.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li><code>health-check --full</code> returns no errors across all VPLEX components</li>
-<li><code>ll /distributed-storage/distributed-devices/*/health-indications/</code> — all devices show <code>health-state: ok</code></li>
-<li><code>ll /distributed-storage/consistency-groups/</code> — all CGs show <code>operational-status: ok</code></li>
-<li>Host multipath check (<code>multipath -ll</code> or <code>powermt display dev=all</code>) shows all expected paths active</li>
+<li><code>health-check</code> shows no errors and <code>cluster status</code> shows <strong>ok</strong> at every cluster</li>
+<li><code>consistency-group summary</code> shows no suspended groups, and <code>rebuild status</code> shows no unexpected rebuilds</li>
+<li>Hosts have all their paths (<code>multipath -ll</code> or your multipathing tool)</li>
+<li>The application owners confirm their systems work</li>
 </ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -9267,7 +9183,7 @@ Backup configuration, restore procedures, and validation for Dell VPLEX.
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 07:16:32 UTC"><span class="timeago" datetime="2026-12-09T07:16:32+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 07:16:32 UTC">2026-12-09</span>
   </span>
 
     

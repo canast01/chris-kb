@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Dell VPLEX initial deployment: physical installation, backend array connection, virtual volume creation, and validated host access — Local and Metro...">
+        <meta name="description" content="Deploying Dell VPLEX: EZ-Setup (configuration system-setup), claiming back-end storage, creating devices and virtual volumes, storage views, and validation, using commands from Dell's GeoSynchrony 6.2 SP2 CLI guide.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell VPLEX — Initial Deployment", "url": "https://chrisanastasiadis.com/storage/products/dell/vplex/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Dell VPLEX initial deployment: physical installation, backend array connection, virtual volume creation, and validated host access — Local and Metro...", "dateModified": "2026-11-30", "datePublished": "2026-06-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell VPLEX — Initial Deployment", "url": "https://chrisanastasiadis.com/storage/products/dell/vplex/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Deploying Dell VPLEX: EZ-Setup (configuration system-setup), claiming back-end storage, creating devices and virtual volumes, storage views, and validation, using commands from Dell's GeoSynchrony 6.2 SP2 CLI guide.", "dateModified": "2026-12-09", "datePublished": "2026-06-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Dell VPLEX — Initial Deployment - Chris KB" />
-<meta property="og:description" content="Dell VPLEX initial deployment: physical installation, backend array connection, virtual volume creation, and validated host access — Local and Metro..." />
+<meta property="og:description" content="Deploying Dell VPLEX: EZ-Setup (configuration system-setup), claiming back-end storage, creating devices and virtual volumes, storage views, and validation, using commands from Dell's GeoSynchrony 6.2 SP2 CLI guide." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/vplex/deploy/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/vplex/deploy/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Dell VPLEX — Initial Deployment - Chris KB" />
-<meta property="twitter:description" content="Dell VPLEX initial deployment: physical installation, backend array connection, virtual volume creation, and validated host access — Local and Metro..." />
+<meta property="twitter:description" content="Deploying Dell VPLEX: EZ-Setup (configuration system-setup), claiming back-end storage, creating devices and virtual volumes, storage views, and validation, using commands from Dell's GeoSynchrony 6.2 SP2 CLI guide." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/vplex/deploy/index.png" />
 </head>
   
@@ -8773,810 +8773,79 @@
 
 <h1 id="dell-vplex-initial-deployment">Dell VPLEX — Initial Deployment<a class="headerlink" href="#dell-vplex-initial-deployment" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Dell VPLEX initial deployment: physical installation, backend array connection, virtual volume creation, and validated host access — Local and Metro configurations covered.
+How a Dell VPLEX Local or Metro goes from installed hardware to hosts using virtual volumes: initial setup with the EZ-Setup wizard (configuration system-setup), then claiming back-end storage, building devices and virtual volumes, and exporting them through storage views, using commands from Dell's GeoSynchrony 6.2 SP2 CLI guide.
 
 *Applies to: VPLEX 6.x*
 </div>
 
-<p><img alt="Dell VPLEX — Initial Deployment diagram: Plan, Prerequisites, Rack and Cable, VPLEX Management CLI Initial Setup, Connect Backend Storage Arrays" src="kroki-generated-194e2f87-264b-342c-b044-8fa5434bfd72.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<p>Commands come from Dell's <strong>VPLEX GeoSynchrony 6.2 SP2 CLI Reference Guide</strong> (6.2.2, Rev. A00, April 2026). They
+weren't run on a real system. Hardware installation, cabling and the first setup are normally done by Dell or a
+Dell partner, following Dell's installation documents for your hardware (VS2 or VS6). Check those documents and
+Dell's support matrix (supported arrays, switches, hosts and WAN limits) for your version.</p>
 <ul>
-<li><strong>Access:</strong> admin credentials for the target system and any upstream dependencies (DNS, NTP, vCenter, directory services)</li>
-<li><strong>Timing:</strong> safe to run during a scheduled maintenance window; allow 1-2 hours for initial deployment</li>
-<li><strong>Dependencies:</strong> network connectivity verified; DNS resolvable; NTP configured; any licence keys available</li>
-<li><strong>Logging:</strong> record every IP address, hostname, and credential set assigned during this deployment</li>
+<li><strong>Access:</strong> the service account on the management server (VS2) or MMCS-A (VS6); see
+  <a href="../operations/cli-reference/#log-in">CLI Reference</a></li>
+<li><strong>Plan first:</strong> cluster IDs and IP addresses, NTP servers, Fibre Channel zoning (back-end and front-end ports in
+  separate zones), the back-end LUNs for VPLEX, and for a Metro the WAN links and Cluster Witness</li>
 </ul>
-<hr />
-<p>This guide covers the initial deployment of a Dell VPLEX (Local or Metro) from physical installation through validated host access to virtual volumes. VPLEX provides storage federation — presenting storage from backend arrays as virtual volumes to hosts, with optional Metro mirroring across two sites.</p>
-<hr />
-<h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
-<p><strong>Hardware and infrastructure:</strong></p>
+<h2 id="initial-setup-ez-setup">Initial Setup (EZ-Setup)<a class="headerlink" href="#initial-setup-ez-setup" title="Permanent link">&para;</a></h2>
+<p><code>configuration system-setup</code> starts the <strong>EZ-Setup</strong> wizard. According to Dell's guide it:</p>
 <ul>
-<li>VPLEX engine (VS2 or VS6) — each engine contains two clusters (director pairs) for Metro configurations</li>
-<li>Dual-controller chassis per site with redundant power</li>
-<li>16Gb or 32Gb FC switches at each site — VPLEX requires dedicated FC zoning between:</li>
-<li>VPLEX back-end ports to backend array ports</li>
-<li>Host HBA ports to VPLEX front-end ports</li>
-<li>FC SAN zoning plan prepared before racking (VPLEX uses strict zone separation between front-end and back-end)</li>
-<li>For VPLEX Metro: WAN connectivity between sites with latency under 10ms round-trip (synchronous write requirement)</li>
+<li>connects to the local directors and sets the cluster ID, the cluster IP seed and the director count</li>
+<li>commissions the directors and forces a service password change</li>
+<li>configures NTP and the Fibre Channel switch, and enables the COM and back-end ports</li>
+<li>creates the web server and VPN certificates and configures the VPN</li>
+<li>configures call-home and System Reporting (SYR)</li>
 </ul>
-<p><strong>Backend array requirements:</strong></p>
-<ul>
-<li>Backend arrays must be supported — Dell PowerMax, Unity, PowerStore, or legacy VNX</li>
-<li>Dedicated LUNs created on the backend array for VPLEX consumption (these become "extents" in VPLEX terminology)</li>
-<li>Backend array FC ports zoned to VPLEX back-end initiator ports (not host ports)</li>
-</ul>
-<p><strong>Management:</strong></p>
-<ul>
-<li>VPLEX Management Server (VMS) — a dedicated Linux VM that hosts the VPLEX management software and communicates with the VPLEX directors via the management Ethernet</li>
-<li>NTP server accessible from VMS and VPLEX management interfaces</li>
-<li>IP addresses reserved for: VMS, each director's management interface, each cluster management VIP</li>
-</ul>
-<hr />
-<h2 id="rack-and-cable">Rack and Cable<a class="headerlink" href="#rack-and-cable" title="Permanent link">&para;</a></h2>
-<ol>
-<li>Mount the VPLEX engine into the rack. The VS2 engine is a 7U chassis; position it with sufficient airflow clearance front and rear.</li>
-<li>Connect dual PDU power to each power shelf in the chassis — use separate circuit feeds for each shelf.</li>
-<li>Connect management Ethernet from each director's management port to the OOB management switch. VPLEX VS2 has two directors; each has its own management IP.</li>
-<li>Connect FC cabling:</li>
-<li><strong>Back-end ports</strong> (labeled BE) to the backend storage array FC ports via the SAN fabric.</li>
-<li><strong>Front-end ports</strong> (labeled FE) to the host FC zones via the SAN fabric.</li>
-<li>Back-end and front-end ports must be in separate SAN zones — never mix front-end initiators into back-end zones.</li>
-<li>For Metro configurations: connect the WAN inter-cluster link (ICL) — typically dedicated FC or IP links between the two VPLEX engines.</li>
-<li>Power on the engine. Directors boot in sequence and take 10–15 minutes to reach a ready state.</li>
-</ol>
-<hr />
-<h2 id="vplex-management-cli-initial-setup">VPLEX Management CLI Initial Setup<a class="headerlink" href="#vplex-management-cli-initial-setup" title="Permanent link">&para;</a></h2>
-<p>VPLEX management is done via the VMS CLI (<code>management-server</code> commands) or the VPLEX Management Console (VPLEXMC) web interface running on the VMS.</p>
-<p><strong>Install the VMS (Management Server):</strong></p>
-<ol>
-<li>Deploy the VMS VM on a VMware host using the OVA provided by Dell. Minimum specs: 4 vCPU, 16 GB RAM, 200 GB disk.</li>
-<li>Power on the VM. During boot it prompts for the initial IP configuration:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>VMS IP address: 192.168.1.30
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>Netmask: 255.255.255.0
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>Gateway: 192.168.1.1
+<p>It can only run when <strong>no meta-volume is configured and no storage is exposed to hosts</strong>. Typing <code>exit</code> leaves the
+wizard; running the command again restarts it from the first step, with the earlier values as defaults. After the
+service password changes, give the new password to Dell service and the VPLEX administrator.</p>
+<p>The guide's other setup commands include <code>configuration show-meta-volume-candidates</code>,
+<code>configuration continue-system-setup</code>, <code>configuration complete-system-setup</code>, <code>configuration join-clusters</code>
+(Metro), and <code>configuration enable-front-end-ports</code>. Follow Dell's installation procedure for the order.</p>
+<h2 id="claim-back-end-storage">Claim Back-End Storage<a class="headerlink" href="#claim-back-end-storage" title="Permanent link">&para;</a></h2>
+<p>After zoning the array's ports to the VPLEX back-end ports and presenting LUNs:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>VPlexcli:/&gt; ll /clusters/cluster-1/storage-elements/storage-arrays
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>VPlexcli:/&gt; array re-discover -a &lt;storage-array&gt; -c cluster-1
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>VPlexcli:/&gt; array claim -s &lt;storage-array&gt;
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>VPlexcli:/&gt; connectivity validate-be -d
 </code></pre></div>
-<ol>
-<li>SSH to the VMS as <code>root</code> once it is reachable.</li>
-<li>Configure VPLEX director connectivity — VMS must reach each director's management IP:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>vplexcli<span class="w"> </span>-h<span class="w"> </span>&lt;director1_mgmt_ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>-p<span class="w"> </span>&lt;password&gt;<span class="w"> </span>-q<span class="w"> </span><span class="s2">"ll /clusters/*"</span>
+<p><code>array claim</code> claims and names the array's unclaimed storage volumes. Some arrays support auto-naming; others need a
+mapping file (<code>-m</code>). You can also claim single volumes with <code>storage-volume claim -d &lt;storage-volume&gt; -n &lt;name&gt;</code>, or
+use <code>storage-volume claimingwizard</code>.</p>
+<h2 id="create-extents-devices-and-virtual-volumes">Create Extents, Devices and Virtual Volumes<a class="headerlink" href="#create-extents-devices-and-virtual-volumes" title="Permanent link">&para;</a></h2>
+<p>How the objects build on each other (from Dell's CLI guide):</p>
+<p><img alt="Create Extents, Devices and Virtual Volumes diagram: Back-end LUN, Claimed storage volume, Extent, Local device, Distributed device, Virtual volume" src="kroki-generated-df1b1634-2474-3a92-a04d-3e36592a223a.svg" /></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>VPlexcli:/&gt; extent create -d &lt;storage-volume&gt;
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>VPlexcli:/&gt; local-device create -n &lt;device&gt; -g raid-0 -e &lt;extent&gt;
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>VPlexcli:/&gt; virtual-volume create -r &lt;device&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Cluster: cluster-1
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  Director: director-1a (10.50.12.45)
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  Director: director-1b (10.50.12.46)
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>  Status: Online
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>  Version: 6.2.1.0-20231015
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>  Witness: witness-1 (10.50.12.50)
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>Cluster: cluster-2
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>  Director: director-2a (10.50.13.45)
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>  Director: director-2b (10.50.13.46)
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>  Status: Online
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>  Version: 6.2.1.0-20231015
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>  Witness: witness-2 (10.50.13.50)
+<p><code>raid-1</code> mirrors two extents, and <code>raid-c</code> concatenates them. For a Metro volume, create a local device at each
+cluster, then <code>ds dd create -n &lt;name&gt; -d &lt;device-c1&gt;,&lt;device-c2&gt;</code> before creating the virtual volume.</p>
+<h2 id="expose-to-hosts">Expose to Hosts<a class="headerlink" href="#expose-to-hosts" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>VPlexcli:/&gt; export initiator-port discovery
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>VPlexcli:/&gt; export initiator-port register -c cluster-1 -i &lt;initiator-name&gt; -p &lt;port-wwn&gt;
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>VPlexcli:/&gt; export storage-view create -c cluster-1 -n &lt;view&gt; -p &lt;fe-port&gt;,&lt;fe-port&gt;
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>VPlexcli:/&gt; export storage-view addinitiatorport -v &lt;view&gt; -i &lt;initiator-name&gt;
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>VPlexcli:/&gt; export storage-view addvirtualvolume -v &lt;view&gt; -o &lt;virtual-volume&gt;
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>VPlexcli:/&gt; export storage-view checkconfig
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Connection refused: Unable to connect to 10.50.12.45:443</code></td>
-<td>Verify the director management IP is correct and the VPLEX management interface is reachable on port 443.</td>
-</tr>
-<tr>
-<td><code>Authentication failed: Invalid credentials for user 'admin'</code></td>
-<td>Confirm the admin password is correct and the user account has not been locked after failed login attempts.</td>
-</tr>
-<tr>
-<td><code>Command not found: vplexcli</code></td>
-<td>Ensure the VPLEX CLI tools are installed and the installation directory is in your system PATH.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Connect VMS to VPLEX directors:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># From VMS CLI</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>management-server<span class="w"> </span>connect<span class="w"> </span>--host<span class="w"> </span>&lt;director1_ip&gt;<span class="w"> </span>--username<span class="w"> </span>admin<span class="w"> </span>--password<span class="w"> </span>&lt;password&gt;
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>management-server<span class="w"> </span>connect<span class="w"> </span>--host<span class="w"> </span>&lt;director2_ip&gt;<span class="w"> </span>--username<span class="w"> </span>admin<span class="w"> </span>--password<span class="w"> </span>&lt;password&gt;
+<p>Use at least two front-end ports per view; <code>checkconfig</code> warns about views with only one port. Then rescan storage
+on the host and check multipathing.</p>
+<h2 id="validate">Validate<a class="headerlink" href="#validate" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>VPlexcli:/&gt; health-check
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>VPlexcli:/&gt; cluster status
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>VPlexcli:/&gt; validate-system-configuration
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>VPlexcli:/&gt; connectivity validate-wan-com
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Connected to director1.vplex.local (192.168.1.50) as admin
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>Cluster: vplex-cluster-01
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>Build: 6.1.2.0-20231015
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>Session ID: 550e8400-e29b-41d4-a716-446655440000
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>Connected to director2.vplex.local (192.168.1.51) as admin
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>Cluster: vplex-cluster-01
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>Build: 6.1.2.0-20231015
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>Session ID: 550e8400-e29b-41d4-a716-446655440001
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Connection refused: Unable to reach &lt;director1_ip&gt;:443</code></td>
-<td>Verify the director IP address is correct and the management network is reachable with <code>ping &lt;director1_ip&gt;</code>.</td>
-</tr>
-<tr>
-<td><code>Authentication failed: Invalid credentials for user admin</code></td>
-<td>Confirm the password is correct and the admin account is not locked by checking director logs or resetting credentials via the local console.</td>
-</tr>
-<tr>
-<td><code>Build mismatch: director1 (6.1.2.0) does not match director2 (6.1.1.0)</code></td>
-<td>Upgrade both directors to the same firmware version before establishing the cluster connection.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Verify both directors appear:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>vplexcli<span class="w"> </span>-h<span class="w"> </span>&lt;director1_ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>-q<span class="w"> </span><span class="s2">"ll /engines/*/directors/*"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Director: director-1 (Active)
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>  Engine: engine-0
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>    director-1a: ONLINE, Build: 6.2.0.0.0-12345, Serial: VPX123456789
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>    director-1b: ONLINE, Build: 6.2.0.0.0-12345, Serial: VPX123456790
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>  Engine: engine-1
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>    director-1a: ONLINE, Build: 6.2.0.0.0-12345, Serial: VPX123456791
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>    director-1b: ONLINE, Build: 6.2.0.0.0-12345, Serial: VPX123456792
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>Director: director-2 (Standby)
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>  Engine: engine-0
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>    director-2a: ONLINE, Build: 6.2.0.0.0-12345, Serial: VPX123456793
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>    director-2b: ONLINE, Build: 6.2.0.0.0-12345, Serial: VPX123456794
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Connection refused: Unable to connect to &lt;director1_ip&gt;:443</code></td>
-<td>Verify the director IP is correct and reachable, and that the VPLEX management service is running with <code>systemctl status vplex-mgmt</code>.</td>
-</tr>
-<tr>
-<td><code>Authentication failed: Invalid credentials for user 'admin'</code></td>
-<td>Confirm the admin password is correct and the user account is not locked; reset credentials via the VPLEX console if needed.</td>
-</tr>
-<tr>
-<td><code>Command not found: vplexcli</code></td>
-<td>Ensure vplexcli is installed and in your PATH, or use the full path <code>/opt/vplex/bin/vplexcli</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="connect-backend-storage-arrays">Connect Backend Storage Arrays<a class="headerlink" href="#connect-backend-storage-arrays" title="Permanent link">&para;</a></h2>
-<p>VPLEX discovers backend storage through FC. Confirm backend zoning is correct before registration.</p>
-<ol>
-<li>From the VMS CLI, list discovered backend targets:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span><span class="s2">"ll /clusters/cluster-1/storage-elements/storage-arrays/*"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>/clusters/cluster-1/storage-elements/storage-arrays/SAN-ARRAY-01
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>/clusters/cluster-1/storage-elements/storage-arrays/SAN-ARRAY-02
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>/clusters/cluster-1/storage-elements/storage-arrays/EMC-VMAX-03
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>/clusters/cluster-1/storage-elements/storage-arrays/PURE-FA-04
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>/clusters/cluster-1/storage-elements/storage-arrays/NETAPP-AFF-05
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Connection refused (111)</code></td>
-<td>Verify the VPLEX management IP is reachable and vplexcli service is running with <code>systemctl status vplex-cli</code>.</td>
-</tr>
-<tr>
-<td><code>Error: Authentication failed for user 'admin'</code></td>
-<td>Ensure your VPLEX credentials are correct and your user account has CLI access permissions in the VPLEX management console.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<ol>
-<li>If the backend array does not appear, verify FC zoning between VPLEX BE ports and array FA/FC target ports.</li>
-<li>Register the backend array:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span><span class="s2">"array register --name powermax_prod --type SYMMETRIX --wwn &lt;array_wwn&gt;"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>Array 'powermax_prod' registered successfully
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>Registration ID: reg-2847-5f9c-11eb
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>Array Type: SYMMETRIX
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>WWN: 500009720a1b2c3d
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>Status: READY
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Array with name 'powermax_prod' already exists</code></td>
-<td>Use a unique array name or unregister the existing array first with <code>vplexcli -q "array unregister --name powermax_prod"</code>.</td>
-</tr>
-<tr>
-<td><code>Error: Invalid WWN format or array unreachable at &lt;array_wwn&gt;</code></td>
-<td>Verify the WWN syntax matches the array's actual identifier and that network connectivity exists between VPLEX and the storage array.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<ol>
-<li>Refresh storage discovery:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span><span class="s2">"storage-array rediscover-all"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>Rediscovering storage arrays...
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>Array: EMC VMAX (SN: 000123456789)
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>  Status: SUCCESS
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>  LUNs discovered: 247
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>  Capacity: 50.2 TB
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>Array: Dell PowerVault (SN: 000987654321)
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>  Status: SUCCESS
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>  LUNs discovered: 89
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>  Capacity: 12.8 TB
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a>Rediscovery completed in 34 seconds
-<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>Total arrays processed: 2
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>vplexcli: command not found</code></td>
-<td>Ensure the VPLEX CLI tools are installed and the PATH includes the VPLEX bin directory (typically <code>/opt/vplex/bin</code>).</td>
-</tr>
-<tr>
-<td><code>Error: Unable to connect to VPLEX cluster at localhost:443</code></td>
-<td>Verify the VPLEX management console is running and accessible; check network connectivity and firewall rules for port 443.</td>
-</tr>
-<tr>
-<td><code>Error: Invalid credentials for VPLEX authentication</code></td>
-<td>Confirm your VPLEX user credentials are correct and have sufficient permissions to execute storage array commands.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<ol>
-<li>Verify backend LUNs are visible as storage volumes:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span><span class="s2">"ll /clusters/cluster-1/storage-elements/storage-volumes/*"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>/clusters/cluster-1/storage-elements/storage-volumes/sv-001
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>/clusters/cluster-1/storage-elements/storage-volumes/sv-002
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>/clusters/cluster-1/storage-elements/storage-volumes/sv-003
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>/clusters/cluster-1/storage-elements/storage-volumes/sv-004
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>/clusters/cluster-1/storage-elements/storage-volumes/sv-005
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>/clusters/cluster-1/storage-elements/storage-volumes/sv-006
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>/clusters/cluster-1/storage-elements/storage-volumes/sv-007
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>/clusters/cluster-1/storage-elements/storage-volumes/sv-008
-<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a>...
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: cluster-1 not found</code></td>
-<td>Verify the cluster name exists with <code>vplexcli -q "ll /clusters"</code> and correct the cluster identifier.</td>
-</tr>
-<tr>
-<td><code>Error: Invalid path /clusters/cluster-1/storage-elements/storage-volumes</code></td>
-<td>Ensure VPLEX management console is accessible and the cluster is online; check connectivity with <code>vplexcli -q "ping"</code>.</td>
-</tr>
-<tr>
-<td><code>vplexcli: command not found</code></td>
-<td>Add the VPLEX CLI installation directory to your PATH or use the full path to the vplexcli binary.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Each LUN on the backend array appears as a storage volume with its size and backend array identifier.</p>
-<hr />
-<h2 id="create-storage-volumes-and-extents">Create Storage Volumes and Extents<a class="headerlink" href="#create-storage-volumes-and-extents" title="Permanent link">&para;</a></h2>
-<p>VPLEX uses a layered model: storage volumes (from backend) → extents (claimed slices) → local devices → virtual volumes.</p>
-<p><strong>Claim a storage volume as an extent:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span><span class="s2">"extent create --name ext_powermax_01 --storage-volume /clusters/cluster-1/storage-elements/storage-volumes/&lt;vol_name&gt;"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>Created extent 'ext_powermax_01'
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>Extent URI: /clusters/cluster-1/extents/ext_powermax_01
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>Storage Volume: /clusters/cluster-1/storage-elements/storage-volumes/pmax_vol_001
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>Capacity: 1.0 TB
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>Status: Available
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Storage volume not found: /clusters/cluster-1/storage-elements/storage-volumes/&lt;vol_name&gt;</code></td>
-<td>Replace <code>&lt;vol_name&gt;</code> with the actual storage volume name (e.g., <code>pmax_vol_001</code>) and verify it exists with <code>vplexcli -q "storage-volume list"</code>.</td>
-</tr>
-<tr>
-<td><code>Error: Extent 'ext_powermax_01' already exists</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Create a local device from the extent:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span><span class="s2">"local-device create --name ldev_prod_01 --geometry raid-0 --extents /clusters/cluster-1/storage-elements/extents/ext_powermax_01"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>Created local-device: ldev_prod_01
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>  Device Name: ldev_prod_01
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>  Geometry: raid-0
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>  Extents: /clusters/cluster-1/storage-elements/extents/ext_powermax_01
-<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>  Status: operational
-<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a>  Capacity: 2.0 TB
-<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a>  Created: 2024-01-15T09:42:17Z
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: extent /clusters/cluster-1/storage-elements/extents/ext_powermax_01 not found</code></td>
-<td>Verify the extent exists and the path is correct using <code>vplexcli -q "extent list"</code>.</td>
-</tr>
-<tr>
-<td><code>Error: local-device ldev_prod_01 already exists</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-<tr>
-<td><code>Error: cluster-1 is not accessible</code></td>
-<td>Ensure the cluster is online and reachable by running <code>vplexcli -q "cluster list"</code> to verify cluster status.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>For RAID-1 (mirrored local device from two extents):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span><span class="s2">"local-device create --name ldev_prod_01 --geometry raid-1 --extents /clusters/cluster-1/storage-elements/extents/ext_a,/clusters/cluster-1/storage-elements/extents/ext_b"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>Created local device: ldev_prod_01
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>  Device ID: 6a8f2c1e-4d92-11ed-b878-001a6b88c0a1
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>  Geometry: raid-1
-<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>  Extents: 2
-<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a>  Status: Online
-<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a>  Capacity: 2.0 TB
-<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a>  Thin Enabled: false
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Extent /clusters/cluster-1/storage-elements/extents/ext_a not found</code></td>
-<td>Verify extent names exist using <code>vplexcli -q "extent list"</code> and correct the path syntax.</td>
-</tr>
-<tr>
-<td><code>Error: Device ldev_prod_01 already exists</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-<tr>
-<td><code>Error: Extents must be from the same storage element</code></td>
-<td>Ensure both extents are provisioned from the same storage array and cluster path.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="create-virtual-volumes">Create Virtual Volumes<a class="headerlink" href="#create-virtual-volumes" title="Permanent link">&para;</a></h2>
-<p>A virtual volume is the storage object presented to hosts. It is built on top of a local device.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span><span class="s2">"virtual-volume create --name vvol_sql01_data --local-device /clusters/cluster-1/local-devices/ldev_prod_01"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>Virtual Volume vvol_sql01_data created successfully
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>  Name: vvol_sql01_data
-<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>  Cluster: cluster-1
-<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a>  Local Device: ldev_prod_01
-<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a>  Size: 500GB
-<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a>  Status: Available
-<a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a>  Visibility: Local
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Local device /clusters/cluster-1/local-devices/ldev_prod_01 not found</code></td>
-<td>Verify the local device exists and the path is correct using <code>vplexcli -q "local-device list"</code>.</td>
-</tr>
-<tr>
-<td><code>Error: Virtual volume name vvol_sql01_data already exists</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>For Metro configurations, promote the virtual volume to a distributed device (mirrors the local device to the remote cluster):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span><span class="s2">"distributed-device create --name dd_sql01 --local-device-1 /clusters/cluster-1/local-devices/ldev_prod_01 --local-device-2 /clusters/cluster-2/local-devices/ldev_remote_01 --virtual-volume vvol_sql01_data"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>Command: distributed-device create
-<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>Status: SUCCESS
-<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>Distributed Device Name: dd_sql01
-<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a>Local Device 1: /clusters/cluster-1/local-devices/ldev_prod_01
-<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a>Local Device 2: /clusters/cluster-2/local-devices/ldev_remote_01
-<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a>Virtual Volume: vvol_sql01_data
-<a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a>Device ID: 5a3f8c2e-91b4-4d7a-b2c1-7e9f3a6d4b1c
-<a id="__codelineno-24-8" name="__codelineno-24-8" href="#__codelineno-24-8"></a>Creation Time: 2024-01-15T14:32:47Z
-<a id="__codelineno-24-9" name="__codelineno-24-9" href="#__codelineno-24-9"></a>Synchronization Status: IN_PROGRESS
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Local device /clusters/cluster-1/local-devices/ldev_prod_01 not found</code></td>
-<td>Verify the local device path exists using <code>vplexcli -q "local-device list"</code> and correct the path syntax.</td>
-</tr>
-<tr>
-<td><code>Error: Virtual volume vvol_sql01_data is already in use</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-<tr>
-<td><code>Error: Cluster-2 is unreachable or not synchronized</code></td>
-<td>Check cluster connectivity and witness status with <code>vplexcli -q "cluster status"</code> before retrying the command.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Verify virtual volume:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span><span class="s2">"ll /clusters/cluster-1/virtual-volumes/vvol_sql01_data"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>Name                           Size      Visibility  Cluster      Storage-Container
-<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>vvol_sql01_data                2.0TB     cluster-1   cluster-1    storage-container-01
-<a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a>  Extents:
-<a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a>    extent-001                 1.0TB     local       cluster-1    storage-container-01
-<a id="__codelineno-26-5" name="__codelineno-26-5" href="#__codelineno-26-5"></a>    extent-002                 1.0TB     local       cluster-1    storage-container-01
-<a id="__codelineno-26-6" name="__codelineno-26-6" href="#__codelineno-26-6"></a>  Attributes:
-<a id="__codelineno-26-7" name="__codelineno-26-7" href="#__codelineno-26-7"></a>    thin_enabled               false
-<a id="__codelineno-26-8" name="__codelineno-26-8" href="#__codelineno-26-8"></a>    replication_enabled        true
-<a id="__codelineno-26-9" name="__codelineno-26-9" href="#__codelineno-26-9"></a>    consistency_group_id       cg-sql-prod-001
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Virtual volume 'vvol_sql01_data' not found</code></td>
-<td>Verify the virtual volume name is correct and exists in the cluster using <code>vplexcli -q "ll /clusters/cluster-1/virtual-volumes"</code>.</td>
-</tr>
-<tr>
-<td><code>Error: Connection refused to management server</code></td>
-<td>Ensure the VPLEX management console is running and accessible; check network connectivity and VPLEX service status with <code>systemctl status vplex-mgmt</code>.</td>
-</tr>
-<tr>
-<td><code>Error: Authentication failed for user</code></td>
-<td>Verify your VPLEX credentials are valid and your user account has sufficient permissions to query virtual volumes.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="expose-to-host-clusters">Expose to Host Clusters<a class="headerlink" href="#expose-to-host-clusters" title="Permanent link">&para;</a></h2>
-<p>VPLEX uses storage views (analogous to masking views) to present virtual volumes to host initiators.</p>
-<p><strong>Register host initiators:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span><span class="s2">"initiator-port register --name host_esxi01_a --wwn 10:00:00:90:fa:12:34:56"</span>
-<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span><span class="s2">"initiator-port register --name host_esxi01_b --wwn 10:00:00:90:fa:12:34:57"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a>Initiator port 'host_esxi01_a' registered successfully with WWN 10:00:00:90:fa:12:34:56
-<a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a>Initiator port 'host_esxi01_b' registered successfully with WWN 10:00:00:90:fa:12:34:57
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Initiator port 'host_esxi01_a' already exists</code></td>
-<td>Use <code>initiator-port unregister --name host_esxi01_a</code> first, or choose a unique initiator port name.</td>
-</tr>
-<tr>
-<td><code>Error: Invalid WWN format '10:00:00:90:fa:12:34:56'</code></td>
-<td>Ensure WWN uses colons as separators and contains exactly 16 hexadecimal characters (8 pairs).</td>
-</tr>
-<tr>
-<td><code>Error: VPLEX cluster unreachable or vplexcli not authenticated</code></td>
-<td>Verify VPLEX management IP is reachable and run <code>vplexcli --login</code> to authenticate before executing commands.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Create an initiator group:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span><span class="s2">"initiator-port create-tag --tag IG_ESX01 --initiators /clusters/cluster-1/exports/initiator-ports/host_esxi01_a,/clusters/cluster-1/exports/initiator-ports/host_esxi01_b"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a>Created initiator tag: IG_ESX01
-<a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a>  Initiators:
-<a id="__codelineno-30-3" name="__codelineno-30-3" href="#__codelineno-30-3"></a>    - /clusters/cluster-1/exports/initiator-ports/host_esxi01_a
-<a id="__codelineno-30-4" name="__codelineno-30-4" href="#__codelineno-30-4"></a>    - /clusters/cluster-1/exports/initiator-ports/host_esxi01_b
-<a id="__codelineno-30-5" name="__codelineno-30-5" href="#__codelineno-30-5"></a>  Created: 2024-01-15T09:42:33Z
-<a id="__codelineno-30-6" name="__codelineno-30-6" href="#__codelineno-30-6"></a>  Status: active
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Initiator port not found: /clusters/cluster-1/exports/initiator-ports/host_esxi01_a</code></td>
-<td>Verify the initiator port paths exist by running <code>vplexcli -q "initiator-port list"</code> and use the correct URIs.</td>
-</tr>
-<tr>
-<td><code>Error: Tag 'IG_ESX01' already exists</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-<tr>
-<td><code>Error: Invalid cluster reference: /clusters/cluster-1</code></td>
-<td>Confirm the cluster name with <code>vplexcli -q "cluster list"</code> and update the path accordingly.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Create a storage view:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span><span class="s2">"storage-view create --name SV_ESX01 --ports /clusters/cluster-1/exports/ports/&lt;FE_port_name&gt; --virtual-volumes /clusters/cluster-1/virtual-volumes/vvol_sql01_data --initiators /clusters/cluster-1/exports/initiator-ports/host_esxi01_a,/clusters/cluster-1/exports/initiator-ports/host_esxi01_b"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a>Created storage view: SV_ESX01
-<a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a>  Name: SV_ESX01
-<a id="__codelineno-32-3" name="__codelineno-32-3" href="#__codelineno-32-3"></a>  Ports: /clusters/cluster-1/exports/ports/FE_port_0
-<a id="__codelineno-32-4" name="__codelineno-32-4" href="#__codelineno-32-4"></a>  Virtual Volumes: /clusters/cluster-1/virtual-volumes/vvol_sql01_data
-<a id="__codelineno-32-5" name="__codelineno-32-5" href="#__codelineno-32-5"></a>  Initiators: /clusters/cluster-1/exports/initiator-ports/host_esxi01_a
-<a id="__codelineno-32-6" name="__codelineno-32-6" href="#__codelineno-32-6"></a>             /clusters/cluster-1/exports/initiator-ports/host_esxi01_b
-<a id="__codelineno-32-7" name="__codelineno-32-7" href="#__codelineno-32-7"></a>  LUN: 0
-<a id="__codelineno-32-8" name="__codelineno-32-8" href="#__codelineno-32-8"></a>  Status: online
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Invalid virtual volume path '/clusters/cluster-1/virtual-volumes/vvol_sql01_data'</code></td>
-<td>Verify the virtual volume exists by running <code>vplexcli -q "virtual-volumes list"</code> and use the correct path.</td>
-</tr>
-<tr>
-<td><code>Error: Initiator port not found: /clusters/cluster-1/exports/initiator-ports/host_esxi01_a</code></td>
-<td>Confirm initiator ports are registered in VPLEX by running <code>vplexcli -q "initiator-ports list"</code> and correct the paths.</td>
-</tr>
-<tr>
-<td><code>Error: Storage view 'SV_ESX01' already exists</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>The virtual volume is now presented to the host. Rescan from the host:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a>rescan-scsi-bus.sh
-<a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a>multipath<span class="w"> </span>-ll
-<a id="__codelineno-33-3" name="__codelineno-33-3" href="#__codelineno-33-3"></a><span class="c1"># Should show the VPLEX virtual volume (device model: "VPLEX")</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a>Scanning for new SCSI devices...
-<a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a>Scanning host 0...
-<a id="__codelineno-34-3" name="__codelineno-34-3" href="#__codelineno-34-3"></a>Scanning host 1...
-<a id="__codelineno-34-4" name="__codelineno-34-4" href="#__codelineno-34-4"></a>Scanning host 2...
-<a id="__codelineno-34-5" name="__codelineno-34-5" href="#__codelineno-34-5"></a>Scanning host 3...
-<a id="__codelineno-34-6" name="__codelineno-34-6" href="#__codelineno-34-6"></a>Done.
-<a id="__codelineno-34-7" name="__codelineno-34-7" href="#__codelineno-34-7"></a>
-<a id="__codelineno-34-8" name="__codelineno-34-8" href="#__codelineno-34-8"></a>size=100G features='0' hwhandler='1 alua' wp=rw
-<a id="__codelineno-34-9" name="__codelineno-34-9" href="#__codelineno-34-9"></a>|-+- policy='service-time 0' prio=50 status=active
-<a id="__codelineno-34-10" name="__codelineno-34-10" href="#__codelineno-34-10"></a>| `- 2:0:0:0 sdb 65:0  active ready running
-<a id="__codelineno-34-11" name="__codelineno-34-11" href="#__codelineno-34-11"></a>`-+- policy='service-time 0' prio=10 status=enabled
-<a id="__codelineno-34-12" name="__codelineno-34-12" href="#__codelineno-34-12"></a>  `- 3:0:0:0 sdc 65:32 active ready running
-<a id="__codelineno-34-13" name="__codelineno-34-13" href="#__codelineno-34-13"></a>
-<a id="__codelineno-34-14" name="__codelineno-34-14" href="#__codelineno-34-14"></a>size=500G features='0' hwhandler='1 alua' wp=rw
-<a id="__codelineno-34-15" name="__codelineno-34-15" href="#__codelineno-34-15"></a>|-+- policy='service-time 0' prio=50 status=active
-<a id="__codelineno-34-16" name="__codelineno-34-16" href="#__codelineno-34-16"></a>| `- 4:0:0:0 sdd 65:48 active ready running
-<a id="__codelineno-34-17" name="__codelineno-34-17" href="#__codelineno-34-17"></a>`-+- policy='service-time 0' prio=10 status=enabled
-<a id="__codelineno-34-18" name="__codelineno-34-18" href="#__codelineno-34-18"></a>  `- 5:0:0:0 sde 65:80 active ready running
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>rescan-scsi-bus.sh: command not found</code></td>
-<td>Install sg3-utils package with <code>apt-get install sg3-utils</code> or <code>yum install sg3-utils</code>.</td>
-</tr>
-<tr>
-<td><code>multipath: command not found</code></td>
-<td>Install device-mapper-multipath with <code>apt-get install multipath-tools</code> or <code>yum install device-mapper-multipath</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="validate-metrolocal-configuration">Validate Metro/Local Configuration<a class="headerlink" href="#validate-metrolocal-configuration" title="Permanent link">&para;</a></h2>
-<p><strong>Local configuration validation:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span><span class="s2">"virtual-volume health --name vvol_sql01_data"</span>
-<a id="__codelineno-35-2" name="__codelineno-35-2" href="#__codelineno-35-2"></a><span class="c1"># Operational state should show "ok"</span>
-<a id="__codelineno-35-3" name="__codelineno-35-3" href="#__codelineno-35-3"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span><span class="s2">"local-device health --name ldev_prod_01"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a>Virtual Volume: vvol_sql_data
-<a id="__codelineno-36-2" name="__codelineno-36-2" href="#__codelineno-36-2"></a>  Operational State: ok
-<a id="__codelineno-36-3" name="__codelineno-36-3" href="#__codelineno-36-3"></a>  Health State: ok
-<a id="__codelineno-36-4" name="__codelineno-36-4" href="#__codelineno-36-4"></a>  Capacity: 2.0 TB
-<a id="__codelineno-36-5" name="__codelineno-36-5" href="#__codelineno-36-5"></a>  Used Capacity: 1.8 TB
-<a id="__codelineno-36-6" name="__codelineno-36-6" href="#__codelineno-36-6"></a>  Thin Provisioning: disabled
-<a id="__codelineno-36-7" name="__codelineno-36-7" href="#__codelineno-36-7"></a>
-<a id="__codelineno-36-8" name="__codelineno-36-8" href="#__codelineno-36-8"></a>Local Device: ldev_prod_01
-<a id="__codelineno-36-9" name="__codelineno-36-9" href="#__codelineno-36-9"></a>  Operational State: ok
-<a id="__codelineno-36-10" name="__codelineno-36-10" href="#__codelineno-36-10"></a>  Health State: ok
-<a id="__codelineno-36-11" name="__codelineno-36-11" href="#__codelineno-36-11"></a>  Device Type: VMAX
-<a id="__codelineno-36-12" name="__codelineno-36-12" href="#__codelineno-36-12"></a>  Capacity: 1.0 TB
-<a id="__codelineno-36-13" name="__codelineno-36-13" href="#__codelineno-36-13"></a>  Visibility: local
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Virtual volume 'vvol_sql01_data' not found</code></td>
-<td>Verify the virtual volume name with <code>vplexcli -q "virtual-volumes"</code> and correct any typos in the name parameter.</td>
-</tr>
-<tr>
-<td><code>Error: Connection refused to VPLEX management server</code></td>
-<td>Ensure the VPLEX cluster is reachable and vplexcli is configured with the correct management IP address in <code>/etc/vplexcli.conf</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Metro configuration validation:</strong></p>
-<ol>
-<li>Verify the distributed device is synchronized between both clusters:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span><span class="s2">"ll /distributed-storage/distributed-devices/dd_sql01"</span>
-<a id="__codelineno-37-2" name="__codelineno-37-2" href="#__codelineno-37-2"></a><span class="c1"># Operational state: "online", Rebuild status: "done"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-38-1" name="__codelineno-38-1" href="#__codelineno-38-1"></a>Name                           State      Capacity    Rebuild Status
-<a id="__codelineno-38-2" name="__codelineno-38-2" href="#__codelineno-38-2"></a>dd_sql01                       online     2.0 TB      done
-<a id="__codelineno-38-3" name="__codelineno-38-3" href="#__codelineno-38-3"></a>Operational state: "online", Rebuild status: "done"
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Invalid credentials or insufficient permissions</code></td>
-<td>Ensure your vplexcli session is authenticated with an account that has read access to the distributed-devices namespace.</td>
-</tr>
-<tr>
-<td><code>Error: Device 'dd_sql01' not found</code></td>
-<td>Verify the device name is correct and exists in the VPLEX cluster by running <code>vplexcli -q "ll /distributed-storage/distributed-devices"</code> to list all devices.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<ol>
-<li>Test Metro failover — disconnect the ICL link (simulate a site outage) and confirm the surviving cluster promotes to primary and hosts retain access.</li>
-<li>Reconnect the ICL and confirm the distributed device resynchronizes automatically.</li>
-</ol>
-<p><strong>Check host access without writing:</strong></p>
-<div class="admonition danger">
-<p class="admonition-title">Don't write to a disk to test it</p>
-<p><code>dd</code> can overwrite live data, including the partition table and file system. Don't use
-the old write test. It was written for a volume that was <strong>mounted and in use</strong>.</p>
-</div>
-<p>Match the disk's <strong>WWN and size</strong> with the array. Check that <strong>every expected path</strong> works,
-then check the host and array logs. Only test performance on an approved test volume <strong>with
-no data you need</strong>. If the old test was run, <strong>stop using that disk</strong>, don't repair or
-format it, and contact its owner and Support.</p>
-<ol>
-<li>Verify the VPLEX Management Console shows no active alerts under <strong>Health Monitor &gt; System Alerts</strong>.</li>
-</ol>
-<hr />
+<p>Skip <code>connectivity validate-wan-com</code> on a VPLEX Local.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Cluster health:</strong> all nodes show online in the management UI</li>
-<li><strong>Volume access:</strong> mount a test LUN/NFS export from a host and confirm read/write</li>
-<li><strong>Replication:</strong> confirm replication partner shows last-sync within RPO window</li>
+<li><code>health-check</code> shows no errors and <code>cluster status</code> shows <strong>ok</strong> at every cluster</li>
+<li><code>validate-system-configuration</code> reports no errors</li>
+<li>Every host sees its volumes on all expected paths</li>
+<li>Call-home works (<code>notifications call-home test</code>), and Dell has the new service password</li>
 </ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -9607,7 +8876,7 @@ format it, and contact its owner and Support.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 10:28:18 UTC"><span class="timeago" datetime="2026-11-30T10:28:18+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 10:28:18 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 07:16:32 UTC"><span class="timeago" datetime="2026-12-09T07:16:32+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 07:16:32 UTC">2026-12-09</span>
   </span>
 
     

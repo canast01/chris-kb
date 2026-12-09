@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Design standards, sizing guidelines, naming conventions, and configuration baselines for VPLEX deployments.">
+        <meta name="description" content="Dell VPLEX design standards: naming, storage views, zoning, Metro requirements (5 ms RTT, Cluster Witness, detach rules) and a go-live checklist with commands from Dell's GeoSynchrony 6.2 SP2 CLI guide.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell VPLEX — Standards", "url": "https://chrisanastasiadis.com/storage/products/dell/vplex/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Design standards, sizing guidelines, naming conventions, and configuration baselines for VPLEX deployments.", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell VPLEX — Standards", "url": "https://chrisanastasiadis.com/storage/products/dell/vplex/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Dell VPLEX design standards: naming, storage views, zoning, Metro requirements (5 ms RTT, Cluster Witness, detach rules) and a go-live checklist with commands from Dell's GeoSynchrony 6.2 SP2 CLI guide.", "dateModified": "2026-12-09", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Dell VPLEX — Standards - Chris KB" />
-<meta property="og:description" content="Design standards, sizing guidelines, naming conventions, and configuration baselines for VPLEX deployments." />
+<meta property="og:description" content="Dell VPLEX design standards: naming, storage views, zoning, Metro requirements (5 ms RTT, Cluster Witness, detach rules) and a go-live checklist with commands from Dell's GeoSynchrony 6.2 SP2 CLI guide." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/vplex/architecture/design-standards.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/vplex/architecture/design-standards/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Dell VPLEX — Standards - Chris KB" />
-<meta property="twitter:description" content="Design standards, sizing guidelines, naming conventions, and configuration baselines for VPLEX deployments." />
+<meta property="twitter:description" content="Dell VPLEX design standards: naming, storage views, zoning, Metro requirements (5 ms RTT, Cluster Witness, detach rules) and a go-live checklist with commands from Dell's GeoSynchrony 6.2 SP2 CLI guide." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/vplex/architecture/design-standards.png" />
 </head>
   
@@ -2949,30 +2949,24 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#sizing-guidelines" class="md-nav__link">
+  <a href="#before-you-begin" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sizing Guidelines
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Sizing Guidelines">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#icl-bandwidth-sizing-example" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        ICL Bandwidth Sizing Example
+        Before you begin
       
     </span>
   </a>
   
 </li>
-        
-      </ul>
-    </nav>
+      
+        <li class="md-nav__item">
+  <a href="#sizing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sizing
+      
+    </span>
+  </a>
   
 </li>
       
@@ -2988,30 +2982,13 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#metro-configuration-standards" class="md-nav__link">
+  <a href="#metro-standards" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Metro Configuration Standards
+        Metro Standards
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Metro Configuration Standards">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#witness-configuration-verification" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Witness Configuration Verification
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -3024,74 +3001,13 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Build Baseline">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#consistency-group-policy" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Consistency Group Policy
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#storage-view-policy" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Storage View Policy
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#back-end-zoning-and-masking" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Back-End Zoning and Masking
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#management-and-monitoring" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Management and Monitoring
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
       
         <li class="md-nav__item">
-  <a href="#configuration-checklist" class="md-nav__link">
+  <a href="#go-live-checklist" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Configuration Checklist
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#performance-baselines" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Performance Baselines
+        Go-Live Checklist
       
     </span>
   </a>
@@ -9098,89 +9014,46 @@
 
 <h1 id="dell-vplex-standards">Dell VPLEX — Standards<a class="headerlink" href="#dell-vplex-standards" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Design standards, sizing guidelines, naming conventions, and configuration baselines for VPLEX deployments.
+Design standards for Dell VPLEX: naming conventions, storage view and zoning policy, Metro requirements (5 ms WAN limit, Cluster Witness in a third failure domain, detach rules), and a go-live checklist using commands from Dell's GeoSynchrony 6.2 SP2 CLI guide. Limits for your version come from Dell's release notes.
 
 *Applies to: VPLEX*
 </div>
+
 <p><img alt="Dell VPLEX — Standards" src="../../../../../../assets/storage-dell-vplex-architecture-design-standards.svg" /></p>
-<p><img alt="Dell VPLEX — Standards" src="../../../../../../assets/storage-dell-vplex-architecture-design-standards-mermaid-svg.svg" /></p>
-<p><img alt="Dell VPLEX — Standards diagram: Threshold boundary" src="kroki-generated-5e3dda06-82f4-33c4-9d0c-47a3b80fb98e.svg" /></p>
-<h2 id="sizing-guidelines">Sizing Guidelines<a class="headerlink" href="#sizing-guidelines" title="Permanent link">&para;</a></h2>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<p>These are <strong>house standards</strong>, plus facts from Dell's <strong>VPLEX GeoSynchrony 6.2 SP2 CLI Reference Guide</strong> (6.2.2,
+Rev. A00, April 2026) and <strong>6.2 SP2 P1 release notes</strong>. Configuration limits (volumes, devices, consistency
+groups) depend on the version and hardware (VS2 or VS6): check them in the release notes, or with
+<code>health-check --limits</code>.</p>
+<h2 id="sizing">Sizing<a class="headerlink" href="#sizing" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Parameter</th>
-<th>Guidance</th>
+<th>Area</th>
+<th>Standard</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Virtual volume size</td>
-<td>Maximum virtual volume size is determined by the GeoSynchrony version; verify in release notes before provisioning large volumes</td>
+<td>Limits</td>
+<td>Stay well below the limits in the release notes and <code>health-check --limits</code></td>
 </tr>
 <tr>
-<td>Write cache per director</td>
-<td>Cache size is fixed per director model; do not sustain cache utilisation above 70% under write-heavy workloads; monitor via Unisphere performance dashboard</td>
+<td>Back-end load</td>
+<td>The arrays still do the work: size their performance for everything VPLEX sends them</td>
 </tr>
 <tr>
-<td>Backend IOPS budget</td>
-<td>Sum of all virtual volume IOPS must not exceed the backend array's rated IOPS after accounting for RAID overhead and array cache efficiency</td>
+<td>Metro WAN</td>
+<td>Round-trip time within the 5 ms limit in the guide's configuration limits; bandwidth for peak writes at either site, with headroom</td>
 </tr>
 <tr>
-<td>ICL bandwidth (Metro)</td>
-<td>ICL bandwidth must exceed peak write throughput at either site; provision ≥2× expected peak write bandwidth for headroom and burst absorption</td>
-</tr>
-<tr>
-<td>Director port count</td>
-<td>Allocate front-end ports based on host count and per-host bandwidth requirements; maintain port balance across both directors in a pair</td>
-</tr>
-<tr>
-<td>Consistency groups</td>
-<td>One consistency group per multi-volume application; do not exceed documented CG member and CG count limits per GeoSynchrony version</td>
-</tr>
-<tr>
-<td>Witness VM sizing</td>
-<td>Use the Dell-provided Witness OVA; do not resize; the Witness is not in the data path and requires only minimal resources</td>
-</tr>
-</tbody>
-</table>
-<h3 id="icl-bandwidth-sizing-example">ICL Bandwidth Sizing Example<a class="headerlink" href="#icl-bandwidth-sizing-example" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Metric</th>
-<th>Value</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Peak write throughput at Site A</td>
-<td>4 GB/s</td>
-</tr>
-<tr>
-<td>Peak write throughput at Site B</td>
-<td>3 GB/s</td>
-</tr>
-<tr>
-<td>Worst-case replication load</td>
-<td>4 GB/s (both sites write; worst leg dictates)</td>
-</tr>
-<tr>
-<td>Recommended ICL provisioning</td>
-<td>≥8 GB/s (2× headroom)</td>
-</tr>
-<tr>
-<td>Minimum ICL provisioning</td>
-<td>≥5 GB/s (1.25× headroom; not recommended for production)</td>
-</tr>
-<tr>
-<td>ICL interface</td>
-<td>2× 25GbE ICL ports per director (50 Gbps = 6.25 GB/s raw; plan for ≤70% sustained utilisation)</td>
+<td>Front-end ports</td>
+<td>Spread hosts across directors; each storage view uses ports on more than one director</td>
 </tr>
 </tbody>
 </table>
 <h2 id="naming-conventions">Naming Conventions<a class="headerlink" href="#naming-conventions" title="Permanent link">&para;</a></h2>
-<p>All VPLEX objects must follow a consistent naming convention to allow rapid identification during incident response.</p>
+<p>House convention (VPLEX doesn't require it):</p>
 <table>
 <thead>
 <tr>
@@ -9191,60 +9064,39 @@ Design standards, sizing guidelines, naming conventions, and configuration basel
 </thead>
 <tbody>
 <tr>
-<td>Virtual Volume</td>
+<td>Virtual volume</td>
 <td><code>vv-&lt;app&gt;-&lt;env&gt;-&lt;nn&gt;</code></td>
-<td><code>vv-oracle-prod-01</code>, <code>vv-sql-dev-02</code></td>
+<td><code>vv-oracle-prod-01</code></td>
 </tr>
 <tr>
-<td>Local Device</td>
+<td>Local device</td>
 <td><code>ld-&lt;app&gt;-&lt;env&gt;-&lt;nn&gt;</code></td>
 <td><code>ld-oracle-prod-01</code></td>
 </tr>
 <tr>
-<td>Distributed Device (Metro)</td>
-<td><code>dd-&lt;vv-name&gt;</code></td>
-<td><code>dd-vv-oracle-prod-01</code></td>
+<td>Distributed device</td>
+<td><code>dd-&lt;app&gt;-&lt;env&gt;-&lt;nn&gt;</code></td>
+<td><code>dd-oracle-prod-01</code></td>
 </tr>
 <tr>
-<td>Consistency Group</td>
+<td>Consistency group</td>
 <td><code>cg-&lt;app&gt;-&lt;env&gt;</code></td>
-<td><code>cg-oracle-prod</code>, <code>cg-sql-dev</code></td>
+<td><code>cg-oracle-prod</code></td>
 </tr>
 <tr>
-<td>Storage View</td>
+<td>Storage view</td>
 <td><code>sv-&lt;hostname&gt;</code></td>
-<td><code>sv-db-prod-01</code>, <code>sv-esxi-prod-04</code></td>
+<td><code>sv-esxi-prod-04</code></td>
 </tr>
 <tr>
-<td>Initiator Port</td>
+<td>Initiator port</td>
 <td><code>&lt;hostname&gt;-hba&lt;n&gt;</code></td>
-<td><code>db-prod-01-hba0</code>, <code>db-prod-01-hba1</code></td>
-</tr>
-<tr>
-<td>Extent</td>
-<td><code>ext-&lt;sv-name&gt;-&lt;nn&gt;</code></td>
-<td><code>ext-sv-001-01</code> (follows storage volume naming)</td>
-</tr>
-<tr>
-<td>Storage Volume</td>
-<td>Descriptive name matching backend array LUN ID</td>
-<td><code>sv-pmax-00A12B</code></td>
-</tr>
-<tr>
-<td>Port (front-end)</td>
-<td>Use VPLEX default naming; document VPLEX port WWN → fabric alias mapping in CMDB</td>
-<td><code>A0-FC00</code>, <code>B0-FC00</code></td>
+<td><code>esxi-prod-04-hba0</code></td>
 </tr>
 </tbody>
 </table>
-<p><strong>Naming rules:</strong>
-- Use only lowercase alphanumeric characters and hyphens; no spaces, underscores, or special characters.
-- Environment codes: <code>prod</code>, <code>nonprod</code>, <code>dev</code>, <code>dr</code>.
-- Application codes: short form matching the CMDB application record (e.g., <code>oracle</code>, <code>sql</code>, <code>sap</code>).
-- Sequence numbers: zero-padded two digits (<code>01</code>, <code>02</code>, ... <code>10</code>).</p>
-<h2 id="metro-configuration-standards">Metro Configuration Standards<a class="headerlink" href="#metro-configuration-standards" title="Permanent link">&para;</a></h2>
-<p>Every production VPLEX Metro deployment must meet these requirements before go-live:</p>
-<p><img alt="Metro Configuration Standards" src="../../../../../../assets/storage-dell-vplex-architecture-design-standards-mermaid-svg-1.svg" /></p>
+<p>Use lowercase letters, digits and hyphens; environment codes <code>prod</code>, <code>nonprod</code>, <code>dev</code>, <code>dr</code>.</p>
+<h2 id="metro-standards">Metro Standards<a class="headerlink" href="#metro-standards" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
@@ -9254,186 +9106,60 @@ Design standards, sizing guidelines, naming conventions, and configuration basel
 </thead>
 <tbody>
 <tr>
-<td>Witness VM location</td>
-<td>Third failure domain — not co-located at Site A or Site B; must be reachable from both clusters at all times</td>
+<td>WAN latency</td>
+<td>Within the 5 ms round-trip limit, tested under load</td>
 </tr>
 <tr>
-<td>ICL redundancy</td>
-<td>Minimum two independent physical ICL paths between clusters using different physical routes or carriers</td>
+<td>WAN paths</td>
+<td>At least two independent paths; check with <code>connectivity validate-wan-com</code></td>
 </tr>
 <tr>
-<td>ICL RTT</td>
-<td>Must be ≤5ms round-trip under peak load conditions; test with sustained traffic, not just idle ping</td>
+<td>Cluster Witness</td>
+<td>In a third failure domain with separate power and network (release notes); connected by VPN to both management servers</td>
 </tr>
 <tr>
-<td>ICL utilisation alert threshold</td>
-<td>Alert at 70% sustained utilisation; investigate at 80%</td>
+<td>Detach rules</td>
+<td>Every consistency group has a deliberate rule (<code>consistency-group set-detach-rule winner</code>), agreed with the application owners</td>
 </tr>
 <tr>
-<td>Distributed device coverage</td>
-<td>All production application volumes must be distributed devices (Metro) at go-live</td>
+<td>Consistency groups</td>
+<td>Volumes that must stay consistent together are in one group</td>
 </tr>
 <tr>
-<td>Consistency group coverage</td>
-<td>Every multi-volume application must be in a consistency group; single-volume applications must also be in a CG for Metro deployments</td>
-</tr>
-<tr>
-<td>Pre-production failover test</td>
-<td>Perform a planned site switch in a maintenance window before production go-live; document the test result and recovery time</td>
-</tr>
-<tr>
-<td>Annual Metro test</td>
-<td>Repeat the planned site switch test annually; document results and update the runbook</td>
+<td>Link-outage runbook</td>
+<td>The choose-winner and resume-at-loser steps in <a href="../../operations/procedures/#metro-inter-cluster-link-outage">Procedures</a> are rehearsed</td>
 </tr>
 </tbody>
 </table>
-<h3 id="witness-configuration-verification">Witness Configuration Verification<a class="headerlink" href="#witness-configuration-verification" title="Permanent link">&para;</a></h3>
-<p>Run these checks to confirm Witness is correctly configured before any Metro go-live:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Witness must show connected and reachable from both clusters</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /clusters/cluster-1/cluster-witness/"</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /clusters/cluster-2/cluster-witness/"</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Simulate ICL failure (in lab/pre-prod only) and confirm Witness grants quorum to one cluster</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># — do not perform this test in production without a detailed runbook and application owner approval</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Cluster: cluster-1
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>  Witness:
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    address: 192.168.100.50
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    port: 7080
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    status: connected
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    reachable: true
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    last_heartbeat: 2024-01-15T14:32:18Z
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    quorum_capable: true
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>Cluster: cluster-2
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>  Witness:
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>    address: 192.168.100.50
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    port: 7080
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>    status: connected
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>    reachable: true
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>    last_heartbeat: 2024-01-15T14:32:19Z
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>    quorum_capable: true
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Witness: status = unreachable</code></td>
-<td>Verify network connectivity between the witness appliance and both cluster management IPs, and confirm firewall rules allow port 7080.</td>
-</tr>
-<tr>
-<td><code>Error: witness not configured for cluster-2</code></td>
-<td>Run <code>vplexcli -e "create /clusters/cluster-2/cluster-witness/ address=&lt;witness-ip&gt;"</code> to register the witness with the second cluster.</td>
-</tr>
-<tr>
-<td><code>Connection refused on 192.168.100.50:7080</code></td>
-<td>SSH to the witness appliance and verify the witness service is running with <code>systemctl status vplex-witness</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h2 id="build-baseline">Build Baseline<a class="headerlink" href="#build-baseline" title="Permanent link">&para;</a></h2>
-<p>Every VPLEX deployment must be configured to this baseline before handover to operations.</p>
-<h3 id="consistency-group-policy">Consistency Group Policy<a class="headerlink" href="#consistency-group-policy" title="Permanent link">&para;</a></h3>
 <ul>
-<li>All multi-volume applications must be in a dedicated consistency group to ensure write-order fidelity across volumes during failover.</li>
-<li>Single-volume applications in Metro deployments must also be in a consistency group to enable Witness-arbitrated failover.</li>
-<li>Consistency group membership is set at provisioning time; changes require a change record.</li>
-<li>Maximum CG members: check the GeoSynchrony release notes for per-version limits; do not approach the documented maximum.</li>
+<li><strong>Storage views:</strong> one per host or host cluster; ports on more than one director; only the volumes the host needs.
+  <code>export storage-view checkconfig</code> must be clean</li>
+<li><strong>Zoning:</strong> separate back-end (VPLEX to arrays) and front-end (hosts to VPLEX) zones; hosts never zoned to the
+  arrays' VPLEX ports</li>
+<li><strong>Back-end paths:</strong> each storage volume reachable from every director through 2 or more back-end ports and 2 or more
+  array ports (<code>connectivity validate-be</code>)</li>
+<li><strong>Metadata:</strong> meta-volume backups set up with <code>configuration metadata-backup</code></li>
+<li><strong>Monitoring:</strong> call-home tested (<code>notifications call-home test</code>); SNMP set up if you use it</li>
+<li><strong>Management network:</strong> management server or MMCS on a restricted network</li>
 </ul>
-<h3 id="storage-view-policy">Storage View Policy<a class="headerlink" href="#storage-view-policy" title="Permanent link">&para;</a></h3>
+<h2 id="go-live-checklist">Go-Live Checklist<a class="headerlink" href="#go-live-checklist" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>VPlexcli:/&gt; health-check --full
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>VPlexcli:/&gt; cluster status
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>VPlexcli:/&gt; validate-system-configuration
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>VPlexcli:/&gt; connectivity validate-be -d
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>VPlexcli:/&gt; connectivity validate-wan-com
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>VPlexcli:/&gt; export storage-view checkconfig
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>VPlexcli:/&gt; consistency-group summary
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>VPlexcli:/&gt; ll /cluster-witness
+</code></pre></div>
 <ul>
-<li>One storage view per host; no shared views between different hosts or applications.</li>
-<li>Front-end ports from both directors in a pair must be included in each storage view for path redundancy.</li>
-<li>Only include the virtual volumes the specific host requires; no catch-all views.</li>
-<li>Storage view names must match the naming convention (<code>sv-&lt;hostname&gt;</code>).</li>
+<li>[ ] Every command above is clean (skip the WAN and Witness checks on a Local)</li>
+<li>[ ] Hosts see their volumes on all expected paths</li>
+<li>[ ] Naming convention applied, and the CMDB records host, view and volume mappings</li>
+<li>[ ] Call-home tested, and Dell has the current service password</li>
+<li>[ ] The operations team knows the daily <a href="../../operations/health-checks/">Health Checks</a> routine</li>
 </ul>
-<h3 id="back-end-zoning-and-masking">Back-End Zoning and Masking<a class="headerlink" href="#back-end-zoning-and-masking" title="Permanent link">&para;</a></h3>
-<ul>
-<li>VPLEX back-end ports must be the only initiators in the back-end array masking view for VPLEX storage volumes.</li>
-<li>Hosts must never be zoned directly to back-end array ports; all host access must pass through VPLEX.</li>
-<li>Use separate SAN fabrics for front-end (host-to-VPLEX) and back-end (VPLEX-to-array) zoning.</li>
-</ul>
-<h3 id="management-and-monitoring">Management and Monitoring<a class="headerlink" href="#management-and-monitoring" title="Permanent link">&para;</a></h3>
-<ul>
-<li>VMS must be on a dedicated management VLAN with no access from production servers.</li>
-<li>Syslog forwarding from VMS to the SIEM must be configured and verified before go-live.</li>
-<li>SNMP traps must be configured to the NMS before go-live.</li>
-<li>CloudIQ telemetry upload must be configured if licensed.</li>
-<li>A VMS VM backup schedule must be active before go-live.</li>
-</ul>
-<h2 id="configuration-checklist">Configuration Checklist<a class="headerlink" href="#configuration-checklist" title="Permanent link">&para;</a></h2>
-<p>Complete this checklist before signing off a new VPLEX deployment or validating after a significant change:</p>
-<p><strong>Physical and director health:</strong>
-- [ ] All directors online and healthy: <code>ll /engines/*/directors/*/hardware/</code>
-- [ ] All director front-end and back-end ports are operational: <code>ll /engines/*/directors/*/hardware/ports/</code></p>
-<p><strong>Metro connectivity:</strong>
-- [ ] Inter-cluster link (ICL) healthy and RTT ≤5ms: <code>ll /clusters/*/communication/inter-cluster-links/</code>
-- [ ] ICL has minimum two independent physical paths
-- [ ] Witness reachable from both clusters: <code>ll /clusters/*/cluster-witness/</code>
-- [ ] Planned site-switch failover test completed and documented</p>
-<p><strong>Storage objects:</strong>
-- [ ] All distributed devices in a healthy sync state: <code>ll /distributed-storage/distributed-devices/*/health-indications/</code>
-- [ ] All consistency groups healthy and containing the correct distributed devices
-- [ ] All storage views contain the correct initiators, front-end ports, and virtual volumes
-- [ ] Hosts can see virtual volumes and multipath drivers report all expected paths active</p>
-<p><strong>Back-end:</strong>
-- [ ] Backend array storage volumes correctly claimed and not directly accessible to hosts outside of VPLEX
-- [ ] Backend array masking views contain only VPLEX back-end port WWNs (no host WWNs)</p>
-<p><strong>Operations readiness:</strong>
-- [ ] Full health check passing: <code>health-check --full</code>
-- [ ] CMDB updated with storage view-to-host-to-virtual volume mappings
-- [ ] VMS VM is backed up and backup verified
-- [ ] Syslog forwarding to SIEM configured and log ingestion verified
-- [ ] SNMP traps to NMS configured and tested
-- [ ] Naming convention applied to all objects
-- [ ] Operations team briefed on daily check procedure and incident response runbook</p>
-<h2 id="performance-baselines">Performance Baselines<a class="headerlink" href="#performance-baselines" title="Permanent link">&para;</a></h2>
-<p>Record these at go-live and compare during incident investigation:</p>
-<table>
-<thead>
-<tr>
-<th>Metric</th>
-<th>Baseline Value</th>
-<th>Alert Threshold</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>ICL RTT (Metro)</td>
-<td><em>measured at go-live</em></td>
-<td>&gt;3ms (warning), &gt;5ms (critical)</td>
-</tr>
-<tr>
-<td>ICL utilisation</td>
-<td><em>measured at go-live</em></td>
-<td>&gt;70% sustained</td>
-</tr>
-<tr>
-<td>Write cache utilisation per director</td>
-<td><em>measured at go-live</em></td>
-<td>&gt;70% sustained</td>
-</tr>
-<tr>
-<td>Host path count per volume</td>
-<td><em>measured at go-live</em></td>
-<td>Less than expected (path failure)</td>
-</tr>
-<tr>
-<td>Distributed device rebuild time</td>
-<td><em>measured after first test rebuild</em></td>
-<td>Reference for estimating future rebuild windows</td>
-</tr>
-</tbody>
-</table>
-<p>Document baseline values in the CMDB operational record for the VPLEX cluster.</p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -9463,7 +9189,7 @@ Design standards, sizing guidelines, naming conventions, and configuration basel
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 07:16:32 UTC"><span class="timeago" datetime="2026-12-09T07:16:32+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 07:16:32 UTC">2026-12-09</span>
   </span>
 
     

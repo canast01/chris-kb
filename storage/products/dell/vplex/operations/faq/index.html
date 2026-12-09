@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Common questions about Dell VPLEX operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.">
+        <meta name="description" content="Dell VPLEX FAQ: versions, cache mode, Metro latency limit, non-disruptive upgrades, adding back-end storage, metadata backups and Metro link outages, from Dell's GeoSynchrony 6.2 SP2 CLI guide.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell VPLEX — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/storage/products/dell/vplex/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common questions about Dell VPLEX operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.", "dateModified": "2026-11-22", "datePublished": "2026-06-21"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell VPLEX — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/storage/products/dell/vplex/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Dell VPLEX FAQ: versions, cache mode, Metro latency limit, non-disruptive upgrades, adding back-end storage, metadata backups and Metro link outages, from Dell's GeoSynchrony 6.2 SP2 CLI guide.", "dateModified": "2026-12-09", "datePublished": "2026-06-21"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Dell VPLEX — Frequently Asked Questions - Chris KB" />
-<meta property="og:description" content="Common questions about Dell VPLEX operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section." />
+<meta property="og:description" content="Dell VPLEX FAQ: versions, cache mode, Metro latency limit, non-disruptive upgrades, adding back-end storage, metadata backups and Metro link outages, from Dell's GeoSynchrony 6.2 SP2 CLI guide." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/vplex/operations/faq.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/vplex/operations/faq/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Dell VPLEX — Frequently Asked Questions - Chris KB" />
-<meta property="twitter:description" content="Common questions about Dell VPLEX operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section." />
+<meta property="twitter:description" content="Dell VPLEX FAQ: versions, cache mode, Metro latency limit, non-disruptive upgrades, adding back-end storage, metadata backups and Metro link outages, from Dell's GeoSynchrony 6.2 SP2 CLI guide." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/vplex/operations/faq.png" />
 </head>
   
@@ -3197,6 +3197,17 @@
       Table of contents
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#before-you-begin" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Before you begin
+      
+    </span>
+  </a>
+  
+</li>
       
         <li class="md-nav__item">
   <a href="#general" class="md-nav__link">
@@ -9097,32 +9108,46 @@
 <div class="kb-summary">
 Common questions about Dell VPLEX operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
 </div>
+
 <p><img alt="Dell VPLEX — Frequently Asked Questions" src="../../../../../../assets/storage-dell-vplex-operations-faq.svg" /></p>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<p>Answers come from Dell's <strong>VPLEX GeoSynchrony 6.2 SP2 CLI Reference Guide</strong> (6.2.2, Rev. A00, April 2026) unless they
+say otherwise. Check Dell's documents for your own version.</p>
 <h2 id="general">General<a class="headerlink" href="#general" title="Permanent link">&para;</a></h2>
-<p><strong>Q: What VPLEX OS version is recommended?</strong>
-A: VPLEX GeoSynchrony 6.2.x is the current recommendation. Check via Management Console: System → About VPLEX.</p>
-<p><strong>Q: How do I check the current Dell VPLEX version?</strong>
-A: <code>Management Console → System → About VPLEX</code></p>
+<p><strong>Q: How do I check the GeoSynchrony version?</strong>
+A: At the <code>VPlexcli:/&gt;</code> prompt, run <code>version -a</code>. <code>health-check</code> also shows the product version.</p>
+<p><strong>Q: Which version should I run?</strong>
+A: One that Dell still supports, with current patches. Check Dell's release notes and support site. This page
+doesn't recommend a version, because that changes.</p>
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
-<p><strong>Q: What is the default cache mode for VPLEX volumes?</strong>
-A: Write-back cache is the default for optimal performance. Write-through mode is available for compliance environments where data must be committed to back-end storage before acknowledgement. Configure per virtual volume.</p>
-<p><strong>Q: How do I enable VPLEX Metro for active-active stretched clustering?</strong>
-A: Configure a VPLEX Metro cluster with two VPLEX clusters connected via synchronous WAN link (&lt;10ms RTT). Create distributed devices and distributed virtual volumes. Requires VPLEX Metro licence. Zoning is required on both fabrics.</p>
+<p><strong>Q: What cache mode do VPLEX virtual volumes use?</strong>
+A: Dell's guide lists the cache mode as <strong>synchronous (write-through)</strong>.</p>
+<p><strong>Q: What WAN latency does a VPLEX Metro allow?</strong>
+A: The configuration limits in the guide's <code>health-check --limits</code> example show a maximum WAN round-trip time of
+<strong>5 ms</strong> for a Metro. Check <code>health-check --limits</code> on your own system.</p>
 <h2 id="operations">Operations<a class="headerlink" href="#operations" title="Permanent link">&para;</a></h2>
-<p><strong>Q: How do I upgrade VPLEX OS without disrupting host I/O?</strong>
-A: VPLEX NDU upgrades directors one at a time. I/O fails over to remaining directors during each director's upgrade. Use Management Console → System → Software → Upgrade. Schedule during low-activity window.</p>
-<p><strong>Q: What is the correct procedure to add a new back-end storage volume to VPLEX?</strong>
-A: Zone the new back-end LUN to the VPLEX initiators. Run discovery: <code>management-server/devices&gt; ll</code> to see new storage views. Create a storage volume in VPLEX and build an extent, device, and virtual volume on top of it.</p>
+<p><strong>Q: How do I upgrade GeoSynchrony without disrupting hosts?</strong>
+A: With a non-disruptive upgrade (NDU), following the upgrade procedure in Dell's SolVe Desktop. <code>ndu pre-check</code>
+must run <strong>within 24 hours</strong> before <code>ndu start</code>, and every issue it finds must be fixed first. <code>ndu status</code> shows
+progress. See <a href="../install-upgrade/">Install and Upgrade</a>.</p>
+<p><strong>Q: How do I add new back-end storage?</strong>
+A: Zone the array to the VPLEX back-end ports and present the LUNs, then run <code>array re-discover</code>, claim the storage
+volumes (<code>array claim</code> or <code>storage-volume claim</code>), and build extents, devices and virtual volumes. See
+<a href="../procedures/#create-a-virtual-volume">Procedures</a>.</p>
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
-<p><strong>Q: VPLEX shows 'Director communication loss'. What does it mean?</strong>
-A: Two VPLEX directors cannot communicate — potential split-brain risk in Metro configurations. Check inter-director network. If one director is truly offline, ensure the surviving director has quorum before allowing host writes. Contact Dell Support immediately.</p>
-<p><strong>Q: VPLEX cache hit rate is low — where do I start?</strong>
-A: Check Management Console Performance tab for cache statistics. Low hit rate indicates working set exceeds VPLEX cache. Review which virtual volumes have the most misses. Consider adding VPLEX cache expansion if available for your model.</p>
+<p><strong>Q: What do I check first when something looks wrong?</strong>
+A: <code>health-check</code> and <code>cluster status</code>. The health indications explain any state that isn't <strong>ok</strong>. See
+<a href="../../troubleshooting/diagnostics/">Diagnostics</a>.</p>
+<p><strong>Q: I/O stopped at both clusters of a Metro. What now?</strong>
+A: The clusters have probably lost contact, and the detach rule needs someone to choose a winner. Don't guess: the
+winner keeps its writes and the other cluster's changes are discarded. Follow
+<a href="../procedures/#metro-inter-cluster-link-outage">Procedures</a> with the application owners, or open a Dell case.</p>
 <h2 id="backup-and-recovery">Backup and Recovery<a class="headerlink" href="#backup-and-recovery" title="Permanent link">&para;</a></h2>
-<p><strong>Q: How often should I back up VPLEX configuration?</strong>
-A: Weekly: <code>management-server&gt; configuration backup create</code>. Store off-VPLEX. Back up before any upgrade or major configuration change. VPLEX configuration backup includes all virtual volume definitions and cluster settings.</p>
-<p><strong>Q: Can I recover a corrupted VPLEX distributed device without data loss?</strong>
-A: Contact Dell Support immediately for distributed device issues — recovery requires expert guidance. For Metro configurations, ensure the surviving site has consistent data before any recovery attempt. Do not force-rebuild without Dell guidance.</p>
+<p><strong>Q: How do I back up the VPLEX configuration?</strong>
+A: The configuration (metadata) lives on the <strong>meta-volume</strong>. <code>configuration metadata-backup</code> selects the backup
+volumes and creates the first backup; the guide says each backup volume must be at least as large as the active
+meta-volume (currently 78 GB per storage volume). See <a href="../backup-restore/">Backup and Restore</a>.</p>
+<hr />
 <h2 id="see-also">See Also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../">Dell VPLEX Operations</a></li>
@@ -9150,7 +9175,7 @@ A: Contact Dell Support immediately for distributed device issues — recovery r
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 22, 2026 18:38:48 UTC"><span class="timeago" datetime="2026-11-22T18:38:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 22, 2026 18:38:48 UTC">2026-11-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 07:16:32 UTC"><span class="timeago" datetime="2026-12-09T07:16:32+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 07:16:32 UTC">2026-12-09</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Common Issues reference covering Common Issues, Incident Triage.">
+        <meta name="description" content="Dell PowerMax common issues: hosts not seeing storage, capacity, SRDF, snapshots and discovery, with read-only SYMCLI checks from Dell's SE 10.x guides.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerMax — Common Issues", "url": "https://chrisanastasiadis.com/storage/products/dell/powermax/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common Issues reference covering Common Issues, Incident Triage.", "dateModified": "2026-12-02", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerMax — Common Issues", "url": "https://chrisanastasiadis.com/storage/products/dell/powermax/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Dell PowerMax common issues: hosts not seeing storage, capacity, SRDF, snapshots and discovery, with read-only SYMCLI checks from Dell's SE 10.x guides.", "dateModified": "2026-12-09", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="PowerMax — Common Issues - Chris KB" />
-<meta property="og:description" content="Common Issues reference covering Common Issues, Incident Triage." />
+<meta property="og:description" content="Dell PowerMax common issues: hosts not seeing storage, capacity, SRDF, snapshots and discovery, with read-only SYMCLI checks from Dell's SE 10.x guides." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/powermax/troubleshooting/common-issues.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/powermax/troubleshooting/common-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="PowerMax — Common Issues - Chris KB" />
-<meta property="twitter:description" content="Common Issues reference covering Common Issues, Incident Triage." />
+<meta property="twitter:description" content="Dell PowerMax common issues: hosts not seeing storage, capacity, SRDF, snapshots and discovery, with read-only SYMCLI checks from Dell's SE 10.x guides." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/powermax/troubleshooting/common-issues.png" />
 </head>
   
@@ -2621,17 +2621,6 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#diagnostic-flow" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Diagnostic Flow
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#before-you-begin" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2654,10 +2643,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#incident-triage" class="md-nav__link">
+  <a href="#before-you-escalate" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Incident Triage
+        Before You Escalate
       
     </span>
   </a>
@@ -9003,144 +8992,80 @@
 
 <h1 id="powermax-common-issues">PowerMax — Common Issues<a class="headerlink" href="#powermax-common-issues" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Common Issues reference covering Common Issues, Incident Triage.
+Common Dell PowerMax problems and safe first checks using read-only SYMCLI commands from Dell's Solutions Enabler 10.x guides: hosts that can't see storage, capacity, SRDF states, snapshots and missing arrays.
 
 *Applies to: PowerMax 2500 / 8500*
 </div>
 
-<div class="admonition danger">
-<p class="admonition-title">Don't use change commands from this page</p>
-<p><strong>This page still needs a full safety review.</strong> Other commands here could affect data or
-a host's access to storage. Follow the <a href="../../operations/procedures/#before-any-powermax-change">PowerMax safety
-steps</a> and Dell's guide for your version.</p>
-</div>
-<div class="admonition danger">
-<p class="admonition-title">Don't use SRDF commands from this page</p>
-<p><strong>This page still needs a full safety review.</strong> Commands in its text or tables could
-overwrite the newest data. Follow the <a href="../../../srdf-a/operations/procedures/#before-any-srdf-change">SRDF safety steps</a> and Dell's guide for
-your version.</p>
-</div>
 <p><img alt="PowerMax — Common Issues" src="../../../../../../assets/storage-dell-powermax-troubleshooting-common-issues.svg" /></p>
-<p><img alt="PowerMax — Common Issues diagram: Diagnostic Flow, Common Issues, Incident Triage, Verify resolution" src="kroki-generated-3227a9bd-f4d7-3cd4-9e72-7a6e7cd88dfb.svg" /></p>
-<h2 id="diagnostic-flow">Diagnostic Flow<a class="headerlink" href="#diagnostic-flow" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
-</div>
-<hr />
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
-</ul>
-<hr />
+<!-- b1-pm2 -->
+<p>Commands come from Dell's <strong>Solutions Enabler 10.5 Array Controls and Management</strong>, <strong>SE 10.0 SnapVX</strong> and <strong>SE 10.4
+SRDF Family</strong> CLI guides; all of them only read information. Fixes that change the array need an approved change and
+the <a href="../../operations/procedures/#before-any-powermax-change">safety steps</a>.</p>
 <h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Symptom</th>
-<th>Likely Cause</th>
-<th>Action</th>
+<th>First checks</th>
+<th>Notes</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>SRDF pair in <code>R1 Updated</code> or <code>Transmit Idle</code></td>
-<td>WAN link failure, R2 array unreachable, or RDF director port error</td>
-<td><code>symrdf -sid &lt;SID&gt; -rdfg &lt;group&gt; query</code>; check RDF port state with <code>symcfg -sid &lt;SID&gt; show</code>; inspect WAN link and switch port between arrays</td>
+<td>Host can't see new devices</td>
+<td><code>symaccess list logins -sid &lt;SymmID&gt;</code>, <code>symaccess -sid &lt;SymmID&gt; show view &lt;MvName&gt; -detail</code></td>
+<td>Check zoning, the initiator group WWNs and the port group; then rescan the host</td>
 </tr>
 <tr>
-<td>SRDF pair in <code>Suspended</code> state</td>
-<td>Someone may have suspended it, or there may be a link, array or other problem</td>
-<td><strong>Don't resume it yet.</strong> Find out why it's suspended. Check both arrays and protect R2, then follow the <a href="../../../srdf-a/operations/procedures/#before-any-srdf-change">SRDF safety steps</a></td>
+<td>Devices not in any masking view</td>
+<td><code>symaccess -sid &lt;SymmID&gt; list no_assignments</code></td>
+<td>Find the owner before changing anything</td>
 </tr>
 <tr>
-<td>A device has too many SnapVX snapshots</td>
-<td>Backup or snapshot jobs may be keeping them too long</td>
-<td>Find out who owns each one, and whether it's a recovery copy, linked, or part of a restore. <strong>Don't terminate snapshots just to clear the count.</strong> Follow the <a href="../../operations/procedures/#before-any-powermax-change">PowerMax safety steps</a></td>
+<td>Storage resource pool filling up</td>
+<td><code>symcfg -sid &lt;SymmID&gt; list -srp -detail</code>, <code>symcfg list -srp -demand -type sg -sid &lt;SymmID&gt;</code></td>
+<td>Find which storage groups are growing</td>
 </tr>
 <tr>
-<td>Thin device subscription warning</td>
-<td>Thin pool consumed capacity approaching 80–90%; thin devices over-allocated</td>
-<td><code>symcfg -sid &lt;SID&gt; -pool &lt;pool&gt; show</code>; expand pool with additional thin devices; identify over-consuming SGs with <code>symsg list -sid &lt;SID&gt;</code></td>
+<td>SRDF pair not in its normal state</td>
+<td><code>symrdf list -sid &lt;SymmID&gt;</code>, <code>symrdf -g &lt;DgName&gt; query</code></td>
+<td><strong>Don't resume or fail over yet.</strong> Follow the <a href="../../../srdf-a/operations/procedures/#before-any-srdf-change">SRDF safety steps</a></td>
 </tr>
 <tr>
-<td>Director port I/O errors / link resets</td>
-<td>SAN fabric event, failed SFP, cable issue, or host HBA problem</td>
-<td><code>symcfg -sid &lt;SID&gt; show</code> for port error counters; check switch interface statistics; inspect HBA and cable at host end</td>
+<td>Too many snapshots on a device</td>
+<td><code>symsnapvx -sid &lt;SymmID&gt; list</code></td>
+<td>Find who owns each one; <strong>don't terminate snapshots just to clear the count</strong></td>
 </tr>
 <tr>
-<td>Host cannot see LUN after masking view creation</td>
-<td>Incorrect port group, initiator WWN mismatch, or zone not active on fabric</td>
-<td>Check the logins with <code>symaccess -sid &lt;SID&gt; list logins</code> and the view with <code>symaccess -sid &lt;SID&gt; list view</code>; confirm host WWN is in initiator group; check fabric zone is active and port is online</td>
+<td>Array or devices missing from SYMCLI</td>
+<td><code>symcfg list</code>, then <code>symcfg discover</code></td>
+<td><code>symcfg discover</code> rebuilds the host's SYMAPI database; it doesn't change the array</td>
 </tr>
 <tr>
-<td>Unisphere GUI inaccessible</td>
-<td>Unisphere service stopped, vApp out of resources, or TLS certificate expired</td>
-<td>Check Unisphere vApp VM health; restart Unisphere via <code>service dell-unisphere restart</code>; renew TLS cert if expired</td>
+<td>SYMCLI commands fail</td>
+<td>Check the <code>storapid</code> daemon with <code>stordaemon</code></td>
+<td>Dell's release notes say SYMCLI operations can fail if <code>storapid</code> isn't running</td>
 </tr>
 <tr>
-<td>Performance SLO violations (response time &gt;2 ms)</td>
-<td>Pool tier imbalance, FAST VP not migrating data, or I/O load spike</td>
-<td>Review FAST VP tier placement in Unisphere → Performance; run <code>symstat -sid &lt;SID&gt;</code>; check for runaway workloads in storage groups</td>
+<td>Director or port problems</td>
+<td><code>symcfg list -dir all -sid &lt;SymmID&gt;</code>, <code>symevent list -sid &lt;SymmID&gt; -start &lt;hh:mm&gt; -end &lt;hh:mm&gt; -v</code></td>
+<td>Check the switch ports and cables too</td>
+</tr>
+<tr>
+<td>Slow performance</td>
+<td>Unisphere for PowerMax performance views</td>
+<td>The guides we checked don't document a statistics command</td>
 </tr>
 </tbody>
 </table>
-<h2 id="incident-triage">Incident Triage<a class="headerlink" href="#incident-triage" title="Permanent link">&para;</a></h2>
-<p>When a host reports I/O errors, latency, or a LUN is inaccessible, contact your incident lead and Dell Support first. Don't delay that call to work through the checks below.</p>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
-</div>
-<ul>
-<li>[ ] Check Unisphere Dashboard immediately for any active alerts flagged in the last 30 minutes — note alert severity and affected component</li>
-<li>[ ] Run <code>symcfg -sid XXXX show</code> to confirm array directors and ports are all healthy; look for any director in a degraded or faulted state</li>
-<li>[ ] Check SRDF state: <code>symrdf list -sid XXXX</code> — an unexpected <code>Suspended</code> or <code>R1 Updated</code> state may indicate the cause of host impact</li>
-<li>[ ] Check for failed drives: <code>symdisk list -sid XXXX -failed</code> — a drive failure can cause I/O latency during rebuild</li>
-<li>[ ] Check host multipath status from the affected host: <code>powermt display dev=all</code> — look for dead paths or asymmetric path counts</li>
-<li>[ ] Check Fibre Channel port errors in Unisphere → Hardware → Directors → Ports for CRC errors or login/logout counts</li>
-<li>[ ] Run <code>symstat -sid XXXX -type r2</code> to check real-time array I/O statistics for throughput and latency anomalies</li>
-<li>[ ] Review the event log: Unisphere → System → Audit Log and filter by time of the incident</li>
-</ul>
-<table>
-<thead>
-<tr>
-<th>Question</th>
-<th>Answer</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Which hosts are affected and what is the LUN device ID?</td>
-<td></td>
-</tr>
-<tr>
-<td>What is the current SRDF state for relevant RDF groups?</td>
-<td></td>
-</tr>
-<tr>
-<td>Are there active Unisphere alerts at the time of the incident?</td>
-<td></td>
-</tr>
-<tr>
-<td>What is the host multipath path count and state?</td>
-<td></td>
-</tr>
-<tr>
-<td>Are there director or port fault indicators in Unisphere?</td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<hr />
+<h2 id="before-you-escalate">Before You Escalate<a class="headerlink" href="#before-you-escalate" title="Permanent link">&para;</a></h2>
+<p>Collect the output listed in <a href="../escalation/">Escalation</a> and the times the problem started.</p>
 <h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the original symptom no longer occurs</li>
-<li>Check logs for any residual errors related to the issue</li>
-<li>Monitor for 10–15 minutes to confirm the fix is stable</li>
+<li>The symptom has stopped and the host sees every path</li>
+<li><code>symevent list</code> shows no new related events</li>
 </ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -9171,7 +9096,7 @@ your version.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 22:55:57 UTC"><span class="timeago" datetime="2026-12-02T22:55:57+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 22:55:57 UTC">2026-12-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 07:16:32 UTC"><span class="timeago" datetime="2026-12-09T07:16:32+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 07:16:32 UTC">2026-12-09</span>
   </span>
 
     

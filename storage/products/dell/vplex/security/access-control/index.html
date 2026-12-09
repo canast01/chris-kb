@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="VPLEX access control operates at two layers: management plane access (who can change configuration) and data plane access (which hosts can access which...">
+        <meta name="description" content="Dell VPLEX access control: CLI user accounts, role-based shell and SCP restrictions, storage views for host access, and zoning, with commands from Dell's GeoSynchrony 6.2 SP2 CLI guide.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell VPLEX — Access Control", "url": "https://chrisanastasiadis.com/storage/products/dell/vplex/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "VPLEX access control operates at two layers: management plane access (who can change configuration) and data plane access (which hosts can access which...", "dateModified": "2026-12-01", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell VPLEX — Access Control", "url": "https://chrisanastasiadis.com/storage/products/dell/vplex/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Dell VPLEX access control: CLI user accounts, role-based shell and SCP restrictions, storage views for host access, and zoning, with commands from Dell's GeoSynchrony 6.2 SP2 CLI guide.", "dateModified": "2026-12-09", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Dell VPLEX — Access Control - Chris KB" />
-<meta property="og:description" content="VPLEX access control operates at two layers: management plane access (who can change configuration) and data plane access (which hosts can access which..." />
+<meta property="og:description" content="Dell VPLEX access control: CLI user accounts, role-based shell and SCP restrictions, storage views for host access, and zoning, with commands from Dell's GeoSynchrony 6.2 SP2 CLI guide." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/vplex/security/access-control.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/vplex/security/access-control/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Dell VPLEX — Access Control - Chris KB" />
-<meta property="twitter:description" content="VPLEX access control operates at two layers: management plane access (who can change configuration) and data plane access (which hosts can access which..." />
+<meta property="twitter:description" content="Dell VPLEX access control: CLI user accounts, role-based shell and SCP restrictions, storage views for host access, and zoning, with commands from Dell's GeoSynchrony 6.2 SP2 CLI guide." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/vplex/security/access-control.png" />
 </head>
   
@@ -3222,138 +3222,54 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#management-plane-roles" class="md-nav__link">
+  <a href="#management-accounts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Management Plane Roles
+        Management Accounts
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Management Plane Roles">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#role-assignment-in-unisphere" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Role Assignment in Unisphere
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#data-plane-access-control-storage-views" class="md-nav__link">
+  <a href="#host-access-storage-views" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Data Plane Access Control — Storage Views
+        Host Access — Storage Views
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Data Plane Access Control — Storage Views">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#storage-view-access-model" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Storage View Access Model
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#creating-a-storage-view-step-by-step" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Creating a Storage View (Step-by-Step)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#storage-view-design-principles" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Storage View Design Principles
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#storage-view-audit-and-cleanup" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Storage View Audit and Cleanup
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#san-fabric-zoning" class="md-nav__link">
+  <a href="#audit-and-clean-up-views" class="md-nav__link">
     <span class="md-ellipsis">
       
-        SAN Fabric Zoning
+        Audit and Clean Up Views
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="SAN Fabric Zoning">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#zoning-design-rules" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Zoning Design Rules
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#verifying-zoning" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Verifying Zoning
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#privileged-access-management" class="md-nav__link">
+  <a href="#san-zoning" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Privileged Access Management
+        SAN Zoning
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#privileged-access" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Privileged Access
       
     </span>
   </a>
@@ -9098,397 +9014,93 @@
 
 <h1 id="dell-vplex-access-control">Dell VPLEX — Access Control<a class="headerlink" href="#dell-vplex-access-control" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-VPLEX access control operates at two layers: management plane access (who can change configuration) and data plane access (which hosts can access which volumes).
+Access control for Dell VPLEX: management accounts (admin, service and the users you add with user add), shell and SCP limits, and which hosts can reach which volumes through storage views, with commands from Dell's GeoSynchrony 6.2 SP2 CLI guide.
 
 *Applies to: VPLEX*
 </div>
+
 <p><img alt="Dell VPLEX — Access Control" src="../../../../../../assets/storage-dell-vplex-security-access-control.svg" /></p>
-<p><img alt="Dell VPLEX — Access Control" src="../../../../../../assets/storage-dell-vplex-security-access-control-mermaid-svg.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
-</ul>
-<hr />
-<h2 id="management-plane-roles">Management Plane Roles<a class="headerlink" href="#management-plane-roles" title="Permanent link">&para;</a></h2>
-<p>VPLEX management roles govern what operations each user can perform through Unisphere for VPLEX and <code>vplexcli</code>.</p>
+<p>Commands come from Dell's <strong>VPLEX GeoSynchrony 6.2 SP2 CLI Reference Guide</strong> (6.2.2, Rev. A00, April 2026). They
+weren't run on a real system. The CLI guide doesn't list the role names you can give with <code>user add -r</code>; they're in
+Dell's <strong>VPLEX Security Configuration Guide</strong>, which this page hasn't checked.</p>
+<h2 id="management-accounts">Management Accounts<a class="headerlink" href="#management-accounts" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Role</th>
-<th>Access Level</th>
-<th>Typical Assignee</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Administrator</td>
-<td>Full read/write access to all VPLEX configuration, provisioning, and lifecycle operations</td>
-<td>Storage administrators</td>
-</tr>
-<tr>
-<td>Monitor</td>
-<td>Read-only access to cluster health, volumes, storage views, and configuration</td>
-<td>Operations teams, NOC, monitoring</td>
-</tr>
-<tr>
-<td>Service</td>
-<td>SSH-based <code>vplexcli</code> access for CLI management; used for automation and scripted operations</td>
-<td>Automation service accounts</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Least-privilege principle</strong>: assign Monitor role to any account that does not need to make configuration changes. Reserve Administrator role for accounts that actively provision or modify VPLEX objects.</p>
-<h3 id="role-assignment-in-unisphere">Role Assignment in Unisphere<a class="headerlink" href="#role-assignment-in-unisphere" title="Permanent link">&para;</a></h3>
-<ol>
-<li>Log in to Unisphere as an Administrator.</li>
-<li>Navigate to <strong>Settings → Users and Roles</strong>.</li>
-<li>Create a new local user or map an LDAP group to a role.</li>
-<li>Verify the assigned role by logging in as the new account and confirming expected access.</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># From vplexcli, list management users (if supported by the GeoSynchrony version)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ls /management/accounts"</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /management/accounts/&lt;username&gt;/"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>User: admin
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>User: monitor
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>User: backup_svc
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>User: readonly_ops
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>Name: admin
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>Type: local
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>Role: administrator
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>Created: 2024-01-15T09:23:47Z
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>Last-Modified: 2024-03-22T14:51:32Z
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>Password-Expiry: never
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>Account-Status: active
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: /management/accounts: No such file or directory</code></td>
-<td>Verify the GeoSynchrony version supports management account queries; older versions may require alternative authentication inspection methods.</td>
-</tr>
-<tr>
-<td><code>Error: Authentication failed for user vplexcli</code></td>
-<td>Ensure the vplexcli user has sufficient privileges; run the command with appropriate credentials or use <code>sudo vplexcli</code> if permitted.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h2 id="data-plane-access-control-storage-views">Data Plane Access Control — Storage Views<a class="headerlink" href="#data-plane-access-control-storage-views" title="Permanent link">&para;</a></h2>
-<p>Host access to VPLEX virtual volumes is exclusively controlled via storage views. A host can only see volumes that are:</p>
-<ol>
-<li>Present in a storage view the host's HBA WWN is registered in, <strong>and</strong></li>
-<li>Presented through a VPLEX front-end port that is also in that storage view, <strong>and</strong></li>
-<li>Zoned (at the SAN fabric level) between the host HBA and the VPLEX front-end port.</li>
-</ol>
-<h3 id="storage-view-access-model">Storage View Access Model<a class="headerlink" href="#storage-view-access-model" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Host HBA (WWN)
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    → FC Zone (SAN fabric)
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>        → VPLEX Front-End Port
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>            → Storage View
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>                → Virtual Volume(s) presented to this host
-</code></pre></div>
-<p><img alt="Storage View Access Model diagram: Host HBA 10:00:00:00:c9:ab:cd:ef, FC Zone SAN fabric switch, VPLEX Front-End Port A0-FC00 / B0-FC00" src="kroki-generated-572bc51a-eb34-3d56-bdfd-d8ab0e2929b0.svg" /></p>
-<p>All three layers must be aligned for a host to access a volume. Missing any layer results in the host not seeing the volume.</p>
-<h3 id="creating-a-storage-view-step-by-step">Creating a Storage View (Step-by-Step)<a class="headerlink" href="#creating-a-storage-view-step-by-step" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Step 1: Confirm the host HBA WWN</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># (Obtain from host: cat /sys/class/fc_host/host*/port_name  or  systool -c fc_host -v)</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Step 2: Register the host initiator port with VPLEX</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"initiator-port register \</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="s2">  --cluster /clusters/cluster-1 \</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="s2">  --port-wwn 10:00:00:00:c9:ab:cd:ef \</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="s2">  --name db_prod_01_hba0"</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c1"># Step 3: Create the storage view</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"storage-view create \</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="s2">  --name sv_db_prod_01 \</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="s2">  --cluster /clusters/cluster-1"</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="c1"># Step 4: Add VPLEX front-end ports to the view</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="c1"># Identify available front-end ports:</span>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ls /clusters/cluster-1/exports/ports"</span>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"storage-view add-ports \</span>
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a><span class="s2">  --storage-view /clusters/cluster-1/exports/storage-views/sv_db_prod_01 \</span>
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a><span class="s2">  --ports /clusters/cluster-1/exports/ports/A0-FC00,/clusters/cluster-1/exports/ports/B0-FC00"</span>
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a><span class="c1"># Step 5: Add the host initiator port to the view</span>
-<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"storage-view add-initiator-ports \</span>
-<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a><span class="s2">  --storage-view /clusters/cluster-1/exports/storage-views/sv_db_prod_01 \</span>
-<a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a><span class="s2">  --initiator-ports /clusters/cluster-1/exports/initiator-ports/db_prod_01_hba0"</span>
-<a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a>
-<a id="__codelineno-3-28" name="__codelineno-3-28" href="#__codelineno-3-28"></a><span class="c1"># Step 6: Add virtual volumes to the view</span>
-<a id="__codelineno-3-29" name="__codelineno-3-29" href="#__codelineno-3-29"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"storage-view add-virtual-volumes \</span>
-<a id="__codelineno-3-30" name="__codelineno-3-30" href="#__codelineno-3-30"></a><span class="s2">  --storage-view /clusters/cluster-1/exports/storage-views/sv_db_prod_01 \</span>
-<a id="__codelineno-3-31" name="__codelineno-3-31" href="#__codelineno-3-31"></a><span class="s2">  --virtual-volumes /virtual-volumes/vv_oracle_prod_01,/virtual-volumes/vv_oracle_prod_02"</span>
-<a id="__codelineno-3-32" name="__codelineno-3-32" href="#__codelineno-3-32"></a>
-<a id="__codelineno-3-33" name="__codelineno-3-33" href="#__codelineno-3-33"></a><span class="c1"># Verify the completed storage view</span>
-<a id="__codelineno-3-34" name="__codelineno-3-34" href="#__codelineno-3-34"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /clusters/cluster-1/exports/storage-views/sv_db_prod_01/"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>/clusters/cluster-1/exports/ports/A0-FC00
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>/clusters/cluster-1/exports/ports/A0-FC01
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>/clusters/cluster-1/exports/ports/B0-FC00
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>/clusters/cluster-1/exports/ports/B0-FC01
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>/clusters/cluster-1/exports/ports/B0-FC02
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>Name                 sv_db_prod_01
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>Cluster              /clusters/cluster-1
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>Front-end Ports      A0-FC00, B0-FC00
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>Initiator Ports      db_prod_01_hba0 (10:00:00:00:c9:ab:cd:ef)
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>Virtual Volumes      vv_oracle_prod_01, vv_oracle_prod_02
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>LUN Assignments      0, 1
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>View State           Active
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Initiator port 10:00:00:00:c9:ab:cd:ef not found</code></td>
-<td>Verify the WWN is correctly obtained from the host and registered before adding it to the storage view.</td>
-</tr>
-<tr>
-<td><code>Error: Virtual volume /virtual-volumes/vv_oracle_prod_01 does not exist</code></td>
-<td>Confirm the virtual volume names exist in VPLEX using <code>vplexcli -q -e "ls /virtual-volumes"</code> before adding them to the view.</td>
-</tr>
-<tr>
-<td><code>Error: Port /clusters/cluster-1/exports/ports/A0-FC00 is already in use by another storage view</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="storage-view-design-principles">Storage View Design Principles<a class="headerlink" href="#storage-view-design-principles" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Principle</th>
+<th>Fact from Dell's CLI guide</th>
 <th>Detail</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>One storage view per host</td>
-<td>Create individual storage views per host rather than shared views; this prevents one host from accessing another's volumes</td>
+<td>Built-in accounts</td>
+<td><code>admin</code> and <code>service</code> exist on every system and can't be removed</td>
 </tr>
 <tr>
-<td>Minimum volume membership</td>
-<td>Only include volumes that the host actually needs; do not add spare or shared volumes speculatively</td>
+<td>First use of admin</td>
+<td>The admin password must be reset the first time the admin account is used</td>
 </tr>
 <tr>
-<td>Port balance</td>
-<td>Assign front-end ports from both directors in the pair to each storage view; ensures path redundancy if one director fails</td>
+<td>Who manages users</td>
+<td>Only administrators can add, remove and reset accounts</td>
 </tr>
 <tr>
-<td>Document immediately</td>
-<td>Record storage view name, initiator WWNs, front-end ports, and virtual volumes in the CMDB after every change</td>
+<td>Metro</td>
+<td>Accounts aren't copied between the two management servers; <code>user list</code> shows only the local ones</td>
 </tr>
 <tr>
-<td>Review on host decommission</td>
-<td>Remove the host's storage view and unregister its initiators when the host is decommissioned; orphaned initiators consume VPLEX resources</td>
+<td>Shell access</td>
+<td>Under role-based access, only <code>service</code> gets shell access; other users' SCP access is limited to <code>/diag/share/in</code> and <code>/diag/share/out</code></td>
 </tr>
 </tbody>
 </table>
-<h3 id="storage-view-audit-and-cleanup">Storage View Audit and Cleanup<a class="headerlink" href="#storage-view-audit-and-cleanup" title="Permanent link">&para;</a></h3>
-<div class="admonition danger">
-<p class="admonition-title">Removal commands removed: they could cut hosts off from storage</p>
-<p>They were in one block with the listing commands, and one used <code>--force</code>. Never force a change past an active I/O warning. Check the exact host, volume and storage view with a second person, and confirm that nothing uses them. Protect the data, get approval, then use Dell's guide or contact Dell support. This is a general safety rule, not a vendor procedure.</p>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># List all storage views on all clusters</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /clusters/*/exports/storage-views/"</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># List all registered initiator ports (check for orphaned/unrecognised WWNs)</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ls /clusters/cluster-1/exports/initiator-ports"</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /clusters/cluster-1/exports/initiator-ports/&lt;initiator_name&gt;/"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>VPlexcli:/&gt; user list
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>VPlexcli:/&gt; user add -u &lt;username&gt; -r &lt;rolename&gt;
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>VPlexcli:/&gt; user passwd -u &lt;username&gt;
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>VPlexcli:/&gt; user reset -u &lt;username&gt;
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>VPlexcli:/&gt; user remove -u &lt;username&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>/clusters/cluster-1/exports/storage-views/sv_db_prod_01
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>/clusters/cluster-1/exports/storage-views/sv_db_prod_02
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>/clusters/cluster-2/exports/storage-views/sv_app_tier_01
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>/clusters/cluster-2/exports/storage-views/sv_app_tier_02
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>iqn.1991-05.com.example:host-db-01
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>iqn.1991-05.com.example:host-db-02
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>wwn.500143800000a1b2:500143800000a1b3
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>wwn.500143800000c4d5:500143800000c4d6
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>Initiator Port: wwn.500143800000a1b2:500143800000a1b3
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>  Cluster: /clusters/cluster-1
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>  Port WWN: 50:01:43:80:00:00:a1:b2
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>  Node WWN: 50:01:43:80:00:00:a1:b3
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>  Status: Registered
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>  Storage Views: sv_db_prod_01
+<p><code>user add</code> and <code>user reset</code> prompt for passwords; never put a password in a script or a command line. Give each
+person their own account instead of sharing <code>admin</code> or <code>service</code>, and keep the service password in your password
+vault. For directory accounts, use <code>configuration configure-auth-service</code> and check with
+<code>authentication directory-service show</code>.</p>
+<h2 id="host-access-storage-views">Host Access — Storage Views<a class="headerlink" href="#host-access-storage-views" title="Permanent link">&para;</a></h2>
+<p>A <strong>storage view</strong> decides which hosts see which virtual volumes, through which VPLEX front-end ports. It ties
+together registered <strong>initiator ports</strong> (host HBAs), <strong>front-end ports</strong>, and <strong>virtual volumes</strong>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>VPlexcli:/&gt; export initiator-port register -c cluster-1 -i &lt;initiator-name&gt; -p &lt;port-wwn&gt;
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>VPlexcli:/&gt; export storage-view create -c cluster-1 -n &lt;view&gt; -p &lt;fe-port&gt;,&lt;fe-port&gt;
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>VPlexcli:/&gt; export storage-view addinitiatorport -v &lt;view&gt; -i &lt;initiator-name&gt;
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>VPlexcli:/&gt; export storage-view addvirtualvolume -v &lt;view&gt; -o &lt;virtual-volume&gt;
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Storage view /clusters/cluster-1/exports/storage-views/sv_db_prod_01 not found</code></td>
-<td>Verify the storage view path exists using <code>vplexcli -q -e "ll /clusters/cluster-1/exports/storage-views/"</code> and correct the name.</td>
-</tr>
-<tr>
-<td><code>Error: Virtual volume /virtual-volumes/vv_oracle_prod_01 is still mapped to initiators</code></td>
-<td><strong>Stop. Don't remove mappings or unregister a host port to clear this error.</strong> A host may still be using the volume. Find out what uses it and get help from the storage team.</td>
-</tr>
-<tr>
-<td><code>Error: Cannot destroy storage view: active I/O detected</code></td>
-<td><strong>Stop. Don't use a force option.</strong> A host is still using this storage. Find out which one, and get help from the storage team.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Quarterly review task</strong>: list all storage views and cross-reference initiator WWNs against the CMDB. Report anything that doesn't match. Don't remove it until its owner confirms that it isn't used.</p>
-<h2 id="san-fabric-zoning">SAN Fabric Zoning<a class="headerlink" href="#san-fabric-zoning" title="Permanent link">&para;</a></h2>
-<p>SAN fabric zoning is the enforcement layer at the fibre channel switch level, separate from VPLEX storage views. Both layers must be correctly configured for host-to-volume access.</p>
-<h3 id="zoning-design-rules">Zoning Design Rules<a class="headerlink" href="#zoning-design-rules" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Rule</th>
-<th>Rationale</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Single-initiator zoning</td>
-<td>Zone each host HBA to target ports individually; prevents one host's HBA from seeing another host's target ports</td>
-</tr>
-<tr>
-<td>Zone hosts to VPLEX front-end ports only</td>
-<td>Hosts must never be zoned directly to back-end array ports; all host access must go through VPLEX</td>
-</tr>
-<tr>
-<td>Zone VPLEX back-end ports to array ports separately</td>
-<td>Back-end zones (VPLEX → array) should be entirely separate from front-end zones (host → VPLEX)</td>
-</tr>
-<tr>
-<td>Dual-fabric redundancy</td>
-<td>Each host HBA should be zoned on a separate fabric to a separate VPLEX director for full redundancy</td>
-</tr>
-<tr>
-<td>Do not over-zone</td>
-<td>Only include the VPLEX front-end ports relevant to the host's storage view; no catch-all zones</td>
-</tr>
-</tbody>
-</table>
-<h3 id="verifying-zoning">Verifying Zoning<a class="headerlink" href="#verifying-zoning" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># On the SAN switch (Brocade example): show active zone configuration</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>zoneshow<span class="w"> </span>--active
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># On the SAN switch: show zones containing a specific WWN</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>zoneshow<span class="w"> </span>--name<span class="w"> </span>&lt;zone_name&gt;
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c1"># On a Linux host: verify visible VPLEX paths</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>multipath<span class="w"> </span>-ll
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="c1"># On a Linux host (Device Mapper): check path count and status</span>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>multipathd<span class="w"> </span>show<span class="w"> </span>paths
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="c1"># On VMware ESXi: list storage adapters and paths</span>
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>nmp<span class="w"> </span>path<span class="w"> </span>list<span class="w"> </span>-d<span class="w"> </span>&lt;naa_id&gt;
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a><span class="c1"># On a host using EMC PowerPath: list all paths</span>
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>all
+<p>Design rules:</p>
+<ul>
+<li>One view per host or per cluster of hosts that share volumes</li>
+<li>At least two front-end ports per view, on different directors</li>
+<li>Give initiators names you can recognise (host and HBA)</li>
+</ul>
+<h2 id="audit-and-clean-up-views">Audit and Clean Up Views<a class="headerlink" href="#audit-and-clean-up-views" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>VPlexcli:/&gt; export storage-view summary
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>VPlexcli:/&gt; export storage-view checkconfig
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>VPlexcli:/&gt; export storage-view find-unmapped-volumes
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>VPlexcli:/&gt; export initiator-port show-logins *
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a># zoneshow --active
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>Defined configuration:
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a> cfg: PROD_SAN_CFG
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>  zone: PROD_ZONE_01
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>    member: 50:00:14:40:5d:2a:b1:c3
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>    member: 50:00:09:73:48:1f:a2:e7
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>  zone: PROD_ZONE_02
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>    member: 50:00:14:40:5d:2a:b1:c4
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>    member: 50:00:14:40:5d:2a:b1:c5
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a># zoneshow --name PROD_ZONE_01
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>zone: PROD_ZONE_01
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>  member: 50:00:14:40:5d:2a:b1:c3
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>  member: 50:00:09:73:48:1f:a2:e7
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a># multipath -ll
-<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a>mpatha (360001405d2ab1c3a1b2c3d4e5f6g7h8) dm-0 EMC,VPLEX
-<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a>size=500G features='1 queue_if_no_path' hwhandler='1 alua' wp=rw
-<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a>|-+- policy='service-time 0' prio=50 status=active
-<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a>| |- 2:0:0:0 sda 8:0  active ready running
-<a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a>| `- 3:0:0:0 sdb 8:16 active ready running
-<a id="__codelineno-8-22" name="__codelineno-8-22" href="#__codelineno-8-22"></a>`-+- policy='service-time 0' prio=10 status=enabled
-<a id="__codelineno-8-23" name="__codelineno-8-23" href="#__codelineno-8-23"></a>  |- 4:0:0:0 sdc 8:32 active ready running
-<a id="__codelineno-8-24" name="__codelineno-8-24" href="#__codelineno-8-24"></a>  `- 5:0:0:0 sdd 8:48 active ready running
-<a id="__codelineno-8-25" name="__codelineno-8-25" href="#__codelineno-8-25"></a>
-<a id="__codelineno-8-26" name="__codelineno-8-26" href="#__codelineno-8-26"></a># multipathd show paths
-<a id="__codelineno-8-27" name="__codelineno-8-27" href="#__codelineno-8-27"></a>hcil    dev dev_t pri dm_st chk_st next_check
-<a id="__codelineno-8-28" name="__codelineno-8-28" href="#__codelineno-8-28"></a>2:0:0:0 sda 8:0   50  active ready  /dev/sda
-<a id="__codelineno-8-29" name="__codelineno-8-29" href="#__codelineno-8-29"></a>3:0:0:0 sdb 8:16  50  active ready  /dev/sdb
-<a id="__codelineno-8-30" name="__codelineno-8-30" href="#__codelineno-8-30"></a>4:0:0:0 sdc 8:32  10  active ready  /dev/sdc
-<a id="__codelineno-8-31" name="__codelineno-8-31" href="#__codelineno-8-31"></a>5:0:0:0 sdd 8:48  10  active ready  /dev/sdd
-<a id="__codelineno-8-32" name="__codelineno-8-32" href="#__codelineno-8-32"></a>
-<a id="__codelineno-8-33" name="__codelineno-8-33" href="#__codelineno-8-33"></a># esxcli storage nmp path list -d naa.60001405d2ab1c3a1b2c3d4e5f6g7h8
-<a id="__codelineno-8-34" name="__codelineno-8-34" href="#__codelineno-8-34"></a>naa.60001405d2ab1c3a1b2c3d4e5f6g7h8
-<a id="__codelineno-8-35" name="__codelineno-8-35" href="#__codelineno-8-35"></a>   vmhba2:C0:T0:L0 fc.500014405d2ab1c3:50000940735d2ab1c naa.60001405d2ab1c3a1b2c3d4e5f6g7h8 active ready
-<a id="__codelineno-8-36" name="__codelineno-8-36" href="#__codelineno-8-36"></a>   vmhba3:C0:T0:L0 fc.500014405d2ab1c4:50000940735d2ab1d naa.60001405d2ab1c3a1b2c3d4e5f6g7h8 active ready
-<a id="__codelineno-8-37" name="__codelineno-8-37" href="#__codelineno-8-37"></a>
-<a id="__codelineno-8-38" name="__codelineno-8-38" href="#__codelineno-8-38"></a># powermt display dev=all
-<a id="__codelineno-8-39" name="__codelineno-8-39" href="#__codelineno-8-39"></a>Symmetrix ID: 000297900123
-<a id="__codelineno-8-40" name="__codelineno-8-40" href="#__codelineno-8-40"></a>Logical Device ID: 0ABC
-<a id="__codelineno-8-41" name="__codelineno-8-41" href="#__codelineno-8-41"></a>state=alive; policy=SymmO
-</code></pre></div>
-<h2 id="privileged-access-management">Privileged Access Management<a class="headerlink" href="#privileged-access-management" title="Permanent link">&para;</a></h2>
-<p>For production environments handling sensitive workloads:</p>
-<table>
-<thead>
-<tr>
-<th>Control</th>
-<th>Implementation</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>PAM vault for VMS credentials</td>
-<td>Store the <code>service</code> account credentials in a PAM vault (e.g., CyberArk, HashiCorp Vault); require checkout before use</td>
-</tr>
-<tr>
-<td>Just-in-time access</td>
-<td>Grant elevated VMS access only during active maintenance windows; revoke automatically after the window closes</td>
-</tr>
-<tr>
-<td>Session recording</td>
-<td>Record interactive vplexcli sessions using a session recording proxy or PAM session recording capability</td>
-</tr>
-<tr>
-<td>Dual approval for destructive operations</td>
-<td>Require a second administrator to approve storage-view deletions or virtual-volume destruction in production</td>
-</tr>
-<tr>
-<td>Change management integration</td>
-<td>Require a change record number before granting VMS access for non-routine operations</td>
-</tr>
-</tbody>
-</table>
+<p><code>checkconfig</code> finds volumes exported more than once, single-port views and disabled views. Removing a volume
+(<code>export storage-view removevirtualvolume</code>) or an initiator (<code>export storage-view removeinitiatorport</code>) cuts the host
+off immediately; do it only in an approved change, after checking the host no longer uses it.</p>
+<h2 id="san-zoning">SAN Zoning<a class="headerlink" href="#san-zoning" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Keep <strong>back-end</strong> zones (VPLEX back-end ports to array ports) separate from <strong>front-end</strong> zones (host HBAs to VPLEX
+  front-end ports)</li>
+<li>Use single-initiator zones</li>
+<li>After zoning changes, check <code>connectivity validate-be -d</code> and <code>export initiator-port show-logins *</code></li>
+</ul>
+<h2 id="privileged-access">Privileged Access<a class="headerlink" href="#privileged-access" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Store the <code>admin</code> and <code>service</code> passwords in a password vault and limit who can check them out</li>
+<li>Require a change record before anyone runs commands that destroy, detach or unexport</li>
+<li>Review <code>user list</code> on <strong>each</strong> management server regularly, and remove unused accounts</li>
+</ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -9518,7 +9130,7 @@ VPLEX access control operates at two layers: management plane access (who can ch
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 05:03:26 UTC"><span class="timeago" datetime="2026-12-01T05:03:26+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 05:03:26 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 07:16:32 UTC"><span class="timeago" datetime="2026-12-09T07:16:32+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 07:16:32 UTC">2026-12-09</span>
   </span>
 
     

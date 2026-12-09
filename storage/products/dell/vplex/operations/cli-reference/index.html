@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="vplexcli is the primary management interface for Dell VPLEX. Connect to the VPLEX Management Server (VMS) via SSH, then launch the shell with vplexcli...">
+        <meta name="description" content="Dell VPLEX CLI (VPlexcli) reference: logging in, the context tree, read-only health commands, and the documented provisioning, consistency group and migration commands from Dell's GeoSynchrony 6.2 SP2 CLI guide.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell VPLEX — CLI Reference (vplexcli)", "url": "https://chrisanastasiadis.com/storage/products/dell/vplex/operations/cli-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "vplexcli is the primary management interface for Dell VPLEX. Connect to the VPLEX Management Server (VMS) via SSH, then launch the shell with vplexcli...", "dateModified": "2026-12-01", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell VPLEX — CLI Reference (vplexcli)", "url": "https://chrisanastasiadis.com/storage/products/dell/vplex/operations/cli-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Dell VPLEX CLI (VPlexcli) reference: logging in, the context tree, read-only health commands, and the documented provisioning, consistency group and migration commands from Dell's GeoSynchrony 6.2 SP2 CLI guide.", "dateModified": "2026-12-09", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Dell VPLEX — CLI Reference (vplexcli) - Chris KB" />
-<meta property="og:description" content="vplexcli is the primary management interface for Dell VPLEX. Connect to the VPLEX Management Server (VMS) via SSH, then launch the shell with vplexcli..." />
+<meta property="og:description" content="Dell VPLEX CLI (VPlexcli) reference: logging in, the context tree, read-only health commands, and the documented provisioning, consistency group and migration commands from Dell's GeoSynchrony 6.2 SP2 CLI guide." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/vplex/operations/cli-reference.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/vplex/operations/cli-reference/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Dell VPLEX — CLI Reference (vplexcli) - Chris KB" />
-<meta property="twitter:description" content="vplexcli is the primary management interface for Dell VPLEX. Connect to the VPLEX Management Server (VMS) via SSH, then launch the shell with vplexcli..." />
+<meta property="twitter:description" content="Dell VPLEX CLI (VPlexcli) reference: logging in, the context tree, read-only health commands, and the documented provisioning, consistency group and migration commands from Dell's GeoSynchrony 6.2 SP2 CLI guide." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/vplex/operations/cli-reference.png" />
 </head>
   
@@ -3182,10 +3182,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#quick-reference-command-table" class="md-nav__link">
+  <a href="#log-in" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Quick-Reference Command Table
+        Log In
       
     </span>
   </a>
@@ -3193,10 +3193,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#cluster-and-director-status" class="md-nav__link">
+  <a href="#the-context-tree" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Cluster and Director Status
+        The Context Tree
       
     </span>
   </a>
@@ -3204,10 +3204,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#virtual-volume-management" class="md-nav__link">
+  <a href="#health-and-status-read-only" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Virtual Volume Management
+        Health and Status (Read-Only)
       
     </span>
   </a>
@@ -3215,10 +3215,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#distributed-device-operations-vplex-metro" class="md-nav__link">
+  <a href="#provisioning-a-local-volume" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Distributed Device Operations (VPLEX Metro)
+        Provisioning a Local Volume
       
     </span>
   </a>
@@ -3226,10 +3226,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#storage-views-host-masking" class="md-nav__link">
+  <a href="#distributed-devices-metro" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Storage Views (Host Masking)
+        Distributed Devices (Metro)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#consistency-groups" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Consistency Groups
       
     </span>
   </a>
@@ -3248,10 +3259,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#logs-and-diagnostics" class="md-nav__link">
+  <a href="#expand-a-virtual-volume" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Logs and Diagnostics
+        Expand a Virtual Volume
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#users" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Users
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#diagnostics-for-dell-support" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Diagnostics for Dell Support
       
     </span>
   </a>
@@ -9131,763 +9164,368 @@
 
 <h1 id="dell-vplex-cli-reference-vplexcli">Dell VPLEX — CLI Reference (vplexcli)<a class="headerlink" href="#dell-vplex-cli-reference-vplexcli" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-`vplexcli` is the primary management interface for Dell VPLEX. Connect to the VPLEX Management Server (VMS) via SSH, then launch the shell with `vplexcli`. Commands follow a filesystem-like navigation model: objects are addressed as paths (e.g.
+The VPLEX CLI (VPlexcli) is the main management interface for Dell VPLEX. Connect with SSH to the management server (VS2) or MMCS-A (VS6) as the service user, type vplexcli, and run commands at the VPlexcli:/> prompt. Objects live in a context tree such as /clusters/cluster-1/virtual-volumes; ls and ll list them.
 
 *Applies to: VPLEX*
 </div>
+
 <p><img alt="Dell VPLEX — CLI Reference (vplexcli)" src="../../../../../../assets/storage-dell-vplex-operations-cli-reference.svg" /></p>
-<p><code>/clusters/cluster-1/</code>) and <code>ll</code> (list-long) is the standard inspection command.</p>
-<blockquote>
-<p><strong>Access</strong>: <code>ssh service@&lt;VMS_IP&gt;</code> → <code>vplexcli</code> — or run one-shot commands with <code>vplexcli -q -e "&lt;command&gt;"</code>.</p>
-</blockquote>
-<p><img alt="Dell VPLEX — CLI Reference (vplexcli) diagram: Operator / Automation script, VMS vplexcli shell ssh service@VMSIP, Unisphere for VPLEX https://VMSIP" src="kroki-generated-d9c14e36-793d-3baa-bb7d-b5867b05913e.svg" /></p>
-<hr />
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
-</ul>
-<hr />
-<h2 id="quick-reference-command-table">Quick-Reference Command Table<a class="headerlink" href="#quick-reference-command-table" title="Permanent link">&para;</a></h2>
+<p>Every command on this page is in Dell's <strong>VPLEX GeoSynchrony 6.2 SP2 CLI Reference Guide</strong> (6.2.2, Rev. A00,
+April 2026). Nothing here was run on a real system. Check the guide for your own GeoSynchrony version before you
+use a command, especially one that changes something.</p>
+<div class="admonition danger">
+<p class="admonition-title">Commands that change or destroy storage</p>
+<p><code>destroy</code>, <code>unclaim</code>, <code>detach</code>, <code>expel</code>, <code>forget</code>, <code>shutdown</code>, <code>vault go</code>, <code>ds dd declare-winner</code> and
+<code>consistency-group choose-winner</code> can cut hosts off or lose data. Only run them in an approved change, after
+checking which objects the command will touch. In a Metro, choosing the wrong winner can lose writes made at the
+other cluster.</p>
+</div>
+<h2 id="log-in">Log In<a class="headerlink" href="#log-in" title="Permanent link">&para;</a></h2>
+<p>According to Dell's guide:</p>
+<ol>
+<li>Using SSH (port 22, SSH version 2), connect to the <strong>management server</strong> (VS2 hardware) or <strong>MMCS-A</strong> (VS6
+   hardware) of the cluster you want to manage.</li>
+<li>Log in as <strong>service</strong>, with the service password.</li>
+<li>At the <code>service@ManagementServer:~&gt;</code> prompt, type <code>vplexcli</code>.</li>
+</ol>
+<p>Starting VPlexcli no longer asks for a user name and password. Dell's guide says to check that no automated script
+passes user names or passwords to it. The guide doesn't document running VPlexcli commands non-interactively from
+the shell, so this page shows commands at the <code>VPlexcli:/&gt;</code> prompt.</p>
+<h2 id="the-context-tree">The Context Tree<a class="headerlink" href="#the-context-tree" title="Permanent link">&para;</a></h2>
+<p>VPLEX objects are arranged in a tree of <strong>contexts</strong>. Use <code>cd</code> to move, <code>ls</code> to list, and <code>ll</code> (<code>ls -l</code>) for a
+long listing with attributes. Common contexts in the guide:</p>
+<table>
+<thead>
+<tr>
+<th>Context</th>
+<th>What's in it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/clusters/cluster-1</code></td>
+<td>One cluster: devices, exports, storage elements, consistency groups</td>
+</tr>
+<tr>
+<td><code>/clusters/cluster-1/storage-elements/storage-arrays</code></td>
+<td>Back-end arrays seen by the cluster</td>
+</tr>
+<tr>
+<td><code>/clusters/cluster-1/storage-elements/storage-volumes</code></td>
+<td>Back-end LUNs (storage volumes)</td>
+</tr>
+<tr>
+<td><code>/clusters/cluster-1/storage-elements/extents</code></td>
+<td>Extents carved from storage volumes</td>
+</tr>
+<tr>
+<td><code>/clusters/cluster-1/devices</code></td>
+<td>Local devices</td>
+</tr>
+<tr>
+<td><code>/clusters/cluster-1/virtual-volumes</code></td>
+<td>Virtual volumes that hosts see</td>
+</tr>
+<tr>
+<td><code>/clusters/cluster-1/exports/storage-views</code></td>
+<td>Storage views (hosts, ports and volumes)</td>
+</tr>
+<tr>
+<td><code>/clusters/cluster-1/consistency-groups</code></td>
+<td>Consistency groups</td>
+</tr>
+<tr>
+<td><code>/clusters/cluster-1/system-volumes</code></td>
+<td>Meta-volumes and logging volumes</td>
+</tr>
+<tr>
+<td><code>/distributed-storage/distributed-devices</code></td>
+<td>Distributed devices (Metro)</td>
+</tr>
+<tr>
+<td><code>/distributed-storage/rule-sets</code></td>
+<td>Detach rule sets</td>
+</tr>
+<tr>
+<td><code>/engines/engine-1-1/directors</code></td>
+<td>Directors in an engine</td>
+</tr>
+<tr>
+<td><code>/data-migrations/device-migrations</code></td>
+<td>Device migrations</td>
+</tr>
+<tr>
+<td><code>/cluster-witness</code></td>
+<td>Cluster Witness (Metro)</td>
+</tr>
+<tr>
+<td><code>/notifications/call-home</code></td>
+<td>Call-home settings</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>VPlexcli:/&gt; ls /clusters
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>VPlexcli:/&gt; cd /clusters/cluster-1/virtual-volumes
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>VPlexcli:/clusters/cluster-1/virtual-volumes&gt; ll
+</code></pre></div>
+<h2 id="health-and-status-read-only">Health and Status (Read-Only)<a class="headerlink" href="#health-and-status-read-only" title="Permanent link">&para;</a></h2>
+<p>These only show information:</p>
 <table>
 <thead>
 <tr>
 <th>Command</th>
-<th>Purpose</th>
+<th>What it shows</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>vplexcli -q -e "health-check"</code></td>
-<td>Overall cluster health summary</td>
+<td><code>health-check</code></td>
+<td>High-level health (the default, same as <code>-m</code>). <code>--full</code> runs every check</td>
 </tr>
 <tr>
-<td><code>vplexcli -q -e "ll /clusters/"</code></td>
-<td>List all clusters</td>
+<td><code>cluster status</code></td>
+<td>Operational status and health state of each cluster</td>
 </tr>
 <tr>
-<td><code>vplexcli -q -e "ll /engines/"</code></td>
-<td>List all engines (chassis)</td>
+<td><code>cluster summary</code></td>
+<td>Cluster summary</td>
 </tr>
 <tr>
-<td><code>vplexcli -q -e "ll /clusters/*/health-indications/"</code></td>
-<td>Health indications across all clusters</td>
+<td><code>validate-system-configuration</code></td>
+<td>Checks cache mirroring, the logging volume, the meta-volume and back-end connectivity</td>
 </tr>
 <tr>
-<td><code>vplexcli -q -e "ll /virtual-volumes/"</code></td>
-<td>List all virtual volumes</td>
+<td><code>connectivity validate-be</code></td>
+<td>Back-end paths (<code>-d</code> for details)</td>
 </tr>
 <tr>
-<td><code>vplexcli -q -e "ll /distributed-storage/distributed-devices/"</code></td>
-<td>List Metro distributed devices</td>
+<td><code>connectivity validate-wan-com</code></td>
+<td>WAN COM connectivity (Metro)</td>
 </tr>
 <tr>
-<td><code>vplexcli -q -e "ll /distributed-storage/consistency-groups/"</code></td>
-<td>List consistency groups</td>
+<td><code>ds summary</code></td>
+<td>Distributed devices</td>
 </tr>
 <tr>
-<td><code>vplexcli -q -e "ll /clusters/*/exports/storage-views/"</code></td>
-<td>List all storage views (masking)</td>
+<td><code>consistency-group summary</code></td>
+<td>Consistency groups</td>
 </tr>
 <tr>
-<td><code>vplexcli -q -e "collect-support-log -f /var/log/support.tar.gz"</code></td>
-<td>Collect support bundle</td>
+<td><code>export storage-view summary</code></td>
+<td>Storage views</td>
+</tr>
+<tr>
+<td><code>storage-volume summary</code></td>
+<td>Storage volumes</td>
+</tr>
+<tr>
+<td><code>virtual-volume summary</code></td>
+<td>Virtual volumes</td>
+</tr>
+<tr>
+<td><code>rebuild status</code></td>
+<td>Active rebuilds and their progress</td>
+</tr>
+<tr>
+<td><code>version -a</code></td>
+<td>Software versions of the components</td>
+</tr>
+<tr>
+<td><code>vpn status</code></td>
+<td>VPN between the clusters (Metro)</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="cluster-and-director-status">Cluster and Director Status<a class="headerlink" href="#cluster-and-director-status" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Launch vplexcli interactively</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ssh<span class="w"> </span>service@&lt;VMS_IP&gt;
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>vplexcli
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># --- One-shot equivalents (use in scripts) ---</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># List all clusters</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ls /clusters"</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Show cluster-1 health indications</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /clusters/cluster-1/health-indications/"</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># Full system health check</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"health-check"</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># List all engines (physical chassis)</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ls /engines"</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="c1"># Show all directors across all engines</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /engines/*/directors/"</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="c1"># Show a specific director's hardware status</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /engines/engine-1-1/directors/director-1-1-A/hardware/"</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="c1"># List director front-end (FE) ports</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /engines/engine-1-1/directors/director-1-1-A/hardware/ports/"</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="c1"># Check inter-cluster link (ICL) status (Metro)</span>
-<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /clusters/cluster-1/communication/inter-cluster-links/"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>VPlexcli:/&gt; health-check
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>VPlexcli:/&gt; cluster status
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>VPlexcli:/&gt; validate-system-configuration
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>VPlexcli:/&gt; rebuild status
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>service@vplex-vms-01:~$ ssh service@192.168.1.50
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>service@192.168.1.50's password: 
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Last login: Wed Jan 15 14:32:18 2025 from 192.168.1.100
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>service@vplex-vms-01:~$ vplexcli
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>vplexcli&gt; ls /clusters
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>  cluster-1
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>  cluster-2
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>vplexcli&gt; ll /clusters/cluster-1/health-indications/
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>  health-state = ok
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>  operational-status = ok
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>  health-check-time = 2025-01-15 14:45:22
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>  redundancy-status = healthy
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>vplexcli&gt; health-check
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>  Cluster cluster-1: HEALTHY
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>  Cluster cluster-2: HEALTHY
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>  All engines operational
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>  All directors operational
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>  All storage arrays reachable
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>vplexcli&gt; ls /engines
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>  engine-1-1
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>  engine-2-1
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>vplexcli&gt; ll /engines/*/directors/
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>  engine-1-1/directors/director-1-1-A
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>  engine-1-1/directors/director-1-1-B
-<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>  engine-2-1/directors/director-2-1-A
-<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>  engine-2-1/directors/director-2-1-B
-<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>
-<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>vplexcli&gt; ll /engines/engine-1-1/directors/director-1-1-A/hardware/
-<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>  state = operational
-<a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>  temperature = 42C
-<a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a>  power-supply-1 = ok
-<a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a>  power-supply-2 = ok
-<a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a>  fan-status = ok
-<a id="__codelineno-1-39" name="__codelineno-1-39" href="#__codelineno-1-39"></a>
-<a id="__codelineno-1-40" name="__codelineno-1-40" href="#__codelineno-1-40"></a>vplexcli&gt; ll /engines/engine-1-1/directors/director-1-1-A/hardware/ports/
-<a id="__codelineno-1-41" name="__codelineno-1-41" href="#__codelineno-1-41"></a>  port-0 = online, speed=8Gbps
-<a id="__codelineno-1-42" name="__codelineno-1-42" href="#__codelineno-1-42"></a>  port-1 = online, speed=8Gbps
-<a id="__codelineno-1-43" name="__codelineno-1-43" href="#__codelineno-1-43"></a>  port-2 = online, speed=8Gbps
-<a id="__codelineno-1-44" name="__codelineno-1-44" href="#__codelineno-1-44"></a>  port-3 = online, speed=8Gbps
-<a id="__codelineno-1-45" name="__codelineno-1-45" href="#__codelineno-1-45"></a>
-<a id="__codelineno-1-46" name="__codelineno-1-46" href="#__codelineno-1-46"></a>vplexcli&gt; ll /clusters/cluster-1/communication/inter-cluster-links/
-<a id="__codelineno-1-47" name="__codelineno-1-47" href="#__codelineno-1-47"></a>  icl-1 = operational, latency=2.3ms
-<a id="__codelineno-1-48" name="__codelineno-1-48" href="#__codelineno-1-48"></a>  icl-2 = operational, latency=2.1ms
-<a id="__codelineno-1-49" name="__codelineno-1-49" href="#__codelineno-1-49"></a>  icl-3 = operational, latency=2.4ms
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p><code>health-check</code> combines <code>version</code>, <code>cluster status</code>, <code>cluster summary</code>, <code>connectivity validate-be</code>,
+<code>connectivity validate-wan-com</code>, <code>ds summary</code>, <code>export storage-view summary</code>, <code>virtual-volume summary</code>,
+<code>storage-volume summary</code> and a listing of the system volumes. In <code>cluster status</code>, a health state other than <strong>ok</strong>
+(degraded, minor failure, major failure, critical failure, unknown) needs a look, and <code>health-indications</code> says why.</p>
+<h2 id="provisioning-a-local-volume">Provisioning a Local Volume<a class="headerlink" href="#provisioning-a-local-volume" title="Permanent link">&para;</a></h2>
+<p>The documented sequence is: claim the storage volume, create an extent, create a local device, create a virtual
+volume, then add it to a storage view. Each step changes the configuration.</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Step</th>
+<th>Command (key options from the guide)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Connection refused</code></td>
-<td>Verify the VMS IP address is correct and the VPLEX management server is running with <code>systemctl status vplex-vms</code>.</td>
+<td>Claim back-end LUNs</td>
+<td><code>storage-volume claim -d &lt;storage-volume&gt; -n &lt;name&gt;</code> (or <code>storage-volume claimingwizard</code> with a hints file)</td>
 </tr>
 <tr>
-<td><code>Authentication failed for user 'service'</code></td>
-<td>Confirm the service account password is current and the account has not been locked; reset via VPLEX admin console if needed.</td>
+<td>Create extents</td>
+<td><code>extent create -d &lt;storage-volume&gt;</code></td>
 </tr>
 <tr>
-<td><code>No such object: /clusters/cluster-1</code></td>
-<td>Check cluster name spelling and confirm the cluster exists by running <code>ls /clusters</code> first.</td>
+<td>Create a local device</td>
+<td><code>local-device create -n &lt;name&gt; -g raid-0 -e &lt;extent&gt;</code> (<code>raid-1</code> mirrors two extents; <code>raid-c</code> concatenates)</td>
+</tr>
+<tr>
+<td>Create a virtual volume</td>
+<td><code>virtual-volume create -r &lt;device&gt;</code> (the volume is named after the device)</td>
+</tr>
+<tr>
+<td>Create a storage view</td>
+<td><code>export storage-view create -c cluster-1 -n &lt;view&gt; -p &lt;port&gt;,&lt;port&gt;</code></td>
+</tr>
+<tr>
+<td>Add host initiators</td>
+<td><code>export storage-view addinitiatorport -v &lt;view&gt; -i &lt;initiator-port&gt;</code></td>
+</tr>
+<tr>
+<td>Add the volume</td>
+<td><code>export storage-view addvirtualvolume -v &lt;view&gt; -o &lt;virtual-volume&gt;</code></td>
 </tr>
 </tbody>
 </table>
-</div>
-<p><strong>Key health-indication values:</strong></p>
+<p>Initiators must be registered first, with <code>export initiator-port register</code>.</p>
+<h2 id="distributed-devices-metro">Distributed Devices (Metro)<a class="headerlink" href="#distributed-devices-metro" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Value</th>
-<th>Meaning</th>
+<th>Task</th>
+<th>Command</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>ok</code></td>
-<td>Component is healthy</td>
+<td>Create a distributed device from a device at each cluster</td>
+<td><code>ds dd create -n &lt;name&gt; -d &lt;device-c1&gt;,&lt;device-c2&gt;</code></td>
 </tr>
 <tr>
-<td><code>major-failure</code></td>
-<td>Fault requiring immediate action</td>
+<td>Set its logging volumes</td>
+<td><code>ds dd set-log -d &lt;distributed-device&gt; -l &lt;logging-volume&gt;</code></td>
 </tr>
 <tr>
-<td><code>minor-failure</code></td>
-<td>Degraded but operational</td>
+<td>List</td>
+<td><code>ds summary</code> and <code>ll /distributed-storage/distributed-devices</code></td>
 </tr>
 <tr>
-<td><code>unknown</code></td>
-<td>Communication loss to component</td>
+<td>Destroy</td>
+<td><code>ds dd destroy -d &lt;distributed-device&gt;</code> (an approved change only)</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="virtual-volume-management">Virtual Volume Management<a class="headerlink" href="#virtual-volume-management" title="Permanent link">&para;</a></h2>
-<p>Virtual volumes are the objects presented to hosts. They are built on top of extents → local devices → virtual volumes.</p>
-<p><img alt="Virtual Volume Management diagram: Step 2: Create extent extent create --name extapp001 ..., Step 7: Host sees volume Rescan HBAs on host" src="kroki-generated-990fc6aa-9259-3331-acbe-34d11e28c2f9.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># --- List all virtual volumes (one-shot) ---</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ls /virtual-volumes"</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Show detailed attributes of a specific virtual volume</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /virtual-volumes/my_app_vol_1/"</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># List virtual volumes with health state</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /virtual-volumes/*/health-indications/"</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># --- Create a new virtual volume ---</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1"># Step 1: Claim a back-end storage volume as a VPLEX storage volume</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"storage-volume claim --storage-volume /storage-elements/storage-arrays/array-A/storage-volumes/sv_001"</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="c1"># Step 2: Create an extent from the storage volume</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"extent create --name ext_app_001 --storage-volume /storage-elements/storage-arrays/array-A/storage-volumes/sv_001"</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="c1"># Step 3: Create a local device from the extent</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"local-device create --name dev_app_001 --geometry raid-0 --extents /clusters/cluster-1/storage-elements/extents/ext_app_001"</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="c1"># Step 4: Create a virtual volume from the local device</span>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"virtual-volume create --name my_app_vol_1 --local-device /clusters/cluster-1/devices/dev_app_001"</span>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a><span class="c1"># --- Expand a virtual volume ---</span>
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a><span class="c1"># First expand the back-end LUN on the array, then:</span>
-<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"storage-volume rediscover --storage-volume /storage-elements/storage-arrays/array-A/storage-volumes/sv_001"</span>
-<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"extent expand --extent /clusters/cluster-1/storage-elements/extents/ext_app_001"</span>
-<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"virtual-volume expand --virtual-volume /virtual-volumes/my_app_vol_1"</span>
-<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a>
-<a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a><span class="c1"># --- Delete a virtual volume ---</span>
-<a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a><span class="c1"># Remove from storage view first, then:</span>
-<a id="__codelineno-2-31" name="__codelineno-2-31" href="#__codelineno-2-31"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"virtual-volume destroy --virtual-volume /virtual-volumes/my_app_vol_1 --force"</span>
-<a id="__codelineno-2-32" name="__codelineno-2-32" href="#__codelineno-2-32"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"local-device destroy --local-device /clusters/cluster-1/devices/dev_app_001"</span>
-<a id="__codelineno-2-33" name="__codelineno-2-33" href="#__codelineno-2-33"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"extent destroy --extent /clusters/cluster-1/storage-elements/extents/ext_app_001"</span>
-<a id="__codelineno-2-34" name="__codelineno-2-34" href="#__codelineno-2-34"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"storage-volume unclaim --storage-volume /storage-elements/storage-arrays/array-A/storage-volumes/sv_001"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>my_app_vol_1
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>my_app_vol_2
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>backup_vol_prod
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>test_vol_ephemeral
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>Name                          : my_app_vol_1
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>Size                          : 1099511627776
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>Health State                  : Healthy
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>Operational Status            : Online
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>Cluster                       : cluster-1
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>Device                        : dev_app_001
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>/virtual-volumes/my_app_vol_1/health-indications/ : Healthy
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>/virtual-volumes/my_app_vol_2/health-indications/ : Healthy
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>/virtual-volumes/backup_vol_prod/health-indications/ : Healthy
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>/virtual-volumes/test_vol_ephemeral/health-indications/ : Healthy
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>Storage Volume sv_001 claimed successfully. Claim ID: 8f3a2c1d-9e4b-47c2-a1f6-5d8e2b9c4a7f
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>Extent ext_app_001 created successfully. Extent ID: ext-7429a8c5
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>Local Device dev_app_001 created successfully. Device ID: dev-5c1e9f3a
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>Virtual Volume my_app_vol_1 created successfully. Virtual Volume ID: vv-a4d2e8f1
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>Storage Volume sv_001 rediscovered. New capacity: 2199023255552
-<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>Extent ext_app_001 expanded to 2199023255552 bytes
-<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>Virtual Volume my_app_vol_1 expanded to 2199023255552 bytes
-<a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a>
-<a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a>Virtual Volume my_app_vol_1 destroyed successfully
-<a id="__codelineno-3-28" name="__codelineno-3-28" href="#__codelineno-3-28"></a>Local Device dev_app_001 destroyed successfully
-<a id="__codelineno-3-29" name="__codelineno-3-29" href="#__codelineno-3-29"></a>Extent ext_app_001 destroyed successfully
-<a id="__codelineno-3-30" name="__codelineno-3-30" href="#__codelineno-3-30"></a>Storage Volume sv_001 unclaimed successfully
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<h2 id="consistency-groups">Consistency Groups<a class="headerlink" href="#consistency-groups" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Task</th>
+<th>Command</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Error: Storage volume /storage-elements/storage-arrays/array-A/storage-volumes/sv_001 is already claimed</code></td>
-<td>Verify the storage volume is not in use by another virtual volume or extent using <code>vplexcli -q -e "ll /storage-elements/storage-arrays/array-A/storage-volumes/sv_001"</code> before claiming.</td>
+<td>Create</td>
+<td><code>consistency-group create -n &lt;name&gt; -c cluster-1</code></td>
 </tr>
 <tr>
-<td><code>Error: Virtual volume my_app_vol_1 is in use by storage view prod-sv-001, cannot destroy</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
+<td>Add volumes</td>
+<td><code>consistency-group add-virtual-volumes -v &lt;vol&gt;,&lt;vol&gt; -g &lt;group&gt;</code></td>
 </tr>
 <tr>
-<td><code>Error: Extent ext_app_001 expansion failed: backend LUN size unchanged</code></td>
-<td>Expand the LUN size on the storage array first, then run <code>storage-volume rediscover</code> before attempting extent expansion.</td>
+<td>Remove volumes</td>
+<td><code>consistency-group remove-virtual-volumes -v &lt;vol&gt; -g &lt;group&gt;</code></td>
+</tr>
+<tr>
+<td>Set the detach rule</td>
+<td><code>consistency-group set-detach-rule winner -c &lt;cluster&gt; -d &lt;seconds&gt; -g &lt;group&gt;</code></td>
+</tr>
+<tr>
+<td>Show</td>
+<td><code>consistency-group summary</code> and <code>ll /clusters/cluster-1/consistency-groups</code></td>
+</tr>
+<tr>
+<td>Resume I/O at the losing cluster after a link failure</td>
+<td><code>consistency-group resume-at-loser -c &lt;cluster&gt; -s &lt;group&gt;</code></td>
 </tr>
 </tbody>
 </table>
-</div>
-<hr />
-<h2 id="distributed-device-operations-vplex-metro">Distributed Device Operations (VPLEX Metro)<a class="headerlink" href="#distributed-device-operations-vplex-metro" title="Permanent link">&para;</a></h2>
-<p>Distributed devices span two clusters and provide Metro active-active access. Consistency groups ensure write-order fidelity.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># List all distributed devices</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ls /distributed-storage/distributed-devices"</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Show health of all distributed devices</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /distributed-storage/distributed-devices/*/health-indications/"</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Show sync state of a specific distributed device</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /distributed-storage/distributed-devices/dist_app_vol_1/"</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># --- Create a distributed device (Metro) ---</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c1"># Prerequisite: local devices exist on both cluster-1 and cluster-2</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"distributed-device create \</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="s2">  --name dist_app_vol_1 \</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="s2">  --geometry raid-1 \</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="s2">  --components /clusters/cluster-1/devices/dev_app_001,/clusters/cluster-2/devices/dev_app_002"</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="c1"># Create a virtual volume on top of the distributed device</span>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"virtual-volume create --name app_vol_metro_1 \</span>
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="s2">  --distributed-device /distributed-storage/distributed-devices/dist_app_vol_1"</span>
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a>
-<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a><span class="c1"># --- Consistency groups ---</span>
-<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a><span class="c1"># List all consistency groups</span>
-<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ls /distributed-storage/consistency-groups"</span>
-<a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a>
-<a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a><span class="c1"># Show consistency group details</span>
-<a id="__codelineno-4-26" name="__codelineno-4-26" href="#__codelineno-4-26"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /distributed-storage/consistency-groups/cg_app_tier/"</span>
-<a id="__codelineno-4-27" name="__codelineno-4-27" href="#__codelineno-4-27"></a>
-<a id="__codelineno-4-28" name="__codelineno-4-28" href="#__codelineno-4-28"></a><span class="c1"># Create a consistency group</span>
-<a id="__codelineno-4-29" name="__codelineno-4-29" href="#__codelineno-4-29"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"consistency-group create --name cg_app_tier"</span>
-<a id="__codelineno-4-30" name="__codelineno-4-30" href="#__codelineno-4-30"></a>
-<a id="__codelineno-4-31" name="__codelineno-4-31" href="#__codelineno-4-31"></a><span class="c1"># Add a virtual volume to a consistency group</span>
-<a id="__codelineno-4-32" name="__codelineno-4-32" href="#__codelineno-4-32"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"consistency-group add-virtual-volumes \</span>
-<a id="__codelineno-4-33" name="__codelineno-4-33" href="#__codelineno-4-33"></a><span class="s2">  --consistency-group /distributed-storage/consistency-groups/cg_app_tier \</span>
-<a id="__codelineno-4-34" name="__codelineno-4-34" href="#__codelineno-4-34"></a><span class="s2">  --virtual-volumes /virtual-volumes/app_vol_metro_1"</span>
-<a id="__codelineno-4-35" name="__codelineno-4-35" href="#__codelineno-4-35"></a>
-<a id="__codelineno-4-36" name="__codelineno-4-36" href="#__codelineno-4-36"></a><span class="c1"># Remove a volume from a consistency group</span>
-<a id="__codelineno-4-37" name="__codelineno-4-37" href="#__codelineno-4-37"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"consistency-group remove-virtual-volumes \</span>
-<a id="__codelineno-4-38" name="__codelineno-4-38" href="#__codelineno-4-38"></a><span class="s2">  --consistency-group /distributed-storage/consistency-groups/cg_app_tier \</span>
-<a id="__codelineno-4-39" name="__codelineno-4-39" href="#__codelineno-4-39"></a><span class="s2">  --virtual-volumes /virtual-volumes/app_vol_metro_1"</span>
-<a id="__codelineno-4-40" name="__codelineno-4-40" href="#__codelineno-4-40"></a>
-<a id="__codelineno-4-41" name="__codelineno-4-41" href="#__codelineno-4-41"></a><span class="c1"># --- Metro node / Witness status ---</span>
-<a id="__codelineno-4-42" name="__codelineno-4-42" href="#__codelineno-4-42"></a><span class="c1"># Check Witness connectivity</span>
-<a id="__codelineno-4-43" name="__codelineno-4-43" href="#__codelineno-4-43"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /clusters/cluster-1/cluster-witness/"</span>
-<a id="__codelineno-4-44" name="__codelineno-4-44" href="#__codelineno-4-44"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /clusters/cluster-2/cluster-witness/"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>/distributed-storage/distributed-devices/dist_app_vol_1
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>/distributed-storage/distributed-devices/dist_app_vol_2
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>/distributed-storage/distributed-devices/dist_app_vol_3
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>/distributed-storage/distributed-devices/dist_app_vol_1/health-indications/
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>    health-state: OK
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>/distributed-storage/distributed-devices/dist_app_vol_2/health-indications/
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>    health-state: OK
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>/distributed-storage/distributed-devices/dist_app_vol_3/health-indications/
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>    health-state: DEGRADED
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>    name: dist_app_vol_1
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>    geometry: raid-1
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>    sync-state: SYNCED
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>    operational-status: OK
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>    cluster-1-device: /clusters/cluster-1/devices/dev_app_001
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>    cluster-2-device: /clusters/cluster-2/devices/dev_app_002
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>Task: distributed-device create
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>Status: SUCCESS
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>Created: dist_app_vol_1
-<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a>
-<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a>Task: virtual-volume create
-<a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a>Status: SUCCESS
-<a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a>Created: app_vol_metro_1
-<a id="__codelineno-5-26" name="__codelineno-5-26" href="#__codelineno-5-26"></a>
-<a id="__codelineno-5-27" name="__codelineno-5-27" href="#__codelineno-5-27"></a>/distributed-storage/consistency-groups/cg_app_tier
-<a id="__codelineno-5-28" name="__codelineno-5-28" href="#__codelineno-5-28"></a>/distributed-storage/consistency-groups/cg_db_tier
-<a id="__codelineno-5-29" name="__codelineno-5-29" href="#__codelineno-5-29"></a>/distributed-storage/consistency-groups/cg_backup
-<a id="__codelineno-5-30" name="__codelineno-5-30" href="#__codelineno-5-30"></a>
-<a id="__codelineno-5-31" name="__codelineno-5-31" href="#__codelineno-5-31"></a>    name: cg_app_tier
-<a id="__codelineno-5-32" name="__codelineno-5-32" href="#__codelineno-5-32"></a>    virtual-volumes: 2
-<a id="__codelineno-5-33" name="__codelineno-5-33" href="#__codelineno-5-33"></a>    consistency-group-state: CONSISTENT
-<a id="__codelineno-5-34" name="__codelineno-5-34" href="#__codelineno-5-34"></a>
-<a id="__codelineno-5-35" name="__codelineno-5-35" href="#__codelineno-5-35"></a>Task: consistency-group create
-<a id="__codelineno-5-36" name="__codelineno-5-36" href="#__codelineno-5-36"></a>Status: SUCCESS
-<a id="__codelineno-5-37" name="__codelineno-5-37" href="#__codelineno-5-37"></a>Created: cg_app_tier
-<a id="__codelineno-5-38" name="__codelineno-5-38" href="#__codelineno-5-38"></a>
-<a id="__codelineno-5-39" name="__codelineno-5-39" href="#__codelineno-5-39"></a>Task: consistency-group add-virtual-volumes
-<a id="__codelineno-5-40" name="__codelineno-5-40" href="#__codelineno-5-40"></a>Status: SUCCESS
-<a id="__codelineno-5-41" name="__codelineno-5-41" href="#__codelineno-5-41"></a>
-<a id="__codelineno-5-42" name="__codelineno-5-42" href="#__codelineno-5-42"></a>Task: consistency-group remove-virtual-volumes
-<a id="__codelineno-5-43" name="__codelineno-5-43" href="#__codelineno-5-43"></a>Status: SUCCESS
-<a id="__codelineno-5-44" name="__codelineno-5-44" href="#__codelineno-5-44"></a>
-<a id="__codelineno-5-45" name="__codelineno-5-45" href="#__codelineno-5-45"></a>    cluster-witness-state: CONNECTED
-<a id="__codelineno-5-46" name="__codelineno-5-46" href="#__codelineno-5-46"></a>    witness-ip: 192.168.50.100
-<a id="__codelineno-5-47" name="__codelineno-5-47" href="#__codelineno-5-47"></a>    witness-port: 8443
-<a id="__codelineno-5-48" name="__codelineno-5-48" href="#__codelineno-5-48"></a>    last-heartbeat: 2024-01-15T14:32:18Z
-<a id="__codelineno-5-49" name="__codelineno-5-49" href="#__codelineno-5-49"></a>
-<a id="__codelineno-5-50" name="__codelineno-5-50" href="#__codelineno-5-50"></a>    cluster-witness-state: CONNECTED
-<a id="__codelineno-5-51" name="__codelineno-5-51" href="#__codelineno-5-51"></a>    witness-ip: 192.168.50.100
-<a id="__codelineno-5-52" name="__codelineno-5-52" href="#__codelineno-5-52"></a>    witness-port: 8443
-<a id="__codelineno-5-53" name="__codelineno-5-53" href="#__codelineno-5-53"></a>    last-heartbeat: 2024-01-15T14:32:19Z
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Device /clusters/cluster-1/devices/dev_app_001 not found</code></td>
-<td>Verify the local device exists on cluster-1 by running <code>vplexcli -q -e "ls /clusters/cluster-1/devices"</code> before creating the distributed device.</td>
-</tr>
-<tr>
-<td><code>Error: Consistency group /distributed-storage/consistency-groups/cg_app_tier already exists</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-<tr>
-<td><code>Error: Witness connectivity lost on cluster-2</code></td>
-<td>Check network connectivity between the cluster and witness node, and verify witness service is running with <code>systemctl status witness-service</code> on the witness appliance.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Distributed device health states:</strong></p>
-<table>
-<thead>
-<tr>
-<th>State</th>
-<th>Meaning</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>in-sync</code></td>
-<td>Both legs healthy; Metro active-active</td>
-</tr>
-<tr>
-<td><code>rebuilding</code></td>
-<td>Resync in progress after ICL interruption</td>
-</tr>
-<tr>
-<td><code>degraded</code></td>
-<td>One leg is unreachable; single-site I/O only</td>
-</tr>
-<tr>
-<td><code>detached</code></td>
-<td>Both legs disconnected; I/O suspended</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="storage-views-host-masking">Storage Views (Host Masking)<a class="headerlink" href="#storage-views-host-masking" title="Permanent link">&para;</a></h2>
-<p>Storage views map virtual volumes to host initiator ports via VPLEX front-end ports.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># List all storage views on cluster-1</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ls /clusters/cluster-1/exports/storage-views"</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Show full details of a storage view</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /clusters/cluster-1/exports/storage-views/sv_esxi_host_01/"</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># List registered initiator ports on cluster-1</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ls /clusters/cluster-1/exports/ports"</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1"># List all initiator ports (host HBAs)</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ls /clusters/cluster-1/exports/initiator-ports"</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="c1"># --- Create a new storage view ---</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="c1"># Step 1: Register host initiator port (WWN)</span>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"initiator-port register \</span>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="s2">  --cluster /clusters/cluster-1 \</span>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="s2">  --port-wwn 10:00:00:00:c9:ab:cd:ef \</span>
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a><span class="s2">  --name esxi_host_01_hba0"</span>
-<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a>
-<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a><span class="c1"># Step 2: Create the storage view</span>
-<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"storage-view create \</span>
-<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a><span class="s2">  --name sv_esxi_host_01 \</span>
-<a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a><span class="s2">  --cluster /clusters/cluster-1"</span>
-<a id="__codelineno-6-24" name="__codelineno-6-24" href="#__codelineno-6-24"></a>
-<a id="__codelineno-6-25" name="__codelineno-6-25" href="#__codelineno-6-25"></a><span class="c1"># Step 3: Add VPLEX front-end ports to the storage view</span>
-<a id="__codelineno-6-26" name="__codelineno-6-26" href="#__codelineno-6-26"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"storage-view add-ports \</span>
-<a id="__codelineno-6-27" name="__codelineno-6-27" href="#__codelineno-6-27"></a><span class="s2">  --storage-view /clusters/cluster-1/exports/storage-views/sv_esxi_host_01 \</span>
-<a id="__codelineno-6-28" name="__codelineno-6-28" href="#__codelineno-6-28"></a><span class="s2">  --ports /clusters/cluster-1/exports/ports/A0-FC00,/clusters/cluster-1/exports/ports/B0-FC00"</span>
-<a id="__codelineno-6-29" name="__codelineno-6-29" href="#__codelineno-6-29"></a>
-<a id="__codelineno-6-30" name="__codelineno-6-30" href="#__codelineno-6-30"></a><span class="c1"># Step 4: Add initiator ports (host HBAs) to the storage view</span>
-<a id="__codelineno-6-31" name="__codelineno-6-31" href="#__codelineno-6-31"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"storage-view add-initiator-ports \</span>
-<a id="__codelineno-6-32" name="__codelineno-6-32" href="#__codelineno-6-32"></a><span class="s2">  --storage-view /clusters/cluster-1/exports/storage-views/sv_esxi_host_01 \</span>
-<a id="__codelineno-6-33" name="__codelineno-6-33" href="#__codelineno-6-33"></a><span class="s2">  --initiator-ports /clusters/cluster-1/exports/initiator-ports/esxi_host_01_hba0"</span>
-<a id="__codelineno-6-34" name="__codelineno-6-34" href="#__codelineno-6-34"></a>
-<a id="__codelineno-6-35" name="__codelineno-6-35" href="#__codelineno-6-35"></a><span class="c1"># Step 5: Add virtual volumes to the storage view</span>
-<a id="__codelineno-6-36" name="__codelineno-6-36" href="#__codelineno-6-36"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"storage-view add-virtual-volumes \</span>
-<a id="__codelineno-6-37" name="__codelineno-6-37" href="#__codelineno-6-37"></a><span class="s2">  --storage-view /clusters/cluster-1/exports/storage-views/sv_esxi_host_01 \</span>
-<a id="__codelineno-6-38" name="__codelineno-6-38" href="#__codelineno-6-38"></a><span class="s2">  --virtual-volumes /virtual-volumes/app_vol_metro_1"</span>
-<a id="__codelineno-6-39" name="__codelineno-6-39" href="#__codelineno-6-39"></a>
-<a id="__codelineno-6-40" name="__codelineno-6-40" href="#__codelineno-6-40"></a><span class="c1"># --- Modify an existing storage view ---</span>
-<a id="__codelineno-6-41" name="__codelineno-6-41" href="#__codelineno-6-41"></a><span class="c1"># Add a second initiator (e.g. after HBA replacement)</span>
-<a id="__codelineno-6-42" name="__codelineno-6-42" href="#__codelineno-6-42"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"storage-view add-initiator-ports \</span>
-<a id="__codelineno-6-43" name="__codelineno-6-43" href="#__codelineno-6-43"></a><span class="s2">  --storage-view /clusters/cluster-1/exports/storage-views/sv_esxi_host_01 \</span>
-<a id="__codelineno-6-44" name="__codelineno-6-44" href="#__codelineno-6-44"></a><span class="s2">  --initiator-ports /clusters/cluster-1/exports/initiator-ports/esxi_host_01_hba1"</span>
-<a id="__codelineno-6-45" name="__codelineno-6-45" href="#__codelineno-6-45"></a>
-<a id="__codelineno-6-46" name="__codelineno-6-46" href="#__codelineno-6-46"></a><span class="c1"># Removal commands removed. Read the warning below.</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>sv_esxi_host_01
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>sv_esxi_host_02
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>sv_sql_cluster_01
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>sv_kubernetes_01
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>Name:                          sv_esxi_host_01
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>Cluster:                       /clusters/cluster-1
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>Storage View ID:               sv-esxi-host-01-a1b2c3d4
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>Initiator Ports:               esxi_host_01_hba0, esxi_host_01_hba1
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>Front-end Ports:               A0-FC00, B0-FC00
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>Virtual Volumes:               app_vol_metro_1, app_vol_metro_2
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>LUN Assignments:               LUN 0, LUN 1
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>A0-FC00
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>A1-FC00
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>B0-FC00
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>B1-FC00
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>esxi_host_01_hba0
-<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>esxi_host_01_hba1
-<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a>sql_cluster_hba0
-<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a>kubernetes_node_hba0
-<a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a>
-<a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a>Initiator port registered: 10:00:00:00:c9:ab:cd:ef (esxi_host_01_hba0)
-<a id="__codelineno-7-25" name="__codelineno-7-25" href="#__codelineno-7-25"></a>(no output — command completes silently)
-<a id="__codelineno-7-26" name="__codelineno-7-26" href="#__codelineno-7-26"></a>(no output — command completes silently)
-<a id="__codelineno-7-27" name="__codelineno-7-27" href="#__codelineno-7-27"></a>(no output — command completes silently)
-<a id="__codelineno-7-28" name="__codelineno-7-28" href="#__codelineno-7-28"></a>(no output — command completes silently)
-<a id="__codelineno-7-29" name="__codelineno-7-29" href="#__codelineno-7-29"></a>(no output — command completes silently)
-<a id="__codelineno-7-30" name="__codelineno-7-30" href="#__codelineno-7-30"></a>(no output — command completes silently)
-<a id="__codelineno-7-31" name="__codelineno-7-31" href="#__codelineno-7-31"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition danger">
-<p class="admonition-title">Removal commands removed: they could cut a host off from storage</p>
-<p>They were in the same block that creates the storage view, and one used <code>--force</code>. Check the exact host, volume and storage view with a second person, and confirm that nothing uses them. Protect the data, get approval, then use Dell's guide or contact Dell support. This is a general safety rule, not a vendor procedure.</p>
-</div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Storage view /clusters/cluster-1/exports/storage-views/sv_esxi_host_01 not found</code></td>
-<td>Verify the storage view name and cluster path are correct using <code>ls /clusters/cluster-1/exports/storage-views</code>.</td>
-</tr>
-<tr>
-<td><code>Error: Initiator port 10:00:00:00:c9:ab:cd:ef already registered</code></td>
-<td>Use a different WWN or query existing initiator ports with <code>ls /clusters/cluster-1/exports/initiator-ports</code> to avoid duplicates.</td>
-</tr>
-<tr>
-<td><code>Error: Cannot destroy storage view with virtual volumes still assigned</code></td>
-<td><strong>Stop. Don't remove volumes to clear this error.</strong> A host may still be using them. Find out what uses them and get help from the storage team.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
+<p>The guide has no consistency group commands to suspend, resume or list groups; use the summary and the context tree.</p>
 <h2 id="data-migration">Data Migration<a class="headerlink" href="#data-migration" title="Permanent link">&para;</a></h2>
-<p>VPLEX can migrate data non-disruptively between back-end arrays using the data-migration feature.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># List active migrations</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ls /data-migrations"</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Show status of all migrations</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /data-migrations/*/status/"</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># --- Start a non-disruptive migration ---</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="c1"># Step 1: Claim the target (destination) storage volume</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"storage-volume claim \</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="s2">  --storage-volume /storage-elements/storage-arrays/array-B/storage-volumes/sv_target_001"</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="c1"># Step 2: Create the migration job (source → target)</span>
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"data-migration create \</span>
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="s2">  --name mig_app_vol_1 \</span>
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a><span class="s2">  --virtual-volume /virtual-volumes/my_app_vol_1 \</span>
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a><span class="s2">  --target-storage-volume /storage-elements/storage-arrays/array-B/storage-volumes/sv_target_001"</span>
-<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a>
-<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a><span class="c1"># Step 3: Start the migration</span>
-<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"data-migration start \</span>
-<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a><span class="s2">  --migration /data-migrations/mig_app_vol_1"</span>
-<a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a>
-<a id="__codelineno-8-22" name="__codelineno-8-22" href="#__codelineno-8-22"></a><span class="c1"># --- Monitor migration progress ---</span>
-<a id="__codelineno-8-23" name="__codelineno-8-23" href="#__codelineno-8-23"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /data-migrations/mig_app_vol_1/"</span>
-<a id="__codelineno-8-24" name="__codelineno-8-24" href="#__codelineno-8-24"></a>
-<a id="__codelineno-8-25" name="__codelineno-8-25" href="#__codelineno-8-25"></a><span class="c1"># Step 4: Commit migration (cut over to target; source released)</span>
-<a id="__codelineno-8-26" name="__codelineno-8-26" href="#__codelineno-8-26"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"data-migration commit \</span>
-<a id="__codelineno-8-27" name="__codelineno-8-27" href="#__codelineno-8-27"></a><span class="s2">  --migration /data-migrations/mig_app_vol_1"</span>
-<a id="__codelineno-8-28" name="__codelineno-8-28" href="#__codelineno-8-28"></a>
-<a id="__codelineno-8-29" name="__codelineno-8-29" href="#__codelineno-8-29"></a><span class="c1"># Step 5: Clean up the migration object</span>
-<a id="__codelineno-8-30" name="__codelineno-8-30" href="#__codelineno-8-30"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"data-migration destroy \</span>
-<a id="__codelineno-8-31" name="__codelineno-8-31" href="#__codelineno-8-31"></a><span class="s2">  --migration /data-migrations/mig_app_vol_1"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>/data-migrations/mig_app_vol_1
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>/data-migrations/mig_app_vol_2
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>/data-migrations/mig_legacy_db
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>/data-migrations/mig_app_vol_1/status/                    COMMITTED
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>/data-migrations/mig_app_vol_2/status/                    IN_PROGRESS
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>/data-migrations/mig_legacy_db/status/                    IDLE
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>Storage volume /storage-elements/storage-arrays/array-B/storage-volumes/sv_target_001 claimed successfully.
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>Migration mig_app_vol_1 created.
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>  Source: /virtual-volumes/my_app_vol_1
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>  Target: /storage-elements/storage-arrays/array-B/storage-volumes/sv_target_001
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>  Status: CREATED
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a>Migration mig_app_vol_1 started.
-<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a>
-<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a>/data-migrations/mig_app_vol_1/
-<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a>  name                                    mig_app_vol_1
-<a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a>  status                                  IN_PROGRESS
-<a id="__codelineno-9-21" name="__codelineno-9-21" href="#__codelineno-9-21"></a>  progress_percent                        67
-<a id="__codelineno-9-22" name="__codelineno-9-22" href="#__codelineno-9-22"></a>  bytes_migrated                          4294967296
-<a id="__codelineno-9-23" name="__codelineno-9-23" href="#__codelineno-9-23"></a>  bytes_total                             6442450944
-<a id="__codelineno-9-24" name="__codelineno-9-24" href="#__codelineno-9-24"></a>  estimated_time_remaining_seconds        180
-<a id="__codelineno-9-25" name="__codelineno-9-25" href="#__codelineno-9-25"></a>
-<a id="__codelineno-9-26" name="__codelineno-9-26" href="#__codelineno-9-26"></a>Migration mig_app_vol_1 committed successfully. Cutover complete.
-<a id="__codelineno-9-27" name="__codelineno-9-27" href="#__codelineno-9-27"></a>
-<a id="__codelineno-9-28" name="__codelineno-9-28" href="#__codelineno-9-28"></a>Migration mig_app_vol_1 destroyed.
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Task</th>
+<th>Command</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Error: Storage volume /storage-elements/storage-arrays/array-B/storage-volumes/sv_target_001 is already claimed</code></td>
-<td>Release the volume first with <code>vplexcli -q -e "storage-volume unclaim --storage-volume &lt;path&gt;"</code> or choose an unclaimed target volume.</td>
+<td>Start a device migration</td>
+<td><code>dm migration start -n &lt;name&gt; -f &lt;source-device&gt; -t &lt;target-device&gt;</code></td>
 </tr>
 <tr>
-<td><code>Error: Virtual volume /virtual-volumes/my_app_vol_1 is already involved in an active migration</code></td>
-<td>Wait for the existing migration to complete or destroy it with <code>data-migration destroy</code> before creating a new one.</td>
+<td>Check progress</td>
+<td><code>ll /data-migrations/device-migrations</code></td>
 </tr>
 <tr>
-<td><code>Error: Cannot commit migration mig_app_vol_1: migration is not in IN_PROGRESS state</code></td>
-<td>Verify the migration has started and reached sufficient progress with <code>ll /data-migrations/mig_app_vol_1/</code> before attempting commit.</td>
+<td>Commit</td>
+<td><code>dm migration commit -m &lt;migration&gt;</code></td>
+</tr>
+<tr>
+<td>Clean up and remove</td>
+<td><code>dm migration clean -m &lt;migration&gt;</code>, then <code>dm migration remove -m &lt;migration&gt;</code></td>
+</tr>
+<tr>
+<td>Many migrations</td>
+<td><code>batch-migrate create-plan</code>, <code>batch-migrate start</code>, <code>batch-migrate commit</code></td>
 </tr>
 </tbody>
 </table>
-</div>
-<hr />
-<h2 id="logs-and-diagnostics">Logs and Diagnostics<a class="headerlink" href="#logs-and-diagnostics" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Show all system alerts</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /clusters/*/system-volumes/alerts/"</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># View VPLEX management server logs (from VMS OS shell)</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>ssh<span class="w"> </span>service@&lt;VMS_IP&gt;
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>tail<span class="w"> </span>-f<span class="w"> </span>/var/log/VPlex/cli/vplexcli.log
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>tail<span class="w"> </span>-f<span class="w"> </span>/var/log/VPlex/vplexmanagement.log
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="c1"># --- Collect support log bundle ---</span>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="c1"># From within vplexcli:</span>
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>collect-support-log<span class="w"> </span>-f<span class="w"> </span>/var/log/support_bundle.tar.gz
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a><span class="c1"># From VMS OS shell (copy to a remote host):</span>
-<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a>scp<span class="w"> </span>service@&lt;VMS_IP&gt;:/var/log/support_bundle.tar.gz<span class="w"> </span>admin@&lt;jump_host&gt;:/tmp/
-<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a>
-<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a><span class="c1"># --- Show GeoSynchrony (firmware) version ---</span>
-<a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /clusters/cluster-1/system-volumes/version/"</span>
-<a id="__codelineno-10-18" name="__codelineno-10-18" href="#__codelineno-10-18"></a>
-<a id="__codelineno-10-19" name="__codelineno-10-19" href="#__codelineno-10-19"></a><span class="c1"># Show back-end storage array inventory</span>
-<a id="__codelineno-10-20" name="__codelineno-10-20" href="#__codelineno-10-20"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ls /storage-elements/storage-arrays"</span>
-<a id="__codelineno-10-21" name="__codelineno-10-21" href="#__codelineno-10-21"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ll /storage-elements/storage-arrays/array-A/"</span>
-<a id="__codelineno-10-22" name="__codelineno-10-22" href="#__codelineno-10-22"></a>
-<a id="__codelineno-10-23" name="__codelineno-10-23" href="#__codelineno-10-23"></a><span class="c1"># Check unclaimed storage volumes on a back-end array</span>
-<a id="__codelineno-10-24" name="__codelineno-10-24" href="#__codelineno-10-24"></a>vplexcli<span class="w"> </span>-q<span class="w"> </span>-e<span class="w"> </span><span class="s2">"ls /storage-elements/storage-arrays/array-A/storage-volumes"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a># Show all system alerts
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>/clusters/cluster-1/system-volumes/alerts/
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>  alert-001 (severity: warning, timestamp: 2024-01-15T09:23:47Z)
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>  alert-002 (severity: info, timestamp: 2024-01-15T08:15:22Z)
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a># View VPLEX management server logs
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>service@vplex-vms-01's password: 
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>==&gt; /var/log/VPlex/cli/vplexcli.log &lt;==
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>2024-01-15 09:45:12 [INFO] vplexcli session started from 10.50.20.15
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>2024-01-15 09:45:18 [DEBUG] Command: ll /clusters/cluster-1/system-volumes/alerts/
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>2024-01-15 09:45:19 [INFO] Query completed successfully
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>
-<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>==&gt; /var/log/VPlex/vplexmanagement.log &lt;==
-<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>2024-01-15 09:44:55 [INFO] VPLEX Management Server v7.3.1.0 running
-<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a>2024-01-15 09:45:01 [INFO] Cluster cluster-1 status: HEALTHY
-<a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a>2024-01-15 09:45:10 [INFO] Storage array array-A connectivity: OPTIMAL
-<a id="__codelineno-11-17" name="__codelineno-11-17" href="#__codelineno-11-17"></a>
-<a id="__codelineno-11-18" name="__codelineno-11-18" href="#__codelineno-11-18"></a># Collect support log bundle
-<a id="__codelineno-11-19" name="__codelineno-11-19" href="#__codelineno-11-19"></a>Collecting support logs... [████████████████████] 100%
-<a id="__codelineno-11-20" name="__codelineno-11-20" href="#__codelineno-11-20"></a>Support bundle created: /var/log/support_bundle.tar.gz (287 MB)
-<a id="__codelineno-11-21" name="__codelineno-11-21" href="#__codelineno-11-21"></a>
-<a id="__codelineno-11-22" name="__codelineno-11-22" href="#__codelineno-11-22"></a># Copy to jump host
-<a id="__codelineno-11-23" name="__codelineno-11-23" href="#__codelineno-11-23"></a>support_bundle.tar.gz                    100%  287MB   45.2MB/s   00:06
-<a id="__codelineno-11-24" name="__codelineno-11-24" href="#__codelineno-11-24"></a>
-<a id="__codelineno-11-25" name="__codelineno-11-25" href="#__codelineno-11-25"></a># Show GeoSynchrony version
-<a id="__codelineno-11-26" name="__codelineno-11-26" href="#__codelineno-11-26"></a>/clusters/cluster-1/system-volumes/version/
-<a id="__codelineno-11-27" name="__codelineno-11-27" href="#__codelineno-11-27"></a>  firmware-version: 8.4.2.1
-<a id="__codelineno-11-28" name="__codelineno-11-28" href="#__codelineno-11-28"></a>  build-number: 20240110-1847
-<a id="__codelineno-11-29" name="__codelineno-11-29" href="#__codelineno-11-29"></a>  release-date: 2024-01-10
-<a id="__codelineno-11-30" name="__codelineno-11-30" href="#__codelineno-11-30"></a>
-<a id="__codelineno-11-31" name="__codelineno-11-31" href="#__codelineno-11-31"></a># Show back-end storage array inventory
-<a id="__codelineno-11-32" name="__codelineno-11-32" href="#__codelineno-11-32"></a>/storage-elements/storage-arrays/
-<a id="__codelineno-11-33" name="__codelineno-11-33" href="#__codelineno-11-33"></a>  array-A
-<a id="__codelineno-11-34" name="__codelineno-11-34" href="#__codelineno-11-34"></a>  array-B
-<a id="__codelineno-11-35" name="__codelineno-11-35" href="#__codelineno-11-35"></a>  array-C
-<a id="__codelineno-11-36" name="__codelineno-11-36" href="#__codelineno-11-36"></a>
-<a id="__codelineno-11-37" name="__codelineno-11-37" href="#__codelineno-11-37"></a>/storage-elements/storage-arrays/array-A/
-<a id="__codelineno-11-38" name="__codelineno-11-38" href="#__codelineno-11-38"></a>  vendor: EMC
-<a id="__codelineno-11-39" name="__codelineno-11-39" href="#__codelineno-11-39"></a>  model: VMAX-250F
-<a id="__codelineno-11-40" name="__codelineno-11-40" href="#__codelineno-11-40"></a>  serial-number: 000298701234
-<a id="__codelineno-11-41" name="__codelineno-11-41" href="#__codelineno-11-41"></a>  total-capacity: 50 TB
-<a id="__codelineno-11-42" name="__codelineno-11-42" href="#__codelineno-11-42"></a>  status: ONLINE
-<a id="__codelineno-11-43" name="__codelineno-11-43" href="#__codelineno-11-43"></a>
-<a id="__codelineno-11-44" name="__codelineno-11-44" href="#__codelineno-11-44"></a># Check unclaimed storage volumes
-<a id="__codelineno-11-45" name="__codelineno-11-45" href="#__codelineno-11-45"></a>/storage-elements/storage-arrays/array-A/storage-volumes/
-<a id="__codelineno-11-46" name="__codelineno-11-46" href="#__codelineno-11-46"></a>  vol-001 (size: 500GB, status: unclaimed)
-<a id="__codelineno-11-47" name="__codelineno-11-47" href="#__codelineno-11-47"></a>  vol-002 (size: 500GB, status: unclaimed)
-<a id="__codelineno-11-48" name="__codelineno-11-48" href="#__codelineno-11-48"></a>  vol-003 (size: 1TB, status: claimed)
-<a id="__codelineno-11-49" name="__codelineno-11-49" href="#__codelineno-11-49"></a>  vol-004 (size: 500GB, status: unclaimed)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p>The source and target must both be devices or both be extents. A larger target's extra space can't be used after
+the migration.</p>
+<h2 id="expand-a-virtual-volume">Expand a Virtual Volume<a class="headerlink" href="#expand-a-virtual-volume" title="Permanent link">&para;</a></h2>
+<p><code>virtual-volume expand -v &lt;virtual-volume&gt; -e &lt;extent&gt;</code> adds an extent to the volume. Check the guide for which
+expansion method your volume supports.</p>
+<h2 id="users">Users<a class="headerlink" href="#users" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Task</th>
+<th>Command</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Connection refused</code></td>
-<td>Verify the VMS IP address is correct and SSH service is running on port 22 with <code>ssh -v service@&lt;VMS_IP&gt;</code>.</td>
+<td>List users</td>
+<td><code>user list</code></td>
 </tr>
 <tr>
-<td><code>Permission denied (publickey,password)</code></td>
-<td>Ensure the service account password is correct or add your SSH public key to <code>/home/service/.ssh/authorized_keys</code> on the VMS.</td>
+<td>Add a user</td>
+<td><code>user add -u &lt;username&gt; -r &lt;rolename&gt;</code> (prompts for the admin password and the new password)</td>
 </tr>
 <tr>
-<td><code>vplexcli: command not found</code></td>
-<td>Source the VPLEX CLI environment or add <code>/opt/VPlex/bin</code> to your PATH with <code>export PATH=$PATH:/opt/VPlex/bin</code>.</td>
+<td>Change your password</td>
+<td><code>user passwd -u &lt;username&gt;</code></td>
+</tr>
+<tr>
+<td>Remove a user</td>
+<td><code>user remove -u &lt;username&gt;</code></td>
 </tr>
 </tbody>
 </table>
-</div>
-<hr />
+<p><code>admin</code> and <code>service</code> can't be removed. In a Metro, accounts aren't copied to the other cluster's management
+server. Directory services (LDAP or AD) are set up with <code>configuration configure-auth-service</code> and checked with
+<code>authentication directory-service show</code>.</p>
+<h2 id="diagnostics-for-dell-support">Diagnostics for Dell Support<a class="headerlink" href="#diagnostics-for-dell-support" title="Permanent link">&para;</a></h2>
+<p><code>collect-diagnostics</code> collects logs and diagnostic data. Run it only when Dell Support asks, and send the result
+only through the case. It can take a long time and contains configuration details.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li><code>health-check</code> shows no errors</li>
+<li><code>cluster status</code> shows each cluster's health state as <strong>ok</strong></li>
+<li><code>validate-system-configuration</code> reports no errors</li>
+<li><code>rebuild status</code> shows no unexpected rebuilds</li>
 </ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -9918,7 +9556,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 05:03:26 UTC"><span class="timeago" datetime="2026-12-01T05:03:26+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 05:03:26 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 07:16:32 UTC"><span class="timeago" datetime="2026-12-09T07:16:32+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 07:16:32 UTC">2026-12-09</span>
   </span>
 
     

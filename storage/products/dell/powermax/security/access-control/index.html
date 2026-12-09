@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Access Control reference covering Overview, Unisphere Role-Based Access Control (RBAC), Solutions Enabler CLI Access Control, Data Plane Access Control —...">
+        <meta name="description" content="Dell PowerMax access control: symauth roles and storage-group-scoped rules, masking views for host access, and symacl limits on PowerMaxOS 10, from Dell's SE 10.5 guide.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerMax — Access Control", "url": "https://chrisanastasiadis.com/storage/products/dell/powermax/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Access Control reference covering Overview, Unisphere Role-Based Access Control (RBAC), Solutions Enabler CLI Access Control, Data Plane Access Control —...", "dateModified": "2026-12-02", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerMax — Access Control", "url": "https://chrisanastasiadis.com/storage/products/dell/powermax/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Dell PowerMax access control: symauth roles and storage-group-scoped rules, masking views for host access, and symacl limits on PowerMaxOS 10, from Dell's SE 10.5 guide.", "dateModified": "2026-12-09", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="PowerMax — Access Control - Chris KB" />
-<meta property="og:description" content="Access Control reference covering Overview, Unisphere Role-Based Access Control (RBAC), Solutions Enabler CLI Access Control, Data Plane Access Control —..." />
+<meta property="og:description" content="Dell PowerMax access control: symauth roles and storage-group-scoped rules, masking views for host access, and symacl limits on PowerMaxOS 10, from Dell's SE 10.5 guide." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/powermax/security/access-control.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/powermax/security/access-control/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="PowerMax — Access Control - Chris KB" />
-<meta property="twitter:description" content="Access Control reference covering Overview, Unisphere Role-Based Access Control (RBAC), Solutions Enabler CLI Access Control, Data Plane Access Control —..." />
+<meta property="twitter:description" content="Dell PowerMax access control: symauth roles and storage-group-scoped rules, masking views for host access, and symacl limits on PowerMaxOS 10, from Dell's SE 10.5 guide." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/powermax/security/access-control.png" />
 </head>
   
@@ -2564,10 +2564,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#overview" class="md-nav__link">
+  <a href="#roles" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Overview
+        Roles
       
     </span>
   </a>
@@ -2575,221 +2575,43 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#unisphere-role-based-access-control-rbac" class="md-nav__link">
+  <a href="#host-access" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Unisphere Role-Based Access Control (RBAC)
+        Host Access
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Unisphere Role-Based Access Control (RBAC)">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#role-assignment-via-unisphere" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Role Assignment via Unisphere
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#ldap-group-to-role-mapping" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        LDAP Group to Role Mapping
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#solutions-enabler-cli-access-control" class="md-nav__link">
+  <a href="#symmetrix-acls-symacl" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Solutions Enabler CLI Access Control
+        Symmetrix ACLs (symacl)
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Solutions Enabler CLI Access Control">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#daemon_users-file" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        daemon_users File
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#netcnfg-file" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        netcnfg File
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#sudo-configuration-for-symcli" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Sudo Configuration for SYMCLI
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#data-plane-access-control-masking-views" class="md-nav__link">
+  <a href="#good-practice" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Data Plane Access Control — Masking Views
+        Good Practice
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Data Plane Access Control — Masking Views">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#masking-view-components" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Masking View Components
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#masking-view-principles" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Masking View Principles
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#creating-isolated-host-access" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Creating Isolated Host Access
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#cluster-access-cascaded-initiator-groups" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Cluster Access (Cascaded Initiator Groups)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#auditing-lun-access" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Auditing LUN Access
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#removing-access" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Removing Access
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#access-control-reviews" class="md-nav__link">
+  <a href="#verify" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Access Control Reviews
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Access Control Reviews">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#access-review-checklist" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Access Review Checklist
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#quarterly-access-review-export" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Quarterly Access Review Export
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#service-account-management" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Service Account Management
+        Verify
       
     </span>
   </a>
@@ -9192,846 +9014,97 @@
 
 <h1 id="powermax-access-control">PowerMax — Access Control<a class="headerlink" href="#powermax-access-control" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Access Control reference covering Overview, Unisphere Role-Based Access Control (RBAC), Solutions Enabler CLI Access Control, Data Plane Access Control — Masking Views, Access Control Reviews and 1 more sections.
+Access control on Dell PowerMax: Solutions Enabler's predefined roles (Monitor, StorageAdmin, SecurityAdmin, Auditor, LocalRep, RemoteRep and others), rules scoped to the array or to storage groups, host access through masking views, and the note that Symmetrix ACLs aren't supported on PowerMaxOS 10.
 
 *Applies to: PowerMax 2500 / 8500*
 </div>
 
-<div class="admonition danger">
-<p class="admonition-title">Don't use change commands from this page</p>
-<p><strong>This page still needs a full safety review.</strong> Other commands here could affect data or
-a host's access to storage. Follow the <a href="../../operations/procedures/#before-any-powermax-change">PowerMax safety
-steps</a> and Dell's guide for your version.</p>
-</div>
 <p><img alt="PowerMax — Access Control" src="../../../../../../assets/storage-dell-powermax-security-access-control.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
-</ul>
-<hr />
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>Access control on PowerMax operates at two levels: <strong>management plane access</strong> (who can administer the array) and <strong>data plane access</strong> (which hosts can see which storage). Management plane access is controlled through Unisphere RBAC and Solutions Enabler daemon authentication. Data plane access is controlled through masking views — the combination of storage groups, port groups, and initiator groups that determine LUN visibility.</p>
-<h2 id="unisphere-role-based-access-control-rbac">Unisphere Role-Based Access Control (RBAC)<a class="headerlink" href="#unisphere-role-based-access-control-rbac" title="Permanent link">&para;</a></h2>
-<p>Unisphere for PowerMax implements RBAC through five built-in roles. There are no custom roles — access must be delegated using these predefined tiers.</p>
-<p><img alt="Unisphere Role-Based Access Control (RBAC)" src="../../../../../../assets/storage-dell-powermax-security-access-control-mermaid-svg.svg" /></p>
+<!-- b1-pm2 -->
+<p>Facts come from Dell's <strong>Solutions Enabler 10.5 Array Controls and Management CLI User Guide</strong>. Changing rules needs
+the SecurityAdmin or Admin role, and an approved change.</p>
+<h2 id="roles">Roles<a class="headerlink" href="#roles" title="Permanent link">&para;</a></h2>
+<p>Roles are predefined and can't be changed. From the guide:</p>
 <table>
 <thead>
 <tr>
 <th>Role</th>
-<th>Storage Operations</th>
-<th>Security / User Mgmt</th>
-<th>Alert Mgmt</th>
-<th>Read-Only Access</th>
-<th>Notes</th>
+<th>Can do</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Administrator</code></td>
-<td>Full</td>
-<td>Full</td>
-<td>Full</td>
-<td>Full</td>
-<td>Equivalent to root; restrict to storage architects and security admins only</td>
-</tr>
-<tr>
-<td><code>StorageAdmin</code></td>
-<td>Full read/write</td>
 <td>None</td>
-<td>View only</td>
-<td>Full</td>
-<td>Day-to-day storage engineering role; cannot manage users or certificates</td>
+<td>Nothing</td>
 </tr>
 <tr>
-<td><code>SecurityAdmin</code></td>
-<td>None</td>
-<td>Full</td>
-<td>View only</td>
-<td>Full</td>
-<td>Manages users, LDAP, certificates; cannot provision storage</td>
+<td>Monitor</td>
+<td>Read-only operations (not the audit log)</td>
 </tr>
 <tr>
-<td><code>Operator</code></td>
-<td>Limited (operations tasks)</td>
-<td>None</td>
-<td>Acknowledge/resolve</td>
-<td>Full</td>
-<td>Helpdesk and NOC roles; cannot create or delete storage objects</td>
+<td>PerfMonitor</td>
+<td>Monitor, plus setting performance alerts and thresholds in Unisphere</td>
 </tr>
 <tr>
-<td><code>Monitor</code></td>
-<td>None</td>
-<td>None</td>
-<td>View only</td>
-<td>Full</td>
-<td>Read-only; suitable for capacity reporting and monitoring integrations</td>
-</tr>
-</tbody>
-</table>
-<blockquote>
-<p><code>StorageAdminLocal</code> is a variant of <code>StorageAdmin</code> scoped to a single array SID. Use this role in multi-tenancy environments where different teams manage different arrays registered on the same Unisphere instance.</p>
-</blockquote>
-<h3 id="role-assignment-via-unisphere">Role Assignment via Unisphere<a class="headerlink" href="#role-assignment-via-unisphere" title="Permanent link">&para;</a></h3>
-<p>Roles are assigned to individual users or to LDAP/AD groups:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="l l-Scalar l-Scalar-Plain">Unisphere → Settings → Security → Users → Add User</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">- Select</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Local User or LDAP User</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">- Assign</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Role</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">- Scope</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">All arrays or specific SID</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/unisphere-host-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># curl asks for the password (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># List users and roles via REST API</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>https://&lt;unisphere-host&gt;:8443/univmax/restapi/100/system/user<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1"># Example response includes: username, role, auth_type (LOCAL or LDAP)</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>{
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  "user": [
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    {
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>      "username": "admin",
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>      "role": "Administrator",
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>      "auth_type": "LOCAL",
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>      "created_date": "2023-01-15 09:22:14",
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>      "last_login": "2024-01-10 14:35:22"
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>    },
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>    {
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>      "username": "storage_ops",
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>      "role": "Storage Administrator",
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>      "auth_type": "LDAP",
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>      "created_date": "2023-06-20 11:45:00",
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>      "last_login": "2024-01-09 16:12:55"
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>    },
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>    {
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>      "username": "readonly_user",
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>      "role": "Viewer",
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>      "auth_type": "LDAP",
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>      "created_date": "2023-11-02 08:30:22",
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>      "last_login": "2024-01-08 10:05:33"
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>    },
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>    {
-<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>      "username": "audit_monitor",
-<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a>      "role": "Auditor",
-<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a>      "auth_type": "LOCAL",
-<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a>      "created_date": "2023-09-12 13:18:44",
-<a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a>      "last_login": "2024-01-07 09:44:11"
-<a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a>    }
-<a id="__codelineno-2-31" name="__codelineno-2-31" href="#__codelineno-2-31"></a>  ]
-<a id="__codelineno-2-32" name="__codelineno-2-32" href="#__codelineno-2-32"></a>}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-<tr>
-<td><code>curl: (7) Failed to connect to &lt;unisphere-host&gt;:8443: Connection refused</code></td>
-<td>Confirm the Unisphere hostname/IP is correct and the REST API service is running with <code>systemctl status unisphere-api</code> on the Unisphere appliance.</td>
-</tr>
-<tr>
-<td><code>jq: parse error: Invalid JSON</code></td>
-<td>Ensure <code>python3 -m json.tool</code> is available; if not, pipe to <code>jq .</code> instead or remove the formatter to see raw response for debugging.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="ldap-group-to-role-mapping">LDAP Group to Role Mapping<a class="headerlink" href="#ldap-group-to-role-mapping" title="Permanent link">&para;</a></h3>
-<p>Map Active Directory groups to Unisphere roles so that group membership in AD automatically confers the appropriate role:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="l l-Scalar l-Scalar-Plain">Unisphere → Settings → Security → LDAP → Role Mapping</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">- Group DN</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">CN=GRP-PowerMax-StorageAdmins,OU=Groups,DC=corp,DC=example,DC=com</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">- Role</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">StorageAdmin</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">- Scope</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">All arrays</span>
-</code></pre></div>
-<table>
-<thead>
-<tr>
-<th>AD Group</th>
-<th>Unisphere Role</th>
-<th>Who Should Be Members</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>GRP-PowerMax-Admins</code></td>
-<td>Administrator</td>
-<td>Storage architects, security leads</td>
-</tr>
-<tr>
-<td><code>GRP-PowerMax-StorageAdmins</code></td>
 <td>StorageAdmin</td>
-<td>Storage engineers, on-call storage ops</td>
+<td>All management operations, including changing storage groups</td>
 </tr>
 <tr>
-<td><code>GRP-PowerMax-SecurityAdmins</code></td>
 <td>SecurityAdmin</td>
-<td>Security team only</td>
+<td>Security operations (<code>symaudit</code>, <code>symacl</code>, <code>symauth</code>), plus Auditor rights</td>
 </tr>
 <tr>
-<td><code>GRP-PowerMax-Operators</code></td>
-<td>Operator</td>
-<td>NOC / Level-1 support</td>
+<td>Auditor</td>
+<td>View security settings and read the audit log; the minimum role for the audit log</td>
 </tr>
 <tr>
-<td><code>GRP-PowerMax-Monitor</code></td>
-<td>Monitor</td>
-<td>Capacity management tools, read-only audit accounts</td>
+<td>LocalRep</td>
+<td>Local replication, such as SnapVX</td>
+</tr>
+<tr>
+<td>RemoteRep</td>
+<td>Remote replication, such as SRDF</td>
+</tr>
+<tr>
+<td>DeviceManage</td>
+<td>Control and configuration operations on devices</td>
+</tr>
+<tr>
+<td>MainframeAdmin</td>
+<td>Mainframe operations (PowerMaxOS 10.1 or later)</td>
+</tr>
+<tr>
+<td>Admin</td>
+<td>Everything, including security</td>
 </tr>
 </tbody>
 </table>
-<h2 id="solutions-enabler-cli-access-control">Solutions Enabler CLI Access Control<a class="headerlink" href="#solutions-enabler-cli-access-control" title="Permanent link">&para;</a></h2>
-<p>SYMCLI access is controlled at the OS level on the management host and via the SYMAPI daemon configuration. Anyone who can run SYMCLI as the correct OS user has the equivalent of <code>StorageAdmin</code> access to all arrays the SE host is connected to.</p>
-<h3 id="daemon_users-file">daemon_users File<a class="headerlink" href="#daemon_users-file" title="Permanent link">&para;</a></h3>
-<p>The <code>daemon_users</code> file controls which OS users are permitted to connect to the SYMAPI daemon and what role they hold:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Location (Linux/Unix):</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>/var/symapi/config/daemon_users
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Format: &lt;os_username&gt; &lt;SE_role&gt; &lt;permitted_host_or_IP&gt;</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Roles: Administrator, StorageAdmin, SecurityAdmin, Operator, Monitor</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Example production configuration:</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>storadm<span class="w">      </span>StorageAdmin<span class="w">   </span><span class="m">192</span>.168.10.0/24
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>secadm<span class="w">       </span>SecurityAdmin<span class="w">  </span><span class="m">192</span>.168.10.0/24
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>monitor_svc<span class="w">  </span>Monitor<span class="w">        </span><span class="m">192</span>.168.20.50
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>root<span class="w">         </span>Administrator<span class="w">  </span><span class="m">127</span>.0.0.1
+<p>LocalRep, RemoteRep and DeviceManage can be limited to one or more <strong>storage groups</strong>, using simple wildcards such as
+<code>*</code> and <code>?</code> in the group name. A user's rights are the combination of every rule that applies to them and their groups.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>symauth -sid &lt;SymmID&gt; list -roles
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>symauth -sid &lt;SymmID&gt; list -users -by_user
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>(no output — command completes silently)
+<h2 id="host-access">Host Access<a class="headerlink" href="#host-access" title="Permanent link">&para;</a></h2>
+<p>Hosts reach devices through <strong>masking views</strong> (storage group, port group and initiator group):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>symaccess -sid &lt;SymmID&gt; list view
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>symaccess -sid &lt;SymmID&gt; show view &lt;MvName&gt; -detail
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>symaccess -sid &lt;SymmID&gt; list no_assignments
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Permission denied</code></td>
-<td>Ensure you have root or sudo privileges before editing <code>/var/symapi/config/daemon_users</code>.</td>
-</tr>
-<tr>
-<td><code>File not found: /var/symapi/config/daemon_users</code></td>
-<td>Verify the Symmetrix daemon is installed and the symapi package is properly initialized with <code>symcfg discover</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Best practices:
-- Never grant <code>Administrator</code> role to generic or shared accounts.
-- Restrict by source IP where the SE host is accessed from known management subnets.
-- The <code>root</code> user should only be able to connect from <code>127.0.0.1</code> (localhost).
-- Create a dedicated service account (<code>storadm</code>) for scripted automation; do not use individual engineer accounts for cron jobs.</p>
-<h3 id="netcnfg-file">netcnfg File<a class="headerlink" href="#netcnfg-file" title="Permanent link">&para;</a></h3>
-<p>The <code>netcnfg</code> file controls which arrays the SE host can communicate with. Restricting this file limits the blast radius if the SE host is compromised.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Location (Linux/Unix):</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>/var/symapi/config/netcnfg
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Only list the arrays this SE host should manage</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># SYMAPI_SERVER - IP_ADDRESS - SID - PORT [SECURE]</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>SYMAPI_SERVER<span class="w"> </span>-<span class="w"> </span><span class="m">192</span>.168.1.10<span class="w"> </span>-<span class="w"> </span><span class="m">000123456789</span><span class="w"> </span>-<span class="w"> </span><span class="m">2707</span><span class="w"> </span>SECURE
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>SYMAPI_SERVER<span class="w"> </span>-<span class="w"> </span><span class="m">192</span>.168.1.11<span class="w"> </span>-<span class="w"> </span><span class="m">000987654321</span><span class="w"> </span>-<span class="w"> </span><span class="m">2707</span><span class="w"> </span>SECURE
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="c1"># Verify SE connectivity after editing</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>symcfg<span class="w"> </span>discover
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>symcfg<span class="w"> </span>list
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Symmetrix ID: 000123456789
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>        Symmetrix Version: T10.1.0.0
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>        Microcode Version: 5978.1147.1147
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>        Local Director Version: 7.0.45
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>        Cache: 384 GB
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>        SE Port: 2707
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>        SE Host: se-prod-01.corp.local
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>        Connection: SECURE
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>Symmetrix ID: 000987654321
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>        Symmetrix Version: T10.1.0.0
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>        Microcode Version: 5978.1147.1147
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>        Local Director Version: 7.0.45
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>        Cache: 384 GB
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>        SE Port: 2707
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>        SE Host: se-prod-02.corp.local
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>        Connection: SECURE
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>Symmetrix ID           Symmetrix Version  Local Dir Version
-<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>000123456789          T10.1.0.0          7.0.45
-<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a>000987654321          T10.1.0.0          7.0.45
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>symcfg: error: Cannot connect to SYMAPI server at 192.168.1.10:2707</code></td>
-<td>Verify the IP address and port are correct in <code>/var/symapi/config/netcnfg</code>, and confirm the PowerMax SE service is running with <code>systemctl status symapi</code>.</td>
-</tr>
-<tr>
-<td><code>symcfg: error: Invalid Symmetrix ID 000123456789 in configuration</code></td>
-<td>Ensure the SID matches the actual array identifier by running <code>symcfg discover</code> without the netcnfg file to auto-detect arrays, then update the configuration.</td>
-</tr>
-<tr>
-<td><code>Permission denied: /var/symapi/config/netcnfg</code></td>
-<td>Run the command with appropriate privileges (<code>sudo symcfg discover</code>) or verify the file permissions with <code>ls -l /var/symapi/config/netcnfg</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="sudo-configuration-for-symcli">Sudo Configuration for SYMCLI<a class="headerlink" href="#sudo-configuration-for-symcli" title="Permanent link">&para;</a></h3>
-<div class="admonition danger">
-<p class="admonition-title">Don't use the old sudo rules</p>
-<p>They gave people broad access to SYMCLI <strong>without a password</strong>. The NOC rule was labelled
-read-only, but <strong>it wasn't</strong>. It allowed every <code>symrdf</code>, <code>symsg</code> and <code>symcfg</code> action that
-account could do, possibly including SRDF failover or restore. Find out if these rules
-are in use.</p>
-</div>
-<ol>
-<li>Don't allow <code>sym*</code>, or a whole tool such as <code>symrdf</code>. <strong>The same tool can read and
-   change data.</strong></li>
-<li>Don't rely on blocking a few commands. It's easy to miss one, or a way around the rule.</li>
-<li>With your security and storage teams, use approved roles on the array. Give each person
-   their own account, with the least access they need.</li>
-<li>For read-only access, use a limited method that has been tested. Check that <strong>every
-   other action is refused</strong>. Never test this on production storage.</li>
-<li>Replace old rules safely, without cutting off emergency access. Check what was run, and
-   keep the logs. For SRDF, use the <a href="../../../srdf-a/operations/procedures/#before-any-srdf-change">safety steps</a>.</li>
-</ol>
-<h2 id="data-plane-access-control-masking-views">Data Plane Access Control — Masking Views<a class="headerlink" href="#data-plane-access-control-masking-views" title="Permanent link">&para;</a></h2>
-<p>LUN visibility is controlled by <strong>masking views</strong>. A host can only read or write to a device if that device's storage group is part of a masking view that includes the host's initiator (WWN or IQN) and an appropriate array port. No masking view = no LUN visibility, regardless of physical connectivity.</p>
-<p><img alt="Data Plane Access Control — Masking Views" src="../../../../../../assets/storage-dell-powermax-security-access-control-mermaid-svg-1.svg" /></p>
-<h3 id="masking-view-components">Masking View Components<a class="headerlink" href="#masking-view-components" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Component</th>
-<th>Object Type</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Storage Group (SG)</td>
-<td>Logical collection of devices (LUNs)</td>
-<td>Defines which volumes are exposed</td>
-</tr>
-<tr>
-<td>Initiator Group (IG)</td>
-<td>List of host WWNs or iSCSI IQNs</td>
-<td>Defines which hosts can see the SG</td>
-</tr>
-<tr>
-<td>Port Group (PG)</td>
-<td>List of array FA/FE port identifiers</td>
-<td>Defines which array ports the LUNs are presented through</td>
-</tr>
-<tr>
-<td>Masking View</td>
-<td>Binding of SG + IG + PG</td>
-<td>The actual access grant</td>
-</tr>
-</tbody>
-</table>
-<h3 id="masking-view-principles">Masking View Principles<a class="headerlink" href="#masking-view-principles" title="Permanent link">&para;</a></h3>
+<h2 id="symmetrix-acls-symacl">Symmetrix ACLs (symacl)<a class="headerlink" href="#symmetrix-acls-symacl" title="Permanent link">&para;</a></h2>
+<p>The guide notes that <strong>Symmetrix ACLs aren't supported on arrays running PowerMaxOS 10 (6079) and higher</strong>: apart from
+<code>symacl -unique</code>, <code>symacl</code> commands against those arrays fail. On older arrays, <code>symacl -sid &lt;SymmID&gt; list -accgroup</code>
+lists access groups.</p>
+<h2 id="good-practice">Good Practice<a class="headerlink" href="#good-practice" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>One SG per masking view</strong> — a storage group can be in multiple masking views, but each masking view has exactly one SG, one IG, and one PG.</li>
-<li><strong>Host isolation</strong> — never put two different application hosts in the same initiator group unless they form a cluster that genuinely shares the same storage.</li>
-<li><strong>Port group design</strong> — use separate port groups for Fabric A and Fabric B ports to provide path redundancy. A host should have masking views on both port groups.</li>
-<li><strong>Cascaded initiator groups</strong> — for clusters (Oracle RAC, Windows Failover Cluster), create a parent IG containing child IGs for each node. This simplifies masking view management.</li>
+<li>Give people the smallest role that does the job; use Monitor for read-only staff</li>
+<li>Scope replication roles to the storage groups they need</li>
+<li>Review the rules after staff changes, and read the audit log with an Auditor account</li>
 </ul>
-<h3 id="creating-isolated-host-access">Creating Isolated Host Access<a class="headerlink" href="#creating-isolated-host-access" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Step 1: Create the initiator group for the host</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>symaccess<span class="w"> </span>create<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>-name<span class="w"> </span>&lt;hostname&gt;_IG<span class="w"> </span>-type<span class="w"> </span>initiator
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Step 2: Add host HBA WWNs (one per HBA port)</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>symaccess<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>-name<span class="w"> </span>&lt;hostname&gt;_IG<span class="w"> </span>-type<span class="w"> </span>initiator<span class="w"> </span>add<span class="w"> </span>-wwn<span class="w"> </span><span class="m">10</span>:00:00:00:c9:12:34:56
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>symaccess<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>-name<span class="w"> </span>&lt;hostname&gt;_IG<span class="w"> </span>-type<span class="w"> </span>initiator<span class="w"> </span>add<span class="w"> </span>-wwn<span class="w"> </span><span class="m">10</span>:00:00:00:c9:12:34:57
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="c1"># Step 3: Create port groups (one per fabric — Fabric A and Fabric B)</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>symaccess<span class="w"> </span>create<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>-name<span class="w"> </span>FABRIC_A_PG<span class="w"> </span>-type<span class="w"> </span>port
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>symaccess<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>-name<span class="w"> </span>FABRIC_A_PG<span class="w"> </span>-type<span class="w"> </span>port<span class="w"> </span>add<span class="w"> </span>-dirport<span class="w"> </span>01E:4
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>symaccess<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>-name<span class="w"> </span>FABRIC_A_PG<span class="w"> </span>-type<span class="w"> </span>port<span class="w"> </span>add<span class="w"> </span>-dirport<span class="w"> </span>02E:4
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>symaccess<span class="w"> </span>create<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>-name<span class="w"> </span>FABRIC_B_PG<span class="w"> </span>-type<span class="w"> </span>port
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>symaccess<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>-name<span class="w"> </span>FABRIC_B_PG<span class="w"> </span>-type<span class="w"> </span>port<span class="w"> </span>add<span class="w"> </span>-dirport<span class="w"> </span>01F:4
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>symaccess<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>-name<span class="w"> </span>FABRIC_B_PG<span class="w"> </span>-type<span class="w"> </span>port<span class="w"> </span>add<span class="w"> </span>-dirport<span class="w"> </span>02F:4
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>
-<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a><span class="c1"># Step 4: Create the storage group and add devices</span>
-<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a>symsg<span class="w"> </span>create<span class="w"> </span>&lt;hostname&gt;_SG<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>-srp<span class="w"> </span>SRP_1<span class="w"> </span>-slo<span class="w"> </span>Diamond
-<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a>
-<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a><span class="c1"># Step 5: Create masking views — one per fabric</span>
-<a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a>symaccess<span class="w"> </span>create<span class="w"> </span>view<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>-name<span class="w"> </span>&lt;hostname&gt;_FABRIC_A_MV<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-22" name="__codelineno-8-22" href="#__codelineno-8-22"></a><span class="w">  </span>-sg<span class="w"> </span>&lt;hostname&gt;_SG<span class="w"> </span>-ig<span class="w"> </span>&lt;hostname&gt;_IG<span class="w"> </span>-pg<span class="w"> </span>FABRIC_A_PG
-<a id="__codelineno-8-23" name="__codelineno-8-23" href="#__codelineno-8-23"></a>
-<a id="__codelineno-8-24" name="__codelineno-8-24" href="#__codelineno-8-24"></a>symaccess<span class="w"> </span>create<span class="w"> </span>view<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>-name<span class="w"> </span>&lt;hostname&gt;_FABRIC_B_MV<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-25" name="__codelineno-8-25" href="#__codelineno-8-25"></a><span class="w">  </span>-sg<span class="w"> </span>&lt;hostname&gt;_SG<span class="w"> </span>-ig<span class="w"> </span>&lt;hostname&gt;_IG<span class="w"> </span>-pg<span class="w"> </span>FABRIC_B_PG
-<a id="__codelineno-8-26" name="__codelineno-8-26" href="#__codelineno-8-26"></a>
-<a id="__codelineno-8-27" name="__codelineno-8-27" href="#__codelineno-8-27"></a><span class="c1"># Verify</span>
-<a id="__codelineno-8-28" name="__codelineno-8-28" href="#__codelineno-8-28"></a>symaccess<span class="w"> </span>show<span class="w"> </span>view<span class="w"> </span>&lt;hostname&gt;_FABRIC_A_MV<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Creating initiator group &lt;hostname&gt;_IG on array 000297123456789...
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>Initiator group &lt;hostname&gt;_IG created successfully.
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>Adding WWN 10:00:00:00:c9:12:34:56 to initiator group &lt;hostname&gt;_IG...
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>WWN 10:00:00:00:c9:12:34:56 added successfully.
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>Adding WWN 10:00:00:00:c9:12:34:57 to initiator group &lt;hostname&gt;_IG...
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>WWN 10:00:00:00:c9:12:34:57 added successfully.
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>Creating port group FABRIC_A_PG on array 000297123456789...
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>Port group FABRIC_A_PG created successfully.
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>Adding port 01E:4 to port group FABRIC_A_PG...
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>Port 01E:4 added successfully.
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>Adding port 02E:4 to port group FABRIC_A_PG...
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>Port 02E:4 added successfully.
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>Creating port group FABRIC_B_PG on array 000297123456789...
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>Port group FABRIC_B_PG created successfully.
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>Adding port 01F:4 to port group FABRIC_B_PG...
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a>Port 01F:4 added successfully.
-<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a>Adding port 02F:4 to port group FABRIC_B_PG...
-<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a>Port 02F:4 added successfully.
-<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a>Creating storage group &lt;hostname&gt;_SG on array 000297123456789...
-<a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a>Storage group &lt;hostname&gt;_SG created successfully.
-<a id="__codelineno-9-21" name="__codelineno-9-21" href="#__codelineno-9-21"></a>Creating masking view &lt;hostname&gt;_FABRIC_A_MV...
-<a id="__codelineno-9-22" name="__codelineno-9-22" href="#__codelineno-9-22"></a>Masking view &lt;hostname&gt;_FABRIC_A_MV created successfully.
-<a id="__codelineno-9-23" name="__codelineno-9-23" href="#__codelineno-9-23"></a>Creating masking view &lt;hostname&gt;_FABRIC_B_MV...
-<a id="__codelineno-9-24" name="__codelineno-9-24" href="#__codelineno-9-24"></a>Masking view &lt;hostname&gt;_FABRIC_B_MV created successfully.
-<a id="__codelineno-9-25" name="__codelineno-9-25" href="#__codelineno-9-25"></a>
-<a id="__codelineno-9-26" name="__codelineno-9-26" href="#__codelineno-9-26"></a>Masking View: &lt;hostname&gt;_FABRIC_A_MV
-<a id="__codelineno-9-27" name="__codelineno-9-27" href="#__codelineno-9-27"></a>  Storage Group: &lt;hostname&gt;_SG
-<a id="__codelineno-9-28" name="__codelineno-9-28" href="#__codelineno-9-28"></a>  Initiator Group: &lt;hostname&gt;_IG
-<a id="__codelineno-9-29" name="__codelineno-9-29" href="#__codelineno-9-29"></a>  Port Group: FABRIC_A_PG
-<a id="__codelineno-9-30" name="__codelineno-9-30" href="#__codelineno-9-30"></a>  Status: Active
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>SYMAPI_C_ARRAY_NOT_FOUND (M20101401401)</code></td>
-<td>Verify the SID is correct and the array is online with <code>symcfg list</code>.</td>
-</tr>
-<tr>
-<td><code>SYMAPI_C_INVALID_INPUT (M20101400001)</code></td>
-<td>Ensure WWN format is correct (10:00:xx:xx:xx:xx:xx:xx) and the HBA port exists on the host.</td>
-</tr>
-<tr>
-<td><code>SYMAPI_C_OBJECT_ALREADY_EXISTS (M20101401409)</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="cluster-access-cascaded-initiator-groups">Cluster Access (Cascaded Initiator Groups)<a class="headerlink" href="#cluster-access-cascaded-initiator-groups" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Create child initiator groups per node</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>symaccess<span class="w"> </span>create<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>-name<span class="w"> </span>rac01_IG<span class="w"> </span>-type<span class="w"> </span>initiator
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>symaccess<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>-name<span class="w"> </span>rac01_IG<span class="w"> </span>-type<span class="w"> </span>initiator<span class="w"> </span>add<span class="w"> </span>-wwn<span class="w"> </span>&lt;wwn_rac01_hba0&gt;
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>symaccess<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>-name<span class="w"> </span>rac01_IG<span class="w"> </span>-type<span class="w"> </span>initiator<span class="w"> </span>add<span class="w"> </span>-wwn<span class="w"> </span>&lt;wwn_rac01_hba1&gt;
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>symaccess<span class="w"> </span>create<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>-name<span class="w"> </span>rac02_IG<span class="w"> </span>-type<span class="w"> </span>initiator
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>symaccess<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>-name<span class="w"> </span>rac02_IG<span class="w"> </span>-type<span class="w"> </span>initiator<span class="w"> </span>add<span class="w"> </span>-wwn<span class="w"> </span>&lt;wwn_rac02_hba0&gt;
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>symaccess<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>-name<span class="w"> </span>rac02_IG<span class="w"> </span>-type<span class="w"> </span>initiator<span class="w"> </span>add<span class="w"> </span>-wwn<span class="w"> </span>&lt;wwn_rac02_hba1&gt;
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="c1"># Create parent (cascaded) initiator group</span>
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>symaccess<span class="w"> </span>create<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>-name<span class="w"> </span>ORACLE_RAC_IG<span class="w"> </span>-type<span class="w"> </span>initiator
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>symaccess<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>-name<span class="w"> </span>ORACLE_RAC_IG<span class="w"> </span>-type<span class="w"> </span>initiator<span class="w"> </span>add<span class="w"> </span>-ig<span class="w"> </span>rac01_IG
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>symaccess<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>-name<span class="w"> </span>ORACLE_RAC_IG<span class="w"> </span>-type<span class="w"> </span>initiator<span class="w"> </span>add<span class="w"> </span>-ig<span class="w"> </span>rac02_IG
-<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a>
-<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a><span class="c1"># Use parent IG in masking view — both nodes get access via the parent</span>
-<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a>symaccess<span class="w"> </span>create<span class="w"> </span>view<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>-name<span class="w"> </span>ORACLE_RAC_MV<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a><span class="w">  </span>-sg<span class="w"> </span>ORACLE_RAC_SG<span class="w"> </span>-ig<span class="w"> </span>ORACLE_RAC_IG<span class="w"> </span>-pg<span class="w"> </span>FABRIC_A_PG
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Creating initiator group rac01_IG...
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>Initiator group rac01_IG created successfully.
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>Adding WWN 50:00:14:40:5a:2c:d1:e0 to rac01_IG...
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>WWN 50:00:14:40:5a:2c:d1:e0 added to rac01_IG.
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>Adding WWN 50:00:14:40:5a:2c:d1:e1 to rac01_IG...
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>WWN 50:00:14:40:5a:2c:d1:e1 added to rac01_IG.
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>Creating initiator group rac02_IG...
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>Initiator group rac02_IG created successfully.
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>Adding WWN 50:00:14:40:5b:3d:e2:f0 to rac02_IG...
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>WWN 50:00:14:40:5b:3d:e2:f0 added to rac02_IG.
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>Adding WWN 50:00:14:40:5b:3d:e2:f1 to rac02_IG...
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>WWN 50:00:14:40:5b:3d:e2:f1 added to rac02_IG.
-<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>Creating initiator group ORACLE_RAC_IG...
-<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>Initiator group ORACLE_RAC_IG created successfully.
-<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a>Adding child IG rac01_IG to ORACLE_RAC_IG...
-<a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a>Child IG rac01_IG added to ORACLE_RAC_IG.
-<a id="__codelineno-11-17" name="__codelineno-11-17" href="#__codelineno-11-17"></a>Adding child IG rac02_IG to ORACLE_RAC_IG...
-<a id="__codelineno-11-18" name="__codelineno-11-18" href="#__codelineno-11-18"></a>Child IG rac02_IG added to ORACLE_RAC_IG.
-<a id="__codelineno-11-19" name="__codelineno-11-19" href="#__codelineno-11-19"></a>Creating masking view ORACLE_RAC_MV...
-<a id="__codelineno-11-20" name="__codelineno-11-20" href="#__codelineno-11-20"></a>Masking view ORACLE_RAC_MV created successfully.
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Initiator group rac01_IG already exists</code></td>
-<td><strong>Don't delete, remove, link, restore or force anything to clear this error.</strong> It may be in use. Find out what uses it, then follow the <a href="../../operations/procedures/#before-any-powermax-change">PowerMax safety steps</a>.</td>
-</tr>
-<tr>
-<td><code>Error: WWN 50:00:14:40:5a:2c:d1:e0 is already assigned to another initiator group</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-<tr>
-<td><code>Error: Masking view ORACLE_RAC_MV already exists</code></td>
-<td><strong>Don't delete, remove, link, restore or force anything to clear this error.</strong> It may be in use. Find out what uses it, then follow the <a href="../../operations/procedures/#before-any-powermax-change">PowerMax safety steps</a>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="auditing-lun-access">Auditing LUN Access<a class="headerlink" href="#auditing-lun-access" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># List all masking views</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>symaccess<span class="w"> </span>list<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>view
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># Show the full contents of a masking view (SG, IG, PG members)</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>symaccess<span class="w"> </span>show<span class="w"> </span>view<span class="w"> </span>&lt;view_name&gt;<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="c1"># Find which masking views a device is part of</span>
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>symdev<span class="w"> </span>show<span class="w"> </span>&lt;devname&gt;<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A<span class="w"> </span><span class="m">5</span><span class="w"> </span><span class="s2">"Masking View"</span>
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="c1"># Find which masking views a specific host WWN is in</span>
-<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>symaccess<span class="w"> </span>list<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>-type<span class="w"> </span>initiator<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>&lt;wwn&gt;
-<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a>symaccess<span class="w"> </span>show<span class="w"> </span>&lt;ig_name&gt;<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>-type<span class="w"> </span>initiator
-<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a>
-<a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a><span class="c1"># Check which hosts have logged in to each FA port</span>
-<a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a>symaccess<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>list<span class="w"> </span>logins<span class="w"> </span>-dirport<span class="w"> </span>&lt;dir&gt;:&lt;port&gt;
-<a id="__codelineno-12-16" name="__codelineno-12-16" href="#__codelineno-12-16"></a>
-<a id="__codelineno-12-17" name="__codelineno-12-17" href="#__codelineno-12-17"></a><span class="c1"># Full host-to-LUN access map (useful for access reviews)</span>
-<a id="__codelineno-12-18" name="__codelineno-12-18" href="#__codelineno-12-18"></a>symaccess<span class="w"> </span>list<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>view<span class="w"> </span>-v<span class="w"> </span>&gt;<span class="w"> </span>/tmp/masking_view_audit_<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.txt
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Symmetrix ID: 000297900001
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>Masking View Name                                    SymmID
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>---------------------------------------------------  ----------
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>PROD_DB_MV_01                                        000297900001
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>PROD_DB_MV_02                                        000297900001
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>PROD_APP_MV_03                                       000297900001
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>DEV_TEST_MV_04                                       000297900001
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>...
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>Masking View Name: PROD_DB_MV_01
-<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>Storage Group Name: PROD_DB_SG_01
-<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>  Device                                 Cap(MB)  Attr
-<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a>  ---------------------------------------------------
-<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a>  0ABC                                   102400   RW
-<a id="__codelineno-13-16" name="__codelineno-13-16" href="#__codelineno-13-16"></a>  0ABD                                   102400   RW
-<a id="__codelineno-13-17" name="__codelineno-13-17" href="#__codelineno-13-17"></a>  0ABE                                   102400   RW
-<a id="__codelineno-13-18" name="__codelineno-13-18" href="#__codelineno-13-18"></a>
-<a id="__codelineno-13-19" name="__codelineno-13-19" href="#__codelineno-13-19"></a>Initiator Group Name: PROD_DB_IG_01
-<a id="__codelineno-13-20" name="__codelineno-13-20" href="#__codelineno-13-20"></a>  Initiator                              On Fa  Flags
-<a id="__codelineno-13-21" name="__codelineno-13-21" href="#__codelineno-13-21"></a>  ---------------------------------------------------
-<a id="__codelineno-13-22" name="__codelineno-13-22" href="#__codelineno-13-22"></a>  50:00:14:40:5a:2b:c1:01               FA-7E:0  (default)
-<a id="__codelineno-13-23" name="__codelineno-13-23" href="#__codelineno-13-23"></a>  50:00:14:40:5a:2b:c1:02               FA-7E:1  (default)
-<a id="__codelineno-13-24" name="__codelineno-13-24" href="#__codelineno-13-24"></a>
-<a id="__codelineno-13-25" name="__codelineno-13-25" href="#__codelineno-13-25"></a>Port Group Name: PROD_DB_PG_01
-<a id="__codelineno-13-26" name="__codelineno-13-26" href="#__codelineno-13-26"></a>  Director:Port                          Type  Flags
-<a id="__codelineno-13-27" name="__codelineno-13-27" href="#__codelineno-13-27"></a>  ---------------------------------------------------
-<a id="__codelineno-13-28" name="__codelineno-13-28" href="#__codelineno-13-28"></a>  FA-7E:0                                FA    (default)
-<a id="__codelineno-13-29" name="__codelineno-13-29" href="#__codelineno-13-29"></a>  FA-7E:1                                FA    (default)
-<a id="__codelineno-13-30" name="__codelineno-13-30" href="#__codelineno-13-30"></a>
-<a id="__codelineno-13-31" name="__codelineno-13-31" href="#__codelineno-13-31"></a>Masking View: PROD_DB_MV_01
-<a id="__codelineno-13-32" name="__codelineno-13-32" href="#__codelineno-13-32"></a>  Device 0ABC
-<a id="__codelineno-13-33" name="__codelineno-13-33" href="#__codelineno-13-33"></a>    Masking View                         LUN
-<a id="__codelineno-13-34" name="__codelineno-13-34" href="#__codelineno-13-34"></a>    ---------------------------------------------------
-<a id="__codelineno-13-35" name="__codelineno-13-35" href="#__codelineno-13-35"></a>    PROD_DB_MV_01                        0
-<a id="__codelineno-13-36" name="__codelineno-13-36" href="#__codelineno-13-36"></a>
-<a id="__codelineno-13-37" name="__codelineno-13-37" href="#__codelineno-13-37"></a>Initiator: 50:00:14:40:5a:2b:c1:01
-<a id="__codelineno-13-38" name="__codelineno-13-38" href="#__codelineno-13-38"></a>  Masking View Name                      SymmID
-<a id="__codelineno-13-39" name="__codelineno-13-39" href="#__codelineno-13-39"></a>  ---------------------------------------------------
-<a id="__codelineno-13-40" name="__codelineno-13-40" href="#__codelineno-13-40"></a>  PROD_DB_MV_01                          000297900001
-<a id="__codelineno-13-41" name="__codelineno-13-41" href="#__codelineno-13-41"></a>  PROD_APP_MV_03                         000297900001
-<a id="__codelineno-13-42" name="__codelineno-13-42" href="#__codelineno-13-42"></a>
-<a id="__codelineno-13-43" name="__codelineno-13-43" href="#__codelineno-13-43"></a>Initiator Group: PROD_DB_IG_01
-<a id="__codelineno-13-44" name="__codelineno-13-44" href="#__codelineno-13-44"></a>  Initiator                              On Fa  Flags
-<a id="__codelineno-13-45" name="__codelineno-13-45" href="#__codelineno-13-45"></a>  ---------------------------------------------------
-<a id="__codelineno-13-46" name="__codelineno-13-46" href="#__codelineno-13-46"></a>  50:00:14:40:5a:2b:c1:01               FA-7E:0  (default)
-<a id="__codelineno-13-47" name="__codelineno-13-47" href="#__codelineno-13-47"></a>  50:00:14:40:5a:2b:c1:02               FA-7E:1  (default)
-<a id="__codelineno-13-48" name="__codelineno-13-48" href="#__codelineno-13-48"></a>
-<a id="__codelineno-13-49" name="__codelineno-13-49" href="#__codelineno-13-49"></a>FA-7E:0 Logins
-<a id="__codelineno-13-50" name="__codelineno-13-50" href="#__codelineno-13-50"></a>  Initiator                              Login Time           Logout Time
-<a id="__codelineno-13-51" name="__codelineno-13-51" href="#__codelineno-13-51"></a>  ---------------------------------------------------
-<a id="__codelineno-13-52" name="__codelineno-13-52" href="#__codelineno-13-52"></a>  50:00:14:40:5a:2b:c1:01               2024-01-15 09:23:45  2024-01-15 17:30:12
-<a id="__codelineno-13-53" name="__codelineno-13-53" href="#__codelineno-13-53"></a>  50:00:14:40:5a:2b:c1:02               2024-01-15 09:25:10  (still logged in)
-<a id="__codelineno-13-54" name="__codelineno-13-54" href="#__codelineno-13-54"></a>
-<a id="__codelineno-13-55" name="__codelineno-13-55" href="#__codelineno-13-55"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>SYMCLI_ERROR_DB (191): Could not open the database file</code></td>
-<td>Ensure Symmetrix Metadata Server (SMD) is running and accessible with <code>sudo service emc-smd status</code>.</td>
-</tr>
-<tr>
-<td><code>Error: Masking View '&lt;view_name&gt;' not found</code></td>
-<td>Verify the masking view name spelling and that you are querying the correct SID with <code>symcfg list -sid &lt;SID&gt;</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="removing-access">Removing Access<a class="headerlink" href="#removing-access" title="Permanent link">&para;</a></h3>
-<div class="admonition danger">
-<p class="admonition-title">PowerMax command removed</p>
-<p>It could delete, overwrite or wipe data, or stop a host from reaching its storage. <strong>Use
-the <a href="../../operations/procedures/#before-any-powermax-change">PowerMax safety steps</a>
-and Dell's guide for your version</strong> instead.</p>
-</div>
-<h2 id="access-control-reviews">Access Control Reviews<a class="headerlink" href="#access-control-reviews" title="Permanent link">&para;</a></h2>
-<p>Periodic access reviews should validate that masking views reflect current host connectivity and that no stale or unauthorized access grants exist.</p>
-<h3 id="access-review-checklist">Access Review Checklist<a class="headerlink" href="#access-review-checklist" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># 1. List all initiator groups and confirm each has a known owner</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>symaccess<span class="w"> </span>list<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>-type<span class="w"> </span>initiator<span class="w"> </span>-v
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c1"># 2. For each IG, verify all WWNs are currently active host HBAs</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="c1">#    (cross-reference with SAN fabric zone membership)</span>
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>symaccess<span class="w"> </span>show<span class="w"> </span>&lt;ig_name&gt;<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>-type<span class="w"> </span>initiator
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="c1"># 3. List all masking views and confirm each references a live host</span>
-<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a>symaccess<span class="w"> </span>list<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>view
-<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a>
-<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a><span class="c1"># 4. Identify any initiator groups with no current host logins</span>
-<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a>symaccess<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>list<span class="w"> </span>logins<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-u<span class="w">  </span><span class="c1"># compare to all IGs</span>
-<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a>
-<a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a><span class="c1"># 5. List devices not in any masking view (unassigned/orphaned)</span>
-<a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a>symdev<span class="w"> </span>list<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>-unassigned
-<a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a>
-<a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a><span class="c1"># 6. List masking views associated with decommissioned hostnames</span>
-<a id="__codelineno-14-18" name="__codelineno-14-18" href="#__codelineno-14-18"></a>symaccess<span class="w"> </span>list<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>view<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s2">"old|decom|unused|retired"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>Symmetrix ID: 000297123456789
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>                                Initiator Group Names
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>PROD-ESXi-IG-01
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>PROD-ESXi-IG-02
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>PROD-DB-IG-03
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>LEGACY-APP-IG-04
-<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>TEST-IG-05
-<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>
-<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a>Initiator Group PROD-ESXi-IG-01
-<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a>  Symmetrix ID: 000297123456789
-<a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a>  Type: Fibre
-<a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a>  Num of PDs: 2
-<a id="__codelineno-15-15" name="__codelineno-15-15" href="#__codelineno-15-15"></a>  PD Names: esx01-hba0, esx01-hba1
-<a id="__codelineno-15-16" name="__codelineno-15-16" href="#__codelineno-15-16"></a>  WWN: 50:00:14:40:5a:2b:c1:01, 50:00:14:40:5a:2b:c1:02
-<a id="__codelineno-15-17" name="__codelineno-15-17" href="#__codelineno-15-17"></a>
-<a id="__codelineno-15-18" name="__codelineno-15-18" href="#__codelineno-15-18"></a>                                Masking View Names
-<a id="__codelineno-15-19" name="__codelineno-15-19" href="#__codelineno-15-19"></a>
-<a id="__codelineno-15-20" name="__codelineno-15-20" href="#__codelineno-15-20"></a>PROD-ESXi-MV-01
-<a id="__codelineno-15-21" name="__codelineno-15-21" href="#__codelineno-15-21"></a>PROD-ESXi-MV-02
-<a id="__codelineno-15-22" name="__codelineno-15-22" href="#__codelineno-15-22"></a>PROD-DB-MV-03
-<a id="__codelineno-15-23" name="__codelineno-15-23" href="#__codelineno-15-23"></a>LEGACY-APP-MV-04
-<a id="__codelineno-15-24" name="__codelineno-15-24" href="#__codelineno-15-24"></a>
-<a id="__codelineno-15-25" name="__codelineno-15-25" href="#__codelineno-15-25"></a>Symmetrix ID: 000297123456789
-<a id="__codelineno-15-26" name="__codelineno-15-26" href="#__codelineno-15-26"></a>Last Login: 2024-01-15 09:47:23
-<a id="__codelineno-15-27" name="__codelineno-15-27" href="#__codelineno-15-27"></a>  PROD-ESXi-IG-01: esx01.prod.local
-<a id="__codelineno-15-28" name="__codelineno-15-28" href="#__codelineno-15-28"></a>  PROD-DB-IG-03: dbsrv02.prod.local
-<a id="__codelineno-15-29" name="__codelineno-15-29" href="#__codelineno-15-29"></a>  TEST-IG-05: testhost.lab.local
-<a id="__codelineno-15-30" name="__codelineno-15-30" href="#__codelineno-15-30"></a>
-<a id="__codelineno-15-31" name="__codelineno-15-31" href="#__codelineno-15-31"></a>                                Unassigned Devices
-<a id="__codelineno-15-32" name="__codelineno-15-32" href="#__codelineno-15-32"></a>
-<a id="__codelineno-15-33" name="__codelineno-15-33" href="#__codelineno-15-33"></a>Dev 0ABC (RAID-5, 500GB)
-<a id="__codelineno-15-34" name="__codelineno-15-34" href="#__codelineno-15-34"></a>Dev 0DEF (RAID-1, 250GB)
-<a id="__codelineno-15-35" name="__codelineno-15-35" href="#__codelineno-15-35"></a>
-<a id="__codelineno-15-36" name="__codelineno-15-36" href="#__codelineno-15-36"></a>LEGACY-APP-MV-04
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>SYMCLI_C_ARRAY_CONNECTIVITY_ERROR: Cannot connect to Symmetrix array</code></td>
-<td>Verify the Symmetrix ID is correct and the management port is reachable with <code>ping</code> and <code>telnet &lt;array_ip&gt; 5988</code>.</td>
-</tr>
-<tr>
-<td><code>SYMCLI_C_INVALID_INITIATOR_GROUP: Initiator group &lt;ig_name&gt; not found</code></td>
-<td>Confirm the initiator group name spelling and that it exists on this array using <code>symaccess list -sid &lt;SID&gt; -type initiator</code>.</td>
-</tr>
-<tr>
-<td><code>SYMCLI_C_INSUFFICIENT_PRIVILEGES: User does not have permission to execute this command</code></td>
-<td>Check your roles with <code>symauth -sid &lt;SID&gt; list -users</code> and ask the security admin for the role the command needs.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="quarterly-access-review-export">Quarterly Access Review Export<a class="headerlink" href="#quarterly-access-review-export" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># Full access map export for security review</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="o">{</span>
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"=== Masking Views ==="</span>
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="w">  </span>symaccess<span class="w"> </span>list<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>view<span class="w"> </span>-v
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"=== Initiator Groups ==="</span>
-<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a><span class="w">  </span>symaccess<span class="w"> </span>list<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>-type<span class="w"> </span>initiator<span class="w"> </span>-v
-<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>
-<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"=== Port Groups ==="</span>
-<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a><span class="w">  </span>symaccess<span class="w"> </span>list<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>-type<span class="w"> </span>port<span class="w"> </span>-v
-<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a>
-<a id="__codelineno-16-12" name="__codelineno-16-12" href="#__codelineno-16-12"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"=== Current Host Logins ==="</span>
-<a id="__codelineno-16-13" name="__codelineno-16-13" href="#__codelineno-16-13"></a><span class="w">  </span><span class="k">for</span><span class="w"> </span>dir<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="k">$(</span>symcfg<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>list<span class="w"> </span>-dir<span class="w"> </span>all<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'NR&gt;2{print $1}'</span><span class="k">)</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-16-14" name="__codelineno-16-14" href="#__codelineno-16-14"></a><span class="w">    </span>symaccess<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>list<span class="w"> </span>logins<span class="w"> </span>-dirport<span class="w"> </span><span class="s2">"</span><span class="nv">$dir</span><span class="s2">"</span>:0<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-16-15" name="__codelineno-16-15" href="#__codelineno-16-15"></a><span class="w">  </span><span class="k">done</span>
-<a id="__codelineno-16-16" name="__codelineno-16-16" href="#__codelineno-16-16"></a><span class="o">}</span><span class="w"> </span>&gt;<span class="w"> </span>/tmp/powermax_access_review_<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.txt
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>=== Masking Views ===
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>Symmetrix ID: 000297900001
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>                                       Initiator
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>                                       --------- 
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>View Name                              Groups    Port Groups   Host LUNs
-<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>---------                              ------    -----------   ---------
-<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a>PROD_ESX_CLUSTER_01                    2         3             24
-<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a>PROD_DB_SERVERS                        1         2             16
-<a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a>DEV_WORKSTATION_VIEW                   1         1             8
-<a id="__codelineno-17-11" name="__codelineno-17-11" href="#__codelineno-17-11"></a>DR_REPLICATION_PATH                    3         4             32
-<a id="__codelineno-17-12" name="__codelineno-17-12" href="#__codelineno-17-12"></a>
-<a id="__codelineno-17-13" name="__codelineno-17-13" href="#__codelineno-17-13"></a>=== Initiator Groups ===
-<a id="__codelineno-17-14" name="__codelineno-17-14" href="#__codelineno-17-14"></a>Symmetrix ID: 000297900001
-<a id="__codelineno-17-15" name="__codelineno-17-15" href="#__codelineno-17-15"></a>
-<a id="__codelineno-17-16" name="__codelineno-17-16" href="#__codelineno-17-16"></a>                                       Fibre
-<a id="__codelineno-17-17" name="__codelineno-17-17" href="#__codelineno-17-17"></a>                                       -----
-<a id="__codelineno-17-18" name="__codelineno-17-18" href="#__codelineno-17-18"></a>Initiator Group Name                   Members   
-<a id="__codelineno-17-19" name="__codelineno-17-19" href="#__codelineno-17-19"></a>-----------                            -------   
-<a id="__codelineno-17-20" name="__codelineno-17-20" href="#__codelineno-17-20"></a>ESX_CLUSTER_INITIATORS                 4
-<a id="__codelineno-17-21" name="__codelineno-17-21" href="#__codelineno-17-21"></a>DB_SERVER_WWNS                         2
-<a id="__codelineno-17-22" name="__codelineno-17-22" href="#__codelineno-17-22"></a>WORKSTATION_PORTS                      1
-<a id="__codelineno-17-23" name="__codelineno-17-23" href="#__codelineno-17-23"></a>
-<a id="__codelineno-17-24" name="__codelineno-17-24" href="#__codelineno-17-24"></a>=== Port Groups ===
-<a id="__codelineno-17-25" name="__codelineno-17-25" href="#__codelineno-17-25"></a>Symmetrix ID: 000297900001
-<a id="__codelineno-17-26" name="__codelineno-17-26" href="#__codelineno-17-26"></a>
-<a id="__codelineno-17-27" name="__codelineno-17-27" href="#__codelineno-17-27"></a>                                       Fibre
-<a id="__codelineno-17-28" name="__codelineno-17-28" href="#__codelineno-17-28"></a>                                       -----
-<a id="__codelineno-17-29" name="__codelineno-17-29" href="#__codelineno-17-29"></a>Port Group Name                        Members   
-<a id="__codelineno-17-30" name="__codelineno-17-30" href="#__codelineno-17-30"></a>-----------                            -------   
-<a id="__codelineno-17-31" name="__codelineno-17-31" href="#__codelineno-17-31"></a>FA_PORTS_0_1_2_3                       4
-<a id="__codelineno-17-32" name="__codelineno-17-32" href="#__codelineno-17-32"></a>FA_PORTS_4_5                           2
-<a id="__codelineno-17-33" name="__codelineno-17-33" href="#__codelineno-17-33"></a>RP_PORTS_6_7                           2
-<a id="__codelineno-17-34" name="__codelineno-17-34" href="#__codelineno-17-34"></a>
-<a id="__codelineno-17-35" name="__codelineno-17-35" href="#__codelineno-17-35"></a>=== Current Host Logins ===
-<a id="__codelineno-17-36" name="__codelineno-17-36" href="#__codelineno-17-36"></a>Director 0:  No active logins
-<a id="__codelineno-17-37" name="__codelineno-17-37" href="#__codelineno-17-37"></a>Director 1:  No active logins
-<a id="__codelineno-17-38" name="__codelineno-17-38" href="#__codelineno-17-38"></a>Director 2:  No active logins
-<a id="__codelineno-17-39" name="__codelineno-17-39" href="#__codelineno-17-39"></a>Director 3:  No active logins
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>symaccess: Command not found</code></td>
-<td>Ensure the PowerMax CLI tools are installed and the PATH includes the Symmetrix bin directory (typically <code>/opt/emc/SYMCLI/bin</code>).</td>
-</tr>
-<tr>
-<td><code>Error: Invalid SID &lt;SID&gt;</code></td>
-<td>Replace <code>&lt;SID&gt;</code> with an actual Symmetrix ID (e.g., <code>000297900001</code>) or verify the array is reachable via <code>symcfg list</code>.</td>
-</tr>
-<tr>
-<td><code>Permission denied</code></td>
-<td>Run the command with appropriate credentials or sudo; the user must have read access to the Symmetrix configuration files in <code>/var/symapi/db</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h2 id="service-account-management">Service Account Management<a class="headerlink" href="#service-account-management" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Account</th>
-<th>Purpose</th>
-<th>Minimum Required Role</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>svc-powermax-veeam</code></td>
-<td>Veeam backup integration</td>
-<td>StorageAdmin</td>
-<td>Scoped to specific SIDs</td>
-</tr>
-<tr>
-<td><code>svc-powermax-netbackup</code></td>
-<td>NetBackup SYMCLI calls</td>
-<td>StorageAdmin</td>
-<td>OS-level SYMCLI account on NBU media server</td>
-</tr>
-<tr>
-<td><code>svc-powermax-cloudiq</code></td>
-<td>CloudIQ telemetry</td>
-<td>Monitor</td>
-<td>Read-only; outbound HTTPS only</td>
-</tr>
-<tr>
-<td><code>svc-powermax-ansible</code></td>
-<td>Ansible playbook automation</td>
-<td>StorageAdmin</td>
-<td>Store credential in Ansible Vault</td>
-</tr>
-<tr>
-<td><code>svc-powermax-monitoring</code></td>
-<td>Zabbix/Prometheus metrics</td>
-<td>Monitor</td>
-<td>Read-only API account</td>
-</tr>
-<tr>
-<td><code>svc-powermax-cmdb</code></td>
-<td>CMDB discovery</td>
-<td>Monitor</td>
-<td>Read-only; schedule off-peak</td>
-</tr>
-</tbody>
-</table>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Rotate all service account passwords on a 6-month schedule minimum.</li>
-<li>Use Ansible Vault, HashiCorp Vault, or CyberArk to store service account credentials — never in plain text in scripts or config files.</li>
-<li>Audit service account last-login dates quarterly; disable accounts not used in 90 days.</li>
+<li><code>symauth -sid &lt;SymmID&gt; list -users -by_user</code> matches the people who should have access</li>
+<li>Masking views contain only the initiators that should see each storage group</li>
 </ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -10062,7 +9135,7 @@ and Dell's guide for your version</strong> instead.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 22:55:57 UTC"><span class="timeago" datetime="2026-12-02T22:55:57+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 22:55:57 UTC">2026-12-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 07:16:32 UTC"><span class="timeago" datetime="2026-12-09T07:16:32+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 07:16:32 UTC">2026-12-09</span>
   </span>
 
     

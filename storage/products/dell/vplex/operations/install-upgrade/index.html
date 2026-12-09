@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Install & Upgrade reference covering GeoSynchrony Version Matrix, Upgrade Paths, Hardware Lifecycle, EOL Tracking.">
+        <meta name="description" content="Dell VPLEX install and upgrade: GeoSynchrony support status from the 6.2 SP2 P1 release notes, NDU with ndu pre-check and ndu start, and the VPLEX Witness change for 6.2.2 P1.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell VPLEX — Install &amp; Upgrade", "url": "https://chrisanastasiadis.com/storage/products/dell/vplex/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Install & Upgrade reference covering GeoSynchrony Version Matrix, Upgrade Paths, Hardware Lifecycle, EOL Tracking.", "dateModified": "2026-12-01", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell VPLEX — Install &amp; Upgrade", "url": "https://chrisanastasiadis.com/storage/products/dell/vplex/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Dell VPLEX install and upgrade: GeoSynchrony support status from the 6.2 SP2 P1 release notes, NDU with ndu pre-check and ndu start, and the VPLEX Witness change for 6.2.2 P1.", "dateModified": "2026-12-09", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Dell VPLEX — Install &amp; Upgrade - Chris KB" />
-<meta property="og:description" content="Install & Upgrade reference covering GeoSynchrony Version Matrix, Upgrade Paths, Hardware Lifecycle, EOL Tracking." />
+<meta property="og:description" content="Dell VPLEX install and upgrade: GeoSynchrony support status from the 6.2 SP2 P1 release notes, NDU with ndu pre-check and ndu start, and the VPLEX Witness change for 6.2.2 P1." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/vplex/operations/install-upgrade.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/vplex/operations/install-upgrade/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Dell VPLEX — Install &amp; Upgrade - Chris KB" />
-<meta property="twitter:description" content="Install & Upgrade reference covering GeoSynchrony Version Matrix, Upgrade Paths, Hardware Lifecycle, EOL Tracking." />
+<meta property="twitter:description" content="Dell VPLEX install and upgrade: GeoSynchrony support status from the 6.2 SP2 P1 release notes, NDU with ndu pre-check and ndu start, and the VPLEX Witness change for 6.2.2 P1." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/vplex/operations/install-upgrade.png" />
 </head>
   
@@ -3266,10 +3266,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#geosynchrony-version-matrix" class="md-nav__link">
+  <a href="#geosynchrony-support-status" class="md-nav__link">
     <span class="md-ellipsis">
       
-        GeoSynchrony Version Matrix
+        GeoSynchrony Support Status
       
     </span>
   </a>
@@ -3277,10 +3277,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#upgrade-paths" class="md-nav__link">
+  <a href="#new-installations" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Upgrade Paths
+        New Installations
       
     </span>
   </a>
@@ -3288,10 +3288,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#hardware-lifecycle" class="md-nav__link">
+  <a href="#non-disruptive-upgrade-ndu" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Hardware Lifecycle
+        Non-Disruptive Upgrade (NDU)
       
     </span>
   </a>
@@ -3299,10 +3299,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#eol-tracking" class="md-nav__link">
+  <a href="#upgrading-to-622-p1" class="md-nav__link">
     <span class="md-ellipsis">
       
-        EOL Tracking
+        Upgrading to 6.2.2 P1
       
     </span>
   </a>
@@ -9098,126 +9098,85 @@
 
 <h1 id="dell-vplex-install-upgrade">Dell VPLEX — Install &amp; Upgrade<a class="headerlink" href="#dell-vplex-install-upgrade" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Install & Upgrade reference covering GeoSynchrony Version Matrix, Upgrade Paths, Hardware Lifecycle, EOL Tracking.
+Installing and upgrading Dell VPLEX GeoSynchrony: which versions are still supported according to Dell's 6.2 SP2 Patch 1 release notes (6.2.2.1.0.40, July 2026), and how non-disruptive upgrades (NDU) work with ndu pre-check and ndu start, following Dell's SolVe procedures.
 
 *Applies to: VPLEX*
 </div>
+
 <p><img alt="Dell VPLEX — Install &amp; Upgrade" src="../../../../../../assets/storage-dell-vplex-operations-install-upgrade.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
-</ul>
-<hr />
-<h2 id="geosynchrony-version-matrix">GeoSynchrony Version Matrix<a class="headerlink" href="#geosynchrony-version-matrix" title="Permanent link">&para;</a></h2>
-<p>VPLEX runs the GeoSynchrony software stack. Dell publishes end-of-support dates for each GeoSynchrony release. Running an unsupported version means no security patches, no bug fixes, and no Dell support for software issues.</p>
+<p>Facts come from Dell's <strong>VPLEX GeoSynchrony 6.2 SP2 Patch 1 Release Notes</strong> (Rev. A00, July 2026) and the
+<strong>VPLEX GeoSynchrony 6.2 SP2 CLI Reference Guide</strong> (6.2.2, Rev. A00, April 2026). Installation and upgrades follow
+the procedures Dell generates in <strong>SolVe Desktop / SolVe Online</strong>; this page doesn't replace them.</p>
+<h2 id="geosynchrony-support-status">GeoSynchrony Support Status<a class="headerlink" href="#geosynchrony-support-status" title="Permanent link">&para;</a></h2>
+<p>From the 6.2 SP2 P1 release notes (<a href="https://www.dell.com/support">Dell Support</a>):</p>
 <table>
 <thead>
 <tr>
-<th>GeoSynchrony Version</th>
-<th>Release</th>
-<th>End of Primary Support</th>
-<th>Notes</th>
+<th>Version</th>
+<th>Status in the release notes</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>6.2.x</td>
-<td>2023–2024</td>
-<td>TBA</td>
-<td>Current recommended release</td>
+<td>6.2 SP2 Patch 1 (6.2.2.1.0.40)</td>
+<td>Current release (July 2026)</td>
 </tr>
 <tr>
-<td>6.1.x</td>
-<td>2022–2023</td>
-<td>TBA</td>
-<td>Supported; upgrade to 6.2.x recommended</td>
+<td>6.2 SP1</td>
+<td>End of service support (EOSS) on July 31, 2029</td>
 </tr>
 <tr>
-<td>6.0.x</td>
-<td>2021–2022</td>
-<td>2024</td>
-<td>Near end-of-support; plan upgrade</td>
+<td>6.2 Patch 7</td>
+<td>EOSS on July 31, 2025</td>
 </tr>
 <tr>
-<td>5.5.x</td>
-<td>2019–2021</td>
-<td>2023</td>
-<td>End of primary support; no further patches</td>
+<td>6.2 P0 to P7</td>
+<td>End of service life (EOSL)</td>
 </tr>
 <tr>
-<td>5.4.x and below</td>
-<td>Pre-2019</td>
-<td>Expired</td>
-<td>Must upgrade immediately</td>
+<td>5.5.x, 6.0.x, 6.1.x</td>
+<td>EOSL</td>
 </tr>
 </tbody>
 </table>
-<p>Check the current GeoSynchrony version: <code>ll /version/</code> in <code>vplexcli</code>.</p>
-<h2 id="upgrade-paths">Upgrade Paths<a class="headerlink" href="#upgrade-paths" title="Permanent link">&para;</a></h2>
-<p>GeoSynchrony upgrades follow a one-version-at-a-time path for major version jumps. Patch releases (6.1.x to 6.1.y) can typically be applied directly. Consult the Dell VPLEX Upgrade Guide for your specific version pair before beginning.</p>
-<p><strong>Pre-upgrade checklist:</strong></p>
-<ol>
-<li>Confirm the target GeoSynchrony release notes and verify compatibility with backend array firmware versions, VMware vSphere versions, and host OS multipath driver versions.</li>
-<li>Verify that a valid Witness is configured and reachable from both Metro clusters.</li>
-<li>Confirm all distributed devices are in a healthy sync state: <code>ll /distributed-storage/distributed-devices/*/health-indications/</code></li>
-<li>Confirm all consistency groups are healthy.</li>
-<li>Take a VMS VM snapshot before beginning.</li>
-</ol>
-<p><strong>Upgrade procedure (per cluster):</strong></p>
-<ol>
-<li>Download the GeoSynchrony upgrade bundle from <a href="https://www.dell.com/support">https://www.dell.com/support</a> and verify the checksum.</li>
-<li>Upload the bundle to the VMS.</li>
-<li>Upgrade one director at a time per engine using the rolling upgrade procedure in the VPLEX Upgrade Guide. Verify director health before proceeding to the next.</li>
-<li>After all directors in a cluster are upgraded, confirm distributed device sync state and host connectivity.</li>
-<li>Upgrade the VMS management software after all directors reach the new code level.</li>
-<li>For Metro deployments, upgrade one cluster at a time; verify cross-cluster operation before upgrading the second cluster.</li>
-<li>Post-upgrade: run <code>health-check --full</code> and validate all distributed devices show healthy status.</li>
-</ol>
-<p><img alt="Upgrade Paths diagram: Upgrade director-1-1-A Verify health-state: ok, Upgrade director-1-1-B Verify health-state: ok" src="kroki-generated-e968e954-c9f2-32b3-8832-1a6c51aa9ac9.svg" /></p>
-<h2 id="hardware-lifecycle">Hardware Lifecycle<a class="headerlink" href="#hardware-lifecycle" title="Permanent link">&para;</a></h2>
-<p>VPLEX hardware generations have fixed EOL dates. Key hardware end-of-sale and end-of-support milestones:</p>
-<table>
-<thead>
-<tr>
-<th>Platform</th>
-<th>Status</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>VPLEX VS2 (current director hardware)</td>
-<td>Active</td>
-<td>Supported under current ProSupport contracts</td>
-</tr>
-<tr>
-<td>VPLEX GS400/GS200 (earlier directors)</td>
-<td>End-of-sale</td>
-<td>Support continuation per contract; check Dell EOL notices</td>
-</tr>
-</tbody>
-</table>
-<p>For hardware EOL, replacement options are:</p>
+<p>Dell recommends upgrading to the latest target code or the latest supported version. Check the current target code on
+Dell's support site before you plan.</p>
+<h2 id="new-installations">New Installations<a class="headerlink" href="#new-installations" title="Permanent link">&para;</a></h2>
+<p>The release notes list the documents to use, in order: the GeoSynchrony 6.2.2.1 release notes, the CLI guide, and the
+product guide, together with the <strong>Installing a VPLEX in a Customer Rack</strong> and configuration procedures in SolVe
+Online. Initial setup uses the EZ-Setup wizard; see <a href="../../deploy/">Deploy</a>.</p>
+<h2 id="non-disruptive-upgrade-ndu">Non-Disruptive Upgrade (NDU)<a class="headerlink" href="#non-disruptive-upgrade-ndu" title="Permanent link">&para;</a></h2>
+<p>From the CLI guide:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>VPlexcli:/&gt; health-check
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>VPlexcli:/&gt; ndu pre-check
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>VPlexcli:/&gt; ndu status
+</code></pre></div>
 <ul>
-<li><strong>VPLEX hardware refresh</strong>: replace directors with current-generation hardware; software configuration is preserved.</li>
-<li><strong>Migration to alternative platform</strong>: for environments where VPLEX functionality is replaced by storage-array-native replication (e.g., PowerStore Metro Node), contact the Dell account team for a migration assessment.</li>
+<li><code>ndu pre-check</code> checks that the upgrade path is supported, the configuration supports NDU, and clusters and volumes
+  are healthy. <strong>It must run within 24 hours before the NDU starts.</strong></li>
+<li>Fix <strong>every</strong> issue the pre-check reports before <code>ndu start</code>. <code>ndu start</code> has options to skip pre-checks; use them
+  only when you fully understand the problem, because skipping checks risks data unavailability.</li>
+<li>Dell recommends upgrading with the procedure from SolVe Desktop, which gives the exact <code>ndu start</code> command for your
+  system.</li>
+<li><code>ndu status</code> shows progress.</li>
 </ul>
-<h2 id="eol-tracking">EOL Tracking<a class="headerlink" href="#eol-tracking" title="Permanent link">&para;</a></h2>
+<h2 id="upgrading-to-622-p1">Upgrading to 6.2.2 P1<a class="headerlink" href="#upgrading-to-622-p1" title="Permanent link">&para;</a></h2>
+<p>The release notes say:</p>
 <ul>
-<li>Subscribe to Dell product notifications for VPLEX at <a href="https://www.dell.com/support">https://www.dell.com/support</a> to receive EOL announcements.</li>
-<li>Review the Dell Support Product EOL page quarterly.</li>
-<li>Maintain a lifecycle register for each VPLEX cluster recording: GeoSynchrony version, director hardware model, ProSupport contract expiry, and planned upgrade/refresh date.</li>
-<li>Coordinate VPLEX lifecycle events with backend array and host OS refresh cycles to avoid compatibility gaps.</li>
+<li>After the NDU to 6.2.2 P1, follow <strong>KBA 000225190</strong>: it runs a script that fixes Cluster Witness configuration
+  issues, updates the platform health check, and installs support tools.</li>
+<li><strong>VPLEX Witness</strong> can't be upgraded from SLES 11 to SLES 15. Unconfigure it before the upgrade, then reconfigure it
+  with the SLES 15 based OVA (<code>cws-server-6.2.2.1.0.40.ova</code>, or the VHD). Configuring Witness needs help from Dell
+  support.</li>
+<li>Cluster Witness must be in a third failure domain, with power and network separate from both clusters.</li>
 </ul>
-<hr />
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li><code>version -a</code> shows the new version on every component</li>
+<li><code>health-check</code> shows no errors and <code>cluster status</code> shows <strong>ok</strong> at every cluster</li>
+<li>For a Metro, <code>ll /cluster-witness</code> shows Witness working again</li>
+<li>Hosts have all their paths</li>
 </ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -9248,7 +9207,7 @@ Install & Upgrade reference covering GeoSynchrony Version Matrix, Upgrade Paths,
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 07:16:32 UTC"><span class="timeago" datetime="2026-12-09T07:16:32+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 07:16:32 UTC">2026-12-09</span>
   </span>
 
     

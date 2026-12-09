@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Dell PowerMax deployment: what Dell installs, then Solutions Enabler discovery and provisioning with storage groups, initiator groups, port groups and masking views, from Dell's SE 10.5 guide.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Index - Chris KB</title>
+        <title>Dell PowerMax — Initial Deployment - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Index", "url": "https://chrisanastasiadis.com/storage/products/dell/powermax/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-02", "datePublished": "2026-06-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell PowerMax — Initial Deployment", "url": "https://chrisanastasiadis.com/storage/products/dell/powermax/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Dell PowerMax deployment: what Dell installs, then Solutions Enabler discovery and provisioning with storage groups, initiator groups, port groups and masking views, from Dell's SE 10.5 guide.", "dateModified": "2026-12-09", "datePublished": "2026-06-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Index - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:title" content="Dell PowerMax — Initial Deployment - Chris KB" />
+<meta property="og:description" content="Dell PowerMax deployment: what Dell installs, then Solutions Enabler discovery and provisioning with storage groups, initiator groups, port groups and masking views, from Dell's SE 10.5 guide." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/powermax/deploy/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/powermax/deploy/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Index - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:title" content="Dell PowerMax — Initial Deployment - Chris KB" />
+<meta property="twitter:description" content="Dell PowerMax deployment: what Dell installs, then Solutions Enabler discovery and provisioning with storage groups, initiator groups, port groups and masking views, from Dell's SE 10.5 guide." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/powermax/deploy/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#before-you-begin" class="md-skip">
+        <a href="#dell-powermax-initial-deployment" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Index
+              Dell PowerMax — Initial Deployment
             
           </span>
         </div>
@@ -8771,7 +8771,13 @@
   
 
 
-<p><img alt="Index diagram: Plan, Prerequisites, Rack and Power On, Initial Array Configuration (SRDF Ports, FC Directors), Connect to Unisphere" src="kroki-generated-5d3253c8-3945-3a60-b13c-d7f26a1c4447.svg" /></p>
+<h1 id="dell-powermax-initial-deployment">Dell PowerMax — Initial Deployment<a class="headerlink" href="#dell-powermax-initial-deployment" title="Permanent link">&para;</a></h1>
+<div class="kb-summary">
+Deploying Dell PowerMax storage to hosts with SYMCLI: Dell installs and configures the array; you install Solutions Enabler, discover the array, and build storage groups, initiator and port groups, and masking views with commands from Dell's Solutions Enabler 10.5 guide.
+
+*Applies to: Dell PowerMax with Solutions Enabler 10.x*
+</div>
+
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <!-- video-link -->
 <div class="admonition tip">
@@ -8780,798 +8786,53 @@
 </div>
 <!-- /video-link -->
 
+<!-- b1-pm2 -->
+<p>Commands come from Dell's <strong>Solutions Enabler 10.5 Array Controls and Management CLI User Guide</strong>. Nothing was run on
+a real array. Creating groups and views <strong>changes</strong> the array: do it in an approved change, following
+<a href="../operations/procedures/#before-any-powermax-change">Procedures</a>.</p>
 <ul>
-<li><strong>Access:</strong> admin credentials for the target system and any upstream dependencies (DNS, NTP, vCenter, directory services)</li>
-<li><strong>Timing:</strong> safe to run during a scheduled maintenance window; allow 1-2 hours for initial deployment</li>
-<li><strong>Dependencies:</strong> network connectivity verified; DNS resolvable; NTP configured; any licence keys available</li>
-<li><strong>Logging:</strong> record every IP address, hostname, and credential set assigned during this deployment</li>
+<li>Dell installs, powers on and does the initial configuration of the array; earlier versions of this page described
+  console commands for that, which weren't in any Dell document we could check, so they've been removed</li>
+<li>A management host with Solutions Enabler installed and access to the array</li>
+<li>Host HBAs zoned to the PowerMax front-end ports you'll use</li>
 </ul>
-<hr />
-<h1 id="dell-powermax-initial-deployment">Dell PowerMax — Initial Deployment<a class="headerlink" href="#dell-powermax-initial-deployment" title="Permanent link">&para;</a></h1>
-<div class="admonition danger">
-<p class="admonition-title">Don't use SRDF commands from this page</p>
-<p><strong>This page still needs a full safety review.</strong> Commands in its text or tables could
-overwrite the newest data. Follow the <a href="../../srdf-a/operations/procedures/#before-any-srdf-change">SRDF safety steps</a> and Dell's guide for
-your version.</p>
-</div>
-<p>This guide walks through deploying a Dell PowerMax array from physical installation through validated host connectivity. Steps apply to PowerMax 2000 and 8000 series running Enginuity/PowerMaxOS.</p>
-<hr />
-<h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
-<p>Before racking the array, confirm the following are in place.</p>
-<p><strong>FC SAN infrastructure:</strong></p>
-<ul>
-<li>Brocade or Cisco fabric switches with sufficient 32Gb or 64Gb FC ports</li>
-<li>FC zoning plan prepared — single-initiator/single-target zones for each host HBA</li>
-<li>At minimum two fabrics (A and B) for redundancy</li>
-<li>ISL uplinks between switches if multi-switch fabric</li>
-</ul>
-<p><strong>Software:</strong></p>
-<ul>
-<li>Dell Unisphere for PowerMax — version compatible with array PowerMaxOS release</li>
-<li>Solutions Enabler (SYMCLI) — installed on a management host (Linux or Windows)</li>
-<li>Dell SRDF/TimeFinder licenses if replication features are required</li>
-<li>vSphere Plugin for Unisphere if VMware integration is planned</li>
-</ul>
-<p><strong>Network:</strong></p>
-<ul>
-<li>Out-of-band management network with static IP addresses reserved for both Service Processors (SP-A, SP-B) and the management interface</li>
-<li>DNS entries created for array management hostnames</li>
-<li>NTP server reachable from array management network</li>
-</ul>
-<p><strong>Personnel and access:</strong></p>
-<ul>
-<li>Dell on-site installation engineer or completed field engineer training</li>
-<li>Physical data center access with appropriate rack space (standard 10U for PowerMax 2000; larger for 8000 cabinets)</li>
-<li>Maintenance port access (serial console or USB) for initial setup</li>
-</ul>
-<hr />
-<h2 id="rack-and-power-on">Rack and Power On<a class="headerlink" href="#rack-and-power-on" title="Permanent link">&para;</a></h2>
-<ol>
-<li>Verify rack unit space and weight load capacity before placing the cabinet. PowerMax 2000 engines are approximately 160 kg.</li>
-<li>Slide the engine into the rack using the provided rail kit. Secure all four rack screws.</li>
-<li>Connect the dual PDU power strips. PowerMax uses N+1 redundant power supplies — ensure feeds come from separate circuits.</li>
-<li>Attach the management Ethernet cables to SP-A and SP-B management ports (labeled <code>LAN0</code> on the bezel).</li>
-<li>Connect FC director ports to the SAN fabric switches according to your cabling plan. Each engine has multiple FA (Front-end Adapter) directors — cable at minimum two FA ports per director to separate fabric A and fabric B.</li>
-<li>Power on the array by pressing the main power button on the front bezel. Allow 15–25 minutes for initial boot sequence. SP-A and SP-B LEDs will cycle from amber to green when the array is online.</li>
-<li>Connect a laptop to the service port (USB or serial) and verify boot messages are clean — no hardware fault codes.</li>
-</ol>
-<hr />
-<h2 id="initial-array-configuration-srdf-ports-fc-directors">Initial Array Configuration (SRDF Ports, FC Directors)<a class="headerlink" href="#initial-array-configuration-srdf-ports-fc-directors" title="Permanent link">&para;</a></h2>
-<p>After power-on, use the service processor console or Solutions Enabler CLI to perform baseline array configuration.</p>
-<p><strong>Assign management IP address via service port:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># On SP-A serial console</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>symcfg<span class="w"> </span><span class="nb">set</span><span class="w"> </span>-mgmt<span class="w"> </span>-ip<span class="w"> </span><span class="m">192</span>.168.10.50<span class="w"> </span>-netmask<span class="w"> </span><span class="m">255</span>.255.255.0<span class="w"> </span>-gw<span class="w"> </span><span class="m">192</span>.168.10.1
+<p><img alt="Before you begin diagram: Discover the array symcfg discover, Storage group symsg create, Initiator group host WWNs, Port group front-end ports" src="kroki-generated-9852d936-cd2c-36d3-9d16-bb7d69f508e9.svg" /></p>
+<h2 id="step-1-discover-the-array">Step 1: Discover the Array<a class="headerlink" href="#step-1-discover-the-array" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>symcfg discover
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>symcfg list
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>symcfg -sid &lt;SymmID&gt; list -srp -detail
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>symcfg -sid &lt;SymmID&gt; list -sl -detail -all
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Symmetrix ID: 000296900111
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>SP A IP Address: 192.168.10.50
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>SP A Netmask: 255.255.255.0
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>SP A Gateway: 192.168.10.1
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>Management Network Configuration Updated Successfully
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>Reboot Required: No
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>Current Configuration:
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>  SP A: 192.168.10.50/24
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>  SP B: 192.168.10.51/24
+<p><code>symcfg discover</code> builds the host's SYMAPI database; the guide says to run it before using SYMCLI commands.</p>
+<h2 id="step-2-create-a-storage-group">Step 2: Create a Storage Group<a class="headerlink" href="#step-2-create-a-storage-group" title="Permanent link">&para;</a></h2>
+<p>The guide's syntax for an empty storage group, with a service level and storage resource pool:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>symsg -sid &lt;SymmID&gt; create &lt;SgName&gt; -sl &lt;SLName&gt; -srp &lt;SRPName&gt;
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>symcfg: command not found</code></td>
-<td>Ensure you are logged into the SP serial console directly (not the host) and that Symmetrix tools are available in the PATH.</td>
-</tr>
-<tr>
-<td><code>Error: Invalid IP address format</code></td>
-<td>Verify the IP address, netmask, and gateway use valid dotted-decimal notation (e.g., 192.168.10.50, not 192.168.10.256).</td>
-</tr>
-<tr>
-<td><code>Error: Management network already in use</code></td>
-<td>Confirm the IP address is not already assigned to another device on the network before applying the configuration.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Verify array serial number and PowerMaxOS version:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>symcfg<span class="w"> </span>list
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>symcfg<span class="w"> </span>-sid<span class="w"> </span>&lt;array_serial&gt;<span class="w"> </span>show
+<p>Add devices to it as described in the guide (for example <code>symsg -sid &lt;SymmID&gt; -sg &lt;SgName&gt; add dev &lt;dev&gt;</code>).</p>
+<h2 id="step-3-create-the-initiator-and-port-groups">Step 3: Create the Initiator and Port Groups<a class="headerlink" href="#step-3-create-the-initiator-and-port-groups" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>symaccess -sid &lt;SymmID&gt; create -name &lt;IgName&gt; -type initiator -wwn &lt;wwn&gt;
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>symaccess -sid &lt;SymmID&gt; -name &lt;IgName&gt; add -type initiator -wwn &lt;second-wwn&gt;
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>symaccess -sid &lt;SymmID&gt; -name &lt;PgName&gt; -type port create -dirport &lt;Dir&gt;:&lt;Port&gt;,&lt;Dir&gt;:&lt;Port&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Symmetrix ID: 000296900001
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>Symmetrix ID: 000296900002
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>Symmetrix ID: 000296900003
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>Symmetrix ID: 000296900001
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>Symmetrix Version: 5978.669.669
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>Local Director Version: 5978.669.669
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>Cache (MB): 131072
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>Num Symm Phys Devs: 2847
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>Num Symm Hyper Devs: 156
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>Num Symm Thin Devs: 89
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>Num Symm VDEV: 0
+<p>On PowerMaxOS 10 the port-group syntax also takes <code>-protocol &lt;NVME_FC | SCSI_FC&gt;</code>. Use ports on more than one
+director.</p>
+<h2 id="step-4-create-the-masking-view">Step 4: Create the Masking View<a class="headerlink" href="#step-4-create-the-masking-view" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>symaccess -sid &lt;SymmID&gt; create view -name &lt;MvName&gt; -sg &lt;SgName&gt; -pg &lt;PgName&gt; -ig &lt;IgName&gt;
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>symcfg: Command not found</code></td>
-<td>Ensure the EMC Solutions Enabler (SE) package is installed and the symcfg binary is in your PATH.</td>
-</tr>
-<tr>
-<td><code>A Symmetrix ID must be supplied</code></td>
-<td>Provide the array serial number with the <code>-sid</code> flag (e.g., <code>symcfg -sid 000296900001 show</code>).</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Configure FC director port personalities.</strong> Each front-end director port must be set to the correct persona:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Set port to FA (front-end adapter) mode for host connectivity</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>symconfigure<span class="w"> </span>-sid<span class="w"> </span>&lt;array_serial&gt;<span class="w"> </span>-cmd<span class="w"> </span><span class="s2">"set port &lt;dir&gt;:&lt;port&gt; attribute=SCSI3"</span><span class="w"> </span>commit
+<h2 id="step-5-check-the-result">Step 5: Check the Result<a class="headerlink" href="#step-5-check-the-result" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>symaccess -sid &lt;SymmID&gt; show view &lt;MvName&gt; -detail
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>symaccess list logins -sid &lt;SymmID&gt;
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>symsg show &lt;SgName&gt; -sid &lt;SymmID&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Executing SYMCONFIGURE on array 000123456789ABC
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>Checking for conflicts...
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>Verifying port &lt;dir&gt;:&lt;port&gt; configuration...
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>Setting port attribute to SCSI3...
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>The specified command has been completed successfully.
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>SYMCONFIGURE: Error - Array &lt;array_serial&gt; not found or offline</code></td>
-<td>Verify the array serial number is correct and the array is online using <code>symcfg list -a</code>.</td>
-</tr>
-<tr>
-<td><code>SYMCONFIGURE: Error - Port &lt;dir&gt;:&lt;port&gt; does not exist on this array</code></td>
-<td>Confirm the director and port numbers are valid for your array model using <code>symcfg list -port</code>.</td>
-</tr>
-<tr>
-<td><code>SYMCONFIGURE: Error - Cannot commit changes: Port is currently in use by active hosts</code></td>
-<td>Quiesce I/O to the port or use the <code>-nop</code> flag to preview changes before committing.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Enable SRDF-capable RA (Remote Adapter) directors</strong> if SRDF replication is licensed:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>symconfigure<span class="w"> </span>-sid<span class="w"> </span>&lt;array_serial&gt;<span class="w"> </span>-cmd<span class="w"> </span><span class="s2">"set port &lt;ra_dir&gt;:&lt;ra_port&gt; attribute=SRDF"</span><span class="w"> </span>commit
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Performing Symmetrix configuration changes...
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>Configuring port FA-7E:0 for SRDF...
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>Port FA-7E:0 attribute set to SRDF
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>Committing changes to array 000296701234...
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>Configuration commit completed successfully.
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>Job ID: 1847392847
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>Timestamp: 2024-01-15 14:32:18 UTC
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>SYMCLI_C_ARRAY_NOT_FOUND: The array &lt;array_serial&gt; could not be found</code></td>
-<td>Verify the array serial number is correct and the Symmetrix is discoverable via <code>symcfg discover</code>.</td>
-</tr>
-<tr>
-<td><code>SYMCLI_C_INVALID_PORT: Port &lt;ra_dir&gt;:&lt;ra_port&gt; does not exist on this array</code></td>
-<td>Confirm the director and port numbers exist on your array using <code>symcfg list -port</code>.</td>
-</tr>
-<tr>
-<td><code>SYMCLI_C_COMMIT_FAILED: Changes could not be committed to the array</code></td>
-<td>Ensure you have write permissions and the array is not in a locked state; retry after checking <code>symcfg -sid &lt;array_serial&gt; list -lock</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Set array time zone and NTP:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>symcfg<span class="w"> </span><span class="nb">set</span><span class="w"> </span>-sid<span class="w"> </span>&lt;array_serial&gt;<span class="w"> </span>-timezone<span class="w"> </span><span class="s2">"Europe/London"</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>symcfg<span class="w"> </span><span class="nb">set</span><span class="w"> </span>-sid<span class="w"> </span>&lt;array_serial&gt;<span class="w"> </span>-ntp<span class="w"> </span>&lt;ntp_server_ip&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Configuring timezone on array 000123456789...
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>Timezone set to Europe/London
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>Configuring NTP on array 000123456789...
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>NTP server 10.50.20.15 configured successfully
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>SYMCFG-00123: Array &lt;array_serial&gt; not found or unreachable</code></td>
-<td>Verify the array serial number is correct and the Symmetrix management interface is reachable via network.</td>
-</tr>
-<tr>
-<td><code>SYMCFG-00456: Invalid timezone identifier "Europe/London"</code></td>
-<td>Use <code>symcfg list -timezones</code> to display valid timezone strings and correct the spelling.</td>
-</tr>
-<tr>
-<td><code>SYMCFG-00789: NTP server &lt;ntp_server_ip&gt; failed to resolve or is unreachable</code></td>
-<td>Confirm the NTP server IP is correct, reachable from the array, and NTP service is running on that host.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="connect-to-unisphere">Connect to Unisphere<a class="headerlink" href="#connect-to-unisphere" title="Permanent link">&para;</a></h2>
-<ol>
-<li>From a management host browser, navigate to <code>https://&lt;array_mgmt_ip&gt;:8443/univmax</code>.</li>
-<li>Log in with the default credentials (provided in the Dell installation document shipped with the array — change immediately after first login).</li>
-<li>On first access, check the certificate's fingerprint against the array's before you continue. Then import a CA-signed certificate under <strong>System &gt; Security &gt; Certificates</strong>.</li>
-<li>The array should appear in the Unisphere dashboard with a green health indicator. If it shows amber, navigate to <strong>System &gt; Alerts</strong> to investigate.</li>
-<li>Check that Solutions Enabler on the management host sees the array:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>symcfg<span class="w"> </span>discover
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>symcfg<span class="w"> </span>list
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>symcfg: command not found</code></td>
-<td>Ensure the Symmetrix CLI tools are installed and the <code>$PATH</code> includes the installation directory (typically <code>/opt/emc/SYMCLI/bin</code>).</td>
-</tr>
-<tr>
-<td><code>Error: Invalid array serial number</code></td>
-<td>Verify the array serial number matches the actual PowerMax array SID using <code>symcfg list -v</code>.</td>
-</tr>
-<tr>
-<td><code>Error: Authentication failed</code></td>
-<td>Confirm the service account credentials are correct and the user has sufficient privileges on the PowerMax array's management interface.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<ol>
-<li>Validate Solutions Enabler connectivity:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>symcfg<span class="w"> </span>list
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="c1"># Should return the array with status "Online"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Symmetrix ID: 000296900001
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>Symmetrix ID: 000296900002
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>Symmetrix ID: 000296900003
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>Symmetrix ID  Vendor    Model         Status  Local  Remote  SE Version
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>000296900001  EMC       PowerMax 8K   Online  N/A    N/A     5978.669.669
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>000296900002  EMC       PowerMax 8K   Online  N/A    N/A     5978.669.669
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>000296900003  EMC       PowerMax 8K   Online  N/A    N/A     5978.669.669
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>symcfg: command not found</code></td>
-<td>Install the EMC Solutions Enabler package (symcli) and ensure /opt/emc/SYMCLI/bin is in your PATH.</td>
-</tr>
-<tr>
-<td><code>Symmetrix ID: 000296900001 Status: Offline</code></td>
-<td>Verify array connectivity, check Fibre Channel fabric zoning, and confirm array power and network connectivity.</td>
-</tr>
-<tr>
-<td><code>Error: Unable to connect to the Symmetrix</code></td>
-<td>Ensure the Symmetrix management IP is reachable, HTTPS port 443 is open, and valid credentials are configured in the Solutions Enabler environment.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="discover-and-configure-storage-pools">Discover and Configure Storage Pools<a class="headerlink" href="#discover-and-configure-storage-pools" title="Permanent link">&para;</a></h2>
-<p>PowerMax uses TDAT (Thin Device Allocation Tiers) over NVMe or NAND storage tiers.</p>
-<ol>
-<li>In Unisphere, navigate to <strong>Storage &gt; Storage Resource Pools (SRP)</strong>.</li>
-<li>The default SRP (<code>SRP_1</code>) is created at factory. Verify its capacity and tier breakdown (NVMe, eFlash, NAND).</li>
-<li>To create a custom SRP that isolates specific workloads:</li>
-<li>Navigate to <strong>Storage &gt; Storage Resource Pools &gt; Create SRP</strong>.</li>
-<li>Select which disk groups to include.</li>
-<li>Set RAID protection level (RAID-5, RAID-6, or RAID-1 mirrors depending on tier).</li>
-<li>Confirm SRP health:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>symcfg<span class="w"> </span>-sid<span class="w"> </span>&lt;array_serial&gt;<span class="w"> </span>show<span class="w"> </span>-srp<span class="w"> </span>SRP_1<span class="w"> </span>-detail
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>Symmetrix ID: 000297900001
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>Symmetrix Model: PowerMax 8000
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>Microcode Version: 5978.1221.1221
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>Local Director Count: 4
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>Symmetrix Capacity: 10.2 TB
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>Usable Capacity: 9.8 TB
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>Reserved Capacity: 0.4 TB
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>
-<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>SRP Information
-<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>SRP Name: SRP_1
-<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a>SRP ID: 0
-<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a>Total Usable Capacity: 9.8 TB
-<a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a>Total Allocated Capacity: 7.2 TB
-<a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a>Total Free Capacity: 2.6 TB
-<a id="__codelineno-15-15" name="__codelineno-15-15" href="#__codelineno-15-15"></a>Compression Savings: 1.2 TB
-<a id="__codelineno-15-16" name="__codelineno-15-16" href="#__codelineno-15-16"></a>Replication Reserve: 512 GB
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Symmetrix ID &lt;array_serial&gt; not found</code></td>
-<td>Verify the array serial number is correct and the array is online and accessible via the management network.</td>
-</tr>
-<tr>
-<td><code>SYMCFG command not found</code></td>
-<td>Ensure the EMC Solutions Enabler (SE) package is installed and the <code>$SYMCLI_CONNECT</code> environment variable is set correctly.</td>
-</tr>
-<tr>
-<td><code>Permission denied</code></td>
-<td>Run the command with appropriate privileges (sudo) or ensure your user account has read access to the Symmetrix array configuration.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<ol>
-<li>Set SRP subscription limit to prevent over-provisioning:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>symconfigure<span class="w"> </span>-sid<span class="w"> </span>&lt;array_serial&gt;<span class="w"> </span>-cmd<span class="w"> </span><span class="s2">"set srp SRP_1 emulation=FBA, host_io_limit_mb_per_sec=0"</span><span class="w"> </span>commit
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>Performing Symmetrix configuration changes...
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>Connecting to array 000123456789...
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>Verifying SRP_1 configuration...
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>Setting emulation to FBA...
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>Setting host_io_limit_mb_per_sec to 0...
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>Configuration committed successfully.
-<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>Job ID: 12345678
-<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a>Timestamp: 2024-01-15 14:32:47 UTC
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>SYMCLI_C_ARRAY_NOT_FOUND: Could not connect to array &lt;array_serial&gt;</code></td>
-<td>Replace <code>&lt;array_serial&gt;</code> with the actual 12-digit array serial number (e.g., <code>000123456789</code>) and verify the array is online and reachable.</td>
-</tr>
-<tr>
-<td><code>SYMCLI_C_INVALID_SRP: SRP_1 does not exist on this array</code></td>
-<td>Verify the correct SRP name using <code>symcfg list -srp</code> and replace <code>SRP_1</code> with the actual SRP identifier.</td>
-</tr>
-<tr>
-<td><code>SYMCLI_C_COMMIT_FAILED: Configuration commit failed - array in use</code></td>
-<td>Wait for any ongoing I/O operations to complete or schedule the change during a maintenance window when the array is quiescent.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="create-first-storage-group-and-masking-view">Create First Storage Group and Masking View<a class="headerlink" href="#create-first-storage-group-and-masking-view" title="Permanent link">&para;</a></h2>
-<p>PowerMax uses Storage Groups (SG), Port Groups (PG), and Initiator Groups (IG) assembled into a Masking View to present storage to hosts.</p>
-<p><strong>Create a Storage Group:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>symaccess<span class="w"> </span>-sid<span class="w"> </span>&lt;array_serial&gt;<span class="w"> </span>create<span class="w"> </span>-name<span class="w"> </span>SG_ESX01<span class="w"> </span>-type<span class="w"> </span>storage
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>Symmetrix ID: 000297900001
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>Storage Group Name: SG_ESX01
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>Storage Group ID: 1234567890abcdef
-<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>Type: Storage
-<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>Created Successfully
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>SYMAPI_C_ARRAY_NOT_FOUND (M-1-1-0-0)</code></td>
-<td>Verify the array serial number with <code>symcfg list</code> and ensure the Symmetrix is discovered and online.</td>
-</tr>
-<tr>
-<td><code>SYMAPI_C_INVALID_INPUT (M-1-3-0-0)</code></td>
-<td>Check that the storage group name does not already exist on the array using <code>symaccess -sid &lt;array_serial&gt; list -name SG_ESX01</code>.</td>
-</tr>
-<tr>
-<td><code>SYMAPI_C_INSUFFICIENT_PRIVILEGE (M-1-13-0-0)</code></td>
-<td>Ensure your user account has Solutions Enabler administrative privileges and the Symmetrix is properly authenticated.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Create a thin device and add to the Storage Group:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>symconfigure<span class="w"> </span>-sid<span class="w"> </span>&lt;array_serial&gt;<span class="w"> </span>-cmd<span class="w"> </span><span class="s2">"create dev count=1, size=500, emulation=FBA, config=TDEV, srp=SRP_1, slo=Diamond, sg=SG_ESX01;"</span><span class="w"> </span>commit
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>Configuring Symmetrix Array: 000296701234
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>
-<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>Creating 1 device(s)...
-<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a>Device Creation Summary:
-<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a>  Total Devices Created: 1
-<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a>  Device Name: dev_001
-<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a>  Size: 500 GB
-<a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a>  Emulation: FBA
-<a id="__codelineno-21-9" name="__codelineno-21-9" href="#__codelineno-21-9"></a>  Config: TDEV
-<a id="__codelineno-21-10" name="__codelineno-21-10" href="#__codelineno-21-10"></a>  SRP: SRP_1
-<a id="__codelineno-21-11" name="__codelineno-21-11" href="#__codelineno-21-11"></a>  SLO: Diamond
-<a id="__codelineno-21-12" name="__codelineno-21-12" href="#__codelineno-21-12"></a>  Storage Group: SG_ESX01
-<a id="__codelineno-21-13" name="__codelineno-21-13" href="#__codelineno-21-13"></a>
-<a id="__codelineno-21-14" name="__codelineno-21-14" href="#__codelineno-21-14"></a>Configuration committed successfully.
-<a id="__codelineno-21-15" name="__codelineno-21-15" href="#__codelineno-21-15"></a>Job ID: 1234567890
-<a id="__codelineno-21-16" name="__codelineno-21-16" href="#__codelineno-21-16"></a>Timestamp: 2024-01-15 14:32:18 UTC
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Array &lt;array_serial&gt; not found or not responding</code></td>
-<td>Verify the array serial number is correct and the Symmetrix Management Console (SMC) can reach the array.</td>
-</tr>
-<tr>
-<td><code>Error: Storage Group SG_ESX01 does not exist</code></td>
-<td>Create the storage group first with <code>symsg -sid &lt;array_serial&gt; create SG_ESX01</code>, or check the name with <code>symsg -sid &lt;array_serial&gt; list</code>.</td>
-</tr>
-<tr>
-<td><code>Error: SLO Diamond not supported for SRP SRP_1</code></td>
-<td>List the service levels with <code>symcfg -sid &lt;array_serial&gt; list -sl</code> and the SRP with <code>symcfg -sid &lt;array_serial&gt; show -srp SRP_1</code>, then use a listed service level.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Create an Initiator Group</strong> with the host's WWNs:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>symaccess<span class="w"> </span>-sid<span class="w"> </span>&lt;array_serial&gt;<span class="w"> </span>create<span class="w"> </span>-name<span class="w"> </span>IG_ESX01<span class="w"> </span>-type<span class="w"> </span>initiator<span class="w"> </span>-wwn<span class="w"> </span>10000090fa1b2c3d
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>symaccess<span class="w"> </span>-sid<span class="w"> </span>&lt;array_serial&gt;<span class="w"> </span>create<span class="w"> </span>-name<span class="w"> </span>IG_ESX01<span class="w"> </span>-type<span class="w"> </span>initiator<span class="w"> </span>-wwn<span class="w"> </span>10000090fa1b2c3e
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>(no output — command completes silently)
-<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>SYMAPI_C_ARRAY_NOT_FOUND (M1)</code></td>
-<td>Verify the array serial number is correct and the Symmetrix is online by running <code>symcfg list</code>.</td>
-</tr>
-<tr>
-<td><code>SYMAPI_C_INVALID_INPUT (M2)</code></td>
-<td>Ensure the WWN format is valid (16 hex characters) and the initiator group name contains only alphanumeric characters and underscores.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Create a Port Group</strong> with FA director ports:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>symaccess<span class="w"> </span>-sid<span class="w"> </span>&lt;array_serial&gt;<span class="w"> </span>create<span class="w"> </span>-name<span class="w"> </span>PG_FabricA<span class="w"> </span>-type<span class="w"> </span>port
-<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>symaccess<span class="w"> </span>-sid<span class="w"> </span>&lt;array_serial&gt;<span class="w"> </span>add<span class="w"> </span>-pg<span class="w"> </span>PG_FabricA<span class="w"> </span>-dirport<span class="w"> </span>1e:0,2e:0
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>Creating Port Group PG_FabricA on array 000297123456...
-<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>Port Group PG_FabricA created successfully.
-<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a>
-<a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a>Adding director ports to Port Group PG_FabricA...
-<a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a>Director port 1e:0 added successfully.
-<a id="__codelineno-25-6" name="__codelineno-25-6" href="#__codelineno-25-6"></a>Director port 2e:0 added successfully.
-<a id="__codelineno-25-7" name="__codelineno-25-7" href="#__codelineno-25-7"></a>Port Group PG_FabricA updated with 2 ports.
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>SYMAPI_C_ARRAY_NOT_FOUND (M20013207401)</code></td>
-<td>Verify the array serial number with <code>symcfg list</code> and ensure the Symmetrix is online and accessible.</td>
-</tr>
-<tr>
-<td><code>SYMAPI_C_INVALID_PORT (M20013207409)</code></td>
-<td>Confirm the director and port numbers exist on your array using <code>symcfg -sid &lt;array_serial&gt; list -dirport</code> before adding them to the port group.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Create the Masking View:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>symaccess<span class="w"> </span>-sid<span class="w"> </span>&lt;array_serial&gt;<span class="w"> </span>create<span class="w"> </span>view<span class="w"> </span>-name<span class="w"> </span>MV_ESX01<span class="w"> </span>-sg<span class="w"> </span>SG_ESX01<span class="w"> </span>-pg<span class="w"> </span>PG_FabricA<span class="w"> </span>-ig<span class="w"> </span>IG_ESX01
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>Symmetrix ID: 000297900001
-<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>Masking View name: MV_ESX01
-<a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a>Storage Group: SG_ESX01
-<a id="__codelineno-27-4" name="__codelineno-27-4" href="#__codelineno-27-4"></a>Port Group: PG_FabricA
-<a id="__codelineno-27-5" name="__codelineno-27-5" href="#__codelineno-27-5"></a>Initiator Group: IG_ESX01
-<a id="__codelineno-27-6" name="__codelineno-27-6" href="#__codelineno-27-6"></a>Symmetrix Masking View Created Successfully
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>The specified Storage Group 'SG_ESX01' does not exist</code></td>
-<td>Verify the storage group exists with <code>symaccess -sid &lt;array_serial&gt; list sg</code> and create it if needed.</td>
-</tr>
-<tr>
-<td><code>The specified Port Group 'PG_FabricA' does not exist</code></td>
-<td>Confirm the port group is configured with <code>symaccess -sid &lt;array_serial&gt; list pg</code> before creating the masking view.</td>
-</tr>
-<tr>
-<td><code>The specified Initiator Group 'IG_ESX01' does not exist</code></td>
-<td>Check that the initiator group is created with <code>symaccess -sid &lt;array_serial&gt; list ig</code> and add initiators if necessary.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Verify the masking view is active and the host can see the device.</p>
-<hr />
-<h2 id="configure-srdf-replication-if-applicable">Configure SRDF Replication (If Applicable)<a class="headerlink" href="#configure-srdf-replication-if-applicable" title="Permanent link">&para;</a></h2>
-<p>SRDF requires RA directors on both local and remote arrays, and an SRDF group established between them.</p>
-<ol>
-<li>Confirm RA director ports are online on both arrays:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a>symcfg<span class="w"> </span>-sid<span class="w"> </span>&lt;local_sid&gt;<span class="w"> </span>list<span class="w"> </span>-ra
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>Symmetrix ID: 000297123456789
-<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>Symmetrix Model: PowerMax 8000
-<a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a>Microcode Version: 5978.1221.1221
-<a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a>Local Symmetrix ID: 000297123456789
-<a id="__codelineno-29-5" name="__codelineno-29-5" href="#__codelineno-29-5"></a>Remote Symmetrix ID: 000297987654321
-<a id="__codelineno-29-6" name="__codelineno-29-6" href="#__codelineno-29-6"></a>RA Port: SE-4E:0
-<a id="__codelineno-29-7" name="__codelineno-29-7" href="#__codelineno-29-7"></a>RA Port: SE-4E:1
-<a id="__codelineno-29-8" name="__codelineno-29-8" href="#__codelineno-29-8"></a>RA Port: SE-5E:0
-<a id="__codelineno-29-9" name="__codelineno-29-9" href="#__codelineno-29-9"></a>RA Port: SE-5E:1
-<a id="__codelineno-29-10" name="__codelineno-29-10" href="#__codelineno-29-10"></a>Remote RA Port: SE-4E:0
-<a id="__codelineno-29-11" name="__codelineno-29-11" href="#__codelineno-29-11"></a>Remote RA Port: SE-4E:1
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>SYMCFG_ERROR: The Symmetrix ID is invalid or not found</code></td>
-<td>Verify the local_sid value matches the output of <code>symcfg list</code> and ensure the Symmetrix is online.</td>
-</tr>
-<tr>
-<td><code>SYMCFG_ERROR: Cannot connect to the Symmetrix</code></td>
-<td>Confirm the Solutions Enabler daemon is running with <code>sudo /opt/emc/SYMCLI/bin/stordaemon start</code> and check network connectivity to the array.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<ol>
-<li>Create an SRDF group (RDF group) that links local RA ports to remote RA ports:</li>
-</ol>
-<div class="admonition danger">
-<p class="admonition-title">SRDF command removed</p>
-<p>It could overwrite the newest data, let both sites write, or stop replication. <strong>Use the
-<a href="../../srdf-a/operations/procedures/#before-any-srdf-change">SRDF safety steps</a> and Dell's guide for your version</strong> instead.</p>
-</div>
-<ol>
-<li>Add a device to an SRDF/S (synchronous) pair:</li>
-</ol>
-<div class="admonition danger">
-<p class="admonition-title">SRDF command removed</p>
-<p>It could overwrite the newest data, let both sites write, or stop replication. <strong>Use the
-<a href="../../srdf-a/operations/procedures/#before-any-srdf-change">SRDF safety steps</a> and Dell's guide for your version</strong> instead.</p>
-</div>
-<ol>
-<li>Establish the pair (starts initial copy):</li>
-</ol>
-<div class="admonition danger">
-<p class="admonition-title">SRDF command removed</p>
-<p>It could overwrite the newest data, let both sites write, or stop replication. <strong>Use the
-<a href="../../srdf-a/operations/procedures/#before-any-srdf-change">SRDF safety steps</a> and Dell's guide for your version</strong> instead.</p>
-</div>
-<ol>
-<li>Monitor sync status:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a>symrdf<span class="w"> </span>-sid<span class="w"> </span>&lt;local_sid&gt;<span class="w"> </span>-rdfg<span class="w"> </span>&lt;group_number&gt;<span class="w"> </span>query<span class="w"> </span>-dev<span class="w"> </span>&lt;local_devid&gt;
-<a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a><span class="c1"># R1 state should show "Synchronized" when complete</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>Local Director: 000197801234
-<a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a>RDF Group: 4
-<a id="__codelineno-31-3" name="__codelineno-31-3" href="#__codelineno-31-3"></a>Local Device: 0ABC
-<a id="__codelineno-31-4" name="__codelineno-31-4" href="#__codelineno-31-4"></a>Remote Director: 000197801235
-<a id="__codelineno-31-5" name="__codelineno-31-5" href="#__codelineno-31-5"></a>Remote Device: 0ABC
-<a id="__codelineno-31-6" name="__codelineno-31-6" href="#__codelineno-31-6"></a>RDF Mode: Synchronous
-<a id="__codelineno-31-7" name="__codelineno-31-7" href="#__codelineno-31-7"></a>Link State: Ready
-<a id="__codelineno-31-8" name="__codelineno-31-8" href="#__codelineno-31-8"></a>R1 State: Synchronized
-<a id="__codelineno-31-9" name="__codelineno-31-9" href="#__codelineno-31-9"></a>R2 State: Synchronized
-<a id="__codelineno-31-10" name="__codelineno-31-10" href="#__codelineno-31-10"></a>Consistency State: Consistent
-<a id="__codelineno-31-11" name="__codelineno-31-11" href="#__codelineno-31-11"></a>Last Update Time: 2024-01-15 14:32:18
-<a id="__codelineno-31-12" name="__codelineno-31-12" href="#__codelineno-31-12"></a>Replication Status: Normal
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>symrdf: Command not found</code></td>
-<td>Ensure the Symmetrix Tools (symcli) package is installed and the bin directory is in your PATH.</td>
-</tr>
-<tr>
-<td><code>SYMAPI_C_LIBRARY_ERROR (7) : Could not open library</code></td>
-<td>List the Solutions Enabler daemons with <code>stordaemon list</code>. Start the base daemon with <code>stordaemon start storapid</code> if it is down.</td>
-</tr>
-<tr>
-<td><code>Error: Invalid RDF group number</code></td>
-<td>Confirm the RDF group number exists on the array using <code>symrdf -sid &lt;local_sid&gt; list</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="validate-host-connectivity">Validate Host Connectivity<a class="headerlink" href="#validate-host-connectivity" title="Permanent link">&para;</a></h2>
-<ol>
-<li>
-<p>Add the new storage using the <strong>operating system vendor's steps</strong> for your exact version:</p>
-<div class="admonition danger">
-<p class="admonition-title">Don't reset adapters to find storage or fix lost paths</p>
-<p>Red Hat says an LIP (<code>issue_lip</code>) is <strong>essentially a bus reset that adds and removes
-devices</strong>. If you reset every adapter, <strong>the host could lose all its storage</strong>. The
-command can also finish <strong>before the scan does</strong>. It can be needed for a <strong>new</strong> Fibre
-Channel target. Only use it with the vendor's steps and approval. See <a href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/7/html/storage_administration_guide/scanning-storage-interconnects">Red Hat's RHEL 7
-guide</a>, and the guide for your version.</p>
-</div>
-<ul>
-<li>First, check every path to the storage that's <strong>already in use</strong>.</li>
-<li>Check the new disk's WWN, size, zoning and masking.</li>
-<li>Don't scan for storage if the server is short of memory.</li>
-<li>Get approval, because some scan options reset links or <strong>remove disks</strong>.</li>
-<li>Afterwards, check the logs, and <strong>every old and new path</strong>.</li>
-</ul>
-</li>
-<li>
-<p>Verify the device is visible:</p>
-</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a>lsscsi<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>DellEMC
-<a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a>multipath<span class="w"> </span>-ll
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a>[0:0:0:0]    disk    DellEMC      VRAID            01E0  /dev/sda
-<a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a>[1:0:0:0]    disk    DellEMC      VRAID            01E0  /dev/sdb
-<a id="__codelineno-33-3" name="__codelineno-33-3" href="#__codelineno-33-3"></a>[2:0:0:0]    disk    DellEMC      VRAID            01E0  /dev/sdc
-<a id="__codelineno-33-4" name="__codelineno-33-4" href="#__codelineno-33-4"></a>[3:0:0:0]    disk    DellEMC      VRAID            01E0  /dev/sdd
-<a id="__codelineno-33-5" name="__codelineno-33-5" href="#__codelineno-33-5"></a>mpatha (360060e80057900000057900000010001) dm-0 DellEMC,VRAID
-<a id="__codelineno-33-6" name="__codelineno-33-6" href="#__codelineno-33-6"></a>size=2.0T features='1 queue_if_no_path' hwhandler='1 alua' wp=rw
-<a id="__codelineno-33-7" name="__codelineno-33-7" href="#__codelineno-33-7"></a>`-+- policy='service-time 0' prio=50 status=active
-<a id="__codelineno-33-8" name="__codelineno-33-8" href="#__codelineno-33-8"></a>  |- 0:0:0:0 sda 8:0   active ready running
-<a id="__codelineno-33-9" name="__codelineno-33-9" href="#__codelineno-33-9"></a>  |- 1:0:0:0 sdb 8:16  active ready running
-<a id="__codelineno-33-10" name="__codelineno-33-10" href="#__codelineno-33-10"></a>  |- 2:0:0:0 sdc 8:32  active ready running
-<a id="__codelineno-33-11" name="__codelineno-33-11" href="#__codelineno-33-11"></a>  `- 3:0:0:0 sdd 8:48  active ready running
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>lsscsi: command not found</code></td>
-<td>Install sg3-utils package with <code>apt-get install sg3-utils</code> or <code>yum install sg3-utils</code>.</td>
-</tr>
-<tr>
-<td><code>multipath: command not found</code></td>
-<td>Install device-mapper-multipath with <code>apt-get install multipath-tools</code> or <code>yum install device-mapper-multipath</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<ol>
-<li>Confirm the multipath device has the expected number of paths (typically 4 or 8 for dual-fabric, multi-port configurations).</li>
-<li>From Unisphere, navigate to <strong>Storage &gt; Masking Views</strong> and confirm the host's initiator WWNs appear as logged-in under the masking view.</li>
-<li>
-<p>Check the disk without writing to it:</p>
-<div class="admonition danger">
-<p class="admonition-title">Don't write to a disk to test it</p>
-<p><code>dd</code> can overwrite live data, including the partition table and file system. Don't
-use the old write test.</p>
-</div>
-<p>Match the disk's <strong>WWN and size</strong> with the array. Check that <strong>every expected path</strong>
-works, then check the host and array logs. Only test performance on an approved test
-volume <strong>with no data you need</strong>. If the old test was run, <strong>stop using that disk</strong>,
-don't repair or format it, and contact its owner and Support.</p>
-</li>
-<li>
-<p>Verify no I/O errors in <code>/var/log/messages</code> and no SCSI sense codes reported against the PowerMax in Unisphere alerts.</p>
-</li>
-</ol>
-<hr />
+<p>Then rescan on the host, and check every path with the host's multipathing tool.</p>
+<h2 id="replication">Replication<a class="headerlink" href="#replication" title="Permanent link">&para;</a></h2>
+<p>To set up SRDF or SnapVX, see the <a href="../../srdf-s/">SRDF/S</a>, <a href="../../srdf-a/">SRDF/A</a> and
+<a href="../operations/backup-restore/">Backup and Restore</a> pages.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Cluster health:</strong> all nodes show online in the management UI</li>
-<li><strong>Volume access:</strong> mount a test LUN/NFS export from a host and confirm read/write</li>
-<li><strong>Replication:</strong> confirm replication partner shows last-sync within RPO window</li>
+<li>The masking view shows the expected storage group, initiators and ports</li>
+<li><code>symaccess list logins</code> shows the host's initiators logged in</li>
+<li>The host sees the devices on all expected paths</li>
 </ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -9602,7 +8863,7 @@ don't repair or format it, and contact its owner and Support.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 22:55:57 UTC"><span class="timeago" datetime="2026-12-02T22:55:57+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 22:55:57 UTC">2026-12-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 07:16:32 UTC"><span class="timeago" datetime="2026-12-09T07:16:32+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 07:16:32 UTC">2026-12-09</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Firewall port reference for Dell VPLEX (storage federation / virtualization). Covers management, WAN COM link between VPLEX clusters (for VPLEX Metro)...">
+        <meta name="description" content="Dell VPLEX ports: SSH 22 and SNMP agent UDP 161 from the GeoSynchrony 6.2 SP2 CLI guide; check Dell's VPLEX Security Configuration Guide for the full list.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell VPLEX — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/storage/products/dell/vplex/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall port reference for Dell VPLEX (storage federation / virtualization). Covers management, WAN COM link between VPLEX clusters (for VPLEX Metro)...", "dateModified": "2026-12-02", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell VPLEX — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/storage/products/dell/vplex/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Dell VPLEX ports: SSH 22 and SNMP agent UDP 161 from the GeoSynchrony 6.2 SP2 CLI guide; check Dell's VPLEX Security Configuration Guide for the full list.", "dateModified": "2026-12-09", "datePublished": "2026-06-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Dell VPLEX — Ports and Network Requirements - Chris KB" />
-<meta property="og:description" content="Firewall port reference for Dell VPLEX (storage federation / virtualization). Covers management, WAN COM link between VPLEX clusters (for VPLEX Metro)..." />
+<meta property="og:description" content="Dell VPLEX ports: SSH 22 and SNMP agent UDP 161 from the GeoSynchrony 6.2 SP2 CLI guide; check Dell's VPLEX Security Configuration Guide for the full list." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/vplex/architecture/ports.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/vplex/architecture/ports/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Dell VPLEX — Ports and Network Requirements - Chris KB" />
-<meta property="twitter:description" content="Firewall port reference for Dell VPLEX (storage federation / virtualization). Covers management, WAN COM link between VPLEX clusters (for VPLEX Metro)..." />
+<meta property="twitter:description" content="Dell VPLEX ports: SSH 22 and SNMP agent UDP 161 from the GeoSynchrony 6.2 SP2 CLI guide; check Dell's VPLEX Security Configuration Guide for the full list." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/vplex/architecture/ports.png" />
 </head>
   
@@ -3033,10 +3033,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#inbound-management" class="md-nav__link">
+  <a href="#before-you-begin" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Inbound — Management
+        Before you begin
       
     </span>
   </a>
@@ -3044,10 +3044,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#outbound-management-server-to-external" class="md-nav__link">
+  <a href="#management" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Outbound — Management Server to External
+        Management
       
     </span>
   </a>
@@ -3055,32 +3055,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vplex-metro-wan-com-link-between-sites" class="md-nav__link">
+  <a href="#not-confirmed-here" class="md-nav__link">
     <span class="md-ellipsis">
       
-        VPLEX Metro — WAN COM Link (Between Sites)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#host-connectivity-iscsi" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Host Connectivity (iSCSI)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#firewall-zone-summary" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Firewall Zone Summary
+        Not Confirmed Here
       
     </span>
   </a>
@@ -9049,188 +9027,66 @@
 
 <h1 id="dell-vplex-ports-and-network-requirements">Dell VPLEX — Ports and Network Requirements<a class="headerlink" href="#dell-vplex-ports-and-network-requirements" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Firewall port reference for Dell VPLEX (storage federation / virtualization). Covers management, WAN COM link between VPLEX clusters (for VPLEX Metro), and host connectivity.
+Network ports for Dell VPLEX. Dell's GeoSynchrony 6.2 SP2 CLI guide confirms SSH on port 22 for the CLI and the SNMP agent on UDP port 161; the full port list (Unisphere, VPN between clusters, Cluster Witness, call-home) is in Dell's VPLEX Security Configuration Guide, which this page hasn't checked.
 
 *Applies to: VPLEX GeoSynchrony 6.x*
 </div>
+
 <p><img alt="Dell VPLEX — Ports and Network Requirements" src="../../../../../../assets/storage-dell-vplex-architecture-ports.svg" /></p>
-<h2 id="inbound-management">Inbound — Management<a class="headerlink" href="#inbound-management" title="Permanent link">&para;</a></h2>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<p>Only the ports marked <strong>confirmed</strong> come from Dell's <strong>VPLEX GeoSynchrony 6.2 SP2 CLI Reference Guide</strong> (6.2.2,
+Rev. A00, April 2026). Get the full list from Dell's <strong>VPLEX Security Configuration Guide</strong> for your version before
+you write firewall rules.</p>
+<h2 id="management">Management<a class="headerlink" href="#management" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Port</th>
 <th>Protocol</th>
-<th>Source</th>
 <th>Purpose</th>
+<th>Source</th>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>Admin workstations</td>
-<td>Unisphere for VPLEX web UI and REST API</td>
-</tr>
 <tr>
 <td>22</td>
 <td>TCP</td>
-<td>Jump hosts</td>
-<td>SSH — VPLEX management server CLI</td>
+<td>SSH to the management server (VS2) or MMCS-A (VS6) for the CLI</td>
+<td><strong>Confirmed</strong> (CLI guide, "Logging in to the CLI")</td>
 </tr>
 <tr>
-<td>443</td>
-<td>TCP</td>
-<td>VMware vCenter, vRO</td>
-<td>VPLEX vSphere plugin API</td>
-</tr>
-</tbody>
-</table>
-<h2 id="outbound-management-server-to-external">Outbound — Management Server to External<a class="headerlink" href="#outbound-management-server-to-external" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>162</td>
+<td>161</td>
 <td>UDP</td>
-<td>SNMP receiver</td>
-<td>SNMP traps</td>
+<td>SNMP agent on the management server</td>
+<td><strong>Confirmed</strong> (CLI guide, <code>snmp-agent status</code>)</td>
 </tr>
 <tr>
-<td>514</td>
-<td>UDP</td>
-<td>Syslog server</td>
-<td>Syslog forwarding</td>
-</tr>
-<tr>
-<td>123</td>
-<td>UDP</td>
-<td>NTP</td>
-<td>Time sync</td>
-</tr>
-<tr>
-<td>443</td>
+<td>HTTPS</td>
 <td>TCP</td>
-<td>esrs.dell.com</td>
-<td>ESRS support phone-home</td>
+<td>Unisphere for VPLEX</td>
+<td>Check the Security Configuration Guide</td>
 </tr>
 </tbody>
 </table>
-<h2 id="vplex-metro-wan-com-link-between-sites">VPLEX Metro — WAN COM Link (Between Sites)<a class="headerlink" href="#vplex-metro-wan-com-link-between-sites" title="Permanent link">&para;</a></h2>
-<p>For VPLEX Metro (active-active across sites), the VPLEX management servers communicate across the WAN:</p>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Between</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>VPLEX Management Server (Site A) ↔ VPLEX Management Server (Site B)</td>
-<td>VPLEX cluster management communication across WAN COM link</td>
-</tr>
-</tbody>
-</table>
-<p>The actual data path between VPLEX clusters uses fibre channel ISL or iSCSI — not IP-routed through a firewall in most deployments.</p>
-<h2 id="host-connectivity-iscsi">Host Connectivity (iSCSI)<a class="headerlink" href="#host-connectivity-iscsi" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>3260</td>
-<td>TCP</td>
-<td>iSCSI initiator hosts</td>
-<td>iSCSI front-end connections to VPLEX (if iSCSI front-end configured)</td>
-</tr>
-</tbody>
-</table>
-<h2 id="firewall-zone-summary">Firewall Zone Summary<a class="headerlink" href="#firewall-zone-summary" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>From</th>
-<th>To</th>
-<th>Ports</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Admin clients</td>
-<td>VPLEX mgmt IP</td>
-<td>443, 22</td>
-<td>UI and CLI</td>
-</tr>
-<tr>
-<td>VPLEX Site A mgmt</td>
-<td>VPLEX Site B mgmt</td>
-<td>443</td>
-<td>Metro WAN COM link</td>
-</tr>
-<tr>
-<td>iSCSI hosts</td>
-<td>VPLEX iSCSI front-end</td>
-<td>3260</td>
-<td>Block (if iSCSI front-end)</td>
-</tr>
-<tr>
-<td>VPLEX</td>
-<td>ESRS</td>
-<td>443</td>
-<td>Support phone-home</td>
-</tr>
-</tbody>
-</table>
+<h2 id="not-confirmed-here">Not Confirmed Here<a class="headerlink" href="#not-confirmed-here" title="Permanent link">&para;</a></h2>
+<p>Check these in Dell's Security Configuration Guide and your design:</p>
+<ul>
+<li>The IPsec VPN between the two management servers in a Metro (<code>security ipsec-configure</code>, <code>vpn status</code>)</li>
+<li>Cluster Witness, which must sit in a third failure domain with its own power and network</li>
+<li>Call-home and System Reporting (SYR) to Dell</li>
+<li>NTP, SNMP traps and any syslog destinations</li>
+<li>iSCSI front-end ports, if your hardware and version use them</li>
+</ul>
+<p>The data path (host to VPLEX, VPLEX to arrays, and between clusters) is Fibre Channel or IP depending on the model
+and WAN type; <code>health-check</code> shows the WAN connectivity type.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert &lt;ca-file&gt;. Never skip the check with -k</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># From admin workstation — test Unisphere for VPLEX</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code}"</span><span class="w"> </span>https://&lt;vplex-mgmt-ip&gt;/vplex/v2/version
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># From Site A VPLEX mgmt — test Site B WAN COM reachability</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;site-b-vplex-mgmt-ip&gt;<span class="w"> </span><span class="m">443</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>200
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Connection to 192.168.100.45 port 443 [tcp/https] succeeded!
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-<tr>
-<td><code>nc: getaddrinfo: Name or service not known</code></td>
-<td>Verify the Site B VPLEX management IP address is correct and reachable from Site A; check DNS resolution or use the IP address directly instead of a hostname.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<ul>
+<li>From an administrator network, SSH to the management server works</li>
+<li><code>vpn status</code> shows the VPN up (Metro)</li>
+<li><code>notifications call-home test</code> succeeds</li>
+<li><code>health-check --cluster_witness</code> shows Cluster Witness healthy (Metro)</li>
+</ul>
+<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../how-it-works/">Dell VPLEX — Architecture</a></li>
@@ -9259,7 +9115,7 @@ Firewall port reference for Dell VPLEX (storage federation / virtualization). Co
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 21:53:26 UTC"><span class="timeago" datetime="2026-12-02T21:53:26+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 21:53:26 UTC">2026-12-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 07:16:32 UTC"><span class="timeago" datetime="2026-12-09T07:16:32+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 07:16:32 UTC">2026-12-09</span>
   </span>
 
     

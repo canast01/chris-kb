@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How It Works reference covering Overview, Deployment Models, Storage Object Hierarchy, VPLEX Metro Topology, Director Architecture and 5 more sections.">
+        <meta name="description" content="How Dell VPLEX works: Local and Metro, the storage object hierarchy, write-through cache, detach rules and Cluster Witness, and the WAN limit, from Dell's GeoSynchrony 6.2 SP2 release notes and CLI guide.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VPLEX — How It Works", "url": "https://chrisanastasiadis.com/storage/products/dell/vplex/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How It Works reference covering Overview, Deployment Models, Storage Object Hierarchy, VPLEX Metro Topology, Director Architecture and 5 more sections.", "dateModified": "2026-07-13", "datePublished": "2026-05-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VPLEX — How It Works", "url": "https://chrisanastasiadis.com/storage/products/dell/vplex/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How Dell VPLEX works: Local and Metro, the storage object hierarchy, write-through cache, detach rules and Cluster Witness, and the WAN limit, from Dell's GeoSynchrony 6.2 SP2 release notes and CLI guide.", "dateModified": "2026-12-09", "datePublished": "2026-05-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="VPLEX — How It Works - Chris KB" />
-<meta property="og:description" content="How It Works reference covering Overview, Deployment Models, Storage Object Hierarchy, VPLEX Metro Topology, Director Architecture and 5 more sections." />
+<meta property="og:description" content="How Dell VPLEX works: Local and Metro, the storage object hierarchy, write-through cache, detach rules and Cluster Witness, and the WAN limit, from Dell's GeoSynchrony 6.2 SP2 release notes and CLI guide." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/vplex/architecture/how-it-works.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/vplex/architecture/how-it-works/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="VPLEX — How It Works - Chris KB" />
-<meta property="twitter:description" content="How It Works reference covering Overview, Deployment Models, Storage Object Hierarchy, VPLEX Metro Topology, Director Architecture and 5 more sections." />
+<meta property="twitter:description" content="How Dell VPLEX works: Local and Metro, the storage object hierarchy, write-through cache, detach rules and Cluster Witness, and the WAN limit, from Dell's GeoSynchrony 6.2 SP2 release notes and CLI guide." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/vplex/architecture/how-it-works.png" />
 </head>
   
@@ -3010,10 +3010,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vplex-metro-topology" class="md-nav__link">
+  <a href="#hardware" class="md-nav__link">
     <span class="md-ellipsis">
       
-        VPLEX Metro Topology
+        Hardware
       
     </span>
   </a>
@@ -3021,10 +3021,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#director-architecture" class="md-nav__link">
+  <a href="#cache" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Director Architecture
+        Cache
       
     </span>
   </a>
@@ -3032,32 +3032,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#metro-write-path" class="md-nav__link">
+  <a href="#link-failures-detach-rules-and-cluster-witness-metro" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Metro Write Path
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#witness-quorum-arbitrator" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Witness (Quorum Arbitrator)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#icl-requirements" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        ICL Requirements
+        Link Failures, Detach Rules and Cluster Witness (Metro)
       
     </span>
   </a>
@@ -3080,17 +3058,6 @@
     <span class="md-ellipsis">
       
         Key CLI Commands
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#expected-outputclusterscluster-1health-indications-total-48-drwxr-xr-x-4-root-root-4096-nov-14-0923-drwxr-xr-x-12-root-root-4096-nov-14-0915-rw-r-r-1-root-root-2847-nov-14-0923-health-statusxml-rw-r-r-1-root-root-1256-nov-14-0922-alertslog-clusterscluster-2health-indications-total-44-drwxr-xr-x-4-root-root-4096-nov-14-0924-drwxr-xr-x-12-root-root-4096-nov-14-0916-rw-r-r-1-root-root-3102-nov-14-0924-health-statusxml-enginesengine-1directorsdirector-1hardware-total-52-drwxr-xr-x-3-root-root-4096-nov-14-0921-drwxr-xr-x-5-root-root-4096-nov-14-0918-rw-r-r-1-root-root-4521-nov-14-0921-pcie-cardsxml-rw-r-r-1-root-root-2198-nov-14-0920-memory-modulesxml-rw-r-r-1-root-root-1847-nov-14-0919-cpu-statusxml-distributed-storagedistributed-devicesdevice-001health-indications-total-40-drwxr-xr-x-2-root-root-4096-nov-14-0925-drwxr-xr-x-2-root-root-4096-nov-14-0925-rw-r-r-1-root-root-1923-nov-14-0925-device-healthxml-health-check-report-full-diagnostic-cluster-status-healthy-engine-status-healthy-22-engines-online-director-status-healthy-44-directors-online-storage-device-status-healthy-2424-devices-operational-witness-connectivity-connected-last-check-2024-11-14t092547z-clusterscluster-1exportsstorage-views-total-56-drwxr-xr-x-6-root-root-4096-nov-14-0926-drwxr-xr-x-6-root-root-4096-nov-14-0918-drwxr-xr-x-3-root-root-4096-nov-14-0926-view-prod-01-drwxr-xr-x-3-root-root-4096-nov-14-0926-view-prod-02-drwxr-xr-x-3-root-root-4096-nov-14-0925-view-dev-01-distributed-storageconsistency-groups-total-64-drwxr-xr-" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Expected output/clusters/cluster-1/health-indications/: total 48 drwxr-xr-x 4 root root 4096 Nov 14 09:23 . drwxr-xr-x 12 root root 4096 Nov 14 09:15 .. -rw-r--r-- 1 root root 2847 Nov 14 09:23 health-status.xml -rw-r--r-- 1 root root 1256 Nov 14 09:22 alerts.log /clusters/cluster-2/health-indications/: total 44 drwxr-xr-x 4 root root 4096 Nov 14 09:24 . drwxr-xr-x 12 root root 4096 Nov 14 09:16 .. -rw-r--r-- 1 root root 3102 Nov 14 09:24 health-status.xml /engines/engine-1/directors/director-1/hardware/: total 52 drwxr-xr-x 3 root root 4096 Nov 14 09:21 . drwxr-xr-x 5 root root 4096 Nov 14 09:18 .. -rw-r--r-- 1 root root 4521 Nov 14 09:21 pcie-cards.xml -rw-r--r-- 1 root root 2198 Nov 14 09:20 memory-modules.xml -rw-r--r-- 1 root root 1847 Nov 14 09:19 cpu-status.xml /distributed-storage/distributed-devices/device-001/health-indications/: total 40 drwxr-xr-x 2 root root 4096 Nov 14 09:25 . drwxr-xr-x 2 root root 4096 Nov 14 09:25 .. -rw-r--r-- 1 root root 1923 Nov 14 09:25 device-health.xml Health Check Report - Full Diagnostic ====================================== Cluster Status: HEALTHY Engine Status: HEALTHY (2/2 engines online) Director Status: HEALTHY (4/4 directors online) Storage Device Status: HEALTHY (24/24 devices operational) Witness Connectivity: CONNECTED Last Check: 2024-11-14T09:25:47Z /clusters/cluster-1/exports/storage-views/: total 56 drwxr-xr-x 6 root root 4096 Nov 14 09:26 . drwxr-xr-x 6 root root 4096 Nov 14 09:18 .. drwxr-xr-x 3 root root 4096 Nov 14 09:26 view-prod-01 drwxr-xr-x 3 root root 4096 Nov 14 09:26 view-prod-02 drwxr-xr-x 3 root root 4096 Nov 14 09:25 view-dev-01 /distributed-storage/consistency-groups/: total 64 drwxr-xr-
       
     </span>
   </a>
@@ -9069,235 +9036,134 @@
 
 <h1 id="vplex-how-it-works">VPLEX — How It Works<a class="headerlink" href="#vplex-how-it-works" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-How It Works reference covering Overview, Deployment Models, Storage Object Hierarchy, VPLEX Metro Topology, Director Architecture and 5 more sections.
+How Dell VPLEX works: it virtualises LUNs from back-end arrays and presents them to hosts as virtual volumes, within one site (VPLEX Local) or across two clusters at synchronous distance (VPLEX Metro), with an optional Cluster Witness. Facts come from Dell's GeoSynchrony 6.2 SP2 release notes and CLI guide.
 
 *Applies to: VPLEX*
 </div>
+
 <p><img alt="VPLEX — How It Works" src="../../../../../../assets/storage-dell-vplex-architecture-how-it-works.svg" /></p>
-<p><img alt="VPLEX — How It Works diagram: Host A (Site 1), VPLEX (Site 1), WAN Interconnect (FC / IP), VPLEX (Site 2), Host B (Site 2), Backend Storage (Site 1 + 2)" src="kroki-generated-f8960023-c597-36f6-8ad3-ff16424948d9.svg" /></p>
 <h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>Dell VPLEX is a storage federation and virtualisation platform that decouples physical storage from the host view, presenting virtual volumes to hosts regardless of which back-end array holds the data. VPLEX Local, Metro, and Geo represent progressively wider federation scopes.</p>
+<p>From Dell's <strong>GeoSynchrony 6.2 SP2 P1 release notes</strong> (July 2026): VPLEX federates data on different storage arrays.
+<strong>VPLEX Local</strong> gives simpler management and non-disruptive data mobility across arrays. <strong>VPLEX Metro</strong> gives data
+access and mobility between <strong>two VPLEX clusters within synchronous distances</strong>, using distributed cache coherency.
+Other facts on this page come from the <strong>VPLEX GeoSynchrony 6.2 SP2 CLI Reference Guide</strong> (6.2.2, Rev. A00, April
+2026).</p>
 <h2 id="deployment-models">Deployment Models<a class="headerlink" href="#deployment-models" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Model</th>
-<th>Sites</th>
-<th>Replication</th>
-<th>RTT Limit</th>
-<th>Active-Active</th>
-<th>Use Case</th>
+<th>What it is</th>
+<th>Notes from Dell's documents</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>VPLEX Local</td>
-<td>1</td>
-<td>Synchronous (within engine)</td>
-<td>N/A</td>
-<td>Yes (within site)</td>
-<td>LUN virtualisation, data mobility</td>
+<td>One cluster at one site</td>
+<td>Virtualises and moves data between arrays without disrupting hosts</td>
 </tr>
 <tr>
 <td>VPLEX Metro</td>
-<td>2</td>
-<td>Synchronous (ICL)</td>
-<td>≤5ms</td>
-<td>Yes (both sites)</td>
-<td>Zero-RPO stretched cluster for VMware HA</td>
-</tr>
-<tr>
-<td>VPLEX Geo</td>
-<td>2+</td>
-<td>Asynchronous (RecoverPoint)</td>
-<td>Any</td>
-<td>No</td>
-<td>Long-distance DR beyond Metro RTT limits</td>
+<td>Two clusters, synchronous distance</td>
+<td>The guide's configuration limits give a maximum WAN round-trip time of 5 ms; Cluster Witness is optional</td>
 </tr>
 </tbody>
 </table>
 <h2 id="storage-object-hierarchy">Storage Object Hierarchy<a class="headerlink" href="#storage-object-hierarchy" title="Permanent link">&para;</a></h2>
-<p>VPLEX builds virtual volumes from back-end storage through a layered hierarchy:</p>
-<p><img alt="Storage Object Hierarchy diagram: Back-end Array LUN (PowerMax / Unity), Storage Volume (VPLEX claims LUN), Extent (VPLEX claim on storage volume)" src="kroki-generated-c3c3c894-d35b-36da-8127-7d54af10e50b.svg" /></p>
-<h2 id="vplex-metro-topology">VPLEX Metro Topology<a class="headerlink" href="#vplex-metro-topology" title="Permanent link">&para;</a></h2>
-<p><img alt="VPLEX Metro Topology" src="../../../../../../assets/storage-dell-vplex-architecture-how-it-works-mermaid-svg.svg" /></p>
-<h2 id="director-architecture">Director Architecture<a class="headerlink" href="#director-architecture" title="Permanent link">&para;</a></h2>
-<p>Each VPLEX director contains:</p>
-<ul>
-<li><strong>Front-end FC ports</strong> — present virtual volumes to hosts via storage views</li>
-<li><strong>Back-end FC ports</strong> — connect to back-end arrays; discover and claim storage volumes</li>
-<li><strong>NVRAM write cache</strong> — mirrored between both directors in a pair</li>
-<li><strong>High-speed interconnect</strong> — connects both directors in a pair for cache mirroring</li>
-</ul>
+<p>How the objects build on each other (from Dell's CLI guide):</p>
+<p><img alt="Storage Object Hierarchy diagram: Back-end LUN, Storage volume, Extent, Local device, Distributed device, Virtual volume, Host" src="kroki-generated-d784a3e5-9b1f-337b-9be0-a1ad04a70414.svg" /></p>
 <table>
 <thead>
 <tr>
-<th>Unit</th>
-<th>Description</th>
+<th>Object</th>
+<th>Context in the CLI</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Director</td>
-<td>Single processing node with FE + BE FC ports and NVRAM write cache</td>
+<td>Storage volume</td>
+<td><code>/clusters/&lt;cluster&gt;/storage-elements/storage-volumes</code></td>
 </tr>
 <tr>
-<td>Director pair</td>
-<td>Two directors in one engine; cache-mirrored; minimum HA unit</td>
+<td>Extent</td>
+<td><code>/clusters/&lt;cluster&gt;/storage-elements/extents</code></td>
 </tr>
 <tr>
-<td>Engine</td>
-<td>Physical chassis housing one or two director pairs</td>
+<td>Local device (<code>raid-0</code>, <code>raid-1</code> or <code>raid-c</code>)</td>
+<td><code>/clusters/&lt;cluster&gt;/devices</code></td>
 </tr>
 <tr>
-<td>Cluster</td>
-<td>One or more engines at a single site</td>
+<td>Distributed device (one leg at each cluster)</td>
+<td><code>/distributed-storage/distributed-devices</code></td>
+</tr>
+<tr>
+<td>Virtual volume</td>
+<td><code>/clusters/&lt;cluster&gt;/virtual-volumes</code></td>
+</tr>
+<tr>
+<td>Storage view</td>
+<td><code>/clusters/&lt;cluster&gt;/exports/storage-views</code></td>
 </tr>
 </tbody>
 </table>
-<h2 id="metro-write-path">Metro Write Path<a class="headerlink" href="#metro-write-path" title="Permanent link">&para;</a></h2>
-<ol>
-<li>Host submits write to VPLEX Cluster-1 FE FC port</li>
-<li>Director writes to local NVRAM write cache</li>
-<li>VPLEX synchronously replicates to Cluster-2 over ICL</li>
-<li>Cluster-2 director acknowledges into its write cache</li>
-<li>Cluster-1 director acknowledges write completion to host</li>
-<li>Both clusters destage independently to their local arrays</li>
-</ol>
-<p>Host write latency = local VPLEX cache latency + ICL round-trip latency.</p>
-<h2 id="witness-quorum-arbitrator">Witness (Quorum Arbitrator)<a class="headerlink" href="#witness-quorum-arbitrator" title="Permanent link">&para;</a></h2>
-<p>The Witness VM (deployed at a third site) grants quorum on ICL failure:</p>
+<p>The configuration (metadata) is kept on a <strong>meta-volume</strong>; distributed devices also use <strong>logging volumes</strong>. Both are
+under <code>/clusters/&lt;cluster&gt;/system-volumes</code>.</p>
+<h2 id="hardware">Hardware<a class="headerlink" href="#hardware" title="Permanent link">&para;</a></h2>
+<p>A cluster has one or more <strong>engines</strong>; each engine has <strong>directors</strong> (<code>/engines/&lt;engine&gt;/directors</code>). Dell's
+documents describe two hardware generations, <strong>VS2</strong> and <strong>VS6</strong>. On VS2 the CLI runs on the management server; on
+VS6 it runs on MMCS-A. Check Dell's hardware documents for port counts and speeds.</p>
+<h2 id="cache">Cache<a class="headerlink" href="#cache" title="Permanent link">&para;</a></h2>
+<p>Dell's guide lists the virtual volume cache mode as <strong>synchronous (write-through)</strong>: a write is acknowledged after the
+back-end storage (and, for a distributed device, both legs) has it.</p>
+<h2 id="link-failures-detach-rules-and-cluster-witness-metro">Link Failures, Detach Rules and Cluster Witness (Metro)<a class="headerlink" href="#link-failures-detach-rules-and-cluster-witness-metro" title="Permanent link">&para;</a></h2>
+<p>When the clusters lose contact, each <strong>consistency group's detach rule</strong> decides where I/O continues:</p>
 <ul>
-<li>Without Witness: ICL failure suspends I/O on all distributed devices (both clusters go into lock-out to prevent split-brain)</li>
-<li>With Witness: the first cluster to contact the Witness is granted quorum and continues serving I/O; the other is suspended</li>
+<li><strong>winner</strong> rule: I/O continues at the chosen cluster and is suspended at the other</li>
+<li><strong>no-automatic-winner</strong>: I/O stops at both clusters until someone chooses a winner (<code>consistency-group choose-winner</code>)</li>
 </ul>
-<p>Requirements: 2 vCPU / 4 GB RAM VM at a third failure domain; reachable from both clusters via management network.</p>
-<h2 id="icl-requirements">ICL Requirements<a class="headerlink" href="#icl-requirements" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Parameter</th>
-<th>Requirement</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>RTT budget</td>
-<td>≤5ms</td>
-</tr>
-<tr>
-<td>Minimum paths</td>
-<td>2 independent physical paths</td>
-</tr>
-<tr>
-<td>Interface</td>
-<td>10GbE or 25GbE</td>
-</tr>
-<tr>
-<td>Bandwidth</td>
-<td>≥2× peak write throughput at either site</td>
-</tr>
-</tbody>
-</table>
+<p><strong>Cluster Witness</strong> is optional. According to the guide, it monitors both clusters and lets VPLEX tell an
+inter-cluster link failure from a cluster failure, so the right detach rules apply. If the winning cluster has
+failed, Witness overrides the rule. It must be in a third failure domain, connected over a VPN to both management
+servers. When the link heals, the losing cluster waits for <code>consistency-group resume-at-loser</code>. See
+<a href="../../operations/procedures/#metro-inter-cluster-link-outage">Procedures</a>.</p>
 <h2 id="connectivity">Connectivity<a class="headerlink" href="#connectivity" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Layer</th>
-<th>Protocol</th>
-<th>Details</th>
+<th>Path</th>
+<th>Notes</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Host → VPLEX</td>
-<td>FC 8/16 Gb</td>
-<td>Hosts zone to VPLEX front-end FC ports only</td>
+<td>Hosts to VPLEX</td>
+<td>Host HBAs to VPLEX front-end ports, through storage views</td>
 </tr>
 <tr>
-<td>VPLEX → Array</td>
-<td>FC 8/16 Gb</td>
-<td>VPLEX back-end ports zone to array target ports</td>
+<td>VPLEX to arrays</td>
+<td>VPLEX back-end ports to array ports; each storage volume should have 2 or more paths from every director</td>
 </tr>
 <tr>
-<td>Metro ICL</td>
-<td>10/25 GbE</td>
-<td>Synchronous write replication between clusters</td>
-</tr>
-<tr>
-<td>VPLEX → Witness</td>
-<td>IP (management)</td>
-<td>Quorum heartbeat</td>
+<td>Between clusters (Metro)</td>
+<td>WAN COM over Fibre Channel or IP (<code>health-check</code> shows the type); <code>connectivity validate-wan-com</code> checks it</td>
 </tr>
 <tr>
 <td>Management</td>
-<td>SSH / HTTPS</td>
-<td>vplexcli over SSH; Unisphere over HTTPS</td>
+<td>SSH for the CLI, HTTPS for Unisphere; an IPsec VPN between the management servers</td>
 </tr>
 </tbody>
 </table>
 <h2 id="key-cli-commands">Key CLI Commands<a class="headerlink" href="#key-cli-commands" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Health and device status</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ll<span class="w"> </span>/clusters/*/health-indications/
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>ll<span class="w"> </span>/engines/*/directors/*/hardware/
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>ll<span class="w"> </span>/distributed-storage/distributed-devices/*/health-indications/
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>health-check<span class="w"> </span>--full
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Storage views and objects</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>ll<span class="w"> </span>/clusters/*/exports/storage-views/
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>ll<span class="w"> </span>/distributed-storage/consistency-groups/
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># Witness connectivity</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>ll<span class="w"> </span>/clusters/cluster-1/cluster-witness/
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>VPlexcli:/&gt; health-check
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>VPlexcli:/&gt; cluster status
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>VPlexcli:/&gt; ll /clusters/cluster-1/virtual-volumes
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>VPlexcli:/&gt; ds summary
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>VPlexcli:/&gt; consistency-group summary
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>VPlexcli:/&gt; ll /cluster-witness
 </code></pre></div>
-<h2 id="expected-outputclusterscluster-1health-indications-total-48-drwxr-xr-x-4-root-root-4096-nov-14-0923-drwxr-xr-x-12-root-root-4096-nov-14-0915-rw-r-r-1-root-root-2847-nov-14-0923-health-statusxml-rw-r-r-1-root-root-1256-nov-14-0922-alertslog-clusterscluster-2health-indications-total-44-drwxr-xr-x-4-root-root-4096-nov-14-0924-drwxr-xr-x-12-root-root-4096-nov-14-0916-rw-r-r-1-root-root-3102-nov-14-0924-health-statusxml-enginesengine-1directorsdirector-1hardware-total-52-drwxr-xr-x-3-root-root-4096-nov-14-0921-drwxr-xr-x-5-root-root-4096-nov-14-0918-rw-r-r-1-root-root-4521-nov-14-0921-pcie-cardsxml-rw-r-r-1-root-root-2198-nov-14-0920-memory-modulesxml-rw-r-r-1-root-root-1847-nov-14-0919-cpu-statusxml-distributed-storagedistributed-devicesdevice-001health-indications-total-40-drwxr-xr-x-2-root-root-4096-nov-14-0925-drwxr-xr-x-2-root-root-4096-nov-14-0925-rw-r-r-1-root-root-1923-nov-14-0925-device-healthxml-health-check-report-full-diagnostic-cluster-status-healthy-engine-status-healthy-22-engines-online-director-status-healthy-44-directors-online-storage-device-status-healthy-2424-devices-operational-witness-connectivity-connected-last-check-2024-11-14t092547z-clusterscluster-1exportsstorage-views-total-56-drwxr-xr-x-6-root-root-4096-nov-14-0926-drwxr-xr-x-6-root-root-4096-nov-14-0918-drwxr-xr-x-3-root-root-4096-nov-14-0926-view-prod-01-drwxr-xr-x-3-root-root-4096-nov-14-0926-view-prod-02-drwxr-xr-x-3-root-root-4096-nov-14-0925-view-dev-01-distributed-storageconsistency-groups-total-64-drwxr-xr-"><div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>/clusters/cluster-1/health-indications/:
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>total 48
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>drwxr-xr-x  4 root root  4096 Nov 14 09:23 .
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>drwxr-xr-x 12 root root  4096 Nov 14 09:15 ..
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>-rw-r--r--  1 root root  2847 Nov 14 09:23 health-status.xml
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>-rw-r--r--  1 root root  1256 Nov 14 09:22 alerts.log
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>/clusters/cluster-2/health-indications/:
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>total 44
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>drwxr-xr-x  4 root root  4096 Nov 14 09:24 .
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>drwxr-xr-x 12 root root  4096 Nov 14 09:16 ..
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>-rw-r--r--  1 root root  3102 Nov 14 09:24 health-status.xml
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>/engines/engine-1/directors/director-1/hardware/:
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>total 52
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>drwxr-xr-x  3 root root  4096 Nov 14 09:21 .
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>drwxr-xr-x  5 root root  4096 Nov 14 09:18 ..
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>-rw-r--r--  1 root root  4521 Nov 14 09:21 pcie-cards.xml
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>-rw-r--r--  1 root root  2198 Nov 14 09:20 memory-modules.xml
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>-rw-r--r--  1 root root  1847 Nov 14 09:19 cpu-status.xml
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>/distributed-storage/distributed-devices/device-001/health-indications/:
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>total 40
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>drwxr-xr-x  2 root root  4096 Nov 14 09:25 .
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>drwxr-xr-x  2 root root  4096 Nov 14 09:25 ..
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>-rw-r--r--  1 root root  1923 Nov 14 09:25 device-health.xml
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>Health Check Report - Full Diagnostic
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>======================================
-<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>Cluster Status: HEALTHY
-<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>Engine Status: HEALTHY (2/2 engines online)
-<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>Director Status: HEALTHY (4/4 directors online)
-<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>Storage Device Status: HEALTHY (24/24 devices operational)
-<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>Witness Connectivity: CONNECTED
-<a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>Last Check: 2024-11-14T09:25:47Z
-<a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a>
-<a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a>/clusters/cluster-1/exports/storage-views/:
-<a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a>total 56
-<a id="__codelineno-1-39" name="__codelineno-1-39" href="#__codelineno-1-39"></a>drwxr-xr-x  6 root root  4096 Nov 14 09:26 .
-<a id="__codelineno-1-40" name="__codelineno-1-40" href="#__codelineno-1-40"></a>drwxr-xr-x  6 root root  4096 Nov 14 09:18 ..
-<a id="__codelineno-1-41" name="__codelineno-1-41" href="#__codelineno-1-41"></a>drwxr-xr-x  3 root root  4096 Nov 14 09:26 view-prod-01
-<a id="__codelineno-1-42" name="__codelineno-1-42" href="#__codelineno-1-42"></a>drwxr-xr-x  3 root root  4096 Nov 14 09:26 view-prod-02
-<a id="__codelineno-1-43" name="__codelineno-1-43" href="#__codelineno-1-43"></a>drwxr-xr-x  3 root root  4096 Nov 14 09:25 view-dev-01
-<a id="__codelineno-1-44" name="__codelineno-1-44" href="#__codelineno-1-44"></a>
-<a id="__codelineno-1-45" name="__codelineno-1-45" href="#__codelineno-1-45"></a>/distributed-storage/consistency-groups/:
-<a id="__codelineno-1-46" name="__codelineno-1-46" href="#__codelineno-1-46"></a>total 64
-<a id="__codelineno-1-47" name="__codelineno-1-47" href="#__codelineno-1-47"></a>drwxr-xr-
-</code></pre></div><a class="headerlink" href="#expected-outputclusterscluster-1health-indications-total-48-drwxr-xr-x-4-root-root-4096-nov-14-0923-drwxr-xr-x-12-root-root-4096-nov-14-0915-rw-r-r-1-root-root-2847-nov-14-0923-health-statusxml-rw-r-r-1-root-root-1256-nov-14-0922-alertslog-clusterscluster-2health-indications-total-44-drwxr-xr-x-4-root-root-4096-nov-14-0924-drwxr-xr-x-12-root-root-4096-nov-14-0916-rw-r-r-1-root-root-3102-nov-14-0924-health-statusxml-enginesengine-1directorsdirector-1hardware-total-52-drwxr-xr-x-3-root-root-4096-nov-14-0921-drwxr-xr-x-5-root-root-4096-nov-14-0918-rw-r-r-1-root-root-4521-nov-14-0921-pcie-cardsxml-rw-r-r-1-root-root-2198-nov-14-0920-memory-modulesxml-rw-r-r-1-root-root-1847-nov-14-0919-cpu-statusxml-distributed-storagedistributed-devicesdevice-001health-indications-total-40-drwxr-xr-x-2-root-root-4096-nov-14-0925-drwxr-xr-x-2-root-root-4096-nov-14-0925-rw-r-r-1-root-root-1923-nov-14-0925-device-healthxml-health-check-report-full-diagnostic-cluster-status-healthy-engine-status-healthy-22-engines-online-director-status-healthy-44-directors-online-storage-device-status-healthy-2424-devices-operational-witness-connectivity-connected-last-check-2024-11-14t092547z-clusterscluster-1exportsstorage-views-total-56-drwxr-xr-x-6-root-root-4096-nov-14-0926-drwxr-xr-x-6-root-root-4096-nov-14-0918-drwxr-xr-x-3-root-root-4096-nov-14-0926-view-prod-01-drwxr-xr-x-3-root-root-4096-nov-14-0926-view-prod-02-drwxr-xr-x-3-root-root-4096-nov-14-0925-view-dev-01-distributed-storageconsistency-groups-total-64-drwxr-xr-" title="Permanent link">&para;</a></h2>
+<p>See <a href="../../operations/cli-reference/">CLI Reference</a>.</p>
+<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../design-standards/">Vplex — Design Standards</a></li>
@@ -9326,7 +9192,7 @@ How It Works reference covering Overview, Deployment Models, Storage Object Hier
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:32:09 UTC"><span class="timeago" datetime="2026-07-13T07:32:09+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:32:09 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 07:16:32 UTC"><span class="timeago" datetime="2026-12-09T07:16:32+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 07:16:32 UTC">2026-12-09</span>
   </span>
 
     

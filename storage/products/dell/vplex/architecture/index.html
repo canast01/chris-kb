@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Dell VPLEX is a storage federation and virtualisation platform that decouples physical storage from the host view, presenting virtual volumes regardless...">
+        <meta name="description" content="Dell VPLEX architecture: Local and Metro, the storage object hierarchy, detach rules and Cluster Witness, integrations and design standards.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VPLEX — Architecture", "url": "https://chrisanastasiadis.com/storage/products/dell/vplex/architecture/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Dell VPLEX is a storage federation and virtualisation platform that decouples physical storage from the host view, presenting virtual volumes regardless...", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VPLEX — Architecture", "url": "https://chrisanastasiadis.com/storage/products/dell/vplex/architecture/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Dell VPLEX architecture: Local and Metro, the storage object hierarchy, detach rules and Cluster Witness, integrations and design standards.", "dateModified": "2026-12-09", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="VPLEX — Architecture - Chris KB" />
-<meta property="og:description" content="Dell VPLEX is a storage federation and virtualisation platform that decouples physical storage from the host view, presenting virtual volumes regardless..." />
+<meta property="og:description" content="Dell VPLEX architecture: Local and Metro, the storage object hierarchy, detach rules and Cluster Witness, integrations and design standards." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/vplex/architecture/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/vplex/architecture/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="VPLEX — Architecture - Chris KB" />
-<meta property="twitter:description" content="Dell VPLEX is a storage federation and virtualisation platform that decouples physical storage from the host view, presenting virtual volumes regardless..." />
+<meta property="twitter:description" content="Dell VPLEX architecture: Local and Metro, the storage object hierarchy, detach rules and Cluster Witness, integrations and design standards." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/vplex/architecture/index.png" />
 </head>
   
@@ -8890,72 +8890,53 @@
 
 <h1 id="vplex-architecture">VPLEX — Architecture<a class="headerlink" href="#vplex-architecture" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Dell VPLEX is a storage federation and virtualisation platform that decouples physical storage from the host view, presenting virtual volumes regardless of which back-end array holds the data. VPLEX Metro provides zero-RPO active-active stretched storage across two sites with a ≤5ms RTT ICL.
+Dell VPLEX virtualises LUNs from back-end arrays and presents them to hosts as virtual volumes. VPLEX Local works within one site; VPLEX Metro joins two clusters at synchronous distance (the CLI guide's limits give a 5 ms maximum WAN round-trip time), with an optional Cluster Witness.
 
 *Applies to: VPLEX*
 </div>
 
-<p><img alt="VPLEX — Architecture — Diagram" src="../../../../../assets/storage-dell-vplex-architecture-diagram.svg" /></p>
-<p><img alt="VPLEX — Architecture" src="../../../../../assets/storage-dell-vplex-architecture-mermaid-svg.svg" />
-<img alt="VPLEX Architecture" src="../../../../../assets/vplex-architecture-overview.svg" /></p>
 <div class="kb-grid kb-grid-3">
   <a class="kb-card" href="how-it-works/">
     <div class="kb-card-icon">⚙️</div>
     <div class="kb-card-title">How It Works</div>
-    <div class="kb-card-desc">Storage object hierarchy, Metro write path, Witness quorum arbitration, ICL requirements, and vplexcli reference.</div>
+    <div class="kb-card-desc">Storage object hierarchy, write-through cache, detach rules and Cluster Witness, and connectivity.</div>
   </a>
   <a class="kb-card" href="integrations/">
     <div class="kb-card-icon">🔗</div>
     <div class="kb-card-title">Integrations</div>
-    <div class="kb-card-desc">VMware Metro Storage Cluster (vMSC), RecoverPoint (Geo), PowerMax and Unity back-end arrays.</div>
+    <div class="kb-card-desc">Back-end arrays, hosts and vSphere, RecoverPoint, call-home and SNMP.</div>
   </a>
   <a class="kb-card" href="design-standards/">
     <div class="kb-card-icon">📐</div>
     <div class="kb-card-title">Design Standards</div>
-    <div class="kb-card-desc">Model selection (Local / Metro / Geo), ICL bandwidth sizing, Witness placement, and storage view zoning standards.</div>
+    <div class="kb-card-desc">Naming, storage views and zoning, Metro requirements, and a go-live checklist.</div>
   </a>
 </div>
 
 <h2 id="deployment-models">Deployment Models<a class="headerlink" href="#deployment-models" title="Permanent link">&para;</a></h2>
+<p>From Dell's GeoSynchrony 6.2 SP2 P1 release notes and CLI guide:</p>
 <table>
 <thead>
 <tr>
 <th>Model</th>
-<th>Sites</th>
-<th>Replication</th>
-<th>RTT Limit</th>
-<th>Active-Active</th>
-<th>Use Case</th>
+<th>What it is</th>
+<th>Notes</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>VPLEX Local</td>
-<td>1</td>
-<td>Synchronous (within engine)</td>
-<td>N/A</td>
-<td>Yes (within site)</td>
-<td>LUN virtualisation, data mobility</td>
+<td>One cluster at one site</td>
+<td>Simpler management and non-disruptive data mobility across arrays</td>
 </tr>
 <tr>
 <td>VPLEX Metro</td>
-<td>2</td>
-<td>Synchronous (ICL)</td>
-<td>≤5ms</td>
-<td>Yes (both sites)</td>
-<td>Zero-RPO stretched cluster for VMware HA</td>
-</tr>
-<tr>
-<td>VPLEX Geo</td>
-<td>2+</td>
-<td>Asynchronous (RecoverPoint)</td>
-<td>Any</td>
-<td>No</td>
-<td>Long-distance DR beyond Metro RTT limits</td>
+<td>Two clusters at synchronous distance</td>
+<td>Maximum WAN round-trip time 5 ms (CLI guide limits); optional Cluster Witness in a third failure domain</td>
 </tr>
 </tbody>
 </table>
-<h2 id="topology">Topology<a class="headerlink" href="#topology" title="Permanent link">&para;</a></h2>
+<p>See <a href="how-it-works/">How It Works</a> for details.</p>
 
 
 
@@ -8978,7 +8959,7 @@ Dell VPLEX is a storage federation and virtualisation platform that decouples ph
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 07:16:32 UTC"><span class="timeago" datetime="2026-12-09T07:16:32+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 07:16:32 UTC">2026-12-09</span>
   </span>
 
     
