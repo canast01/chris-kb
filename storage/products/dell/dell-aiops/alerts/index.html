@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell AIOps: AI-Generated Alerts, Anomaly Detection, and Correlation", "url": "https://chrisanastasiadis.com/storage/products/dell/dell-aiops/alerts/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Dell AIOps: AI-Generated Alerts, Anomaly Detection, and Correlation reference covering Alert Correlation, Predicted Failure Alerts, Acknowledging and...", "dateModified": "2026-12-02", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell AIOps: AI-Generated Alerts, Anomaly Detection, and Correlation", "url": "https://chrisanastasiadis.com/storage/products/dell/dell-aiops/alerts/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Dell AIOps: AI-Generated Alerts, Anomaly Detection, and Correlation reference covering Alert Correlation, Predicted Failure Alerts, Acknowledging and...", "dateModified": "2026-12-09", "datePublished": "2026-05-05"}</script>
   
 
   
@@ -9340,90 +9340,125 @@
 
 <h1 id="dell-aiops-ai-generated-alerts-anomaly-detection-and-correlation">Dell AIOps: AI-Generated Alerts, Anomaly Detection, and Correlation<a class="headerlink" href="#dell-aiops-ai-generated-alerts-anomaly-detection-and-correlation" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Dell AIOps: AI-Generated Alerts, Anomaly Detection, and Correlation reference covering Alert Correlation, Predicted Failure Alerts, Acknowledging and Dismissing AI Alerts, Common AI Alert Issues.
-
+Dell AIOps: AI-Generated Alerts, Anomaly Detection, and Correlation.
 *Applies to: Dell AIOps*
 </div>
 
-<p><img alt="Dell AIOps: AI-Generated Alerts, Anomaly Detection, and Correlation diagram: Acknowledging and Dismissing AI Alerts, Common AI Alert Issues" src="kroki-generated-45025e28-43ef-3c68-be98-89c3f20dec74.svg" /></p>
-<h2 id="acknowledging-and-dismissing-ai-alerts">Acknowledging and Dismissing AI Alerts<a class="headerlink" href="#acknowledging-and-dismissing-ai-alerts" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/cloudiq-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># Acknowledge an AI alert</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="s2">"https://cloudiq.apis.dell.com/cloudiq/rest/v1/aiops/alerts/&lt;alertId&gt;/acknowledge"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer &lt;access_token&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"comment": "Under investigation - ticket INC0099123"}'</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Dismiss a false positive</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span><span class="s2">"https://cloudiq.apis.dell.com/cloudiq/rest/v1/aiops/alerts/&lt;alertId&gt;/dismiss"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer &lt;access_token&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"reason": "FALSE_POSITIVE", "comment": "Caused by planned backup job"}'</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>{"alertId":"alert-7f3c9e2a-b14d-4821-9f2e-d8c1a5b9e3f1","status":"acknowledged","timestamp":"2024-01-15T14:32:18Z","comment":"Under investigation - ticket INC0099123","acknowledgedBy":"admin@company.com"}
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>{"alertId":"alert-7f3c9e2a-b14d-4821-9f2e-d8c1a5b9e3f1","status":"dismissed","timestamp":"2024-01-15T14:32:45Z","reason":"FALSE_POSITIVE","comment":"Caused by planned backup job","dismissedBy":"admin@company.com"}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p><img alt="Dell AIOps: AI-Generated Alerts, Anomaly Detection, and Correlation diagram: Alerts, Health issues and the health score, Anomaly detection, Common alert issues" src="kroki-generated-3c5699d6-3998-3b44-b4a8-a03a2224096b.svg" /></p>
+<p>Source for this page: Dell white paper "Dell AIOps: A Detailed Review" (H15691). The REST API is read-only, so it
+can't acknowledge or dismiss anything. Earlier versions of this page had API calls to do that, with made-up output;
+they were removed.</p>
+<h2 id="alerts">Alerts<a class="headerlink" href="#alerts" title="Permanent link">&para;</a></h2>
+<p>The alerts list (under <strong>Monitor</strong>) shows the alerts that the monitored systems send. Use the Filter icon to narrow it
+by date range, system or product type, and the <strong>Details</strong> icon for more information.</p>
+<ul>
+<li>Alerts come from the system. They can only be <strong>acknowledged, unacknowledged and cleared on the system itself</strong>,
+  for example in Unisphere. Dell AIOps shows the state the system reports (Acknowledged or Unacknowledged).</li>
+<li>Alerts from PowerVault and Connectrix systems aren't supported yet.</li>
+<li>Record the investigation in your ITSM ticket. The paper doesn't describe notes, owners or feedback on alerts in
+  Dell AIOps.</li>
+</ul>
+<h2 id="health-issues-and-the-health-score">Health issues and the health score<a class="headerlink" href="#health-issues-and-the-health-score" title="Permanent link">&para;</a></h2>
+<p>Health issues are what Dell AIOps finds itself. Each has a <strong>recommended remediation</strong> in its details window
+(<strong>Monitor &gt; Health Issues</strong>).</p>
+<p>The health score runs from 100 to 0. It is <strong>100 minus the single issue with the greatest impact</strong>, across five
+categories:</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Category</th>
+<th>Example issue</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>{"error":"Unauthorized","message":"Invalid or expired access token"}</code></td>
-<td>Regenerate the access token using your CloudIQ API credentials and update the <code>&lt;access_token&gt;</code> placeholder.</td>
+<td>Components</td>
+<td>Faulty cables and fans</td>
 </tr>
 <tr>
-<td><code>{"error":"NotFound","message":"Alert alert-7f3c9e2a-b14d-4821-9f2e-d8c1a5b9e3f1 not found"}</code></td>
-<td>Verify the <code>&lt;alertId&gt;</code> exists and is still active by listing alerts with a GET request to the <code>/alerts</code> endpoint.</td>
+<td>Configuration</td>
+<td>Non-HA host connections</td>
 </tr>
 <tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
+<td>Capacity</td>
+<td>Pools or clusters that are oversubscribed and reaching full</td>
+</tr>
+<tr>
+<td>Performance</td>
+<td>Storage groups not meeting their SLO</td>
+</tr>
+<tr>
+<td>Data Protection</td>
+<td>Replication and snapshot schedules not being met</td>
 </tr>
 </tbody>
 </table>
-</div>
-<h2 id="common-ai-alert-issues">Common AI Alert Issues<a class="headerlink" href="#common-ai-alert-issues" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Score</th>
+<th>Range</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Good (green)</td>
+<td>95 to 100</td>
+</tr>
+<tr>
+<td>Fair (yellow)</td>
+<td>71 to 94</td>
+</tr>
+<tr>
+<td>Poor (red)</td>
+<td>0 to 70</td>
+</tr>
+</tbody>
+</table>
+<p>A blue dash means a newly added system without a score yet. A gray number means a connectivity problem, so the score
+is uncertain: check the system's connectivity. Not every product supports every category (for example PowerEdge and
+PowerSwitch support only Components).</p>
+<h2 id="anomaly-detection">Anomaly detection<a class="headerlink" href="#anomaly-detection" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Performance anomalies:</strong> Dell AIOps compares current performance with history and flags values outside the normal
+  range (all storage platforms, networking devices and PowerEdge servers).</li>
+<li><strong>Performance impacts:</strong> for PowerMax/VMAX, PowerStore, VxRail, Unity XT, PowerScale and PowerFlex, it checks
+  whether a latency increase comes from a workload change or from competing resources, and names the storage objects
+  most likely causing the contention.</li>
+<li><strong>Capacity anomalies:</strong> an hourly analysis looks for a sudden surge in capacity use that could cause data
+  unavailability.</li>
+<li><strong>Capacity full prediction:</strong> a daily analysis predicts, within a quarter, when capacity will be full.</li>
+</ul>
+<p>The paper doesn't describe dismissing anomalies or training the model, so there are no steps for that here.</p>
+<h2 id="common-alert-issues">Common alert issues<a class="headerlink" href="#common-alert-issues" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Issue</th>
-<th>Likely Cause</th>
+<th>Likely cause</th>
 <th>Fix</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Alert fires during known maintenance</td>
-<td>Model not aware of maintenance window</td>
-<td>Mark windows in CloudIQ; dismiss and provide feedback</td>
+<td>Alert still shown after the fix</td>
+<td>The system hasn't reported the cleared state yet</td>
+<td>Clear it on the system itself, then wait for the system's next upload</td>
 </tr>
 <tr>
-<td>Low confidence anomaly alerts</td>
-<td>Insufficient training data</td>
-<td>Wait for 14+ days of baseline data</td>
+<td>No alerts from a PowerVault or Connectrix system</td>
+<td>Not supported yet</td>
+<td>Watch alerts in the system's own tool</td>
 </tr>
 <tr>
-<td>Correlated group missing events</td>
-<td>Events on different systems not linked</td>
-<td>Ensure all systems in same tenant/site group</td>
+<td>Health score shown in gray</td>
+<td>Connectivity problem</td>
+<td>Check the system's connectivity to Dell AIOps</td>
 </tr>
 <tr>
-<td>Predicted failure does not materialise</td>
-<td>Model false positive</td>
-<td>Dismiss with feedback to improve future accuracy</td>
-</tr>
-<tr>
-<td>Anomaly fires every day at same time</td>
-<td>Recurring scheduled job creating pattern</td>
-<td>Model should learn after 2–3 weeks; dismiss until then</td>
+<td>User doesn't get alert emails</td>
+<td>Email is per user</td>
+<td>The user subscribes in <strong>Admin &gt; Settings &gt; Notifications</strong> and checks the Sites and Systems filter</td>
 </tr>
 </tbody>
 </table>
@@ -9449,7 +9484,7 @@ Dell AIOps: AI-Generated Alerts, Anomaly Detection, and Correlation reference co
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 21:53:26 UTC"><span class="timeago" datetime="2026-12-02T21:53:26+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 21:53:26 UTC">2026-12-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 05:57:29 UTC"><span class="timeago" datetime="2026-12-09T05:57:29+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 05:57:29 UTC">2026-12-09</span>
   </span>
 
     

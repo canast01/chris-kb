@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Dell AIOps Security reference covering Access Control (RBAC), SSO Integration, Audit Logging, Data Sovereignty, Network Security and 1 more sections.">
+        <meta name="description" content="Dell AIOps security: roles, single sign-on, the Audit Log, hosting, and the Dell AIOps Collector's security settings.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell AIOps Security", "url": "https://chrisanastasiadis.com/storage/products/dell/dell-aiops/security/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Dell AIOps Security reference covering Access Control (RBAC), SSO Integration, Audit Logging, Data Sovereignty, Network Security and 1 more sections.", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell AIOps Security", "url": "https://chrisanastasiadis.com/storage/products/dell/dell-aiops/security/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Dell AIOps security: roles, single sign-on, the Audit Log, hosting, and the Dell AIOps Collector's security settings.", "dateModified": "2026-12-09", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Dell AIOps Security - Chris KB" />
-<meta property="og:description" content="Dell AIOps Security reference covering Access Control (RBAC), SSO Integration, Audit Logging, Data Sovereignty, Network Security and 1 more sections." />
+<meta property="og:description" content="Dell AIOps security: roles, single sign-on, the Audit Log, hosting, and the Dell AIOps Collector's security settings." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/dell-aiops/security/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/dell-aiops/security/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Dell AIOps Security - Chris KB" />
-<meta property="twitter:description" content="Dell AIOps Security reference covering Access Control (RBAC), SSO Integration, Audit Logging, Data Sovereignty, Network Security and 1 more sections." />
+<meta property="twitter:description" content="Dell AIOps security: roles, single sign-on, the Audit Log, hosting, and the Dell AIOps Collector's security settings." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/dell-aiops/security/index.png" />
 </head>
   
@@ -9347,113 +9347,104 @@
 
 <h1 id="dell-aiops-security">Dell AIOps Security<a class="headerlink" href="#dell-aiops-security" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Dell AIOps Security reference covering Access Control (RBAC), SSO Integration, Audit Logging, Data Sovereignty, Network Security and 1 more sections.
+Dell AIOps security: roles, single sign-on, the Audit Log, hosting, and the Dell AIOps Collector's security settings.
 
 *Applies to: Dell AIOps*
 </div>
 
-<p><img alt="Dell AIOps Security diagram: Access Control (RBAC), SSO Integration, Data Sovereignty, Network Security, Security Hardening Checklist, Dell AIOps Core" src="kroki-generated-7815a511-59ba-30d8-af44-b68b837ba179.svg" /></p>
+<p><img alt="Dell AIOps Security diagram: Roles, Single sign-on, Audit Log, Data and hosting, Dell AIOps Collector, Security checklist" src="kroki-generated-656b8238-8d03-3e15-a82e-1aecef583f0a.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> the Dell AIOps Admin role for Identity Management, roles and the Audit Log; vCenter rights for the
+  Collector VM</li>
+<li><strong>Change management:</strong> security changes need approval in most environments; record the current state first</li>
 </ul>
+<p>Sources: Dell white paper "Dell AIOps: A Detailed Review" (H15691) and the "Dell AIOps Collector Security
+Configuration Guide".</p>
 <hr />
-<h2 id="access-control-rbac">Access Control (RBAC)<a class="headerlink" href="#access-control-rbac" title="Permanent link">&para;</a></h2>
-<p>Dell AIOps access control inherits from CloudIQ RBAC. Roles are assigned per user in the CloudIQ portal.</p>
+<h2 id="roles">Roles<a class="headerlink" href="#roles" title="Permanent link">&para;</a></h2>
+<p>Every user needs the <strong>Admin</strong> or <strong>Standard</strong> role to use Dell AIOps. Without SSO groups, company administrators in
+MyService360 get Admin and other users get Standard automatically.</p>
 <table>
 <thead>
 <tr>
 <th>Role</th>
-<th>Capabilities</th>
+<th>What it gives</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Admin</td>
-<td>Full access: recommendations, configuration, notification rules, user management, API client management</td>
+<td>Administration, including Identity Management and the Audit Log</td>
 </tr>
 <tr>
-<td>Viewer</td>
-<td>Read-only access to recommendations, anomalies, health data, and capacity trends</td>
+<td>Standard</td>
+<td>Standard access to the systems in the user's site access</td>
+</tr>
+<tr>
+<td>DevOps</td>
+<td>The Integrations page: webhooks and REST API credentials</td>
+</tr>
+<tr>
+<td>Cybersecurity Admin, DevOps, Operator, Viewer</td>
+<td>Cybersecurity features, from managing policies to view-only</td>
+</tr>
+<tr>
+<td>Resource Operator</td>
+<td>Remote management actions on PowerEdge servers</td>
+</tr>
+<tr>
+<td>Advisor</td>
+<td>Invited advisors (for example Dell or partner staff); not managed in Dell AIOps</td>
+</tr>
+<tr>
+<td>APM Admin, APM Viewer</td>
+<td>APM (Instana) access</td>
 </tr>
 </tbody>
 </table>
-<p>User management: <strong>CloudIQ portal &gt; Settings &gt; User Management</strong></p>
-<p>Apply the principle of least privilege. Operations staff reviewing dashboards and recommendations should be Viewers. Admins should be limited to designated platform administrators.</p>
-<h2 id="sso-integration">SSO Integration<a class="headerlink" href="#sso-integration" title="Permanent link">&para;</a></h2>
-<p>Dell AIOps authentication is handled through CloudIQ SSO, which supports SAML 2.0 integration with enterprise IdPs.</p>
-<p>Key events to review in audit log:
-- User login/logout (especially failed logins or logins from unexpected locations)
-- API client creation, modification, and secret rotation
-- Notification rule changes
-- Recommendation acknowledgement and dismissal</p>
-<p><strong>Retention</strong>: Export audit logs monthly to SIEM for long-term retention beyond CloudIQ's on-platform retention window.</p>
-<h2 id="data-sovereignty">Data Sovereignty<a class="headerlink" href="#data-sovereignty" title="Permanent link">&para;</a></h2>
-<p>AIOps telemetry is processed entirely in Dell's cloud infrastructure.</p>
-<table>
-<thead>
-<tr>
-<th>Consideration</th>
-<th>Detail</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Data type</td>
-<td>Storage performance metrics, capacity data, hardware health — not customer data or PII</td>
-</tr>
-<tr>
-<td>Processing location</td>
-<td>Dell cloud (confirm EU region for GDPR compliance if required)</td>
-</tr>
-<tr>
-<td>Retention in Dell cloud</td>
-<td>Per Dell's data retention policy — review Dell's privacy documentation</td>
-</tr>
-<tr>
-<td>Local SCG buffer</td>
-<td>SCG stores a short-term telemetry buffer on disk — ensure SCG VM disk is on an encrypted datastore</td>
-</tr>
-</tbody>
-</table>
-<h2 id="network-security">Network Security<a class="headerlink" href="#network-security" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Control</th>
-<th>Implementation</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>SCG egress</td>
-<td>TCP 443 outbound only to Dell cloud endpoints; no inbound rules required</td>
-</tr>
-<tr>
-<td>SCG management UI access</td>
-<td>Restrict to ops management subnet via firewall rule (TCP 9443)</td>
-</tr>
-<tr>
-<td>Array credentials on SCG</td>
-<td>Use dedicated read-only service accounts per array; store in SCG credential store</td>
-</tr>
-</tbody>
-</table>
-<h2 id="security-hardening-checklist">Security Hardening Checklist<a class="headerlink" href="#security-hardening-checklist" title="Permanent link">&para;</a></h2>
+<p>Admins must assign themselves any extra role they need. Give DevOps and the Cybersecurity roles only to the people
+who need them.</p>
+<h2 id="single-sign-on">Single sign-on<a class="headerlink" href="#single-sign-on" title="Permanent link">&para;</a></h2>
+<p>In <strong>Admin &gt; Identity Management</strong>, an administrator invites your identity provider (IdP) experts to become Dell
+Identity Admins, who federate Dell with your IdP. With single sign-on enabled you can turn on <strong>SSO groups</strong>, which map
+Dell AIOps roles (including Admin and Standard) to Active Directory groups.</p>
+<h2 id="audit-log">Audit Log<a class="headerlink" href="#audit-log" title="Permanent link">&para;</a></h2>
+<p>The <strong>Audit Log</strong> tracks activity in the Dell AIOps UI: time, action type, user, status and message. Only users with
+the Admin role can see it. The paper doesn't describe exporting it or an API for it; check the current UI before you
+plan SIEM forwarding.</p>
+<h2 id="data-and-hosting">Data and hosting<a class="headerlink" href="#data-and-hosting" title="Permanent link">&para;</a></h2>
 <ul>
-<li>[ ] SSO enabled; local accounts disabled for non-break-glass users</li>
-<li>[ ] Admin role limited to designated platform administrators</li>
-<li>[ ] API clients scoped to minimum required permissions</li>
-<li>[ ] API secrets stored in secrets manager; not in scripts or repos</li>
-<li>[ ] API secret rotation on 90-day schedule; rotation dates tracked</li>
-<li>[ ] SCG management UI access restricted to ops subnet</li>
-<li>[ ] SCG VM disk on encrypted datastore</li>
-<li>[ ] NTP configured on SCG (prevents certificate validation failures)</li>
-<li>[ ] Audit log exported to SIEM monthly</li>
-<li>[ ] Annual review of user accounts — remove stale accounts</li>
+<li>Dell AIOps runs on Dell Private Cloud, with a 4-hour disaster recovery SLO.</li>
+<li>Each customer has a separate portal and sees only their own environment; each user sees only the systems in their
+  site access.</li>
+<li>Data comes from your systems through secure connect gateway (or Direct Connect for the Collector). For data
+  location, retention and privacy terms, check Dell's privacy documentation and your contract.</li>
+</ul>
+<h2 id="dell-aiops-collector">Dell AIOps Collector<a class="headerlink" href="#dell-aiops-collector" title="Permanent link">&para;</a></h2>
+<p>The Collector is a vApp that reads vCenter (read-only user), Connectrix and PowerSwitch (non-privileged user).</p>
+<ul>
+<li><strong>Admin account:</strong> change the default username and password on the <strong>Security and Authentication</strong> page</li>
+<li><strong>Active Directory:</strong> optional; upload a certificate for secure AD traffic and use <strong>Test Authentication</strong></li>
+<li><strong>Server certificate:</strong> replace the auto-generated X.509 certificate with your own (.cer or .pem; the private key
+  must not be encrypted); it takes effect after a restart</li>
+<li><strong>VM:</strong> limit console access, restrict snapshot, clone and export, block ISO and USB mounting, and put the VM on a
+  management network that reaches only what it needs</li>
+<li><strong>Autologin:</strong> the Collector has a GRUB autologin option for Dell support. You can disable it, but Dell warns that
+  the VM then can't be recovered if problems occur. Decide with your security team first</li>
+<li><strong>Updates:</strong> new Collector versions are listed under <strong>Manage &gt; System Updates &gt; Collector</strong>; watch Dell security
+  advisories (DSAs)</li>
+</ul>
+<h2 id="security-checklist">Security checklist<a class="headerlink" href="#security-checklist" title="Permanent link">&para;</a></h2>
+<ul>
+<li>[ ] Single sign-on enabled; SSO groups mapped to AD groups if you want to control Admin and Standard yourself</li>
+<li>[ ] Admin role limited to named administrators</li>
+<li>[ ] DevOps and Cybersecurity roles given only where needed</li>
+<li>[ ] API client secrets in a secrets manager, never in scripts or repos; replaced before the one-year expiry</li>
+<li>[ ] Collector admin password changed, certificate replaced, VM access restricted</li>
+<li>[ ] Collector kept up to date; DSA notifications subscribed</li>
+<li>[ ] Audit Log reviewed regularly</li>
+<li>[ ] User accounts and Advisor access reviewed at least yearly</li>
 </ul>
 
 
@@ -9477,7 +9468,7 @@ Dell AIOps Security reference covering Access Control (RBAC), SSO Integration, A
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 05:57:29 UTC"><span class="timeago" datetime="2026-12-09T05:57:29+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 05:57:29 UTC">2026-12-09</span>
   </span>
 
     

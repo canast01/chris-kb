@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell AIOps — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/storage/products/dell/dell-aiops/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common questions about Dell AIOps operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.", "dateModified": "2026-11-22", "datePublished": "2026-06-21"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell AIOps — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/storage/products/dell/dell-aiops/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common questions about Dell AIOps operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.", "dateModified": "2026-12-09", "datePublished": "2026-06-21"}</script>
   
 
   
@@ -2648,32 +2648,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#troubleshooting" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Troubleshooting
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#backup-and-recovery" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Backup and Recovery
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#see-also" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        See Also
+        Backup and recovery
       
     </span>
   </a>
@@ -9499,41 +9477,43 @@
 
 
 <h1 id="dell-aiops-frequently-asked-questions">Dell AIOps — Frequently Asked Questions<a class="headerlink" href="#dell-aiops-frequently-asked-questions" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: Dell EMC Storage</em></p>
+<p><em>Applies to: Dell AIOps</em></p>
 <div class="kb-summary">
 Common questions about Dell AIOps operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
 </div>
 <p><img alt="Dell AIOps — Frequently Asked Questions" src="../../../../../../assets/storage-dell-dell-aiops-operations-faq.svg" /></p>
+<p>Source for these answers: Dell white paper "Dell AIOps: A Detailed Review" (H15691). Answers that weren't in it
+(a Help &gt; About version page, anomaly sensitivity settings, Settings &gt; Analytics, drive-failure predictions with a
+14-day window, data moving to a replacement array) were removed.</p>
 <h2 id="general">General<a class="headerlink" href="#general" title="Permanent link">&para;</a></h2>
-<p><strong>Q: How do I check the Dell AIOps platform version?</strong>
-A: Dell AIOps is delivered as a SaaS or integrated component of CloudIQ. Check the version in the AIOps UI → Help → About, or in the CloudIQ platform release notes.</p>
-<p><strong>Q: How do I check the current Dell AIOps version?</strong>
-A: <code>Dell AIOps UI → Help → About</code></p>
+<p><strong>Q: Is Dell AIOps the same as CloudIQ?</strong>
+A: Yes. CloudIQ was renamed Dell AIOps. The portal is at <code>https://aiops.dell.com</code>.</p>
+<p><strong>Q: What version am I on?</strong>
+A: It's SaaS: Dell updates it and there is no version to manage. Click the new-features icon on the top menu bar to
+see what changed.</p>
+<p><strong>Q: What does it cost?</strong>
+A: It's included for systems with a valid ProSupport (or higher) contract. Some features, such as VxRail cluster
+updates, are licensed separately.</p>
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
-<p><strong>Q: What is the default anomaly detection sensitivity?</strong>
-A: Medium sensitivity is the default — balances alert volume with detection coverage. Increase to High for critical arrays where even minor anomalies warrant investigation. Reduce for stable, predictable environments to reduce noise.</p>
-<p><strong>Q: How do I enable predictive failure alerts in Dell AIOps?</strong>
-A: Ensure SupportAssist is active on all monitored systems. In AIOps/CloudIQ, enable Predictive Recommendations under Settings → Analytics. Dell's ML models analyse telemetry and generate predictions based on fleet-wide failure patterns.</p>
+<p><strong>Q: How do I add a new system?</strong>
+A: Set up secure connect gateway connectivity from the system's own management tool (SC Series and PowerVault are
+onboarded on the <strong>Connectivity</strong> page; VMware and switches use the Dell AIOps Collector). Then check that it appears
+under <strong>Monitor &gt; Infrastructure</strong>.</p>
+<p><strong>Q: Can I tune anomaly sensitivity or alert thresholds?</strong>
+A: The paper describes no such settings. Users control what they're told about: each user subscribes to notifications
+in <strong>Admin &gt; Settings &gt; Notifications</strong>, including the health impact level (by default issues of 30 points or more),
+and filters systems in <strong>Sites and Systems</strong>.</p>
 <h2 id="operations">Operations<a class="headerlink" href="#operations" title="Permanent link">&para;</a></h2>
-<p><strong>Q: How does Dell AIOps update its ML models?</strong>
-A: Dell updates AIOps ML models automatically as a SaaS service. New model versions are trained on aggregated (anonymised) fleet telemetry. No customer action required. Prediction accuracy improves over time as more data is collected.</p>
-<p><strong>Q: What is the correct procedure to add a new system to AIOps monitoring?</strong>
-A: Register the system with SupportAssist. AIOps automatically discovers newly connected systems within 24 hours. Configure alert recipients for the new system under AIOps Settings → Notifications.</p>
-<h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
-<p><strong>Q: AIOps shows 'Predicted Failure: Drive X within 14 days'. What does it mean?</strong>
-A: AIOps ML models have detected patterns consistent with imminent drive failure based on SMART data and error patterns. Contact Dell Support immediately to arrange a preventive drive replacement before data loss or performance impact occurs.</p>
-<p><strong>Q: AIOps recommendations are generating too many low-priority alerts — where do I start?</strong>
-A: Tune alert thresholds in AIOps Settings → Alert Configuration. Suppress known-benign recommendations using the 'Acknowledge' workflow. Review suppressed alerts monthly to ensure no real issues are being masked.</p>
-<h2 id="backup-and-recovery">Backup and Recovery<a class="headerlink" href="#backup-and-recovery" title="Permanent link">&para;</a></h2>
-<p><strong>Q: Is AIOps data backed up?</strong>
-A: AIOps is a SaaS platform — Dell manages all data retention and backup. Historical telemetry, model outputs, and alert history are retained per Dell's SaaS data retention policy. No customer backup action required.</p>
-<p><strong>Q: What happens to AIOps data if I replace an array?</strong>
-A: AIOps historical data is linked to the system serial number. After replacement, the new array builds its own telemetry history. Dell Support can link the new serial to the old data for continuity if needed.</p>
-<h2 id="see-also">See Also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
-<ul>
-<li><a href="../">Dell AIOps Operations</a></li>
-<li><a href="../../../../../troubleshooting/">Dell AIOps Troubleshooting</a></li>
-</ul>
+<p><strong>Q: Can I acknowledge alerts in Dell AIOps?</strong>
+A: No. Alerts come from the system and are acknowledged and cleared on the system itself.</p>
+<p><strong>Q: What do the health score colours mean?</strong>
+A: Good 95 to 100 (green), Fair 71 to 94 (yellow), Poor 0 to 70 (red). A blue dash means a new system without a score
+yet; a gray number means a connectivity problem.</p>
+<h2 id="backup-and-recovery">Backup and recovery<a class="headerlink" href="#backup-and-recovery" title="Permanent link">&para;</a></h2>
+<p><strong>Q: Is Dell AIOps data backed up?</strong>
+A: Dell runs it on Dell Private Cloud, which the paper describes as highly available and fault-tolerant with a 4-hour
+disaster recovery SLO. For retention, check Dell's documentation and your contract. Keep your own copies of any
+reports you need (export PDF or CSV).</p>
 
 
 
@@ -9556,7 +9536,7 @@ A: AIOps historical data is linked to the system serial number. After replacemen
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 22, 2026 18:38:48 UTC"><span class="timeago" datetime="2026-11-22T18:38:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 22, 2026 18:38:48 UTC">2026-11-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 05:57:29 UTC"><span class="timeago" datetime="2026-12-09T05:57:29+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 05:57:29 UTC">2026-12-09</span>
   </span>
 
     

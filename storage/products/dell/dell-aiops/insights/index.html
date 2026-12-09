@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell AIOps: Workload Insights, Performance Predictions, and Bottleneck Detection", "url": "https://chrisanastasiadis.com/storage/products/dell/dell-aiops/insights/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Dell AIOps: Workload Insights, Performance Predictions, and Bottleneck Detection reference covering Performance Predictions, Bottleneck Detection, Noisy...", "dateModified": "2026-12-02", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell AIOps: Workload Insights, Performance Predictions, and Bottleneck Detection", "url": "https://chrisanastasiadis.com/storage/products/dell/dell-aiops/insights/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Dell AIOps: Workload Insights, Performance Predictions, and Bottleneck Detection reference covering Performance Predictions, Bottleneck Detection, Noisy...", "dateModified": "2026-12-09", "datePublished": "2026-05-05"}</script>
   
 
   
@@ -9340,129 +9340,112 @@
 
 <h1 id="dell-aiops-workload-insights-performance-predictions-and-bottleneck-detection">Dell AIOps: Workload Insights, Performance Predictions, and Bottleneck Detection<a class="headerlink" href="#dell-aiops-workload-insights-performance-predictions-and-bottleneck-detection" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Dell AIOps: Workload Insights, Performance Predictions, and Bottleneck Detection reference covering Performance Predictions, Bottleneck Detection, Noisy Neighbour Detection, Common Insight Issues.
-
+Dell AIOps: Workload Insights, Performance Predictions, and Bottleneck Detection.
 *Applies to: Dell AIOps*
 </div>
 
-<p>Common bottleneck types and remediation:</p>
+<p><img alt="Dell AIOps: Workload Insights, Performance Predictions, and Bottleneck Detection diagram: What Dell AIOps finds, Where to look, Common bottlenecks" src="kroki-generated-86bf3f84-3eb3-3fbe-9613-16a467ac000a.svg" /></p>
+<p>Source for this page: Dell white paper "Dell AIOps: A Detailed Review" (H15691). The "noisy neighbour" API call and
+its output that were here weren't in any Dell document used for this page; the REST API is read-only and its
+endpoints are in Dell's API reference. They were removed.</p>
+<h2 id="what-dell-aiops-finds">What Dell AIOps finds<a class="headerlink" href="#what-dell-aiops-finds" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Bottleneck Type</th>
-<th>Root Cause</th>
-<th>Typical Remediation</th>
+<th>Feature</th>
+<th>What it does</th>
+<th>Supported on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Performance anomaly detection</td>
+<td>Compares current performance with history and flags values outside the normal range</td>
+<td>All storage platforms, networking devices, PowerEdge servers</td>
+</tr>
+<tr>
+<td>Performance impact detection</td>
+<td>Checks whether a latency increase comes from a change in the workload or from competing resources, and names the storage objects most likely causing the contention</td>
+<td>PowerMax/VMAX, PowerStore, VxRail, Unity XT, PowerScale, PowerFlex</td>
+</tr>
+<tr>
+<td>Capacity full prediction</td>
+<td>Daily analysis; predicts, within a quarter, when capacity will be full</td>
+<td>Pools, clusters, file systems, appliances, subscriptions</td>
+</tr>
+<tr>
+<td>Capacity anomaly detection</td>
+<td>Hourly analysis; flags a sudden surge in capacity use, for example a runaway query</td>
+<td>Storage</td>
+</tr>
+<tr>
+<td>Reclaimable storage</td>
+<td>Lists storage that can be reclaimed (<strong>Optimize</strong> menu)</td>
+<td>Storage</td>
+</tr>
+</tbody>
+</table>
+<p>Workload contention is what this site used to call a "noisy neighbour": one workload using shared resources and
+slowing others. Dell AIOps reports it as a performance impact with the likely storage objects.</p>
+<h2 id="where-to-look">Where to look<a class="headerlink" href="#where-to-look" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Home:</strong> the Capacity Approaching Full tile and system performance impacts</li>
+<li><strong>Monitor &gt; Infrastructure:</strong> choose <strong>Performance</strong> in the drop-down; open a system to see its performance charts
+  and anomalies</li>
+<li><strong>Optimize:</strong> Reclaimable Storage and related knowledge base articles</li>
+</ul>
+<h2 id="common-bottlenecks">Common bottlenecks<a class="headerlink" href="#common-bottlenecks" title="Permanent link">&para;</a></h2>
+<p>General storage guidance (not from Dell AIOps) for what an impact often points to:</p>
+<table>
+<thead>
+<tr>
+<th>Bottleneck</th>
+<th>Usual cause</th>
+<th>Typical fix</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Front-end bandwidth saturated</td>
 <td>Host-facing port congestion</td>
-<td>Add front-end ports or upgrade to 32G FC</td>
+<td>Add front-end ports or faster links</td>
 </tr>
 <tr>
-<td>Cache write-pending high</td>
-<td>Backend write throughput insufficient</td>
-<td>Check backend drives health, RAID rebuild?</td>
-</tr>
-<tr>
-<td>Controller CPU bound</td>
-<td>Too many volumes or complex RAID</td>
-<td>Rebalance volumes; consider tiering</td>
+<td>Controller CPU busy</td>
+<td>Too much work on one controller or node</td>
+<td>Rebalance volumes or workloads</td>
 </tr>
 <tr>
 <td>Back-end bandwidth saturated</td>
-<td>Drive enclosure bandwidth limit</td>
-<td>Spread volumes across enclosures</td>
+<td>Drive or enclosure limits</td>
+<td>Spread volumes across more drives or enclosures</td>
 </tr>
 </tbody>
 </table>
-<p><img alt="Dell AIOps: Workload Insights, Performance Predictions, and Bottleneck Detection diagram: Noisy Neighbour Detection, Common Insight Issues" src="kroki-generated-1a1159f1-ec06-3136-8722-2b841fc1b1d0.svg" /></p>
-<h2 id="noisy-neighbour-detection">Noisy Neighbour Detection<a class="headerlink" href="#noisy-neighbour-detection" title="Permanent link">&para;</a></h2>
-<p>AIOps can identify when one workload is monopolising shared resources and impacting co-located workloads.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/cloudiq-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># Get noisy neighbour insights</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-X<span class="w"> </span>GET<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="s2">"https://cloudiq.apis.dell.com/cloudiq/rest/v1/aiops/insights?filter=type%20eq%20%27NOISY_NEIGHBOUR%27"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer &lt;access_token&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Accept: application/json"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.results[] | {noisy_volume, affected_volumes, impact_percent}'</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>{
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>  "noisy_volume": "volume-prod-db-01",
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>  "affected_volumes": [
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    "volume-app-tier-02",
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    "volume-app-tier-03",
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    "volume-cache-01"
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>  ],
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>  "impact_percent": 34.2
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>}
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>{
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>  "noisy_volume": "volume-backup-nightly",
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>  "affected_volumes": [
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    "volume-prod-db-01",
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>    "volume-prod-db-02"
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>  ],
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>  "impact_percent": 18.7
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>}
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>{
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>  "noisy_volume": "volume-analytics-scan",
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>  "affected_volumes": [
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>    "volume-app-tier-01",
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>    "volume-app-tier-04"
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>  ],
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>  "impact_percent": 22.5
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-<tr>
-<td><code>jq: parse error: Invalid JSON text at line 1</code></td>
-<td>Verify the API endpoint is accessible and the Bearer token is valid by testing with <code>curl -s https://cloudiq.apis.dell.com/cloudiq/rest/v1/aiops/insights -H "Authorization: Bearer &lt;access_token&gt;" | head -20</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h2 id="common-insight-issues">Common Insight Issues<a class="headerlink" href="#common-insight-issues" title="Permanent link">&para;</a></h2>
+<h2 id="common-issues">Common issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Issue</th>
-<th>Likely Cause</th>
+<th>Likely cause</th>
 <th>Fix</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>No insights generated</td>
-<td>System recently added</td>
-<td>Allow 7–14 days for model training</td>
+<td>No health score or charts for a new system</td>
+<td>Recently added (blue dash)</td>
+<td>Wait for its first data; check connectivity if it stays empty</td>
 </tr>
 <tr>
-<td>Bottleneck not detected despite obvious issue</td>
-<td>System metrics below detection threshold</td>
-<td>Use native system UI for immediate diagnosis</td>
+<td>Performance impact not shown</td>
+<td>System type not supported for impact detection</td>
+<td>Use the system's own tools; anomaly detection still applies</td>
 </tr>
 <tr>
-<td>Prediction confidence &lt; 0.6</td>
-<td>Irregular workload pattern</td>
-<td>Extend data collection window</td>
-</tr>
-<tr>
-<td>Noisy neighbour false positive</td>
-<td>Coincident backup job</td>
-<td>Review time correlation; dismiss if scheduled</td>
+<td>Scheduled job shows as an anomaly</td>
+<td>A regular job changes the pattern</td>
+<td>Check the time against your job schedule and record it in the ticket</td>
 </tr>
 </tbody>
 </table>
@@ -9488,7 +9471,7 @@ Dell AIOps: Workload Insights, Performance Predictions, and Bottleneck Detection
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 21:53:26 UTC"><span class="timeago" datetime="2026-12-02T21:53:26+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 21:53:26 UTC">2026-12-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 05:57:29 UTC"><span class="timeago" datetime="2026-12-09T05:57:29+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 05:57:29 UTC">2026-12-09</span>
   </span>
 
     

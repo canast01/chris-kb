@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell AIOps (APEX AIOps) — Learning Path", "url": "https://chrisanastasiadis.com/storage/products/dell/dell-aiops/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Recommended reading order for Dell AIOps. Follow these stages in order to build a complete mental model before working with it in production.", "dateModified": "2026-07-13", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell AIOps (APEX AIOps) — Learning Path", "url": "https://chrisanastasiadis.com/storage/products/dell/dell-aiops/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Recommended reading order for Dell AIOps. Follow these stages in order to build a complete mental model before working with it in production.", "dateModified": "2026-12-09", "datePublished": "2026-06-13"}</script>
   
 
   
@@ -9352,49 +9352,48 @@ Recommended reading order for Dell AIOps. Follow these stages in order to build 
 *Applies to: Dell AIOps*
 </div>
 
-<p><img alt="Dell AIOps (APEX AIOps) — Learning Path diagram: Architecture, Deploy, Operations, Security, Troubleshoot" src="kroki-generated-3070ed01-b8fb-39d5-add4-fc104417d747.svg" /></p>
+<p><img alt="Dell AIOps (APEX AIOps) — Learning Path diagram: Architecture: data flow, health score, Deployment: connect systems, roles, notifications" src="kroki-generated-0111fab6-f396-3c60-a5f4-a152c9c9a333.svg" /></p>
 <h2 id="stage-1-architecture">Stage 1 — Architecture<a class="headerlink" href="#stage-1-architecture" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Understand how Dell AIOps ingests telemetry from Dell infrastructure, applies machine learning models to detect anomalies and predict failures, and surfaces actionable recommendations.</p>
-<p><strong>Read in this order</strong>:
-- <a href="../architecture/how-it-works/">How It Works</a> — APEX AIOps platform architecture: telemetry pipeline from on-premises Dell systems via CloudIQ and Secure Connect Gateway, ML model stack (anomaly detection, predictive failure scoring, capacity forecasting), recommendation engine logic, and how AIOps extends CloudIQ with automated remediation suggestions and cross-product correlation.
-- <a href="../architecture/design-standards/">Design Standards</a> — Which Dell products feed AIOps telemetry (PowerMax, PowerStore, PowerScale, Unity, Data Domain), telemetry collection frequency, AIOps alert tier configuration, integration scope with ServiceNow and other ITSM platforms, and dashboard organisation for multi-product fleets.
-- <a href="../architecture/integrations/">Integrations</a> — CloudIQ as the underlying data layer, Secure Connect Gateway for on-premises telemetry forwarding, ServiceNow integration for automated incident creation from AIOps alerts, Slack and email webhooks, REST API for external analytics platforms, and integration with APEX Console for STaaS customers.</p>
-<p><strong>Why first</strong>: Dell AIOps sits on top of CloudIQ. Understanding the two-layer architecture (CloudIQ for health scores, AIOps for ML-driven recommendations) prevents confusion about which platform to use for which operational task.</p>
+<p><strong>Goal</strong>: Understand how Dell systems send data to Dell AIOps and what it does with it.</p>
+<p><strong>Read in this order</strong>:</p>
+<ul>
+<li><a href="../architecture/how-it-works/">How It Works</a> — secure connect gateway and the Collector, the health score, anomaly and capacity analytics.</li>
+<li><a href="../architecture/design-standards/">Design Standards</a> — prerequisites (ProSupport contract, connectivity, roles) and the operating model.</li>
+<li><a href="../architecture/integrations/">Integrations</a> — webhooks, per-user email and the read-only REST API.</li>
+</ul>
+<p><strong>Why first</strong>: Dell AIOps is the new name of CloudIQ: one product, not two layers. Knowing where data comes from
+explains most problems.</p>
 <hr />
 <h2 id="stage-2-deployment">Stage 2 — Deployment<a class="headerlink" href="#stage-2-deployment" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Enable AIOps on existing CloudIQ-connected systems, configure alert routing, and validate that recommendations are flowing before relying on them operationally.</p>
-<p><strong>Read</strong>:
-- <a href="../deploy/">Deploy</a> — AIOps enablement on a CloudIQ account (subscription activation), recommendation engine configuration, ServiceNow integration setup, notification channel configuration (Slack, email, webhook), and first recommendation validation.
-- <a href="../lifecycle/">Lifecycle</a> — AIOps subscription lifecycle management, renewal, and scope changes as the Dell infrastructure fleet changes.</p>
-<p><strong>Why second</strong>: AIOps requires sufficient telemetry history to generate meaningful predictions. Enable it early and validate recommendation quality before treating outputs as production-grade alerts.</p>
+<p><strong>Read</strong>:</p>
+<ul>
+<li><a href="../deploy/">Deploy</a> — connecting systems, the Collector, roles, notifications and webhooks.</li>
+<li><a href="../lifecycle/">Lifecycle</a> — what Dell updates, what you update (Collector, API credentials), decommissioning.</li>
+</ul>
 <hr />
 <h2 id="stage-3-operations">Stage 3 — Operations<a class="headerlink" href="#stage-3-operations" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Review and act on AIOps recommendations daily, integrate predictive alerts into the change management workflow, and use insights to drive proactive maintenance.</p>
-<p><strong>Read in this order</strong>:
-- <a href="../operations/">Health Checks</a> — run the routine first on every shift; covers open AIOps recommendations by severity, predictive failure alerts with estimated time-to-failure, and cross-product anomaly correlations.
-- <a href="../cli-reference/">CLI Reference</a> — AIOps REST API endpoints for recommendation retrieval, alert status updates, insight queries, and telemetry health checks.
-- <a href="../operations/">Procedures</a> — Acting on a predictive failure recommendation (raise change request, coordinate maintenance), dismissing false-positive recommendations, tuning alert sensitivity thresholds, and exporting recommendation history for capacity planning.
-- <a href="../insights/">Insights</a> — How to interpret cross-product correlation insights and use them to identify systemic infrastructure issues before they surface as incidents.
-- <a href="../recommendations/">Recommendations</a> — Recommendation types taxonomy (hardware replacement, configuration change, capacity expansion), how to evaluate confidence scores, and how to feed outcomes back to improve model accuracy.
-- <a href="../alerts/">Alerts</a> — Alert severity tiers, routing rules, and how AIOps alerts differ from CloudIQ threshold alerts.
-- <a href="../reporting/">Reporting</a> — Monthly AIOps value reports: incidents avoided, recommendations acted on, and MTTR improvement metrics.
-- <a href="../scripts/">Scripts</a> — Automation: daily recommendation polling via REST API, automated ServiceNow ticket creation from high-severity predictions, and recommendation resolution tracking.</p>
-<p><strong>Why third</strong>: AIOps recommendations have a confidence score and a time window. Operators who do not check daily miss the window where proactive action prevents an outage.</p>
+<p><strong>Read in this order</strong>:</p>
+<ul>
+<li><a href="../operations/">Operations</a> — the daily checklist and health issue triage.</li>
+<li><a href="../alerts/">Alerts</a> — alerts (acknowledged on the system), health issues and the health score.</li>
+<li><a href="../insights/">Insights</a> — performance anomalies and impacts, capacity predictions.</li>
+<li><a href="../recommendations/">Recommendations</a> — recommended remediation and recommended updates.</li>
+<li><a href="../reporting/">Reporting</a> — custom reports and CSV exports.</li>
+<li><a href="../cli-reference/">CLI Reference</a> and <a href="../scripts/">Scripts</a> — the read-only API and a tested health-check script.</li>
+</ul>
 <hr />
 <h2 id="stage-4-security">Stage 4 — Security<a class="headerlink" href="#stage-4-security" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Control access to AIOps recommendations, secure the REST API, and understand data handling for ML telemetry sent to Dell's SaaS platform.</p>
-<p><strong>Read</strong>:
-- <a href="../security/">Access Control</a> — AIOps user roles (Administrator, Operator, Observer), system-level visibility scoping, and REST API service account permission boundaries.
-- <a href="../security/">Authentication</a> — SSO configuration for AIOps portal access, MFA enforcement, and OAuth2 token management for REST API integrations.
-- <a href="../security/">Encryption</a> — Telemetry encryption in transit (TLS), Dell data handling policy for ML training data, data residency options, and anonymisation of customer-identifying metadata in telemetry.
-- <a href="../security/">Hardening</a> — Restricting API token scope, audit log review for recommendation access, MFA mandate for all admin roles, and Secure Connect Gateway egress restriction to approved Dell AIOps endpoints.</p>
-<p><strong>Why fourth</strong>: AIOps telemetry leaves the on-premises environment and is used for ML model training. Compliance teams need to review the data handling model before sign-off.</p>
+<p><strong>Read</strong>:</p>
+<ul>
+<li><a href="../security/">Security</a> — roles, single sign-on, the Audit Log, hosting and the Collector's security settings.</li>
+</ul>
 <hr />
 <h2 id="stage-5-troubleshooting">Stage 5 — Troubleshooting<a class="headerlink" href="#stage-5-troubleshooting" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Diagnose missing recommendations, stale telemetry feeding AIOps, false-positive alert floods, and integration failures with ITSM systems.</p>
-<p><strong>Read</strong>:
-- <a href="../troubleshooting/">Troubleshooting</a> — AIOps producing no recommendations (insufficient telemetry history or SCG connectivity issue), high false-positive rate (sensitivity threshold too low), ServiceNow integration dropping tickets (webhook authentication failure), and cross-product correlation showing incorrect system relationships.
-- <a href="../vendor-support/">Vendor Support</a> — Dell AIOps support tiers, SLA for recommendation accuracy issues, how to report systematic false positives or missed predictions, and escalation path for SaaS platform outages.</p>
+<p><strong>Read</strong>:</p>
+<ul>
+<li><a href="../troubleshooting/">Troubleshooting</a> — missing systems, gray scores, Collector problems, emails and webhooks.</li>
+<li><a href="../vendor-support/">Vendor Support</a> — what to collect and how to open a case.</li>
+</ul>
 <p><strong>Why last</strong>: Troubleshooting makes most sense once you know the normal operating state.</p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -9423,7 +9422,7 @@ Recommended reading order for Dell AIOps. Follow these stages in order to build 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 05:57:29 UTC"><span class="timeago" datetime="2026-12-09T05:57:29+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 05:57:29 UTC">2026-12-09</span>
   </span>
 
     

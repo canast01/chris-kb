@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Dell AIOps Standards reference covering System Tagging Requirements, Recommendation Priority and Response SLA, Alert Routing, Change Management...">
+        <meta name="description" content="Suggested team standards for Dell AIOps: tags, response times by health score, alert routing, change management and reporting.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell AIOps Standards", "url": "https://chrisanastasiadis.com/storage/products/dell/dell-aiops/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Dell AIOps Standards reference covering System Tagging Requirements, Recommendation Priority and Response SLA, Alert Routing, Change Management...", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell AIOps Standards", "url": "https://chrisanastasiadis.com/storage/products/dell/dell-aiops/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Suggested team standards for Dell AIOps: tags, response times by health score, alert routing, change management and reporting.", "dateModified": "2026-12-09", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Dell AIOps Standards - Chris KB" />
-<meta property="og:description" content="Dell AIOps Standards reference covering System Tagging Requirements, Recommendation Priority and Response SLA, Alert Routing, Change Management..." />
+<meta property="og:description" content="Suggested team standards for Dell AIOps: tags, response times by health score, alert routing, change management and reporting." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/dell-aiops/design-standards/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/dell-aiops/design-standards/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Dell AIOps Standards - Chris KB" />
-<meta property="twitter:description" content="Dell AIOps Standards reference covering System Tagging Requirements, Recommendation Priority and Response SLA, Alert Routing, Change Management..." />
+<meta property="twitter:description" content="Suggested team standards for Dell AIOps: tags, response times by health score, alert routing, change management and reporting." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/dell-aiops/design-standards/index.png" />
 </head>
   
@@ -9340,186 +9340,145 @@
 
 <h1 id="dell-aiops-standards">Dell AIOps Standards<a class="headerlink" href="#dell-aiops-standards" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Dell AIOps Standards reference covering System Tagging Requirements, Recommendation Priority and Response SLA, Alert Routing, Change Management Requirements, Deferral Policy and 3 more sections.
+Suggested team standards for Dell AIOps: tags, response times by health score, alert routing, change management and reporting.
 
 *Applies to: Dell AIOps*
 </div>
 
-<p><img alt="Dell AIOps Standards diagram: System Tagging Requirements, Recommendation Priority and Response SLA, Alert Routing, Change Management Requirements" src="kroki-generated-15d97710-abc9-3fc6-825d-de745881807d.svg" /></p>
-<h2 id="system-tagging-requirements">System Tagging Requirements<a class="headerlink" href="#system-tagging-requirements" title="Permanent link">&para;</a></h2>
-<p>Every storage system managed by Dell AIOps must carry the three mandatory tags. Tags are applied in CloudIQ and propagate to AIOps recommendation filtering and reporting.</p>
+<p><img alt="Dell AIOps Standards diagram: System tagging, Response times by health score, Alert routing, Change management, Deferral, Reporting cadence" src="kroki-generated-4fbca444-a916-3e70-b224-5faab43ae730.svg" /></p>
+<p>These are suggested team standards. The product facts they rely on are from Dell white paper "Dell AIOps: A Detailed
+Review" (H15691). Dell AIOps has no recommendation priorities, sensitivity settings, threshold rules or shared
+notification rules; the standards that relied on them were rewritten.</p>
+<h2 id="system-tagging">System tagging<a class="headerlink" href="#system-tagging" title="Permanent link">&para;</a></h2>
+<p>Tag every system in <strong>Admin &gt; Tags</strong> so filters and reports work. Suggested keys:</p>
 <table>
 <thead>
 <tr>
-<th>Tag Key</th>
-<th>Required</th>
-<th>Example Values</th>
+<th>Tag</th>
+<th>Example values</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>site</code></td>
-<td>Yes</td>
 <td><code>dc1</code>, <code>dc2</code>, <code>dr</code></td>
 </tr>
 <tr>
 <td><code>environment</code></td>
-<td>Yes</td>
 <td><code>prod</code>, <code>non-prod</code>, <code>dev</code></td>
 </tr>
 <tr>
 <td><code>tier</code></td>
-<td>Yes</td>
 <td><code>tier1</code>, <code>tier2</code>, <code>tier3</code></td>
 </tr>
 </tbody>
 </table>
-<p>Untagged systems must be remediated within 48 hours. Monthly tag compliance report: filter untagged assets in CloudIQ &gt; Assets.</p>
-<h2 id="recommendation-priority-and-response-sla">Recommendation Priority and Response SLA<a class="headerlink" href="#recommendation-priority-and-response-sla" title="Permanent link">&para;</a></h2>
+<h2 id="response-times-by-health-score">Response times by health score<a class="headerlink" href="#response-times-by-health-score" title="Permanent link">&para;</a></h2>
+<p>Dell AIOps scores each system 100 minus its worst issue. Suggested response times:</p>
 <table>
 <thead>
 <tr>
-<th>Priority</th>
-<th>Examples</th>
-<th>Response SLA</th>
+<th>Score</th>
+<th>Meaning</th>
+<th>Suggested response</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Critical</td>
-<td>Imminent capacity exhaustion, active hardware fault</td>
-<td>Acknowledge within 15 min; action same business day</td>
+<td>Poor (0 to 70)</td>
+<td>Serious issue</td>
+<td>Ticket the same day; act in the next change window or as an emergency change</td>
 </tr>
 <tr>
-<td>High</td>
-<td>Performance root cause identified, firmware vulnerability</td>
-<td>Review within 4 hours; action within next change window</td>
+<td>Fair (71 to 94)</td>
+<td>Issue to fix</td>
+<td>Review in the weekly ops queue</td>
 </tr>
 <tr>
-<td>Medium</td>
-<td>Approaching threshold, sub-optimal configuration</td>
-<td>Review in weekly ops queue</td>
+<td>Good (95 to 100)</td>
+<td>No significant issue</td>
+<td>None</td>
 </tr>
 <tr>
-<td>Low</td>
-<td>Best-practice suggestion, non-urgent tuning</td>
-<td>Review in monthly review</td>
+<td>Gray number</td>
+<td>Connectivity problem</td>
+<td>Fix connectivity the same day: the score can't be trusted</td>
 </tr>
 </tbody>
 </table>
-<h2 id="alert-routing">Alert Routing<a class="headerlink" href="#alert-routing" title="Permanent link">&para;</a></h2>
+<p>Capacity: anything <strong>Imminent</strong> or <strong>Full</strong> on the Capacity Approaching Full tile is handled like Poor; <strong>within a
+week</strong> like Fair.</p>
+<h2 id="alert-routing">Alert routing<a class="headerlink" href="#alert-routing" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Priority</th>
-<th>Notification Channel</th>
+<th>What</th>
+<th>How</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Critical</td>
-<td>PagerDuty (on-call rotation)</td>
+<td>On-call</td>
+<td>Each on-call engineer subscribes to health change notifications in <strong>Admin &gt; Settings &gt; Notifications</strong> (email is per user)</td>
 </tr>
 <tr>
-<td>High</td>
-<td>Email to storage-ops + Slack/Teams channel</td>
+<td>Team channel or paging tool</td>
+<td>Webhook (Health Issue Change) on the <strong>Integrations</strong> page, to the tool or a relay</td>
 </tr>
 <tr>
-<td>Medium</td>
-<td>Email to storage-ops weekly digest</td>
+<td>ITSM tickets</td>
+<td>Webhook to the ITSM tool</td>
 </tr>
 <tr>
-<td>Low</td>
-<td>CloudIQ portal only</td>
-</tr>
-</tbody>
-</table>
-<p>Alert routing rules are configured in <strong>CloudIQ portal &gt; Settings &gt; Notifications</strong>. Each rule must be owned and reviewed by the storage operations team lead.</p>
-<h2 id="change-management-requirements">Change Management Requirements<a class="headerlink" href="#change-management-requirements" title="Permanent link">&para;</a></h2>
-<p>All AIOps recommendations that require changes to production infrastructure must follow the standard change management process:</p>
-<ol>
-<li>Raise a ServiceNow change request, referencing the CloudIQ recommendation ID</li>
-<li>Include the recommended action, affected system, and risk assessment</li>
-<li>Obtain change advisory board (CAB) or standard change approval as appropriate</li>
-<li>Action the change during the approved window</li>
-<li>Close the change record with outcome and post-change health score</li>
-</ol>
-<p>Recommendations that involve emergency changes (Critical priority, imminent failure) may use the emergency change process — document after the fact.</p>
-<h2 id="deferral-policy">Deferral Policy<a class="headerlink" href="#deferral-policy" title="Permanent link">&para;</a></h2>
-<p>If a High or Critical recommendation cannot be actioned within the SLA:</p>
-<ol>
-<li>Document the deferral rationale in the ServiceNow change/incident record</li>
-<li>Note the deferred recommendation ID and target date in the weekly ops notes</li>
-<li>Re-review at the next weekly ops meeting</li>
-<li>Escalate to management if a High recommendation has been deferred more than twice</li>
-</ol>
-<h2 id="sensitivity-configuration">Sensitivity Configuration<a class="headerlink" href="#sensitivity-configuration" title="Permanent link">&para;</a></h2>
-<p>AIOps anomaly detection sensitivity can be tuned in CloudIQ to reduce noise from known workload patterns.</p>
-<ul>
-<li>Default sensitivity level: Medium (recommended starting point)</li>
-<li>For stable, predictable workloads: reduce sensitivity to Low to reduce false positives</li>
-<li>For tier-1 workloads with strict SLAs: increase sensitivity to High for earlier detection</li>
-<li>Changes to sensitivity settings must be reviewed quarterly</li>
-</ul>
-<h2 id="capacity-forecast-alert-thresholds">Capacity Forecast Alert Thresholds<a class="headerlink" href="#capacity-forecast-alert-thresholds" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Metric</th>
-<th>Warning</th>
-<th>Critical</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Days until capacity threshold</td>
-<td>45 days</td>
-<td>15 days</td>
-</tr>
-<tr>
-<td>Capacity used (usable)</td>
-<td>70%</td>
-<td>85%</td>
-</tr>
-<tr>
-<td>Data reduction ratio decline</td>
-<td>&gt; 20% below 30-day baseline</td>
-<td>&gt; 30% decline</td>
+<td>Everyone else</td>
+<td>Daily or weekly digest, or the portal only</td>
 </tr>
 </tbody>
 </table>
-<h2 id="reporting-cadence">Reporting Cadence<a class="headerlink" href="#reporting-cadence" title="Permanent link">&para;</a></h2>
+<p>Record which people and webhooks cover what, with an owner and a review date.</p>
+<h2 id="change-management">Change management<a class="headerlink" href="#change-management" title="Permanent link">&para;</a></h2>
+<p>Fixes for health issues change production systems, so they follow the normal change process: reference the system and
+the health issue, include the recommended remediation and your risk assessment, get approval, act in the window, and
+close the change with the health score after the next upload. Emergency changes follow the emergency process.</p>
+<h2 id="deferral">Deferral<a class="headerlink" href="#deferral" title="Permanent link">&para;</a></h2>
+<p>If a Poor-score issue can't be fixed in time, record why and a target date in the ticket, review it weekly, and
+escalate if it is deferred twice.</p>
+<h2 id="reporting-cadence">Reporting cadence<a class="headerlink" href="#reporting-cadence" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Report</th>
+<th>Report (built in <strong>Reports</strong>)</th>
 <th>Schedule</th>
 <th>Owner</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>AIOps Recommendations Summary</td>
-<td>Weekly (Mondays)</td>
+<td>Health review (systems and scores)</td>
+<td>Weekly</td>
 <td>Storage ops lead</td>
 </tr>
 <tr>
-<td>Anomaly Trend Analysis</td>
+<td>Capacity review (capacity tables and charts)</td>
+<td>Monthly</td>
+<td>Storage team and capacity planner</td>
+</tr>
+<tr>
+<td>Performance review (line and anomaly charts)</td>
 <td>Monthly</td>
 <td>Storage ops lead</td>
-</tr>
-<tr>
-<td>Capacity Forecast Review</td>
-<td>Monthly</td>
-<td>Storage team + capacity planner</td>
-</tr>
-<tr>
-<td>Recommendation Backlog Status</td>
-<td>Weekly ops meeting</td>
-<td>Storage ops team</td>
 </tr>
 </tbody>
 </table>
+<h2 id="configuration-checklist">Configuration checklist<a class="headerlink" href="#configuration-checklist" title="Permanent link">&para;</a></h2>
+<ul>
+<li>[ ] Every system connected and listed under <strong>Monitor &gt; Infrastructure</strong> with a score</li>
+<li>[ ] Systems tagged (site, environment, tier)</li>
+<li>[ ] On-call engineers subscribed to health change notifications</li>
+<li>[ ] Webhooks to the ITSM and team tools passed <strong>Test Webhook</strong></li>
+<li>[ ] Roles reviewed: Admin limited, DevOps only where needed</li>
+<li>[ ] Weekly health review in the calendar</li>
+</ul>
 
 
 
@@ -9542,7 +9501,7 @@ Dell AIOps Standards reference covering System Tagging Requirements, Recommendat
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 05:57:29 UTC"><span class="timeago" datetime="2026-12-09T05:57:29+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 05:57:29 UTC">2026-12-09</span>
   </span>
 
     

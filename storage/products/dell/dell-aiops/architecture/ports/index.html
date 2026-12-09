@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell AIOps — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/storage/products/dell/dell-aiops/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall port reference for Dell AIOps (AI-driven operations platform for Dell infrastructure). Dell AIOps aggregates telemetry from storage, compute, and...", "dateModified": "2026-07-13", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell AIOps — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/storage/products/dell/dell-aiops/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall port reference for Dell AIOps (AI-driven operations platform for Dell infrastructure). Dell AIOps aggregates telemetry from storage, compute, and...", "dateModified": "2026-12-09", "datePublished": "2026-06-14"}</script>
   
 
   
@@ -2217,10 +2217,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#how-it-works" class="md-nav__link">
+  <a href="#how-data-flows" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How It Works
+        How data flows
       
     </span>
   </a>
@@ -2228,32 +2228,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#outbound-infrastructure-to-dell-cloud-required" class="md-nav__link">
+  <a href="#rules" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Outbound — Infrastructure to Dell Cloud (Required)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#admin-access-saas" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Admin Access (SaaS)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#firewall-summary" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Firewall Summary
+        Rules
       
     </span>
   </a>
@@ -9599,73 +9577,62 @@ Firewall port reference for Dell AIOps (AI-driven operations platform for Dell i
 *Applies to: Dell AIOps / CloudIQ AIOps*
 </div>
 <p><img alt="Dell AIOps — Ports and Network Requirements" src="../../../../../../assets/storage-dell-dell-aiops-architecture-ports.svg" /></p>
-<h2 id="how-it-works">How It Works<a class="headerlink" href="#how-it-works" title="Permanent link">&para;</a></h2>
-<p>Dell AIOps is a cloud-delivered (SaaS) analytics layer built on top of CloudIQ and ESRS telemetry. On-premise components send data outbound to Dell's cloud — no on-premise AIOps server is deployed.</p>
-<h2 id="outbound-infrastructure-to-dell-cloud-required">Outbound — Infrastructure to Dell Cloud (Required)<a class="headerlink" href="#outbound-infrastructure-to-dell-cloud-required" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>All monitored array management IPs</td>
-<td>cloudiq.dell.com, aiops.dell.com, esrs.dell.com</td>
-<td>Telemetry upload for AIOps analytics</td>
-</tr>
-</tbody>
-</table>
-<h2 id="admin-access-saas">Admin Access (SaaS)<a class="headerlink" href="#admin-access-saas" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>cloudiq.dell.com</td>
-<td>Admin browser — AIOps dashboards and recommendations</td>
-</tr>
-</tbody>
-</table>
-<h2 id="firewall-summary">Firewall Summary<a class="headerlink" href="#firewall-summary" title="Permanent link">&para;</a></h2>
+<h2 id="how-data-flows">How data flows<a class="headerlink" href="#how-data-flows" title="Permanent link">&para;</a></h2>
+<p>Dell AIOps (formerly CloudIQ) is SaaS. Systems send their data through <strong>secure connect gateway</strong> (on the system or a
+gateway VM). VMware, Connectrix and PowerSwitch data goes through the <strong>Dell AIOps Collector</strong>, which sends it through
+secure connect gateway or Direct Connect (Dell white paper H15691; Collector Security Configuration Guide).</p>
+<h2 id="rules">Rules<a class="headerlink" href="#rules" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>From</th>
 <th>To</th>
-<th>Ports</th>
-<th>Notes</th>
+<th>Port</th>
+<th>Purpose</th>
+<th>Source</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Array mgmt IPs</td>
-<td>cloudiq.dell.com</td>
-<td>443</td>
-<td>Telemetry for AIOps — same as CloudIQ</td>
+<td>Admin browsers</td>
+<td><code>aiops.dell.com</code></td>
+<td>443 (HTTPS)</td>
+<td>Dell AIOps portal</td>
+<td>Dell white paper H15691 names <code>https://aiops.dell.com</code></td>
+</tr>
+<tr>
+<td>Secure connect gateway 5.x VE</td>
+<td>Dell servers</td>
+<td>443 and 8443</td>
+<td>Data, alerts, remote support</td>
+<td>See <a href="../../../apex-storage-as-a-service/architecture/ports/">SCG network rules</a></td>
 </tr>
 <tr>
 <td>Admin browsers</td>
-<td>cloudiq.dell.com</td>
-<td>443</td>
-<td>SaaS access</td>
+<td>Secure connect gateway</td>
+<td>5700</td>
+<td>SCG web page</td>
+<td>Same page</td>
+</tr>
+<tr>
+<td>Dell AIOps Collector</td>
+<td>vCenter</td>
+<td>vCenter API (read-only user)</td>
+<td>VMware data</td>
+<td>The documents don't give the port; it's the vCenter API</td>
+</tr>
+<tr>
+<td>Dell AIOps Collector</td>
+<td>Connectrix, PowerSwitch</td>
+<td>REST API (non-privileged user)</td>
+<td>Switch data</td>
+<td>The documents don't give the port</td>
 </tr>
 </tbody>
 </table>
+<p>Restrict the Collector VM to a management network that reaches only the systems and ports it needs. Check Dell's
+current SCG guide before changing a firewall, because the server list can change.</p>
+<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../how-it-works/">Dell AIOps — Architecture</a></li>
@@ -9693,7 +9660,7 @@ Firewall port reference for Dell AIOps (AI-driven operations platform for Dell i
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 05:57:29 UTC"><span class="timeago" datetime="2026-12-09T05:57:29+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 05:57:29 UTC">2026-12-09</span>
   </span>
 
     

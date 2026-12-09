@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell APEX AIOps — Initial Setup", "url": "https://chrisanastasiadis.com/storage/products/dell/dell-aiops/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Step-by-step guide to setting up Dell APEX AIOps, connecting storage arrays, enabling AI-driven recommendations, and configuring dashboards and capacity...", "dateModified": "2026-07-13", "datePublished": "2026-06-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell APEX AIOps — Initial Setup", "url": "https://chrisanastasiadis.com/storage/products/dell/dell-aiops/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Step-by-step guide to setting up Dell APEX AIOps, connecting storage arrays, enabling AI-driven recommendations, and configuring dashboards and capacity...", "dateModified": "2026-12-09", "datePublished": "2026-06-06"}</script>
   
 
   
@@ -9352,157 +9352,91 @@ Step-by-step guide to setting up Dell APEX AIOps, connecting storage arrays, ena
 *Applies to: Dell AIOps*
 </div>
 
-<p><img alt="Dell APEX AIOps — Initial Setup diagram: Plan, Prerequisites, Connect Storage Arrays, Enable AI-Powered Recommendations, Configure Dashboards" src="kroki-generated-b278ca37-e779-3f6f-ba55-7dea823cdec4.svg" /></p>
+<p><img alt="Dell APEX AIOps — Initial Setup diagram: How systems reach Dell AIOps, Connect and check your systems, Set up users, notifications and integrations, Validate" src="kroki-generated-ae71724f-ce2c-3923-bb30-c28fb2af5e79.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> admin credentials for the target system and any upstream dependencies (DNS, NTP, vCenter, directory services)</li>
-<li><strong>Timing:</strong> safe to run during a scheduled maintenance window; allow 1-2 hours for initial deployment</li>
-<li><strong>Dependencies:</strong> network connectivity verified; DNS resolvable; NTP configured; any licence keys available</li>
-<li><strong>Logging:</strong> record every IP address, hostname, and credential set assigned during this deployment</li>
+<li><strong>Access:</strong> a Dell AIOps account with the Admin or Standard role (every user needs one of them). Company
+  administrators in MyService360 get Admin automatically unless SSO groups are enabled</li>
+<li><strong>Contract:</strong> Dell AIOps is free for systems with a valid ProSupport (or higher) contract</li>
+<li><strong>Timing:</strong> connecting a system changes its support connectivity settings, so follow your change process for each
+  system</li>
+<li><strong>Logging:</strong> record which systems you connected, and how (secure connect gateway, collector or onboarding page)</li>
 </ul>
+<p>Source for this page: Dell white paper "Dell AIOps: A Detailed Review" (H15691). Dell AIOps was called CloudIQ.</p>
 <hr />
-<h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
-<p>Before starting Dell APEX AIOps setup, confirm the following.</p>
-<p><strong>Dell account and entitlement:</strong></p>
-<ul>
-<li>Active Dell Technologies account with access to <code>apex.dell.com</code></li>
-<li>Storage arrays must have a valid support contract with SupportAssist entitlement</li>
-<li>AIOps is a cloud-native SaaS product — no on-premises software installation is required beyond the data collection pathway</li>
-</ul>
-<p><strong>Data collection pathway:</strong></p>
-<ul>
-<li>Arrays must already be connected to Dell CloudIQ or have an active Secure Connect Gateway (SCG) forwarding telemetry — APEX AIOps consumes the same telemetry stream as CloudIQ</li>
-<li>If CloudIQ is not yet configured, complete the CloudIQ setup first (see: <code>../cloudiq/deploy/</code>)</li>
-<li>Outbound HTTPS 443/TCP from the SCG to <code>apex.dell.com</code> and <code>cloudiq.dell.com</code></li>
-</ul>
-<p><strong>Supported arrays:</strong></p>
-<ul>
-<li>PowerStore, PowerMax, PowerFlex, PowerScale (Isilon), Unity XT</li>
-<li>Minimum 90 days of telemetry data required for AI recommendation accuracy</li>
-</ul>
-<p><strong>Access:</strong></p>
-<ul>
-<li>Admin or Storage Admin role in the Dell Technologies portal</li>
-<li>User accounts for team members who will consume the AIOps dashboards and recommendations</li>
-</ul>
+<h2 id="how-systems-reach-dell-aiops">How systems reach Dell AIOps<a class="headerlink" href="#how-systems-reach-dell-aiops" title="Permanent link">&para;</a></h2>
+<p>Dell AIOps is SaaS, hosted by Dell. You sign in at <code>https://aiops.dell.com</code>. There is nothing to install for the
+portal itself; data reaches it in one of these ways:</p>
+<table>
+<thead>
+<tr>
+<th>Data from</th>
+<th>How it connects</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Most Dell storage, HCI and data protection systems</td>
+<td>Secure connect gateway, set up from the system's own management tool (for example the Support tab in VxRail Manager, or the Maintenance section of DD System Manager)</td>
+</tr>
+<tr>
+<td>VMware vCenter, Connectrix switches, PowerSwitch</td>
+<td>The <strong>Dell AIOps Collector</strong>, a small vApp. It reads vCenter with a read-only user and the switches with a non-privileged user, and sends the data through secure connect gateway</td>
+</tr>
+<tr>
+<td>SC Series and PowerVault</td>
+<td>Onboarded on the <strong>Connectivity</strong> page (Admin menu)</td>
+</tr>
+<tr>
+<td>PowerEdge servers</td>
+<td>Dell Connectivity Client in iDRAC, or the CloudIQ plug-in for OpenManage Enterprise</td>
+</tr>
+</tbody>
+</table>
+<p>Check the supported models and minimum code versions in the paper's requirements table before you start.</p>
 <hr />
-<h2 id="connect-storage-arrays">Connect Storage Arrays<a class="headerlink" href="#connect-storage-arrays" title="Permanent link">&para;</a></h2>
-<p>If arrays are already registered in CloudIQ, they are automatically available in APEX AIOps — no additional array registration is required.</p>
-<p><strong>Verify arrays are visible:</strong></p>
+<h2 id="connect-and-check-your-systems">Connect and check your systems<a class="headerlink" href="#connect-and-check-your-systems" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Sign in to <code>https://apex.dell.com</code> with your Dell Technologies account.</li>
-<li>Navigate to <strong>AIOps → Infrastructure</strong>.</li>
-<li>All arrays registered in CloudIQ appear here within a few minutes of first sign-in.</li>
-</ol>
-<p><strong>If an array is missing:</strong></p>
-<ol>
-<li>Open the SCG UI at <code>https://&lt;scg-ip&gt;:9443</code>.</li>
-<li>Navigate to <strong>Devices</strong> and confirm the array shows <strong>Connected</strong>.</li>
-<li>If missing from the SCG device list, add it: <strong>Devices → Add Device</strong>, select the array type, enter the management IP and credentials, and click <strong>Save</strong>.</li>
-<li>Allow 15–30 minutes for the array to synchronise into APEX AIOps.</li>
-</ol>
-<p><strong>Grant array access to users:</strong></p>
-<ol>
-<li>In <strong>APEX AIOps → Settings → Access Control</strong>, assign Storage Admin or Viewer roles to team members for the relevant arrays or sites.</li>
-</ol>
-<hr />
-<h2 id="enable-ai-powered-recommendations">Enable AI-Powered Recommendations<a class="headerlink" href="#enable-ai-powered-recommendations" title="Permanent link">&para;</a></h2>
-<p>APEX AIOps AI recommendations are enabled by default once sufficient telemetry has been collected. The system requires approximately 90 days of performance and capacity history to generate reliable recommendations.</p>
-<p><strong>Check recommendation readiness:</strong></p>
-<ol>
-<li>Navigate to <strong>AIOps → Recommendations</strong>.</li>
-<li>If fewer than 90 days of data are available, a banner indicates when recommendations will become active.</li>
-<li>Once active, recommendations are categorised as: <strong>Capacity</strong>, <strong>Performance</strong>, <strong>Configuration</strong>, and <strong>Workload Placement</strong>.</li>
-</ol>
-<p><strong>Review and action recommendations:</strong></p>
-<ol>
-<li>Click any recommendation to see the full detail: affected resource, predicted impact, recommended action, and confidence score.</li>
-<li>Recommendations are flagged as <strong>High</strong>, <strong>Medium</strong>, or <strong>Low</strong> priority.</li>
-<li>Use the <strong>Export</strong> button to download the recommendations list as CSV for change management review.</li>
-<li>Mark completed recommendations as <strong>Resolved</strong> after implementing the suggested change.</li>
-</ol>
-<p><strong>Enable anomaly detection notifications:</strong></p>
-<ol>
-<li>Navigate to <strong>AIOps → Settings → Notifications</strong>.</li>
-<li>Enable <strong>Anomaly Alerts</strong> — this sends a notification when AIOps detects a deviation from predicted performance baseline.</li>
-<li>Set the notification recipients (email addresses or webhook URL).</li>
+<li>Set up connectivity on each system as shown in the table above.</li>
+<li>For VMware, Connectrix or PowerSwitch, download the collector from the <strong>Collectors</strong> section (Admin menu),
+   deploy it, and check its status there.</li>
+<li>Sign in at <code>https://aiops.dell.com</code> and open <strong>Monitor &gt; Infrastructure</strong>. Check that each system is listed and
+   has a health score.</li>
+<li>Use the <strong>Connectivity</strong> page to check the connection status of all systems that can connect.</li>
+<li>If a system is missing, check its connectivity settings in its own management tool and its secure connect gateway
+   status, then ask Dell support.</li>
 </ol>
 <hr />
-<h2 id="configure-dashboards">Configure Dashboards<a class="headerlink" href="#configure-dashboards" title="Permanent link">&para;</a></h2>
+<h2 id="set-up-users-notifications-and-integrations">Set up users, notifications and integrations<a class="headerlink" href="#set-up-users-notifications-and-integrations" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Navigate to <strong>AIOps → Dashboards</strong>.</li>
-<li>The default view shows a cross-array summary with health scores, capacity utilisation, and active recommendations.</li>
-<li>To create a custom dashboard, click <strong>Add Dashboard</strong>.</li>
-<li>Add widgets by clicking <strong>Add Widget</strong> and selecting from:</li>
-<li><strong>Capacity Trend</strong> — projected capacity exhaustion date per array</li>
-<li><strong>Performance Heatmap</strong> — IOPS and latency across all arrays</li>
-<li><strong>Health Score Trend</strong> — health score over time per array</li>
-<li><strong>Recommendation Summary</strong> — count by category and priority</li>
-<li><strong>Anomaly Events</strong> — timeline of detected anomalies</li>
-<li>Arrange widgets by dragging and resize by pulling the corner handle.</li>
-<li>Click <strong>Save Dashboard</strong> and set visibility (personal or shared with all users).</li>
-</ol>
-<p><strong>Recommended starter dashboards:</strong></p>
-<ul>
-<li><strong>Executive Summary:</strong> health score trend, capacity forecast, open high-priority recommendations</li>
-<li><strong>Ops Daily:</strong> active anomalies, recent performance deviations, pending recommendations</li>
-<li><strong>Capacity Planning:</strong> capacity trend widgets for all arrays with 90-day forecast lines</li>
-</ul>
-<hr />
-<h2 id="set-capacity-alert-thresholds">Set Capacity Alert Thresholds<a class="headerlink" href="#set-capacity-alert-thresholds" title="Permanent link">&para;</a></h2>
-<ol>
-<li>Navigate to <strong>AIOps → Settings → Alert Thresholds</strong>.</li>
-<li>The default capacity warning threshold is 80% and critical is 90% — adjust to match site standards.</li>
-<li>To modify thresholds:</li>
-<li>Click <strong>Edit</strong> next to the relevant threshold rule.</li>
-<li>Set the <strong>Warning</strong> percentage (recommended: 75–80%).</li>
-<li>Set the <strong>Critical</strong> percentage (recommended: 85–90%).</li>
-<li>Set the <strong>Forecast Alert</strong> horizon — receive an alert N days before projected exhaustion (recommended: 30 days).</li>
-<li>Click <strong>Save</strong>.</li>
-<li>Thresholds can be set globally or overridden per array.</li>
-</ol>
-<p><strong>Forecast-based alerts:</strong></p>
-<ol>
-<li>Navigate to <strong>AIOps → Settings → Forecast Alerts</strong>.</li>
-<li>Enable <strong>Capacity Exhaustion Forecast</strong> alerts.</li>
-<li>Set the forecast horizon (e.g. alert when an array is projected to reach 90% capacity within 30 days).</li>
-<li>Assign notification channels to the forecast alert rule.</li>
+<li><strong>Roles:</strong> in <strong>Admin &gt; Identity Management</strong>, give extra roles where needed: DevOps for webhooks and REST API
+   keys, the Cybersecurity roles, Resource Operator for PowerEdge remote actions. With single sign-on and SSO groups
+   you can map all roles, including Admin and Standard, to Active Directory groups.</li>
+<li><strong>Which systems people see:</strong> set <strong>Admin &gt; Settings &gt; Sites and Systems</strong> filters. They apply to the UI, the
+   mobile app, email and webhooks.</li>
+<li><strong>Email:</strong> each user subscribes in <strong>Admin &gt; Settings &gt; Notifications</strong> (event types, daily or weekly digest,
+   emails per day, health impact level). There are no shared notification rules or threshold settings.</li>
+<li><strong>Webhooks and API:</strong> on the <strong>Integrations</strong> page (DevOps role). Webhooks have an event type, name, payload URL,
+   secret and server authentication; <strong>Test Webhook</strong> sends a NULL payload. The REST API is read-only.</li>
+<li><strong>Home page:</strong> each user can rearrange the tiles with <strong>Edit Dashboard</strong> and go back with <strong>Reset to Default</strong>.</li>
 </ol>
 <hr />
-<h2 id="validate-telemetry-and-recommendations">Validate Telemetry and Recommendations<a class="headerlink" href="#validate-telemetry-and-recommendations" title="Permanent link">&para;</a></h2>
-<p>Run through the following before declaring setup complete.</p>
-<p><strong>Telemetry validation:</strong></p>
+<h2 id="validate">Validate<a class="headerlink" href="#validate" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>AIOps → Infrastructure</strong> — all expected arrays are listed with a health score</li>
-<li>Performance charts show data points from the last 24 hours</li>
-<li>Capacity widgets show values consistent with the array management UI (within 5%)</li>
-<li>No arrays show <strong>Data Collection Error</strong> status</li>
-</ul>
-<p><strong>Recommendations validation:</strong></p>
-<ul>
-<li>Navigate to <strong>AIOps → Recommendations</strong> — at least capacity recommendations are visible if arrays have &gt;90 days of data</li>
-<li>Open one recommendation and verify all detail fields (resource, impact, action, confidence) are populated</li>
-<li>Export the recommendation list and confirm the CSV download completes successfully</li>
-</ul>
-<p><strong>Alerts validation:</strong></p>
-<ul>
-<li>Temporarily lower a capacity threshold below the current utilisation of a test array to trigger a test alert</li>
-<li>Confirm the notification email or webhook is received</li>
-<li>Restore the threshold to operational value</li>
-</ul>
-<p><strong>Access validation:</strong></p>
-<ul>
-<li>Log in with a non-admin account and confirm the user sees only the arrays and dashboards they have been granted access to</li>
-</ul>
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Cluster health:</strong> all nodes show online in the management UI</li>
-<li><strong>Volume access:</strong> mount a test LUN/NFS export from a host and confirm read/write</li>
-<li><strong>Replication:</strong> confirm replication partner shows last-sync within RPO window</li>
+<li>Every expected system appears under <strong>Monitor &gt; Infrastructure</strong> with a health score</li>
+<li>The <strong>Capacity Approaching Full</strong> tile on the Home page shows predictions for pools and clusters</li>
+<li>Any collector shows a good status in the <strong>Collectors</strong> section</li>
+<li>Each person who needs alerts has subscribed to notifications, and each webhook has passed <strong>Test Webhook</strong></li>
+<li>A user with the Standard role sees only the systems in their site access</li>
 </ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../architecture/how-it-works/">Dell Aiops — How It Works</a></li>
+<li><a href="../../apex-storage-as-a-service/operations/cli-reference/">Dell AIOps API calls checked against Dell's API guide</a></li>
+</ul>
+<hr />
+<h2 id="see-also_1">See also<a class="headerlink" href="#see-also_1" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../architecture/how-it-works/">Dell Aiops — How It Works</a></li>
 </ul>
@@ -9528,7 +9462,7 @@ Step-by-step guide to setting up Dell APEX AIOps, connecting storage arrays, ena
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 05:57:29 UTC"><span class="timeago" datetime="2026-12-09T05:57:29+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 05:57:29 UTC">2026-12-09</span>
   </span>
 
     
