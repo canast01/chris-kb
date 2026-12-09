@@ -1,66 +1,49 @@
 ---
+description: "Dell InsightIQ design standards: Simple or Scale, VM and datastore sizing, networking, supported OneFS versions and a build checklist, from Dell's InsightIQ 6.4.0 installation guide."
 tags:
   - architecture
-  - netapp
-description: "VM sizing, data retention policy, network access requirements, naming conventions, and configuration baselines for InsightIQ deployments."
+  - dell
 ---
-# InsightIQ — Design Standards
+# Dell InsightIQ — Design Standards
 
 <div class="kb-summary">
-VM sizing, data retention policy, network access requirements, naming conventions, and configuration baselines for InsightIQ deployments.
+Design standards for Dell InsightIQ 6.4: choosing Simple or Scale, sizing the VM or server and datastore from Dell's installation guide, network and OneFS requirements, and a build checklist.
 
-*Applies to: InsightIQ*
+*Applies to: Dell PowerScale InsightIQ 6.4 (installation guide, November 2026)*
 </div>
-![InsightIQ — Design Standards](../../../../../assets/storage-netapp-insightiq-architecture-design-standards.svg)
 
-## VM Sizing
+## Choosing Simple or Scale
 
-| Parameter | Minimum | Recommended (production) |
+<!-- b1-iiq -->
+
+```mermaid
+flowchart LR
+    A{"How many clusters<br/>and nodes?"} -->|"up to 10 / 252"| S["Simple or Scale"]
+    A -->|"up to 20 / 504"| L["Scale"]
+    A -->|"more"| M["More instances"]
+```
+Facts come from Dell's **PowerScale InsightIQ 6.4.0 Installation Guide** (November 2026). Nothing was run on a real system.
+
+| | InsightIQ Simple | InsightIQ Scale |
 |---|---|---|
-| vCPU | 4 | 8 |
-| RAM | 8 GB | 16 GB |
-| OS disk | 100 GB | 100 GB |
-| Data disk | 500 GB | 1–2 TB (per retention requirements) |
+| Limit | 10 clusters or 252 nodes | 20 clusters or 504 nodes |
+| Platform | OVA on ESXi 8.0 U3 or 9.0, or Workstation 17 | RHEL 8.10, 9.6 or 10.0; Ubuntu 24.04 LTS; SUSE 15 SP6 (English only) |
+| Resources | 8 vCPUs, 16 GB memory | 8 vCPUs, 16 GB, 500 GB disk (up to 252 nodes, 10 clusters); 12 vCPUs, 32 GB, 1 TB (up to 504 nodes, 20 clusters) |
+| Datastore | 1.5 TB disk in the OVA (thin provisioning recommended), or NFS | Local or NFS |
 
-Data disk sizing: approximately 10 GB per monitored node per month of retention. A 4-node cluster at 12-month retention requires ~480 GB.
+## Network
 
-## Retention Policy
+- One static IP address, which is also the web interface address.
+- It must reach every monitored cluster, on the same subnet or through a route.
+- Open the ports on the [ports page](ports.md).
 
-| Data Granularity | Default Retention | Recommended |
-|---|---|---|
-| 5-second samples | 14 days | 14 days |
-| 30-second rollup | 3 months | 6 months |
-| 5-minute rollup | 12 months | 24 months |
+## Build Checklist
 
-- Do not extend fine-grained retention beyond 30 days — disk growth is significant
-- Increase 5-minute rollup retention for capacity trending purposes
-
-## Naming Conventions
-
-| Object | Convention | Example |
-|---|---|---|
-| InsightIQ VM | `insightiq-{site}-{seq}` | `insightiq-dc1-01` |
-| Monitored cluster display name | Match OneFS cluster name exactly | `ps-cluster-prod-01` |
-
-## Network Requirements
-
-| Source | Destination | Protocol | Port | Purpose |
-|---|---|---|---|---|
-| InsightIQ VM | PowerScale mgmt IP | HTTPS | 8080 | OneFS REST API (data collection) |
-| InsightIQ VM | PowerScale mgmt IP | HTTPS | 443 | OneFS REST API (newer OneFS versions) |
-| Admin workstation | InsightIQ VM | HTTPS | 443 | Web dashboard access |
-| InsightIQ VM | SMTP relay | SMTP | 25 / 587 | Alert email delivery |
-
-## Configuration Checklist
-
-- [ ] InsightIQ OVA deployed on management cluster
-- [ ] Static IP assigned; hostname resolves in DNS
-- [ ] Service account created on each PowerScale cluster (read-only, audit role)
-- [ ] Each PowerScale cluster added to InsightIQ with service account credentials
-- [ ] Data collection status green for all clusters
-- [ ] Retention policy configured per standards above
-- [ ] Email notification configured for capacity threshold alerts
-- [ ] Backup: VM snapshot or file-level backup of data disk, daily
+- [ ] Every monitored cluster runs a supported OneFS version, without FIPS or STIG hardening
+- [ ] The insightiq user's password is set on each cluster
+- [ ] The datastore is sized for your node count and six months of history
+- [ ] Ports are open, and port 5001 is free on the InsightIQ host during installation
+- [ ] The administrator password meets Dell's password rules
 
 ---
 

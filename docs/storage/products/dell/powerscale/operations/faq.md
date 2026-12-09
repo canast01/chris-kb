@@ -3,7 +3,7 @@ tags:
   - dell-powerscale
   - faq
   - operations
-description: "Common questions about Dell PowerScale (Isilon) operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section."
+description: "Dell PowerScale FAQ: minimum nodes, protection levels, quotas, upgrades, adding nodes, snapshot and SyncIQ restores and configuration backup, from Dell's OneFS 9.13 guides."
 ---
 # Dell PowerScale (Isilon) — Frequently Asked Questions
 
@@ -12,47 +12,61 @@ description: "Common questions about Dell PowerScale (Isilon) operations, config
 <div class="kb-summary">
 Common questions about Dell PowerScale (Isilon) operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
 </div>
+
 ![Dell PowerScale (Isilon) — Frequently Asked Questions](../../../../../assets/storage-dell-powerscale-operations-faq.svg)
 
 ## General
 
-**Q: What OneFS version is recommended for new deployments?**
-A: OneFS 9.7.x is the current recommendation. Check with `isi version` on a node CLI or Isilon Management Interface (IMI) → Help → About.
+<!-- b1-ps -->
+Answers come from Dell's **PowerScale OneFS 9.13 CLI Administration Guide** and **Command Reference**.
 
-**Q: How do I check the current Dell PowerScale (Isilon) version?**
-A: `isi version`
+### How many nodes does a cluster need?
+
+Three for F200, F210, F600, F710 and F900 nodes, and four for Generation 6 and PowerScale Archive and Hybrid nodes. A
+cluster can grow to 252 nodes.
+
+### What does N+2:1 protection mean?
+
+Two drives or one node can fail without data loss. OneFS sets a suggested protection level on each pool, and Dell
+recommends at least that level.
 
 ## Configuration
 
-**Q: What is the default protection level and when should it change?**
-A: Default protection is +2d:1n (survive 2 drive failures or 1 node failure). Increase to +3d:1n1d or +2n for mission-critical data. Review with `isi storagepool list`.
+### How do I create a directory quota?
 
-**Q: How do I enable SmartQuotas for per-directory capacity limits?**
-A: Enable the SmartQuotas licence and module. Create a quota: `isi quota quotas create /ifs/data/dept type=directory hard-threshold=1T`. Monitor with `isi quota quotas list`.
+`isi quota quotas create <path> directory --hard-threshold <size>`. SmartQuotas needs a license. See
+[Procedures](procedures.md#create-a-directory-quota).
 
 ## Operations
 
-**Q: How do I upgrade OneFS without disrupting NFS/SMB clients?**
-A: OneFS rolling upgrades are supported: `isi upgrade cluster start --release <ver>`. Nodes upgrade one at a time; clients reconnect automatically. Verify cluster health before each node upgrade with `isi status`.
+### How do I upgrade OneFS?
 
-**Q: What is the correct procedure to add a new node to a PowerScale cluster?**
-A: Rack and cable the node, power on, join via the join wizard or `isi devices node add`. OneFS rebalances data across the expanded cluster automatically. Monitor with `isi rebalance status`.
+Assess first with `isi upgrade cluster assess start <image>`, then `isi upgrade cluster start <image>`. Rolling is the
+default. See [Install and Upgrade](install-upgrade.md).
 
-## Troubleshooting
+### How do I add a node?
 
-**Q: PowerScale shows 'Node is in a degraded state'. What does it mean?**
-A: A drive or network component in the node is failed or degraded. Check `isi status` for details. If a drive has failed, OneFS automatically reprotects data. If network is degraded, check InfiniBand/Ethernet back-end connections.
-
-**Q: NFS throughput is below expectations — where do I start?**
-A: Check `isi statistics client` for per-client throughput. Verify NIC bonding and MTU (jumbo frames recommended). Review SmartPools tiering — data may have migrated to slower HDD tiers. Check for heavy metadata operations with `isi statistics system`.
+Find its serial number with `isi devices node list`, then run `isi devices node add <serial-number>`. Make sure an
+internal IP address is free first.
 
 ## Backup and Recovery
 
-**Q: How often should I back up PowerScale configuration?**
-A: Weekly configuration backup via `isi_gather_info --upload`. For DR, configure SyncIQ replication to a second cluster. Test SyncIQ failover quarterly.
+### How do I restore a file from a snapshot?
 
-**Q: Can I restore a single directory from a SyncIQ replica?**
-A: Yes — with SyncIQ, perform a selective recovery: `isi sync policies edit --target-compare-initial-sync true`. For SnapshotIQ, restore a directory: `isi snapshot restore <snapshot> /ifs/data/dir`.
+Copy it from `/ifs/.snapshot/<snapshot-name>/...` with `cp -a`. See
+[Procedures](procedures.md#restore-a-file-from-a-snapshot).
+
+### How do I back up the cluster's configuration?
+
+Use `isi cluster config exports create`, and copy the export off the cluster. `isi_gather_info` collects logs for Dell
+Support; it isn't a configuration backup.
+
+## See also
+
+- [PowerScale Operations](index.md)
+- [CLI Reference](cli-reference.md)
+
+---
 
 ## See Also
 

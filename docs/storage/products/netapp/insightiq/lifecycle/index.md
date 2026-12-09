@@ -1,77 +1,41 @@
 ---
+description: "Dell InsightIQ lifecycle: upgrade paths to 6.4.0 from 6.2 and 6.3, the stepwise path from 6.0.x, and where to find support dates, from Dell's installation guide."
 tags:
-  - netapp
-description: "InsightIQ Lifecycle reference covering Compatibility Validation, Pre-Upgrade Checklist, Backup, Cluster Registration, Cluster Removal and 1 more sections."
+  - dell
 ---
-# InsightIQ Lifecycle
+# Dell InsightIQ — Lifecycle
 
 <div class="kb-summary">
-InsightIQ Lifecycle reference covering Compatibility Validation, Pre-Upgrade Checklist, Backup, Cluster Registration, Cluster Removal and 1 more sections.
+Upgrade paths for Dell InsightIQ from Dell's 6.4.0 installation guide: direct from 6.2.0 or 6.3.0 to 6.4.0 with 40 GB free, and the stepwise path from 6.0.x and 6.1.0. Support dates come from Dell's support site.
 
-*Applies to: InsightIQ*
+*Applies to: Dell PowerScale InsightIQ 6.4 (installation guide, November 2026)*
 </div>
 
-```d2
-direction: right
+## Upgrade Paths
 
-plan: "Plan" {shape: oval}
-compatibility_validation: "Compatibility Validation" {shape: rectangle}
-preupgrade_checklist: "Pre-Upgrade Checklist" {shape: rectangle}
-cluster_registration: "Cluster Registration" {shape: rectangle}
-cluster_removal: "Cluster Removal" {shape: rectangle}
-eol_tracking: "EOL Tracking" {shape: rectangle}
-validate: "Validate" {shape: oval}
+<!-- b1-iiq -->
 
-plan -> compatibility_validation
-compatibility_validation -> preupgrade_checklist
-preupgrade_checklist -> cluster_registration
-cluster_registration -> cluster_removal
-cluster_removal -> eol_tracking
-eol_tracking -> validate
+```mermaid
+flowchart LR
+    A["6.0.1 / 6.0.2"] --> B["6.1.0"] --> C["6.2.0 or 6.3.0"] --> D["6.4.0"]
 ```
+Facts come from Dell's **PowerScale InsightIQ 6.4.0 Installation Guide** (November 2026). Nothing was run on a real system. Earlier versions of this page gave a version matrix and support dates we couldn't check; they've been
+removed.
 
-## Compatibility Validation
+| From | Path to 6.4.0 |
+|---|---|
+| 6.2.0 or 6.3.0 | Direct upgrade. Needs 40 GB free disk space |
+| 6.0.1 or 6.0.2 | 6.1.0, then 6.2.0 or 6.3.0, then 6.4.0 |
+| 6.1.0 | 6.2.0 or 6.3.0, then 6.4.0 |
 
-Before any InsightIQ upgrade, or before upgrading a monitored OneFS cluster, validate compatibility using the [NetApp Interoperability Matrix Tool (IMT)](https://mysupport.netapp.com/matrix).
+## Notes From the Guide
 
-Search for: **InsightIQ** → confirm supported OneFS versions for the target InsightIQ release.
+- On InsightIQ Simple, the embedded OS is upgraded as part of the InsightIQ upgrade.
+- On InsightIQ Scale, upgrade InsightIQ to 6.4.0 first, then upgrade RHEL if needed, following the guide's steps.
+- If you'll use Dell Connectivity Services after upgrading, `/etc/machine-id` must exist.
+- Upgrading from 6.3.0 with the AI Assistant installed asks whether to keep it.
 
-Key compatibility rules:
-- InsightIQ 4.x: supports OneFS 7.2, 8.x, and 9.0–9.2
-- InsightIQ 4.1+: required for OneFS 9.3+
-- Always check IMT before a cluster OS upgrade — a OneFS upgrade may require an InsightIQ upgrade first
+## Support Dates
 
-## Pre-Upgrade Checklist
-
-Backup files should be replicated to an external backup target (NAS, S3-compatible, or enterprise backup solution).
-
-## Cluster Registration
-
-Adding a new PowerScale cluster to InsightIQ:
-
-```text
-1. InsightIQ web UI > Administration > Clusters > Add Cluster
-2. Enter:
-   - Cluster management IP (SmartConnect zone or management IP)
-   - Username: svc-insightiq (read-only OneFS account)
-   - Password: from secrets manager
-   - Display name: <site>-pscale-<number>
-3. Save — InsightIQ will begin collecting within one poll interval (~5 minutes)
-4. Verify the cluster appears on the dashboard with throughput data after 15 minutes
-```
-
-## Cluster Removal
-
-```text
-1. InsightIQ web UI > Administration > Clusters > [Cluster] > Remove
-2. Choose whether to retain historical data (recommended: retain for 30 days post-removal for audit)
-3. Update any scheduled reports that referenced the removed cluster
-```
-
-## EOL Tracking
-
-InsightIQ EOL dates are published on the [NetApp Support Lifecycle page](https://mysupport.netapp.com/).
-
-- Review EOL status annually
-- Plan upgrades to avoid running EOL software in production
-- Note: for OneFS 9.5+, evaluate whether native OneFS performance reporting reduces dependency on InsightIQ
+Check Dell Support for InsightIQ end-of-support dates, and the OneFS compatibility table in the installation guide for
+your version.

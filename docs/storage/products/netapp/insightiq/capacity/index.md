@@ -1,37 +1,40 @@
 ---
+description: "Dell InsightIQ capacity: datastore space by monitored node count, the Simple OVA's 1.5 TB disk and NFS datastore requirements, from Dell's InsightIQ 6.4.0 installation guide."
 tags:
-  - netapp
-description: "InsightIQ: Capacity Trending, Protocol Breakdown, and Quota Monitoring reference covering Protocol-Level Capacity Breakdown, Quota Monitoring, Common..."
+  - dell
 ---
-# InsightIQ: Capacity Trending, Protocol Breakdown, and Quota Monitoring
+# Dell InsightIQ — Capacity
 
 <div class="kb-summary">
-InsightIQ: Capacity Trending, Protocol Breakdown, and Quota Monitoring reference covering Protocol-Level Capacity Breakdown, Quota Monitoring, Common Capacity Issues.
+Sizing the Dell InsightIQ 6.4 datastore from Dell's installation guide: space by number of monitored PowerScale nodes (assuming six months of history), the Simple OVA's 1.5 TB disk, and NFS datastore requirements.
 
-*Applies to: InsightIQ*
+*Applies to: Dell PowerScale InsightIQ 6.4 (installation guide, November 2026)*
 </div>
 
-Quota types in OneFS:
+## InsightIQ Scale Datastore
 
-| Quota Type | Enforcement | Use Case |
-|---|---|---|
-| Hard Quota | Blocks writes when exceeded | Strict per-department limits |
-| Soft Quota | Alerts but does not block | Advisory warnings |
-| Advisory Quota | Reporting only | Visibility into usage trends |
+<!-- b1-iiq -->
 
-```d2
-direction: down
-
-common_capacity_issues: "Common Capacity Issues" {shape: rectangle}
-
+```mermaid
+flowchart LR
+    N["Monitored nodes"] --> E["Datastore estimate<br/>(six months)"] --> C["Local disk<br/>or NFS export"]
 ```
+Facts come from Dell's **PowerScale InsightIQ 6.4.0 Installation Guide** (November 2026). Nothing was run on a real system. Estimates assume six months of history.
 
-## Common Capacity Issues
+| Monitored nodes | Static data (/usr + /var) | Dynamic data (local) | NFS export size | Local space with NFS |
+|---|---|---|---|---|
+| 0 to 32 | 100 GB | 250 GB | 250 GB | 200 GB |
+| 32 to 252 | 100 GB | 500 GB | 500 GB | 200 GB |
+| 252 to 504 | 100 GB | 1.0 TB | 1.0 TB | 200 GB |
 
-| Issue | Likely Cause | Fix |
-|---|---|---|
-| Capacity trending shows sudden jump | Large file ingest or restore | Correlate with job logs; check `/ifs/data` growth |
-| InsightIQ data missing for date range | Collector was offline | Check InsightIQ appliance uptime and data collection logs |
-| Quota reports not updating | Quota scanner job not running | Run `isi job jobs start QuotaScan` on PowerScale |
-| Used capacity exceeds total | Snapshot space not accounted | Include snapshot usage in capacity calculations |
-| Protocol breakdown unavailable | InsightIQ version does not support | Upgrade InsightIQ to v4.1+ for per-protocol views |
+Dell advises keeping `/var` and `/usr` on the root file system.
+
+## InsightIQ Simple Datastore
+
+The OVA has a 1.5 TB disk; thin provisioning is recommended. With an NFS datastore, Simple needs at least 500 GB of local
+disk and a 1.5 TB export.
+
+## NFS Datastore Requirements
+
+Create the export before installing. It must be reachable from InsightIQ, allow read and write for all users, not
+squash root, and allow mounting subdirectories. Dell recommends 10 Gb NICs.

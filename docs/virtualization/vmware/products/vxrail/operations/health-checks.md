@@ -198,7 +198,7 @@ System Event Log (Last 20 entries):
     | Error | Fix |
     |---|---|
     | `RACADM: ERROR: iDRAC IP <IP> is not responding` | Verify iDRAC network connectivity and ensure the management interface is configured with `racadm config -g cfgLanSecurity -o cfgIpStaticIpAddr <IP>`. |
-    | `RACADM: ERROR: Access Denied. Insufficient privileges` | Confirm you are running the command as root or with sudo, or authenticate with `-u <username> -p <password>` flags. |
+    | `RACADM: ERROR: Access Denied. Insufficient privileges` | Sign in to the iDRAC (for example over SSH) as a user with the right iDRAC privileges. Don't pass a password on the command line. |
     | `RACADM: ERROR: Unable to parse response from iDRAC` | Restart the iDRAC service with `racadm racreset` and wait 2 minutes for it to fully initialize before retrying. |
 In OMIVV (vCenter plugin): **Menu → OpenManage Integration → Hardware → Alarms** — verify no red or orange alerts.
 

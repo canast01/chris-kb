@@ -1,57 +1,48 @@
 ---
+description: "Dell InsightIQ 6.4 known limitations from Dell's installation guide: FIPS and STIG clusters, OneFS 9.6, FSA query timeouts and DR failover of an NFS datastore."
 tags:
   - troubleshooting
   - insightiq
-  - netapp
+  - dell
   - known-issues
-description: "Catalog of known InsightIQ bugs, error codes, and workarounds covering data collection, API connectivity, and reporting."
+
 ---
-# NetApp InsightIQ — Known Issues and Error Codes
+# Dell InsightIQ — Known Issues
 
 <div class="kb-summary">
-Catalog of known InsightIQ bugs, error codes, and workarounds covering data collection, API connectivity, and reporting.
+Known limitations of Dell InsightIQ 6.4 stated in Dell's installation guide, and where to find the full list of known issues in Dell's release notes.
 
-*Applies to: NetApp InsightIQ 4.x (formerly Isilon InsightIQ)*
+*Applies to: Dell PowerScale InsightIQ 6.4 (installation guide, November 2026)*
 </div>
-![NetApp InsightIQ — Known Issues and Error Codes](../../../../../assets/storage-netapp-insightiq-troubleshooting-known-issues.svg)
-
-
-
-
-
-```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-data_collection: "Data Collection" {shape: rectangle}
-reporting: "Reporting" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> data_collection: investigate
-symptom -> reporting: investigate
-data_collection -> resolution
-reporting -> resolution
-```
 
 ## Before you begin
 
-- InsightIQ errors appear in the web UI under `Administration → Data Collections`.
-- Check the InsightIQ appliance system log: `tail -f /var/log/insightiq/insightiq.log`.
+<!-- b1-iiq -->
 
-## Data Collection
+```mermaid
+flowchart LR
+    L["Limitation"] --> G["Installation guide"]
+    I["Other issues"] --> R["Release notes / KB"]
+```
+The known issues and error codes earlier on this page couldn't be traced to Dell's documents, so they've been removed.
+The limits below come from Dell's **PowerScale InsightIQ 6.4.0 Installation Guide**.
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| Cluster data collection showing `No data` | InsightIQ 4.x | InsightIQ cannot reach PowerScale platform API on 8080 | Verify TCP 8080 from InsightIQ to PowerScale SmartConnect IP | N/A |
-| `Authentication failed` for managed cluster | InsightIQ 4.x | PowerScale API credentials changed or user locked out | Update cluster credentials in InsightIQ → Clusters → Edit | N/A |
-| Performance graphs empty after OneFS upgrade | InsightIQ 4.x | OneFS upgrade changed platform API version; InsightIQ not updated | Upgrade InsightIQ to version compatible with new OneFS release | N/A |
+## Limitations From the Guide
 
-## Reporting
+| Limitation | Details |
+|---|---|
+| FIPS or STIG-hardened clusters | Not supported; InsightIQ won't work with them |
+| OneFS 9.6 | Not supported with InsightIQ 6.4.x |
+| File System Analytics on large file systems | A few complex queries can time out, leaving blanks in reports. No workaround |
+| NFS datastore on a PowerScale cluster that fails over | InsightIQ can't keep running; the export path and IP can't be changed after deployment |
+| Ubuntu for InsightIQ Scale | Online installation only; no offline (dark site) install |
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| Report generation times out for long date ranges | InsightIQ 4.x | Database query timeout for large time ranges | Reduce report window to ≤30 days; archive older data to free DB space | N/A |
-| Scheduled email report not delivered | InsightIQ 4.x | SMTP relay not configured or port 25 blocked from InsightIQ | Configure SMTP relay in InsightIQ → Administration → Email Settings | N/A |
+## Where to Find Known Issues
+
+- The **release notes** for your InsightIQ version on Dell Support.
+- Dell's knowledge base, searching for the exact error.
+
+---
 
 ## See also
 

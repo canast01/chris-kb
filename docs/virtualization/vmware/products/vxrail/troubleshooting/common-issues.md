@@ -630,9 +630,10 @@ This view shows current hardware health from the Dell OpenManage integration, in
 ### RACADM Remote Access (If SSH Unavailable)
 
 ```bash
-# Use racadm remotely from a management host with DRAC tools installed
-racadm -r <idrac-ip> -u root -p <password> getsel
-racadm -r <idrac-ip> -u root -p <password> getsysinfo
+# SSH to the iDRAC (it asks for the password), then run racadm there
+ssh root@<idrac-ip>
+racadm getsel
+racadm getsysinfo
 ```
 
 

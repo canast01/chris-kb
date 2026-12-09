@@ -1,51 +1,33 @@
 ---
+description: "Dell InsightIQ vendor support: logs and details to collect and opening a Dell Support case, based on Dell's InsightIQ 6.4.0 installation guide."
 tags:
-  - netapp
-description: "InsightIQ vendor support: opening NetApp support cases, collecting isi_gather_info and InsightIQ diagnostic bundles, and escalation contact procedure."
+  - dell
 ---
-# InsightIQ Vendor Support
+# Dell InsightIQ — Vendor Support
 
 <div class="kb-summary">
-InsightIQ vendor support: opening NetApp support cases, collecting `isi_gather_info` and InsightIQ diagnostic bundles, and escalation contact procedure.
+Getting help from Dell for InsightIQ: what to collect (log_collection.sh output, version, deployment type and cluster details) and opening a case on Dell Support.
 
-*Applies to: InsightIQ*
+*Applies to: Dell PowerScale InsightIQ 6.4 (installation guide, November 2026)*
 </div>
 
-InsightIQ support is provided by NetApp via the NetApp Support Portal (mysupport.netapp.com). When raising an SR, collect logs from the InsightIQ appliance at `/var/log/insightiq/` and the PostgreSQL connection status. Include details of the OneFS clusters being monitored and any recent changes (upgrades, network changes, credential rotations).
+## Before You Open a Case
 
-**Information to collect before opening an SR**
+<!-- b1-iiq -->
 
-- InsightIQ version
-- OneFS version(s) for all monitored clusters
-- Number of clusters monitored
-- Error messages from `/var/log/insightiq/` logs
-- Screenshot or description of the issue (connection failure, missing data, UI error)
-- Appliance disk usage and resource utilisation
-
-| Resource | Details |
-|---|---|
-| NetApp Support Portal | mysupport.netapp.com |
-| Log location | `/var/log/insightiq/` |
-| NetApp IMT | mysupport.netapp.com/matrix |
-| InsightIQ Documentation | docs.netapp.com |
-
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
-
-actor "On-Call Engineer" as ENG
-participant "InsightIQ\nSystem" as SYS
-participant "Vendor Support" as SUP
-
-ENG -> SYS: Identify Severity
-SYS --> ENG: Output
-ENG -> SYS: Collect Diagnostics
-SYS --> ENG: Output
-ENG -> SYS: Open Support Case
-SYS --> ENG: Output
-ENG -> SUP: Escalate with diagnostic bundle
-SUP --> ENG: Case / resolution path
-
-@enduml
+```mermaid
+flowchart LR
+    A["Collect logs<br/>and details"] --> B["Open case"] --> C["Dell Support"]
 ```
+Collect:
+
+- The InsightIQ version, and whether it's Simple or Scale
+- The output of `log_collection.sh` from `/usr/share/storagemonitoring/scripts`
+- For upgrades, `showupg --status` and the upgrade log
+- The OneFS versions of the monitored clusters
+- When the problem started and what changed
+
+## Open the Case
+
+Open it on [Dell Support](https://www.dell.com/support/home) with the details above and the business impact. Earlier
+versions of this page gave support tiers and response times we couldn't check; they've been removed.

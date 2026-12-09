@@ -1,138 +1,69 @@
 ---
+description: "Dell InsightIQ operations: routine checks, Dell's maintenance scripts, showupg for upgrades and datastore care, from Dell's InsightIQ 6.4.0 installation guide."
 tags:
-  - netapp
+  - dell
   - operations
-description: "InsightIQ Operations reference covering Daily Checklist, Cluster Connection Troubleshooting, Capacity Review (Weekly), Appliance Health Checks, Alert..."
+
 ---
-# InsightIQ Operations
+# Dell InsightIQ — Operations
 
 <div class="kb-summary">
-InsightIQ Operations reference covering Daily Checklist, Cluster Connection Troubleshooting, Capacity Review (Weekly), Appliance Health Checks, Alert Threshold Review (Monthly) and 2 more sections.
+Running Dell InsightIQ 6.4 day to day: routine checks, the maintenance scripts Dell ships in /usr/share/storagemonitoring/scripts, checking upgrades with showupg, and protecting the datastore. Feature use (dashboards, reports) is in Dell's InsightIQ Administration Guide.
 
-*Applies to: InsightIQ*
-  <a class="kb-card" href="faq/"><strong>FAQ</strong><span>Frequently asked questions, common issues, and quick answers for day-to-day operations.</span></a>
+*Applies to: Dell PowerScale InsightIQ 6.4 (installation guide, November 2026)*
 </div>
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+<!-- b1-iiq -->
+Facts come from Dell's **PowerScale InsightIQ 6.4.0 Installation Guide** (November 2026). Nothing was run on a real system. Sign in to the host over SSH as the guide describes for each task. Dashboards, reports and alerts are
+covered in Dell's **InsightIQ Administration Guide**, which we haven't reviewed.
 
----
-
-## Daily Checklist
-
-| Check | Location | Pass Criteria |
-|---|---|---|
-| Cluster connection status | Dashboard > Clusters | All clusters show Active (green) |
-| Appliance disk usage | Administration > System Status | Data volume below 80% used |
-| Latest data collection timestamp | Dashboard > [Cluster] > Overview | Last data point within last 15 minutes |
-| Active alert review | Administration > Alerts > Active Alerts | No unacknowledged Critical latency or throughput alerts |
-
-If a cluster shows as Disconnected or the last data point is stale (> 30 minutes), investigate before stand-up.
-
-## Cluster Connection Troubleshooting
-
-## Appliance Health Checks
-
-```bash
-# Check InsightIQ service status
-sudo systemctl status iiq
-
-# Check PostgreSQL service
-sudo systemctl status postgresql
-
-# Check disk usage on data volume
-df -h /data
-
-# Review recent errors in InsightIQ logs
-sudo journalctl -u iiq --since "24 hours ago" | grep -i error
-
-# Check database size
-psql -U iiq -c "SELECT pg_size_pretty(pg_database_size('iiq'));"
+```mermaid
+flowchart LR
+    A["Web interface<br/>loads on 8000"] --> B["Every cluster<br/>collecting"] --> C["Datastore<br/>free space"] --> D["Alerts and<br/>email work"]
 ```
 
+## Routine Checks
 
-```text title="Expected output"
-● iiq.service - InsightIQ Service
-     Loaded: loaded (/etc/systemd/system/iiq.service; enabled; vendor preset: enabled)
-     Active: active (running) since Mon 2024-01-15 09:23:47 UTC; 2 days ago
-   Main PID: 4782 (java)
-      Tasks: 47 (limit: 4096)
-     Memory: 2.3G
-     CGroup: /system.slice/iiq.service
-             └─4782 /usr/lib/jvm/java-11-openjdk-amd64/bin/java -Xmx4g...
+1. The web interface loads at `https://<address>:8000/insightiqui/login`.
+2. Every monitored cluster shows as connected and collecting. If one fails after working before, check whether the
+   insightiq user's password on the cluster has expired.
+3. The datastore has free space for the growth you expect.
+4. Email alerts reach the team, if configured.
 
-● postgresql.service - PostgreSQL Database Server
-     Loaded: loaded (/etc/systemd/system/postgresql.service; enabled; vendor preset: enabled)
-     Active: active (running) since Mon 2015-01-15 09:18:12 UTC; 2 days ago
-   Main PID: 3891 (postgres)
-      Tasks: 12 (limit: 4096)
-     Memory: 856M
-     CGroup: /system.slice/postgresql.service
+## Maintenance Scripts
 
-Filesystem     Size  Used Avail Use% Mounted on
-/dev/sda3      500G  387G  113G  78% /data
+Dell ships these in `/usr/share/storagemonitoring/scripts`:
 
-Jan 15 09:45:23 iiq-prod-01 iiq[4782]: ERROR: Connection timeout to collector 192.168.1.45
-Jan 15 10:12:08 iiq-prod-01 iiq[4782]: ERROR: Failed to parse metrics from array-sn-7a8b9c
-Jan 15 11:33:41 iiq-prod-01 iiq[4782]: ERROR: Database query exceeded 30s timeout
+| Script | What it does |
+|---|---|
+| `log_collection.sh` | Bundles InsightIQ logs into a tar file |
+| `restart.sh` | Restarts one or all InsightIQ containers |
+| `system_shutdown.sh` | Shuts down InsightIQ and the OS gracefully |
+| `system_startup.sh` | Starts InsightIQ gracefully |
+| `uninstall-iiq.sh` | Uninstalls InsightIQ **and all collected data** |
+| `check_ip_conflict.sh`, `check_ip_conflict_ova.sh` | Check for IP address conflicts |
+| `update_iiq_network.sh`, `update_iiq_network_ova.sh` | Apply new network settings |
 
- pg_size_pretty
-----------------
- 4821 MB
-(1 row)
-```
+Usage is in the Maintenance chapter of the Administration Guide.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `psql: error: connection to server at "localhost" (127.0.0.1), port 5432 failed: FATAL: Ident authentication failed for user "iiq"` | Verify the PostgreSQL pg_hba.conf allows local connections for the iiq user, or run psql with `-h localhost` and ensure the iiq user exists. |
-    | `Unit iiq.service could not be found.` | Confirm the InsightIQ service file exists at `/etc/systemd/system/iiq.service` and run `sudo systemctl daemon-reload` to refresh systemd. |
-    | `df: '/data': No such file or directory` | Mount the data volume with `sudo mount /dev/sdX /data` or verify the mount point exists and is accessible. |
-## Alert Threshold Review (Monthly)
+## Upgrades
 
-- Review the past month's active alerts for noise patterns
-- Adjust thresholds for workloads with known high baselines (document deviations from standard)
-- Validate SNMP trap delivery to monitoring platform with a test trap
-- Confirm SMTP alert emails are being delivered (check spam/junk filters)
+Follow [Lifecycle](../lifecycle/index.md). During an upgrade, `showupg --status` shows progress and `showupg --log` the
+log.
 
-## Report Generation
+## Datastore Care
 
-### On-Demand Report
-
-```text
-InsightIQ web UI > Reports > Custom Report
-- Select: Cluster, Time Range, Metrics (throughput, latency, CPU)
-- Format: PDF or CSV
-- Download or email directly
-```
-
-### Scheduled Report Validation
-
-```text
-Administration > Reports > Scheduled Reports
-- Verify each scheduled report shows Last Run within expected window
-- If a report failed: check SMTP configuration and recipient list
-- Manually trigger to test: Actions > Run Now
-```
-
-## Monthly Tasks
-
-- Generate monthly capacity planning report for all clusters and share with management
-- Validate InsightIQ database backup is completing (check cron logs or backup target)
-- Review InsightIQ appliance OS patches and schedule maintenance window if needed
-- Review user accounts and remove stale accounts (Administration > Users)
-
----
+If the datastore is an NFS export on a PowerScale cluster, Dell's guide says InsightIQ 6.4 **can't keep running through a
+DR failover** of that cluster, and its export path and IP can't be changed after deployment. Plan for that.
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- The routine checks pass
+- Log collection works before you need it for a case
+
+---
 
 ## See also
 

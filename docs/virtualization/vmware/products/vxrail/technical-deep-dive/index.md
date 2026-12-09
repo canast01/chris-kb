@@ -100,7 +100,7 @@ df -h
 systemctl --failed
 systemctl status vmware-marvin
 journalctl -xe
-curl --cacert "$CA" https://localhost/rest/vxm/internal/system
+curl --cacert "$CA" -u <user> https://<vxrail-manager>/rest/vxm/v1/system   # documented in Dell's VxRail API cookbook; curl asks for the password
 ```
 
 

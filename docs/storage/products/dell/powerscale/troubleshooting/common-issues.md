@@ -4,98 +4,45 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
-description: "Common Issues reference covering Quick Reference, Incident Triage."
+description: "Dell PowerScale common issues: NFS and SMB access, permissions, quotas, capacity, SyncIQ, performance and drives, with read-only isi checks from Dell's OneFS 9.13 guides."
 ---
 # PowerScale — Common Issues
 
 <div class="kb-summary">
-Common Issues reference covering Quick Reference, Incident Triage.
+Common Dell PowerScale (OneFS) problems and safe first checks with read-only isi commands from Dell's OneFS 9.13 guides: clients that can't connect, permissions, quotas, capacity, SyncIQ failures, slow performance and drive faults.
 
 *Applies to: PowerScale (Isilon) 9.x*
 </div>
+
 ![PowerScale — Common Issues](../../../../../assets/storage-dell-powerscale-troubleshooting-common-issues.svg)
-
-```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-diagnostic_flow: "Diagnostic Flow" {shape: rectangle}
-quick_reference: "Quick Reference" {shape: rectangle}
-incident_triage: "Incident Triage" {shape: rectangle}
-verify_resolution: "Verify resolution" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> diagnostic_flow: investigate
-symptom -> quick_reference: investigate
-symptom -> incident_triage: investigate
-symptom -> verify_resolution: investigate
-diagnostic_flow -> resolution
-quick_reference -> resolution
-incident_triage -> resolution
-verify_resolution -> resolution
-```
-
-## Diagnostic Flow
-
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
-
----
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Gather first:** recent error message text, event timestamps, and affected object names
-- **Scope:** confirm whether the issue affects a single object, host, cluster, or site
-- **Escalation:** open a vendor support ticket before running any destructive step
-- **Logging:** document each command and output — required if escalation is needed
-
----
+<!-- b1-ps -->
+Commands come from Dell's **PowerScale OneFS 9.13 CLI Command Reference**, and only read information. Fixes that change
+the cluster need an approved change and the [safety steps](../operations/procedures.md#before-any-powerscale-change).
 
 ## Quick Reference
 
-| Symptom | Likely Cause | Action |
+| Symptom | First checks | Notes |
 |---|---|---|
-| SyncIQ policy stuck in `running` or `failed` | Network interruption, snapshot conflict on source, or target cluster quota/capacity reached | `isi sync reports list --policy-name <name>`; check network to target; resolve snapshot or quota issue; restart with `isi sync policies run <name>` |
-| Node in SMARTFAIL state | Drive failures or hardware fault triggered automatic node removal | Do NOT intervene manually; monitor `isi job list` for Restripe job progress; replace failed hardware; open Dell Support case |
-| Write failure on a quota directory | Hard quota threshold exceeded | `isi quota list --path /ifs/<path>`; raise or remove hard limit, or delete data to free space; notify directory owner |
-| SmartConnect DNS name not resolving | Missing NS delegation in parent DNS zone, or IP pool has no healthy nodes | Verify NS record delegates zone to cluster node IPs; check pool health with `isi network pools list`; test with `nslookup <sc-zone>` |
-| NFS stale file handle | Node rebooted or network partition caused NFS client to lose session | Remount on client; ensure NFS client uses SmartConnect DNS name, not a node IP directly |
-| SMB access denied despite correct share permissions | SID mapping issue between Windows identity and OneFS local user; ACL misconfiguration | Check `isi auth users view --name <user> --zone <zone>`; verify AD provider is joined; review share ACL and directory ACL |
-| Cluster capacity unexpectedly full | Snapshot accumulation, CloudPools recall, or runaway data ingest | `isi snapshot list`; delete expired snapshots; check `isi quota list` for violations; identify largest directories with `isi statistics query` |
-| High per-node CPU or latency spike | Imbalanced SmartConnect; hot directory; too many concurrent jobs | `isi statistics query current --keys CPU --nodes all`; check `isi job list` for competing cluster jobs; pause non-critical jobs |
+| NFS client can't mount | `isi nfs exports list --zone <zone>`, `isi network pools list` | Check the export's clients and the zone the client connects to |
+| SMB user can't open a share | `isi smb shares view <share> --zone <zone>`, `isi auth mapping token <user> --zone <zone>` | Compare share and file permissions with the user's token |
+| Users can't sign in | `isi auth status`, `isi auth ads list` | Check the provider is online and time is in sync |
+| Writes fail with "disk full" in one directory | `isi quota quotas list --exceeded` | A hard quota may have been reached |
+| Cluster filling up | `isi storagepool list`, `isi snapshot snapshots list` | Snapshots can hold a lot of space |
+| SyncIQ policy failed | `isi sync reports list`, `isi sync jobs list` | Read the report's errors; don't run recovery steps yet |
+| Slow performance | `isi statistics system`, `isi statistics client`, `isi job status` | Background jobs can use a lot of resources |
+| Drive fault | `isi devices drive list --node-lnn all`, `isi event groups list` | Contact Dell Support before removing anything |
 
-## Incident Triage
+## Before You Escalate
 
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
-
-When clients report NFS/SMB errors, SyncIQ failures, or a node is unreachable, contact your incident lead and Dell Support first. Don't delay that call to work through the checks below.
-
-- [ ] Run `isi status` immediately — confirm which nodes and drives are in a fault state; note SMARTFAIL nodes, DOWN nodes, and drive error counts
-- [ ] Run `isi event list --limit 20` — find CRITICAL or ERROR events timestamped near the start of the incident; note the event code and description
-- [ ] Check SyncIQ if the report involves replication failures: `isi sync policies list` and `isi sync reports list --limit 5` — identify the failing policy and the error message in the report
-- [ ] Check quota violations if clients report write failures: `isi quota quotas list` — identify directories at or above hard threshold
-- [ ] Verify network connectivity for client-facing interfaces: `isi network subnets list` — confirm all SmartConnect zones and IP pools are intact
-- [ ] Check cluster job status: `isi job list` — a long-running Restripe after a node SMARTFAIL can cause elevated latency across the cluster
-- [ ] Review per-node statistics for the affected time window: `isi statistics query current --keys CPU` and `isi statistics query current --keys DISK`
-- [ ] If a node is DOWN, do not manually remove it — open a Dell support case and monitor `isi job list` for Restripe progress
-
-| Question | Answer |
-|---|---|
-| Which nodes are SMARTFAIL or DOWN in isi status? | |
-| What CRITICAL events appear in isi event list? | |
-| Which SyncIQ policies are failing and what is the error? | |
-| Are any quota directories at or above hard threshold? | |
-| Is a Restripe job running and what is its progress? | |
-
----
+Collect the output listed in [Escalation](escalation.md) and the time the problem started.
 
 ## Verify resolution
 
-- Confirm the original symptom no longer occurs
-- Check logs for any residual errors related to the issue
-- Monitor for 10–15 minutes to confirm the fix is stable
+- The symptom has stopped for the affected users
+- `isi event groups list` shows no new related events
 
 ---
 

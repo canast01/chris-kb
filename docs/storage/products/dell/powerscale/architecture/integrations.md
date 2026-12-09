@@ -2,186 +2,69 @@
 tags:
   - architecture
   - dell
-description: "Integrations reference covering VMware Integration, Backup Integration, CloudIQ Monitoring, Active Directory / LDAP, REST API."
+description: "Dell PowerScale integrations: AD and LDAP, NDMP backup, SyncIQ, CloudPools, the OneFS Platform API and Secure Connect Gateway, from Dell's OneFS 9.13 guides."
 ---
 # PowerScale — Integrations
 
 <div class="kb-summary">
-Integrations reference covering VMware Integration, Backup Integration, CloudIQ Monitoring, Active Directory / LDAP, REST API.
+How Dell PowerScale connects to other systems, based on Dell's OneFS 9.13 guides: Active Directory and LDAP, backup applications over NDMP, SyncIQ to another cluster, CloudPools to cloud storage, the Platform API, and Dell support through Secure Connect Gateway.
 
 *Applies to: PowerScale (Isilon) 9.x*
 </div>
+
 ![PowerScale — Integrations](../../../../../assets/storage-dell-powerscale-architecture-integrations.svg)
 
-## VMware Integration
+## Before you begin
 
-PowerScale integrates with VMware vSphere in several ways:
+<!-- b1-ps -->
+Facts come from Dell's **PowerScale OneFS 9.13 CLI Administration Guide** and **Command Reference**. Earlier versions of
+this page gave VMware tuning advice, backup product features and API examples that we couldn't check, so they've been
+removed. Use each vendor's PowerScale documentation for their side of an integration.
 
-- **NFS Datastores**: PowerScale NFS exports are used as NFS datastores for vSphere. Mount via the SmartConnect DNS name (not a node IP) to ensure path failover transparency.
-- **VAAI-NAS**: PowerScale supports the VMware VAAI-NAS extension via the Dell VAAI NAS plug-in, enabling hardware-accelerated full-copy and fast-file-clone operations for VM cloning and snapshot workflows.
-- **VMDK storage for VMs with large unstructured data**: PowerScale `/ifs` is used as NFS-backed storage for VMs handling large file I/O (media transcoding, genomics analysis).
-- **vCenter integration**: CloudIQ can surface PowerScale capacity and performance metrics alongside vSphere metrics for holistic capacity management.
+## Directory Services
 
-NFS datastore tuning for VMware:
-- Set NFS export options: `rw,no_root_squash` for vSphere hosts.
-- Use NFSv3 for VAAI-NAS compatibility (NFSv4 does not support VAAI-NAS).
-- Assign each ESXi cluster its own SmartConnect IP pool to isolate traffic and simplify ACL management.
+Each access zone has its own authentication providers: Active Directory, LDAP, NIS and local. See
+[Authentication](../security/authentication.md).
 
-## Backup Integration
-
-**Veeam Backup & Replication**:
-- Use PowerScale NFS or SMB shares as Veeam backup repositories (hardened or standard).
-- Veeam SmartCopy for NAS (Veeam v12+) can use PowerScale SnapshotIQ to create application-consistent NAS backup points.
-- Configure the backup repository to connect via SmartConnect DNS name.
-
-**NetBackup / Veritas**:
-- PowerScale supports NDMP (Network Data Management Protocol) for backup acceleration. Configure the NDMP service: `isi ndmp settings global modify --enabled true`.
-- NDMP three-way backup: backup server connects to DD or tape library; PowerScale streams data directly without traversing the backup server.
-
-**CommVault**:
-- CommVault File System Agent on an NFS-mounted client, or IntelliSnap with SnapshotIQ for array-level NAS snapshots.
-
-**Dell Data Domain (DDBoost)**:
-- SyncIQ can replicate PowerScale data to another PowerScale cluster used as a long-term retention target; from there, Data Domain replication handles offsite DR.
-
-## CloudIQ Monitoring
-
-- **Setup**: Enable telemetry forwarding in OneFS: `isi cloud accounts create` (for CloudPools) and SupportAssist for CloudIQ health monitoring.
-- **Capabilities**: Node health scoring, capacity forecasting, throughput anomaly detection, SyncIQ policy health, and quota headroom trending.
-- **Alerts**: CloudIQ sends email and push notifications for node failures, capacity threshold crossings, and protection violations.
-
-## Active Directory / LDAP
-
-PowerScale access zones each have their own authentication providers:
-
-
-!!! danger "Commands that change sign-in settings or users removed"
-    The old block joined a domain with a **password in the command**, and added an LDAP connection. If someone used the old block, check sign-in, users and file access in every zone. **Don't rejoin the domain, or delete, recreate or change accounts to undo it.** If a real password was used, tell the security team. Keep the logs, and contact the Active Directory team and Dell support. See [PowerScale sign-in checks and warnings](../../security/authentication/).
-
-```bash
-# Show the sign-in services, and which ones are working
-isi auth status --zone=<zone>
-
-# List the Active Directory and LDAP connections
+```text
+isi auth status
 isi auth ads list
 isi auth ldap list
 ```
 
-```text title="Expected output"
-Output varies by system. If it is blank, incomplete or shows an error, the check failed.
+## Backup Applications (NDMP)
+
+Backup applications (DMAs) connect to the cluster over NDMP. Dell's guide shows the NDMP service on port 10000.
+
+```text
+isi ndmp settings global view
+isi ndmp sessions list
 ```
 
-- Use a dedicated service account for AD join; avoid domain admin credentials.
-- For multi-protocol (NFS + SMB) environments, configure both AD (for Windows SIDs) and LDAP/NIS (for Unix UIDs/GIDs) on the same zone, and enable identity mapping.
+Set up the backup side with your backup vendor's PowerScale instructions.
 
-## REST API
+## SyncIQ and SmartSync
 
-PowerScale OneFS exposes a REST API (PAPI):
+SyncIQ replicates directories to another PowerScale cluster; see [Backup and Restore](../operations/backup-restore.md).
+SmartSync (data mover) needs a SyncIQ license and inbound TCP port 7722.
 
-```bash
-CA=/path/to/cluster-node-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-read -rsp 'admin password: ' PW; echo   # typed, not saved in shell history
-# api = curl with the password sent through a curl config, not the command line
-api() { curl -s --cacert "$CA" -K <(printf 'user = "admin:%s"\n' "$PW") "$@"; }
-# Base URL
-https://<cluster-node>:8080/platform/<version>/
+## CloudPools
 
-# List cluster nodes
-api \
-  https://<cluster-node>:8080/platform/1/cluster/nodes
+CloudPools archives data to cloud storage, using SmartPools policies. List cloud accounts with
+`isi cloud accounts list`. CloudPools needs a license.
 
-# Get quota information for a path
-api \
-  "https://<cluster-node>:8080/platform/1/quota/quotas?path=/ifs/data/project"
+## Platform API
 
-# Create an NFS export
-api -X POST \
-  -H "Content-Type: application/json" \
-  -d '{"paths":["/ifs/data/newproject"],"clients":["10.0.0.0/24"],"map_root":{"user":"nobody"}}' \
-  https://<cluster-node>:8080/platform/2/protocols/nfs/exports
+The OneFS Platform API can do most of what the CLI does, such as managing NFS exports, SMB shares and authentication.
+API access needs the login privilege for the API in the user's role. Use Dell's OneFS API reference for your version.
 
-# List SyncIQ policies
-api \
-  https://<cluster-node>:8080/platform/3/sync/policies
-unset PW
-```
+## Dell Support
 
+Clusters connect to Dell support through Secure Connect Gateway. See Dell's guide for setup.
 
-```text title="Expected output"
-{
-  "nodes": [
-    {
-      "id": 1,
-      "hostname": "isilon-node-01.corp.local",
-      "ip_address": "192.168.1.10",
-      "status": "online",
-      "lnn": 1
-    },
-    {
-      "id": 2,
-      "hostname": "isilon-node-02.corp.local",
-      "ip_address": "192.168.1.11",
-      "status": "online",
-      "lnn": 2
-    },
-    {
-      "id": 3,
-      "hostname": "isilon-node-03.corp.local",
-      "ip_address": "192.168.1.12",
-      "status": "online",
-      "lnn": 3
-    }
-  ]
-}
-{
-  "quotas": [
-    {
-      "id": "quota-12345abc",
-      "path": "/ifs/data/project",
-      "hard_threshold": 1099511627776,
-      "soft_threshold": 966367641600,
-      "usage": 549755813888,
-      "container": true
-    }
-  ]
-}
-{
-  "id": "export-98765def",
-  "paths": ["/ifs/data/newproject"],
-  "clients": ["10.0.0.0/24"],
-  "map_root": {"user": "nobody"},
-  "protocol": "nfs",
-  "security_flavors": ["sys"]
-}
-{
-  "policies": [
-    {
-      "id": "SyncIQ-policy-001",
-      "name": "daily-backup-to-dr",
-      "source_cluster": "prod-cluster-01",
-      "target_cluster": "dr-cluster-02",
-      "schedule": "0 2 * * *",
-      "enabled": true,
-      "last_job_status": "succeeded"
-    },
-    {
-      "id": "SyncIQ-policy-002",
-      "name": "hourly-sync-remote",
-      "enabled": true,
-      "last_job_status": "running"
-    }
-  ]
-}
-```
+## Verify
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `curl: (7) Failed to connect to <cluster-node>:8080: Connection refused` | Verify the cluster node hostname/IP is correct, the management interface is listening on port 8080, and network connectivity exists from your client. |
-    | `{"errors":[{"code":"EACCES","message":"Access denied"}]}` | Ensure the admin credentials are correct and the user has sufficient role-based permissions for the requested API endpoint. |
-Use the `isilon_sdk` Python package for scripted automation: `pip install isilon-sdk`.
-API documentation is available at `https://<cluster-node>:8080/platform/latest/`.
+- Each integration has an owner, and uses a dedicated account with the smallest role that works
 
 ---
 

@@ -55,7 +55,7 @@ VxRail Plugin → Settings → LDAP Configuration → Enable LDAP → Enter serv
 
 On the management network firewall or switch ACL:
 
-```bash
+```text
 # Permit VxRail Manager API access from jump host subnet only
 # Source: 10.0.200.0/24 (admin jump hosts)
 # Destination: <vxrail-manager-ip>, port 443
@@ -67,7 +67,7 @@ On the management network firewall or switch ACL:
 
 On the management network firewall:
 
-```bash
+```text
 # Permit SSH to VxRail Manager VM from jump host subnet only
 # Source: 10.0.200.0/24
 # Destination: <vxrail-manager-ip>, port 22
@@ -100,8 +100,9 @@ Apply the following steps to every node in the VxRail cluster. Document completi
 **1 — Change root credentials (per node)**
 
 ```bash
-# Change default root/Calvin credentials on iDRAC
-racadm set iDRAC.Users.2.Password "UniqueNodePassword1!"
+# Change the default root/calvin password on each iDRAC.
+# Set the password in the iDRAC web interface (iDRAC Settings > Users), not on the command line,
+# so it stays out of shell history and logs.
 
 # Verify the username is root (user slot 2 on Dell iDRAC)
 racadm get iDRAC.Users.2.UserName
@@ -149,10 +150,10 @@ iDRAC.IPv4.Address=192.168.1.42
 ```bash
 # Enable LDAP on iDRAC and map AD group to Administrator role
 racadm set iDRAC.LDAP.Enable 1
-racadm set iDRAC.LDAP.Server "ldap://dc01.example.local"
+racadm set iDRAC.LDAP.Server "dc01.example.local"   # use LDAPS (port 636); see the iDRAC guide
 racadm set iDRAC.LDAP.BaseDN "DC=example,DC=local"
 racadm set iDRAC.LDAP.BindDN "CN=svc-idrac,OU=ServiceAccounts,DC=example,DC=local"
-racadm set iDRAC.LDAP.BindPassword "BindPassword1!"
+# Set the bind password in the iDRAC web interface, not on the command line
 racadm set iDRAC.LDAPRoleGroup.1.DN "CN=GRP-iDRAC-Admins,OU=VxRailGroups,DC=example,DC=local"
 racadm set iDRAC.LDAPRoleGroup.1.Privilege 0x1FF
 ```

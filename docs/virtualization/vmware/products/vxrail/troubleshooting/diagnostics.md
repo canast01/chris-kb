@@ -204,8 +204,8 @@ vmkernel.log patterns:
 # SSH to node iDRAC
 ssh root@<node-idrac-ip>
 
-# Or use racadm remotely from a management host
-racadm -r <idrac-ip> -u root -p <password> getsel
+# Then, in the iDRAC SSH session
+racadm getsel
 
 # System Event Log — primary hardware fault source
 racadm getsel | tail -50

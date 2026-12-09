@@ -1,29 +1,33 @@
 ---
+description: "Dell InsightIQ performance: how InsightIQ collects PowerScale performance data, and the resources it needs, from Dell's InsightIQ 6.4.0 installation guide."
 tags:
-  - netapp
-description: "InsightIQ: Throughput, Latency, IOPS, and Protocol Performance Dashboards reference covering Protocol Performance Breakdown, Identifying Performance..."
+  - dell
 ---
-# InsightIQ: Throughput, Latency, IOPS, and Protocol Performance Dashboards
+# Dell InsightIQ — Performance
 
 <div class="kb-summary">
-InsightIQ: Throughput, Latency, IOPS, and Protocol Performance Dashboards reference covering Protocol Performance Breakdown, Identifying Performance Bottlenecks via InsightIQ, Collecting a OneFS Performance Support Bundle, Common Performance Issues.
+Dell InsightIQ collects PowerScale performance data through the OneFS API. Using its performance views is documented in Dell's InsightIQ Administration Guide; this page covers what the installation guide says about collection and resources.
 
-*Applies to: InsightIQ*
+*Applies to: Dell PowerScale InsightIQ 6.4 (installation guide, November 2026)*
 </div>
 
-```d2
-direction: down
+## Overview
 
-common_performance_issues: "Common Performance Issues" {shape: rectangle}
+<!-- b1-iiq -->
 
+```mermaid
+flowchart LR
+    P["PowerScale"] -->|"OneFS API"| I["InsightIQ"] --> V["Performance views<br/>(Admin Guide)"]
 ```
+Facts come from Dell's **PowerScale InsightIQ 6.4.0 Installation Guide** (November 2026). Nothing was run on a real system.
 
-## Common Performance Issues
+InsightIQ collects performance data from each cluster through the OneFS API (port 8080 by default), as the insightiq
+user. DNS is used to resolve IP addresses in performance graphs and breakouts.
 
-| Issue | Likely Cause | Fix |
-|---|---|---|
-| Latency spike during business hours | Client burst exceeding cache | Tune prefetch settings; review client I/O pattern |
-| Low throughput despite spare capacity | Single-node bottleneck | Rebalance client connections via SmartConnect |
-| Cache hit rate dropping | Working set growth exceeds L2 cache | Review tiering policy; consider adding SSD nodes |
-| SMB latency high, NFS fine | SMB signing overhead | Disable SMB signing for trusted internal clients if policy permits |
-| InsightIQ graphs show gaps | Collector disconnected from cluster | Check InsightIQ to OneFS API connectivity |
+Using the performance views is described in Dell's **InsightIQ Administration Guide**, which we haven't reviewed.
+
+## Keeping InsightIQ Itself Fast
+
+- Size the VM or server for your node count: see [Design Standards](../architecture/design-standards.md).
+- With an NFS datastore, Dell recommends 10 Gb NICs on the NFS server and InsightIQ.
+- Earlier versions of this page gave tuning and baseline numbers we couldn't check; they've been removed.

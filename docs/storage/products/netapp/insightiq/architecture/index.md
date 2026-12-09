@@ -1,37 +1,38 @@
 ---
+description: "Dell InsightIQ architecture: Simple and Scale deployment options, monitoring limits and connections to PowerScale, from Dell's InsightIQ 6.4.0 installation guide."
 tags:
   - architecture
-  - netapp
-description: "InsightIQ is an on-premises virtual appliance that collects performance telemetry from PowerScale clusters via the OneFS REST API and stores it in a local..."
+  - dell
 ---
-# InsightIQ — Architecture
+# Dell InsightIQ — Architecture
 
 <div class="kb-summary">
-InsightIQ is an on-premises virtual appliance that collects performance telemetry from PowerScale clusters via the OneFS REST API and stores it in a local PostgreSQL database for historical trend analysis and reporting.
+InsightIQ architecture from Dell's 6.4.0 installation guide: InsightIQ Simple (one VM from an OVA) and InsightIQ Scale (one Linux VM or server), the clusters each can monitor, and how InsightIQ connects to PowerScale.
 
-*Applies to: InsightIQ*
+*Applies to: Dell PowerScale InsightIQ 6.4 (installation guide, November 2026)*
 </div>
 
-![InsightIQ — Architecture — Diagram](../../../../../assets/storage-netapp-insightiq-architecture-diagram.svg)
-![InsightIQ Architecture](../../../../../assets/insightiq-architecture-overview.svg)
+## Overview
 
-<div class="kb-grid kb-grid-3">
-<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>Deployment architecture, data collection, retention sizing, network requirements, and HA.</span></a>
-<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>PowerScale OneFS integration, SIEM forwarding, and email alerting.</span></a>
-<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Sizing guidelines, naming conventions, and configuration baselines.</span></a>
-</div>
+<!-- b1-iiq -->
 
----
+```mermaid
+flowchart LR
+    S["InsightIQ Simple<br/>(OVA)"] --> P["PowerScale<br/>clusters"]
+    C["InsightIQ Scale<br/>(Linux)"] --> P
+```
+Facts come from Dell's **PowerScale InsightIQ 6.4.0 Installation Guide** (November 2026). Nothing was run on a real system.
 
-## Component Roles
+| Option | Runs on | Monitors up to |
+|---|---|---|
+| InsightIQ Simple | One VM deployed from an OVA (ESXi 8.0 U3 or 9.0, or VMware Workstation 17) | 10 clusters or 252 nodes |
+| InsightIQ Scale | One Linux VM or physical server (RHEL, SUSE or Ubuntu) | 20 clusters or 504 nodes |
 
-| Component | Details |
-|---|---|
-| InsightIQ VM | OVA (VMware) or Linux installer; hosts collection engine and web dashboard |
-| PostgreSQL | Local metrics database on the appliance |
-| OneFS data connector | REST API pull from cluster management IP (port 8080) |
+To monitor more, deploy more InsightIQ instances.
 
----
+## Pages
 
-## Deployment Architecture
-
+- [How It Works](how-it-works.md)
+- [Design Standards](design-standards.md)
+- [Ports](ports.md)
+- [Integrations](integrations.md)

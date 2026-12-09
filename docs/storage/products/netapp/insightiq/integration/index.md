@@ -1,112 +1,49 @@
 ---
+description: "Dell InsightIQ integration: PowerScale clusters, LDAP and Active Directory, SMTP, DNS and Dell Connectivity Services, from Dell's InsightIQ 6.4.0 installation guide."
 tags:
-  - netapp
-description: "InsightIQ Integration reference covering Overview, OneFS Data Connector (Inbound), SMTP Email Alerts, SNMP Forwarding to Monitoring Platform, Syslog to..."
+  - dell
 ---
-# InsightIQ Integration
+# Dell InsightIQ — Integration
 
 <div class="kb-summary">
-InsightIQ Integration reference covering Overview, OneFS Data Connector (Inbound), SMTP Email Alerts, SNMP Forwarding to Monitoring Platform, Syslog to SIEM and 2 more sections.
+Connecting Dell InsightIQ 6.4 to other systems, from Dell's installation guide: PowerScale clusters, LDAP and Active Directory sign-in, SMTP email, DNS for cluster hostnames, and Dell Connectivity Services.
 
-*Applies to: InsightIQ*
+*Applies to: Dell PowerScale InsightIQ 6.4 (installation guide, November 2026)*
 </div>
 
-```d2
-direction: down
+## PowerScale
 
-onefs_data_connector_inbound: "OneFS Data Connector (Inbound)" {shape: rectangle}
-snmp_forwarding_to_monitoring_platfo: "SNMP Forwarding to Monitoring Platform" {shape: rectangle}
-syslog_to_siem: "Syslog to SIEM" {shape: rectangle}
-csv_pdf_report_export: "CSV / PDF Report Export" {shape: rectangle}
-integration_summary: "Integration Summary" {shape: rectangle}
+<!-- b1-iiq -->
 
-onefs_data_connector_inbound -> snmp_forwarding_to_monitoring_platfo: uses
-snmp_forwarding_to_monitoring_platfo -> syslog_to_siem: uses
-syslog_to_siem -> csv_pdf_report_export: uses
-csv_pdf_report_export -> integration_summary: uses
+```mermaid
+flowchart LR
+    I["InsightIQ"] --> P["PowerScale"]
+    I --> L["Directory sign-in"]
+    I --> E["Email"]
+    I --> D["Dell Connectivity"]
 ```
+Facts come from Dell's **PowerScale InsightIQ 6.4.0 Installation Guide** (November 2026). Nothing was run on a real system.
 
-## Overview
+Add clusters in **Settings > Manage Monitored Cluster**, or with the InsightIQ REST API. InsightIQ uses the insightiq user
+and the OneFS port (8080 by default). Add each cluster to only one InsightIQ at a time.
 
-InsightIQ integrates primarily with PowerScale (Isilon) clusters for data collection, and with enterprise monitoring, identity, and notification platforms for alerting and access management.
+## Directory Sign-in
 
-## OneFS Data Connector (Inbound)
+InsightIQ can use LDAP and Active Directory for user sign-in. Ports: LDAP 389, LDAPS 636, Global Catalog 3268 and
+3269, Kerberos 88, and WinRM 5985/5986 and AD Web Services 9389 for some Active Directory tasks.
 
-The core integration is between InsightIQ and each PowerScale cluster. InsightIQ pulls metrics via the OneFS REST API.
+## Email
 
-Alert rules are configured per metric threshold under: **Administration > Alert Settings > Add Alert**
+SMTP on port 25, or 587 for a secure connection.
 
-## SNMP Forwarding to Monitoring Platform
+## DNS
 
-InsightIQ can forward threshold breach alerts as SNMP traps to enterprise monitoring platforms (Aria Operations, Nagios, Zabbix).
+To add clusters by hostname, set the search domain in `/etc/resolv.conf` and run `restart.sh`.
 
-```text
-InsightIQ web UI > Administration > SNMP
-- SNMP version: v2c or v3 (prefer v3 for security)
-- Community string / auth credentials
-- Trap target: <Aria-Operations-IP>:162 or <monitoring-platform>:162
-```
+## Dell Connectivity Services
 
-For Aria Operations: configure an SNMP trap receiver adapter to ingest InsightIQ traps and map them to Aria alert definitions.
+Sends telemetry to Dell over HTTPS 9443. `/etc/machine-id` must exist on the host.
 
-## Syslog to SIEM
+## Verify
 
-InsightIQ appliance events (user logins, configuration changes, service errors) are forwarded to the SIEM via syslog.
-
-```bash
-# Configure syslog forwarding on InsightIQ appliance (RHEL/CentOS):
-# /etc/rsyslog.d/insightiq.conf
-*.* @<SIEM-IP>:514        # UDP
-# or
-*.* @@<SIEM-IP>:514       # TCP
-```
-
-
-```text title="Expected output"
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `error: cannot open /etc/rsyslog.d/insightiq.conf: Permission denied` | Run the command with `sudo` or edit as root user. |
-    | `error: rsyslog service failed to start: Address already in use` | Verify port 514 is not in use with `sudo netstat -tlnp | grep 514` and adjust the port or stop conflicting services. |
-Restart rsyslog after configuration change:
-```bash
-sudo systemctl restart rsyslog
-```
-
-
-```text title="Expected output"
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Failed to restart rsyslog.service: Unit rsyslog.service not found.` | Verify rsyslog is installed with `sudo apt-get install rsyslog` (Debian/Ubuntu) or `sudo yum install rsyslog` (RHEL/CentOS). |
-    | `sudo: systemctl: command not found` | Ensure systemd is the init system in use; on older systems use `sudo service rsyslog restart` instead. |
-## CSV / PDF Report Export
-
-InsightIQ generates scheduled reports distributed via email or available for download.
-
-```text
-InsightIQ web UI > Reports > Scheduled Reports > Add
-- Report type: Cluster Performance / Capacity Trend / Protocol Summary
-- Format: PDF or CSV
-- Schedule: weekly or monthly
-- Email recipients: distribution list
-```
-
-Reports are suitable for distribution to capacity planning teams and management.
-
-## Integration Summary
-
-| Integration | Direction | Purpose |
-|---|---|---|
-| OneFS Data Connector | Inbound | Performance and capacity metrics collection |
-| Active Directory / LDAP | Inbound | Centralised user authentication |
-| SMTP | Outbound | Threshold breach email alerts |
-| SNMP | Outbound | Availability and threshold alerts to monitoring platform |
-| Syslog to SIEM | Outbound | Appliance event audit forwarding |
-| CSV / PDF Export | Outbound | Capacity planning report distribution |
+- Each integration is tested: sign-in, an email alert and cluster collection

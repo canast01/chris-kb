@@ -1,117 +1,51 @@
 ---
+description: "Dell InsightIQ security: administrator accounts, password rules, the insightiq OneFS account, verifying the OVA, ports and LDAPS, from Dell's InsightIQ 6.4.0 installation guide."
 tags:
-  - netapp
+  - dell
   - security
-description: "InsightIQ Security reference covering Authentication, OneFS Service Account Security, Database Backup Encryption, Audit Logging, Security Hardening..."
+
 ---
-# InsightIQ Security
+# Dell InsightIQ — Security
 
 <div class="kb-summary">
-InsightIQ Security reference covering Authentication, OneFS Service Account Security, Database Backup Encryption, Audit Logging, Security Hardening Checklist.
+Security for Dell InsightIQ 6.4 from Dell's installation guide: the built-in administrator accounts, password rules, the insightiq cluster account, verifying the download, ports to allow, and directory sign-in over LDAPS.
 
-*Applies to: InsightIQ*
+*Applies to: Dell PowerScale InsightIQ 6.4 (installation guide, November 2026)*
 </div>
-
-```d2
-direction: down
-
-external: External / Untrusted {shape: rectangle}
-authentication: "Authentication" {shape: rectangle}
-database_backup_encryption: "Database Backup Encryption" {shape: rectangle}
-audit_logging: "Audit Logging" {shape: rectangle}
-security_hardening_checklist: "Security Hardening Checklist" {shape: rectangle}
-core: "InsightIQ Core" {shape: hexagon}
-
-external -> authentication: traffic in
-authentication -> database_backup_encryption
-database_backup_encryption -> audit_logging
-audit_logging -> security_hardening_checklist
-security_hardening_checklist -> core: secured path
-```
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+<!-- b1-iiq -->
 
----
-
-## Authentication
-
-InsightIQ supports local accounts and LDAP/Active Directory integration. LDAP integration is strongly preferred for production environments to enable centralised account management and audit.
-
-### Local Accounts
-
-Local accounts should be limited to:
-- The initial admin account used during deployment
-- A break-glass account in case LDAP is unavailable
-
-Do not use local accounts for day-to-day operations.
-
-### LDAP / Active Directory Integration
-
-Rotate the service account password on the 12-month schedule. Update the credential in InsightIQ immediately after rotation.
-
-## Database Backup Encryption
-
-InsightIQ database backups contain performance data and should be encrypted at rest.
-
-```bash
-# Encrypted backup using GPG
-pg_dump -U iiq iiq | gzip | gpg --cipher-algo AES256 \
-  --compress-algo none --symmetric \
-  --batch --passphrase-fd 0 > /backup/iiq_$(date +%Y%m%d).sql.gz.gpg <<< "$BACKUP_PASSPHRASE"
+```mermaid
+flowchart LR
+    A["Strong passwords"] --> B["Verify OVA"] --> C["Limit ports"] --> D["LDAPS sign-in"]
 ```
+Facts come from Dell's **PowerScale InsightIQ 6.4.0 Installation Guide** (November 2026). Nothing was run on a real system.
 
+## Accounts
 
-```text title="Expected output"
-(no output — command completes silently)
-```
+- Installation creates the local **administrator** user, with the admin role. It can't be deleted.
+- InsightIQ Simple's OVA sets one password that is used for both the VM's SSH administrator account and the web
+  interface's administrator, and they can differ afterwards.
+- InsightIQ reads PowerScale data as the **insightiq** user in OneFS. Give it a strong password and track its expiry.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `gpg: problem with the agent: Permission denied` | Ensure the GPG agent has proper permissions by running `gpg-connect-agent /bye` or set `export GPG_TTY=$(tty)` before the command. |
-    | `pg_dump: error: connection to server on socket "/var/run/postgresql/.s.PGSQL.5432" failed: No such file or directory` | Verify the PostgreSQL service is running with `systemctl status postgresql` and the IIQ database is accessible. |
-    | `bash: /backup: Permission denied` | Create the backup directory with write permissions using `mkdir -p /backup && chmod 755 /backup` or run the command with appropriate sudo privileges. |
-Store the backup passphrase in the secrets manager. Backup files should be stored on an encrypted backup target or an encrypted datastore.
+## Password Rules
 
-## Audit Logging
+InsightIQ local passwords must be 8 to 32 characters, with at least one upper-case letter, one lower-case letter, one
+number and one special character. Spaces are allowed.
 
-InsightIQ logs admin actions (user logins, configuration changes, cluster add/remove) in the appliance logs. Forward to SIEM via syslog.
+## Verify the Software
 
-```bash
-# /etc/rsyslog.d/insightiq.conf
-*.* @@<SIEM-IP>:514    # TCP syslog to SIEM
+Check the OVA's signature with `ovftool InsightIQ_x.x.x.ova` before installing, as the guide describes.
 
-sudo systemctl restart rsyslog
-```
+## Network
 
+- Allow only the [required ports](../architecture/ports.md). Inbound, that's 8000 for the web interface.
+- Use LDAPS (636) or the Global Catalog over TLS (3269) for directory sign-in where you can.
+- InsightIQ doesn't use outbound TCP 80.
 
-```text title="Expected output"
-(no output — command completes silently)
-```
+## Verify
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Job for rsyslog.service failed because the control process exited with error code.` | Validate the rsyslog.conf syntax with `sudo rsyslogd -N1` before restarting to identify configuration errors. |
-    | `Failed to restart rsyslog.service: Unit rsyslog.service not found.` | Ensure rsyslog is installed with `sudo apt-get install rsyslog` (Debian/Ubuntu) or `sudo yum install rsyslog` (RHEL/CentOS). |
-Key events to monitor in SIEM:
-- User login failures
-- Admin configuration changes
-- Cluster connection changes
-
-## Security Hardening Checklist
-
-- [ ] LDAP/AD integration enabled; local accounts disabled for non-break-glass users
-- [ ] HTTPS enforced; internal CA-signed certificate in place
-- [ ] Network access restricted to ops management subnet
-- [ ] `svc-insightiq` service account is read-only; password in secrets manager
-- [ ] Database backups encrypted at rest and stored on external backup target
-- [ ] Syslog forwarding to SIEM configured
-- [ ] NTP configured (prevents certificate errors)
-- [ ] Stale user accounts removed (monthly review)
-- [ ] InsightIQ OS and packages patched on standard patch cycle
+- No shared accounts are used for daily work
+- The insightiq user's password on each cluster is recorded in your password vault

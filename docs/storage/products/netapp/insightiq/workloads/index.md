@@ -1,46 +1,38 @@
 ---
+description: "Dell InsightIQ workloads: choosing Simple or Scale by the number of PowerScale clusters and nodes, from Dell's InsightIQ 6.4.0 installation guide."
 tags:
-  - netapp
+  - dell
 ---
-# InsightIQ — Workload Analysis
+# Dell InsightIQ — Workloads
 
-```bash
-# On PowerScale OneFS — real-time top clients by total throughput
-ssh admin@powerscale.example.com
+<div class="kb-summary">
+Matching Dell InsightIQ to the PowerScale estate it monitors: Simple for up to 10 clusters or 252 nodes, Scale for up to 20 clusters or 504 nodes, and more instances beyond that, from Dell's 6.4.0 installation guide.
 
-# Sort by total bytes (in + out)
-isi statistics client list \
-  --sort=bytes_in+bytes_out \
-  --limit=20 \
-  --format table
+*Applies to: Dell PowerScale InsightIQ 6.4 (installation guide, November 2026)*
+</div>
 
-# Top NFS clients by operations per second
-isi statistics client list \
-  --protocol=nfs \
-  --sort=ops \
-  --limit=10
+## Sizing to the Estate
 
-# Top SMB clients by write throughput
-isi statistics client list \
-  --protocol=smb2 \
-  --sort=bytes_out \
-  --limit=10 \
-  --human-readable
+<!-- b1-iiq -->
 
-# Identify high-latency clients (may indicate slow network path)
-isi statistics client list \
-  --sort=latency \
-  --limit=10 \
-  --format table
+```mermaid
+flowchart LR
+    E["PowerScale estate"] --> S{"Size"}
+    S --> A["Simple"]
+    S --> B["Scale"]
+    S --> C["More instances"]
 ```
+Facts come from Dell's **PowerScale InsightIQ 6.4.0 Installation Guide** (November 2026). Nothing was run on a real system.
 
-```d2
-direction: down
+| Estate | Use |
+|---|---|
+| Up to 10 clusters or 252 nodes | InsightIQ Simple, or Scale with 8 vCPUs and 16 GB |
+| Up to 20 clusters or 504 nodes | InsightIQ Scale with 12 vCPUs and 32 GB |
+| More | Additional InsightIQ instances |
 
-component_a: "Component A" {shape: rectangle}
-component_b: "Component B" {shape: rectangle}
-component_c: "Component C" {shape: rectangle}
+Add each cluster to only one InsightIQ at a time.
 
-component_a -> component_b: uses
-component_b -> component_c: uses
-```
+## Per-Client and Protocol Views
+
+Breaking down workloads by client or protocol is described in Dell's **InsightIQ Administration Guide**, which we
+haven't reviewed. Earlier versions of this page described views we couldn't check.

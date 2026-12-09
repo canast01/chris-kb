@@ -2,28 +2,30 @@
 tags:
   - architecture
   - dell
-description: "Standards reference covering Sizing Guidelines, Naming Conventions, Build Baseline, Configuration Checklist."
+description: "Dell PowerScale design standards: node minimums, suggested protection, SmartConnect, naming conventions and a build checklist, with sizing facts from Dell's OneFS 9.13 guide."
 ---
 # PowerScale — Standards
 
 <div class="kb-summary">
-Standards reference covering Sizing Guidelines, Naming Conventions, Build Baseline, Configuration Checklist.
+Design standards for Dell PowerScale clusters: sizing facts from Dell's OneFS 9.13 guide (minimum nodes, suggested protection, node pools), naming conventions, and a build baseline and checklist to agree before handover.
 
 *Applies to: PowerScale (Isilon) 9.x*
 </div>
+
 ![PowerScale — Standards](../../../../../assets/storage-dell-powerscale-architecture-design-standards.svg)
 
-## Sizing Guidelines
+## Sizing Facts From Dell's Guide
 
-| Dimension | Guidance |
+<!-- b1-ps -->
+| Topic | From Dell's PowerScale OneFS 9.13 CLI Administration Guide |
 |---|---|
-| Minimum cluster size | 3 nodes (OneFS requires minimum 3 for quorum and N+1 protection) |
-| Target capacity utilisation | Stay below 80% of usable capacity; OneFS performance degrades above 90% |
-| Node type selection | F-series (all-NVMe) for high-IOPS workloads; H-series for mixed; A-series for archive and cold data |
-| Protection level | N+2 or N+3 recommended for production clusters; N+1 minimum |
-| SmartConnect zones | One IP pool per access zone; at least 3 IPs per pool for effective round-robin balancing |
-| SyncIQ bandwidth | Size WAN link to sustain peak change rate; enable SyncIQ throttle for business hours |
-| Snapshot retention | Limit snapshot count per policy; large snapshot counts on heavily-changed directories consume metadata space |
+| Minimum cluster | Three nodes for F200, F210, F600, F710 and F900; four for Generation 6 and PowerScale Archive and Hybrid |
+| Growth | One node at a time, up to 252 nodes |
+| Node pools | At least three compatible nodes per pool |
+| Protection | OneFS sets a suggested protection level per pool (for example N+2:1). Dell recommends at least that level |
+
+Capacity headroom, SyncIQ bandwidth and snapshot retention depend on your workload and recovery targets: size them with
+Dell or your partner, and record the decisions.
 
 ## Naming Conventions
 
@@ -41,34 +43,27 @@ Standards reference covering Sizing Guidelines, Naming Conventions, Build Baseli
 
 ## Build Baseline
 
-Every new PowerScale cluster or access zone deployment must meet the following before handover:
+Agree these before a cluster or access zone goes into production:
 
-- **OneFS version**: deploy at N-1 or current GA; patch level at latest available fix.
-- **Back-end network**: dedicated VLAN or physical switch for intra-cluster traffic; no client traffic allowed on back-end.
-- **SmartConnect**: DNS delegation confirmed and tested; connection balancing policy set to `Round Robin` or `CPU Usage` per workload.
-- **Authentication**: Active Directory provider joined for each access zone requiring Windows/SMB clients; NIS or LDAP configured for Unix/NFS clients.
-- **Protection level**: set to N+2 minimum on all production directories.
-- **SmartPools**: tiering policy reviewed; `Requested protection` default set per node pool.
-- **SyncIQ**: replication policies created for all production paths with RPO defined; initial seed complete.
-- **Quotas**: advisory, soft, and hard quota thresholds applied to all shared directories before production data lands.
-- **Snapshots**: SnapshotIQ policy configured with at minimum 7-day daily retention for each production path.
-- **CloudIQ / SNMP**: monitoring integration confirmed; node-down and capacity alerts enabled.
-- **NTP**: cluster NTP configured and synchronised — required for Kerberos authentication and SyncIQ consistency.
+- **OneFS version:** supported for your nodes, from Dell's compatibility guide and release notes.
+- **Protection:** at least the suggested protection on every pool (`isi storagepool list`).
+- **SmartConnect:** DNS delegation tested; connection policy chosen for the workload.
+- **Authentication:** providers joined and tested in each access zone.
+- **Quotas, snapshots and SyncIQ:** set for every production path, with owners and recovery targets.
+- **Monitoring:** alerts reach the team and Dell support; NTP is synchronized.
+- **Security:** settings from Dell's Security Configuration Guide applied; see [Hardening](../security/hardening.md).
 
 ## Configuration Checklist
 
-- [ ] Cluster registered in CMDB with serial numbers, site, and owning team
-- [ ] Back-end network connectivity verified between all nodes (`isi network interfaces list`)
-- [ ] Access zones created per business unit; correct IP pools assigned
-- [ ] SmartConnect DNS delegation verified with `nslookup <sc-zone-dns-name>`
-- [ ] Active Directory or LDAP authentication joined and tested per zone
-- [ ] NFS exports created with correct client permissions and root squash settings
-- [ ] SMB shares created with correct ACL inheritance and ABE settings
-- [ ] Quotas applied to all project directories; hard limits tested
-- [ ] SyncIQ policies running; first replication completed without error
-- [ ] Snapshot policies active; snapshot accessibility tested via `.snapshot` path
-- [ ] SNMP or CloudIQ monitoring confirmed; test alert received
-- [ ] Firewall rules confirmed: NFS 2049, SMB 445, HDFS 8020 open as required
+- [ ] Cluster recorded in the CMDB with serial numbers, site and owning team
+- [ ] `isi status` shows every node healthy, and `isi storagepool health` is clean
+- [ ] Access zones, IP pools and SmartConnect names created and resolving
+- [ ] Authentication tested in each zone (`isi auth status`)
+- [ ] NFS exports and SMB shares give access only to the approved clients and users
+- [ ] Quotas applied, and hard limits tested
+- [ ] SyncIQ policies' first runs succeeded (`isi sync reports list`)
+- [ ] A file restored from a snapshot under `/ifs/.snapshot`
+- [ ] Firewall rules match the [ports page](ports.md)
 
 ---
 

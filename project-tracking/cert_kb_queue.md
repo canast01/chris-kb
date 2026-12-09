@@ -7359,7 +7359,7 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
 - [x] storage/products/dell/powerpath
   - Done (2026-12-02, pp1, 16 pages). Later: architecture/ports.md PPMA ports 8443/9988 unverified.
   - B1 findings (2026-12-02, from PowerPath 8.x CLI & System Messages Reference, text in .cache/cert-phase-a/pp): `powermt set policy=` takes only ad|co|lb|li|re|rr|so|si (so `policy=CLAROpt` is invalid syntax; display output does show full names like CLAROpt/SymmOpt/ADaptive). co is available only for clariion/unity/vnx; licensed defaults: co = Unity/VNX/CLARiiON, so = Symmetrix (class symm), ad = PowerMax/PowerStore/VPLEX/SC/XtremIO/NetApp/Hitachi/HP. Pages that say 'CLAROpt for ALL Dell arrays' are wrong. class=symmetrix invalid (symm). Not in CLI ref: powermt daemon/fail/unblock/reset/discover/uninstall, check_registration -f (license: emcpreg -install per KB 000021272).
-- [ ] storage/products/dell/powerscale
+- [x] storage/products/dell/powerscale
 - [x] storage/products/dell/powerstore
   - B1 (2026-11-30): read and updated all 27 pages using the Dell PDFs the user
     downloaded: CLI Reference 5.x (Rev. A14) and CLI User Guide 5.x (Rev. A11) (the parts
@@ -7413,7 +7413,7 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
     **Nothing was run on real arrays.** Follow-up: 371 empty "0 steps" procedure
     diagrams on other products; ports and Unisphere menu paths not checked.
 - [x] storage/products/dell/vplex
-- [ ] storage/products/netapp/insightiq
+- [x] storage/products/netapp/insightiq
 - [x] storage/products/netapp/keystone
   - B1 (2026-11-29): read all 28 pages and edited them (3 are menu pages: labels, plus
     one diagram and one table replaced), checked against the Keystone STaaS docs on

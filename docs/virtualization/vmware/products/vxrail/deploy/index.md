@@ -574,7 +574,7 @@ root
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `RACADM.1.1 -- Unexpected EOF while processing command` | Ensure the iDRAC IP is reachable and RACADM is authenticated; add `-r <iDRAC_IP> -u root -p <current_password>` flags if running remotely. |
+    | `RACADM.1.1 -- Unexpected EOF while processing command` | Ensure the iDRAC IP is reachable. Run racadm in an SSH session to the iDRAC rather than passing a password on the command line. |
     | `Error: IPMI command failed: Insufficient privilege` | Verify you are running RACADM as root or with sudo, or that the current iDRAC user has administrator privileges. |
 Alternatively use the iDRAC web UI: iDRAC Settings → User Authentication → Local Users → root → Change Password.
 

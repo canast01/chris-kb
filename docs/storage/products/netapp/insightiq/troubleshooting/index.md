@@ -1,59 +1,55 @@
 ---
+description: "Dell InsightIQ troubleshooting: login, cluster connection, OVA certificate warnings, installation and upgrade logs and log collection, from Dell's InsightIQ 6.4.0 installation guide."
 tags:
-  - netapp
+  - dell
   - troubleshooting
 search:
   boost: 1.5
 ---
-# InsightIQ — Troubleshooting
+# Dell InsightIQ — Troubleshooting
 
-```bash
-CA=/path/to/powerscale-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# Verify InsightIQ can reach the PowerScale API from the appliance
-ssh admin@insightiq.example.com
+<div class="kb-summary">
+Troubleshooting Dell InsightIQ 6.4 with what Dell's installation guide says: login problems, clusters that won't connect, certificate warnings during OVA deployment, failed installs and upgrades, and collecting logs.
 
-# Test connectivity to PowerScale platform API
-curl -s --cacert "$CA" https://powerscale.example.com:8080/platform/1/protocols/nfs/exports \
-  -u insightiq-svc | jq '.total'
-
-# Check InsightIQ collector service status
-sudo systemctl status iiq-collector
-
-# View collector logs
-sudo tail -f /var/log/insightiq/collector.log
-
-# Restart the collector if it has stopped
-sudo systemctl restart iiq-collector
-```
-
-```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-verify_resolution: "Verify resolution" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> verify_resolution: investigate
-verify_resolution -> resolution
-```
+*Applies to: Dell PowerScale InsightIQ 6.4 (installation guide, November 2026)*
+</div>
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Gather first:** recent error message text, event timestamps, and affected object names
-- **Scope:** confirm whether the issue affects a single object, host, cluster, or site
-- **Escalation:** open a vendor support ticket before running any destructive step
-- **Logging:** document each command and output — required if escalation is needed
+<!-- b1-iiq -->
+Facts come from Dell's **PowerScale InsightIQ 6.4.0 Installation Guide** (November 2026). Nothing was run on a real system. Collect logs before changing anything.
 
----
+```mermaid
+flowchart LR
+    S["Symptom"] --> L["Collect logs<br/>(log_collection.sh)"] --> C["Check the table below"] --> E["Dell Support<br/>if unresolved"]
+```
 
----
+## Common Problems
+
+| Symptom | What the guide says |
+|---|---|
+| Web interface doesn't load | Check the address and port 8000, and the IP or hostname given at installation |
+| "Username or password is incorrect" at first login | The user is `administrator`; the password is the one given at installation |
+| Can't add or connect to a cluster | The insightiq user's password on the cluster may have expired; reset it as Dell's KB describes, then add the cluster again |
+| Adding a cluster by hostname fails | Set the search domain in `/etc/resolv.conf`, then run `restart.sh` |
+| "The certificate is not trusted" when deploying the OVA | Add Entrust's two code-signing root certificates to vCenter's trusted roots, then redeploy |
+| Installation fails | Port 5001 must be free; on Scale, IPv6 must not be disabled in GRUB and bash must not run interactively |
+| Upgrade problems | `showupg --status`, and the log under `/usr/share/storagemonitoring/logs/upgrade/log/` |
+| Stopped after the datastore's PowerScale cluster failed over | Not supported in 6.4: see the guide's DR failover section |
+
+## Collect Logs
+
+```text
+/usr/share/storagemonitoring/scripts/log_collection.sh
+```
+
+Log bundles go to `/var/log`.
 
 ## Verify resolution
 
-- Confirm the original symptom no longer occurs
-- Check logs for any residual errors related to the issue
-- Monitor for 10–15 minutes to confirm the fix is stable
+- The symptom has stopped, and every cluster is collecting again
+
+---
 
 ## See also
 

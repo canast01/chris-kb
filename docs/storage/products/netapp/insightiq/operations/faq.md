@@ -1,60 +1,61 @@
 ---
+description: "Dell InsightIQ FAQ: Simple or Scale, port 8000, the insightiq account, supported OneFS versions, upgrade paths and log collection, from Dell's InsightIQ 6.4.0 installation guide."
 tags:
   - netapp-insightiq
   - faq
   - operations
-description: "Common questions about NetApp InsightIQ operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section."
----
-# NetApp InsightIQ — Frequently Asked Questions
 
-*Applies to: NetApp ONTAP 9.x*
+---
+# Dell InsightIQ — FAQ
 
 <div class="kb-summary">
-Common questions about NetApp InsightIQ operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Answers to common Dell InsightIQ 6.4 questions from Dell's installation guide: Simple or Scale, the web interface port, the cluster account, supported OneFS versions, upgrades and log collection.
+
+*Applies to: Dell PowerScale InsightIQ 6.4 (installation guide, November 2026)*
 </div>
-![NetApp InsightIQ — Frequently Asked Questions](../../../../../assets/storage-netapp-insightiq-operations-faq.svg)
 
 ## General
 
-**Q: What InsightIQ version is recommended?**
-A: InsightIQ 4.2.x is the latest release. Check via InsightIQ UI → Administration → About. Note: InsightIQ is specific to NetApp PowerScale (Isilon) performance monitoring.
+<!-- b1-iiq -->
 
-**Q: How do I check the current NetApp InsightIQ version?**
-A: `InsightIQ UI → Administration → About`
+```mermaid
+flowchart LR
+    Q["Question"] --> G["This FAQ"] --> D["Dell guide for<br/>your version"]
+```
+Facts come from Dell's **PowerScale InsightIQ 6.4.0 Installation Guide** (November 2026). Nothing was run on a real system.
 
-## Configuration
+### Should I use InsightIQ Simple or Scale?
 
-**Q: What is the default data collection interval?**
-A: InsightIQ collects performance data every 30 seconds by default. Reduce to 10 seconds for high-resolution troubleshooting (increases database growth). Increase to 60 seconds for capacity planning at scale.
+Simple is one VM from an OVA and monitors up to 10 clusters or 252 nodes. Scale runs on a Linux VM or server and monitors
+up to 20 clusters or 504 nodes.
 
-**Q: How do I enable InsightIQ dashboards for NFS client analytics?**
-A: In InsightIQ, go to Analytics → Client Analytics → enable NFS client tracking. This requires OneFS 8.1+ on the cluster. Client-level analytics show per-client throughput and latency breakdown.
+### What address do I use to sign in?
 
-## Operations
+`https://<address>:8000/insightiqui/login`, as the **administrator** user created during installation.
 
-**Q: How do I upgrade InsightIQ without losing historical data?**
-A: InsightIQ stores data in a local PostgreSQL database. Back up before upgrade: `pg_dump insightiq > insightiq_backup.sql`. Apply the upgrade package. Verify data continuity in dashboards post-upgrade.
+## Clusters
 
-**Q: What is the correct procedure to add a new PowerScale cluster to InsightIQ?**
-A: In InsightIQ: Clusters → Add Cluster. Provide the cluster management IP and credentials (read-only API user recommended). InsightIQ begins collecting data within 5 minutes.
+### Which account does InsightIQ use on PowerScale?
 
-## Troubleshooting
+The **insightiq** user, predefined in OneFS. You set its password on the cluster.
 
-**Q: InsightIQ shows 'Data collection paused for cluster X'. What does it mean?**
-A: InsightIQ cannot reach the cluster API. Check network connectivity, API credentials, and OneFS version compatibility. If InsightIQ misses more than 24 hours of data, historical trend charts will show a gap.
+### Which OneFS versions are supported?
 
-**Q: InsightIQ UI is slow to load dashboard data — where do I start?**
-A: Check InsightIQ server disk and memory. The PostgreSQL database grows continuously — consider purging data older than 90 days: InsightIQ → Administration → Data Retention. Reduce the number of open dashboards.
+Dell's table shows InsightIQ 6.4.x supported with some limitations on OneFS 9.5 and 9.7 to 9.15, and not on 9.6.
+Clusters with FIPS or STIG hardening aren't supported.
 
-## Backup and Recovery
+## Maintenance
 
-**Q: How often should I back up InsightIQ data?**
-A: Weekly PostgreSQL dump. InsightIQ data is performance telemetry — not business-critical, but useful for trending. The InsightIQ configuration (cluster list, dashboard definitions) is more important to back up.
+### How do I upgrade to 6.4.0?
 
-**Q: Can I restore a specific time range of missing performance data?**
-A: No — InsightIQ can only display data it has collected. Gaps caused by collection outages cannot be retroactively filled. Use the PowerScale native `isi statistics` CLI for recent data if InsightIQ has a gap.
+Directly from 6.2.0 or 6.3.0, with 40 GB free. Older versions go through 6.1.0 first. See
+[Lifecycle](../lifecycle/index.md).
 
-## See Also
+### How do I collect logs for Dell Support?
 
-- [NetApp InsightIQ Operations](index.md)
-- [NetApp InsightIQ Troubleshooting](../../../../troubleshooting/index.md)
+Run `log_collection.sh` from `/usr/share/storagemonitoring/scripts`.
+
+## See also
+
+- [Operations](index.md)
+- [Troubleshooting](../troubleshooting/index.md)

@@ -1,38 +1,35 @@
 ---
+description: "Dell InsightIQ reports and File System Analytics: cluster requirements for FSA and known limits, from Dell's InsightIQ 6.4.0 installation guide."
 tags:
-  - netapp
-description: "InsightIQ: Scheduled Reports, CSV Export, and SLA Reporting reference covering CSV Export for Analysis, SLA Reporting, Common Report Issues."
+  - dell
 ---
-# InsightIQ: Scheduled Reports, CSV Export, and SLA Reporting
+# Dell InsightIQ — Reports
 
 <div class="kb-summary">
-InsightIQ: Scheduled Reports, CSV Export, and SLA Reporting reference covering CSV Export for Analysis, SLA Reporting, Common Report Issues.
+Dell InsightIQ reports and File System Analytics (FSA): what the 6.4.0 installation guide requires on the PowerScale cluster for FSA, the known FSA query timeout, and where reports are documented.
 
-*Applies to: InsightIQ*
+*Applies to: Dell PowerScale InsightIQ 6.4 (installation guide, November 2026)*
 </div>
 
-Typical SLA thresholds for NAS workloads:
+## File System Analytics Requirements
 
-| Workload Type | Latency SLA | Throughput SLA |
-|---|---|---|
-| VMware NFS datastores | < 5 ms average | > 1 GB/s per cluster |
-| Home directories (SMB) | < 20 ms average | > 500 MB/s |
-| Analytics (HDFS) | < 100 ms average | > 5 GB/s |
-| Archive (cold NFS) | < 200 ms | Best effort |
+<!-- b1-iiq -->
 
-```d2
-direction: down
-
-common_report_issues: "Common Report Issues" {shape: rectangle}
-
+```mermaid
+flowchart LR
+    C["Cluster: NFS on,<br/>ports open"] --> F["File System<br/>Analytics"] --> R["Reports"]
 ```
+Facts come from Dell's **PowerScale InsightIQ 6.4.0 Installation Guide** (November 2026). Nothing was run on a real system.
 
-## Common Report Issues
+On each PowerScale cluster used with File System Analytics:
 
-| Issue | Likely Cause | Fix |
-|---|---|---|
-| Scheduled report not delivered | SMTP not configured or email bounced | Verify SMTP settings under InsightIQ admin settings |
-| CSV shows all zeros | Data collection gap during report period | Check InsightIQ collector status and connectivity |
-| Report takes too long to generate | Large time range at 5-min granularity | Use daily granularity for periods > 30 days |
-| Graphs in PDF are blurry | Low DPI PDF export setting | Not configurable in current InsightIQ versions; use CSV |
-| Cluster not available in report dropdown | Cluster not registered in InsightIQ | Add cluster under InsightIQ > Clusters > Add |
+- Turn on the NFS service.
+- Open ports 111, 300, 302, 304 and 2049.
+
+Dell notes that a few complex FSA queries can time out on large file systems, leaving blanks in reports, with no
+workaround.
+
+## Reports
+
+Creating, scheduling and exporting reports is described in Dell's **InsightIQ Administration Guide**, which we haven't
+reviewed. During an upgrade, the status of historical report data migration shows on the InsightIQ dashboard.

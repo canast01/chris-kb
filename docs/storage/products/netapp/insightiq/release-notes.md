@@ -1,47 +1,33 @@
 ---
+description: "Dell InsightIQ release notes: the 6.4.0 installation guide these pages are based on, and where to find Dell's release notes and support dates."
 tags:
-  - netapp
-description: "Version history and release notes for NetApp InsightIQ."
+  - dell
 ---
-# NetApp InsightIQ — Release Notes
-
-*Applies to: NetApp ONTAP 9.x*
+# Dell InsightIQ — Release Notes
 
 <div class="kb-summary">
-Version history and release notes for NetApp InsightIQ.
+The Dell InsightIQ version these pages are based on, InsightIQ 6.4.0 (installation guide dated November 2026), and where to find Dell's release notes.
+
+*Applies to: Dell PowerScale InsightIQ 6.4 (installation guide, November 2026)*
 </div>
 
-![Release Notes](../../../../assets/insightiq-release-notes.svg)
+## Versions Covered
 
-## Version History
+<!-- b1-iiq -->
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+```mermaid
+flowchart LR
+    G["6.4.0 installation guide"] --> K["These pages"]
+    R["Dell release notes"] --> K
+```
+| Version | Source | Date on the guide |
+|---|---|---|
+| InsightIQ 6.4.0 | [Installation Guide](https://www.dell.com/support/home) | November 2026 |
 
-| Version | Released | Summary | Notes |
-|---------|----------|---------|-------|
-| 5.1 | 2024-Q2 | InsightIQ 5.1 — OneFS 9.7 compatibility | Not yet verified |
-| 5.0 | 2023-Q3 | InsightIQ 5.0 — new performance baselines engine | Not yet verified |
-| 4.1 | 2022-Q4 | InsightIQ 4.1 — cluster comparison dashboards | Not yet verified |
-| 4.0 | 2022-Q1 | InsightIQ 4.0 — REST API for report export | Not yet verified |
-| 3.2 | 2021-Q3 | InsightIQ 3.2 — long-term capacity trending | Not yet verified |
+Earlier versions of this page listed releases and features we couldn't check; they've been removed.
 
-## Key Terminology
+## Where to Find More
 
-**Major Version**
-: A release containing significant new features or architectural changes; may require additional planning and testing.
-
-**Patch Release**
-: A targeted fix release that addresses bugs or security issues within a major/minor version.
-
-**EOL (End of Life)**
-: Date after which the vendor no longer provides updates, security patches, or technical support.
-
-**Upgrade Path**
-: The supported sequence of versions a system must traverse to reach a target version (some versions cannot be skipped).
-
-## Upgrade Path
-
-Review the vendor's official upgrade documentation and compatibility matrix before beginning any version change. Validate that all dependent components (OS, drivers, integration plugins) support the target version. Perform upgrades in a staged approach: dev/test environment first, then production. Capture a snapshot or backup immediately prior to the upgrade window. After the upgrade, run post-validation health checks and confirm all services are operating normally.
+- Each version's **release notes** on Dell Support list new features, fixes and known issues.
+- The installation guide has the OneFS compatibility table and upgrade paths.
+- See [Lifecycle](lifecycle/index.md) for the upgrade paths to 6.4.0.

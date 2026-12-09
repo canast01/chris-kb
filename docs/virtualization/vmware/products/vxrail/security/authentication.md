@@ -80,8 +80,8 @@ Every VxRail node ships with an iDRAC using default credentials (`root` / `Calvi
 **Change via RACADM:**
 
 ```bash
-# Change iDRAC root password via RACADM (run from node OS or iDRAC SSH)
-racadm set iDRAC.Users.2.Password "NewStrongPassword1!"
+# Set the password in the iDRAC web interface (iDRAC Settings > Users), not on the command line,
+# so it stays out of shell history and logs.
 
 # Verify the change took effect
 racadm get iDRAC.Users.2.UserName
@@ -89,14 +89,13 @@ racadm get iDRAC.Users.2.UserName
 
 
 ```text title="Expected output"
-(no output — command completes silently)
 root
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `RACADM.1.1.5461 - IPMI command failed` | Ensure the iDRAC service is running with `systemctl status idrac` and that you have local root or iDRAC administrative privileges. |
+    | `RACADM.1.1.5461 - IPMI command failed` | Check that you have iDRAC administrative privileges. |
     | `ERROR: Unable to parse the object value` | Use a properly quoted password string without unescaped special characters, or wrap the password in single quotes if it contains shell metacharacters. |
     | `Access Denied` | Verify you are running racadm as root or with sudo, as password changes require administrative credentials on the iDRAC. |
 **Change via iDRAC web UI:** iDRAC UI → iDRAC Settings → Users → root → Edit
@@ -110,10 +109,10 @@ Configure each iDRAC to authenticate against Active Directory. This eliminates l
 ```bash
 # Enable LDAP authentication on iDRAC
 racadm set iDRAC.LDAP.Enable 1
-racadm set iDRAC.LDAP.Server "ldap://dc01.example.local"
+racadm set iDRAC.LDAP.Server "dc01.example.local"   # use LDAPS (port 636); see the iDRAC guide
 racadm set iDRAC.LDAP.BaseDN "DC=example,DC=local"
 racadm set iDRAC.LDAP.BindDN "CN=svc-idrac,OU=ServiceAccounts,DC=example,DC=local"
-racadm set iDRAC.LDAP.BindPassword "BindPassword1!"
+# Set the bind password in the iDRAC web interface, not on the command line
 racadm set iDRAC.LDAP.GroupAttributeIsDN 1
 
 # Map AD group to iDRAC Administrator role
