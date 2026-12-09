@@ -27,9 +27,10 @@ Dell AIOps is a fully SaaS-delivered AI operations platform. Telemetry flows fro
 
 | Component | Role |
 |---|---|
-| CloudIQ / APEX Console | SaaS portal — recommendations, anomaly dashboard, health scores |
-| Secure Connect Gateway (SCG) | On-premises telemetry collection and forwarding (customer-managed) |
-| Dell AI Pipeline | Anomaly detection, RCA, and capacity forecasting (Dell-managed cloud) |
+| Dell AIOps portal (`https://aiops.dell.com`, formerly CloudIQ) | SaaS portal: health scores, health issues, alerts, analytics, reports |
+| Secure connect gateway | Sends each system's data to Dell; set up from the system's own management tool |
+| Dell AIOps Collector (vApp) | Collects VMware, Connectrix and PowerSwitch data |
+| Dell AIOps analytics (Dell Private Cloud) | Health scores, anomaly and impact detection, capacity predictions (Dell white paper H15691) |
 
 ---
 

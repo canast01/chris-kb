@@ -7,50 +7,49 @@ search:
 ---
 # Dell AIOps — Troubleshooting
 
-```bash
-CA=/path/to/cloudiq-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# List recent AI alerts with confidence scores
-curl -s --cacert "$CA" -X GET \
-  "https://cloudiq.apis.dell.com/cloudiq/rest/v1/aiops/alerts?filter=state%20eq%20%27ACTIVE%27&select=id,type,metric,confidence,started_at,system_name" \
-  -H "Authorization: Bearer <access_token>" \
-  -H "Accept: application/json" | jq '.results[] | select(.confidence < 0.75)'
-
-# Dismiss and flag a false positive for model feedback
-curl -s --cacert "$CA" -X POST \
-  "https://cloudiq.apis.dell.com/cloudiq/rest/v1/aiops/alerts/<alertId>/dismiss" \
-  -H "Authorization: Bearer <access_token>" \
-  -H "Content-Type: application/json" \
-  -d '{"reason": "FALSE_POSITIVE", "comment": "Weekly backup job 22:00–02:00, expected anomaly"}'
-```
-
 ```d2
-direction: down
+direction: right
 
-symptom: Identify Symptom {shape: diamond}
+common_problems: "Common problems" {shape: rectangle}
 verify_resolution: "Verify resolution" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
 
-symptom -> verify_resolution: investigate
-verify_resolution -> resolution
+common_problems -> verify_resolution
 ```
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Gather first:** recent error message text, event timestamps, and affected object names
-- **Scope:** confirm whether the issue affects a single object, host, cluster, or site
-- **Escalation:** open a vendor support ticket before running any destructive step
-- **Logging:** document each command and output — required if escalation is needed
+- **Access:** a Dell AIOps account with the Admin or Standard role; the Admin role to see the Audit Log
+- **Gather first:** the system name, the alert or health issue text, timestamps and what changed recently
+- **Scope:** one system, a site, or every system
+- **Escalation:** open a Dell support ticket before any risky step on the system itself
+
+Source for this page: Dell white paper "Dell AIOps: A Detailed Review" (H15691). The API calls that were here
+(listing "AI alerts" by confidence, dismissing them as false positives for model feedback) aren't in Dell's
+documents and the API is read-only, so they were removed.
 
 ---
 
----
+## Common problems
+
+| Symptom | Likely cause | What to do |
+|---|---|---|
+| System missing from **Monitor > Infrastructure** | Connectivity not set up, or secure connect gateway problem | Check connectivity in the system's own tool and on the **Connectivity** page |
+| Health score in gray | Connectivity problem; score is uncertain | Check the system's connectivity |
+| Blue dash instead of a score | System added recently | Wait for its first data |
+| VMware, Connectrix or PowerSwitch data missing | Collector down or out of date | Check the **Collectors** section; update it from **Manage > System Updates > Collector** |
+| Alert won't clear | Alerts clear only on the system | Clear it on the system, then wait for the next upload |
+| No alert emails | Not subscribed, digest mode, emails-per-day limit or filters | The user checks **Admin > Settings > Notifications** and **Sites and Systems** |
+| Webhook not received | Wrong payload URL, the receiver rejects it, or a failed signature check | Run **Test Webhook**, check the delivery status, then **Redeliver** |
+| API returns 401 | Token expired (one hour) or credentials expired (one year) | Request a new token; replace expired credentials on the Integrations page |
+| User can't see a system | Site access or Sites and Systems filter | Check the user's site access and filters |
 
 ## Verify resolution
 
-- Confirm the original symptom no longer occurs
-- Check logs for any residual errors related to the issue
-- Monitor for 10–15 minutes to confirm the fix is stable
+- The symptom no longer occurs
+- The system shows a current health score under **Monitor > Infrastructure**
+- Record what you changed in the ticket
+
+---
 
 ## See also
 

@@ -1,12 +1,12 @@
 ---
 tags:
   - dell
-description: "Dell AIOps Lifecycle reference covering Platform Update Model, Customer Lifecycle Responsibilities, Secure Connect Gateway (SCG) Lifecycle, Feature..."
+description: "Dell AIOps lifecycle: what Dell updates, what you update (Collector, API credentials), and decommissioning a system."
 ---
 # Dell AIOps Lifecycle
 
 <div class="kb-summary">
-Dell AIOps Lifecycle reference covering Platform Update Model, Customer Lifecycle Responsibilities, Secure Connect Gateway (SCG) Lifecycle, Feature Enablement, API Lifecycle and 1 more sections.
+Dell AIOps lifecycle: what Dell updates, what you update (Collector, API credentials), and decommissioning a system.
 
 *Applies to: Dell AIOps*
 </div>
@@ -14,73 +14,48 @@ Dell AIOps Lifecycle reference covering Platform Update Model, Customer Lifecycl
 ```d2
 direction: right
 
-plan: "Plan" {shape: oval}
-platform_update_model: "Platform Update Model" {shape: rectangle}
-customer_lifecycle_responsibilities: "Customer Lifecycle Responsibilities" {shape: rectangle}
-secure_connect_gateway_scg_lifecycle: "Secure Connect Gateway (SCG) Lifecycle" {shape: rectangle}
-api_lifecycle: "API Lifecycle" {shape: rectangle}
-system_decommission: "System Decommission" {shape: rectangle}
-validate: "Validate" {shape: oval}
+platform_update_model: "Platform update model" {shape: rectangle}
+customer_responsibilities: "Customer responsibilities" {shape: rectangle}
+api_lifecycle: "API lifecycle" {shape: rectangle}
+decommissioning_a_system: "Decommissioning a system" {shape: rectangle}
 
-plan -> platform_update_model
-platform_update_model -> customer_lifecycle_responsibilities
-customer_lifecycle_responsibilities -> secure_connect_gateway_scg_lifecycle
-secure_connect_gateway_scg_lifecycle -> api_lifecycle
-api_lifecycle -> system_decommission
-system_decommission -> validate
+platform_update_model -> customer_responsibilities
+customer_responsibilities -> api_lifecycle
+api_lifecycle -> decommissioning_a_system
 ```
 
-## Platform Update Model
+Source for this page: Dell white paper "Dell AIOps: A Detailed Review" (H15691) and the Dell AIOps Collector
+Security Configuration Guide.
 
-Dell AIOps is a SaaS platform — feature updates, AI model improvements, and bug fixes are deployed by Dell without customer action. Customers should monitor CloudIQ release notes for:
+## Platform update model
 
-- New AI model capabilities
-- New recommendation types
-- API endpoint changes or deprecations
-- New platform support (confirm newly deployed arrays are supported)
+Dell AIOps is SaaS on Dell Private Cloud. Dell rolls out new features; there is no version for you to upgrade. To see
+what's new, click the new-features icon on the top menu bar. You can also try features in the Dell AIOps Simulator
+(`https://aiops.dell.com/simulator`).
 
-**Release notes location**: CloudIQ portal > Settings > Release Notes
+## Customer responsibilities
 
-## Customer Lifecycle Responsibilities
-
-| Activity | Responsibility | Frequency |
+| Activity | Who | When |
 |---|---|---|
-| Platform updates / AI model rollouts | Dell (automatic) | Per Dell release schedule |
-| SCG version management | Customer | As new versions are released |
-| New system onboarding | Customer | When new arrays are deployed |
-| API token lifecycle management | Customer | Annual rotation |
-| Tag compliance review | Customer | Monthly |
-| Feature enablement review | Customer | Quarterly |
+| Platform features | Dell | Dell's schedule |
+| Secure connect gateway on each system | You | Keep connectivity working; follow Dell's guidance for the gateway |
+| Dell AIOps Collector updates | You | When **Manage > System Updates > Collector** lists a newer version |
+| New system connectivity | You | When systems are added |
+| API client credentials | You | Replace before they expire (one year) |
+| Roles and site access review | You | At least yearly |
 
-## Secure Connect Gateway (SCG) Lifecycle
+## API lifecycle
 
-The SCG is the only customer-managed component in the Dell AIOps stack. Keeping SCG current ensures access to new platform support and AIOps features.
+The REST API is read-only and versioned; this site's checked calls use version 1.1.0 of Dell's AIOps REST API guide.
+When Dell changes or retires an endpoint:
 
-### Check Current SCG Version
+1. Find every script and integration that uses it.
+2. Move them to the replacement from Dell's API reference.
+3. Test against a non-production tenant or with read-only checks first.
 
-## API Lifecycle
+## Decommissioning a system
 
-The CloudIQ REST API used by AIOps scripts is versioned. Deprecated endpoints are published in CloudIQ release notes.
-
-```text
-Monitor for deprecation notices in:
-- CloudIQ release notes
-- Dell API documentation: developer.dell.com/cloudiq
-
-When an endpoint is deprecated:
-1. Identify all scripts/integrations using the deprecated endpoint
-2. Update scripts to use the replacement endpoint
-3. Test in non-prod before rolling out
-4. Target completion before the deprecation date published by Dell
-```
-
-## System Decommission
-
-When decommissioning a Dell system that is managed by AIOps:
-
-```text
-1. Ensure all open recommendations for the system are resolved or closed
-2. Remove the system from the SCG: SCG admin UI > Systems > [System] > Delete
-3. Remove the system from CloudIQ: CloudIQ portal > Assets > [System] > Remove
-4. Update notification rules to remove the decommissioned system from alert scopes
-```
+1. Close or hand over any open work for the system (health issues, tickets).
+2. Turn off its connection to Dell (secure connect gateway or Collector) as described in the system's own guide.
+3. Dell's paper doesn't describe removing a system in the Dell AIOps UI. If it stays listed, ask Dell support.
+4. Update any webhook receivers, reports and Sites and Systems filters that named it.

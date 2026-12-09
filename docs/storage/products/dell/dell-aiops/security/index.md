@@ -2,97 +2,104 @@
 tags:
   - dell
   - security
-description: "Dell AIOps Security reference covering Access Control (RBAC), SSO Integration, Audit Logging, Data Sovereignty, Network Security and 1 more sections."
+description: "Dell AIOps security: roles, single sign-on, the Audit Log, hosting, and the Dell AIOps Collector's security settings."
 ---
 # Dell AIOps Security
 
 <div class="kb-summary">
-Dell AIOps Security reference covering Access Control (RBAC), SSO Integration, Audit Logging, Data Sovereignty, Network Security and 1 more sections.
+Dell AIOps security: roles, single sign-on, the Audit Log, hosting, and the Dell AIOps Collector's security settings.
 
 *Applies to: Dell AIOps*
 </div>
 
 ```d2
-direction: down
+direction: right
 
-external: External / Untrusted {shape: rectangle}
-access_control_rbac: "Access Control (RBAC)" {shape: rectangle}
-sso_integration: "SSO Integration" {shape: rectangle}
-data_sovereignty: "Data Sovereignty" {shape: rectangle}
-network_security: "Network Security" {shape: rectangle}
-security_hardening_checklist: "Security Hardening Checklist" {shape: rectangle}
-core: "Dell AIOps Core" {shape: hexagon}
+roles: "Roles" {shape: rectangle}
+single_sign_on: "Single sign-on" {shape: rectangle}
+audit_log: "Audit Log" {shape: rectangle}
+data_and_hosting: "Data and hosting" {shape: rectangle}
+dell_aiops_collector: "Dell AIOps Collector" {shape: rectangle}
+security_checklist: "Security checklist" {shape: rectangle}
 
-external -> access_control_rbac: traffic in
-access_control_rbac -> sso_integration
-sso_integration -> data_sovereignty
-data_sovereignty -> network_security
-network_security -> security_hardening_checklist
-security_hardening_checklist -> core: secured path
+roles -> single_sign_on
+single_sign_on -> audit_log
+audit_log -> data_and_hosting
+data_and_hosting -> dell_aiops_collector
+dell_aiops_collector -> security_checklist
 ```
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** the Dell AIOps Admin role for Identity Management, roles and the Audit Log; vCenter rights for the
+  Collector VM
+- **Change management:** security changes need approval in most environments; record the current state first
+
+Sources: Dell white paper "Dell AIOps: A Detailed Review" (H15691) and the "Dell AIOps Collector Security
+Configuration Guide".
 
 ---
 
-## Access Control (RBAC)
+## Roles
 
-Dell AIOps access control inherits from CloudIQ RBAC. Roles are assigned per user in the CloudIQ portal.
+Every user needs the **Admin** or **Standard** role to use Dell AIOps. Without SSO groups, company administrators in
+MyService360 get Admin and other users get Standard automatically.
 
-| Role | Capabilities |
+| Role | What it gives |
 |---|---|
-| Admin | Full access: recommendations, configuration, notification rules, user management, API client management |
-| Viewer | Read-only access to recommendations, anomalies, health data, and capacity trends |
+| Admin | Administration, including Identity Management and the Audit Log |
+| Standard | Standard access to the systems in the user's site access |
+| DevOps | The Integrations page: webhooks and REST API credentials |
+| Cybersecurity Admin, DevOps, Operator, Viewer | Cybersecurity features, from managing policies to view-only |
+| Resource Operator | Remote management actions on PowerEdge servers |
+| Advisor | Invited advisors (for example Dell or partner staff); not managed in Dell AIOps |
+| APM Admin, APM Viewer | APM (Instana) access |
 
-User management: **CloudIQ portal > Settings > User Management**
+Admins must assign themselves any extra role they need. Give DevOps and the Cybersecurity roles only to the people
+who need them.
 
-Apply the principle of least privilege. Operations staff reviewing dashboards and recommendations should be Viewers. Admins should be limited to designated platform administrators.
+## Single sign-on
 
-## SSO Integration
+In **Admin > Identity Management**, an administrator invites your identity provider (IdP) experts to become Dell
+Identity Admins, who federate Dell with your IdP. With single sign-on enabled you can turn on **SSO groups**, which map
+Dell AIOps roles (including Admin and Standard) to Active Directory groups.
 
-Dell AIOps authentication is handled through CloudIQ SSO, which supports SAML 2.0 integration with enterprise IdPs.
+## Audit Log
 
-Key events to review in audit log:
-- User login/logout (especially failed logins or logins from unexpected locations)
-- API client creation, modification, and secret rotation
-- Notification rule changes
-- Recommendation acknowledgement and dismissal
+The **Audit Log** tracks activity in the Dell AIOps UI: time, action type, user, status and message. Only users with
+the Admin role can see it. The paper doesn't describe exporting it or an API for it; check the current UI before you
+plan SIEM forwarding.
 
-**Retention**: Export audit logs monthly to SIEM for long-term retention beyond CloudIQ's on-platform retention window.
+## Data and hosting
 
-## Data Sovereignty
+- Dell AIOps runs on Dell Private Cloud, with a 4-hour disaster recovery SLO.
+- Each customer has a separate portal and sees only their own environment; each user sees only the systems in their
+  site access.
+- Data comes from your systems through secure connect gateway (or Direct Connect for the Collector). For data
+  location, retention and privacy terms, check Dell's privacy documentation and your contract.
 
-AIOps telemetry is processed entirely in Dell's cloud infrastructure.
+## Dell AIOps Collector
 
-| Consideration | Detail |
-|---|---|
-| Data type | Storage performance metrics, capacity data, hardware health — not customer data or PII |
-| Processing location | Dell cloud (confirm EU region for GDPR compliance if required) |
-| Retention in Dell cloud | Per Dell's data retention policy — review Dell's privacy documentation |
-| Local SCG buffer | SCG stores a short-term telemetry buffer on disk — ensure SCG VM disk is on an encrypted datastore |
+The Collector is a vApp that reads vCenter (read-only user), Connectrix and PowerSwitch (non-privileged user).
 
-## Network Security
+- **Admin account:** change the default username and password on the **Security and Authentication** page
+- **Active Directory:** optional; upload a certificate for secure AD traffic and use **Test Authentication**
+- **Server certificate:** replace the auto-generated X.509 certificate with your own (.cer or .pem; the private key
+  must not be encrypted); it takes effect after a restart
+- **VM:** limit console access, restrict snapshot, clone and export, block ISO and USB mounting, and put the VM on a
+  management network that reaches only what it needs
+- **Autologin:** the Collector has a GRUB autologin option for Dell support. You can disable it, but Dell warns that
+  the VM then can't be recovered if problems occur. Decide with your security team first
+- **Updates:** new Collector versions are listed under **Manage > System Updates > Collector**; watch Dell security
+  advisories (DSAs)
 
-| Control | Implementation |
-|---|---|
-| SCG egress | TCP 443 outbound only to Dell cloud endpoints; no inbound rules required |
-| SCG management UI access | Restrict to ops management subnet via firewall rule (TCP 9443) |
-| Array credentials on SCG | Use dedicated read-only service accounts per array; store in SCG credential store |
+## Security checklist
 
-## Security Hardening Checklist
-
-- [ ] SSO enabled; local accounts disabled for non-break-glass users
-- [ ] Admin role limited to designated platform administrators
-- [ ] API clients scoped to minimum required permissions
-- [ ] API secrets stored in secrets manager; not in scripts or repos
-- [ ] API secret rotation on 90-day schedule; rotation dates tracked
-- [ ] SCG management UI access restricted to ops subnet
-- [ ] SCG VM disk on encrypted datastore
-- [ ] NTP configured on SCG (prevents certificate validation failures)
-- [ ] Audit log exported to SIEM monthly
-- [ ] Annual review of user accounts — remove stale accounts
+- [ ] Single sign-on enabled; SSO groups mapped to AD groups if you want to control Admin and Standard yourself
+- [ ] Admin role limited to named administrators
+- [ ] DevOps and Cybersecurity roles given only where needed
+- [ ] API client secrets in a secrets manager, never in scripts or repos; replaced before the one-year expiry
+- [ ] Collector admin password changed, certificate replaced, VM access restricted
+- [ ] Collector kept up to date; DSA notifications subscribed
+- [ ] Audit Log reviewed regularly
+- [ ] User accounts and Advisor access reviewed at least yearly

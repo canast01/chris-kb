@@ -2,47 +2,68 @@
 tags:
   - dell
   - operations
-description: "Dell AIOps Operations reference covering Daily Checklist, Alert Triage Workflow, Health Score Decline Investigation. FAQFrequently asked questions, common..."
+description: "Dell AIOps operations: daily checklist, alert and health issue triage, and health score decline."
 ---
 # Dell AIOps Operations
 
 <div class="kb-summary">
-Dell AIOps Operations reference covering Daily Checklist, Alert Triage Workflow, Health Score Decline Investigation.
+Dell AIOps operations: daily checklist, alert and health issue triage, and health score decline.
 
 *Applies to: Dell AIOps*
   <a class="kb-card" href="faq/"><strong>FAQ</strong><span>Frequently asked questions, common issues, and quick answers for day-to-day operations.</span></a>
 </div>
 
+```d2
+direction: right
+
+daily_checklist: "Daily checklist" {shape: rectangle}
+alert_and_health_issue_triage: "Alert and health issue triage" {shape: rectangle}
+health_score_decline: "Health score decline" {shape: rectangle}
+
+daily_checklist -> alert_and_health_issue_triage
+alert_and_health_issue_triage -> health_score_decline
+```
+
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** a Dell AIOps account with the Admin or Standard role
+- **Timing:** reviewing Dell AIOps changes nothing; fixes on the systems themselves follow your change process
+
+Source for this page: Dell white paper "Dell AIOps: A Detailed Review" (H15691).
 
 ---
 
-## Daily Checklist
+## Daily checklist
 
-| Check | Location | Pass Criteria |
+| Check | Where | Pass |
 |---|---|---|
-| New Critical recommendations | CloudIQ > AIOps > Recommendations | No unacknowledged Critical recommendations |
-| Active anomaly alerts | CloudIQ > AIOps > Anomalies | Review any new anomalies; no unacknowledged Critical anomalies |
-| Infrastructure health scores | CloudIQ > Assets | No systems below 60 health score |
-| SCG collection status | SCG admin UI > Systems | All systems show last-seen within 30 minutes |
-| Notification delivery | CloudIQ > Settings > Notifications > Delivery Log | No failed notification deliveries |
+| Health scores | **Monitor > Infrastructure** (Health view) | No system Poor (0 to 70); Fair (71 to 94) systems have an owner |
+| Connectivity | Same view; **Connectivity** page | No gray scores (connectivity problem) |
+| New health issues | **Monitor > Health Issues** | Each new issue has a ticket |
+| Capacity | **Capacity Approaching Full** tile on the Home page | Nothing Imminent or Full without a plan |
+| Performance impacts | Home page; **Monitor > Infrastructure** (Performance view) | Each impact explained or ticketed |
+| Collectors | **Collectors** section (Admin menu) | All collectors healthy |
+| Webhooks | **Integrations** page | No failed deliveries |
 
-## Alert Triage Workflow
+## Alert and health issue triage
 
-### Critical or High Recommendation
+1. Start with the systems with the lowest health score. The score is 100 minus the worst single issue, so fixing that
+   issue raises it most.
+2. Open the issue's details and read the **recommended remediation**.
+3. Alerts come from the system: acknowledge and clear them **on the system itself**, not in Dell AIOps.
+4. Raise a change for any fix on the system, or open a Dell service request. Open requests are listed on the
+   **Service Requests** page.
+5. After the fix, check that the issue is gone after the system's next upload.
+
+## Health score decline
+
+1. Open the system under **Monitor > Infrastructure** and look at its five categories: Components, Configuration,
+   Capacity, Performance, Data Protection. A negative number shows the deduction for the worst issue in that category.
+2. Read the issue with the biggest deduction first.
+3. For capacity, check the system's capacity forecast; for performance, check its performance charts for anomalies
+   and impacts.
 
 ---
-
-## Verify
-
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
 
 ## See also
 

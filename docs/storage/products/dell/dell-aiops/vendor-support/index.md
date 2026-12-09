@@ -11,24 +11,23 @@ Dell AIOps vendor support: support case opening via SupportAssist, log bundle co
 *Applies to: Dell AIOps*
 </div>
 
-Dell AIOps and CloudIQ support is provided by Dell Technologies via the Dell Support Portal (dell.com/support). When raising an SR for telemetry or collection issues, collect a diagnostic bundle from the Secure Connect Gateway. For AIOps recommendation or anomaly questions, include the recommendation ID, system serial number, and CloudIQ client ID in the SR. Dell ProSupport is required for operational AIOps questions and SLA-backed response times.
+Dell AIOps (formerly CloudIQ) is supported by Dell through the Dell Support site (dell.com/support). For connectivity problems, include the secure connect gateway or Collector details. For a health issue or alert, include the system serial number, the issue text and when it appeared. Dell AIOps is included with ProSupport (or higher) contracts (Dell white paper H15691); open service requests are listed on the **Service Requests** page.
 
 **Information to collect before opening an SR**
 
 - Platform type and model (e.g., PowerStore 3000T)
 - System serial number
-- CloudIQ client ID
-- Recommendation ID or anomaly ID (if applicable)
-- SCG version and diagnostic bundle (for telemetry issues)
+- The health issue or alert text, and when it appeared
+- Secure connect gateway or Collector details (for connectivity issues)
 - Description of the issue with timestamps
 
 | Resource | Details |
 |---|---|
 | Dell Support Portal | dell.com/support |
-| CloudIQ Portal | cloudiq.dell.com |
+| Dell AIOps portal (formerly CloudIQ) | https://aiops.dell.com |
 | SCG Download / Updates | dell.com/support > Secure Connect Gateway |
-| CloudIQ API Documentation | developer.dell.com/cloudiq |
-| ProSupport | ProSupport contract required for AIOps SLA |
+| Dell AIOps API reference | https://developer.dell.com/apis/products/analytics/cloudiq |
+| ProSupport | Dell AIOps is included with ProSupport (or higher); open requests show on the **Service Requests** page |
 
 ```plantuml
 @startuml

@@ -6,81 +6,61 @@ description: "Dell AIOps: Workload Insights, Performance Predictions, and Bottle
 # Dell AIOps: Workload Insights, Performance Predictions, and Bottleneck Detection
 
 <div class="kb-summary">
-Dell AIOps: Workload Insights, Performance Predictions, and Bottleneck Detection reference covering Performance Predictions, Bottleneck Detection, Noisy Neighbour Detection, Common Insight Issues.
-
+Dell AIOps: Workload Insights, Performance Predictions, and Bottleneck Detection.
 *Applies to: Dell AIOps*
 </div>
 
-Common bottleneck types and remediation:
-
-| Bottleneck Type | Root Cause | Typical Remediation |
-|---|---|---|
-| Front-end bandwidth saturated | Host-facing port congestion | Add front-end ports or upgrade to 32G FC |
-| Cache write-pending high | Backend write throughput insufficient | Check backend drives health, RAID rebuild? |
-| Controller CPU bound | Too many volumes or complex RAID | Rebalance volumes; consider tiering |
-| Back-end bandwidth saturated | Drive enclosure bandwidth limit | Spread volumes across enclosures |
-
 ```d2
-direction: down
+direction: right
 
-noisy_neighbour_detection: "Noisy Neighbour Detection" {shape: rectangle}
-common_insight_issues: "Common Insight Issues" {shape: rectangle}
+what_dell_aiops_finds: "What Dell AIOps finds" {shape: rectangle}
+where_to_look: "Where to look" {shape: rectangle}
+common_bottlenecks: "Common bottlenecks" {shape: rectangle}
+common_issues: "Common issues" {shape: rectangle}
 
-noisy_neighbour_detection -> common_insight_issues: uses
+what_dell_aiops_finds -> where_to_look
+where_to_look -> common_bottlenecks
+common_bottlenecks -> common_issues
 ```
 
-## Noisy Neighbour Detection
+Source for this page: Dell white paper "Dell AIOps: A Detailed Review" (H15691). The "noisy neighbour" API call and
+its output that were here weren't in any Dell document used for this page; the REST API is read-only and its
+endpoints are in Dell's API reference. They were removed.
 
-AIOps can identify when one workload is monopolising shared resources and impacting co-located workloads.
+## What Dell AIOps finds
 
-```bash
-CA=/path/to/cloudiq-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# Get noisy neighbour insights
-curl -s --cacert "$CA" -X GET \
-  "https://cloudiq.apis.dell.com/cloudiq/rest/v1/aiops/insights?filter=type%20eq%20%27NOISY_NEIGHBOUR%27" \
-  -H "Authorization: Bearer <access_token>" \
-  -H "Accept: application/json" | jq '.results[] | {noisy_volume, affected_volumes, impact_percent}'
-```
-
-
-```text title="Expected output"
-{
-  "noisy_volume": "volume-prod-db-01",
-  "affected_volumes": [
-    "volume-app-tier-02",
-    "volume-app-tier-03",
-    "volume-cache-01"
-  ],
-  "impact_percent": 34.2
-}
-{
-  "noisy_volume": "volume-backup-nightly",
-  "affected_volumes": [
-    "volume-prod-db-01",
-    "volume-prod-db-02"
-  ],
-  "impact_percent": 18.7
-}
-{
-  "noisy_volume": "volume-analytics-scan",
-  "affected_volumes": [
-    "volume-app-tier-01",
-    "volume-app-tier-04"
-  ],
-  "impact_percent": 22.5
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: parse error: Invalid JSON text at line 1` | Verify the API endpoint is accessible and the Bearer token is valid by testing with `curl -s https://cloudiq.apis.dell.com/cloudiq/rest/v1/aiops/insights -H "Authorization: Bearer <access_token>" | head -20`. |
-## Common Insight Issues
-
-| Issue | Likely Cause | Fix |
+| Feature | What it does | Supported on |
 |---|---|---|
-| No insights generated | System recently added | Allow 7–14 days for model training |
-| Bottleneck not detected despite obvious issue | System metrics below detection threshold | Use native system UI for immediate diagnosis |
-| Prediction confidence < 0.6 | Irregular workload pattern | Extend data collection window |
-| Noisy neighbour false positive | Coincident backup job | Review time correlation; dismiss if scheduled |
+| Performance anomaly detection | Compares current performance with history and flags values outside the normal range | All storage platforms, networking devices, PowerEdge servers |
+| Performance impact detection | Checks whether a latency increase comes from a change in the workload or from competing resources, and names the storage objects most likely causing the contention | PowerMax/VMAX, PowerStore, VxRail, Unity XT, PowerScale, PowerFlex |
+| Capacity full prediction | Daily analysis; predicts, within a quarter, when capacity will be full | Pools, clusters, file systems, appliances, subscriptions |
+| Capacity anomaly detection | Hourly analysis; flags a sudden surge in capacity use, for example a runaway query | Storage |
+| Reclaimable storage | Lists storage that can be reclaimed (**Optimize** menu) | Storage |
+
+Workload contention is what this site used to call a "noisy neighbour": one workload using shared resources and
+slowing others. Dell AIOps reports it as a performance impact with the likely storage objects.
+
+## Where to look
+
+- **Home:** the Capacity Approaching Full tile and system performance impacts
+- **Monitor > Infrastructure:** choose **Performance** in the drop-down; open a system to see its performance charts
+  and anomalies
+- **Optimize:** Reclaimable Storage and related knowledge base articles
+
+## Common bottlenecks
+
+General storage guidance (not from Dell AIOps) for what an impact often points to:
+
+| Bottleneck | Usual cause | Typical fix |
+|---|---|---|
+| Front-end bandwidth saturated | Host-facing port congestion | Add front-end ports or faster links |
+| Controller CPU busy | Too much work on one controller or node | Rebalance volumes or workloads |
+| Back-end bandwidth saturated | Drive or enclosure limits | Spread volumes across more drives or enclosures |
+
+## Common issues
+
+| Issue | Likely cause | Fix |
+|---|---|---|
+| No health score or charts for a new system | Recently added (blue dash) | Wait for its first data; check connectivity if it stays empty |
+| Performance impact not shown | System type not supported for impact detection | Use the system's own tools; anomaly detection still applies |
+| Scheduled job shows as an anomaly | A regular job changes the pattern | Check the time against your job schedule and record it in the ticket |

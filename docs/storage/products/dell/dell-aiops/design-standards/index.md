@@ -1,108 +1,98 @@
 ---
 tags:
   - dell
-description: "Dell AIOps Standards reference covering System Tagging Requirements, Recommendation Priority and Response SLA, Alert Routing, Change Management..."
+description: "Suggested team standards for Dell AIOps: tags, response times by health score, alert routing, change management and reporting."
 ---
 # Dell AIOps Standards
 
 <div class="kb-summary">
-Dell AIOps Standards reference covering System Tagging Requirements, Recommendation Priority and Response SLA, Alert Routing, Change Management Requirements, Deferral Policy and 3 more sections.
+Suggested team standards for Dell AIOps: tags, response times by health score, alert routing, change management and reporting.
 
 *Applies to: Dell AIOps*
 </div>
 
 ```d2
-direction: down
+direction: right
 
-system_tagging_requirements: "System Tagging Requirements" {shape: rectangle}
-recommendation_priority_and_response: "Recommendation Priority and Response SLA" {shape: rectangle}
-alert_routing: "Alert Routing" {shape: rectangle}
-change_management_requirements: "Change Management Requirements" {shape: rectangle}
-deferral_policy: "Deferral Policy" {shape: rectangle}
-sensitivity_configuration: "Sensitivity Configuration" {shape: rectangle}
+system_tagging: "System tagging" {shape: rectangle}
+response_times_by_health_score: "Response times by health score" {shape: rectangle}
+alert_routing: "Alert routing" {shape: rectangle}
+change_management: "Change management" {shape: rectangle}
+deferral: "Deferral" {shape: rectangle}
+reporting_cadence: "Reporting cadence" {shape: rectangle}
+configuration_checklist: "Configuration checklist" {shape: rectangle}
 
-system_tagging_requirements -> recommendation_priority_and_response: hardens
-recommendation_priority_and_response -> alert_routing: hardens
-alert_routing -> change_management_requirements: hardens
-change_management_requirements -> deferral_policy: hardens
-deferral_policy -> sensitivity_configuration: hardens
+system_tagging -> response_times_by_health_score
+response_times_by_health_score -> alert_routing
+alert_routing -> change_management
+change_management -> deferral
+deferral -> reporting_cadence
+reporting_cadence -> configuration_checklist
 ```
 
-## System Tagging Requirements
+These are suggested team standards. The product facts they rely on are from Dell white paper "Dell AIOps: A Detailed
+Review" (H15691). Dell AIOps has no recommendation priorities, sensitivity settings, threshold rules or shared
+notification rules; the standards that relied on them were rewritten.
 
-Every storage system managed by Dell AIOps must carry the three mandatory tags. Tags are applied in CloudIQ and propagate to AIOps recommendation filtering and reporting.
+## System tagging
 
-| Tag Key | Required | Example Values |
-|---|---|---|
-| `site` | Yes | `dc1`, `dc2`, `dr` |
-| `environment` | Yes | `prod`, `non-prod`, `dev` |
-| `tier` | Yes | `tier1`, `tier2`, `tier3` |
+Tag every system in **Admin > Tags** so filters and reports work. Suggested keys:
 
-Untagged systems must be remediated within 48 hours. Monthly tag compliance report: filter untagged assets in CloudIQ > Assets.
-
-## Recommendation Priority and Response SLA
-
-| Priority | Examples | Response SLA |
-|---|---|---|
-| Critical | Imminent capacity exhaustion, active hardware fault | Acknowledge within 15 min; action same business day |
-| High | Performance root cause identified, firmware vulnerability | Review within 4 hours; action within next change window |
-| Medium | Approaching threshold, sub-optimal configuration | Review in weekly ops queue |
-| Low | Best-practice suggestion, non-urgent tuning | Review in monthly review |
-
-## Alert Routing
-
-| Priority | Notification Channel |
+| Tag | Example values |
 |---|---|
-| Critical | PagerDuty (on-call rotation) |
-| High | Email to storage-ops + Slack/Teams channel |
-| Medium | Email to storage-ops weekly digest |
-| Low | CloudIQ portal only |
+| `site` | `dc1`, `dc2`, `dr` |
+| `environment` | `prod`, `non-prod`, `dev` |
+| `tier` | `tier1`, `tier2`, `tier3` |
 
-Alert routing rules are configured in **CloudIQ portal > Settings > Notifications**. Each rule must be owned and reviewed by the storage operations team lead.
+## Response times by health score
 
-## Change Management Requirements
+Dell AIOps scores each system 100 minus its worst issue. Suggested response times:
 
-All AIOps recommendations that require changes to production infrastructure must follow the standard change management process:
-
-1. Raise a ServiceNow change request, referencing the CloudIQ recommendation ID
-2. Include the recommended action, affected system, and risk assessment
-3. Obtain change advisory board (CAB) or standard change approval as appropriate
-4. Action the change during the approved window
-5. Close the change record with outcome and post-change health score
-
-Recommendations that involve emergency changes (Critical priority, imminent failure) may use the emergency change process — document after the fact.
-
-## Deferral Policy
-
-If a High or Critical recommendation cannot be actioned within the SLA:
-
-1. Document the deferral rationale in the ServiceNow change/incident record
-2. Note the deferred recommendation ID and target date in the weekly ops notes
-3. Re-review at the next weekly ops meeting
-4. Escalate to management if a High recommendation has been deferred more than twice
-
-## Sensitivity Configuration
-
-AIOps anomaly detection sensitivity can be tuned in CloudIQ to reduce noise from known workload patterns.
-
-- Default sensitivity level: Medium (recommended starting point)
-- For stable, predictable workloads: reduce sensitivity to Low to reduce false positives
-- For tier-1 workloads with strict SLAs: increase sensitivity to High for earlier detection
-- Changes to sensitivity settings must be reviewed quarterly
-
-## Capacity Forecast Alert Thresholds
-
-| Metric | Warning | Critical |
+| Score | Meaning | Suggested response |
 |---|---|---|
-| Days until capacity threshold | 45 days | 15 days |
-| Capacity used (usable) | 70% | 85% |
-| Data reduction ratio decline | > 20% below 30-day baseline | > 30% decline |
+| Poor (0 to 70) | Serious issue | Ticket the same day; act in the next change window or as an emergency change |
+| Fair (71 to 94) | Issue to fix | Review in the weekly ops queue |
+| Good (95 to 100) | No significant issue | None |
+| Gray number | Connectivity problem | Fix connectivity the same day: the score can't be trusted |
 
-## Reporting Cadence
+Capacity: anything **Imminent** or **Full** on the Capacity Approaching Full tile is handled like Poor; **within a
+week** like Fair.
 
-| Report | Schedule | Owner |
+## Alert routing
+
+| What | How |
+|---|---|
+| On-call | Each on-call engineer subscribes to health change notifications in **Admin > Settings > Notifications** (email is per user) |
+| Team channel or paging tool | Webhook (Health Issue Change) on the **Integrations** page, to the tool or a relay |
+| ITSM tickets | Webhook to the ITSM tool |
+| Everyone else | Daily or weekly digest, or the portal only |
+
+Record which people and webhooks cover what, with an owner and a review date.
+
+## Change management
+
+Fixes for health issues change production systems, so they follow the normal change process: reference the system and
+the health issue, include the recommended remediation and your risk assessment, get approval, act in the window, and
+close the change with the health score after the next upload. Emergency changes follow the emergency process.
+
+## Deferral
+
+If a Poor-score issue can't be fixed in time, record why and a target date in the ticket, review it weekly, and
+escalate if it is deferred twice.
+
+## Reporting cadence
+
+| Report (built in **Reports**) | Schedule | Owner |
 |---|---|---|
-| AIOps Recommendations Summary | Weekly (Mondays) | Storage ops lead |
-| Anomaly Trend Analysis | Monthly | Storage ops lead |
-| Capacity Forecast Review | Monthly | Storage team + capacity planner |
-| Recommendation Backlog Status | Weekly ops meeting | Storage ops team |
+| Health review (systems and scores) | Weekly | Storage ops lead |
+| Capacity review (capacity tables and charts) | Monthly | Storage team and capacity planner |
+| Performance review (line and anomaly charts) | Monthly | Storage ops lead |
+
+## Configuration checklist
+
+- [ ] Every system connected and listed under **Monitor > Infrastructure** with a score
+- [ ] Systems tagged (site, environment, tier)
+- [ ] On-call engineers subscribed to health change notifications
+- [ ] Webhooks to the ITSM and team tools passed **Test Webhook**
+- [ ] Roles reviewed: Admin limited, DevOps only where needed
+- [ ] Weekly health review in the calendar

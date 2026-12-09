@@ -6,63 +6,66 @@ description: "Dell AIOps Integration reference covering Overview, CloudIQ / SCG 
 # Dell AIOps Integration
 
 <div class="kb-summary">
-Dell AIOps Integration reference covering Overview, CloudIQ / SCG (Inbound Telemetry), Email and Webhook Notifications, SIEM Integration, Integration Summary and 1 more sections.
-
+Dell AIOps Integration.
 *Applies to: Dell AIOps*
 </div>
 
 ```d2
-direction: down
+direction: right
 
-cloudiq_scg_inbound_telemetry: "CloudIQ / SCG (Inbound Telemetry)" {shape: rectangle}
-siem_integration: "SIEM Integration" {shape: rectangle}
-integration_summary: "Integration Summary" {shape: rectangle}
-integration_health_checks: "Integration Health Checks" {shape: rectangle}
+inbound_how_data_arrives: "Inbound: how data arrives" {shape: rectangle}
+outbound_notifications_webhooks_and_: "Outbound: notifications, webhooks and the API" {shape: rectangle}
+audit_log: "Audit log" {shape: rectangle}
+integration_summary: "Integration summary" {shape: rectangle}
+integration_health_checks: "Integration health checks" {shape: rectangle}
 
-cloudiq_scg_inbound_telemetry -> siem_integration: uses
-siem_integration -> integration_summary: uses
-integration_summary -> integration_health_checks: uses
+inbound_how_data_arrives -> outbound_notifications_webhooks_and_
+outbound_notifications_webhooks_and_ -> audit_log
+audit_log -> integration_summary
+integration_summary -> integration_health_checks
 ```
 
-## Overview
+Source for this page: Dell white paper "Dell AIOps: A Detailed Review" (H15691). Dell AIOps was called CloudIQ:
+they are the same product, not two layers.
 
-Dell AIOps is integrated into the broader operational toolchain via CloudIQ's notification and API layers. All telemetry flows inbound through the Secure Connect Gateway; alerts and recommendations flow outbound to ITSM, notification, and observability platforms.
+## Inbound: how data arrives
 
-## CloudIQ / SCG (Inbound Telemetry)
+Systems send data through **secure connect gateway**, set up from each system's own management tool. VMware vCenter,
+Connectrix and PowerSwitch data comes from the **Dell AIOps Collector** (a small vApp) through secure connect gateway.
+SC Series and PowerVault are onboarded on the **Connectivity** page. See [Deploy](../deploy/).
 
-All Dell storage systems must be registered in CloudIQ via the SCG. This is the prerequisite for all AIOps capabilities — without SCG-connected telemetry, AIOps has no data source.
+## Outbound: notifications, webhooks and the API
 
-## SIEM Integration
+- **Email:** each user subscribes in **Admin > Settings > Notifications**. There are no shared notification rules.
+- **Webhooks:** on the **Integrations** page (DevOps or Cybersecurity DevOps role). Event types: Health Issue Change,
+  Cybersecurity Ransomware Incident, Misconfiguration Issue, Configuration and System Risk Score Change. Each webhook
+  has a name, payload URL, secret and server authentication. The secret signs the payload; the signature is sent in a
+  header so the receiver can check it. **Test Webhook** sends a NULL payload, and deliveries can be redelivered.
+- **REST API:** read-only (inventory, configuration, performance, capacity). OAuth2 client credentials from the
+  Integrations page (DevOps role); the token lasts one hour and the credentials one year. See the
+  [calls checked against Dell's API guide](../../apex-storage-as-a-service/operations/cli-reference/).
 
-AIOps audit events are available from the CloudIQ audit log. Export to SIEM for long-term retention and correlation with security events.
+## Audit log
 
-```text
-# Automated audit log export (weekly):
-GET https://api.cloudiq.dell.com/cloudiq/rest/v1/audit-logs?filter=created_at gt <timestamp>
-Authorization: Bearer <token>
-```
+The **Audit Log** (Admin role only) tracks activity in the Dell AIOps UI: time, action type, user, status and message.
+The paper doesn't describe exporting it or an API for it, so the audit-log API call that was here was removed. Check
+the current UI and Dell's API reference before you plan SIEM forwarding.
 
-Forward the export to Splunk or Elastic via the existing log pipeline.
+## Integration summary
 
-## Integration Summary
-
-| Integration | Direction | Purpose |
+| Integration | Direction | How |
 |---|---|---|
-| CloudIQ / SCG | Inbound | Storage telemetry and health data source |
-| ServiceNow ITSM | Outbound | Recommendation-driven change/incident ticketing |
-| Aria Operations | Bidirectional | Correlated VMware + Dell storage visibility |
-| Email Notifications | Outbound | Critical/High recommendation alerts |
-| PagerDuty | Outbound | Critical recommendation on-call paging |
-| Teams / Slack Webhook | Outbound | Real-time recommendation notifications |
-| SIEM (Splunk/Elastic) | Outbound | Audit log forwarding for compliance |
+| Secure connect gateway / Collector | Inbound | System data to Dell AIOps |
+| ServiceNow | Outbound | Webhook (for example Health Issue Change) to a ServiceNow endpoint that creates incidents |
+| Teams / Slack / PagerDuty | Outbound | Webhook to the tool, or a relay that translates the payload |
+| Email | Outbound | Per-user subscriptions |
+| Monitoring tools (Splunk, Grafana and others) | Pull | Read-only REST API |
 
-## Integration Health Checks
+## Integration health checks
 
-Verify all integrations are functional as part of the monthly ops review:
+Check these in the monthly ops review:
 
-```text
-- ServiceNow: trigger a test notification and confirm ticket creation
-- PagerDuty: verify the integration key is current and test alert fires correctly
-- Aria Operations CloudIQ MP: confirm adapter is in Collecting state
-- SIEM: confirm audit log export job completed successfully
-```
+- Each webhook: **Test Webhook**, then check the delivery status on the Integrations page
+- API client credentials: note the expiry (one year after creation) and replace them in time
+- Collectors: status in the **Collectors** section (Admin menu); update when a newer version is listed under
+  **Manage > System Updates > Collector**

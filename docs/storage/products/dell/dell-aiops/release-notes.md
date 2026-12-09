@@ -5,7 +5,7 @@ description: "Version history and release notes for Dell AIOps."
 ---
 # Dell AIOps — Release Notes
 
-*Applies to: Dell EMC Storage*
+*Applies to: Dell AIOps*
 
 <div class="kb-summary">
 Version history and release notes for Dell AIOps.
@@ -13,35 +13,27 @@ Version history and release notes for Dell AIOps.
 
 ![Release Notes](../../../../assets/dell-aiops-release-notes.svg)
 
-## Version History
+## Versions
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+Dell AIOps (formerly CloudIQ, and for a time APEX AIOps) is SaaS. Dell rolls out features continuously, so there are
+no customer-facing version numbers to install or upgrade. The version table that was here (1.0 to 2.4) wasn't in any
+Dell document and has been removed.
 
-| Version | Released | Summary | Notes |
-|---------|----------|---------|-------|
-| 2.4 | 2024-Q2 | Dell AIOps 2.4 — predictive failure improvements | Not yet verified |
-| 2.2 | 2023-Q3 | Dell AIOps 2.2 — cross-domain anomaly correlation | Not yet verified |
-| 2.0 | 2022-Q4 | Dell AIOps 2.0 GA — ML-driven capacity forecasting | Not yet verified |
-| 1.2 | 2022-Q1 | Dell AIOps 1.2 — alert noise reduction | Not yet verified |
-| 1.0 | 2021-Q2 | Dell AIOps 1.0 — initial preview | Not yet verified |
+To see what's new, click the new-features icon on the top menu bar in the portal (Dell white paper H15691). Dell's
+white paper "Dell AIOps: A Detailed Review" (H15691) also has a revision history that lists when features were added.
 
-## Key Terminology
+Versioned parts you do manage:
 
-**Major Version**
-: A release containing significant new features or architectural changes; may require additional planning and testing.
+| Part | Where to see its version and updates |
+|---|---|
+| Dell AIOps Collector | **Manage > System Updates > Collector** |
+| REST API | Dell's API reference; this site's checked calls use guide version 1.1.0 |
+| Secure connect gateway | Its own documentation and web page |
 
-**Patch Release**
-: A targeted fix release that addresses bugs or security issues within a major/minor version.
+## Key terminology
 
-**EOL (End of Life)**
-: Date after which the vendor no longer provides updates, security patches, or technical support.
+**SaaS update**
+: A change Dell makes to the service; no action needed from you, but check it doesn't change something you rely on.
 
-**Upgrade Path**
-: The supported sequence of versions a system must traverse to reach a target version (some versions cannot be skipped).
-
-## Upgrade Path
-
-Review the vendor's official upgrade documentation and compatibility matrix before beginning any version change. Validate that all dependent components (OS, drivers, integration plugins) support the target version. Perform upgrades in a staged approach: dev/test environment first, then production. Capture a snapshot or backup immediately prior to the upgrade window. After the upgrade, run post-validation health checks and confirm all services are operating normally.
+**Collector update**
+: A new version of the on-premises vApp; listed in Dell AIOps, applied by you.

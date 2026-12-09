@@ -6,57 +6,82 @@ description: "Dell AIOps: AI-Generated Alerts, Anomaly Detection, and Correlatio
 # Dell AIOps: AI-Generated Alerts, Anomaly Detection, and Correlation
 
 <div class="kb-summary">
-Dell AIOps: AI-Generated Alerts, Anomaly Detection, and Correlation reference covering Alert Correlation, Predicted Failure Alerts, Acknowledging and Dismissing AI Alerts, Common AI Alert Issues.
-
+Dell AIOps: AI-Generated Alerts, Anomaly Detection, and Correlation.
 *Applies to: Dell AIOps*
 </div>
 
 ```d2
-direction: down
+direction: right
 
-acknowledging_and_dismissing_ai_aler: "Acknowledging and Dismissing AI Alerts" {shape: rectangle}
-common_ai_alert_issues: "Common AI Alert Issues" {shape: rectangle}
+alerts: "Alerts" {shape: rectangle}
+health_issues_and_the_health_score: "Health issues and the health score" {shape: rectangle}
+anomaly_detection: "Anomaly detection" {shape: rectangle}
+common_alert_issues: "Common alert issues" {shape: rectangle}
 
-acknowledging_and_dismissing_ai_aler -> common_ai_alert_issues: uses
+alerts -> health_issues_and_the_health_score
+health_issues_and_the_health_score -> anomaly_detection
+anomaly_detection -> common_alert_issues
 ```
 
-## Acknowledging and Dismissing AI Alerts
+Source for this page: Dell white paper "Dell AIOps: A Detailed Review" (H15691). The REST API is read-only, so it
+can't acknowledge or dismiss anything. Earlier versions of this page had API calls to do that, with made-up output;
+they were removed.
 
-```bash
-CA=/path/to/cloudiq-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# Acknowledge an AI alert
-curl -s --cacert "$CA" -X POST \
-  "https://cloudiq.apis.dell.com/cloudiq/rest/v1/aiops/alerts/<alertId>/acknowledge" \
-  -H "Authorization: Bearer <access_token>" \
-  -H "Content-Type: application/json" \
-  -d '{"comment": "Under investigation - ticket INC0099123"}'
+## Alerts
 
-# Dismiss a false positive
-curl -s --cacert "$CA" -X POST \
-  "https://cloudiq.apis.dell.com/cloudiq/rest/v1/aiops/alerts/<alertId>/dismiss" \
-  -H "Authorization: Bearer <access_token>" \
-  -H "Content-Type: application/json" \
-  -d '{"reason": "FALSE_POSITIVE", "comment": "Caused by planned backup job"}'
-```
+The alerts list (under **Monitor**) shows the alerts that the monitored systems send. Use the Filter icon to narrow it
+by date range, system or product type, and the **Details** icon for more information.
 
+- Alerts come from the system. They can only be **acknowledged, unacknowledged and cleared on the system itself**,
+  for example in Unisphere. Dell AIOps shows the state the system reports (Acknowledged or Unacknowledged).
+- Alerts from PowerVault and Connectrix systems aren't supported yet.
+- Record the investigation in your ITSM ticket. The paper doesn't describe notes, owners or feedback on alerts in
+  Dell AIOps.
 
-```text title="Expected output"
-{"alertId":"alert-7f3c9e2a-b14d-4821-9f2e-d8c1a5b9e3f1","status":"acknowledged","timestamp":"2024-01-15T14:32:18Z","comment":"Under investigation - ticket INC0099123","acknowledgedBy":"admin@company.com"}
-{"alertId":"alert-7f3c9e2a-b14d-4821-9f2e-d8c1a5b9e3f1","status":"dismissed","timestamp":"2024-01-15T14:32:45Z","reason":"FALSE_POSITIVE","comment":"Caused by planned backup job","dismissedBy":"admin@company.com"}
-```
+## Health issues and the health score
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `{"error":"Unauthorized","message":"Invalid or expired access token"}` | Regenerate the access token using your CloudIQ API credentials and update the `<access_token>` placeholder. |
-    | `{"error":"NotFound","message":"Alert alert-7f3c9e2a-b14d-4821-9f2e-d8c1a5b9e3f1 not found"}` | Verify the `<alertId>` exists and is still active by listing alerts with a GET request to the `/alerts` endpoint. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-## Common AI Alert Issues
+Health issues are what Dell AIOps finds itself. Each has a **recommended remediation** in its details window
+(**Monitor > Health Issues**).
 
-| Issue | Likely Cause | Fix |
+The health score runs from 100 to 0. It is **100 minus the single issue with the greatest impact**, across five
+categories:
+
+| Category | Example issue |
+|---|---|
+| Components | Faulty cables and fans |
+| Configuration | Non-HA host connections |
+| Capacity | Pools or clusters that are oversubscribed and reaching full |
+| Performance | Storage groups not meeting their SLO |
+| Data Protection | Replication and snapshot schedules not being met |
+
+| Score | Range |
+|---|---|
+| Good (green) | 95 to 100 |
+| Fair (yellow) | 71 to 94 |
+| Poor (red) | 0 to 70 |
+
+A blue dash means a newly added system without a score yet. A gray number means a connectivity problem, so the score
+is uncertain: check the system's connectivity. Not every product supports every category (for example PowerEdge and
+PowerSwitch support only Components).
+
+## Anomaly detection
+
+- **Performance anomalies:** Dell AIOps compares current performance with history and flags values outside the normal
+  range (all storage platforms, networking devices and PowerEdge servers).
+- **Performance impacts:** for PowerMax/VMAX, PowerStore, VxRail, Unity XT, PowerScale and PowerFlex, it checks
+  whether a latency increase comes from a workload change or from competing resources, and names the storage objects
+  most likely causing the contention.
+- **Capacity anomalies:** an hourly analysis looks for a sudden surge in capacity use that could cause data
+  unavailability.
+- **Capacity full prediction:** a daily analysis predicts, within a quarter, when capacity will be full.
+
+The paper doesn't describe dismissing anomalies or training the model, so there are no steps for that here.
+
+## Common alert issues
+
+| Issue | Likely cause | Fix |
 |---|---|---|
-| Alert fires during known maintenance | Model not aware of maintenance window | Mark windows in CloudIQ; dismiss and provide feedback |
-| Low confidence anomaly alerts | Insufficient training data | Wait for 14+ days of baseline data |
-| Correlated group missing events | Events on different systems not linked | Ensure all systems in same tenant/site group |
-| Predicted failure does not materialise | Model false positive | Dismiss with feedback to improve future accuracy |
-| Anomaly fires every day at same time | Recurring scheduled job creating pattern | Model should learn after 2–3 weeks; dismiss until then |
+| Alert still shown after the fix | The system hasn't reported the cleared state yet | Clear it on the system itself, then wait for the system's next upload |
+| No alerts from a PowerVault or Connectrix system | Not supported yet | Watch alerts in the system's own tool |
+| Health score shown in gray | Connectivity problem | Check the system's connectivity to Dell AIOps |
+| User doesn't get alert emails | Email is per user | The user subscribes in **Admin > Settings > Notifications** and checks the Sites and Systems filter |

@@ -2,62 +2,45 @@
 tags:
   - architecture
   - dell
-description: "SCG prerequisites, configuration baselines, alert acknowledgement workflow, and operational standards for Dell AIOps."
+description: "Dell AIOps prerequisites, operating model and configuration checklist."
 ---
 # Dell AIOps — Design Standards
 
 <div class="kb-summary">
-SCG prerequisites, configuration baselines, alert acknowledgement workflow, and operational standards for Dell AIOps.
+Dell AIOps prerequisites, operating model and configuration checklist.
 
 *Applies to: Dell AIOps*
 </div>
 ![Dell AIOps — Design Standards](../../../../../assets/storage-dell-dell-aiops-architecture-design-standards.svg)
 
+Source: Dell white paper "Dell AIOps: A Detailed Review" (H15691). Dell AIOps is the new name of CloudIQ: one
+product, no separate AIOps appliance.
+
 ## Prerequisites
 
-Dell AIOps capability is delivered through the CloudIQ platform — no separate AIOps appliance is deployed. The prerequisites mirror the CloudIQ SCG deployment:
-
-| Requirement | Standard |
+| Requirement | Detail |
 |---|---|
-| SCG deployed | One SCG per site (see CloudIQ design standards) |
-| Arrays connected | All managed arrays registered and collection green in CloudIQ |
-| Portal access | CloudIQ portal account with admin or operator role |
-| Licensing | AIOps features included in CloudIQ subscription (no extra licence) |
+| Contract | Valid ProSupport (or higher) contract; Dell AIOps is included at no extra charge. Some features (for example VxRail cluster updates) are licensed separately |
+| Connectivity | Each system connected through secure connect gateway; SC Series and PowerVault onboarded on the Connectivity page; VMware and switches through the Dell AIOps Collector |
+| Supported systems | Check the models and minimum code versions in the paper's requirements table |
+| Portal access | Every user needs the Admin or Standard role; DevOps for webhooks and the API |
 
-## Recommendation Acknowledgement Workflow
+## Operating model
 
-AIOps surfaces prioritised recommendations. Follow this workflow to close the loop:
+- Work from **health issues** and their recommended remediation, not from a "recommendations" list: there isn't one
+  to assign, acknowledge or dismiss.
+- Alerts are acknowledged and cleared **on the system itself**.
+- Email is per user; team routing uses webhooks.
 
-1. **Review** recommendations weekly in the CloudIQ APEX Console
-2. **Assign** each active recommendation to the responsible team member
-3. **Act** — apply the recommendation within the SLA below, or document a deferral reason
-4. **Dismiss** recommendations that are accepted risks (with a comment)
+The team standards (tags, response times by health score, alert routing, change management, reporting) are on the
+[Standards](../../design-standards/) page.
 
-| Recommendation Severity | Action SLA |
-|---|---|
-| Critical (capacity or health risk) | 5 business days |
-| High | 15 business days |
-| Medium | 30 days or next change window |
-| Low | Review quarterly |
+## Configuration checklist
 
-## Alert Threshold Baselines
-
-Thresholds are configured in CloudIQ and feed into the AIOps anomaly engine:
-
-| Metric | Warning | Critical |
-|---|---|---|
-| Capacity utilisation | 75% | 85% |
-| IOPS anomaly (% above baseline) | 50% | 100% |
-| Latency anomaly (% above baseline) | 50% | 100% |
-| Component health fault | Any component fault | Multiple component faults |
-
-## Configuration Checklist
-
-- [ ] SCG deployed and all arrays reporting collection-healthy
-- [ ] AIOps / CloudIQ portal login verified for storage team accounts
-- [ ] Notification rules set (email + ServiceNow for Critical)
-- [ ] Weekly recommendation review scheduled as recurring calendar event
-- [ ] APEX Console bookmarked and access verified for on-call engineer
+- [ ] All systems connected and scored under **Monitor > Infrastructure**
+- [ ] Portal access verified for the storage team and on-call engineers
+- [ ] On-call engineers subscribed to notifications; ITSM webhook tested
+- [ ] Weekly health review scheduled
 
 ---
 

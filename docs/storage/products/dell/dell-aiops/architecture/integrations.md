@@ -15,9 +15,10 @@ Dell AIOps is embedded in CloudIQ — integrations are shared. Supported Dell ar
 
 ## Integration with ServiceNow CMDB
 
-- AIOps anomaly alerts can auto-create ServiceNow incidents linked to the affected CI
-- Requires SCG → CloudIQ → ServiceNow connector configured with the correct CMDB table mapping (`cmdb_ci_storage_server`)
-- Map CloudIQ array names to ServiceNow CI names to ensure correct CI assignment on incident creation
+- Dell AIOps (formerly CloudIQ; one product) sends events to ServiceNow through a **webhook** set on the Integrations page (DevOps role), for example Health Issue Change events (Dell white paper H15691)
+- The webhook posts JSON to a ServiceNow endpoint you build (for example a scripted REST API) that creates the incident; the paper doesn't describe a built-in ServiceNow connector or CMDB table mapping
+- Map Dell AIOps system names to your CMDB CI names in that endpoint so incidents land on the right CI
+- Check the signature header with the webhook Secret, and use **Test Webhook** (NULL payload) to test
 
 ---
 

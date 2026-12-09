@@ -17,186 +17,87 @@ Step-by-step guide to setting up Dell APEX AIOps, connecting storage arrays, ena
 ```d2
 direction: right
 
-plan: "Plan" {shape: oval}
-prerequisites: "Prerequisites" {shape: rectangle}
-connect_storage_arrays: "Connect Storage Arrays" {shape: rectangle}
-enable_aipowered_recommendations: "Enable AI-Powered Recommendations" {shape: rectangle}
-configure_dashboards: "Configure Dashboards" {shape: rectangle}
-set_capacity_alert_thresholds: "Set Capacity Alert Thresholds" {shape: rectangle}
-validate_telemetry_and_recommendatio: "Validate Telemetry and Recommendations" {shape: rectangle}
-validate: "Validate" {shape: oval}
+how_systems_reach_dell_aiops: "How systems reach Dell AIOps" {shape: rectangle}
+connect_and_check_your_systems: "Connect and check your systems" {shape: rectangle}
+set_up_users_notifications_and_integ: "Set up users, notifications and integrations" {shape: rectangle}
+validate: "Validate" {shape: rectangle}
 
-plan -> prerequisites
-prerequisites -> connect_storage_arrays
-connect_storage_arrays -> enable_aipowered_recommendations
-enable_aipowered_recommendations -> configure_dashboards
-configure_dashboards -> set_capacity_alert_thresholds
-set_capacity_alert_thresholds -> validate_telemetry_and_recommendatio
-validate_telemetry_and_recommendatio -> validate
+how_systems_reach_dell_aiops -> connect_and_check_your_systems
+connect_and_check_your_systems -> set_up_users_notifications_and_integ
+set_up_users_notifications_and_integ -> validate
 ```
 
 ## Before you begin
 
-- **Access:** admin credentials for the target system and any upstream dependencies (DNS, NTP, vCenter, directory services)
-- **Timing:** safe to run during a scheduled maintenance window; allow 1-2 hours for initial deployment
-- **Dependencies:** network connectivity verified; DNS resolvable; NTP configured; any licence keys available
-- **Logging:** record every IP address, hostname, and credential set assigned during this deployment
+- **Access:** a Dell AIOps account with the Admin or Standard role (every user needs one of them). Company
+  administrators in MyService360 get Admin automatically unless SSO groups are enabled
+- **Contract:** Dell AIOps is free for systems with a valid ProSupport (or higher) contract
+- **Timing:** connecting a system changes its support connectivity settings, so follow your change process for each
+  system
+- **Logging:** record which systems you connected, and how (secure connect gateway, collector or onboarding page)
+
+Source for this page: Dell white paper "Dell AIOps: A Detailed Review" (H15691). Dell AIOps was called CloudIQ.
 
 ---
 
-## Prerequisites
+## How systems reach Dell AIOps
 
-Before starting Dell APEX AIOps setup, confirm the following.
+Dell AIOps is SaaS, hosted by Dell. You sign in at `https://aiops.dell.com`. There is nothing to install for the
+portal itself; data reaches it in one of these ways:
 
-**Dell account and entitlement:**
+| Data from | How it connects |
+|---|---|
+| Most Dell storage, HCI and data protection systems | Secure connect gateway, set up from the system's own management tool (for example the Support tab in VxRail Manager, or the Maintenance section of DD System Manager) |
+| VMware vCenter, Connectrix switches, PowerSwitch | The **Dell AIOps Collector**, a small vApp. It reads vCenter with a read-only user and the switches with a non-privileged user, and sends the data through secure connect gateway |
+| SC Series and PowerVault | Onboarded on the **Connectivity** page (Admin menu) |
+| PowerEdge servers | Dell Connectivity Client in iDRAC, or the CloudIQ plug-in for OpenManage Enterprise |
 
-- Active Dell Technologies account with access to `apex.dell.com`
-- Storage arrays must have a valid support contract with SupportAssist entitlement
-- AIOps is a cloud-native SaaS product — no on-premises software installation is required beyond the data collection pathway
-
-**Data collection pathway:**
-
-- Arrays must already be connected to Dell CloudIQ or have an active Secure Connect Gateway (SCG) forwarding telemetry — APEX AIOps consumes the same telemetry stream as CloudIQ
-- If CloudIQ is not yet configured, complete the CloudIQ setup first (see: `../cloudiq/deploy/`)
-- Outbound HTTPS 443/TCP from the SCG to `apex.dell.com` and `cloudiq.dell.com`
-
-**Supported arrays:**
-
-- PowerStore, PowerMax, PowerFlex, PowerScale (Isilon), Unity XT
-- Minimum 90 days of telemetry data required for AI recommendation accuracy
-
-**Access:**
-
-- Admin or Storage Admin role in the Dell Technologies portal
-- User accounts for team members who will consume the AIOps dashboards and recommendations
+Check the supported models and minimum code versions in the paper's requirements table before you start.
 
 ---
 
-## Connect Storage Arrays
+## Connect and check your systems
 
-If arrays are already registered in CloudIQ, they are automatically available in APEX AIOps — no additional array registration is required.
-
-**Verify arrays are visible:**
-
-1. Sign in to `https://apex.dell.com` with your Dell Technologies account.
-2. Navigate to **AIOps → Infrastructure**.
-3. All arrays registered in CloudIQ appear here within a few minutes of first sign-in.
-
-**If an array is missing:**
-
-1. Open the SCG UI at `https://<scg-ip>:9443`.
-2. Navigate to **Devices** and confirm the array shows **Connected**.
-3. If missing from the SCG device list, add it: **Devices → Add Device**, select the array type, enter the management IP and credentials, and click **Save**.
-4. Allow 15–30 minutes for the array to synchronise into APEX AIOps.
-
-**Grant array access to users:**
-
-1. In **APEX AIOps → Settings → Access Control**, assign Storage Admin or Viewer roles to team members for the relevant arrays or sites.
+1. Set up connectivity on each system as shown in the table above.
+2. For VMware, Connectrix or PowerSwitch, download the collector from the **Collectors** section (Admin menu),
+   deploy it, and check its status there.
+3. Sign in at `https://aiops.dell.com` and open **Monitor > Infrastructure**. Check that each system is listed and
+   has a health score.
+4. Use the **Connectivity** page to check the connection status of all systems that can connect.
+5. If a system is missing, check its connectivity settings in its own management tool and its secure connect gateway
+   status, then ask Dell support.
 
 ---
 
-## Enable AI-Powered Recommendations
+## Set up users, notifications and integrations
 
-APEX AIOps AI recommendations are enabled by default once sufficient telemetry has been collected. The system requires approximately 90 days of performance and capacity history to generate reliable recommendations.
-
-**Check recommendation readiness:**
-
-1. Navigate to **AIOps → Recommendations**.
-2. If fewer than 90 days of data are available, a banner indicates when recommendations will become active.
-3. Once active, recommendations are categorised as: **Capacity**, **Performance**, **Configuration**, and **Workload Placement**.
-
-**Review and action recommendations:**
-
-1. Click any recommendation to see the full detail: affected resource, predicted impact, recommended action, and confidence score.
-2. Recommendations are flagged as **High**, **Medium**, or **Low** priority.
-3. Use the **Export** button to download the recommendations list as CSV for change management review.
-4. Mark completed recommendations as **Resolved** after implementing the suggested change.
-
-**Enable anomaly detection notifications:**
-
-1. Navigate to **AIOps → Settings → Notifications**.
-2. Enable **Anomaly Alerts** — this sends a notification when AIOps detects a deviation from predicted performance baseline.
-3. Set the notification recipients (email addresses or webhook URL).
+1. **Roles:** in **Admin > Identity Management**, give extra roles where needed: DevOps for webhooks and REST API
+   keys, the Cybersecurity roles, Resource Operator for PowerEdge remote actions. With single sign-on and SSO groups
+   you can map all roles, including Admin and Standard, to Active Directory groups.
+2. **Which systems people see:** set **Admin > Settings > Sites and Systems** filters. They apply to the UI, the
+   mobile app, email and webhooks.
+3. **Email:** each user subscribes in **Admin > Settings > Notifications** (event types, daily or weekly digest,
+   emails per day, health impact level). There are no shared notification rules or threshold settings.
+4. **Webhooks and API:** on the **Integrations** page (DevOps role). Webhooks have an event type, name, payload URL,
+   secret and server authentication; **Test Webhook** sends a NULL payload. The REST API is read-only.
+5. **Home page:** each user can rearrange the tiles with **Edit Dashboard** and go back with **Reset to Default**.
 
 ---
 
-## Configure Dashboards
+## Validate
 
-1. Navigate to **AIOps → Dashboards**.
-2. The default view shows a cross-array summary with health scores, capacity utilisation, and active recommendations.
-3. To create a custom dashboard, click **Add Dashboard**.
-4. Add widgets by clicking **Add Widget** and selecting from:
-   - **Capacity Trend** — projected capacity exhaustion date per array
-   - **Performance Heatmap** — IOPS and latency across all arrays
-   - **Health Score Trend** — health score over time per array
-   - **Recommendation Summary** — count by category and priority
-   - **Anomaly Events** — timeline of detected anomalies
-5. Arrange widgets by dragging and resize by pulling the corner handle.
-6. Click **Save Dashboard** and set visibility (personal or shared with all users).
-
-**Recommended starter dashboards:**
-
-- **Executive Summary:** health score trend, capacity forecast, open high-priority recommendations
-- **Ops Daily:** active anomalies, recent performance deviations, pending recommendations
-- **Capacity Planning:** capacity trend widgets for all arrays with 90-day forecast lines
+- Every expected system appears under **Monitor > Infrastructure** with a health score
+- The **Capacity Approaching Full** tile on the Home page shows predictions for pools and clusters
+- Any collector shows a good status in the **Collectors** section
+- Each person who needs alerts has subscribed to notifications, and each webhook has passed **Test Webhook**
+- A user with the Standard role sees only the systems in their site access
 
 ---
 
-## Set Capacity Alert Thresholds
+## See also
 
-1. Navigate to **AIOps → Settings → Alert Thresholds**.
-2. The default capacity warning threshold is 80% and critical is 90% — adjust to match site standards.
-3. To modify thresholds:
-   - Click **Edit** next to the relevant threshold rule.
-   - Set the **Warning** percentage (recommended: 75–80%).
-   - Set the **Critical** percentage (recommended: 85–90%).
-   - Set the **Forecast Alert** horizon — receive an alert N days before projected exhaustion (recommended: 30 days).
-   - Click **Save**.
-4. Thresholds can be set globally or overridden per array.
-
-**Forecast-based alerts:**
-
-1. Navigate to **AIOps → Settings → Forecast Alerts**.
-2. Enable **Capacity Exhaustion Forecast** alerts.
-3. Set the forecast horizon (e.g. alert when an array is projected to reach 90% capacity within 30 days).
-4. Assign notification channels to the forecast alert rule.
-
----
-
-## Validate Telemetry and Recommendations
-
-Run through the following before declaring setup complete.
-
-**Telemetry validation:**
-
-- **AIOps → Infrastructure** — all expected arrays are listed with a health score
-- Performance charts show data points from the last 24 hours
-- Capacity widgets show values consistent with the array management UI (within 5%)
-- No arrays show **Data Collection Error** status
-
-**Recommendations validation:**
-
-- Navigate to **AIOps → Recommendations** — at least capacity recommendations are visible if arrays have >90 days of data
-- Open one recommendation and verify all detail fields (resource, impact, action, confidence) are populated
-- Export the recommendation list and confirm the CSV download completes successfully
-
-**Alerts validation:**
-
-- Temporarily lower a capacity threshold below the current utilisation of a test array to trigger a test alert
-- Confirm the notification email or webhook is received
-- Restore the threshold to operational value
-
-**Access validation:**
-
-- Log in with a non-admin account and confirm the user sees only the arrays and dashboards they have been granted access to
-
----
-
-## Verify
-
-- **Cluster health:** all nodes show online in the management UI
-- **Volume access:** mount a test LUN/NFS export from a host and confirm read/write
-- **Replication:** confirm replication partner shows last-sync within RPO window
+- [Dell Aiops — How It Works](../architecture/how-it-works/)
+- [Dell AIOps API calls checked against Dell's API guide](../../apex-storage-as-a-service/operations/cli-reference/)
 
 ---
 

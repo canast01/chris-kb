@@ -7,54 +7,54 @@ description: "Common questions about Dell AIOps operations, configuration, and t
 ---
 # Dell AIOps — Frequently Asked Questions
 
-*Applies to: Dell EMC Storage*
+*Applies to: Dell AIOps*
 
 <div class="kb-summary">
 Common questions about Dell AIOps operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
 </div>
 ![Dell AIOps — Frequently Asked Questions](../../../../../assets/storage-dell-dell-aiops-operations-faq.svg)
 
+Source for these answers: Dell white paper "Dell AIOps: A Detailed Review" (H15691). Answers that weren't in it
+(a Help > About version page, anomaly sensitivity settings, Settings > Analytics, drive-failure predictions with a
+14-day window, data moving to a replacement array) were removed.
+
 ## General
 
-**Q: How do I check the Dell AIOps platform version?**
-A: Dell AIOps is delivered as a SaaS or integrated component of CloudIQ. Check the version in the AIOps UI → Help → About, or in the CloudIQ platform release notes.
+**Q: Is Dell AIOps the same as CloudIQ?**
+A: Yes. CloudIQ was renamed Dell AIOps. The portal is at `https://aiops.dell.com`.
 
-**Q: How do I check the current Dell AIOps version?**
-A: `Dell AIOps UI → Help → About`
+**Q: What version am I on?**
+A: It's SaaS: Dell updates it and there is no version to manage. Click the new-features icon on the top menu bar to
+see what changed.
+
+**Q: What does it cost?**
+A: It's included for systems with a valid ProSupport (or higher) contract. Some features, such as VxRail cluster
+updates, are licensed separately.
 
 ## Configuration
 
-**Q: What is the default anomaly detection sensitivity?**
-A: Medium sensitivity is the default — balances alert volume with detection coverage. Increase to High for critical arrays where even minor anomalies warrant investigation. Reduce for stable, predictable environments to reduce noise.
+**Q: How do I add a new system?**
+A: Set up secure connect gateway connectivity from the system's own management tool (SC Series and PowerVault are
+onboarded on the **Connectivity** page; VMware and switches use the Dell AIOps Collector). Then check that it appears
+under **Monitor > Infrastructure**.
 
-**Q: How do I enable predictive failure alerts in Dell AIOps?**
-A: Ensure SupportAssist is active on all monitored systems. In AIOps/CloudIQ, enable Predictive Recommendations under Settings → Analytics. Dell's ML models analyse telemetry and generate predictions based on fleet-wide failure patterns.
+**Q: Can I tune anomaly sensitivity or alert thresholds?**
+A: The paper describes no such settings. Users control what they're told about: each user subscribes to notifications
+in **Admin > Settings > Notifications**, including the health impact level (by default issues of 30 points or more),
+and filters systems in **Sites and Systems**.
 
 ## Operations
 
-**Q: How does Dell AIOps update its ML models?**
-A: Dell updates AIOps ML models automatically as a SaaS service. New model versions are trained on aggregated (anonymised) fleet telemetry. No customer action required. Prediction accuracy improves over time as more data is collected.
+**Q: Can I acknowledge alerts in Dell AIOps?**
+A: No. Alerts come from the system and are acknowledged and cleared on the system itself.
 
-**Q: What is the correct procedure to add a new system to AIOps monitoring?**
-A: Register the system with SupportAssist. AIOps automatically discovers newly connected systems within 24 hours. Configure alert recipients for the new system under AIOps Settings → Notifications.
+**Q: What do the health score colours mean?**
+A: Good 95 to 100 (green), Fair 71 to 94 (yellow), Poor 0 to 70 (red). A blue dash means a new system without a score
+yet; a gray number means a connectivity problem.
 
-## Troubleshooting
+## Backup and recovery
 
-**Q: AIOps shows 'Predicted Failure: Drive X within 14 days'. What does it mean?**
-A: AIOps ML models have detected patterns consistent with imminent drive failure based on SMART data and error patterns. Contact Dell Support immediately to arrange a preventive drive replacement before data loss or performance impact occurs.
-
-**Q: AIOps recommendations are generating too many low-priority alerts — where do I start?**
-A: Tune alert thresholds in AIOps Settings → Alert Configuration. Suppress known-benign recommendations using the 'Acknowledge' workflow. Review suppressed alerts monthly to ensure no real issues are being masked.
-
-## Backup and Recovery
-
-**Q: Is AIOps data backed up?**
-A: AIOps is a SaaS platform — Dell manages all data retention and backup. Historical telemetry, model outputs, and alert history are retained per Dell's SaaS data retention policy. No customer backup action required.
-
-**Q: What happens to AIOps data if I replace an array?**
-A: AIOps historical data is linked to the system serial number. After replacement, the new array builds its own telemetry history. Dell Support can link the new serial to the old data for continuity if needed.
-
-## See Also
-
-- [Dell AIOps Operations](index.md)
-- [Dell AIOps Troubleshooting](../../../../troubleshooting/index.md)
+**Q: Is Dell AIOps data backed up?**
+A: Dell runs it on Dell Private Cloud, which the paper describes as highly available and fault-tolerant with a 4-hour
+disaster recovery SLO. For retention, check Dell's documentation and your contract. Keep your own copies of any
+reports you need (export PDF or CSV).

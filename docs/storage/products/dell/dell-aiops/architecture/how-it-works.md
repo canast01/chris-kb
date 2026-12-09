@@ -2,126 +2,61 @@
 tags:
   - architecture
   - dell
-description: "How It Works reference covering Architecture, Component Roles, AIOps Capabilities, Telemetry Sources, Data Flow."
+description: "How Dell AIOps works: connectivity, the Collector, the proactive health score, analytics and data flow."
 ---
 # Dell AIOps — How It Works
 
 <div class="kb-summary">
-How It Works reference covering Architecture, Component Roles, AIOps Capabilities, Telemetry Sources, Data Flow.
+How Dell AIOps works: connectivity, the Collector, the proactive health score, analytics and data flow.
 
 *Applies to: Dell AIOps*
 </div>
 ![Dell AIOps — How It Works](../../../../../assets/storage-dell-dell-aiops-architecture-how-it-works.svg)
 
-Dell AIOps (delivered via CloudIQ / APEX AIOps) is Dell's AI-driven IT operations platform providing anomaly detection, root cause analysis, and predictive recommendations across the Dell storage estate. The platform is fully SaaS-delivered — the only customer-managed component is the Secure Connect Gateway (SCG) virtual appliance.
-
----
-
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
-
-participant "Storage Arrays\n(PowerMax / PowerStore)" as ARR
-participant "Compute\n(vSphere / Bare Metal)" as COMP
-participant "Network\n(switches / HBAs)" as NET
-participant "Dell AIOps\nPlatform" as AIO
-participant "ML Inference\nEngine" as ML
-actor "Ops Team" as OPS
-
-ARR -> AIO: Performance + capacity telemetry
-COMP -> AIO: Host metrics
-NET -> AIO: Flow + error telemetry
-AIO -> ML: Correlate cross-domain signals
-ML --> AIO: Root cause + impact analysis
-AIO -> OPS: Unified alert with context
-OPS -> AIO: Acknowledge + annotate
-AIO -> ML: Feedback loop (improve model)
-@enduml
-```
+Dell AIOps (formerly CloudIQ, for a time APEX AIOps) is Dell's cloud-based monitoring and analytics application for
+Dell servers, storage, hyperconverged, data protection and network systems, with VMware integration. It is free for
+systems with a valid ProSupport (or higher) contract and runs on Dell Private Cloud (4-hour disaster recovery SLO).
+Source: Dell white paper "Dell AIOps: A Detailed Review" (H15691).
 
 ## Architecture
 
-```d2
-direction: right
-
-Sources: "Storage Arrays · PowerStore · PowerMax ·\nPowerScale · Unity XT · Data Domain" {shape: rectangle}
-SCG: "Secure Connect Gateway · on-prem OVA · polls every\n5 min · HTTPS outbound only" {shape: rectangle}
-AIPipeline: "Dell AI Pipeline · cloud-managed · anomaly\ndetection · RCA · capacity forecasting" {shape: rectangle}
-Console: "CloudIQ / APEX Console · SaaS portal ·\nrecommendations · health scores · alerts" {shape: rectangle}
-Notify: "Notification Channels · PagerDuty · email ·\nwebhooks · ITSM" {shape: rectangle}
-
-Sources -> SCG
-SCG -> AIPipeline
-AIPipeline -> Console
-Console -> Notify
-```
-
----
-
-## Component Roles
-
 | Component | Role |
 |---|---|
-| CloudIQ / APEX Console | SaaS portal — surfacing recommendations, anomaly dashboard, health scores |
-| Secure Connect Gateway (SCG) | On-premises telemetry collection and secure forwarding agent (customer-managed) |
-| Dell AI Pipeline (cloud) | Anomaly detection, root cause analysis, and capacity forecasting (Dell-managed) |
-| Storage Arrays | Telemetry data sources: PowerStore, PowerMax, PowerScale, Unity XT, Data Domain |
+| Your Dell systems | Send their data through secure connect gateway, set up from each system's own management tool |
+| Dell AIOps Collector (vApp, optional) | Collects VMware vCenter (read-only user), Connectrix and PowerSwitch (non-privileged user) data and sends it through secure connect gateway or Direct Connect |
+| Dell AIOps portal (`https://aiops.dell.com`) | Health scores, health issues, alerts, capacity and performance analytics, reports, cybersecurity, integrations |
+| Outbound integrations | Per-user email, webhooks, read-only REST API |
 
----
+## Proactive health score
 
-## AIOps Capabilities
+Each system gets a score from 100 to 0: **100 minus the single issue with the greatest impact**, across five
+categories: Components, Configuration, Capacity, Performance and Data Protection. Good is 95 to 100, Fair 71 to 94,
+Poor 0 to 70. Every health issue has a recommended remediation.
 
-### Anomaly Detection
+## Analytics
 
-Dell AIOps analyses rolling telemetry baselines for each array and surfaces anomalies when metrics deviate significantly from the learned pattern:
+- **Performance anomaly detection:** compares current metrics with historical values and flags values outside the
+  normal range (all storage platforms, networking devices, PowerEdge).
+- **Performance impact detection:** checks latency increases against IOPS and bandwidth to tell a workload change from
+  contention for resources, and names the storage objects most likely causing it (PowerMax/VMAX, PowerStore, VxRail,
+  Unity XT, PowerScale, PowerFlex).
+- **Capacity full prediction:** daily analysis; predicts, within a quarter, when capacity will be full (Imminent, Full,
+  within a week, month or quarter).
+- **Capacity anomaly detection:** hourly analysis for sudden surges in capacity use.
+- **Reclaimable storage:** in the Optimize menu.
+- **Cybersecurity:** security risk, misconfigurations, advisories and ransomware incidents for supported systems.
 
-- **Performance anomalies**: unexpected latency or IOPS deviations
-- **Capacity anomalies**: faster-than-expected capacity growth
-- **Configuration drift**: changes from a known-good configuration state
+The paper doesn't describe a "configuration drift" model, ranked root-cause lists, alert acknowledgement in Dell AIOps
+or model feedback, so this page no longer claims them.
 
-### Root Cause Analysis (RCA)
+## Data flow
 
-When an anomaly or health score degradation is detected, AIOps cross-correlates telemetry across the stack to identify likely root causes and generates a ranked list of contributing factors.
+1. Each system (or the Collector) sends data to Dell through secure connect gateway.
+2. Dell AIOps calculates health scores, health issues, forecasts and anomalies.
+3. Users see the results in the portal; alerts come from the systems themselves and are acknowledged there.
+4. Users who subscribed get email; webhooks send events to other tools; scripts read data through the REST API.
 
-### Capacity Forecasting
-
-ML-based capacity models predict when a system will reach capacity thresholds:
-
-- Days until raw capacity threshold (configured at 85%)
-- Projected capacity at 30, 60, and 90 days
-- Recommended actions (expand, thin provision, tier, etc.)
-
-### Recommendations
-
-| Severity | Examples |
-|---|---|
-| Critical | Imminent capacity exhaustion, hardware fault requiring immediate action |
-| High | Performance degradation root cause identified, firmware vulnerability |
-| Medium | Sub-optimal configuration, approaching threshold |
-| Low | Best-practice suggestion, non-urgent tuning |
-
----
-
-## Telemetry Sources
-
-| Platform | Metrics Collected |
-|---|---|
-| PowerStore | IOPS, latency, throughput, capacity, hardware faults |
-| PowerMax | SRDF replication lag, cache hit rates, capacity, performance |
-| PowerScale (Isilon) | Protocol throughput, CPU, capacity, SmartPools usage |
-| Unity XT | LUN performance, capacity, replication health |
-| Data Domain | Dedup ratio, capacity, replication |
-
----
-
-## Data Flow
-
-1. SCG polls each array's management API at regular intervals (typically every 5 minutes)
-2. SCG encrypts and forwards telemetry to Dell's cloud AI pipeline over HTTPS
-3. Dell AI models process telemetry against learned baselines and generate anomaly/recommendation events
-4. Recommendations and anomaly events appear in the CloudIQ APEX Console within 15–30 minutes of detection
-5. Notification rules in CloudIQ deliver alerts to configured channels (PagerDuty, email, webhooks)
+How often data is collected depends on the system type; the paper doesn't give one interval for all systems.
 
 ---
 
