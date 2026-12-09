@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How It Works reference covering Overview, Component Topology, Connectivity, Key CLI Commands, Sizing and 1 more sections.">
+        <meta name="description" content="How Superna Eyeglass works: configuration replication, DR readiness on the DR Dashboard, failover types and DR rehearsal, from Superna's 2.15.1 documentation.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Superna Eyeglass — How It Works", "url": "https://chrisanastasiadis.com/storage/products/netapp/superna-eyeglass/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How It Works reference covering Overview, Component Topology, Connectivity, Key CLI Commands, Sizing and 1 more sections.", "dateModified": "2026-11-30", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Superna Eyeglass — How It Works", "url": "https://chrisanastasiadis.com/storage/products/netapp/superna-eyeglass/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How Superna Eyeglass works: configuration replication, DR readiness on the DR Dashboard, failover types and DR rehearsal, from Superna's 2.15.1 documentation.", "dateModified": "2026-12-09", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Superna Eyeglass — How It Works - Chris KB" />
-<meta property="og:description" content="How It Works reference covering Overview, Component Topology, Connectivity, Key CLI Commands, Sizing and 1 more sections." />
+<meta property="og:description" content="How Superna Eyeglass works: configuration replication, DR readiness on the DR Dashboard, failover types and DR rehearsal, from Superna's 2.15.1 documentation." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/superna-eyeglass/architecture/how-it-works.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/netapp/superna-eyeglass/architecture/how-it-works/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Superna Eyeglass — How It Works - Chris KB" />
-<meta property="twitter:description" content="How It Works reference covering Overview, Component Topology, Connectivity, Key CLI Commands, Sizing and 1 more sections." />
+<meta property="twitter:description" content="How Superna Eyeglass works: configuration replication, DR readiness on the DR Dashboard, failover types and DR rehearsal, from Superna's 2.15.1 documentation." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/superna-eyeglass/architecture/how-it-works.png" />
 </head>
   
@@ -2350,7 +2350,7 @@
   <span class="md-ellipsis">
     
   
-    Superna Eyeglass — Standards
+    Superna Eyeglass — Design Standards
   
 
     
@@ -2431,10 +2431,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#overview" class="md-nav__link">
+  <a href="#configuration-sync" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Overview
+        Configuration Sync
       
     </span>
   </a>
@@ -2442,10 +2442,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#component-topology" class="md-nav__link">
+  <a href="#dr-readiness" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Component Topology
+        DR Readiness
       
     </span>
   </a>
@@ -2453,10 +2453,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#sizing" class="md-nav__link">
+  <a href="#failover-types" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sizing
+        Failover Types
       
     </span>
   </a>
@@ -2464,10 +2464,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#rpo-tiers" class="md-nav__link">
+  <a href="#source" class="md-nav__link">
     <span class="md-ellipsis">
       
-        RPO Tiers
+        Source
       
     </span>
   </a>
@@ -2536,7 +2536,7 @@
   <span class="md-ellipsis">
     
   
-    Superna Eyeglass — Ports and Network Requirements
+    Superna Eyeglass — Ports
   
 
     
@@ -8323,7 +8323,7 @@
     
     <a href="../design-standards/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Superna Eyeglass — Standards</span>
+      <span class="kb-topnav__title">Superna Eyeglass — Design Standards</span>
     </a>
     
 
@@ -8356,7 +8356,7 @@
       
       
       
-        <span class="md-tag">netapp</span>
+        <span class="md-tag">dell</span>
       
     
   </nav>
@@ -8368,73 +8368,59 @@
 
 <h1 id="superna-eyeglass-how-it-works">Superna Eyeglass — How It Works<a class="headerlink" href="#superna-eyeglass-how-it-works" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-How It Works reference covering Overview, Component Topology, Connectivity, Key CLI Commands, Sizing and 1 more sections.
+How Superna Eyeglass Disaster Recovery Edition works: it inventories SyncIQ policies and their configuration on each PowerScale cluster, replicates share, export and quota settings, scores DR readiness, and runs failovers by SyncIQ policy, access zone, IP pool or DFS.
 
-*Applies to: Superna Eyeglass*
+*Applies to: Superna Disaster Recovery Edition (Eyeglass) 2.15.1 for Dell PowerScale*
 </div>
-<p><img alt="Superna Eyeglass — How It Works" src="../../../../../../assets/storage-netapp-superna-eyeglass-architecture-how-it-works.svg" /></p>
-<p><img alt="Superna Eyeglass — How It Works diagram: ONTAP Source (primary SVM), SnapMirror Relationship, ONTAP Target (DR SVM), Superna Eyeglass (DR orchestrator)" src="kroki-generated-1dcbe95d-3237-3ee7-bb29-f75d41dfef13.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>Superna Eyeglass is a DR orchestration platform purpose-built for NetApp PowerScale (Isilon). It automates the share, quota, and DNS reconfiguration steps that previously required hours of manual work during a SyncIQ failover. Eyeglass continuously monitors DR readiness and scores it at 100% only when all shares, exports, quotas, and DNS zones are aligned between primary and DR clusters.</p>
-<h2 id="component-topology">Component Topology<a class="headerlink" href="#component-topology" title="Permanent link">&para;</a></h2>
-<div class="admonition warning">
-<p class="admonition-title">Diagram removed: don't use old copies</p>
-<p>The diagram that was here had lost some of its labels or arrows, so it could be misleading. <strong>Don't use saved or printed copies of it to plan or make changes.</strong> Check the vendor's guide for your exact version instead.</p>
-</div>
-<h2 id="sizing">Sizing<a class="headerlink" href="#sizing" title="Permanent link">&para;</a></h2>
+
+<h2 id="configuration-sync">Configuration Sync<a class="headerlink" href="#configuration-sync" title="Permanent link">&para;</a></h2>
+<!-- b1-sup -->
+<p>Facts come from Superna's documentation for <strong>Disaster Recovery Edition 2.15.1</strong> at <a href="https://docs.superna.io/dellcyber/disasterrecovery/">docs.superna.io</a>. Nothing was run on a real system.</p>
+<p>Eyeglass reads each cluster through the OneFS API with a service account. It keeps the SMB shares, NFS exports and
+quotas that SyncIQ doesn't copy in step on the target cluster, so they're ready when you fail over.</p>
+<p><img alt="Configuration Sync diagram: Inventory clusters, Sync shares, exports, quotas, DR readiness (OK / Warning / Error), Failover wizard" src="kroki-generated-8c0e487e-25ee-395f-aad6-cd5b9611c087.svg" /></p>
+<h2 id="dr-readiness">DR Readiness<a class="headerlink" href="#dr-readiness" title="Permanent link">&para;</a></h2>
+<p>The <strong>DR Dashboard</strong> shows readiness as OK, Warning or Error. Superna's overview says it checks more than 30 conditions.
+<strong>Runbook Robot</strong> runs a test failover every night on a non-production zone or policy set aside for it.</p>
+<h2 id="failover-types">Failover Types<a class="headerlink" href="#failover-types" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Environment</th>
-<th>Eyeglass VM Size</th>
+<th>Type</th>
+<th>What fails over</th>
+<th>Notes from Superna's docs</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>&lt; 500 shares</td>
-<td>4 vCPU, 8 GB RAM</td>
+<td>DFS mode</td>
+<td>Shares behind Microsoft DFS targets</td>
+<td>No DNS, SPN or SmartConnect changes; recommended for SMB</td>
 </tr>
 <tr>
-<td>500–2,000 shares</td>
-<td>8 vCPU, 16 GB RAM</td>
+<td>Access zone</td>
+<td>A whole access zone</td>
+<td>Moves SmartConnect names (DNS dual delegation) and SPNs</td>
 </tr>
 <tr>
-<td>&gt; 2,000 shares</td>
-<td>8 vCPU, 32 GB RAM</td>
+<td>IP pool</td>
+<td>One pool within a zone</td>
+<td>Finer-grained than a whole zone</td>
+</tr>
+<tr>
+<td>SyncIQ policy</td>
+<td>One policy</td>
+<td>No SPN handling; suited to NFS with fewer than 30 hosts</td>
 </tr>
 </tbody>
 </table>
-<h2 id="rpo-tiers">RPO Tiers<a class="headerlink" href="#rpo-tiers" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Data Tier</th>
-<th>SyncIQ Schedule</th>
-<th>RPO Target</th>
-<th>Alert Threshold</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Tier 1 (critical file services)</td>
-<td>Continuous</td>
-<td>&lt; 15 minutes</td>
-<td>&gt; 10 minutes lag</td>
-</tr>
-<tr>
-<td>Tier 2 (departmental shares)</td>
-<td>Every 4 hours</td>
-<td>&lt; 4 hours</td>
-<td>&gt; 3.5 hours lag</td>
-</tr>
-<tr>
-<td>Tier 3 (archival)</td>
-<td>Daily</td>
-<td>&lt; 24 hours</td>
-<td>&gt; 20 hours lag</td>
-</tr>
-</tbody>
-</table>
+<p>Access zone, IP pool and DFS failovers also support three-site setups. <strong>DR Rehearsal Mode</strong> lets you test without
+disrupting production.</p>
+<h2 id="source">Source<a class="headerlink" href="#source" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://docs.superna.io/dellcyber/disasterrecovery/">Superna DR overview</a></li>
+<li><a href="https://docs.superna.io/dellcyber/disasterrecovery/configuration/failover_guide/">Failover guide</a></li>
+</ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -8464,7 +8450,7 @@ How It Works reference covering Overview, Component Topology, Connectivity, Key 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 21:19:25 UTC"><span class="timeago" datetime="2026-11-30T21:19:25+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 21:19:25 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 08:27:54 UTC"><span class="timeago" datetime="2026-12-09T08:27:54+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 08:27:54 UTC">2026-12-09</span>
   </span>
 
     
@@ -8501,7 +8487,7 @@ How It Works reference covering Overview, Component Topology, Connectivity, Key 
     
     <a href="../design-standards/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Superna Eyeglass — Standards</span>
+      <span class="kb-topnav__title">Superna Eyeglass — Design Standards</span>
     </a>
     
 
@@ -8521,7 +8507,7 @@ How It Works reference covering Overview, Component Topology, Connectivity, Key 
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../design-standards/" class="kb-mobile-nav__btn" title="Previous: Superna Eyeglass — Standards">
+    <a href="../design-standards/" class="kb-mobile-nav__btn" title="Previous: Superna Eyeglass — Design Standards">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8559,7 +8545,7 @@ How It Works reference covering Overview, Component Topology, Connectivity, Key 
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../design-standards/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Superna Eyeglass — Standards">
+          <a href="../design-standards/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Superna Eyeglass — Design Standards">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8569,7 +8555,7 @@ How It Works reference covering Overview, Component Topology, Connectivity, Key 
                 Previous
               </span>
               <div class="md-ellipsis">
-                Superna Eyeglass — Standards
+                Superna Eyeglass — Design Standards
               </div>
             </div>
           </a>

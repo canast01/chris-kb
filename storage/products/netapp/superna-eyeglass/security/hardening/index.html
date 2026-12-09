@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Hardening reference covering Audit Log Forwarding, Appliance Patching.">
+        <meta name="description" content="Superna Eyeglass hardening: default passwords, AD roles, ports, OS patches and backups, from Superna's 2.15.1 documentation.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Superna Eyeglass — Hardening", "url": "https://chrisanastasiadis.com/storage/products/netapp/superna-eyeglass/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Hardening reference covering Audit Log Forwarding, Appliance Patching.", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Superna Eyeglass — Hardening", "url": "https://chrisanastasiadis.com/storage/products/netapp/superna-eyeglass/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Superna Eyeglass hardening: default passwords, AD roles, ports, OS patches and backups, from Superna's 2.15.1 documentation.", "dateModified": "2026-12-09", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Superna Eyeglass — Hardening - Chris KB" />
-<meta property="og:description" content="Hardening reference covering Audit Log Forwarding, Appliance Patching." />
+<meta property="og:description" content="Superna Eyeglass hardening: default passwords, AD roles, ports, OS patches and backups, from Superna's 2.15.1 documentation." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/superna-eyeglass/security/hardening.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/netapp/superna-eyeglass/security/hardening/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Superna Eyeglass — Hardening - Chris KB" />
-<meta property="twitter:description" content="Hardening reference covering Audit Log Forwarding, Appliance Patching." />
+<meta property="twitter:description" content="Superna Eyeglass hardening: default passwords, AD roles, ports, OS patches and backups, from Superna's 2.15.1 documentation." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/superna-eyeglass/security/hardening.png" />
 </head>
   
@@ -2760,21 +2760,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#audit-log-forwarding" class="md-nav__link">
+  <a href="#checklist" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Audit Log Forwarding
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#appliance-patching" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Appliance Patching
+        Checklist
       
     </span>
   </a>
@@ -8338,7 +8327,7 @@
       
       
       
-        <span class="md-tag">netapp</span>
+        <span class="md-tag">dell</span>
       
     
       
@@ -8357,57 +8346,25 @@
 
 <h1 id="superna-eyeglass-hardening">Superna Eyeglass — Hardening<a class="headerlink" href="#superna-eyeglass-hardening" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Hardening reference covering Audit Log Forwarding, Appliance Patching.
+Hardening steps for a Superna Eyeglass appliance drawn from Superna's documentation: change default passwords, use AD groups for roles, limit ports, keep the OS patched and keep backups off the appliance.
 
-*Applies to: Superna Eyeglass*
+*Applies to: Superna Disaster Recovery Edition (Eyeglass) 2.15.1 for Dell PowerScale*
 </div>
-<p><img alt="Superna Eyeglass — Hardening" src="../../../../../../assets/storage-netapp-superna-eyeglass-security-hardening.svg" /></p>
-<table>
-<thead>
-<tr>
-<th>Control</th>
-<th>Detail</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Audit log</td>
-<td>All failover and configuration events logged; forward to SIEM</td>
-</tr>
-<tr>
-<td>Appliance hardening</td>
-<td>Disable unused services; keep appliance patched to current release</td>
-</tr>
-<tr>
-<td>Service account rotation</td>
-<td>Eyeglass service account credentials rotated every 90 days (coordinate with CyberArk policy)</td>
-</tr>
-</tbody>
-</table>
+
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
-</ul>
-<hr />
-<h2 id="audit-log-forwarding">Audit Log Forwarding<a class="headerlink" href="#audit-log-forwarding" title="Permanent link">&para;</a></h2>
-<p>All failover events are recorded in the Eyeglass audit log. Forward the audit log to a SIEM:</p>
+<!-- b1-sup -->
+<p>Facts come from Superna's documentation for <strong>Disaster Recovery Edition 2.15.1</strong> at <a href="https://docs.superna.io/dellcyber/disasterrecovery/">docs.superna.io</a>. Nothing was run on a real system.</p>
+<p><img alt="Before you begin diagram: Change default passwords, AD groups for roles, Limit ports, Patch OS, Backups off the appliance" src="kroki-generated-c9ad0397-caba-3079-a826-3c67140ac6eb.svg" /></p>
+<h2 id="checklist">Checklist<a class="headerlink" href="#checklist" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Eyeglass Admin UI: Configuration → Syslog</li>
-<li>Enter SIEM IP, port 514 (UDP) or 6514 (TLS)</li>
+<li>Change the passwords of <code>admin</code>, <code>rwdefend</code> and <code>auditor</code>.</li>
+<li>Give people access through AD groups mapped to roles, not shared accounts.</li>
+<li>Allow only the <a href="../../architecture/ports/">ports Superna lists</a>; limit 443, 2011, 2012 and 22 to admin networks.</li>
+<li>Let the appliance reach the openSUSE mirrors (port 80) for weekly patches, or patch it another way.</li>
+<li>Give the OneFS <code>eyeglass</code> account only the privileges Superna lists.</li>
+<li>Copy backups off the appliance and protect them.</li>
 </ol>
-<p>Alert in SIEM on:
-- Failover initiated (any event)
-- DR readiness score &lt; 100% for &gt; 15 minutes
-- Eyeglass appliance unreachable</p>
-<h2 id="appliance-patching">Appliance Patching<a class="headerlink" href="#appliance-patching" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Keep the Eyeglass appliance updated to the current release — Superna releases patches that address security vulnerabilities in the appliance OS and application stack</li>
-<li>Disable any unused services on the Eyeglass appliance via the Admin UI</li>
-<li>Verify the appliance VM guest OS is on the Superna supported OS list (Admin UI → System Info)</li>
-</ul>
+<p>Never put passwords on command lines.</p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -8437,7 +8394,7 @@ Hardening reference covering Audit Log Forwarding, Appliance Patching.
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 08:27:54 UTC"><span class="timeago" datetime="2026-12-09T08:27:54+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 08:27:54 UTC">2026-12-09</span>
   </span>
 
     

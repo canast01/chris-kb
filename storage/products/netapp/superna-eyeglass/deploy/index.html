@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Deploying Superna Eyeglass 2.15.1: OVF deployment, time sync, the OneFS eyeglass service account and adding clusters, from Superna's installation guide.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Index - Chris KB</title>
+        <title>Superna Eyeglass — Deploy - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Index", "url": "https://chrisanastasiadis.com/storage/products/netapp/superna-eyeglass/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-06-29", "datePublished": "2026-06-04"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Superna Eyeglass — Deploy", "url": "https://chrisanastasiadis.com/storage/products/netapp/superna-eyeglass/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Deploying Superna Eyeglass 2.15.1: OVF deployment, time sync, the OneFS eyeglass service account and adding clusters, from Superna's installation guide.", "dateModified": "2026-12-09", "datePublished": "2026-06-04"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Index - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:title" content="Superna Eyeglass — Deploy - Chris KB" />
+<meta property="og:description" content="Deploying Superna Eyeglass 2.15.1: OVF deployment, time sync, the OneFS eyeglass service account and adding clusters, from Superna's installation guide." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/superna-eyeglass/deploy/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/netapp/superna-eyeglass/deploy/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Index - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:title" content="Superna Eyeglass — Deploy - Chris KB" />
+<meta property="twitter:description" content="Deploying Superna Eyeglass 2.15.1: OVF deployment, time sync, the OneFS eyeglass service account and adding clusters, from Superna's installation guide." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/superna-eyeglass/deploy/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#before-you-begin" class="md-skip">
+        <a href="#superna-eyeglass-deploy" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Index
+              Superna Eyeglass — Deploy
             
           </span>
         </div>
@@ -8104,7 +8104,7 @@
     
     <a href="../architecture/ports/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Superna Eyeglass — Ports and Network Requirements</span>
+      <span class="kb-topnav__title">Superna Eyeglass — Ports</span>
     </a>
     
 
@@ -8130,14 +8130,14 @@
       
       
       
-        <span class="md-tag">deployment</span>
+        <span class="md-tag">dell</span>
       
     
       
       
       
       
-        <span class="md-tag">netapp</span>
+        <span class="md-tag">deployment</span>
       
     
   </nav>
@@ -8147,38 +8147,37 @@
   
 
 
-<p><img alt="Index diagram: Plan, Prerequisites, Deploy the Eyeglass Appliance, Connect to Source Cluster, Connect to DR Cluster, Configure Replication Jobs" src="kroki-generated-3732e7b1-3edc-3d62-ba3f-881aa7be535c.svg" /></p>
+<h1 id="superna-eyeglass-deploy">Superna Eyeglass — Deploy<a class="headerlink" href="#superna-eyeglass-deploy" title="Permanent link">&para;</a></h1>
+<div class="kb-summary">
+Deploying Superna Eyeglass Disaster Recovery Edition 2.15.1: download the installer from Superna Support, deploy the OVF in vSphere (or the VHDX in Hyper-V), turn off VM time sync, create the eyeglass service account on each PowerScale cluster, then add the clusters.
+
+*Applies to: Superna Disaster Recovery Edition (Eyeglass) 2.15.1 for Dell PowerScale*
+</div>
+
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<!-- b1-sup -->
+<p>Facts come from Superna's documentation for <strong>Disaster Recovery Edition 2.15.1</strong> at <a href="https://docs.superna.io/dellcyber/disasterrecovery/">docs.superna.io</a>. Nothing was run on a real system. Follow Superna's <a href="https://docs.superna.io/dellcyber/disasterrecovery/installation_guide/">installation guide</a>
+for exact steps and commands.</p>
 <ul>
-<li><strong>Access:</strong> admin credentials for the target system and any upstream dependencies (DNS, NTP, vCenter, directory services)</li>
-<li><strong>Timing:</strong> safe to run during a scheduled maintenance window; allow 1-2 hours for initial deployment</li>
-<li><strong>Dependencies:</strong> network connectivity verified; DNS resolvable; NTP configured; any licence keys available</li>
-<li><strong>Logging:</strong> record every IP address, hostname, and credential set assigned during this deployment</li>
+<li>Size the VM: see <a href="../architecture/design-standards/">Design Standards</a></li>
+<li>Open the <a href="../architecture/ports/">required ports</a></li>
+<li>Check that your OneFS versions are supported</li>
 </ul>
-<hr />
-<h1 id="superna-eyeglass-initial-deployment">Superna Eyeglass — Initial Deployment<a class="headerlink" href="#superna-eyeglass-initial-deployment" title="Permanent link">&para;</a></h1>
-<h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
-<p>PowerScale (Isilon) clusters at both sites (production and DR), vSphere for Eyeglass virtual appliance, network access between Eyeglass and both clusters (HTTPS 8080/443), Eyeglass licence, DNS entries for both cluster SmartConnect zones.</p>
-<h2 id="deploy-the-eyeglass-appliance">Deploy the Eyeglass Appliance<a class="headerlink" href="#deploy-the-eyeglass-appliance" title="Permanent link">&para;</a></h2>
-<p>Download OVA from Superna portal, deploy to vSphere, assign IP/DNS/gateway, power on, complete first-boot wizard.</p>
-<h2 id="connect-to-source-cluster">Connect to Source Cluster<a class="headerlink" href="#connect-to-source-cluster" title="Permanent link">&para;</a></h2>
-<p>Eyeglass Configuration → Add Cluster → enter source PowerScale management IP/FQDN → credentials (admin or service account with appropriate role) → test connectivity → save.</p>
-<h2 id="connect-to-dr-cluster">Connect to DR Cluster<a class="headerlink" href="#connect-to-dr-cluster" title="Permanent link">&para;</a></h2>
-<p>Add second cluster (DR PowerScale) → credentials → test → save.</p>
-<h2 id="configure-replication-jobs">Configure Replication Jobs<a class="headerlink" href="#configure-replication-jobs" title="Permanent link">&para;</a></h2>
-<p>Eyeglass → Configuration Replication → New Job → select source cluster → select shares/exports/quotas to replicate → select DR cluster as target → set schedule → save.</p>
-<h2 id="configure-user-and-group-sync">Configure User and Group Sync<a class="headerlink" href="#configure-user-and-group-sync" title="Permanent link">&para;</a></h2>
-<p>Eyeglass → User and Group Replication → enable → select source and target clusters → test sync.</p>
-<h2 id="run-first-sync">Run First Sync<a class="headerlink" href="#run-first-sync" title="Permanent link">&para;</a></h2>
-<p>Trigger manual sync for all replication jobs → verify shares/exports/quotas appear on DR cluster → verify ACLs are preserved.</p>
-<h2 id="validate-the-deployment">Validate the Deployment<a class="headerlink" href="#validate-the-deployment" title="Permanent link">&para;</a></h2>
-<p>Eyeglass → DR Testing → Runbook → generate DR readiness report → verify all jobs show Ready → document last sync timestamp → schedule first DR test.</p>
-<hr />
+<p><img alt="Before you begin diagram: Download from support.superna.net, Deploy OVF or VHDX, Turn off VM time sync, Create eyeglass account on clusters, Add clusters" src="kroki-generated-8ccd8ebb-f8ac-3835-8898-14aaf0249026.svg" /></p>
+<h2 id="steps">Steps<a class="headerlink" href="#steps" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Download the installer from <a href="https://support.superna.net">Superna Support</a> and unzip it.</li>
+<li>In vSphere, deploy the <code>.ovf</code> with its <code>.vmdk</code>. For Hyper-V use the VHDX.</li>
+<li>Turn off time synchronization between the VM and its host. Superna says this is mandatory.</li>
+<li>On each PowerScale cluster, create the <code>eyeglass</code> service account, give it the privileges in Superna's guide, and
+   add the sudoers entries with <code>isi_visudo</code>. Set the password interactively, not on the command line.</li>
+<li>Sign in to the web interface at <code>https://&lt;eyeglass-address&gt;</code> with Chrome and change the built-in users' passwords.</li>
+<li>Add each cluster (OneFS API port 8080).</li>
+</ol>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Cluster health:</strong> all nodes show online in the management UI</li>
-<li><strong>Volume access:</strong> mount a test LUN/NFS export from a host and confirm read/write</li>
-<li><strong>Replication:</strong> confirm replication partner shows last-sync within RPO window</li>
+<li><code>igls admin health</code> returns <code>{"success": true}</code></li>
+<li>Every cluster shows in the inventory, and the DR Dashboard shows readiness for each policy</li>
 </ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -8209,7 +8208,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="June 29, 2026 00:16:04 UTC"><span class="timeago" datetime="2026-06-29T00:16:04+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="June 29, 2026 00:16:04 UTC">2026-06-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 08:27:54 UTC"><span class="timeago" datetime="2026-12-09T08:27:54+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 08:27:54 UTC">2026-12-09</span>
   </span>
 
     
@@ -8246,7 +8245,7 @@
     
     <a href="../architecture/ports/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Superna Eyeglass — Ports and Network Requirements</span>
+      <span class="kb-topnav__title">Superna Eyeglass — Ports</span>
     </a>
     
 
@@ -8266,7 +8265,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../architecture/ports/" class="kb-mobile-nav__btn" title="Previous: Superna Eyeglass — Ports and Network Requirements">
+    <a href="../architecture/ports/" class="kb-mobile-nav__btn" title="Previous: Superna Eyeglass — Ports">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8304,7 +8303,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../architecture/ports/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Superna Eyeglass — Ports and Network Requirements">
+          <a href="../architecture/ports/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Superna Eyeglass — Ports">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8314,7 +8313,7 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                Superna Eyeglass — Ports and Network Requirements
+                Superna Eyeglass — Ports
               </div>
             </div>
           </a>

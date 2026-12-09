@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Automation scripts for Superna Eyeglass — DR test operations, configuration reporting, and SyncIQ health monitoring.">
+        <meta name="description" content="Superna Eyeglass scripts: safe use of read-only igls commands in monitoring scripts, from Superna's 2.15.1 CLI guide.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Superna Eyeglass — Scripts", "url": "https://chrisanastasiadis.com/storage/products/netapp/superna-eyeglass/operations/scripts/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Automation scripts for Superna Eyeglass — DR test operations, configuration reporting, and SyncIQ health monitoring.", "dateModified": "2026-12-01", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Superna Eyeglass — Scripts", "url": "https://chrisanastasiadis.com/storage/products/netapp/superna-eyeglass/operations/scripts/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Superna Eyeglass scripts: safe use of read-only igls commands in monitoring scripts, from Superna's 2.15.1 CLI guide.", "dateModified": "2026-12-09", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Superna Eyeglass — Scripts - Chris KB" />
-<meta property="og:description" content="Automation scripts for Superna Eyeglass — DR test operations, configuration reporting, and SyncIQ health monitoring." />
+<meta property="og:description" content="Superna Eyeglass scripts: safe use of read-only igls commands in monitoring scripts, from Superna's 2.15.1 CLI guide." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/superna-eyeglass/operations/scripts.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/netapp/superna-eyeglass/operations/scripts/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Superna Eyeglass — Scripts - Chris KB" />
-<meta property="twitter:description" content="Automation scripts for Superna Eyeglass — DR test operations, configuration reporting, and SyncIQ health monitoring." />
+<meta property="twitter:description" content="Superna Eyeglass scripts: safe use of read-only igls commands in monitoring scripts, from Superna's 2.15.1 CLI guide." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/superna-eyeglass/operations/scripts.png" />
 </head>
   
@@ -2544,7 +2544,7 @@
   <span class="md-ellipsis">
     
   
-    Superna Eyeglass — Backup &amp; Restore
+    Superna Eyeglass — Backup and Restore
   
 
     
@@ -2600,7 +2600,7 @@
   <span class="md-ellipsis">
     
   
-    Superna Eyeglass for NetApp — Frequently Asked Questions
+    Superna Eyeglass — FAQ
   
 
     
@@ -2656,7 +2656,7 @@
   <span class="md-ellipsis">
     
   
-    Superna Eyeglass — Install &amp; Upgrade
+    Superna Eyeglass — Install and Upgrade
   
 
     
@@ -2776,10 +2776,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#verify" class="md-nav__link">
+  <a href="#guidance" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Verify
+        Guidance
       
     </span>
   </a>
@@ -8411,7 +8411,7 @@
       
       
       
-        <span class="md-tag">netapp</span>
+        <span class="md-tag">dell</span>
       
     
       
@@ -8430,25 +8430,22 @@
 
 <h1 id="superna-eyeglass-scripts">Superna Eyeglass — Scripts<a class="headerlink" href="#superna-eyeglass-scripts" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Automation scripts for Superna Eyeglass — DR test operations, configuration reporting, and SyncIQ health monitoring.
+Scripting checks against Superna Eyeglass: wrapping the read-only igls admin commands, treating failures as unknown, and keeping passwords out of scripts.
 
-*Applies to: Superna Eyeglass*
+*Applies to: Superna Disaster Recovery Edition (Eyeglass) 2.15.1 for Dell PowerScale*
 </div>
-<p><img alt="Superna Eyeglass — Scripts" src="../../../../../../assets/storage-netapp-superna-eyeglass-operations-scripts.svg" /></p>
+
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<!-- b1-sup -->
+<p>Facts come from Superna's documentation for <strong>Disaster Recovery Edition 2.15.1</strong> at <a href="https://docs.superna.io/dellcyber/disasterrecovery/">docs.superna.io</a>. Nothing was run on a real system. Earlier versions of this page used igls commands that don't exist; they've been removed.</p>
+<p><img alt="Before you begin diagram: igls admin health, success true?, UNKNOWN / alert" src="kroki-generated-b10fa262-bc84-3f10-8fb7-9277bc1c891a.svg" /></p>
+<h2 id="guidance">Guidance<a class="headerlink" href="#guidance" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
-</ul>
-<hr />
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>Use only read-only commands: <code>igls admin health</code>, <code>igls admin version</code>, <code>igls admin schedules</code>.</li>
+<li><code>igls admin health</code> returns <code>{"success": true}</code> when healthy. Treat anything else, an error or a timeout as
+  UNKNOWN, not healthy.</li>
+<li>Never put passwords in scripts. Run the script on the appliance as a user that can run igls.</li>
+<li>Don't script failovers. Use the failover wizard with a person watching.</li>
 </ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -8479,7 +8476,7 @@ Automation scripts for Superna Eyeglass — DR test operations, configuration re
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 08:27:54 UTC"><span class="timeago" datetime="2026-12-09T08:27:54+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 08:27:54 UTC">2026-12-09</span>
   </span>
 
     
