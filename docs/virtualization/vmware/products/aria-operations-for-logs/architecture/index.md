@@ -1,33 +1,34 @@
 ---
+description: "Aria Operations for Logs architecture: appliance, cluster, integrated load balancer, sizing and ports, from Broadcom's 8.18 documentation."
 tags:
   - architecture
   - aria-logs
   - vmware
-description: "Log analytics platform collecting syslog and LI Agent data from VMware infrastructure. Indexes and correlates logs in a Cassandra-backed hot tier with..."
+
 ---
 # Aria Operations for Logs — Architecture
 
 <div class="kb-summary">
-Log analytics platform collecting syslog and LI Agent data from VMware infrastructure. Indexes and correlates logs in a Cassandra-backed hot tier with optional NFS archiving; provides real-time search, alerting, and bidirectional launch-in-context with Aria Operations.
+How VMware Aria Operations for Logs is built: a Photon OS virtual appliance that receives syslog and Ingestion API traffic, stores and indexes it, and serves searches, dashboards and alerts. Production deployments are clusters of at least three nodes on one Layer 2 network, fronted by the integrated load balancer.
 
-*Applies to: Aria Operations for Logs 8.x*
+*Applies to: VMware Aria Operations for Logs 8.18 (8.18.8, November 2026)*
 </div>
 
-![Aria Operations for Logs — Architecture — Diagram](../../../../../assets/virtualization-vmware-aria-operations-for-logs-architecture-diagram.svg)
-![Aria Operations for Logs Cluster Architecture](../../../../../assets/aria-operations-for-logs-architecture-overview.svg)
+## Overview
 
-<div class="kb-grid kb-grid-3">
-<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>How it works, integrations, and design standards.</span></a>
-<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>Integration with ESXi, vCenter, NSX, and Aria Operations.</span></a>
-<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Sizing guidelines, HA design, and ingestion protocol best practices.</span></a>
-</div>
+<!-- b1-aol -->
+Facts come from Broadcom's **VMware Aria Operations for Logs 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations-logs/vmware-aria-operations-for-logs-8-18.pdf)). Nothing was run on a real system.
 
-## Cluster Topology
+```mermaid
+flowchart LR
+    S["ESXi, vCenter, VMs,<br/>agents"] -->|"syslog 514/1514/6514,<br/>API 9000/9543"| I["Integrated load<br/>balancer (VIP)"]
+    I --> P["Primary node"]
+    I --> W1["Worker node"]
+    I --> W2["Worker node"]
+    U["Users (443)"] --> I
+```
 
-| Node Role | Description |
-|---|---|
-| Master | Primary node — ingestion, indexing, query coordination, cluster management UI |
-| Worker | Scale-out nodes — increase ingestion throughput and storage capacity |
-
-Minimum for production HA: **3 nodes** (1 master + 2 workers) on separate ESXi hosts with anti-affinity rules.
-
+- [How It Works](how-it-works.md): ingestion, the event life cycle, retention and archiving
+- [Design Standards](design-standards.md): sizing presets and cluster rules
+- [Ports](ports.md): Broadcom's firewall recommendations
+- [Integrations](integrations.md): vSphere, Aria Operations, Active Directory and forwarding

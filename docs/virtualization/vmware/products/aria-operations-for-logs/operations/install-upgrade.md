@@ -1,4 +1,5 @@
 ---
+description: "Aria Operations for Logs install and upgrade: incremental upgrade path, snapshot first, Upgrade from PAK on Management > Cluster, and maintenance-mode nodes, from Broadcom's 8.18 documentation."
 tags:
   - aria-logs
   - operations
@@ -6,102 +7,43 @@ tags:
 ---
 # Aria Operations for Logs — Install and Upgrade
 
-*Applies to: VMware Aria 8.x*
-![Aria Operations for Logs — Install and Upgrade](../../../../../assets/virtualization-vmware-aria-operations-for-logs-operations-in.svg)
+<div class="kb-summary">
+Installing and upgrading VMware Aria Operations for Logs 8.18: the OVA install, the incremental upgrade path, and upgrading a cluster from the primary node with a .pak file.
 
-```bash
-CA=/path/to/vrli-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-# From master node — confirm all cluster members
-curl -s --cacert "$CA" -u admin \
-  "https://vrli-prod-01.example.local/api/v2/cluster/nodes" | \
-  jq '.nodes[] | {host: .hostname, state: .state, role: .role}'
-```
+*Applies to: VMware Aria Operations for Logs 8.18 (8.18.8, November 2026)*
+</div>
 
-
-```text title="Expected output"
-{
-  "host": "vrli-prod-01.example.local",
-  "state": "ONLINE",
-  "role": "MASTER"
-}
-{
-  "host": "vrli-prod-02.example.local",
-  "state": "ONLINE",
-  "role": "WORKER"
-}
-{
-  "host": "vrli-prod-03.example.local",
-  "state": "ONLINE",
-  "role": "WORKER"
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: parse error: Invalid JSON text at line 1` | Confirm the API endpoint is correct and the cluster is fully initialized; check logs with `tail -f /var/log/vrli/api.log`. |
-    | `401 Unauthorized` | Verify the admin password is correct; test credentials with a simpler endpoint first. |
-```bash
-CA=/path/to/vrli-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-read -rsp 'admin password: ' PW; echo   # typed, not saved in shell history
-# api = curl with the password sent through a curl config, not the command line
-api() { curl -s --cacert "$CA" -K <(printf 'user = "admin:%s"\n' "$PW") "$@"; }
-# Confirm version
-api \
-  "https://vrli-prod-01.example.local/api/v2/version" | jq '.version'
-
-# Confirm cluster health
-api \
-  "https://vrli-prod-01.example.local/api/v2/cluster/nodes" | \
-  jq '.nodes[] | {host: .hostname, state: .state, version: .version}'
-
-# Confirm ingestion is running
-api \
-  "https://vrli-prod-01.example.local/api/v2/cluster/stats" | \
-  jq '.eventsIngested'
-unset PW
-```
-
-
-```text title="Expected output"
-"8.10.2"
-{
-  "host": "vrli-prod-01.example.local",
-  "state": "RUNNING",
-  "version": "8.10.2"
-}
-{
-  "host": "vrli-prod-02.example.local",
-  "state": "RUNNING",
-  "version": "8.10.2"
-}
-{
-  "host": "vrli-prod-03.example.local",
-  "state": "RUNNING",
-  "version": "8.10.2"
-}
-1847293847
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: parse error: Cannot index string with string "version"` | Verify the API endpoint is responding with valid JSON and the authentication credentials are correct; test with `curl -s --cacert "$CA" -u admin "https://vrli-prod-01.example.local/api/v2/version"` alone first. |
-    | `curl: (401) Unauthorized` | Confirm the admin password is correct and the user account has API access permissions in Aria Operations for Logs. |
 ## Before you begin
 
-- **Access:** vCenter read-only minimum; Administrator role for remediation steps
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+<!-- b1-aol -->
+Facts come from Broadcom's **VMware Aria Operations for Logs 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations-logs/vmware-aria-operations-for-logs-8-18.pdf)). Nothing was run on a real system.
 
----
+- Upgrades must be incremental: for example 8.10 → 8.12 → 8.14, never skipping a release. Check the path in Broadcom's
+  "VMware Aria Operations for Logs Upgrade Path" table.
+- Take a snapshot or backup of every node, and download the `.pak` file for the target release.
+- Note any nodes in maintenance mode: the upgrade brings them all back online.
 
-!!! warning "Host enters maintenance mode"
-    ESXi remediation puts hosts into maintenance mode, triggering DRS evacuation. Confirm DRS is Fully Automated and HA admission control is satisfied before starting.
+```mermaid
+flowchart LR
+    A["Check path"] --> B["Snapshot all nodes"] --> C["Management > Cluster:<br/>Upgrade from PAK"] --> D["Accept EULA"] --> E["Workers upgrade<br/>automatically"] --> F["Verify"]
+```
+
+## Install
+
+See [Deploy](../deploy/index.md).
+
+## Upgrade
+
+1. Sign in to the primary node's web interface.
+2. **Management > Cluster**, **Upgrade from PAK**, and upload the `.pak` file.
+3. Accept the EULA, and choose whether to take part in CEIP.
+4. After the primary node, the rest of the cluster upgrades automatically. An email to the admin confirms completion.
+5. Put back into maintenance mode any nodes that were in it before.
+
+## Verify
+
+- All nodes show the new version and are connected
+- If the upgrade fails with "Signature of the PAK file cannot be validated", see [Common Issues](../troubleshooting/common-issues.md)
 
 ---
 
@@ -110,9 +52,3 @@ unset PW
 - [Aria Operations for Logs — Health Checks](../health-checks/)
 - [Aria Operations for Logs — Common Issues](../../troubleshooting/common-issues/)
 - [Aria Ops for Logs — Procedures](../procedures/)
-
-## Verify
-
-- **Alarms:** vSphere Client → Home → Alarms — no new critical alarms after the operation
-- **Events:** monitor the vCenter Events view for the affected object for 5 minutes
-- **Health check:** run the morning health-check sequence for the affected product tier

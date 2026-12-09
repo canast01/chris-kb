@@ -1,42 +1,28 @@
 ---
+description: "VMware Aria Operations for Logs 8.18: log collection and analysis appliance, sizing, ports, clustering, operations and troubleshooting from Broadcom's documentation."
 tags:
   - aria-logs
   - vmware
-description: "Technical and operational reference for VMware Aria Operations for Logs. Covers log ingestion, querying, alerting, dashboards, and integration for VMware..."
+
 ---
-# Aria Operations for Logs
+# VMware Aria Operations for Logs
 
 <div class="kb-summary">
-Technical and operational reference for VMware Aria Operations for Logs. Covers log ingestion, querying, alerting, dashboards, and integration for VMware infrastructure log management and analysis.
+VMware Aria Operations for Logs (formerly vRealize Log Insight) collects and searches logs from ESXi, vCenter, VMs and other systems. It runs as a virtual appliance, alone or as a cluster of 3 to 18 nodes behind its integrated load balancer.
 
-*Applies to: Aria Operations for Logs 8.x*
+*Applies to: VMware Aria Operations for Logs 8.18 (8.18.8, November 2026)*
 </div>
 
+<!-- b1-aol -->
+These pages are based on Broadcom's **VMware Aria Operations for Logs 8.18** documentation. Earlier versions of this
+section showed CLI tools and API calls we couldn't find in it; they've been rewritten. From VCF 9.0, this product is part
+of VCF Operations.
+
 <div class="kb-grid kb-grid-3">
-
-<a class="kb-card" href="architecture/">
-  <strong>Architecture</strong>
-  <span>How it works, integrations, and design standards.</span>
-</a>
-
-<a class="kb-card" href="deploy/">
-  <strong>Deploy</strong>
-  <span>OVA deployment, worker cluster setup, syslog and CFAPI agent configuration, and content pack install.</span>
-</a>
-
-<a class="kb-card" href="operations/">
-  <strong>Operations</strong>
-  <span>CLI reference, health checks, procedures, lifecycle, backup, and scripts.</span>
-</a>
-
-<a class="kb-card" href="security/">
-  <strong>Security</strong>
-  <span>Authentication, access control, encryption, and hardening.</span>
-</a>
-
-<a class="kb-card" href="troubleshooting/">
-  <strong>Troubleshooting</strong>
-  <span>Common issues, diagnostics, and escalation.</span>
-</a>
-
+<a class="kb-card" href="architecture/"><strong>Architecture</strong><span>Sizing, clustering, the integrated load balancer and ports.</span></a>
+<a class="kb-card" href="deploy/"><strong>Deploy</strong><span>Deploying the appliance and starting or joining a cluster.</span></a>
+<a class="kb-card" href="operations/"><strong>Operations</strong><span>Health checks, upgrades, retention, backups and cluster changes.</span></a>
+<a class="kb-card" href="security/"><strong>Security</strong><span>Users, roles, Active Directory, certificates and hardening.</span></a>
+<a class="kb-card" href="troubleshooting/"><strong>Troubleshooting</strong><span>Disk space, logins, upgrades and support bundles.</span></a>
+<a class="kb-card" href="learning-path/"><strong>Learning Path</strong><span>Reading order for these pages.</span></a>
 </div>

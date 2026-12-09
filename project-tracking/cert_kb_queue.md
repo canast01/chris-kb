@@ -7494,7 +7494,7 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
     names, and checks against 5.0. Unsafe sequences that span lines have no rule.
 - [ ] virtualization/vmware/products/aria-automation
 - [ ] virtualization/vmware/products/aria-operations
-- [ ] virtualization/vmware/products/aria-operations-for-logs
+- [x] virtualization/vmware/products/aria-operations-for-logs
 - [ ] virtualization/vmware/products/aria-operations-for-networks
 - [ ] virtualization/vmware/products/aria-suite-lifecycle
 - [ ] virtualization/vmware/products/horizon

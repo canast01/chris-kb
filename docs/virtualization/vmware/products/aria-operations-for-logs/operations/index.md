@@ -1,52 +1,37 @@
 ---
+description: "Aria Operations for Logs operations: health, disk space, inactive hosts, retention, upgrades and backups, from Broadcom's 8.18 documentation."
 tags:
   - aria-logs
   - operations
   - vmware
-description: "Aria Ops for Logs daily operations — agent management, log forwarder configuration, content pack updates, and alert tuning."
+
 ---
-# Aria Ops for Logs — Operations
+# Aria Operations for Logs — Operations
 
 <div class="kb-summary">
-Aria Ops for Logs daily operations — agent management, log forwarder configuration, content pack updates, and alert tuning.
+Running VMware Aria Operations for Logs day to day: checking cluster and resource health, watching disk space and inactive hosts, managing retention, and the pages for upgrades, backups and cluster changes.
 
-*Applies to: Aria Logs 8.x*
+*Applies to: VMware Aria Operations for Logs 8.18 (8.18.8, November 2026)*
 </div>
-![Aria Ops for Logs — Operations](../../../../../assets/virtualization-vmware-aria-operations-for-logs-operations-in.svg)
 
+## Before you begin
 
+<!-- b1-aol -->
+Facts come from Broadcom's **VMware Aria Operations for Logs 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations-logs/vmware-aria-operations-for-logs-8-18.pdf)). Nothing was run on a real system. Most tasks use the web interface as a Super Admin user, or a role with the right permissions.
 
-<div class="kb-grid kb-grid-3">
+```mermaid
+flowchart LR
+    A["Cluster nodes<br/>connected"] --> B["System Monitor<br/>resources"] --> C["Hosts still<br/>sending"] --> D["Retention and<br/>archive OK"]
+```
 
-<a class="kb-card" href="cli-reference/">
-  <strong>CLI Reference</strong>
-  <span>Commands, syntax, and quick reference.</span>
-</a>
+## Routine
 
-<a class="kb-card" href="health-checks/">
-  <strong>Health Checks</strong>
-  <span>Routine checks, service validation, and status verification.</span>
-</a>
+1. **Management > Cluster**: every node connected, and the ILB address active.
+2. **Management > System Monitor**: CPU, memory, IOPS and storage for each node.
+3. **Management > Hosts**: hosts are still sending. Set a system notification for inactive hosts.
+4. Index partitions and archiving work as planned; the NFS archive has free space.
 
-<a class="kb-card" href="procedures/">
-  <strong>Procedures</strong>
-  <span>Day-to-day operational tasks and how-to guides.</span>
-</a>
+## Pages
 
-<a class="kb-card" href="install-upgrade/">
-  <strong>Install & Upgrade</strong>
-  <span>Installation, upgrade, patching, and decommission.</span>
-</a>
-
-<a class="kb-card" href="backup-restore/">
-  <strong>Backup & Restore</strong>
-  <span>Backup configuration, restore procedures, and validation.</span>
-</a>
-
-<a class="kb-card" href="scripts/">
-  <strong>Scripts</strong>
-  <span>Automation scripts and reusable code.</span>
-</a>
-
-  <a class="kb-card" href="faq/"><strong>FAQ</strong><span>Frequently asked questions, common issues, and quick answers for day-to-day operations.</span></a>
-</div>
+- [Health Checks](health-checks.md), [Procedures](procedures.md), [Backup and Restore](backup-restore.md)
+- [Install and Upgrade](install-upgrade.md), [CLI Reference](cli-reference.md), [Scripts](scripts.md), [FAQ](faq.md)

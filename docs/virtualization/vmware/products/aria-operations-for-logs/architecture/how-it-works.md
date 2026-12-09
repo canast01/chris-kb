@@ -1,51 +1,46 @@
 ---
+description: "How Aria Operations for Logs works: ingestion, index partitions, retention, NFS archiving, the integrated load balancer and content packs, from Broadcom's 8.18 documentation."
 tags:
   - architecture
   - aria-logs
   - vmware
-description: "How It Works reference covering Overview, Log Pipeline Architecture, ESXi Syslog Configuration."
+
 ---
 # Aria Operations for Logs — How It Works
 
 <div class="kb-summary">
-How It Works reference covering Overview, Log Pipeline Architecture, ESXi Syslog Configuration.
+How VMware Aria Operations for Logs handles a log event: it arrives over syslog or the Ingestion API, is indexed into a partition with its own retention period, can be archived to NFS, and is searched, charted and alerted on. When free disk space drops below 3 percent, the oldest data is retired.
 
-*Applies to: Aria Operations for Logs 8.x*
+*Applies to: VMware Aria Operations for Logs 8.18 (8.18.8, November 2026)*
 </div>
-![Aria Operations for Logs — How It Works](../../../../../assets/virtualization-vmware-aria-operations-for-logs-architecture-.svg)
 
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
+## Ingestion
 
-participant "Log Source\n(ESXi / vCenter / App)" as SRC
-participant "syslog / API\n(TCP 514 / 9543)" as INGST
-participant "Aria Ops for Logs\n(master + worker)" as LOG
-participant "Index / Search\n(Elasticsearch)" as IDX
-participant "Alert Engine" as ALT
-actor "Admin" as ADM
+<!-- b1-aol -->
+Facts come from Broadcom's **VMware Aria Operations for Logs 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations-logs/vmware-aria-operations-for-logs-8-18.pdf)). Nothing was run on a real system.
 
-SRC -> INGST: Syslog stream / REST ingest
-INGST -> LOG: Parse + enrich
-LOG -> IDX: Index log events
-ADM -> LOG: Interactive query / dashboard
-LOG -> IDX: Search query
-IDX --> LOG: Results
-LOG --> ADM: Log view
-LOG -> ALT: Threshold rule match
-ALT -> ADM: Notification / webhook
-@enduml
+Sources send events over syslog (514 UDP/TCP, or 1514/6514 with TLS) or the Ingestion API (9000, or 9543 with TLS).
+Windows and Linux agents use the API. Clients should send to the integrated load balancer (ILB) address, which spreads
+traffic across the nodes and keeps accepting it if a node fails.
+
+```mermaid
+flowchart LR
+    A["Event arrives<br/>(syslog or API)"] --> B["Index partition<br/>(filter + retention)"] --> C["Search, dashboards,<br/>alerts"]
+    B -->|"after retention,<br/>if archiving is on"| D["NFS archive"]
 ```
 
-## Overview
+## Retention and Archiving
 
-Aria Operations for Logs (formerly vRealize Log Insight) collects, indexes, and correlates log data from VMware infrastructure and other sources. It provides real-time search, pattern-based alerting, content pack dashboards, and bidirectional launch-in-context integration with Aria Operations. Logs are retained in a hot Cassandra index and optionally archived to NFS for long-term storage.
+Index partitions let different kinds of log keep different retention periods. With archiving on, a partition's data is
+copied to an NFS mount (NFS v3 or v4, no authentication, read and write for guest accounts). Every minute the appliance
+checks free space; below 3 percent it retires the oldest data buckets.
 
-## Log Pipeline Architecture
+## Using the Data
 
-!!! warning "Diagram removed: don't use old copies"
-    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
+Searches, the Explore Logs chart, dashboards, content packs, alerts (email, webhook or Aria Operations) and scheduled
+reports work on the indexed events.
+
+---
 
 ## See also
 

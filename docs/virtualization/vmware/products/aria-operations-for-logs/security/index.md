@@ -1,42 +1,32 @@
 ---
+description: "Aria Operations for Logs security overview: roles and data sets, sign-in options, certificates, FIPS and hardening, from Broadcom's 8.18 documentation."
 tags:
   - aria-logs
   - security
   - vmware
-description: "Aria Ops for Logs hardening — RBAC, TLS configuration, syslog source authentication, and audit logging."
+
 ---
-# Aria Ops for Logs — Security
+# Aria Operations for Logs — Security
 
 <div class="kb-summary">
-Aria Ops for Logs hardening — RBAC, TLS configuration, syslog source authentication, and audit logging.
+Security for VMware Aria Operations for Logs 8.18: user accounts and role-based access, Active Directory and Workspace ONE sign-in, certificates and FIPS, and hardening the appliance.
 
-*Applies to: Aria Logs 8.x*
-</div>
-![Aria Ops for Logs — Security](../../../../../assets/virtualization-vmware-aria-operations-for-logs-security-inde.svg)
-
-
-
-<div class="kb-grid kb-grid-3">
-
-<a class="kb-card" href="authentication/">
-  <strong>Authentication</strong>
-  <span>SSO, LDAP, local accounts, and identity sources.</span>
-</a>
-
-<a class="kb-card" href="access-control/">
-  <strong>Access Control</strong>
-  <span>Roles, permissions, and least privilege access.</span>
-</a>
-
-<a class="kb-card" href="encryption/">
-  <strong>Encryption</strong>
-  <span>TLS certificate management and log data encryption.</span>
-</a>
-
-<a class="kb-card" href="hardening/">
-  <strong>Hardening</strong>
-  <span>Security baselines and compliance configuration.</span>
-</a>
-
+*Applies to: VMware Aria Operations for Logs 8.18 (8.18.8, November 2026)*
 </div>
 
+## Before you begin
+
+<!-- b1-aol -->
+Facts come from Broadcom's **VMware Aria Operations for Logs 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations-logs/vmware-aria-operations-for-logs-8-18.pdf)). Nothing was run on a real system. The root account can reach every security setting on the appliance; protecting it matters most.
+
+```mermaid
+flowchart LR
+    U["Users"] --> A["Authentication<br/>(local, AD, WS1, SSO)"] --> R["Roles and<br/>data sets"] --> L["Logs and settings"]
+```
+
+## Pages
+
+- [Authentication](authentication.md): local accounts, Active Directory, Workspace ONE Access and SSO
+- [Access Control](access-control.md): roles, permissions and data sets
+- [Encryption](encryption.md): certificates, TLS ingestion and FIPS
+- [Hardening](hardening.md): root account, network placement, patches and sessions

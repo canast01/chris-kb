@@ -1,39 +1,36 @@
 ---
+description: "Aria Operations for Logs troubleshooting: disk space, AD sign-in, password resets, alert delivery, upgrades and support bundles, from Broadcom's 8.18 documentation."
 tags:
   - aria-logs
   - troubleshooting
   - vmware
 search:
   boost: 1.5
-description: "Diagnosing Aria Ops for Logs ingestion failures, agent connectivity issues, and high-cardinality alert storms."
+
 ---
-# Aria Ops for Logs — Troubleshooting
+# Aria Operations for Logs — Troubleshooting
 
 <div class="kb-summary">
-Diagnosing Aria Ops for Logs ingestion failures, agent connectivity issues, and high-cardinality alert storms.
+Troubleshooting VMware Aria Operations for Logs 8.18 with Broadcom's guidance: disk space, sign-in, alerts to Aria Operations, upgrades and support bundles.
 
-*Applies to: Aria Logs 8.x*
-</div>
-![Aria Ops for Logs — Troubleshooting](../../../../../assets/virtualization-vmware-aria-operations-for-logs-troubleshooti.svg)
-
-
-
-<div class="kb-grid kb-grid-3">
-
-<a class="kb-card" href="common-issues/">
-  <strong>Common Issues</strong>
-  <span>Frequently seen problems and resolution steps.</span>
-</a>
-
-<a class="kb-card" href="diagnostics/">
-  <strong>Diagnostics</strong>
-  <span>Log locations, diagnostic commands, and data collection.</span>
-</a>
-
-<a class="kb-card" href="escalation/">
-  <strong>Escalation</strong>
-  <span>When and how to escalate to VMware support.</span>
-</a>
-
+*Applies to: VMware Aria Operations for Logs 8.18 (8.18.8, November 2026)*
 </div>
 
+## Before you begin
+
+<!-- b1-aol -->
+Facts come from Broadcom's **VMware Aria Operations for Logs 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations-logs/vmware-aria-operations-for-logs-8-18.pdf)). Nothing was run on a real system. Check **Management > Cluster** and **Management > System Monitor** first.
+
+```mermaid
+flowchart LR
+    S["Symptom"] --> H["Cluster and<br/>System Monitor"] --> C["Common Issues"] --> B["Support bundle"] --> E["Broadcom Support"]
+```
+
+- [Common Issues](common-issues.md)
+- [Diagnostics](diagnostics.md)
+- [Known Issues](known-issues.md)
+- [Escalation](escalation.md)
+
+## Verify resolution
+
+- The symptom has gone, every node is connected and events arrive

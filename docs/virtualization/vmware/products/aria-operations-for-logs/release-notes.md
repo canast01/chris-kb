@@ -1,48 +1,33 @@
 ---
+description: "Aria Operations for Logs release notes: 8.18 maintenance releases up to 8.18.8 (November 2026) and the move to VCF Operations, from Broadcom's documentation."
 tags:
   - aria-logs
   - vmware
-description: "Version history and release notes for VMware Aria Operations for Logs."
----
-# VMware Aria Operations for Logs — Release Notes
 
-*Applies to: VMware Aria 8.x*
+---
+# Aria Operations for Logs — Release Notes
 
 <div class="kb-summary">
-Version history and release notes for VMware Aria Operations for Logs.
+VMware Aria Operations for Logs 8.18 maintenance releases listed in Broadcom's 8.18 documentation, with the latest, 8.18.8, from November 2026. From VCF 9.0 the product continues as part of VCF Operations.
+
+*Applies to: VMware Aria Operations for Logs 8.18 (8.18.8, November 2026)*
 </div>
 
-![Release Notes](../../../../assets/aria-operations-for-logs-release-notes.svg)
+## Releases
 
-## Version History
+<!-- b1-aol -->
+Facts come from Broadcom's **VMware Aria Operations for Logs 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations-logs/vmware-aria-operations-for-logs-8-18.pdf)). Nothing was run on a real system.
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+```mermaid
+flowchart LR
+    A["8.18"] --> B["8.18.1 ... 8.18.7"] --> C["8.18.8<br/>(Nov 2026)"] --> D["VCF 9.x<br/>VCF Operations"]
+```
 
-| Version | Released | Summary | Notes |
-|---------|----------|---------|-------|
-| 8.18 | 2024-Q3 | Aria Logs 8.18 — structured log query improvements | Not yet verified |
-| 8.16 | 2024-Q1 | Aria Logs 8.16 — increased ingestion throughput | Not yet verified |
-| 8.14 | 2023-Q3 | Aria Logs 8.14 — vRLI rebrand to Aria | Not yet verified |
-| 8.12 | 2023-Q1 | Aria Logs 8.12 — Kubernetes log streaming | Not yet verified |
-| 8.10 | 2022-Q3 | vRLI 8.10 — content pack auto-update | Not yet verified |
+| Release | Date or build | Source |
+|---|---|---|
+| 8.18.8 | 19 November 2026, build 25746026 | [8.18 documentation (PDF)](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations-logs/vmware-aria-operations-for-logs-8-18.pdf) |
+| 8.18.7 | 27 May 2026, build 25423541 | Same PDF |
+| 8.18.6, 8.18.5, 8.18.4, 8.18.3, 8.18.1, 8.18 | Earlier maintenance releases | Same PDF |
 
-## Key Terminology
-
-**Major Version**
-: A release containing significant new features or architectural changes; may require additional planning and testing.
-
-**Patch Release**
-: A targeted fix release that addresses bugs or security issues within a major/minor version.
-
-**EOL (End of Life)**
-: Date after which the vendor no longer provides updates, security patches, or technical support.
-
-**Upgrade Path**
-: The supported sequence of versions a system must traverse to reach a target version (some versions cannot be skipped).
-
-## Upgrade Path
-
-Review the vendor's official upgrade documentation and compatibility matrix before beginning any version change. Validate that all dependent components (OS, drivers, integration plugins) support the target version. Perform upgrades in a staged approach: dev/test environment first, then production. Capture a snapshot or backup immediately prior to the upgrade window. After the upgrade, run post-validation health checks and confirm all services are operating normally.
+Read the release notes for your target version before upgrading. Upgrades must follow the
+[incremental path](operations/install-upgrade.md).

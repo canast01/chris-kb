@@ -1,68 +1,47 @@
 ---
+description: "Aria Operations for Logs known limits: no WAN clustering, Small size for tests only, AD child domains, node removal and FIPS, from Broadcom's 8.18 documentation."
 tags:
   - troubleshooting
   - aria-operations-for-logs
   - vmware
   - known-issues
-description: "Catalog of known Aria Operations for Logs (vRLI) bugs, error codes, and workarounds covering syslog ingestion, agent issues, and cluster problems."
+
 ---
-# VMware Aria Operations for Logs — Known Issues and Error Codes
+# Aria Operations for Logs — Known Issues
 
 <div class="kb-summary">
-Catalog of known Aria Operations for Logs (vRLI) bugs, error codes, and workarounds covering syslog ingestion, agent issues, and cluster problems.
+Known limits of VMware Aria Operations for Logs 8.18 stated in Broadcom's documentation, and where to find each release's known issues.
 
-*Applies to: Aria Operations for Logs 8.x*
+*Applies to: VMware Aria Operations for Logs 8.18 (8.18.8, November 2026)*
 </div>
-![VMware Aria Operations for Logs — Known Issues and Error Codes](../../../../../assets/virtualization-vmware-aria-operations-for-logs-troubleshooti.svg)
-
-
-
-
-
-```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-syslog_ingestion: "Syslog Ingestion" {shape: rectangle}
-agents: "Agents" {shape: rectangle}
-cluster: "Cluster" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> syslog_ingestion: investigate
-symptom -> agents: investigate
-symptom -> cluster: investigate
-syslog_ingestion -> resolution
-agents -> resolution
-cluster -> resolution
-```
 
 ## Before you begin
 
-- Aria Ops for Logs errors appear in `Administration → Cluster Management`.
-- Logs: `/var/log/loginsight/` on each cluster node.
-- Most ingestion issues are syslog format mismatch or port/firewall problems.
+<!-- b1-aol -->
+Facts come from Broadcom's **VMware Aria Operations for Logs 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations-logs/vmware-aria-operations-for-logs-8-18.pdf)). Nothing was run on a real system. The issues earlier versions of this page listed couldn't be traced to Broadcom's documents and have been
+removed.
 
-## Syslog Ingestion
+```mermaid
+flowchart LR
+    L["Limit"] --> G["8.18 guide"]
+    I["Release issues"] --> R["Release notes"]
+```
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| Syslog events not appearing from ESXi hosts | Aria Logs 8.x | ESXi syslog target configured for UDP 514 but vRLI only listening on TCP | Change ESXi syslog to TCP 514, or enable UDP listener in vRLI | N/A |
-| `Events dropped — queue full` under burst load | Aria Logs 8.x | Insufficient worker threads for ingestion spike | Scale out Aria Logs cluster; add worker node | N/A |
-| Windows agent events not appearing | Aria Logs 8.x | CFAPI port 9543 blocked from Windows host to vRLI | Verify TCP 9543 from Windows hosts to vRLI cluster VIP | N/A |
+| Limit | Details |
+|---|---|
+| WAN or geo-clustering | Not supported; all nodes on one Layer 2 network |
+| Small size | For tests and proofs of concept only |
+| AD child domains | Not supported with Active Directory sign-in; use Workspace ONE Access |
+| Removing a worker node | Loses its data; back it up first, and wait 30 minutes after adding nodes |
+| FIPS mode | Can't be turned off once on |
+| Syslog aggregation | Adds connections, not events per second; this product can't act as an aggregator |
 
-## Agents
+## Release Issues
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| Linux agent stops collecting after OS upgrade | Aria Logs 8.x | Agent service not started after kernel update (systemd unit disabled) | Enable agent: `systemctl enable --now liagent` | N/A |
-| Agent shows `Disconnected` in vRLI even though service running | Aria Logs 8.x | Agent config pointing to old vRLI IP/FQDN | Update `/var/lib/loginsight-agent/liagent.ini` with current vRLI VIP | N/A |
+Each maintenance release's notes, in Broadcom's [8.18 documentation](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations-logs/vmware-aria-operations-for-logs-8-18.pdf),
+list its known issues.
 
-## Cluster
-
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| Master node fails election — cluster degraded | Aria Logs 8.x | Cluster internal port 9000 blocked between nodes | Verify TCP 9000 between all vRLI nodes | N/A |
-| Disk usage alarm — events not being archived | Aria Logs 8.x | NFS archive target unreachable | Check NFS mount on vRLI nodes; verify NFS 2049 connectivity to archive server | N/A |
+---
 
 ## See also
 
