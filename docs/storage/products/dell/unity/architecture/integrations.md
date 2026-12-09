@@ -12,8 +12,10 @@ Integrations reference covering Integration Map, VMware Integration, Backup Inte
 *Applies to: Unity XT*
 </div>
 
-!!! danger "Don't rely on the Unity commands on this page"
-    Some of the commands use paths that **aren't in Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19, September 2026)**. Other versions weren't checked. Even when a path is in the guide, the options and sample output here may be wrong. If a health check or script ignores an error, a problem can look healthy. **Don't copy commands or scripts from this page.** Use Unisphere or Dell's guide for your version.
+!!! warning "Only the Unity commands on this page were checked"
+    The `uemcli` commands were checked against Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19,
+    September 2026). The rest of this page, including sample output, version numbers and other vendors' steps,
+    hasn't been checked yet. Check those details in Dell's documentation for your version.
 
 ![Unity — Integrations](../../../../../assets/storage-dell-unity-architecture-integrations.svg)
 
@@ -66,7 +68,7 @@ Unity supports LDAP/AD integration for two distinct purposes:
 | Integration | Purpose | Configuration |
 |---|---|---|
 | Unisphere AD authentication | Admin users log in to Unisphere with AD credentials | Unisphere: **Settings > Access > Directory Services** |
-| NAS server AD domain join | CIFS/SMB shares use AD for share permissions and Kerberos auth | `uemcli /net/nas/ad join` per NAS server |
+| NAS server AD domain join | CIFS/SMB shares use AD for share permissions and Kerberos auth | Per NAS server: `/net/nas/cifs create ... -domain <domain> -username <user> -passwdSecure` (a change; plan it with the AD team) |
 
 For CIFS/SMB, each NAS server must be independently joined to the AD domain with a machine account in the appropriate OU. Ensure the NAS server's DNS is configured to resolve the domain controllers.
 

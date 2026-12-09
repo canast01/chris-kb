@@ -7402,7 +7402,16 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
     the shared SRDF safety steps. The query check was tested with a fake symrdf.
     **Nothing was run on real arrays.** Follow-up: link ports and limits, encryption and
     roles (need other Dell guides), TimeFinder steps (with powermax), and Metro.
-- [ ] storage/products/dell/unity
+- [x] storage/products/dell/unity
+  - B1 (2026-12-09): replaced 12 pages and fixed lines on 5 more, using Dell's Unity
+    Unisphere CLI User Guide 5.5.5 (Rev. A19), the OE matrix (KB 000020641) and release
+    notes (the user's PDFs; Dell pages were NOT fetched). Worst problems: invented object
+    paths (/stor/config/lun, /prac/alert, /env/health ...), -lunHosts (replaces the whole
+    host list; use -addHosts), D@RE described as per-pool SEDs, CHAP called encryption,
+    a "Viewer" role, -filter used to pick rows, invented sample output, error codes and
+    SLA times. Removed 27 empty or wrong diagrams; added a Check 73 rule.
+    **Nothing was run on real arrays.** Follow-up: 371 empty "0 steps" procedure
+    diagrams on other products; ports and Unisphere menu paths not checked.
 - [ ] storage/products/dell/vplex
 - [ ] storage/products/netapp/insightiq
 - [x] storage/products/netapp/keystone

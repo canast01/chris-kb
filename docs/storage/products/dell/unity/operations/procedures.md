@@ -2,830 +2,259 @@
 tags:
   - dell
   - operations
-description: "Procedures reference covering Change Readiness, Maintenance Window, Post-Change Validation, LUN Management, NAS Server Management."
+description: "Unity XT change procedures with documented uemcli syntax: readiness checks, LUNs and host access, snapshots and schedules, NAS servers, file systems, NFS shares and pool expansion."
 ---
 # Unity — Procedures
 
 <div class="kb-summary">
-Procedures reference covering Change Readiness, Maintenance Window, Post-Change Validation, LUN Management, NAS Server Management.
+Unity XT change procedures with commands from Dell's Unisphere CLI guide: readiness checks, creating LUNs and giving hosts access, expanding LUNs, snapshots and snapshot schedules, NAS servers, interfaces, file systems and NFS shares, and expanding a pool.
 
 *Applies to: Unity XT*
 </div>
 
-!!! danger "Don't rely on the Unity commands on this page"
-    Some of the commands use paths that **aren't in Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19, September 2026)**. Other versions weren't checked. Even when a path is in the guide, the options and sample output here may be wrong. If a health check or script ignores an error, a problem can look healthy. **Don't copy commands or scripts from this page.** Use Unisphere or Dell's guide for your version.
-
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+Command syntax comes from Dell's **Unity Unisphere CLI User Guide** (version 5.5.5, Rev. A19, September 2026). The
+order of steps and the safety checks are general advice. Nothing here was run on a real array. **Check each command
+against the guide for your OE version, or with `<object> <action> -help`, before you use it.**
 
----
+- **Access:** an account with the **Storage Administrator** role for storage changes
+- **Connection:** replace `<switches>` with your approved connection options, **including `-d <array>`**. See
+  [CLI Reference](cli-reference.md#connect-safely). Never type a password in the command
+- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first,
+  and use an approved change window if it could interrupt service or change data or settings. This is a general safety
+  rule
+- **Logging:** save each command and its output in the change record
+
+!!! danger "Deleting storage isn't covered here"
+    This page has no commands that delete LUNs, file systems, shares, snapshots or NAS servers, or that remove host
+    access. Those need their own approved plan, a confirmed backup, and the owner's sign-off.
 
 ## Change Readiness
 
-Verify these items before performing any change on the Unity array — pool expansions, LUN provisioning, replication configuration changes, or firmware upgrades.
+Run these read-only checks before any change and save the output:
 
-- [ ] System health in Unisphere loads and shows OK **before** the change (a blank result isn't a pass)
-- [ ] Both SPs are Active: `uemcli /env/sp show` — do not proceed with a firmware upgrade or disruptive change with only one SP active
-- [ ] Pool capacity headroom confirmed: `uemcli /stor/pool show -detail` — ensure the pool targeted by the change has at least 20% free capacity
-- [ ] Replication session state confirmed: `uemcli /rep/session show` — note the current state for all sessions; confirm no session is in a degraded state before starting
-- [ ] Snapshot reserve checked: `uemcli /stor/snap show` — confirm snapshot consumption is not crowding pool capacity
-- [ ] No active alerts that relate to the component being changed: `uemcli /sys/alert show`
-- [ ] Notify host owners if the change involves a LUN or NAS server they use; coordinate I/O quiesce if needed
-- [ ] Confirm the Unisphere System Health Check has been run: `uemcli /sys/general healthcheck`
+```text
+uemcli <switches> /sys/general show -detail          # Health state OK (5)
+uemcli <switches> /sys/general healthcheck           # Dell's full system health check
+uemcli <switches> /env/sp show                       # spa and spb: Mode = Normal, OK (5)
+uemcli <switches> /stor/config/pool show -detail     # target pool: OK (5), Remaining space, not rebalancing
+uemcli <switches> /prot/rep/session show             # record every session's state
+uemcli <switches> /event/alert/hist show -severity warning
+```
+
+Dell's guide says a system health check **must** pass before a software upgrade, and the upgrade fails if any component
+is degraded.
 
 | Item | Status | Notes |
 |---|---|---|
-| No pre-existing health faults | | |
-| SP A and SP B both Active | | |
-| Pool capacity headroom ≥ 20% | | |
-| Replication sessions Active | | |
-| No unacknowledged critical alerts | | |
+| Health state OK (5); health check passed | | |
+| spa and spb: Mode = Normal, OK (5) | | |
+| Target pool OK, with enough space after the change | | |
+| Replication sessions recorded and healthy | | |
+| No unexplained critical or error alerts | | |
+| Host and data owners told | | |
 
 ## Maintenance Window
 
 !!! danger "A blank result isn't a pass"
-    The old steps used a health command whose path isn't in Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19, September 2026). Other versions weren't checked. They treated no output as healthy, so a failed command could look like a pass. **Don't use saved copies, especially before an upgrade or a storage processor restart.** If you've already relied on this check, check the system in Unisphere and contact Dell support about any errors. The steps below are general safety guidance, not a Dell procedure.
+    If a check fails, returns an error or shows nothing, stop and look in Unisphere. Don't treat it as healthy.
 
 1. Agree on the change window and a way to go back with the host, app and data owners. Read Dell's guide and release notes for your exact version.
-2. In Unisphere, check system health, alerts, both storage processors, pools, disks and replication. **Every check must load and look healthy.** If any of them fails, is blank or shows an error, stop and contact Dell support.
+2. Run the readiness checks above. **Every check must work and look healthy.** If any of them fails, is blank or shows an error, stop and contact Dell support.
 3. Check that every host can reach its storage through **both** storage processors.
-4. Make sure there's a tested backup on a **separate** system. A snapshot on the same Unity isn't a backup. If you also need a snapshot, create it in Unisphere.
+4. Make sure there's a tested backup on a **separate** system. A snapshot on the same Unity isn't a backup.
 5. Record the state of every replication session. Don't pause or resume any unless Dell's guide and the approved plan say to.
 6. Follow the approved plan and Dell's guide. If anything unexpected happens, **stop, and don't restart anything**. Contact Dell support.
 7. Use the checks below. If you can't confirm one, get help before you close the window.
 
 ## Post-Change Validation
 
-Do these checks in Unisphere. If a page doesn't load or a result is blank, **that isn't a pass**.
-
-- [ ] System health shows OK, with no new alerts
-- [ ] Both storage processors are healthy
-- [ ] Pools and disks are healthy, with enough free space
+- [ ] `/sys/general show -detail` shows OK (5), with no new alerts
+- [ ] Both storage processors are `Mode = Normal` and OK (5)
+- [ ] Pools and drives are OK (5), with enough free space
 - [ ] Every replication session is healthy. If one is paused or has an error, **don't resume it yet**. Find the cause and check which copy is correct, or contact Dell support
-- [ ] After an upgrade, the software version is correct
+- [ ] After an upgrade, `/sys/soft/ver show` shows the right version
 - [ ] Every host can reach its storage through **both** storage processors
 - [ ] The app and data owners have checked their systems
 
-## LUN Management
+## LUNs: List and Inspect
 
-LUN lifecycle management on Dell Unity — create, map, expand, and manage snapshots.
-
-!!! warning "Diagram removed: don't use old copies"
-    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
-
-### LUN Overview
-
-![LUN Overview](../../../../../assets/unity-proc-lun-overview.svg)
-
-```bash
-# List all LUNs
-uemcli -d <ip> -u admin /stor/config/lun show
-uemcli -d <ip> -u admin /stor/config/lun show -detail
-
-# View a specific LUN
-uemcli -d <ip> -u admin /stor/config/lun -id <lun_id> show -detail
+```text
+uemcli <switches> /stor/prov/luns/lun show
+uemcli <switches> /stor/prov/luns/lun -id <lun_id> show -detail
+uemcli <switches> /remote/host show                          # host IDs for host access
+uemcli <switches> /remote/host/hlu -host <host_id> show      # LUNs a host can already see
 ```
 
-
-```text title="Expected output"
-LUN ID    Name                    Size        Pool          Type      Status
-0         prod_db_lun_01          500.0 GB    pool_ssd_01   Thick     OK
-1         backup_lun_02           2.0 TB      pool_sas_01   Thin      OK
-2         vmware_datastore_03     1.5 TB      pool_ssd_01   Thick     OK
-3         archive_lun_04          5.0 TB      pool_sas_02   Thin      OK
-4         test_lun_05             250.0 GB    pool_ssd_02   Thick     OK
-
-LUN ID: 0
-Name: prod_db_lun_01
-Size: 500.0 GB
-Pool: pool_ssd_01
-Type: Thick
-Status: OK
-Thin Enabled: No
-Snapshots: 2
-Replication: Enabled
-
-LUN ID: 0
-Name: prod_db_lun_01
-Size: 500.0 GB
-Pool: pool_ssd_01
-Type: Thick
-Status: OK
-Thin Enabled: No
-Snapshots: 2
-Replication: Enabled
-Last Modified: 2024-01-15 14:32:18
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: The system cannot be reached at <ip>` | Verify the storage array IP address is correct and reachable with `ping <ip>`. |
-    | `Error: Authentication failed for user 'admin'` | Confirm the admin credentials are correct and the user account is not locked; reset the password if needed. |
-    | `Error: LUN ID <lun_id> not found` | List all available LUNs with `uemcli -d <ip> -u admin /stor/config/lun show` to verify the correct LUN ID exists. |
-### Create a LUN
-
-![Create a LUN](../../../../../assets/unity-proc-create-a-lun.svg)
-
-```bash
-# Create a basic thin LUN in a pool
-uemcli -d <ip> -u admin /stor/config/lun create \
-    -name <lun_name> \
-    -pool <pool_id> \
-    -size 500G
-
-# Create with a description
-uemcli -d <ip> -u admin /stor/config/lun create \
-    -name db-prod-01 \
-    -pool pool_1 \
-    -size 1T \
-    -descr "Production database LUN"
-
-# Create with a host access directly
-uemcli -d <ip> -u admin /stor/config/lun create \
-    -name app-lun-01 \
-    -pool pool_1 \
-    -size 200G \
-    -host <host_id> \
-    -accessMask nohostaccess   # assign access separately
-```
-
-
-```text title="Expected output"
-Create LUN: db-prod-01
-LUN ID: lun_1
-LUN Name: db-prod-01
-Pool: pool_1
-Size: 1099511627776 bytes (1.0 TB)
-Thin Provisioned: Yes
-Description: Production database LUN
-State: Ready
-Created: 2024-01-15 14:32:18
-
-Create LUN: app-lun-01
-LUN ID: lun_2
-LUN Name: app-lun-01
-Pool: pool_1
-Size: 214748364800 bytes (200.0 GB)
-Thin Provisioned: Yes
-State: Ready
-Created: 2024-01-15 14:32:45
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Pool pool_1 not found or is offline` | Verify the pool ID exists and is healthy using `uemcli -d <ip> -u admin /stor/config/pool show`. |
-    | `Error: Insufficient space in pool pool_1 (available: 450G, requested: 1T)` | Reduce the LUN size or add capacity to the pool before retrying the create command. |
-    | `Error: Authentication failed for user admin` | Ensure the Unity array IP is correct and admin credentials are valid, or use `-p` flag to prompt for password interactively. |
-### Modify and Expand
-
-![Modify and Expand](../../../../../assets/unity-proc-modify-and-expand.svg)
-
-```bash
-# Expand LUN size (can only increase)
-uemcli -d <ip> -u admin /stor/config/lun -id <lun_id> set -size 2T
-
-# Rename a LUN
-uemcli -d <ip> -u admin /stor/config/lun -id <lun_id> set -name <new_name>
-
-# Change description
-uemcli -d <ip> -u admin /stor/config/lun -id <lun_id> set -descr "Updated description"
-```
-
-
-```text title="Expected output"
-You are not authenticated. Please login first.
-Login successful.
-LUN 123 size expanded from 1.0 TB to 2.0 TB successfully.
-LUN 123 renamed from 'prod_data_01' to 'prod_data_02' successfully.
-LUN 123 description updated to 'Updated description' successfully.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `You are not authenticated. Please login first.` | Add `-u admin -p <password>` or configure credentials in `~/.uemcli/credentials` before running the command. |
-    | `LUN size can only be increased, not decreased.` | Specify a new size larger than the current size; shrinking LUNs is not supported. |
-    | `LUN <lun_id> not found.` | Verify the LUN ID exists by running `uemcli -d <ip> -u admin /stor/config/lun list` and use the correct ID from the output. |
-### Host Access (LUN Mapping)
-
-![Host Access (LUN Mapping)](../../../../../assets/unity-proc-host-access-lun-mapping.svg)
-
-
-!!! danger "Storage delete and access removal commands removed"
-    They could destroy data or cut off users. According to Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19, September 2026), once a file system is deleted, its files **can't be restored from snapshots**. For any other storage, don't assume that snapshots will let you recover it. **Don't remove access, disconnect users or delete snapshots just so that a delete works.** Check the exact item with a second person and find out what uses it. Protect the data and test a restore, then get approval. Use Unisphere or Dell's guide for your version, or contact Dell support. The safety advice is general guidance, not a Dell procedure.
-
-### LUN Snapshots
-
-![LUN Snapshots](../../../../../assets/unity-proc-lun-snapshots.svg)
-
-
-!!! danger "Snapshot restore, detach and delete commands removed"
-    According to Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19, September 2026), a restore **replaces everything** in the storage resource. Unity automatically saves a snapshot of its current state first. `-backupName` only sets that snapshot's name. `-backupSnap` isn't a listed option, and there's no listed way to skip the snapshot. Don't delete snapshots or backups to make room for it. All hosts must finish reading and writing first. For a LUN, any attached snapshot must be detached and connected hosts disconnected, so plan this with their owners. Detaching a snapshot cuts off hosts that are using it. **A deleted snapshot can't be used for recovery.** Don't remove anything that depends on a snapshot, force a delete, or delete snapshots in bulk. Check the exact item with a second person and find out what uses it. Protect the data and test a restore, then get approval. Use Unisphere or Dell's guide for your version, or contact Dell support. The safety advice is general guidance, not a Dell procedure.
-
-### Delete a LUN
-
-![Delete a LUN](../../../../../assets/unity-proc-delete-a-lun.svg)
-
-
-!!! danger "Storage delete and access removal commands removed"
-    They could destroy data or cut off users. According to Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19, September 2026), once a file system is deleted, its files **can't be restored from snapshots**. For any other storage, don't assume that snapshots will let you recover it. **Don't remove access, disconnect users or delete snapshots just so that a delete works.** Check the exact item with a second person and find out what uses it. Protect the data and test a restore, then get approval. Use Unisphere or Dell's guide for your version, or contact Dell support. The safety advice is general guidance, not a Dell procedure.
-
-!!! danger "Snapshot restore, detach and delete commands removed"
-    According to Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19, September 2026), a restore **replaces everything** in the storage resource. Unity automatically saves a snapshot of its current state first. `-backupName` only sets that snapshot's name. `-backupSnap` isn't a listed option, and there's no listed way to skip the snapshot. Don't delete snapshots or backups to make room for it. All hosts must finish reading and writing first. For a LUN, any attached snapshot must be detached and connected hosts disconnected, so plan this with their owners. Detaching a snapshot cuts off hosts that are using it. **A deleted snapshot can't be used for recovery.** Don't remove anything that depends on a snapshot, force a delete, or delete snapshots in bulk. Check the exact item with a second person and find out what uses it. Protect the data and test a restore, then get approval. Use Unisphere or Dell's guide for your version, or contact Dell support. The safety advice is general guidance, not a Dell procedure.
-
-### Host-Side Validation (After Mapping)
-
-![Host-Side Validation (After Mapping)](../../../../../assets/unity-proc-host-side-validation-after-mapping.svg)
-
-```bash
-# Linux — rescan and discover new LUN
-rescan-scsi-bus.sh
-multipath -ll
-
-# Windows — rescan disks
-Get-Disk | Where-Object OperationalStatus -eq "Offline"
-Set-Disk -Number <n> -IsOffline $false
-Initialize-Disk -Number <n>
-New-Partition -DiskNumber <n> -UseMaximumSize -AssignDriveLetter
-Format-Volume -DriveLetter <X> -FileSystem NTFS
-```
-
-
-```text title="Expected output"
-# Linux — rescan and scsi-bus.sh output
-Scanning for new SCSI devices...
-Scanning host 0 for SCSI target IDs 0:0:0:0 to 0:0:31:0 ...
- Scanning for device 0 2 0 0 ...
-NEW: Host: scsi4 Channel: 00 Id: 00 Lun: 00
-  Vendor: DELL     Model: Unity 450F       Rev: 5.1.0
-  Type:   Direct-Access                    ANSI  SCSI revision: 05
-Attached scsi generic sg3 at lun 0, /dev/sdc
-
-mpatha (360060e80057900000057900000b0001) dm-0 DELL,UNITY 450F
-size=500G features='1 queue_if_no_path' hwhandler='1 alua' wp=rw
-|-+- policy='service-time 0' prio=50 status=active
-| `- 2:0:0:0 sdc 8:32 active ready running
-`-+- policy='service-time 0' prio=10 status=enabled
-  `- 3:0:0:0 sdd 8:48 active ready running
-
-# Windows — PowerShell output
-Number IsOffline HealthStatus OperationalStatus FriendlyName
------- ---------- ------------ ------------------- ----------------
-     2 True       Healthy      Offline            DELL Unity 450F LUN 1
-
-Confirm
-Are you sure you want to perform this action?
-Performing the operation "Set disk offline status" on target "Disk 2".
-[Y] Yes  [A] Yes to All  [N] No  [L] No to All  [?] Help (default is "Y"): Y
-
-Number IsOffline HealthStatus OperationalStatus FriendlyName
------- ---------- ------------ ------------------- ----------------
-     2 False      Healthy      Online            DELL Unity 450F LUN 1
-
-DiskNumber : 2
-PartitionStyle : RAW
-OperationalStatus : Online
-
-DriveLetter : X
-FileSystem : NTFS
-DriveType : Fixed
-HealthStatus : Healthy
-SizeRemaining : 499.9 GB
-Size : 500 GB
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `rescan-scsi-bus.sh: command not found` | Install sg3-utils package with `apt-get install sg3-utils` or `yum install sg3-utils`. |
-    | `Get-Disk : No matching SCSI disks were found` | Verify the LUN is presented to the Windows host and visible in Disk Management; check Dell Unity array for export/masking configuration. |
-    | `Initialize-Disk : Access Denied` | Run PowerShell as Administrator or use `sudo` equivalent for the session. |
-## NAS Server Management
-
-NAS server lifecycle management — create, configure, and troubleshoot NAS servers on Dell Unity.
-
-### Overview
-
-![Overview](../../../../../assets/unity-proc-overview.svg)
-
-A NAS server on Dell Unity is a logical entity that owns file interfaces (network ports), AD/LDAP authentication configuration, and NFS/SMB protocol settings. Each NAS server runs on one storage processor and can fail over to the peer SP.
-
-![Overview](../../../../../assets/storage-dell-unity-operations-procedures-mermaid-svg.svg)
-
-### List and Inspect
-
-![List and Inspect](../../../../../assets/unity-proc-list-and-inspect.svg)
-
-```bash
-# List all NAS servers
-uemcli -d <ip> -u admin /nas/server show
-uemcli -d <ip> -u admin /nas/server show -detail
-
-# View a specific NAS server
-uemcli -d <ip> -u admin /nas/server -id <nas_id> show -detail
-```
-
-
-```text title="Expected output"
-ID                          | Name              | SP                | Health State
-----------------------------|-------------------|-------------------|---------------
-nas_1                       | NAS_Server_01     | spa               | OK
-nas_2                       | NAS_Server_02     | spb               | OK
-nas_3                       | NAS_Server_03     | spa               | OK
-nas_4                       | NAS_Server_04     | spb               | Degraded
-nas_5                       | NAS_Server_05     | spa               | OK
-
-ID                          | Name              | SP                | Health State   | Protocols      | Interfaces
-----------------------------|-------------------|-------------------|----------------|----------------|------------------
-nas_1                       | NAS_Server_01     | spa               | OK             | NFS,CIFS       | eth0,eth1
-nas_2                       | NAS_Server_02     | spb               | OK             | NFS,CIFS       | eth0,eth1
-nas_3                       | NAS_Server_03     | spa               | OK             | NFS            | eth0
-nas_4                       | NAS_Server_04     | spb               | Degraded       | CIFS           | eth0
-nas_5                       | NAS_Server_05     | spa               | OK             | NFS,CIFS,FTP   | eth0,eth1,eth2
-
-ID                          | Name              | SP                | Health State   | Protocols      | Interfaces
-nas_2                       | NAS_Server_02     | spb               | OK             | NFS,CIFS       | eth0,eth1
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Connection refused (111)` | Verify the Unity array IP address is correct and reachable with `ping <ip>`, and ensure the management interface is accessible. |
-    | `Error: Authentication failed for user 'admin'` | Confirm the admin credentials are correct and the user account has not been locked; reset the password via the Unisphere GUI if needed. |
-    | `Error: Invalid NAS server ID '<nas_id>'` | List all available NAS server IDs using the first command without the `-id` parameter to find the correct identifier. |
-### Create a NAS Server
-
-![Create a NAS Server](../../../../../assets/unity-proc-create-a-nas-server.svg)
-
-```bash
-# Create NAS server on a specific SP
-uemcli -d <ip> -u admin /nas/server create \
-    -name <nas_name> \
-    -sp <spa_or_spb> \
-    -pool <pool_id>
-
-# Enable both NFS and SMB protocols
-uemcli -d <ip> -u admin /nas/server -id <nas_id> set \
-    -fileInterface <if_id>
-```
-
-
-```text title="Expected output"
-Creating NAS server...
-NAS server created successfully.
-ID: nas_1
-Name: nas-prod-01
-SP: SPA
-Pool: pool_2
-Status: Ready
-
-Setting file interface...
-File interface configured successfully.
-Interface ID: if_0
-NFS: Enabled
-SMB: Enabled
-NAS Server ID: nas_1
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Invalid pool ID <pool_id>` | Verify the pool exists and is available by running `uemcli -d <ip> -u admin /pool list`. |
-    | `Error: SP <spa_or_spb> not found or not operational` | Confirm the Storage Processor is online and use the correct identifier (SPA or SPB) with `uemcli -d <ip> -u admin /sp list`. |
-    | `Error: NAS server <nas_id> not found` | Ensure the NAS server was created successfully in the first command before attempting to configure its file interface. |
-### AD / LDAP Authentication
-
-![AD / LDAP Authentication](../../../../../assets/unity-proc-ad-ldap-authentication.svg)
-
-```bash
-# Join NAS server to Active Directory
-uemcli -d <ip> -u admin /nas/ad create \
-    -server <nas_id> \
-    -domain corp.local \
-    -username <ad_admin_user> \
-    -passwd <password> \
-    -organizationalUnit "OU=Servers,DC=corp,DC=local"
-
-# List AD configurations
-uemcli -d <ip> -u admin /nas/ad show
-
-# LDAP configuration (for NFS UID/GID mapping)
-uemcli -d <ip> -u admin /nas/ldap show
-```
-
-
-```text title="Expected output"
-The Active Directory join operation is in progress...
-Active Directory join completed successfully.
-Server nas-01 joined to domain corp.local
-Organizational Unit: OU=Servers,DC=corp,DC=local
-Join timestamp: 2024-01-15 14:32:18 UTC
-
-Active Directory Configurations:
-ID          Domain          Status      Server
-ad_1        corp.local      Joined      nas-01
-ad_2        corp.local      Joined      nas-02
-
-LDAP Configurations:
-ID          Server          Status      Protocol
-ldap_1      nas-01          Enabled     LDAP
-ldap_2      nas-02          Enabled     LDAP+SSL
-...
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: The specified organizational unit does not exist` | Verify the OU path exists in Active Directory using `dsquery ou -name "Servers"` on a domain controller. |
-    | `Error: Authentication failed for user <ad_admin_user>` | Confirm the AD admin credentials are correct and the account has sufficient permissions to join computers to the domain. |
-    | `Error: Unable to resolve domain corp.local` | Ensure the NAS server can reach the domain controller by checking DNS resolution with `nslookup corp.local` from the NAS management interface. |
-### File Interfaces (Network)
-
-![File Interfaces (Network)](../../../../../assets/unity-proc-file-interfaces-network.svg)
-
-```bash
-# List file interfaces (IPs on the NAS server)
-uemcli -d <ip> -u admin /net/nas/if show
-uemcli -d <ip> -u admin /net/nas/if show -detail
-
-# Create a file interface (IP for NFS/SMB access)
-uemcli -d <ip> -u admin /net/nas/if create \
-    -server <nas_id> \
-    -port <sp_port_id> \
-    -addr <ip_address> \
-    -netmask <mask> \
-    -gateway <gateway>
-```
-
-
-```text title="Expected output"
-# List file interfaces (IPs on the NAS server)
-ID          IP Address      Netmask         Gateway         Server  Port    Role
-if_1        192.168.1.100   255.255.255.0   192.168.1.1     nas_1   sp_a    Primary
-if_2        192.168.1.101   255.255.255.0   192.168.1.1     nas_1   sp_b    Secondary
-if_3        10.20.30.50     255.255.255.0   10.20.30.1      nas_2   sp_a    Primary
-if_4        10.20.30.51     255.255.255.0   10.20.30.1      nas_2   sp_b    Secondary
-
-ID          IP Address      Netmask         Gateway         Server  Port    Role        MTU     DNS1            DNS2
-if_1        192.168.1.100   255.255.255.0   192.168.1.1     nas_1   sp_a    Primary     1500    8.8.8.8         8.8.4.4
-if_2        192.168.1.101   255.255.255.0   192.168.1.1     nas_1   sp_b    Secondary   1500    8.8.8.8         8.8.4.4
-if_3        10.20.30.50     255.255.255.0   10.20.30.1      nas_2   sp_a    Primary     1500    8.8.8.8         8.8.4.4
-if_4        10.20.30.51     255.255.255.0   10.20.30.1      nas_2   sp_b    Secondary   1500    8.8.8.8         8.8.4.4
-
-# Create a file interface (IP for NFS/SMB access)
-The specified NAS server object nas_3 does not exist.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `The specified NAS server object <nas_id> does not exist.` | Verify the NAS server ID exists by running `uemcli -d <ip> -u admin /net/nas show` and use a valid server identifier. |
-    | `The specified port <sp_port_id> is not available or already in use.` | Check available ports with `uemcli -d <ip> -u admin /net/nas/if show` and select an unused port on the target storage processor. |
-    | `Invalid IP address <ip_address> or netmask <mask> format.` | Ensure the IP address and netmask are in valid dotted-decimal notation (e.g., 192.168.1.100 and 255.255.255.0). |
-### File Systems (on the NAS Server)
-
-![File Systems (on the NAS Server)](../../../../../assets/unity-proc-file-systems-on-the-nas-server.svg)
-
-```bash
-# List file systems
-uemcli -d <ip> -u admin /stor/config/fs show
-uemcli -d <ip> -u admin /stor/config/fs show -detail
-
-# Create a file system
-uemcli -d <ip> -u admin /stor/config/fs create \
-    -name <fs_name> \
-    -nasServer <nas_id> \
-    -pool <pool_id> \
-    -size 5T \
-    -supportedProtocols Mixed   # NFS + SMB
-
-# Create NFS share on a file system
-uemcli -d <ip> -u admin /prot/nfs create \
-    -server <nas_id> \
-    -path / \
-    -fs <fs_id>
-
-# Create SMB share on a file system
-uemcli -d <ip> -u admin /prot/smb create \
-    -name <share_name> \
-    -server <nas_id> \
-    -path / \
-    -fs <fs_id>
-```
-
-
-```text title="Expected output"
-ID    Name              SizeTotal  SizeFree   Pool              NasServer  Protocol
-fs_1  data_vol_01       5.0TB      4.8TB      pool_sas_01       nas_1      Mixed
-fs_2  backup_share      2.0TB      1.2TB      pool_sas_02       nas_2      NFS
-fs_3  archive_nfs       10.0TB     9.5TB      pool_nl_sas_01    nas_1      NFS
-fs_4  user_home         3.0TB      2.1TB      pool_sas_01       nas_3      Mixed
-
-File System "data_vol_01" created successfully.
-ID: fs_5
-Name: data_vol_01
-Size: 5.0TB
-NAS Server: nas_1
-Pool: pool_sas_01
-Supported Protocols: NFS, SMB
-State: Ready
-
-NFS share created successfully on fs_5
-Server: nas_1
-Path: /
-Export Name: fs_5
-
-SMB share "user_share" created successfully on fs_5
-Server: nas_1
-Path: /
-Share Name: user_share
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Invalid pool ID 'pool_invalid'. Available pools: pool_sas_01, pool_sas_02, pool_nl_sas_01` | Verify the pool ID exists by running `uemcli -d <ip> -u admin /stor/config/pool show` and use a valid pool name. |
-    | `Error: NAS Server 'nas_99' not found or not responding` | Confirm the NAS server ID is correct and the server is online using `uemcli -d <ip> -u admin /net/nas show`. |
-    | `Error: File system size 5T exceeds available pool capacity` | Check available pool space with `uemcli -d <ip> -u admin /stor/config/pool show -detail` and request a smaller size or use a different pool. |
-### Failover / SP Rebalance
-
-![Failover / SP Rebalance](../../../../../assets/unity-proc-failover-sp-rebalance.svg)
-
-```bash
-# Move NAS server to the other SP (planned rebalance)
-uemcli -d <ip> -u admin /nas/server -id <nas_id> set -sp <spb>
-
-# Check SP ownership after failover
-uemcli -d <ip> -u admin /nas/server show | grep -E "Name|SP"
-```
-
-
-```text title="Expected output"
-The operation completed successfully.
-Name: nas_server_01
-SP: SP B
-Name: nas_server_02
-SP: SP A
-Name: nas_server_03
-SP: SP B
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error Code: 0x7d000001 - The NAS server is not in the expected state for this operation` | Ensure the NAS server is in a healthy state and not currently processing other operations by running `uemcli -d <ip> -u admin /nas/server show -id <nas_id>` first. |
-    | `Error Code: 0x7d000009 - SP B is not available or does not have sufficient resources` | Verify SP B is online and has adequate capacity by checking `uemcli -d <ip> -u admin /spa show` and `uemcli -d <ip> -u admin /spb show`. |
-### Troubleshooting
-
-![Troubleshooting](../../../../../assets/unity-proc-troubleshooting.svg)
-
-```bash
-# Check NAS server health
-uemcli -d <ip> -u admin /nas/server -id <nas_id> show -detail | grep -E "Health|State"
-
-# Check file interface status
-uemcli -d <ip> -u admin /net/nas/if show | grep -E "Health|Addr"
-
-# Active NFS sessions
-uemcli -d <ip> -u admin /prot/nfs/session show
-
-# Active SMB sessions
-uemcli -d <ip> -u admin /prot/smb/session show
-```
-
-
-```text title="Expected output"
-Health: OK
-State: Active
-Health: OK
-Addr: 192.168.1.50
-Health: OK
-Addr: 192.168.1.51
-
-ID    Client_IP        Protocol  User           Connected_Since
-1     10.20.30.45      NFSv3     root           2024-01-15 09:23:14
-2     10.20.30.46      NFSv4     datauser       2024-01-15 10:15:22
-3     10.20.30.47      NFSv3     backup_svc     2024-01-15 08:45:09
-
-ID    Client_IP        User              Domain         Connected_Since
-101   172.16.5.120     jsmith            CORP           2024-01-15 09:18:45
-102   172.16.5.121     mchen             CORP           2024-01-15 10:02:33
-103   172.16.5.122     svc_account       CORP           2024-01-15 07:30:12
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Connection refused (10.0.0.1:443)` | Verify the NAS IP address is correct and the management interface is reachable with `ping <ip>`. |
-    | `Error: Invalid credentials for user 'admin'` | Confirm the admin password is correct and hasn't expired; reset credentials in the Unity web UI if needed. |
-    | `Error: NAS server <nas_id> not found` | Replace `<nas_id>` with a valid server ID from `uemcli -d <ip> -u admin /nas/server show`. |
 ## Create a LUN
 
-Use this procedure to provision a new block LUN on Dell Unity. Confirm pool capacity headroom is at least 20% before starting.
+How a LUN reaches a host (from Dell's Unisphere CLI guide):
+
+```mermaid
+flowchart LR
+    A["Pool"] -->|"/stor/prov/luns/lun create"| B["LUN"]
+    B -->|"-lunHosts at create, or -addHosts later"| C["Host access"]
+    C -->|"rescan on the host"| D["Host sees the LUN"]
+```
+
+Example from Dell's guide (shape only; use your own names and values):
+
+```text
+uemcli <switches> /stor/prov/luns/lun create -name "<lun_name>" -descr "<description>" \
+    -pool <pool_id> -size <size> -thin yes
+```
+
+- `-size` takes a number with a unit, such as `100M`, `500G` or `2.4T`. Units are case-sensitive (`K`, `M`, `G`, `T`, `P`)
+- To give hosts access when you create it, add `-lunHosts <host_id>[,<host_id>...]`
+- Other options in Dell's guide include `-spOwner`, `-sched` (a snapshot schedule), `-dataReduction` and `-ioLimit`
+- Check the result with `/stor/prov/luns/lun -id <lun_id> show -detail`
+
+## Give Another Host Access to an Existing LUN
+
+```text
+uemcli <switches> /stor/prov/luns/lun -id <lun_id> set -addHosts <host_id>
+```
+
+!!! danger "Use `-addHosts`, not `-lunHosts`, on an existing LUN"
+    Dell's guide says `-lunHosts` **must list every host that should keep access**. A host you leave out of the list
+    loses access to the LUN. `-addHosts` adds hosts without changing the others. Removing access (`-removeHosts`)
+    is a separate change that needs the LUN owner's approval.
+
+Only give a LUN to more than one host if those hosts are a cluster that is built to share it.
+
+## Expand a LUN
+
+```text
+uemcli <switches> /stor/prov/luns/lun -id <lun_id> set -size <new_larger_size>
+```
+
+Check the pool has the space first, and only make a LUN larger. Then grow the partition and file system on the host,
+following the host's own procedure.
+
+## Take a Snapshot
+
+```text
+uemcli <switches> /prot/snap create -source <lun_or_fs_id> -name <snap_name> -keepFor 7d
+```
+
+`-keepFor` takes hours or days, such as `10h` or `7d`. A snapshot on the same array **isn't a backup**: it's lost if the
+pool or array is lost. Snapshots also use pool space.
+
+## Host-Side Checks After Giving Access
+
+These only show information:
 
 ```bash
-# Step 1 — Create the LUN
-uemcli /stor/prov/luns/lun create \
-    -name <name> \
-    -pool <pool-id> \
-    -size <size>G
-
-# Step 2 — Verify the LUN was created
-uemcli /stor/prov/luns/lun show
+# Linux
+rescan-scsi-bus.sh          # from sg3_utils: looks for new devices
+multipath -ll               # the new LUN should have paths through both SPs
 ```
 
-
-```text title="Expected output"
-The operation completed successfully.
-LUN ID: lun_1
-LUN Name: prod_db_lun_01
-Pool ID: pool_2
-Size: 500 GB
-State: Ready
-Health: OK
-
-LUN ID          LUN Name              Pool ID    Size      State    Health
-lun_1           prod_db_lun_01        pool_2     500 GB    Ready    OK
-lun_2           backup_lun_02         pool_1     250 GB    Ready    OK
-lun_3           archive_lun_03        pool_3     1 TB      Ready    OK
-lun_4           test_lun_04           pool_2     100 GB    Ready    OK
-...
+```powershell
+# Windows
+Update-HostStorageCache
+Get-Disk | Format-Table Number, FriendlyName, SerialNumber, Size, OperationalStatus
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error Code: 0x7d13d001 - Pool does not exist or is not available` | Verify the pool ID exists by running `uemcli /stor/prov/pools/pool show` and use a valid pool ID. |
-    | `Error Code: 0x7d13d004 - Insufficient space in pool` | Reduce the requested LUN size or add capacity to the pool using `uemcli /stor/prov/pools/pool expand`. |
-    | `Error Code: 0x7d13d005 - LUN name already exists` | Choose a unique LUN name that does not conflict with existing LUNs in the system. |
-Note the LUN ID returned by the create command — it is needed for host access mapping and snapshot operations. Grant host access with: `uemcli /stor/config/lunacl create -lun <lun-id> -host <host-id>`.
+Bringing a disk online, initialising and formatting it **destroy anything on it**. Do that only on the new disk, after
+matching its serial number or LUN ID with the storage team, and follow the host owner's procedure.
+
+## NAS Servers: List and Inspect
+
+```text
+uemcli <switches> /net/nas/server show -detail
+uemcli <switches> /net/nas/if show
+uemcli <switches> /stor/prov/fs show
+uemcli <switches> /stor/prov/fs/nfs show
+uemcli <switches> /stor/prov/fs/cifs show
+```
+
+## Create a NAS Server
+
+Example from Dell's guide (shape only):
+
+```text
+uemcli <switches> /net/nas/server create -name <nas_name> -sp spa -pool <pool_id>
+```
+
+Then give it a network interface (example from Dell's guide):
+
+```text
+uemcli <switches> /net/nas/if create -server <nas_id> -port <port_id> -addr <ip_address> \
+    -netmask <netmask> -gateway <gateway>
+```
+
+Find port IDs with `/net/port/eth show`. Check the address isn't already in use before you add it.
+
+For SMB, the NAS server joins Active Directory (`/net/nas/cifs create ... -domain <domain> -username <user>
+-passwdSecure`). Plan that with the AD team; see [Authentication](../security/authentication.md).
 
 ## Create an NFS File System and Share
 
-Use this procedure to provision a new NFS file system on a Unity NAS server and export it for client access.
-
-```bash
-# Step 1 — Create the file system on a NAS server and pool
-uemcli /stor/prov/fs create \
-    -name <fs> \
-    -pool <pool-id> \
-    -size <size>G \
-    -nasServer <nas-id>
-
-# Step 2 — Create an NFS export at the root of the file system
-uemcli /stor/prov/nfs create \
-    -fs <fs-id> \
-    -path /
-
-# Verify the NFS share is listed
-uemcli /stor/prov/nfs show
+```text
+uemcli <switches> /stor/prov/fs create -name <fs_name> -server <nas_id> -pool <pool_id> \
+    -size <size> -type nfs
+uemcli <switches> /stor/prov/fs/nfs create -name <share_name> -fs <fs_id> -path / \
+    -defAccess na -rwHosts <host_id>
 ```
 
+Keep `-defAccess na` (no access for hosts that aren't listed) and list the hosts that need access. By default, host
+lists are IDs of hosts registered with `/remote/host`. See
+[Access Control](../security/access-control.md#nfs-share-access) for the access levels.
 
-```text title="Expected output"
-Create file system 'data_vol_01' on pool 'pool_0' (500GB)...
-File system created successfully.
-ID: fs_1
-Name: data_vol_01
-Pool: pool_0
-Size: 500GB
-NAS Server: nas_1
+## Move a NAS Server to the Other SP
 
-Create NFS export for file system 'fs_1' at path '/'...
-NFS export created successfully.
-ID: nfs_1
-File System: fs_1
-Path: /
-Access: 0.0.0.0/0
-
-NFS Exports:
-ID          | FS Name      | Path | Access
-nfs_1       | data_vol_01  | /    | 0.0.0.0/0
-nfs_2       | backup_vol   | /    | 192.168.1.0/24
-nfs_3       | archive_vol  | /    | 10.0.0.0/8
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Invalid pool ID '<pool-id>'` | Replace `<pool-id>` with an actual pool identifier from `uemcli /stor/prov/pool show`. |
-    | `Error: NAS Server '<nas-id>' not found` | Verify the NAS server exists and is online using `uemcli /nas/server show`. |
-    | `Error: File system '<fs-id>' does not exist` | Ensure the file system creation completed successfully before creating the NFS export; check the returned `fs_` ID from Step 1. |
-After the export is created, mount it from a client: `mount -t nfs <nas-ip>:/<fs-name> /mnt/target`. Confirm read/write access before closing the change.
+`/net/nas/server -id <nas_id> set -sp {spa | spb}` moves a NAS server to the other storage processor. **Clients can
+lose access while it moves.** Treat it as a disruptive change: check the other SP is `Mode = Normal` and OK (5), agree
+a window with the share owners, and follow Dell's guidance for your OE version.
 
 ## Create a Snapshot Schedule
 
-Snapshot schedules automate periodic point-in-time copies of LUNs or file systems. Create the schedule rule first, then attach it to the resource.
+A schedule is made of rules. Creating a rule with a new `-schedName` also creates the schedule. Example shape from
+Dell's guide:
 
-```bash
-# Step 1 — Create a snapshot rule (every 4 hours, retain 24 snapshots)
-uemcli /prot/snap/rule create \
-    -name <rule> \
-    -interval 4h \
-    -retCount 24
-
-# Step 2 — Attach the snapshot rule to a LUN
-uemcli /stor/prov/luns/lun modify \
-    -id <id> \
-    -snapRule <rule-id>
-
-# Verify the rule is attached
-uemcli /stor/prov/luns/lun show -detail -id <id>
+```text
+uemcli <switches> /sys/task/rule create -schedName <schedule_name> -type daysinterval -every 1 -at 2:00 -keepFor 7d
+uemcli <switches> /sys/task/sched show                                   # find the schedule ID
+uemcli <switches> /stor/prov/luns/lun -id <lun_id> set -sched <sched_id>
 ```
 
+| `-type` | Runs | Other options |
+|---|---|---|
+| `hoursinterval` | Every 1–24 hours | `-every`, `-at` minutes past the hour |
+| `hourslist` | At listed hours | `-hours` (0–23), `-at` minutes |
+| `daysinterval` | Every 1–31 days | `-every`, `-at <HH>[:MM]` |
+| `weekdayslist` | On listed weekdays | `-days mon,tue,...`, `-at <HH>[:MM]` |
+| `monthdayslist` | On one day of the month | `-days` (1–31), `-at <HH>[:MM]` |
 
-```text title="Expected output"
-Creating snapshot rule 'hourly_backup'...
-Rule ID: sv_123456789abcdef0123456789
-Interval: 4h
-Retention Count: 24
-Rule created successfully.
-
-Modifying LUN 'sv_1'...
-LUN ID: sv_1
-Snapshot Rule: sv_123456789abcdef0123456789
-LUN modified successfully.
-
-LUN ID:                    sv_1
-Name:                      production_data
-Snapshot Rule:             sv_123456789abcdef0123456789
-Snapshot Rule Name:        hourly_backup
-Current Snapshots:         0
-Max Snapshots:             24
-Thin Provisioned:          Yes
-Size:                      500 GB
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Invalid rule name '<rule>'` | Replace `<rule>` with an alphanumeric string (e.g., `hourly_backup`) and ensure the name doesn't exceed 63 characters. |
-    | `Error: LUN ID '<id>' not found` | Verify the LUN ID exists by running `uemcli /stor/prov/luns/lun show` and use the correct ID from the output. |
-    | `Error: Snapshot rule '<rule-id>' does not exist` | Confirm the rule was created successfully in Step 1 and use the correct rule ID returned from the creation command. |
-The same rule can be attached to a file system using `uemcli /stor/prov/fs modify -id <fs-id> -snapRule <rule-id>`. Verify that auto-snapshots begin appearing after the first scheduled interval.
+Plan the pool space that the kept snapshots will use.
 
 ## Expand a Pool
 
-Expand a Unity storage pool by adding drives or increasing drive count. Pool expansion is non-disruptive.
-
-```bash
-# Option 1 — Add drives via CLI (speed-class drives)
-uemcli /stor/config/pool modify \
-    -id <pool-id> \
-    -addSpeedDriveCount <n>
-
-# Verify the new capacity after the expansion
-uemcli /stor/config/pool show -detail -id <pool-id>
+```text
+uemcli <switches> /env/disk -unused show       # drives not in use
+uemcli <switches> /stor/config/dg show         # drive groups
+uemcli <switches> /stor/config/pool -id <pool_id> show -detail
 ```
 
+Example shape from Dell's guide (physical arrays):
 
-```text title="Expected output"
-Pool ID: pool_1
-Pool Name: SAS_Pool_01
-Total Capacity: 45.6 TB
-Available Capacity: 12.3 TB
-State: OK
-Health: OK
-RAID Type: RAID 5
-Drive Count: 14
-Speed Class: SAS 15K
-Thin Provisioning: Enabled
-Snapshots: 3
-
-Pool ID: pool_1
-Pool Name: SAS_Pool_01
-Total Capacity: 68.4 TB
-Available Capacity: 35.1 TB
-State: OK
-Health: OK
-RAID Type: RAID 5
-Drive Count: 21
-Speed Class: SAS 15K
-Thin Provisioning: Enabled
-Snapshots: 3
-Last Modified: 2024-01-15 14:32:18 UTC
+```text
+uemcli <switches> /stor/config/pool -id <pool_id> extend -diskGroup <dg_id> -drivesNumber <n> -storProfile <profile_id>
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error Code: 0x7d000001 — Invalid pool ID specified` | Verify the pool ID exists by running `uemcli /stor/config/pool show` and use the correct pool identifier. |
-    | `Error Code: 0x7d000009 — Insufficient available drives in the system` | Ensure enough unbound speed-class drives are available; check with `uemcli /stor/config/drive show -filter "health==OK,speed_class==SAS_15K"`. |
-Alternatively, add drives to the pool via Unisphere: navigate to **Storage → Pools → select pool → Add Drives** and select the drive count and type. Monitor pool rebuild progress in Unisphere until the pool returns to `Normal` health status. Confirm the new usable capacity is visible before closing the change.
-
----
+- Dell's guide warns that without `-storProfile` the operation may fail if the number of drives doesn't match the default
+  RAID configuration
+- Plan the drive count with Dell or your design. Treat drives added to a pool as permanent
+- Don't expand a pool while it, or any drive, isn't OK (5)
+- After expanding, the pool may rebalance data; watch `Rebalancing` in `/stor/config/pool show -detail`
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- The Post-Change Validation checks above pass
+- The new or changed object shows the expected settings in `show -detail`
+- Hosts or clients can use the storage, and the owner has confirmed it
 
 ---
 

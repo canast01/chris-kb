@@ -14,8 +14,10 @@ Catalog of known Unity XT bugs, error codes, and workarounds covering Unisphere 
 *Applies to: Unity XT / UnityVSA, OE 5.x*
 </div>
 
-!!! danger "Don't rely on the Unity commands on this page"
-    Some of the commands use paths that **aren't in Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19, September 2026)**. Other versions weren't checked. Even when a path is in the guide, the options and sample output here may be wrong. If a health check or script ignores an error, a problem can look healthy. **Don't copy commands or scripts from this page.** Use Unisphere or Dell's guide for your version.
+!!! warning "Only the Unity commands on this page were checked"
+    The `uemcli` commands were checked against Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19,
+    September 2026). The rest of this page, including sample output, version numbers and other vendors' steps,
+    hasn't been checked yet. Check those details in Dell's documentation for your version.
 
 ![Dell Unity — Known Issues and Error Codes](../../../../../assets/storage-dell-unity-troubleshooting-known-issues.svg)
 
@@ -40,7 +42,7 @@ unisphere_for_unity -> resolution
 ## Before you begin
 
 - Unity alerts appear in Unisphere for Unity → Alerts.
-- Logs: `uemcli /sys/support/uemcli show` for service state; use service login for detailed logs.
+- Health and alerts: `uemcli <switches> /sys/general show -detail` and `uemcli <switches> /event/alert/hist show`. Service information is collected only when Dell Support asks, with service user credentials.
 - ESRS / SRS must be active for proactive Dell support.
 
 ## Host Connectivity
@@ -62,7 +64,7 @@ unisphere_for_unity -> resolution
 | Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
 |---|---|---|---|---|
 | Unisphere UI blank after OE upgrade | Unity OE 5.x | Browser cache incompatible with new UI | Clear browser cache and cookies; use private/incognito window | N/A |
-| `uemcli login failed` after password change | Unity OE 5.x | Cached credential in uemcli config stale | Delete `~/.emc/unisphere/Unisphere.xml` and reconnect | N/A |
+| `uemcli login failed` after password change | Unity OE 5.x | Saved credentials in the local lockbox are out of date | Remove them with `uemcli -d <array> -removeUser`, then save the new ones with `-saveUser` | N/A |
 
 ## See also
 

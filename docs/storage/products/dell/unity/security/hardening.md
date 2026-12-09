@@ -2,442 +2,175 @@
 tags:
   - dell
   - security
-description: "Hardening reference covering Hardening Overview, Hardening Checklist, Credentials, Transport Security, Protocol Restrictions and 5 more sections."
+description: "Unity XT hardening checklist with read-only uemcli checks: accounts, roles, password policy, TLS, FIPS, SSH, certificates, logging, SNMP, support and OE version."
 ---
 # Unity — Hardening
 
 <div class="kb-summary">
-Hardening reference covering Hardening Overview, Hardening Checklist, Credentials, Transport Security, Protocol Restrictions and 5 more sections.
+Hardening checklist for Unity XT, with read-only checks from Dell's Unisphere CLI guide: accounts and roles, password and lockout settings, TLS and FIPS, service SSH, certificates, NAS FTP, encryption, remote logging, alert email and SNMP, remote support and OE version.
 
 *Applies to: Unity XT*
 </div>
-
-!!! danger "Don't rely on the Unity commands on this page"
-    Some of the commands use paths that **aren't in Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19, September 2026)**. Other versions weren't checked. Even when a path is in the guide, the options and sample output here may be wrong. If a health check or script ignores an error, a problem can look healthy. **Don't copy commands or scripts from this page.** Use Unisphere or Dell's guide for your version.
 
 ![Unity — Hardening](../../../../../assets/storage-dell-unity-security-hardening.svg)
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+Commands, options and values come from Dell's **Unity Unisphere CLI User Guide** (version 5.5.5, Rev. A19, September
+2026). Which controls you need is general security advice: follow your own security policy and Dell's security
+configuration guide for your OE version. Nothing here was run on a real array.
 
----
-
-## Hardening Overview
-
-Apply these hardening steps to all Unity deployments before handing over to production operations. Each step reduces the attack surface, limits privilege exposure, or ensures audit trails are in place.
-
-![Hardening Overview](../../../../../assets/storage-dell-unity-security-hardening-mermaid-svg.svg)
+- **Access:** the **Operator** role (view only) is enough for the checks. Changes need an administrator or security
+  administrator account
+- **Connection:** replace `<switches>` with your approved connection options, **including `-d <array>`**. See
+  [CLI Reference](../operations/cli-reference.md#connect-safely)
+- **Change management:** every setting change below is a change. Record the current value first, check the impact,
+  and use an approved change window
+- **Testing:** test outside production first where you can
 
 ## Hardening Checklist
 
-| Category | Control | How to Verify |
+| Area | Control | Check (after `uemcli <switches>`) |
 |---|---|---|
-| Credentials | Change default admin password on first login | Confirm password meets policy; store in secrets manager |
-| Credentials | Rename or restrict built-in admin account | Avoid predictable account names for privileged access |
-| Transport | Disable TLS 1.0 and 1.1 | `openssl s_client -connect <ip>:443 -tls1` should fail |
-| Transport | Enforce TLS 1.2 or higher | `openssl s_client -connect <ip>:443 -tls1_2` should succeed |
-| Protocols | Disable FTP on management interfaces | `uemcli /sys/security show | grep ftp` |
-| Protocols | Disable Telnet on management interfaces | `uemcli /sys/security show | grep telnet` |
-| Protocols | Disable unused SP ports (FC, iSCSI) | Unisphere > **System > Hardware > Ports** |
-| Access | Restrict management access to known subnets | Unisphere > **Settings > Security > Management Interfaces** |
-| Access | Implement RBAC — no shared administrator accounts | `uemcli /user show` — each operator has an individual account |
-| Access | Integrate LDAP/AD — no local accounts for operational use | `uemcli /user/ldap show` |
-| Encryption | Enable D@RE on all flash and SAS SED pools | `uemcli /stor/config/pool show -detail | grep encrypt` |
-| Encryption | CHAP for iSCSI (mutual where supported) | `uemcli /remote/host show -detail | grep chap` |
-| Encryption | NFS Kerberos for sensitive NFS exports | `uemcli /prot/nfs show -detail | grep security` |
-| Audit | Enable syslog forwarding to SIEM | `uemcli /sys/syslog show` |
-| Audit | Enable email alerting for CRITICAL and ERROR alerts | Unisphere > **Settings > Alerts > Email Notifications** |
-| Support | Enable SupportAssist (ESRS) | Unisphere > **Settings > Support > SupportAssist** |
-| Patching | Run current recommended OE version | `uemcli /sys/sw show` |
-| Certificates | Replace self-signed management certificate (optional, for regulated environments) | Unisphere > **Settings > Security > Certificates** |
+| Accounts | One named account per person; no shared administrator accounts | `/user/account show` |
+| Accounts | Least privilege: **Operator** for monitoring, **Storage Administrator** for daily storage work | `/user/account show` (`Role`) |
+| Accounts | Directory (LDAP) sign-in for people, with a few local break-glass accounts kept in a vault | `/net/ldap show` |
+| Passwords | Password length, reuse, expiry and lockout settings (STIG systems) | `/user/account/settings show` |
+| Transport | Lowest TLS version is TLS 1.2 or higher | `/sys/security show` (`TLS mode`) |
+| Transport | FIPS 140 mode where your policy needs it | `/sys/security show` (`FIPS 140 mode`) |
+| Service access | Service SSH turned off when not in use | `/service/ssh show` (needs service user credentials) |
+| Service access | Restricted shell for the Service account stays on | `/sys/security show` (`Restricted shell mode`) |
+| Certificates | Know which certificates are installed and when they expire | `/sys/cert show` |
+| NAS | FTP turned off on NAS servers that don't need it; SFTP instead | `/net/nas/ftp show` |
+| Encryption | D@RE, keystore backup, CHAP, NFS Kerberos, SMB encryption | See [Encryption](encryption.md) |
+| Logging | Logs sent to your log server | `/sys/rlog show` |
+| Alerts | Alert email and SNMP traps go to monitored destinations | `/event/alert/conf show`, `/event/alert/conf/emailto show`, `/event/alert/snmp show` |
+| Support | Remote support connection to Dell | `/sys/support/connectivityservices show` |
+| Patching | A current OE version that Dell recommends | `/sys/soft/ver show` |
 
-## Credentials
+## Accounts and Roles
 
-### Default Admin Password
+```text
+uemcli <switches> /user/account show    # accounts, their type (local or LDAP) and role
+uemcli <switches> /net/ldap show        # LDAP directory settings
+```
 
-Change the built-in `admin` password immediately after first login. The factory default password is documented in Dell's installation guides and is publicly known.
+Dell's guide lists these roles:
 
+| Role | What it's for (Dell's guide) |
+|---|---|
+| `administrator` | Full administration |
+| `storageadmin` | Storage administration |
+| `operator` | **View only** |
+| `securityadministrator` | Security settings |
+| `vmadmin` | Only to register the system as a VASA provider in vCenter |
 
-!!! danger "Commands with a sample password removed"
-    A password typed in a command can be saved in shell history. Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19, September 2026) lists options that prompt for it instead, such as `-passwdSecure` for `/user/account`. Check the exact command and options for your version, or use Unisphere. Before any sign-in change, make sure another administrator can sign in. If you used a real password in the old command, or the sample password on a real system, change it and tell the security team. The safety advice is general guidance, not a Dell procedure.
+- Change the default `admin` password at installation. When you set a password with `/user/account`, use the
+  `-passwdSecure` form so you're prompted for it. Never type a password in the command
+- Keep a small number of local break-glass accounts in your password vault, and review all accounts regularly
+- Give scripts and monitoring their own account with the **operator** role
 
-Requirements for a strong password:
-- Minimum 16 characters.
-- Mix of uppercase, lowercase, digits, and special characters.
-- Not based on dictionary words, product names, or predictable patterns.
-- Store in a secrets manager (HashiCorp Vault, CyberArk, or equivalent). Do not store in spreadsheets or plain-text files.
+### Password and lockout settings
 
-### Service Account Accounts
+On systems with STIG enabled, `/user/account/settings` controls password and lockout rules:
 
-For LDAP integration and automation scripts:
+| Setting | Range (Dell's guide) | Default when enabled |
+|---|---|---|
+| Minimum password length (`-passwdMinSize`) | 8–64 | 15 |
+| Passwords that can't be reused (`-passwdCount`) | 3–12 | 5 |
+| Password lifetime in days (`-passwdPeriod`) | 1–180; not for local admin accounts | 60 |
+| Failed sign-ins before lockout (`-maxFailedLogins`) | 1–10 | 3 |
+| Idle session timeout in seconds (`-sessionIdleTimeout`) | 1–3600 | 600 |
+| Lockout for admin users (`-defaultAdminLockoutEnabled`) | yes or no | no |
 
-- Use dedicated service accounts for LDAP bind operations — do not use personal accounts or domain admin accounts.
-- Assign the minimum role necessary: most monitoring and automation needs only **Operator** or **Storage Administrator** — not **Administrator**.
-- Rotate service account credentials at least annually or after any personnel change.
+```text
+uemcli <switches> /user/account/settings show
+```
+
+Dell's guide says `/user/account/settings set` isn't valid on systems without STIG enabled.
 
 ## Transport Security
 
-### Disabling TLS 1.0 and 1.1
-
-TLS 1.0 and 1.1 contain known vulnerabilities (POODLE, BEAST) and have been deprecated by all major standards bodies. Disable them explicitly.
-
-In Unisphere: **Settings > Security > TLS Settings**
-
-```bash
-# Set minimum TLS version (varies by OE version; consult release notes)
-uemcli -d <ip> -u admin /sys/security set -tlsMinVersion TLSv1_2
-
-# Verify TLS version after change (from a separate Linux host)
-openssl s_client -connect <sp-ip>:443 -tls1    2>&1 | grep -E "handshake|alert"
-openssl s_client -connect <sp-ip>:443 -tls1_1  2>&1 | grep -E "handshake|alert"
-openssl s_client -connect <sp-ip>:443 -tls1_2  2>&1 | grep "CONNECTED"
+```text
+uemcli <switches> /sys/security show    # FIPS 140 mode, TLS mode, Restricted shell mode
 ```
 
+From **Unity OE 5.5**, the default TLS mode is TLSv1.2, with TLS 1.0 and 1.1 disabled. On older OE versions, check it.
+Raising it (`/sys/security set -tlsMode TLSv1.2`) is a change. Dell's guide warns it can break replication with
+systems on OE versions earlier than 4.3, Unisphere in browsers limited to older TLS, and Unisphere CLI clients 5.0.2 and
+earlier. See [Encryption](encryption.md#management-channel-encryption-tls) for an outside check with OpenSSL.
 
-```text title="Expected output"
-# Set minimum TLS version (varies by OE version; consult release notes)
-The operation completed successfully.
+### Certificates
 
-# Verify TLS version after change (from a separate Linux host)
-alert handshake failure
-alert handshake failure
-CONNECTED(00000003)
+```text
+uemcli <switches> /sys/cert show                  # all certificates
+uemcli <switches> /sys/cert -type CA show         # trusted CA certificates
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `uemcli: command not found` | Install the EMC CLI tools package or add the uemcli binary directory to your PATH. |
-    | `alert handshake failure` | This is expected output when testing disabled TLS versions; if TLSv1_2 also shows handshake failure, verify the array accepted the setting with `uemcli -d <ip> -u admin /sys/security show -tlsMinVersion`. |
-    | `connect: Connection refused` | Ensure the storage processor IP is correct and reachable from your Linux host, and that the array's management interface is online. |
-### Replacing the Self-Signed Management Certificate
+`/sys/cert` covers certificates for LDAP, KMIP, VASA, vSphere and remote syslog. Replacing the management (Unisphere)
+certificate with one from your CA is general good practice; do it in Unisphere, following Dell's documentation for
+your OE version.
 
-By default, Unity uses a self-signed certificate for the Unisphere HTTPS management interface. For production environments, replace this with a certificate signed by your internal CA or a commercial CA:
+## Service Access
 
-1. Generate a Certificate Signing Request (CSR) in Unisphere: **Settings > Security > Certificates > Generate CSR**.
-2. Submit the CSR to your CA and obtain a signed certificate.
-3. Import the signed certificate: **Settings > Security > Certificates > Import Certificate**.
-4. Verify the certificate is applied: access Unisphere via HTTPS and confirm the browser shows the correct certificate.
+- **Service SSH:** Dell's guide says `/service/ssh` must be run with **service user credentials**. Keep SSH turned off
+  (`/service/ssh set -enabled no`) unless Dell Support or an approved task needs it, and turn it off again afterwards
+- **Restricted shell:** `Restricted shell mode` (default `enabled`) limits what the Service account can run over SSH.
+  Leave it on
 
-Replacing the certificate eliminates certificate warnings for operators and allows certificate pinning in monitoring tools.
+## NAS Protocols
 
-## Protocol Restrictions
+FTP and SFTP in Dell's guide are **NAS server** file services, not management protocols:
 
-### Disabling FTP and Telnet
-
-Unity management interfaces may optionally support FTP and Telnet for legacy compatibility. Both protocols transmit credentials in plain text and must be disabled.
-
-In Unisphere: **Settings > Security > Management Protocols**
-
-```bash
-# Verify current management protocol configuration
-uemcli -d <ip> -u admin /sys/security show -detail | grep -E "ftp|telnet|ssh"
+```text
+uemcli <switches> /net/nas/ftp show    # FTP and SFTP settings per NAS server
 ```
 
+FTP sends passwords and data in clear text. Turn it off on NAS servers that don't need it
+(`/net/nas/ftp -server <nas_id> set -ftpEnabled no`) and use SFTP instead. That's a change: check who uses it first.
 
-```text title="Expected output"
-FTP_Enabled                                    false
-Telnet_Enabled                                 false
-SSH_Enabled                                    true
-SSH_Port                                       22
+## Host Ports
+
+Unused FC and Ethernet ports add exposure. Keep a list of ports in use, check them with `/net/port/fc show` and
+`/net/port/eth show`, and leave unused ports unconnected and unzoned. This is general advice.
+
+## Logging and Alerts
+
+```text
+uemcli <switches> /sys/rlog show                      # remote logging: Host, Port (default 514), Protocol, Severity
+uemcli <switches> /event/alert/conf show              # alert settings
+uemcli <switches> /event/alert/conf/emailto show      # alert email recipients
+uemcli <switches> /event/alert/snmp show              # SNMP trap destinations
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: The system is not responding to management requests` | Verify the Dell Unity array IP address is correct and reachable with `ping <ip>`, and confirm the management interface is online. |
-    | `Error: Authentication failed` | Ensure the admin user credentials are correct and the account has not been locked after failed login attempts; reset via the Unisphere GUI if needed. |
-Only SSH and HTTPS should be enabled for management access.
+- Send logs to your central log server, and include the `audit` and `authentication` categories
+- Use **SNMP v3** with `sha` authentication and `aes` privacy rather than v2c community strings. Use the
+  `-authPasswordSecure` and `-privPasswordSecure` forms so you're prompted for passwords
+- Send `critical` and `error` alerts to a monitored mailbox or on-call system
 
-### Disabling Unused Host Ports
+## Remote Support
 
-Unused FC or iSCSI host ports expose additional attack surface. If specific SFP-equipped ports are permanently unused, consider:
-
-1. Not installing SFPs in unused port bays.
-2. Tracking unused ports in your asset inventory and reviewing quarterly.
-3. If software-level port disable is supported, disable the port in Unisphere: **System > Hardware > Storage Processors > [SP] > Ports**.
-
-```bash
-# List all FC ports and their status
-uemcli -d <ip> -u admin /net/port/fc show -detail
-
-# List all iSCSI ports and their status
-uemcli -d <ip> -u admin /net/port/eth show -detail
+```text
+uemcli <switches> /sys/support/connectivityservices show   # Dell Technologies Connectivity Services
 ```
 
-
-```text title="Expected output"
-FC Port Information:
-  SP Name: SP A
-  Port ID: 0
-  Port Name: FC0
-  Status: Link Up
-  Speed: 8 Gbps
-  WWN: 50:00:14:40:5d:2b:a1:c0
-  Connected Devices: 3
-
-  SP Name: SP B
-  Port ID: 0
-  Port Name: FC0
-  Status: Link Up
-  Speed: 8 Gbps
-  WWN: 50:00:14:40:5d:2b:a1:c1
-  Connected Devices: 2
-
-iSCSI Port Information:
-  SP Name: SP A
-  Port ID: 0
-  Port Name: eth0
-  Status: Link Up
-  Speed: 1 Gbps
-  IP Address: 192.168.1.50
-  Subnet Mask: 255.255.255.0
-  MTU: 1500
-
-  SP Name: SP B
-  Port ID: 0
-  Port Name: eth0
-  Status: Link Up
-  Speed: 1 Gbps
-  IP Address: 192.168.1.51
-  Subnet Mask: 255.255.255.0
-  MTU: 1500
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Authentication failed: Invalid credentials` | Verify the admin username and password, or use `-p` flag to prompt for password interactively. |
-    | `Error: Unable to connect to <ip>. Connection refused.` | Confirm the Unity array IP address is reachable and the management interface is accessible on port 443. |
-    | `Error: Command not found: uemcli` | Install the EMC Unity CLI package or ensure the uemcli binary is in your system PATH. |
-## Management Access Restrictions
-
-Restrict which source IP addresses can access Unity management interfaces. Only the storage management VLAN, jump hosts, and monitoring servers should have access.
-
-In Unisphere: **Settings > Security > Management Interfaces**
-
-Configuration approach:
-- Define an allowlist of management source subnets.
-- Block access from production workload VLANs.
-- Verify the restriction does not block SupportAssist outbound connectivity — SupportAssist uses HTTPS outbound to Dell; incoming management access restrictions do not affect it.
-
-```bash
-# Show current management interface configuration
-uemcli -d <ip> -u admin /net/if show -detail | grep -i mgmt
-```
-
-
-```text title="Expected output"
-Management/0                    SP A                    10.45.120.15            255.255.255.0           10.45.120.1             Yes                     Yes
-Management/1                    SP B                    10.45.120.16            255.255.255.0           10.45.120.1             Yes                     Yes
-IPv4 Address:                   10.45.120.15
-Netmask:                        255.255.255.0
-Gateway:                        10.45.120.1
-MTU:                            1500
-Speed:                          1000 Mbps
-Duplex:                         Full
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `The system cannot find the file specified.` | Ensure uemcli is installed and in your system PATH, or use the full path to the binary (typically `/opt/emc/uemcli/uemcli`). |
-    | `Connection refused` | Verify the Dell Unity array IP address is correct, reachable, and that the management interface is online with `ping <ip>`. |
-    | `Authentication failed` | Confirm the admin credentials are correct and the user account has sufficient privileges to query network interface details. |
-## Alerting and Monitoring
-
-Configure email and SNMP alerting to ensure all security-relevant events are actioned promptly.
-
-### Email Notifications
-
-In Unisphere: **Settings > System > Notifications > Email**
-
-Configure email alerts for:
-- **CRITICAL** severity: immediate on-call notification.
-- **ERROR** severity: within-hours response.
-- **WARNING** severity: daily digest review.
-
-```bash
-# List configured email notification rules
-uemcli -d <ip> -u admin /sys/email show
-
-# Create an email notification
-uemcli -d <ip> -u admin /sys/email create \
-    -smtpServer mail.example.local \
-    -smtpPort 25 \
-    -toList storage-alerts@corp.local \
-    -fromAddress unity-alerts@corp.local
-```
-
-
-```text title="Expected output"
-Email Notification Settings
-IP Address: 192.168.1.50
-SMTP Server: mail.example.local
-SMTP Port: 25
-To List: storage-alerts@corp.local
-From Address: unity-alerts@corp.local
-TLS Enabled: No
-Authentication Required: No
-Test Email Status: Not Sent
-Last Configuration Change: 2024-01-15 14:32:18
-Request completed successfully with status: 0x0.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: The SMTP server is not reachable on port 25` | Verify network connectivity to mail.example.local and confirm the SMTP port is open in firewall rules. |
-    | `Error: Authentication failed for user admin` | Ensure the admin credentials are correct and the user has sufficient privileges; use `-p` flag to provide password interactively if needed. |
-    | `Error: Invalid email address format in -toList parameter` | Verify all email addresses follow standard format (user@domain.local) with no spaces or special characters. |
-### SNMP
-
-```bash
-# Configure SNMP v2c
-uemcli -d <ip> -u admin /sys/snmp create \
-    -version v2c \
-    -community public \
-    -addr <snmp_manager_ip>
-
-# Configure SNMP v3 (recommended over v2c)
-uemcli -d <ip> -u admin /sys/snmp create \
-    -version v3 \
-    -username snmpmonitor \
-    -authProto SHA \
-    -authPasswd "AuthPassword1!" \
-    -privProto AES \
-    -privPasswd "PrivPassword1!" \
-    -addr <snmp_manager_ip>
-
-# List SNMP configuration
-uemcli -d <ip> -u admin /sys/snmp show
-```
-
-
-```text title="Expected output"
-The operation completed successfully.
-The operation completed successfully.
-SNMP Configuration:
-  Version:           v3
-  Username:          snmpmonitor
-  Auth Protocol:     SHA
-  Priv Protocol:     AES
-  Manager Address:   192.168.1.50
-  Engine ID:         800007E5-7D2A4F1B-C9E3-42F6
-  Trap Port:         162
-  Status:            Enabled
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Authentication failed: Invalid credentials for admin user` | Verify the Unity array IP address is correct and admin credentials are valid with `uemcli -d <ip> -u admin /sys/general show`. |
-    | `SNMP version v2c is not supported on this system` | Use SNMP v3 instead, as v2c may be disabled by default on newer Unity firmware versions. |
-    | `Invalid password: Password does not meet complexity requirements` | Ensure auth and priv passwords contain at least 8 characters with uppercase, lowercase, numbers, and special characters. |
-Use SNMP v3 with authentication and privacy (authPriv) in all environments. SNMP v2c community strings are transmitted in plain text and are vulnerable to interception.
-
-## SupportAssist (ESRS)
-
-SupportAssist (formerly ESRS/SRS) enables Dell to proactively monitor Unity health, auto-create cases for hardware faults, and provide remote diagnostic access when requested.
-
-```bash
-# Check SupportAssist status
-uemcli -d <ip> -u admin /sys/esrs show
-
-# Enable SupportAssist
-uemcli -d <ip> -u admin /sys/esrs set -enabled true
-
-# Send a test heartbeat to verify connectivity to Dell
-uemcli -d <ip> -u admin /sys/esrs callhome -type heartbeat
-```
-
-
-```text title="Expected output"
-# Check SupportAssist status
-ESRS Status:
-  Enabled: true
-  Contact Phone: +1-800-555-0123
-  Primary Contact: admin@company.com
-  Last Heartbeat: 2024-01-15 14:32:18 UTC
-  Connection Status: Connected
-  Gateway IP: 192.168.1.254
-
-# Enable SupportAssist
-ESRS configuration updated successfully.
-  Enabled: true
-  Effective immediately
-
-# Send a test heartbeat to verify connectivity to Dell
-Heartbeat transmission initiated.
-  Message ID: HB-20240115-a7f3c9e2
-  Destination: Dell ESRS Gateway
-  Status: Sent successfully
-  Response received: ACK (2024-01-15 14:33:05 UTC)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Connection refused on <ip>:443` | Verify the Unity array IP address is correct and reachable from your management network, and that port 443 is not blocked by firewall rules. |
-    | `Error: Authentication failed for user 'admin'` | Confirm the admin credentials are correct and the user account has not been locked due to failed login attempts. |
-    | `Error: ESRS gateway unreachable - heartbeat timeout after 30s` | Check that the Unity array has outbound HTTPS connectivity to Dell's ESRS servers and that any proxy/firewall rules allow the connection. |
-SupportAssist does not provide Dell with unrestricted access to the array. Remote diagnostic sessions require explicit acceptance from an administrator before Dell support can connect.
+Remote support lets Dell receive alerts and service data. Check the network rules against Dell's connectivity
+documentation for your OE version.
 
 ## OE Patching
 
-Run the current recommended Unity OE version. Outdated OE versions contain known security vulnerabilities and bugs that are fixed in later releases.
-
-```bash
-# Check current OE version
-uemcli -d <ip> -u admin /sys/sw show
-
-# Check for available upgrades (if connected to Dell network via SupportAssist)
-# Unisphere > Maintenance > Software Upgrades > Check for Updates
+```text
+uemcli <switches> /sys/soft/ver show    # installed and candidate versions
 ```
 
+Check Dell's release notes and the Unity OE version matrix for the version Dell currently recommends, and plan
+upgrades through change management. See [Install and Upgrade](../operations/install-upgrade.md).
 
-```text title="Expected output"
-A/SN: APM00123456789
-B/SN: APM00123456790
-Installed Version: OE 4.7.1.0 (Build 1234)
-Release Date: 2023-11-15
-Upgrade Available: OE 4.8.0.1 (Build 5678)
-Current Status: Healthy
-Last Check: 2024-01-10 14:32:15
-SupportAssist Connected: Yes
-Recommended Action: Schedule upgrade during maintenance window
-```
+## Verify
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Connection refused (111)` | Verify the Unity array IP is reachable with `ping <ip>` and confirm uemcli is installed with `which uemcli`. |
-    | `Authentication failed for user 'admin'` | Reset the admin password in Unisphere or use `-p` flag to provide the correct password interactively. |
-    | `Command not found: uemcli` | Install the EMC CLI tools package or add the uemcli binary directory to your PATH environment variable. |
-Maintain a Unity OE upgrade cadence:
-- Apply security-focused patch releases within 90 days of availability.
-- Apply major OE version upgrades within the lifecycle support window.
-- Review Dell Security Advisories for Unity at [https://www.dell.com/support/security](https://www.dell.com/support/security).
-
-## Compliance Notes
-
-| Standard | Unity Capability | Key Controls |
-|---|---|---|
-| FIPS 140-2 | Unity OE uses FIPS 140-2 validated cryptographic modules; FIPS mode available | Enable FIPS mode in Unisphere > Settings > Security |
-| DISA STIG | Dell publishes Unity STIGs for DoD environments | Download from DISA STIG Viewer; apply applicable findings |
-| PCI DSS | D@RE, TLS enforcement, RBAC, audit logging, and network segmentation support PCI DSS controls | Controls span multiple requirement areas; map Unity capabilities to PCI scope boundary |
-| HIPAA | Encryption at rest and in transit, access logging, and RBAC support HIPAA technical safeguards | Document encryption and access control as part of your HIPAA technical safeguard evidence |
-| ISO 27001 | Unity's RBAC, audit logging, and encryption controls support multiple ISO 27001 Annex A controls | Map Unity controls to your ISMS in the Statement of Applicability |
-
-For regulated environments, supplement Unity's built-in controls with:
-- Network segmentation (dedicated storage VLAN with ACLs).
-- Vulnerability scanning of the management interface IPs.
-- Quarterly review of Unity user accounts and role assignments.
-- Annual penetration testing of the storage management network segment.
+- Every control in the checklist was checked on the right array (`/sys/general show` shows its name and serial number)
+- Differences from your security policy are recorded, with an owner and a date
+- No password was typed on a command line while checking or changing settings
 
 ---
 

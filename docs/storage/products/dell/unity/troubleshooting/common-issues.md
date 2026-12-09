@@ -4,206 +4,117 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
-description: "Common Issues reference covering Common Issues Reference, Incident Triage Sequence, Known Behaviours (Not Bugs)."
+description: "Common Unity XT problems and read-only uemcli checks: host access, NAS, replication, pool space, storage processors, hardware and management access."
 ---
 # Unity — Common Issues
 
 <div class="kb-summary">
-Common Issues reference covering Common Issues Reference, Incident Triage Sequence, Known Behaviours (Not Bugs).
+Common Unity XT problems with read-only checks from Dell's Unisphere CLI guide: block and file access, replication, pool space, storage processors and hardware, and management access, plus a triage sequence and an incident form.
 
 *Applies to: Unity XT*
 </div>
 
-!!! danger "Don't rely on the Unity commands on this page"
-    Some of the commands use paths that **aren't in Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19, September 2026)**. Other versions weren't checked. Even when a path is in the guide, the options and sample output here may be wrong. If a health check or script ignores an error, a problem can look healthy. **Don't copy commands or scripts from this page.** Use Unisphere or Dell's guide for your version.
-
 ![Unity — Common Issues](../../../../../assets/storage-dell-unity-troubleshooting-common-issues.svg)
-
-```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-diagnostic_flow: "Diagnostic Flow" {shape: rectangle}
-common_issues_reference: "Common Issues Reference" {shape: rectangle}
-incident_triage_sequence: "Incident Triage Sequence" {shape: rectangle}
-known_behaviours_not_bugs: "Known Behaviours (Not Bugs)" {shape: rectangle}
-verify_resolution: "Verify resolution" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> diagnostic_flow: investigate
-symptom -> common_issues_reference: investigate
-symptom -> incident_triage_sequence: investigate
-symptom -> known_behaviours_not_bugs: investigate
-symptom -> verify_resolution: investigate
-diagnostic_flow -> resolution
-common_issues_reference -> resolution
-incident_triage_sequence -> resolution
-known_behaviours_not_bugs -> resolution
-verify_resolution -> resolution
-```
-
-## Diagnostic Flow
-
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
-
----
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Gather first:** recent error message text, event timestamps, and affected object names
-- **Scope:** confirm whether the issue affects a single object, host, cluster, or site
-- **Escalation:** open a vendor support ticket before running any destructive step
-- **Logging:** document each command and output — required if escalation is needed
+Commands and fields come from Dell's **Unity Unisphere CLI User Guide** (version 5.5.5, Rev. A19, September 2026).
+Causes and fixes are general advice unless a row says it's from Dell's guide. Nothing here was run on a real array.
 
----
+- **Access:** the **Operator** role (view only) is enough for every check here
+- **Connection:** in each check, `uemcli` means `uemcli <switches>` with your approved connection options,
+  **including `-d <array>`**. See [CLI Reference](../operations/cli-reference.md#connect-safely)
+- **Gather first:** the exact error text, when it started, and the affected hosts, LUNs, shares or sessions
+- **Changes:** every fix is a change. Check its impact and use an approved change window. Open a Dell support case
+  before anything that could interrupt hosts or change data
+- **Logging:** record each command and its output
+
+!!! warning "Diagnose first"
+    **Don't restart an SP, delete LUNs or snapshots, remove host access, or pause, resume, fail over or fail back
+    replication** to clear a symptom. A blank or failed result isn't a pass: check in Unisphere.
 
 ## Common Issues Reference
 
 ### Block Storage (FC / iSCSI)
 
-| Symptom | Likely Cause | Diagnostic Steps | Resolution |
+| Symptom | Likely Cause | Check | What to do |
 |---|---|---|---|
-| LUN not visible to FC host after provisioning | Host not registered, FC zone not active, or LUN not mapped | Check `uemcli /remote/host show` for the host; check `uemcli /stor/config/lunacl show` for LUN access | Register host and initiator WWNs in Unisphere > Hosts; verify FC zone contains both host HBA WWNs and Unity SP port WWNs; confirm LUN ACL maps to the host |
-| LUN not visible to iSCSI host | IQN not registered, iSCSI portal unreachable, or CHAP mismatch | `uemcli /remote/host show -detail`; `uemcli /net/if show` for iSCSI interface IPs; check iSCSI initiator connection log on host | Add host IQN in Unisphere > Hosts; confirm iSCSI portal IP is reachable from host; verify CHAP credentials match between host and Unity |
-| LUN disappeared from host (not a planned failover) | SP failover — host I/O redirected to peer SP; multipath driver may not have recovered | `uemcli /env/sp show` — is one SP offline? `uemcli /env/health show -filter "health.value ne OK"` | If SP failover, wait for multipath to re-path (30–60 seconds); rescan HBAs on host; if SP remains offline, open Dell support case |
-| LUN visible to host but I/O errors | Pool degraded, disk fault in RAID group, or cache issue | `uemcli /stor/config/pool show -detail`; `uemcli /stor/config/dg show -detail`; check Unisphere alerts | Resolve disk fault or pool degradation; check RAID rebuild progress; do not expand or change pool during rebuild |
-| Cannot expand LUN | Pool does not have sufficient free space | `uemcli /stor/config/pool show -detail | grep -E "Size|Free"` | Find out what's using the space, and plan more space with the storage team. Don't delete LUNs or snapshots just to free space. |
-| LUN delete fails | LUN is still mapped to a host or has dependent snapshots | `uemcli /stor/config/lunacl show`; `uemcli /prot/snap show -res <lun_id>` | **Stop. Don't remove host access or delete snapshots to clear the way.** Find out who uses the LUN and what depends on it, then ask its owner. |
+| LUN not visible to an FC host | Initiators not registered, zoning, or no host access to the LUN | `uemcli /remote/initiator show`; `uemcli /remote/host/hlu -host <host_id> show`; `uemcli /net/port/fc show` | Check zoning includes the host's ports and the SP ports. Registering initiators or giving the host access is a change: do it in Unisphere with approval |
+| LUN not visible to an iSCSI host | Initiator not registered, iSCSI interface unreachable, or CHAP mismatch | `uemcli /remote/initiator show`; `uemcli /net/if show`; `uemcli /net/iscsi/node show`; the host's iSCSI log | Check the host can reach the iSCSI interface addresses and that CHAP settings match on both sides |
+| LUN lost from a host (no planned change) | An SP or path problem | `uemcli /env/sp show`; `uemcli /sys/general show -detail`; `uemcli /event/alert/hist show` | Check multipathing on the host. If an SP isn't `Mode = Normal` and OK (5), open a Dell support case |
+| Host sees the LUN but gets I/O errors | Pool or drive problem, or a path problem | `uemcli /stor/config/pool show -detail`; `uemcli /env/disk show`; `uemcli /event/alert/hist show` | Don't expand or change the pool while it isn't OK (5). Contact Dell Support |
+| Can't expand a LUN | Not enough space in the pool | `uemcli /stor/config/pool show -detail` (`Remaining space`) | Find out what's using the space, and plan more space with the storage team. Don't delete LUNs or snapshots just to free space |
+| LUN delete fails | The LUN still has host access or snapshots | `uemcli /remote/host/hlu -host <host_id> show`; `uemcli /prot/snap -source <lun_id> show` | **Stop. Don't remove host access or delete snapshots to clear the way.** Find out who uses the LUN and what depends on it, then ask its owner |
 
 ### NAS / File Storage
 
-| Symptom | Likely Cause | Diagnostic Steps | Resolution |
+| Symptom | Likely Cause | Check | What to do |
 |---|---|---|---|
-| NFS mount fails with "No route to host" | NAS server interface IP unreachable | Ping the NAS server IP from client; `uemcli /net/nas/if show -detail` | Confirm NAS file interface IP is configured and the port is up; check VLAN and routing between client and NAS server |
-| NFS mount fails with "Permission denied" | NFS export access control does not include client IP | `uemcli /prot/nfs show -detail` — check `rwHosts`, `roHosts` | Add client IP or subnet to the export access list |
-| NFS stale file handle after maintenance | Client cached SP IP that has moved to peer SP, or NAS server restarted | Check current NAS server IP with `uemcli /net/nas/if show` | Remount the NFS export on affected clients; use the NAS server hostname (DNS-resolvable) rather than a hard-coded IP |
-| SMB share inaccessible | NAS server lost AD connectivity or Kerberos tickets expired | `uemcli /nas/ad show`; check domain controller reachability from NAS server IP | Verify DNS resolves AD domain; check DC connectivity; re-join AD if the machine account was reset |
-| File system full — cannot write | File system has hit its provisioned size limit | `uemcli /stor/config/fs show -detail | grep -E "Size|Used"` | Find out what's using the space. Check free space in the pool, then get approval to expand the file system in Unisphere. |
-| NAS server not responding after SP failover | NAS file interfaces moved to peer SP; client DNS or cached IP still points to old SP | `uemcli /nas/server show | grep SP` — confirm NAS server SP ownership | Wait 30–60 seconds for NAS to come online on the peer SP; remount NFS or reconnect SMB from clients |
-| CIFS/SMB access denied despite correct AD credentials | Time skew > 5 minutes between client, NAS server, and domain controller | Check system time on Unity; `uemcli /sys/ntp show` | Sync NTP on Unity and clients; ensure all systems use the same NTP source |
+| NFS mount fails with "No route to host" | The client can't reach the NAS server interface | `uemcli /net/nas/if show`; `uemcli /net/port/eth show` | Check the interface address, the port's Health state, and the VLAN and routing between client and NAS server |
+| NFS mount fails with "Permission denied" | The share doesn't give the client access | `uemcli /stor/prov/fs/nfs show -detail`: read `Default access`, `Read-only hosts`, `Read/write hosts`, `Root hosts`, `No access hosts` | Changing share access is a change: get the share owner's approval |
+| NFS "stale file handle" after maintenance | The file system or NAS server changed while clients had it mounted | `uemcli /net/nas/server show`; `uemcli /stor/prov/fs show` | Remount on the affected clients using your client procedure. Use the NAS server's DNS name, not an address |
+| SMB share can't be reached | The NAS server lost contact with Active Directory or DNS | `uemcli /net/nas/cifs show`; `uemcli /net/dns/config show`; `uemcli /net/nas/server show -detail` | Check DNS and domain controller reachability from the NAS server's network. Re-joining the domain is a change: plan it with the AD team |
+| File system full | The file system reached its size | `uemcli /stor/prov/fs show -detail` | Find out what's using the space. Check free space in the pool, then get approval to expand the file system |
+| NAS server not responding after an SP problem | The NAS server's SP or interfaces are affected | `uemcli /net/nas/server show` (`SP`); `uemcli /env/sp show`; `uemcli /net/nas/if show` | Check the SP's Mode and Health state. Open a Dell support case if the SP isn't OK |
+| SMB access denied with correct credentials | Clock difference between clients, NAS server and domain controllers (Kerberos allows 5 minutes by default) | `uemcli /sys/time show`; `uemcli /net/ntp/server show` | Use the same NTP source for the array, clients and domain controllers |
 
 ### Replication
 
-| Symptom | Likely Cause | Diagnostic Steps | Resolution |
+| Symptom | Likely Cause | Check | What to do |
 |---|---|---|---|
-| Replication session in Error state | Network interruption between source and destination; destination array unreachable | `uemcli /prot/rep/session -id <id> show -detail`; ping destination array management IP from source; check Unisphere alerts | **Stop. Don't resume, sync, fail over or fail back yet.** Protect both copies, find the cause and check which copy is correct. If the source is damaged, replication could copy that damage. Then contact the storage team and Dell support. |
-| Replication session in Paused state | Manual pause by operator, or destination pool full | `uemcli /prot/rep/session show -detail` | **Stop. Don't resume, sync, fail over or fail back yet.** Protect both copies, find the cause and check which copy is correct. If the source is damaged, replication could copy that damage. Then contact the storage team and Dell support. |
-| Replication lag growing | Network bandwidth insufficient, or source write rate exceeds replication throughput | Check network utilisation between source and destination; `uemcli /prot/rep/session -id <id> show -detail | grep -i lag` | Evaluate bandwidth; consider QoS or scheduling replication during lower-activity periods; review RPO requirements |
-| Cannot create replication session | No replication connection between source and destination; license not installed | `uemcli /prot/rep/connect show` | Create a replication connection to the destination array; verify replication license with `uemcli /sys/lic show` |
-| Destination LUN is not accessible after failover | LUN is in replica (read-only) state until failover is complete | `uemcli /prot/rep/session show -detail` — check failover state | **Stop. Don't run another failover.** Check that the source is stopped, or fully cut off from users and storage. Losing contact with it doesn't prove this. Protect both copies and contact Dell support. |
+| Session health isn't OK | Network problem, or the other system can't be reached | `uemcli /prot/rep/session -id <id> show -detail`; `uemcli /remote/sys show`; `uemcli /remote/sys -id <id> verify` (connection test) | **Stop. Don't resume, sync, fail over or fail back yet.** Protect both copies, find the cause and check which copy is correct. If the source is damaged, replication could copy that damage. Then contact the storage team and Dell support |
+| Session paused | Paused by an operator, or a problem at the destination | `uemcli /prot/rep/session show -detail` | **Stop. Don't resume, sync, fail over or fail back yet.** Protect both copies, find the cause and check which copy is correct. If the source is damaged, replication could copy that damage. Then contact the storage team and Dell support |
+| Last sync is older than the RPO | Not enough bandwidth, or more writes than the link can carry | `uemcli /prot/rep/session -id <id> show -detail` (`RPO`, `Time of last sync`, `Sync status`) | Check the link between the systems and review the RPO with the application owner |
+| Can't create a session | No connection to the other system, or no licence | `uemcli /remote/sys show`; `uemcli /sys/lic show` | Creating a replication connection is a change: plan it with the storage team |
+| Destination can't be used after a failover | The failover isn't complete, or the state is unclear | `uemcli /prot/rep/session show -detail` | **Stop. Don't run another failover.** Check that the source is stopped, or fully cut off from users and storage. Losing contact with it doesn't prove this. Protect both copies and contact Dell support |
 
 ### Pool and Capacity
 
-| Symptom | Likely Cause | Diagnostic Steps | Resolution |
+| Symptom | Likely Cause | Check | What to do |
 |---|---|---|---|
-| Pool health = Degraded | Drive failure in a RAID group; rebuild in progress | `uemcli /stor/config/disk show -detail | grep -v Normal`; `uemcli /stor/config/dg show -detail` | Identify faulted drive; arrange physical replacement; monitor rebuild progress in Unisphere |
-| Pool over-subscribed warning | Sum of thin LUN allocated sizes exceeds physical pool capacity | `uemcli /stor/config/pool show -detail | grep -E "Subscribed|Total"` | **Don't delete LUNs, data or snapshots just to free space.** Find out what's using it, and plan more space. Get help from the storage team and Dell support. If the pool is almost full, say it's urgent. |
-| Pool capacity alert at 80% | Snapshot accumulation or LUN growth consuming space faster than expected | `uemcli /prot/snap show -detail | grep Size`; check LUN consumption vs. provisioned size | **Don't delete LUNs, data or snapshots just to free space.** Find out what's using it, and plan more space. Get help from the storage team and Dell support. If the pool is almost full, say it's urgent. |
-| Unity auto-deleted snapshots | Pool free space fell below 5%; Unity protection mechanism triggered | Check Unisphere alerts for snapshot auto-deletion events | **Don't delete LUNs, data or snapshots just to free space.** Find out what's using it, and plan more space. Get help from the storage team and Dell support. If the pool is almost full, say it's urgent. |
-| FAST Cache health degraded | A FAST Cache drive has failed | `uemcli /stor/config/disk show -detail | grep -i fast` | Replace the failed FAST Cache drive; Unity rebuilds FAST Cache automatically |
+| Pool health isn't OK | A drive has failed | `uemcli /env/disk show`; `uemcli /stor/config/dg show`; `uemcli /stor/config/pool show -detail` | Find the failed drive and arrange the replacement with Dell. Follow the rebuild in Unisphere |
+| Pool subscription is high | Thin LUNs and file systems can promise more than the pool holds | `uemcli /stor/config/pool show -detail` (`Subscription`, `Subscription percent`, `Remaining space`) | **Don't delete LUNs, data or snapshots just to free space.** Find out what's using it, and plan more space. Get help from the storage team and Dell support. If the pool is almost full, say it's urgent |
+| Pool above its alert threshold | Snapshots or data growing faster than expected | `uemcli /stor/config/pool show -detail` (`Alert threshold`, `Remaining space`); `uemcli /prot/snap show` | **Don't delete LUNs, data or snapshots just to free space.** Find out what's using it, and plan more space. Get help from the storage team and Dell support. If the pool is almost full, say it's urgent |
+| FAST Cache problem | A FAST Cache drive has failed | `uemcli /env/disk show -detail` (`Used by FAST Cache`, `Health state`) | Arrange the drive replacement with Dell Support |
 
 ### Storage Processors and Hardware
 
-| Symptom | Likely Cause | Diagnostic Steps | Resolution |
+| Symptom | Likely Cause | Check | What to do |
 |---|---|---|---|
-| One SP offline | Hardware failure (memory, CPU, power), OE software panic, or planned maintenance | `uemcli /env/sp show`; `uemcli /env/health show -filter "health.value ne OK"`; check SP fault LEDs on chassis | Peer SP takes over automatically; open Dell support case for unplanned SP offline; for planned maintenance, verify peer SP is healthy before starting |
-| Write cache warning — "Write cache dirty" | SP interconnect link lost; cache cannot mirror to partner | `uemcli /env/health show`; check SP interconnect port status | Restore SP interconnect; if both SPs are up and interconnect is up but alert persists, open support case |
-| Both SPs offline (system completely unavailable) | Power loss (both SPs lost power simultaneously), or a cascading software fault | Check physical power — UPS, PDU, and power supply status; check management network | Restore power; if both SPs come back and pool is degraded, run `uemcli /env/health show` for detail; open P1 support case |
-| SP temperature alert | Inadequate airflow, ambient temperature too high, or blocked air filters | Check Unisphere > System > Hardware for temperature readings; `uemcli /env/sp show -detail | grep -i temp` | Verify datacenter cooling; check/clean air filters on enclosure; ensure front-to-back airflow is unobstructed |
-| Battery (BBU) low or failed | BBU has reached end of life or charging circuit fault | `uemcli /sys/battery show -detail` | Replace BBU module; Unity will restrict write cache usage until BBU is replaced (writes still complete but may be slower) |
+| One SP not OK | Dell's guide lists: SP faulted, missing or not responding (Major failure, 20) | `uemcli /env/sp show -detail`; `uemcli /event/alert/hist show` | Open a Dell support case. Check the other SP is `Mode = Normal` and OK (5) before any planned work |
+| SP shows Degraded/Warning (10) | Dell's guide lists: write cache disabled on the SP, the SP is starting, or the SP is in Service mode | `uemcli /env/sp show -detail` (`Health details`) | Read Health details. If it doesn't clear, open a Dell support case |
+| Both SPs down | Power loss or a wider fault | Power: UPS, PDUs, power supplies; management network | Restore power with the data centre team and open a top-priority Dell support case |
+| Temperature alert | Airflow or room temperature | `uemcli /event/alert/hist show`; hardware view in Unisphere | Check cooling and airflow with the data centre team |
+| Battery alert | Battery fault or end of life | `uemcli /env/bat show` | Arrange the replacement with Dell Support |
+| Power supply or fan alert | Hardware fault | `uemcli /env/ps show`; `uemcli /env/fan show` | Arrange the replacement with Dell Support |
 
 ### Management and Connectivity
 
-| Symptom | Likely Cause | Diagnostic Steps | Resolution |
+| Symptom | Likely Cause | Check | What to do |
 |---|---|---|---|
-| Unisphere GUI unreachable | SP management NIC fault, management service crash, or network change | Try the peer SP's management IP; ping the management IP; check management VLAN | Try the other approved management address, and check the network. Don't restart services or storage processors. Check that hosts can still reach their storage, then contact Dell support. |
-| uemcli connection refused | Wrong IP, wrong port, or management service down | Verify the IP; try HTTPS to port 443 from a browser | Confirm management IP with `ping`; try the peer SP IP; check management network VLAN |
-| REST API returns 401 Unauthorized | Incorrect credentials or expired session | Test with Basic auth: `curl --cacert "$CA" -u admin -H "X-EMC-REST-CLIENT: true" https://<ip>/api/types/system/instances` | Verify credentials; re-authenticate and get a new session cookie |
-| SupportAssist not calling home | Network path from Unity to Dell blocked at firewall | `uemcli /sys/esrs show` — check connectivity status; try `uemcli /sys/esrs callhome -type heartbeat` | Allow outbound HTTPS (port 443) from the Unity management IP to `*.dell.com` at the firewall |
+| Unisphere can't be reached | Management network or service problem | Ping the management address; check the management VLAN | Try the other approved management address, and check the network. Don't restart services or storage processors. Check that hosts can still reach their storage, then contact Dell support |
+| `uemcli` can't connect | Wrong address or port, network, or certificate | Check the address and port 443 (or your `-port`); check the certificate warning | Check the certificate with the array's owner before you accept it. Don't switch to `-sslPolicy accept` |
+| Sign-in fails | Wrong user name format or password, or a locked account | Use the `Local/<user>` form for local accounts | Check the account in Unisphere with an administrator |
+| No connection to Dell (remote support) | Network path to Dell blocked | `uemcli /sys/support/connectivityservices show`; `uemcli /sys/support/esrsc show` (older set-ups) | Check the firewall rules against Dell's connectivity documentation for your OE version |
 
 ## Incident Triage Sequence
 
-When a host reports I/O errors or a LUN is inaccessible, work through this sequence:
+When a host reports I/O errors or can't reach a LUN or share, work through these read-only checks in order:
 
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
-
-```bash
-# Step 1 — determine if the array is healthy
-uemcli -d <ip> -u admin /env/health show -filter "health.value ne OK"
-
-# Step 2 — are both SPs online?
-uemcli -d <ip> -u admin /env/sp show
-
-# Step 3 — are the pools healthy and is there free space?
-uemcli -d <ip> -u admin /stor/config/pool show -detail
-
-# Step 4 — are there active alerts? (check the last 2 hours)
-uemcli -d <ip> -u admin /prac/alert show
-
-# Step 5 — is the host registered and does it have LUN access?
-uemcli -d <ip> -u admin /remote/host show -detail
-uemcli -d <ip> -u admin /stor/config/lunacl show
-
-# Step 6 — for NAS issues, check NAS server health and file interfaces
-uemcli -d <ip> -u admin /nas/server show -detail
-uemcli -d <ip> -u admin /net/nas/if show
-
-# Step 7 — check replication sessions (a failed session may indicate broader connectivity issues)
-uemcli -d <ip> -u admin /prot/rep/session show
+```text
+uemcli <switches> /sys/general show -detail             # 1. is the array healthy?
+uemcli <switches> /env/sp show                          # 2. are both SPs Normal and OK?
+uemcli <switches> /stor/config/pool show -detail        # 3. are the pools OK, with space?
+uemcli <switches> /event/alert/hist show -severity warning   # 4. which alerts are active?
+uemcli <switches> /remote/host/hlu -host <host_id> show # 5. which LUNs can the host see?
+uemcli <switches> /net/nas/server show -detail          # 6. for file problems: NAS servers
+uemcli <switches> /net/nas/if show                      #    and their interfaces
+uemcli <switches> /prot/rep/session show                # 7. replication sessions
 ```
 
+Every object has a **Health state**; anything other than **OK (5)** needs a look. See
+[Health Checks](../operations/health-checks.md) for what each value means.
 
-```text title="Expected output"
-Step 1 — Health check (no unhealthy components):
-(a blank result isn't a pass: check system health in Unisphere)
-
-Step 2 — Storage Processor status:
-SP Name              Health  Needs Attention  Needs Replacement
-SP_A                 OK      No               No
-SP_B                 OK      No               No
-
-Step 3 — Pool configuration and capacity:
-Pool Name            RAID Type  Total Capacity  Free Capacity  Health
-pool_sas_01          RAID 10    50.0 TB         12.3 TB        OK
-pool_sas_02          RAID 6     100.0 TB        34.7 TB        OK
-pool_nl_sas_01       RAID 6     200.0 TB        8.2 TB         Degraded
-
-Step 4 — Active alerts (last 2 hours):
-Timestamp            Severity  Component        Message
-2024-01-15 14:32:01  Warning   pool_nl_sas_01   Capacity threshold exceeded
-2024-01-15 13:18:44  Info      SP_A             Firmware update available
-
-Step 5 — Host registration and LUN access:
-Host Name            Initiator Type  Registered  IP Address
-host-prod-01         iSCSI           Yes         192.168.1.45
-host-prod-02         FC              Yes         N/A
-LUN  Host            Access Type  Size
-0    host-prod-01    Read/Write   500 GB
-1    host-prod-01    Read/Write   1 TB
-2    host-prod-02    Read/Write   2 TB
-
-Step 6 — NAS server and interface status:
-NAS Server           Health  Joined to Domain  IP Address
-nas_server_01        OK      Yes               192.168.2.10
-Interface Name       Status  IP Address       Netmask
-nas_cifs_if_01       Up      192.168.2.11     255.255.255.0
-nas_nfs_if_01        Up      192.168.2.12     255.255.255.0
-
-Step 7 — Replication sessions:
-Session Name         Status    Source Array     Destination Array  Last Sync
-rep_session_prod_01  Active    10.0.0.50        10.0.0.51          2024-01-15 14:28:33
-rep_session_prod_02  Idle      10.0.0.50        10.0.0.52          2024-01-15 14:15:22
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Authentication failed: Invalid credentials` | Verify the admin account password and ensure the user has sufficient privileges on the array. |
-    | `Connection refused: Unable to reach <ip>` | Confirm the array IP address is correct, the management interface is online, and network connectivity exists from your management station. |
-    | `Command not found: uemcli` | Install the EMC CLI tools package or add the uemcli binary directory to your system PATH. |
 ### Incident Data Collection Form
 
 | Question | Answer |
@@ -217,26 +128,21 @@ rep_session_prod_02  Idle      10.0.0.50        10.0.0.52          2024-01-15 14
 | Has the replication session state changed? | |
 | Is the issue affecting all hosts or a subset? | |
 
-Fill in this form before opening a Dell support case or escalating internally. It reduces mean time to resolution by ensuring all relevant context is available to the first responder.
+Fill in this form before opening a Dell support case or escalating internally, so the first responder has the context.
 
-## Known Behaviours (Not Bugs)
+## Expected Behaviour
 
 | Behaviour | Explanation |
 |---|---|
-| LUN briefly inaccessible during SP failover | Expected — SP failover takes ~30 seconds; host multipath re-paths automatically |
-| NFS mounts hang briefly after SP restart | Expected — the NAS server is restarting on the peer SP; NFS clients will reconnect within 60–90 seconds |
-| Snapshot schedule misses one run after a major OE upgrade | Expected — the upgrade restarts both SPs sequentially; schedules resume after upgrade completes |
-| Pool subscription > 100% (thin provisioning) | Expected behaviour for thin-provisioned pools — subscription > physical capacity is allowed; monitor actual consumption, not subscribed size |
-| Write performance drops briefly after pool expansion | Expected — Unity rebalances data and FAST Cache after a disk group addition; temporary performance impact |
-| Alert generated when a disk in a disk group is replaced | Expected — Unity logs a disk replacement event and tracks rebuild progress; this is informational |
+| Pool subscription above 100% | Thin provisioning lets LUNs and file systems promise more than the pool holds. Watch the space actually used |
+| Brief path changes on hosts during SP maintenance | Expected when host multipathing is set up correctly. A host that loses access needs a look |
 
----
+## Verify Resolution
 
-## Verify resolution
-
-- Confirm the original symptom no longer occurs
-- Check logs for any residual errors related to the issue
-- Monitor for 10–15 minutes to confirm the fix is stable
+- The original symptom no longer occurs
+- `uemcli <switches> /sys/general show -detail` and the affected objects show OK (5)
+- No new alerts in `/event/alert/hist show`
+- Record what you found and what fixed it
 
 ---
 

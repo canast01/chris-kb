@@ -44,8 +44,10 @@ configure_iscsi_or_fc_host_access -> validate
 
 # Dell Unity XT — Initial Deployment
 
-!!! danger "Don't rely on the Unity commands on this page"
-    Some of the commands use paths that **aren't in Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19, September 2026)**. Other versions weren't checked. Even when a path is in the guide, the options and sample output here may be wrong. If a health check or script ignores an error, a problem can look healthy. **Don't copy commands or scripts from this page.** Use Unisphere or Dell's guide for your version.
+!!! warning "Only the Unity commands on this page were checked"
+    The `uemcli` commands were checked against Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19,
+    September 2026). The rest of this page, including sample output, version numbers and other vendors' steps,
+    hasn't been checked yet. Check those details in Dell's documentation for your version.
 
 This guide covers the initial deployment of a Dell Unity XT array from physical installation through validated host access. Applies to Unity XT 380, 480, 680, and 880 models running OE 5.x.
 
@@ -156,41 +158,21 @@ Unity XT uses storage pools that contain tiers (SSD, SAS, NL-SAS). All LUNs and 
 
 Verify pool status:
 
-```bash
-uemcli /stor/config/pool show -detail
+```text
+uemcli <switches> /stor/config/pool show -detail
 ```
 
+Example from Dell's guide (selected lines):
 
-```text title="Expected output"
-Pool ID: pool_1
-Pool Name: SSD_Pool_01
-Pool Type: RAID 5
-Total Capacity: 10.73 TB
-Available Capacity: 7.42 TB
-Consumed Capacity: 3.31 TB
-Health Status: OK
-RAID Type: RAID 5 (4+1)
-Disk Count: 5
-Stripe Width: 4
-Block Size: 4 KB
-Thin Provisioning: Enabled
-Snapshots: 12
-Replication: Enabled
-Pool ID: pool_2
-Pool Name: NL_SAS_Pool_02
-Pool Type: RAID 6
-Total Capacity: 45.28 TB
-Available Capacity: 38.91 TB
-Consumed Capacity: 6.37 TB
-Health Status: OK
-...
+```text
+1:    ID                    = pool_13
+      Total space           = 3815810007040 (3.4T)
+      Remaining space       = 2777770098688 (2.5T)
+      Subscription percent  = 31%
+      Alert threshold       = 70%
+      Health state          = OK (5)
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Invalid command or syntax` | Verify the uemcli binary is installed and in your PATH, or use the full path `/opt/emc/uemcli/uemcli`. |
-    | `Error: Connection refused to management interface` | Ensure the Unity array management IP is reachable and uemcli is configured with correct credentials via `-u` and `-p` flags or environment variables. |
 ---
 
 ## Configure iSCSI or FC Host Access
@@ -309,36 +291,16 @@ mount -t nfs <NAS_VIP>:/export/fs01 /mnt/unity_nfs
 1. Unisphere dashboard should show all components green. Navigate to **System > Hardware** and verify all SP, disk, and PSU LEDs match physical status.
 2. Run the built-in health check:
 
-```bash
-uemcli /sys/time show
-uemcli /sys/health show
+```text
+uemcli <switches> /sys/time show
+uemcli <switches> /sys/general healthcheck      # Dell's full system health check
+uemcli <switches> /sys/general show -detail     # Health state should be OK (5)
 ```
 
+Replace `<switches>` with your approved connection options, **including `-d <array>`**, and never put a password on
+the command line; see [CLI Reference](../operations/cli-reference.md#connect-safely). If a check fails or shows
+nothing, stop and check in Unisphere.
 
-```text title="Expected output"
-System Time
-  Timezone: UTC
-  Current Time: 2024-01-15 14:32:47
-  NTP Server: 10.20.50.1
-  NTP Status: synchronized
-
-System Health
-  Overall Health: OK
-  CPU Health: OK
-  Memory Health: OK
-  Disk Health: OK
-  Temperature: 42°C (Normal)
-  Power Supply 1: OK
-  Power Supply 2: OK
-  Battery Backup Unit: OK
-  SSD Health: OK
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Connection refused (111)` | Verify the Unity array is reachable and uemcli service is running with `systemctl status uemcli`. |
-    | `Error: Authentication failed` | Ensure you have valid credentials configured in `/etc/uemcli/credentials` or pass `-u` and `-p` flags to authenticate. |
 **Verify LUN path count from host:**
 
 ```bash

@@ -2,93 +2,110 @@
 tags:
   - dell
   - operations
-description: "Install & Upgrade reference covering Unity OE Version Matrix, Upgrade Paths, Hardware Refresh, EOL Tracking."
+description: "Unity OE versions from Dell's OE Matrix, documented uemcli upgrade steps, OE 5.5 prerequisites (TLS 1.2, XML licence) and end-of-life tracking."
 ---
 # Unity — Install & Upgrade
 
 <div class="kb-summary">
-Install & Upgrade reference covering Unity OE Version Matrix, Upgrade Paths, Hardware Refresh, EOL Tracking.
+Unity OE versions from Dell's Unity OE Matrix, the documented Unisphere CLI upgrade commands, the prerequisites Dell lists for OE 5.5, and how to track end of life.
 
 *Applies to: Unity XT*
 </div>
-
-!!! danger "Don't rely on the Unity commands on this page"
-    Some of the commands use paths that **aren't in Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19, September 2026)**. Other versions weren't checked. Even when a path is in the guide, the options and sample output here may be wrong. If a health check or script ignores an error, a problem can look healthy. **Don't copy commands or scripts from this page.** Use Unisphere or Dell's guide for your version.
 
 ![Unity — Install & Upgrade](../../../../../assets/storage-dell-unity-operations-install-upgrade.svg)
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+Versions and prerequisites come from Dell's **Unity OE Matrix** (KB 000020641, last modified 28 Oct 2026). Commands come
+from Dell's **Unity Unisphere CLI User Guide** (version 5.5.5, Rev. A19, September 2026). Nothing here was run on a
+real array.
 
----
+- **Access:** an administrator account. Upgrades are approved changes
+- **Connection:** replace `<switches>` with your approved connection options, **including `-d <array>`**. See
+  [CLI Reference](cli-reference.md#connect-safely)
+- **Dell's caution:** before any Unity upgrade, generate the procedure for your exact upgrade in **SolVe Online**. It
+  lists the KB articles that apply to your upgrade
+- **Logging:** save each command and its output in the change record
 
-## Unity OE Version Matrix
+## Unity OE Versions
 
-Unity OE (Operating Environment) releases follow a major.minor.patch scheme. Dell publishes end-of-support dates for each release; versions past their end-of-support date no longer receive security patches or bug fixes.
+From Dell's [Unity OE Matrix (KB 000020641)](https://www.dell.com/support/kbdoc/en-us/000020641), last modified
+28 Oct 2026:
 
-| Unity OE Version | Release | End of Primary Support | Notes |
+| Unity OE | Release date | Recommended code (target) | Notes (Dell) |
 |---|---|---|---|
-| 5.4.x | 2024 | TBA | Current recommended release |
-| 5.3.x | 2023 | TBA | Supported; upgrade to 5.4.x recommended |
-| 5.2.x | 2022 | 2025 | Near end-of-support; plan upgrade |
-| 5.1.x | 2021 | 2024 | End of primary support reached |
-| 5.0.x | 2020 | 2023 | End of support; no further patches |
-| 4.x and below | Pre-2020 | Expired | Must upgrade immediately |
+| 5.5.5.0.5.073 | 1 Oct 2026 | | 5.5 SP5 (latest) |
+| 5.5.4.0.5.037 | 28 May 2026 | **24 Aug 2026 → present** | 5.5 SP4; see Note 4 |
+| 5.5.3.0.5.057 | 12 Feb 2026 | | 5.5 SP3; see Note 4 |
+| 5.5.2.0.5.014 | 29 Oct 2025 | 26 Jan 2026 → 24 Aug 2026 | 5.5 SP2 |
+| 5.5.0.0.5.259 | 26 Mar 2025 | | Minor release; see Note 3 |
+| 5.4.1.0.5.006 | 12 Dec 2024 | 9 Jun 2025 → 26 Jan 2026 | 5.4 SP1 |
 
-Unity XT hardware is end-of-new-sales. Dell continues to support existing Unity XT systems under ProSupport contracts until the published hardware EOL date. The strategic migration path is to Dell PowerStore.
+- **Note 3:** before upgrading to OE 5.5, disable TLS 1.0 and 1.1 and enable TLS 1.2
+- **Note 4:** before upgrading to OE 5.5.3 or later, convert the Unity licence from `.LIC` to `.XML` format
+- Dell's matrix also notes that Unity XT (x80/F) models need at least OE 5.0
 
-## Upgrade Paths
+Check the matrix for the current recommended code before you plan; it changes.
 
-Unity OE supports **Non-Disruptive Upgrade (NDU)** — I/O continues from host perspective while each SP is restarted sequentially.
+## Upgrade Steps
 
-Supported upgrade path: any version within two major versions back can typically upgrade directly. Consult the Dell Unity Compatibility Matrix on the support portal for your specific version pair before beginning.
+Plan the upgrade with SolVe Online and Dell's release notes for the target version. These are the documented CLI
+commands for each stage:
 
-**Upgrade procedure:**
+1. **Check the system.** Dell's guide says a system health check must pass before a software upgrade, and the upgrade
+   fails if any component is degraded:
 
-1. Run `uemcli /env/health show -filter "health.value ne OK"` and resolve all faults. Do not upgrade with a degraded pool or faulted SP.
-2. Confirm both SPs are online and healthy: `uemcli /env/sp show`.
-3. Confirm all replication sessions are in Active state: `uemcli /rep/session show`.
-4. Download the OE upgrade package from [https://www.dell.com/support](https://www.dell.com/support) and verify the SHA256 checksum.
-5. Upload the package to the array: **Unisphere > Maintenance > Software Upgrades > Upload Package**, or via `uemcli /sys/sw upload`.
-6. Initiate the upgrade from Unisphere or `uemcli /sys/sw upgrade`. The system upgrades SP B first, then SP A. I/O continues via the active SP throughout.
-7. Monitor upgrade progress in Unisphere. Each SP restart takes 10–20 minutes. Do not interrupt the process.
-8. After completion, verify both SPs return to Normal state, confirm `uemcli /sys/sw show` shows the new version, and re-check all pools and replication sessions.
+    ```bash
+    uemcli <switches> /sys/general healthcheck
+    uemcli <switches> /sys/general show -detail
+    uemcli <switches> /env/sp show                 # spa and spb: Mode = Normal, OK (5)
+    uemcli <switches> /prot/rep/session show       # record every session's state
+    uemcli <switches> /sys/security show           # TLS mode before an OE 5.5 upgrade (Note 3)
+    ```
 
-## Hardware Refresh
+2. **Check the prerequisites** for your target: TLS 1.2 (Note 3), the XML licence (Note 4), and replication partners'
+   OE versions (raising the TLS mode breaks replication with OE versions earlier than 4.3).
+3. **Get the package** from Dell Support for your model and check it as the download page says.
+4. **Upload it** as an upgrade candidate:
 
-Dell Unity XT is end-of-new-sales. Organisations still running Unity XT should plan a migration to Dell PowerStore.
+    ```bash
+    uemcli <switches> -upload -f <package_file> upgrade
+    uemcli <switches> /sys/soft/ver show            # installed and candidate versions
+    ```
 
-Migration options:
+5. **Start the upgrade** in the approved window:
 
-| Migration Method | Description | Best For |
-|---|---|---|
-| Dell Migration Services | Dell Professional Services migrates data using native replication or VPLEX | Large environments; minimal host downtime |
-| Host-based migration | Applications quiesced, data mirrored to PowerStore volumes, host re-zoned | Small environments; full control over cutover |
-| VPLEX non-disruptive migration | Unity LUN federated via VPLEX, then migrated behind VPLEX to PowerStore | Zero-downtime for VPLEX-connected environments |
+    ```bash
+    uemcli <switches> /sys/upgrade create -type software
+    uemcli <switches> /sys/upgrade show             # progress and status
+    ```
 
-Request a Dell-led migration assessment via your account team to determine the best approach for your workload mix.
+    Dell's guide also lists `-candId` (choose a candidate) and `-pauseBeforeReboot`. Unisphere has the same upgrade
+    wizard.
+
+6. **Don't interrupt it.** If something unexpected happens, don't restart anything; contact Dell Support.
+7. **Check afterwards:** `/sys/soft/ver show` shows the new version, both SPs are `Mode = Normal` and OK (5), pools and
+   replication sessions are healthy, and hosts can reach their storage through both SPs.
+
+## Hardware Refresh and End of Life
+
+Ask your Dell account team or Dell Support for the end-of-life dates of your models and OE version, and for the
+supported ways to move data to newer storage. Plan a refresh well before support ends.
 
 ## EOL Tracking
 
-Monitor the following sources for Unity EOL announcements:
+- Dell's Unity OE Matrix (KB 000020641) for current and recommended versions
+- Dell Support product notifications and technical advisories for your Unity models
+- Your support contract's end date for each system
 
-- Dell Support Portal: [https://www.dell.com/support](https://www.dell.com/support) — search for "Unity XT End of Life" under Product Notifications.
-- Dell Technical Advisories: subscribe to email notifications for Unity XT product advisories.
-- ProSupport contract renewal: EOL hardware loses ProSupport coverage at the hardware EOL date even if a support contract is active.
-
-Maintain a lifecycle register that records each Unity system's hardware model, current OE version, ProSupport expiry date, and planned refresh date. Review and update the register quarterly.
-
----
+Keep a register with each system's model, serial number, OE version, support end date and planned refresh date, and
+review it regularly.
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- `/sys/soft/ver show` shows the expected version
+- The Post-Change Validation checks in [Procedures](procedures.md#post-change-validation) pass
+- The change record holds the output of each step
 
 ---
 

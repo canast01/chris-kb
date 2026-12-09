@@ -12,8 +12,10 @@ Standards reference covering Pool Design Decision Tree, Sizing Guidelines, Namin
 *Applies to: Unity XT*
 </div>
 
-!!! danger "Don't rely on the Unity commands on this page"
-    Some of the commands use paths that **aren't in Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19, September 2026)**. Other versions weren't checked. Even when a path is in the guide, the options and sample output here may be wrong. If a health check or script ignores an error, a problem can look healthy. **Don't copy commands or scripts from this page.** Use Unisphere or Dell's guide for your version.
+!!! warning "Only the Unity commands on this page were checked"
+    The `uemcli` commands were checked against Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19,
+    September 2026). The rest of this page, including sample output, version numbers and other vendors' steps,
+    hasn't been checked yet. Check those details in Dell's documentation for your version.
 
 ![Unity — Standards](../../../../../assets/storage-dell-unity-architecture-design-standards.svg)
 
@@ -64,9 +66,9 @@ Every Unity deployment should be built to the following baseline before handover
 
 **System Configuration**
 
-- NTP configured with at least two NTP sources — verify with `uemcli /net/ntp show`.
+- NTP configured with at least two NTP sources — check with `uemcli <switches> /net/ntp/server show`.
 - DNS configured for management and NAS server interfaces.
-- Syslog forwarding enabled to the central syslog server — `uemcli /sys/syslog create`.
+- Remote logging enabled to the central log server — check with `uemcli <switches> /sys/rlog show`.
 - SNMP configured for monitoring integration if required by site standards.
 - Email notifications enabled for all CRITICAL and ERROR alerts.
 - LDAP or Active Directory authentication configured for Unisphere admin access.
