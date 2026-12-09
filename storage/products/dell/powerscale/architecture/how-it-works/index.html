@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How It Works reference covering Overview, Architecture, OneFS Distributed File System, HA and Protection Levels, Node Pool and Tier Architecture and 4...">
+        <meta name="description" content="How Dell PowerScale OneFS works: scale-out nodes, the /ifs namespace, requested protection (N+2:1), SmartConnect, access zones and data services, from Dell's OneFS 9.13 guide.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerScale — How It Works", "url": "https://chrisanastasiadis.com/storage/products/dell/powerscale/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How It Works reference covering Overview, Architecture, OneFS Distributed File System, HA and Protection Levels, Node Pool and Tier Architecture and 4...", "dateModified": "2026-07-13", "datePublished": "2026-05-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerScale — How It Works", "url": "https://chrisanastasiadis.com/storage/products/dell/powerscale/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How Dell PowerScale OneFS works: scale-out nodes, the /ifs namespace, requested protection (N+2:1), SmartConnect, access zones and data services, from Dell's OneFS 9.13 guide.", "dateModified": "2026-12-09", "datePublished": "2026-05-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="PowerScale — How It Works - Chris KB" />
-<meta property="og:description" content="How It Works reference covering Overview, Architecture, OneFS Distributed File System, HA and Protection Levels, Node Pool and Tier Architecture and 4..." />
+<meta property="og:description" content="How Dell PowerScale OneFS works: scale-out nodes, the /ifs namespace, requested protection (N+2:1), SmartConnect, access zones and data services, from Dell's OneFS 9.13 guide." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/powerscale/architecture/how-it-works.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/powerscale/architecture/how-it-works/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="PowerScale — How It Works - Chris KB" />
-<meta property="twitter:description" content="How It Works reference covering Overview, Architecture, OneFS Distributed File System, HA and Protection Levels, Node Pool and Tier Architecture and 4..." />
+<meta property="twitter:description" content="How Dell PowerScale OneFS works: scale-out nodes, the /ifs namespace, requested protection (N+2:1), SmartConnect, access zones and data services, from Dell's OneFS 9.13 guide." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/powerscale/architecture/how-it-works.png" />
 </head>
   
@@ -2476,10 +2476,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#architecture" class="md-nav__link">
+  <a href="#cluster-size" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Architecture
+        Cluster Size
       
     </span>
   </a>
@@ -2487,10 +2487,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#onefs-distributed-file-system" class="md-nav__link">
+  <a href="#data-protection" class="md-nav__link">
     <span class="md-ellipsis">
       
-        OneFS Distributed File System
+        Data Protection
       
     </span>
   </a>
@@ -2498,10 +2498,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#ha-and-protection-levels" class="md-nav__link">
+  <a href="#client-access" class="md-nav__link">
     <span class="md-ellipsis">
       
-        HA and Protection Levels
+        Client Access
       
     </span>
   </a>
@@ -2509,10 +2509,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#node-pool-and-tier-architecture" class="md-nav__link">
+  <a href="#data-services" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Node Pool and Tier Architecture
+        Data Services
       
     </span>
   </a>
@@ -2520,43 +2520,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#components" class="md-nav__link">
+  <a href="#key-read-only-commands" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Components
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#connectivity" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Connectivity
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#node-hardware-families" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Node Hardware Families
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#key-cli-commands" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Key CLI Commands
+        Key Read-Only Commands
       
     </span>
   </a>
@@ -9047,239 +9014,95 @@
 
 <h1 id="powerscale-how-it-works">PowerScale — How It Works<a class="headerlink" href="#powerscale-how-it-works" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-How It Works reference covering Overview, Architecture, OneFS Distributed File System, HA and Protection Levels, Node Pool and Tier Architecture and 4 more sections.
+How Dell PowerScale works, based on Dell's OneFS 9.13 CLI Administration Guide: every node runs OneFS and serves the single /ifs namespace, data is protected across nodes at a requested protection level such as N+2:1, SmartConnect spreads clients over node IPs, and SyncIQ, SnapshotIQ, SmartQuotas, SmartPools and CloudPools add data services.
 
 *Applies to: PowerScale (Isilon) 9.x*
 </div>
+
 <p><img alt="PowerScale — How It Works" src="../../../../../../assets/storage-dell-powerscale-architecture-how-it-works.svg" /></p>
-<p><img alt="PowerScale — How It Works diagram: NFS / SMB Client, SmartConnect (DNS round-robin / zone), Chosen Node (OneFS), OneFS Distributed File System" src="kroki-generated-e7440892-4711-3835-93c0-a7c01ae391c8.svg" /></p>
 <h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>Dell PowerScale (formerly Isilon) is a scale-out NAS platform running the <strong>OneFS</strong> distributed operating system. All nodes in a cluster are peers — there is no dedicated metadata controller. The entire cluster presents a single namespace rooted at <code>/ifs</code> across all protocols (NFS, SMB, HDFS, S3, FTP). Clusters scale from a minimum of 3 nodes to 252 nodes.</p>
-<h2 id="architecture">Architecture<a class="headerlink" href="#architecture" title="Permanent link">&para;</a></h2>
-<p><img alt="Architecture diagram: Node 1, Node 2, Node 3, Node N…, InfiniBand / 100GbE Internal Cluster Network, SmartConnect (DNS-based load balancing), NFS v3/v4 Clients" src="kroki-generated-ad36e721-650b-3c8f-8982-7f73b0b75d48.svg" /></p>
-<h2 id="onefs-distributed-file-system">OneFS Distributed File System<a class="headerlink" href="#onefs-distributed-file-system" title="Permanent link">&para;</a></h2>
-<p>OneFS runs identically on every node. There is no primary node or metadata controller — all nodes share metadata, data, and client I/O.</p>
-<ul>
-<li><strong>Single global namespace</strong>: All data lives under <code>/ifs</code>. No volumes, LUNs, or mount points.</li>
-<li><strong>Distributed metadata</strong>: File metadata (inodes, block maps, directory entries) is erasure-coded and distributed across all nodes — no metadata bottleneck.</li>
-<li><strong>Distributed locking</strong>: Coherence is maintained via per-I/O node ownership; NFS write caching and SMB oplocks operate within this framework.</li>
-</ul>
-<h2 id="ha-and-protection-levels">HA and Protection Levels<a class="headerlink" href="#ha-and-protection-levels" title="Permanent link">&para;</a></h2>
+<!-- b1-ps -->
+<p>Facts here come from Dell's <strong>PowerScale OneFS 9.13 CLI Administration Guide</strong>. PowerScale (formerly Isilon) is a
+scale-out NAS cluster. Each node runs <strong>OneFS</strong>, and adding a node adds disk, cache, CPU, memory and network capacity.
+All data lives in one file system, <code>/ifs</code>, served by every node.</p>
+<p><img alt="Overview diagram: NFS / SMB / S3 clients, SmartConnect zone, Any node running OneFS, /ifs file system across all nodes, Target cluster" src="kroki-generated-c0c6e51b-ae1f-3b8c-a8c8-98727f061008.svg" /></p>
+<h2 id="cluster-size">Cluster Size<a class="headerlink" href="#cluster-size" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Level</th>
-<th>Survives</th>
-<th>Recommended Use</th>
+<th>Nodes</th>
+<th>Minimum cluster</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>N+1</td>
-<td>1 node or drive failure</td>
-<td>Minimum for any production cluster</td>
+<td>F200, F210, F600, F710, F900</td>
+<td>Three nodes</td>
 </tr>
 <tr>
-<td>N+2</td>
-<td>2 simultaneous failures</td>
-<td>Standard recommendation for production</td>
-</tr>
-<tr>
-<td>N+3</td>
-<td>3 simultaneous failures</td>
-<td>High-value data; archive clusters</td>
-</tr>
-<tr>
-<td>2x (mirroring)</td>
-<td>Any 1 full copy lost</td>
-<td>Small clusters or metadata-heavy workloads</td>
+<td>Generation 6, PowerScale Archive and Hybrid</td>
+<td>Four nodes</td>
 </tr>
 </tbody>
 </table>
-<p>Losing a node triggers <strong>SMARTFAIL</strong> — OneFS rebalances data to remaining nodes. Quorum (strict majority) is required for write operations.</p>
-<h2 id="node-pool-and-tier-architecture">Node Pool and Tier Architecture<a class="headerlink" href="#node-pool-and-tier-architecture" title="Permanent link">&para;</a></h2>
-<p><img alt="Node Pool and Tier Architecture diagram: OneFS Cluster (single /ifs namespace), Node Pool: F-series NVMe (all-flash — performance tier)" src="kroki-generated-f0f84ece-47ec-38b6-b567-efaba78499f4.svg" /></p>
-<h2 id="components">Components<a class="headerlink" href="#components" title="Permanent link">&para;</a></h2>
+<p>Clusters grow one node at a time, up to 252 nodes. A node pool needs at least three compatible nodes.</p>
+<h2 id="data-protection">Data Protection<a class="headerlink" href="#data-protection" title="Permanent link">&para;</a></h2>
+<p>OneFS protects data across drives and nodes. It sets a <strong>suggested protection</strong> level on each storage pool. Dell's
+example: N+2:1 means two drives or one node can fail without data loss. Dell recommends at least the suggested level,
+and you can request more for critical data. Check pools with <code>isi storagepool list</code> and <code>isi storagepool health</code>.</p>
+<p>Removing a node or drive safely uses <strong>smartfail</strong>, which moves its data to the rest of the cluster first.</p>
+<h2 id="client-access">Client Access<a class="headerlink" href="#client-access" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>SmartConnect</strong> answers DNS queries for a zone name with node IP addresses from an IP pool, spreading clients
+  across nodes. Pools are set with <code>isi network pools modify</code>.</li>
+<li><strong>Access zones</strong> separate clients, authentication providers and paths. Each zone has its own providers.</li>
+<li>Protocols include NFS, SMB, S3, HDFS and FTP.</li>
+</ul>
+<h2 id="data-services">Data Services<a class="headerlink" href="#data-services" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Component</th>
-<th>Description</th>
+<th>Service</th>
+<th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>OneFS Node</td>
-<td>Individual server unit with CPU, RAM, and NVMe/SSD/HDD. Every node runs OneFS.</td>
-</tr>
-<tr>
-<td>SmartPools</td>
-<td>Policy-based data tiering; migrates files between node pools based on access time or custom criteria.</td>
-</tr>
-<tr>
-<td>Access Zones</td>
-<td>Virtual NAS partitions; each zone has its own IP pool, auth provider, and share namespace.</td>
-</tr>
-<tr>
-<td>SmartConnect</td>
-<td>DNS-based load balancing; distributes client connections across node IPs within a zone.</td>
+<td>SnapshotIQ</td>
+<td>Point-in-time snapshots, under <code>/ifs/.snapshot</code></td>
 </tr>
 <tr>
 <td>SyncIQ</td>
-<td>Asynchronous replication engine; replicates directories to a remote PowerScale cluster.</td>
-</tr>
-<tr>
-<td>SnapshotIQ</td>
-<td>Per-directory point-in-time snapshots stored within <code>/ifs/.snapshot/</code>.</td>
+<td>Asynchronous replication to another cluster</td>
 </tr>
 <tr>
 <td>SmartQuotas</td>
-<td>Per-directory or per-user capacity quotas with advisory, soft, and hard thresholds.</td>
+<td>Directory, user and group quotas with advisory, soft and hard thresholds</td>
+</tr>
+<tr>
+<td>SmartPools</td>
+<td>Policy-based placement of files across node pools and tiers</td>
 </tr>
 <tr>
 <td>CloudPools</td>
-<td>Tiers cold data to object stores (AWS S3, Azure Blob, ECS) as a transparent extension of <code>/ifs</code>.</td>
+<td>Archives data to cloud storage, built on SmartPools policies</td>
+</tr>
+<tr>
+<td>SmartDedupe</td>
+<td>Deduplication</td>
 </tr>
 </tbody>
 </table>
-<h2 id="connectivity">Connectivity<a class="headerlink" href="#connectivity" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Protocol</th>
-<th>Port</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>NFS v3/v4</td>
-<td>TCP/UDP 2049</td>
-<td>Primary Unix/Linux protocol; per access zone</td>
-</tr>
-<tr>
-<td>SMB 2.x/3.x</td>
-<td>TCP 445</td>
-<td>Windows file sharing; per access zone</td>
-</tr>
-<tr>
-<td>S3</td>
-<td>TCP 9020/9021</td>
-<td>Object API; per access zone</td>
-</tr>
-<tr>
-<td>HDFS</td>
-<td>TCP 8020</td>
-<td>Hadoop; maps <code>/ifs</code> paths as HDFS volumes</td>
-</tr>
-<tr>
-<td>Management API (PAPI)</td>
-<td>TCP 8080/8081</td>
-<td>REST API for automation</td>
-</tr>
-<tr>
-<td>SyncIQ replication</td>
-<td>TCP 7722</td>
-<td>Cluster-to-cluster replication traffic</td>
-</tr>
-<tr>
-<td>SSH</td>
-<td>TCP 22</td>
-<td>CLI access; restrict to management VLAN</td>
-</tr>
-</tbody>
-</table>
-<h2 id="node-hardware-families">Node Hardware Families<a class="headerlink" href="#node-hardware-families" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Family</th>
-<th>Storage Type</th>
-<th>Primary Use Case</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>F-series (F600, F900)</td>
-<td>All-NVMe SSD</td>
-<td>High-IOPS workloads: EDA, genomics, databases</td>
-</tr>
-<tr>
-<td>H-series (H700, H7000)</td>
-<td>NVMe + SAS HDD hybrid</td>
-<td>Mixed workloads: home directories, general NAS</td>
-</tr>
-<tr>
-<td>A-series (A300, A3000)</td>
-<td>NL-SAS (high-density)</td>
-<td>Archive and cold data; long-term retention</td>
-</tr>
-</tbody>
-</table>
-<h2 id="key-cli-commands">Key CLI Commands<a class="headerlink" href="#key-cli-commands" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>isi<span class="w"> </span>status<span class="w">                    </span><span class="c1"># cluster node and drive health</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>isi<span class="w"> </span>event<span class="w"> </span>list<span class="w">                </span><span class="c1"># active events — filter for CRITICAL</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>isi<span class="w"> </span>storagepool<span class="w"> </span>list<span class="w">          </span><span class="c1"># capacity per tier</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>isi<span class="w"> </span>sync<span class="w"> </span>policies<span class="w"> </span>list<span class="w">        </span><span class="c1"># SyncIQ policy status</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>isi<span class="w"> </span>quota<span class="w"> </span>list<span class="w">                </span><span class="c1"># quota violations</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>isi<span class="w"> </span>network<span class="w"> </span>pools<span class="w"> </span>list<span class="w">        </span><span class="c1"># SmartConnect zone config</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>isi<span class="w"> </span>job<span class="w"> </span>list<span class="w">                  </span><span class="c1"># background jobs (Restripe, FlexProtect)</span>
+<p>Several of these need licenses: check with <code>isi license list</code>.</p>
+<h2 id="key-read-only-commands">Key Read-Only Commands<a class="headerlink" href="#key-read-only-commands" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>isi status
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>isi storagepool list
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>isi network pools list
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>isi zone zones list
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>isi sync policies list
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>isi license list
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Cluster Status:
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>  Nodes: 6 (all online)
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>  Drives: 48 (47 healthy, 1 rebuilding)
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>  CPU: 45% | Memory: 62% | Network: 12%
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>Events (Last 24h):
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>  WARNING: Node-3 disk temperature elevated (52°C)
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>  INFO: SyncIQ policy 'DR-Chicago' completed 2.3TB in 4h 22m
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>Storage Pools:
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>  Tier: SSD-NVMe    Capacity: 12.4TB / 15TB (82%)
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>  Tier: SAS-7.2k    Capacity: 287TB / 320TB (89%)
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>  Tier: NL-SAS      Capacity: 1.2PB / 1.4PB (86%)
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>SyncIQ Policies:
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>  dr-chicago       RUNNING    Last: 2024-01-15 03:22:14    Next: 2024-01-16 03:00:00
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>  backup-denver    IDLE       Last: 2024-01-14 22:15:03    Next: 2024-01-15 22:00:00
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>Quotas:
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>  /ifs/projects/media    EXCEEDED (1.2TB / 1TB)
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>  /ifs/home/jsmith       WARNING (890GB / 1TB)
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>Network Pools:
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>  zone-prod-east    10.42.1.0/24    SmartConnect: enabled
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>  zone-prod-west    10.42.2.0/24    SmartConnect: enabled
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>Jobs:
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>  FlexProtect-Node2    RUNNING    45% complete    ETA: 2h 18m
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>  Restripe-Tier2       IDLE       Last: 2024-01-14 18:30:00
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>isi: command not found</code></td>
-<td>Ensure you are logged into the PowerScale cluster via SSH or the OneFS CLI is installed in your PATH.</td>
-</tr>
-<tr>
-<td><code>Error: Permission denied</code></td>
-<td>Verify your user account has cluster administrator or read-only admin privileges via <code>isi auth roles view</code>.</td>
-</tr>
-<tr>
-<td><code>Connection refused on port 8080</code></td>
-<td>Confirm the cluster management interface is accessible and OneFS services are running with <code>isi_services_status</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<p>See the <a href="../../operations/cli-reference/">CLI reference</a> for more.</p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -9309,7 +9132,7 @@ How It Works reference covering Overview, Architecture, OneFS Distributed File S
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:32:09 UTC"><span class="timeago" datetime="2026-07-13T07:32:09+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:32:09 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 08:03:55 UTC"><span class="timeago" datetime="2026-12-09T08:03:55+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 08:03:55 UTC">2026-12-09</span>
   </span>
 
     

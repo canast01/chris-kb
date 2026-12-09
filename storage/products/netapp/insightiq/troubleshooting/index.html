@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Dell InsightIQ troubleshooting: login, cluster connection, OVA certificate warnings, installation and upgrade logs and log collection, from Dell's InsightIQ 6.4.0 installation guide.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>InsightIQ — Troubleshooting - Chris KB</title>
+        <title>Dell InsightIQ — Troubleshooting - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "InsightIQ — Troubleshooting", "url": "https://chrisanastasiadis.com/storage/products/netapp/insightiq/troubleshooting/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-02", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell InsightIQ — Troubleshooting", "url": "https://chrisanastasiadis.com/storage/products/netapp/insightiq/troubleshooting/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Dell InsightIQ troubleshooting: login, cluster connection, OVA certificate warnings, installation and upgrade logs and log collection, from Dell's InsightIQ 6.4.0 installation guide.", "dateModified": "2026-12-09", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="InsightIQ — Troubleshooting - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:title" content="Dell InsightIQ — Troubleshooting - Chris KB" />
+<meta property="og:description" content="Dell InsightIQ troubleshooting: login, cluster connection, OVA certificate warnings, installation and upgrade logs and log collection, from Dell's InsightIQ 6.4.0 installation guide." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/insightiq/troubleshooting/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/netapp/insightiq/troubleshooting/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="InsightIQ — Troubleshooting - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:title" content="Dell InsightIQ — Troubleshooting - Chris KB" />
+<meta property="twitter:description" content="Dell InsightIQ troubleshooting: login, cluster connection, OVA certificate warnings, installation and upgrade logs and log collection, from Dell's InsightIQ 6.4.0 installation guide." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/insightiq/troubleshooting/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#insightiq-troubleshooting" class="md-skip">
+        <a href="#dell-insightiq-troubleshooting" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              InsightIQ — Troubleshooting
+              Dell InsightIQ — Troubleshooting
             
           </span>
         </div>
@@ -1791,7 +1791,7 @@
   <span class="md-ellipsis">
     
   
-    NetApp InsightIQ — Release Notes
+    Dell InsightIQ — Release Notes
   
 
     
@@ -2682,7 +2682,7 @@
   <span class="md-ellipsis">
     
   
-    NetApp InsightIQ — Known Issues and Error Codes
+    Dell InsightIQ — Known Issues
   
 
     
@@ -8711,7 +8711,7 @@
     
     <a href="../security/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">InsightIQ Security</span>
+      <span class="kb-topnav__title">Dell InsightIQ — Security</span>
     </a>
     
 
@@ -8722,7 +8722,7 @@
 
     
     <a href="known-issues/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">NetApp InsightIQ — Known Issues and Error Codes</span>
+      <span class="kb-topnav__title">Dell InsightIQ — Known Issues</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8737,7 +8737,7 @@
       
       
       
-        <span class="md-tag">netapp</span>
+        <span class="md-tag">dell</span>
       
     
       
@@ -8754,41 +8754,69 @@
   
 
 
-<h1 id="insightiq-troubleshooting">InsightIQ — Troubleshooting<a class="headerlink" href="#insightiq-troubleshooting" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/powerscale-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># Verify InsightIQ can reach the PowerScale API from the appliance</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>ssh<span class="w"> </span>admin@insightiq.example.com
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Test connectivity to PowerScale platform API</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>https://powerscale.example.com:8080/platform/1/protocols/nfs/exports<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>-u<span class="w"> </span>insightiq-svc<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.total'</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Check InsightIQ collector service status</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>status<span class="w"> </span>iiq-collector
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># View collector logs</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>sudo<span class="w"> </span>tail<span class="w"> </span>-f<span class="w"> </span>/var/log/insightiq/collector.log
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># Restart the collector if it has stopped</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>restart<span class="w"> </span>iiq-collector
-</code></pre></div>
-<p><img alt="InsightIQ — Troubleshooting diagram: Verify resolution" src="kroki-generated-fff24b40-f492-3a7c-bb47-174a9717f978.svg" /></p>
+<h1 id="dell-insightiq-troubleshooting">Dell InsightIQ — Troubleshooting<a class="headerlink" href="#dell-insightiq-troubleshooting" title="Permanent link">&para;</a></h1>
+<div class="kb-summary">
+Troubleshooting Dell InsightIQ 6.4 with what Dell's installation guide says: login problems, clusters that won't connect, certificate warnings during OVA deployment, failed installs and upgrades, and collecting logs.
+
+*Applies to: Dell PowerScale InsightIQ 6.4 (installation guide, November 2026)*
+</div>
+
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
-</ul>
-<hr />
-<hr />
+<!-- b1-iiq -->
+<p>Facts come from Dell's <strong>PowerScale InsightIQ 6.4.0 Installation Guide</strong> (November 2026). Nothing was run on a real system. Collect logs before changing anything.</p>
+<p><img alt="Before you begin diagram: Symptom, Collect logs (logcollection.sh), Check the table below, Dell Support if unresolved" src="kroki-generated-270b3d2f-8c55-34ac-868c-9827c74ba8d6.svg" /></p>
+<h2 id="common-problems">Common Problems<a class="headerlink" href="#common-problems" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>What the guide says</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Web interface doesn't load</td>
+<td>Check the address and port 8000, and the IP or hostname given at installation</td>
+</tr>
+<tr>
+<td>"Username or password is incorrect" at first login</td>
+<td>The user is <code>administrator</code>; the password is the one given at installation</td>
+</tr>
+<tr>
+<td>Can't add or connect to a cluster</td>
+<td>The insightiq user's password on the cluster may have expired; reset it as Dell's KB describes, then add the cluster again</td>
+</tr>
+<tr>
+<td>Adding a cluster by hostname fails</td>
+<td>Set the search domain in <code>/etc/resolv.conf</code>, then run <code>restart.sh</code></td>
+</tr>
+<tr>
+<td>"The certificate is not trusted" when deploying the OVA</td>
+<td>Add Entrust's two code-signing root certificates to vCenter's trusted roots, then redeploy</td>
+</tr>
+<tr>
+<td>Installation fails</td>
+<td>Port 5001 must be free; on Scale, IPv6 must not be disabled in GRUB and bash must not run interactively</td>
+</tr>
+<tr>
+<td>Upgrade problems</td>
+<td><code>showupg --status</code>, and the log under <code>/usr/share/storagemonitoring/logs/upgrade/log/</code></td>
+</tr>
+<tr>
+<td>Stopped after the datastore's PowerScale cluster failed over</td>
+<td>Not supported in 6.4: see the guide's DR failover section</td>
+</tr>
+</tbody>
+</table>
+<h2 id="collect-logs">Collect Logs<a class="headerlink" href="#collect-logs" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>/usr/share/storagemonitoring/scripts/log_collection.sh
+</code></pre></div>
+<p>Log bundles go to <code>/var/log</code>.</p>
 <h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the original symptom no longer occurs</li>
-<li>Check logs for any residual errors related to the issue</li>
-<li>Monitor for 10–15 minutes to confirm the fix is stable</li>
+<li>The symptom has stopped, and every cluster is collecting again</li>
 </ul>
+<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../architecture/">Architecture</a></li>
@@ -8830,7 +8858,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 12:07:52 UTC"><span class="timeago" datetime="2026-12-02T12:07:52+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 12:07:52 UTC">2026-12-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 08:03:55 UTC"><span class="timeago" datetime="2026-12-09T08:03:55+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 08:03:55 UTC">2026-12-09</span>
   </span>
 
     
@@ -8867,7 +8895,7 @@
     
     <a href="../security/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">InsightIQ Security</span>
+      <span class="kb-topnav__title">Dell InsightIQ — Security</span>
     </a>
     
 
@@ -8878,7 +8906,7 @@
 
     
     <a href="known-issues/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">NetApp InsightIQ — Known Issues and Error Codes</span>
+      <span class="kb-topnav__title">Dell InsightIQ — Known Issues</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8887,7 +8915,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../security/" class="kb-mobile-nav__btn" title="Previous: InsightIQ Security">
+    <a href="../security/" class="kb-mobile-nav__btn" title="Previous: Dell InsightIQ — Security">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8897,7 +8925,7 @@
     </a>
 
     
-    <a href="known-issues/" class="kb-mobile-nav__btn" title="Next: NetApp InsightIQ — Known Issues and Error Codes">
+    <a href="known-issues/" class="kb-mobile-nav__btn" title="Next: Dell InsightIQ — Known Issues">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8925,7 +8953,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../security/" class="md-footer__link md-footer__link--prev" aria-label="Previous: InsightIQ Security">
+          <a href="../security/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Dell InsightIQ — Security">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8935,20 +8963,20 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                InsightIQ Security
+                Dell InsightIQ — Security
               </div>
             </div>
           </a>
         
         
           
-          <a href="known-issues/" class="md-footer__link md-footer__link--next" aria-label="Next: NetApp InsightIQ — Known Issues and Error Codes">
+          <a href="known-issues/" class="md-footer__link md-footer__link--next" aria-label="Next: Dell InsightIQ — Known Issues">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                NetApp InsightIQ — Known Issues and Error Codes
+                Dell InsightIQ — Known Issues
               </div>
             </div>
             <div class="md-footer__button md-icon">

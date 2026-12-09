@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Roles, permissions, and least privilege access for Dell PowerScale.">
+        <meta name="description" content="Dell PowerScale OneFS access control: integrated RBAC roles, custom roles, role membership and auditing, with isi commands from Dell's OneFS 9.13 guides.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerScale — Access Control", "url": "https://chrisanastasiadis.com/storage/products/dell/powerscale/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Roles, permissions, and least privilege access for Dell PowerScale.", "dateModified": "2026-12-01", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerScale — Access Control", "url": "https://chrisanastasiadis.com/storage/products/dell/powerscale/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Dell PowerScale OneFS access control: integrated RBAC roles, custom roles, role membership and auditing, with isi commands from Dell's OneFS 9.13 guides.", "dateModified": "2026-12-09", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="PowerScale — Access Control - Chris KB" />
-<meta property="og:description" content="Roles, permissions, and least privilege access for Dell PowerScale." />
+<meta property="og:description" content="Dell PowerScale OneFS access control: integrated RBAC roles, custom roles, role membership and auditing, with isi commands from Dell's OneFS 9.13 guides." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/powerscale/security/access-control.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/powerscale/security/access-control/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="PowerScale — Access Control - Chris KB" />
-<meta property="twitter:description" content="Roles, permissions, and least privilege access for Dell PowerScale." />
+<meta property="twitter:description" content="Dell PowerScale OneFS access control: integrated RBAC roles, custom roles, role membership and auditing, with isi commands from Dell's OneFS 9.13 guides." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/powerscale/security/access-control.png" />
 </head>
   
@@ -2710,10 +2710,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#rbac" class="md-nav__link">
+  <a href="#integrated-roles" class="md-nav__link">
     <span class="md-ellipsis">
       
-        RBAC
+        Integrated Roles
       
     </span>
   </a>
@@ -2721,10 +2721,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#access-zones" class="md-nav__link">
+  <a href="#check-roles-and-members" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Access Zones
+        Check Roles and Members
       
     </span>
   </a>
@@ -2732,10 +2732,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#audit-logging" class="md-nav__link">
+  <a href="#add-a-user-to-a-role" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Audit Logging
+        Add a User to a Role
       
     </span>
   </a>
@@ -2743,10 +2743,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#compliance-notes" class="md-nav__link">
+  <a href="#auditing" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Compliance Notes
+        Auditing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -9003,202 +9014,74 @@
 
 <h1 id="powerscale-access-control">PowerScale — Access Control<a class="headerlink" href="#powerscale-access-control" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Roles, permissions, and least privilege access for Dell PowerScale.
+Role-based access control on PowerScale (OneFS 9.13): the integrated roles (SecurityAdmin, SystemAdmin, AuditAdmin, BackupAdmin, VMwareAdmin), custom roles, and auditing, with isi commands from Dell's OneFS guides.
 
 *Applies to: PowerScale (Isilon) 9.x*
 </div>
+
 <p><img alt="PowerScale — Access Control" src="../../../../../../assets/storage-dell-powerscale-security-access-control.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
-</ul>
-<hr />
-<h2 id="rbac">RBAC<a class="headerlink" href="#rbac" title="Permanent link">&para;</a></h2>
-<p>PowerScale uses role-based administration for cluster management:</p>
+<!-- b1-ps -->
+<p>Facts and commands come from Dell's <strong>PowerScale OneFS 9.13 CLI Administration Guide</strong> and <strong>Command Reference</strong>.
+Nothing was run on a real cluster. Role changes affect what people can do on the cluster: use an approved change.</p>
+<h2 id="integrated-roles">Integrated Roles<a class="headerlink" href="#integrated-roles" title="Permanent link">&para;</a></h2>
+<p>Dell's guide lists these integrated administrative roles. You can add users and groups to them, but you can't change
+their privileges:</p>
 <table>
 <thead>
 <tr>
 <th>Role</th>
-<th>Permissions</th>
+<th>Use</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>SystemAdmin</code></td>
-<td>Full cluster administration including security, users, and hardware</td>
+<td>SecurityAdmin</td>
+<td>Security settings, including roles and authentication</td>
 </tr>
 <tr>
-<td><code>AuditAdmin</code></td>
-<td>Read access to all audit logs and events; cannot change configuration</td>
+<td>SystemAdmin</td>
+<td>Cluster administration</td>
 </tr>
 <tr>
-<td><code>BackupAdmin</code></td>
-<td>Permission to read all files for backup purposes (NDMP/snapshot) regardless of file ACLs</td>
+<td>AuditAdmin</td>
+<td>Read-only view of the configuration</td>
 </tr>
 <tr>
-<td><code>VMwareAdmin</code></td>
-<td>Access to VMware-related cluster functions (vVols, VAAI)</td>
+<td>BackupAdmin</td>
+<td>Backup and restore of files</td>
 </tr>
 <tr>
-<td><code>SecurityAdmin</code></td>
-<td>Manage authentication providers, zones, and user role assignments</td>
-</tr>
-<tr>
-<td><code>ISI_PRIV_AUTH</code></td>
-<td>Privilege to manage authentication configuration (AD, LDAP, NIS)</td>
-</tr>
-<tr>
-<td><code>ISI_PRIV_SNAPSHOT</code></td>
-<td>Privilege to create and manage SnapshotIQ policies</td>
-</tr>
-<tr>
-<td><code>ISI_PRIV_SYNCIQ</code></td>
-<td>Privilege to manage SyncIQ replication policies</td>
+<td>VMwareAdmin</td>
+<td>VMware integrations</td>
 </tr>
 </tbody>
 </table>
-<p>Create custom roles and assign specific privileges:
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>isi<span class="w"> </span>auth<span class="w"> </span>roles<span class="w"> </span>create<span class="w"> </span>--name<span class="w"> </span>ReadOnlyMonitor<span class="w"> </span>--description<span class="w"> </span><span class="s2">"Read-only cluster monitoring"</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>isi<span class="w"> </span>auth<span class="w"> </span>roles<span class="w"> </span>modify<span class="w"> </span>ReadOnlyMonitor<span class="w"> </span>--add-priv<span class="w"> </span>ISI_PRIV_LOGIN_CONSOLE
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>isi<span class="w"> </span>auth<span class="w"> </span>roles<span class="w"> </span>modify<span class="w"> </span>ReadOnlyMonitor<span class="w"> </span>--add-priv<span class="w"> </span>ISI_PRIV_STATISTICS
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>isi<span class="w"> </span>auth<span class="w"> </span>roles<span class="w"> </span>modify<span class="w"> </span>ReadOnlyMonitor<span class="w"> </span>--add-user<span class="w"> </span>&lt;username&gt;
-</code></pre></div></p>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Created role 'ReadOnlyMonitor'
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Modified role 'ReadOnlyMonitor'
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Modified role 'ReadOnlyMonitor'
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Modified role 'ReadOnlyMonitor'
+<p>There's also BasicUserRole for APEX File Storage Services users. Check what each role allows on your version with
+<code>isi auth roles view &lt;role&gt;</code>.</p>
+<h2 id="check-roles-and-members">Check Roles and Members<a class="headerlink" href="#check-roles-and-members" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>isi auth roles list
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>isi auth roles view &lt;role&gt;
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>isi auth roles members list &lt;role&gt;
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>isi auth roles privileges list
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Role 'ReadOnlyMonitor' already exists</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-<tr>
-<td><code>Error: Invalid privilege 'ISI_PRIV_STATISTICS'</code></td>
-<td>Verify the correct privilege name with <code>isi auth privileges list</code> and use the exact case-sensitive name.</td>
-</tr>
-<tr>
-<td><code>Error: User '&lt;username&gt;' does not exist</code></td>
-<td>Create the user first with <code>isi auth users create --name &lt;username&gt;</code> or use an existing username from <code>isi auth users list</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h2 id="access-zones">Access Zones<a class="headerlink" href="#access-zones" title="Permanent link">&para;</a></h2>
-<p>Access zones partition the cluster into separate namespaces — each with its own NFS exports, SMB shares, and authentication providers:</p>
-<div class="admonition danger">
-<p class="admonition-title">Commands that change access zones removed</p>
-<p>The old block listed zones, then created one and changed its sign-in services. A wrong zone change could stop people signing in or opening their files. If someone used the old block, check every zone, its sign-in services, shares, exports and file access. <strong>Don't delete or recreate a zone to undo it.</strong> Keep the logs, and contact Dell support.</p>
-<p>Before a zone change, find everything that uses the zone. Then get approval from the storage, Active Directory, network and app teams, and have a tested way to recover. Use Dell's guide for your version. This is general safety guidance.</p>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># List access zones, then show one</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>isi<span class="w"> </span>zone<span class="w"> </span>zones<span class="w"> </span>list
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>isi<span class="w"> </span>zone<span class="w"> </span>zones<span class="w"> </span>view<span class="w"> </span>&lt;zone&gt;
+<h2 id="add-a-user-to-a-role">Add a User to a Role<a class="headerlink" href="#add-a-user-to-a-role" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>isi auth roles modify &lt;role&gt; --add-user &lt;user&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
+<p>Give each person the smallest role that does the job, and use named accounts rather than shared ones. For anything
+narrower than the integrated roles, create a custom role with <code>isi auth roles create</code> and add privileges to it.</p>
+<h2 id="auditing">Auditing<a class="headerlink" href="#auditing" title="Permanent link">&para;</a></h2>
+<p>OneFS can audit configuration changes and protocol access, and send them to syslog or CEE servers:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>isi audit settings global view
 </code></pre></div>
-<h2 id="audit-logging">Audit Logging<a class="headerlink" href="#audit-logging" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Enable protocol audit logging (NFS, SMB events)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>isi<span class="w"> </span>audit<span class="w"> </span>settings<span class="w"> </span>global<span class="w"> </span>modify<span class="w"> </span>--auditing-enabled<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># View audit configuration</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>isi<span class="w"> </span>audit<span class="w"> </span>settings<span class="w"> </span>global<span class="w"> </span>view
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Set syslog forwarding for audit events</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>isi<span class="w"> </span>audit<span class="w"> </span>settings<span class="w"> </span>global<span class="w"> </span>modify<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">  </span>--cee-server-uri<span class="w"> </span>http://siem.example.com:12228/cee
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c1"># View recent audit log entries (protocol access events)</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>isi<span class="w"> </span>audit<span class="w"> </span>log<span class="w"> </span>view
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Auditing is now enabled.
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>Auditing is now enabled.
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>Auditing is now enabled.
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>Audit Log Entries:
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>ID          Timestamp                Protocol  User        Action      Resource            Status
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>1847392     2024-01-15T14:32:18Z    NFS       root        READ        /ifs/data/file.txt  Success
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>1847393     2024-01-15T14:32:22Z    SMB       domain\jsmith WRITE      \\share\docs\report.docx Success
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>1847394     2024-01-15T14:32:45Z    NFS       nfsuser     MKDIR       /ifs/archive/2024   Success
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>1847395     2024-01-15T14:33:01Z    SMB       domain\admin DELETE      \\share\temp\old.zip Success
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>1847396     2024-01-15T14:33:18Z    NFS       root        SETATTR     /ifs/data           Success
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Invalid URI format for cee-server-uri</code></td>
-<td>Verify the SIEM server URI is reachable and uses the correct format (http/https with valid hostname and port).</td>
-</tr>
-<tr>
-<td><code>Error: Auditing cannot be enabled: insufficient cluster quorum</code></td>
-<td>Ensure all nodes in the cluster are online and healthy before enabling audit logging.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<p>Options on <code>isi audit settings global modify</code> include <code>--config-auditing-enabled</code>, <code>--protocol-auditing-enabled</code>,
+<code>--audited-zones</code> and <code>--config-syslog-servers</code>. See Dell's guide before turning on protocol auditing: it can produce
+a lot of data.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Audit events cover: file open, read, write, delete, rename, permission change, and authentication events.</li>
-<li>Forward to a syslog receiver or a Dell Common Event Enabler (CEE) API endpoint for SIEM integration.</li>
-<li>Retain audit logs for a minimum of 12 months; 24 months for regulated environments.</li>
+<li>Every role member is a current, named person or approved service account</li>
+<li>Configuration auditing is on and reaches your log server</li>
 </ul>
-<h2 id="compliance-notes">Compliance Notes<a class="headerlink" href="#compliance-notes" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Framework</th>
-<th>Relevant Control</th>
-<th>PowerScale Capability</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>PCI-DSS</td>
-<td>Requirement 3 (data at rest encryption)</td>
-<td>SED-based AES-256 encryption</td>
-</tr>
-<tr>
-<td>PCI-DSS</td>
-<td>Requirement 10 (audit logging)</td>
-<td>Protocol and admin audit logging via CEE</td>
-</tr>
-<tr>
-<td>HIPAA</td>
-<td>§164.312 (access control)</td>
-<td>Access zones, RBAC, and per-share ACLs</td>
-</tr>
-<tr>
-<td>GDPR</td>
-<td>Article 32 (security of processing)</td>
-<td>Encryption in transit (SMB3, SyncIQ TLS) and at rest (SED)</td>
-</tr>
-<tr>
-<td>ISO 27001</td>
-<td>A.9 (access control)</td>
-<td>RBAC roles, AD/LDAP integration, root squash on NFS</td>
-</tr>
-</tbody>
-</table>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -9228,7 +9111,7 @@ Roles, permissions, and least privilege access for Dell PowerScale.
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 10:26:41 UTC"><span class="timeago" datetime="2026-12-01T10:26:41+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 10:26:41 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 08:03:55 UTC"><span class="timeago" datetime="2026-12-09T08:03:55+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 08:03:55 UTC">2026-12-09</span>
   </span>
 
     

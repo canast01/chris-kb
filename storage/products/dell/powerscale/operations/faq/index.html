@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Common questions about Dell PowerScale (Isilon) operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.">
+        <meta name="description" content="Dell PowerScale FAQ: minimum nodes, protection levels, quotas, upgrades, adding nodes, snapshot and SyncIQ restores and configuration backup, from Dell's OneFS 9.13 guides.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell PowerScale (Isilon) — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/storage/products/dell/powerscale/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common questions about Dell PowerScale (Isilon) operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.", "dateModified": "2026-11-22", "datePublished": "2026-06-21"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell PowerScale (Isilon) — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/storage/products/dell/powerscale/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Dell PowerScale FAQ: minimum nodes, protection levels, quotas, upgrades, adding nodes, snapshot and SyncIQ restores and configuration backup, from Dell's OneFS 9.13 guides.", "dateModified": "2026-12-09", "datePublished": "2026-06-21"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Dell PowerScale (Isilon) — Frequently Asked Questions - Chris KB" />
-<meta property="og:description" content="Common questions about Dell PowerScale (Isilon) operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section." />
+<meta property="og:description" content="Dell PowerScale FAQ: minimum nodes, protection levels, quotas, upgrades, adding nodes, snapshot and SyncIQ restores and configuration backup, from Dell's OneFS 9.13 guides." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/powerscale/operations/faq.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/powerscale/operations/faq/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Dell PowerScale (Isilon) — Frequently Asked Questions - Chris KB" />
-<meta property="twitter:description" content="Common questions about Dell PowerScale (Isilon) operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section." />
+<meta property="twitter:description" content="Dell PowerScale FAQ: minimum nodes, protection levels, quotas, upgrades, adding nodes, snapshot and SyncIQ restores and configuration backup, from Dell's OneFS 9.13 guides." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/powerscale/operations/faq.png" />
 </head>
   
@@ -2695,6 +2695,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="General">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#how-many-nodes-does-a-cluster-need" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How many nodes does a cluster need?
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-does-n21-protection-mean" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What does N+2:1 protection mean?
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2705,6 +2733,23 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Configuration">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#how-do-i-create-a-directory-quota" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How do I create a directory quota?
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -2717,16 +2762,33 @@
     </span>
   </a>
   
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#troubleshooting" class="md-nav__link">
+    <nav class="md-nav" aria-label="Operations">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#how-do-i-upgrade-onefs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Troubleshooting
+        How do I upgrade OneFS?
       
     </span>
   </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#how-do-i-add-a-node" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How do I add a node?
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -2739,10 +2801,49 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Backup and Recovery">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#how-do-i-restore-a-file-from-a-snapshot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How do I restore a file from a snapshot?
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#how-do-i-back-up-the-clusters-configuration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How do I back up the cluster's configuration?
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
   <a href="#see-also" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        See also
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#see-also_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         See Also
@@ -9097,33 +9198,42 @@
 <div class="kb-summary">
 Common questions about Dell PowerScale (Isilon) operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
 </div>
+
 <p><img alt="Dell PowerScale (Isilon) — Frequently Asked Questions" src="../../../../../../assets/storage-dell-powerscale-operations-faq.svg" /></p>
 <h2 id="general">General<a class="headerlink" href="#general" title="Permanent link">&para;</a></h2>
-<p><strong>Q: What OneFS version is recommended for new deployments?</strong>
-A: OneFS 9.7.x is the current recommendation. Check with <code>isi version</code> on a node CLI or Isilon Management Interface (IMI) → Help → About.</p>
-<p><strong>Q: How do I check the current Dell PowerScale (Isilon) version?</strong>
-A: <code>isi version</code></p>
+<!-- b1-ps -->
+<p>Answers come from Dell's <strong>PowerScale OneFS 9.13 CLI Administration Guide</strong> and <strong>Command Reference</strong>.</p>
+<h3 id="how-many-nodes-does-a-cluster-need">How many nodes does a cluster need?<a class="headerlink" href="#how-many-nodes-does-a-cluster-need" title="Permanent link">&para;</a></h3>
+<p>Three for F200, F210, F600, F710 and F900 nodes, and four for Generation 6 and PowerScale Archive and Hybrid nodes. A
+cluster can grow to 252 nodes.</p>
+<h3 id="what-does-n21-protection-mean">What does N+2:1 protection mean?<a class="headerlink" href="#what-does-n21-protection-mean" title="Permanent link">&para;</a></h3>
+<p>Two drives or one node can fail without data loss. OneFS sets a suggested protection level on each pool, and Dell
+recommends at least that level.</p>
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
-<p><strong>Q: What is the default protection level and when should it change?</strong>
-A: Default protection is +2d:1n (survive 2 drive failures or 1 node failure). Increase to +3d:1n1d or +2n for mission-critical data. Review with <code>isi storagepool list</code>.</p>
-<p><strong>Q: How do I enable SmartQuotas for per-directory capacity limits?</strong>
-A: Enable the SmartQuotas licence and module. Create a quota: <code>isi quota quotas create /ifs/data/dept type=directory hard-threshold=1T</code>. Monitor with <code>isi quota quotas list</code>.</p>
+<h3 id="how-do-i-create-a-directory-quota">How do I create a directory quota?<a class="headerlink" href="#how-do-i-create-a-directory-quota" title="Permanent link">&para;</a></h3>
+<p><code>isi quota quotas create &lt;path&gt; directory --hard-threshold &lt;size&gt;</code>. SmartQuotas needs a license. See
+<a href="../procedures/#create-a-directory-quota">Procedures</a>.</p>
 <h2 id="operations">Operations<a class="headerlink" href="#operations" title="Permanent link">&para;</a></h2>
-<p><strong>Q: How do I upgrade OneFS without disrupting NFS/SMB clients?</strong>
-A: OneFS rolling upgrades are supported: <code>isi upgrade cluster start --release &lt;ver&gt;</code>. Nodes upgrade one at a time; clients reconnect automatically. Verify cluster health before each node upgrade with <code>isi status</code>.</p>
-<p><strong>Q: What is the correct procedure to add a new node to a PowerScale cluster?</strong>
-A: Rack and cable the node, power on, join via the join wizard or <code>isi devices node add</code>. OneFS rebalances data across the expanded cluster automatically. Monitor with <code>isi rebalance status</code>.</p>
-<h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
-<p><strong>Q: PowerScale shows 'Node is in a degraded state'. What does it mean?</strong>
-A: A drive or network component in the node is failed or degraded. Check <code>isi status</code> for details. If a drive has failed, OneFS automatically reprotects data. If network is degraded, check InfiniBand/Ethernet back-end connections.</p>
-<p><strong>Q: NFS throughput is below expectations — where do I start?</strong>
-A: Check <code>isi statistics client</code> for per-client throughput. Verify NIC bonding and MTU (jumbo frames recommended). Review SmartPools tiering — data may have migrated to slower HDD tiers. Check for heavy metadata operations with <code>isi statistics system</code>.</p>
+<h3 id="how-do-i-upgrade-onefs">How do I upgrade OneFS?<a class="headerlink" href="#how-do-i-upgrade-onefs" title="Permanent link">&para;</a></h3>
+<p>Assess first with <code>isi upgrade cluster assess start &lt;image&gt;</code>, then <code>isi upgrade cluster start &lt;image&gt;</code>. Rolling is the
+default. See <a href="../install-upgrade/">Install and Upgrade</a>.</p>
+<h3 id="how-do-i-add-a-node">How do I add a node?<a class="headerlink" href="#how-do-i-add-a-node" title="Permanent link">&para;</a></h3>
+<p>Find its serial number with <code>isi devices node list</code>, then run <code>isi devices node add &lt;serial-number&gt;</code>. Make sure an
+internal IP address is free first.</p>
 <h2 id="backup-and-recovery">Backup and Recovery<a class="headerlink" href="#backup-and-recovery" title="Permanent link">&para;</a></h2>
-<p><strong>Q: How often should I back up PowerScale configuration?</strong>
-A: Weekly configuration backup via <code>isi_gather_info --upload</code>. For DR, configure SyncIQ replication to a second cluster. Test SyncIQ failover quarterly.</p>
-<p><strong>Q: Can I restore a single directory from a SyncIQ replica?</strong>
-A: Yes — with SyncIQ, perform a selective recovery: <code>isi sync policies edit --target-compare-initial-sync true</code>. For SnapshotIQ, restore a directory: <code>isi snapshot restore &lt;snapshot&gt; /ifs/data/dir</code>.</p>
-<h2 id="see-also">See Also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<h3 id="how-do-i-restore-a-file-from-a-snapshot">How do I restore a file from a snapshot?<a class="headerlink" href="#how-do-i-restore-a-file-from-a-snapshot" title="Permanent link">&para;</a></h3>
+<p>Copy it from <code>/ifs/.snapshot/&lt;snapshot-name&gt;/...</code> with <code>cp -a</code>. See
+<a href="../procedures/#restore-a-file-from-a-snapshot">Procedures</a>.</p>
+<h3 id="how-do-i-back-up-the-clusters-configuration">How do I back up the cluster's configuration?<a class="headerlink" href="#how-do-i-back-up-the-clusters-configuration" title="Permanent link">&para;</a></h3>
+<p>Use <code>isi cluster config exports create</code>, and copy the export off the cluster. <code>isi_gather_info</code> collects logs for Dell
+Support; it isn't a configuration backup.</p>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../">PowerScale Operations</a></li>
+<li><a href="../cli-reference/">CLI Reference</a></li>
+</ul>
+<hr />
+<h2 id="see-also_1">See Also<a class="headerlink" href="#see-also_1" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../">Dell PowerScale (Isilon) Operations</a></li>
 <li><a href="../../../../../troubleshooting/">Dell PowerScale (Isilon) Troubleshooting</a></li>
@@ -9150,7 +9260,7 @@ A: Yes — with SyncIQ, perform a selective recovery: <code>isi sync policies ed
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 22, 2026 18:38:48 UTC"><span class="timeago" datetime="2026-11-22T18:38:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 22, 2026 18:38:48 UTC">2026-11-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 08:03:55 UTC"><span class="timeago" datetime="2026-12-09T08:03:55+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 08:03:55 UTC">2026-12-09</span>
   </span>
 
     

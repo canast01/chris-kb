@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How to check PowerScale sign-in settings safely, and what to plan before changing them.">
+        <meta name="description" content="Dell PowerScale OneFS authentication: Active Directory, LDAP, local provider, access zones, Duo MFA and password policy, with isi commands from Dell's OneFS 9.13 guides.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerScale — Authentication", "url": "https://chrisanastasiadis.com/storage/products/dell/powerscale/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to check PowerScale sign-in settings safely, and what to plan before changing them.", "dateModified": "2026-12-01", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerScale — Authentication", "url": "https://chrisanastasiadis.com/storage/products/dell/powerscale/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Dell PowerScale OneFS authentication: Active Directory, LDAP, local provider, access zones, Duo MFA and password policy, with isi commands from Dell's OneFS 9.13 guides.", "dateModified": "2026-12-09", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="PowerScale — Authentication - Chris KB" />
-<meta property="og:description" content="How to check PowerScale sign-in settings safely, and what to plan before changing them." />
+<meta property="og:description" content="Dell PowerScale OneFS authentication: Active Directory, LDAP, local provider, access zones, Duo MFA and password policy, with isi commands from Dell's OneFS 9.13 guides." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/powerscale/security/authentication.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/powerscale/security/authentication/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="PowerScale — Authentication - Chris KB" />
-<meta property="twitter:description" content="How to check PowerScale sign-in settings safely, and what to plan before changing them." />
+<meta property="twitter:description" content="Dell PowerScale OneFS authentication: Active Directory, LDAP, local provider, access zones, Duo MFA and password policy, with isi commands from Dell's OneFS 9.13 guides." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/powerscale/security/authentication.png" />
 </head>
   
@@ -2738,10 +2738,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#overview" class="md-nav__link">
+  <a href="#authentication-providers" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Overview
+        Authentication Providers
       
     </span>
   </a>
@@ -2749,10 +2749,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#check-sign-in-safely" class="md-nav__link">
+  <a href="#join-active-directory" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Check sign-in safely
+        Join Active Directory
       
     </span>
   </a>
@@ -2760,10 +2760,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#active-directory" class="md-nav__link">
+  <a href="#ldap-over-tls" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Active Directory
+        LDAP Over TLS
       
     </span>
   </a>
@@ -2771,10 +2771,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#ldap-and-nis" class="md-nav__link">
+  <a href="#check-a-user" class="md-nav__link">
     <span class="md-ellipsis">
       
-        LDAP and NIS
+        Check a User
       
     </span>
   </a>
@@ -2782,10 +2782,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#local-accounts" class="md-nav__link">
+  <a href="#local-password-and-lockout-policy" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Local accounts
+        Local Password and Lockout Policy
       
     </span>
   </a>
@@ -2793,10 +2793,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#user-mapping-windows-and-unix" class="md-nav__link">
+  <a href="#multifactor-sign-in" class="md-nav__link">
     <span class="md-ellipsis">
       
-        User mapping (Windows and UNIX)
+        Multifactor Sign-in
       
     </span>
   </a>
@@ -2804,43 +2804,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#smb-nfs-and-kerberos" class="md-nav__link">
+  <a href="#verify" class="md-nav__link">
     <span class="md-ellipsis">
       
-        SMB, NFS and Kerberos
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#time-settings" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Time settings
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#sources-and-limits" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Sources and limits
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#related-reference" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Related Reference
+        Verify
       
     </span>
   </a>
@@ -9069,179 +9036,63 @@
 
 <h1 id="powerscale-authentication">PowerScale — Authentication<a class="headerlink" href="#powerscale-authentication" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-How to check PowerScale sign-in settings safely, and what to plan before changing them.
+How PowerScale (OneFS 9.13) authenticates administrators and clients: Active Directory, LDAP, the local provider, access zones, Duo multifactor sign-in for SSH, and the read-only isi commands to check them, from Dell's OneFS guides.
 
 *Applies to: PowerScale (Isilon) 9.x*
 </div>
+
 <p><img alt="PowerScale — Authentication" src="../../../../../../assets/storage-dell-powerscale-security-authentication.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
-</ul>
-<hr />
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p><img alt="Overview" src="../../../../../../assets/storage-dell-powerscale-security-authentication-mermaid-svg.svg" /></p>
-<p>PowerScale OneFS supports multiple identity providers per cluster, scoped to individual access zones. Each access zone can have its own set of authentication providers, allowing different client groups to use different identity sources against the same physical cluster. Supported providers are:</p>
+<!-- b1-ps -->
+<p>Commands come from Dell's <strong>PowerScale OneFS 9.13 CLI Command Reference</strong> and <strong>Administration Guide</strong>. Nothing was run
+on a real cluster. Changing an authentication provider can stop users signing in: use an approved change.</p>
+<h2 id="authentication-providers">Authentication Providers<a class="headerlink" href="#authentication-providers" title="Permanent link">&para;</a></h2>
+<p>Each access zone uses one or more providers to authenticate users:</p>
 <table>
 <thead>
 <tr>
 <th>Provider</th>
-<th>Use Case</th>
+<th>Commands to check it</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Active Directory (AD)</td>
-<td>Windows SMB clients; multi-protocol environments with Windows identity</td>
+<td>Active Directory</td>
+<td><code>isi auth ads list</code>, <code>isi auth ads view &lt;domain&gt;</code>, <code>isi auth ads spn check &lt;domain&gt;</code></td>
 </tr>
 <tr>
 <td>LDAP</td>
-<td>Unix/Linux NFS clients; non-Windows environments</td>
+<td><code>isi auth ldap list</code></td>
 </tr>
 <tr>
-<td>NIS</td>
-<td>Legacy Unix environments; combined with LDAP or AD via identity mapping</td>
-</tr>
-<tr>
-<td>Local OneFS accounts</td>
-<td>Emergency access; service accounts; small deployments</td>
-</tr>
-<tr>
-<td>Kerberos</td>
-<td>Strong authentication for NFS v4 (NFSv4 Kerberos); SMB signing and sealing</td>
+<td>Local users and groups</td>
+<td><code>isi auth local list</code>, <code>isi auth users list --provider &lt;provider&gt;</code></td>
 </tr>
 </tbody>
 </table>
-<hr />
-<div class="admonition danger">
-<p class="admonition-title">Commands that change sign-in settings removed</p>
-<p>Several old blocks mixed view-only commands with changes. They could <strong>disconnect the cluster from Active Directory</strong>, delete users or connections, or change user mappings, sign-in order, SMB, NFS or time settings. Some commands weren't in either Dell guide. <strong>Don't use saved copies.</strong> Stop automation that uses them before its next run. If one is already running, <strong>don't stop it suddenly</strong>. Contact the storage team and Dell support.</p>
-</div>
-<h2 id="check-sign-in-safely">Check sign-in safely<a class="headerlink" href="#check-sign-in-safely" title="Permanent link">&para;</a></h2>
-<p>The commands below are in Dell's CLI guides for <strong>OneFS 9.10 and 9.13</strong>. Check the guide for your exact version, and replace the names in angle brackets. <strong>A failed, blank or incomplete result isn't a pass.</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Show the sign-in services, and which ones are working</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>isi<span class="w"> </span>auth<span class="w"> </span>status<span class="w"> </span>--zone<span class="o">=</span>&lt;zone&gt;
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># List access zones, then show one zone's sign-in services</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>isi<span class="w"> </span>zone<span class="w"> </span>zones<span class="w"> </span>list
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>isi<span class="w"> </span>zone<span class="w"> </span>zones<span class="w"> </span>view<span class="w"> </span>&lt;zone&gt;
+<p>Show the state of every provider with <code>isi auth status</code>, and the zones with <code>isi zone zones list</code>.</p>
+<h2 id="join-active-directory">Join Active Directory<a class="headerlink" href="#join-active-directory" title="Permanent link">&para;</a></h2>
+<p>The command reference gives the syntax <code>isi auth ads create &lt;domain&gt; &lt;user&gt;</code>. It asks for the password, so leave it
+off the command line. Joining a domain changes how users sign in, so follow Dell's guide and your change process.</p>
+<h2 id="ldap-over-tls">LDAP Over TLS<a class="headerlink" href="#ldap-over-tls" title="Permanent link">&para;</a></h2>
+<p>LDAP providers take server URIs (<code>--server-uris</code>). Use <code>ldaps://</code> URIs where your directory supports them, and don't
+set <code>--ignore-tls-errors</code>.</p>
+<h2 id="check-a-user">Check a User<a class="headerlink" href="#check-a-user" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>isi auth users view &lt;user&gt; --zone &lt;zone&gt; --show-groups
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>isi auth mapping token &lt;user&gt; --zone &lt;zone&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-</code></pre></div>
-<p>Check <strong>every</strong> access zone. Make sure you can see every sign-in service you expect, then have real users test sign-in and file access.</p>
-<hr />
-<h2 id="active-directory">Active Directory<a class="headerlink" href="#active-directory" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Deleting an Active Directory connection affects the whole cluster</p>
-<p>Dell says <code>isi auth ads delete</code> <strong>leaves the domain</strong> and <strong>disrupts service</strong> for people using it. They can no longer use that domain from the cluster. The command asks you to confirm, but <code>--force</code> skips that. It <strong>doesn't list a <code>--zone</code> option</strong>, so the old page was wrong to say it only removed the connection from one zone. <strong>Never use it for that.</strong></p>
-<p>If someone used it, check every zone and test file access. <strong>Don't rejoin the domain, delete the cluster's account or change user mappings.</strong> Keep the logs, and contact the Active Directory team and Dell support. If people can't open their files, treat it as a service outage.</p>
-</div>
-<div class="admonition danger">
-<p class="admonition-title">Don't reset the cluster's Active Directory account to fix a sign-in error</p>
-<p>The old page said to use <code>isi auth ads update --update-password yes</code>. <code>isi auth ads update</code> and <code>isi auth ads check</code> aren't in either guide. <strong>Don't try them.</strong> If someone did, don't run the command again or reset the account. Ask the Active Directory team and Dell support to check the account, the logs and user sign-in.</p>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># List the Active Directory connections, then show one</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>isi<span class="w"> </span>auth<span class="w"> </span>ads<span class="w"> </span>list
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>isi<span class="w"> </span>auth<span class="w"> </span>ads<span class="w"> </span>view<span class="w"> </span>&lt;provider-name&gt;
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># Show one user and one group</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>isi<span class="w"> </span>auth<span class="w"> </span>users<span class="w"> </span>view<span class="w"> </span><span class="s1">'&lt;DOMAIN&gt;\&lt;user&gt;'</span><span class="w"> </span>--zone<span class="o">=</span>&lt;zone&gt;
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>isi<span class="w"> </span>auth<span class="w"> </span>groups<span class="w"> </span>view<span class="w"> </span><span class="s1">'&lt;DOMAIN&gt;\&lt;group&gt;'</span><span class="w"> </span>--zone<span class="o">=</span>&lt;zone&gt;
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># List events, then look for sign-in problems</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>isi<span class="w"> </span>event<span class="w"> </span>events<span class="w"> </span>list
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-</code></pre></div>
-<p><strong>Before you join, change or leave a domain:</strong></p>
-<ol>
-<li>Find <strong>every</strong> zone, app, service and person that uses it, including SMB and NFS access.</li>
-<li>Get approval from the storage, Active Directory, security and app teams, and choose a safe time.</li>
-<li>Make sure an approved local administrator can sign in <strong>without Active Directory</strong>.</li>
-<li>Record the current settings, and agree with Dell support how you'd recover.</li>
-<li>Use Dell's guide for your version. <strong>Never put passwords in commands.</strong> Make one change at a time.</li>
-<li>Afterwards, test sign-in and file access in every zone, and check the events.</li>
-</ol>
-<hr />
-<h2 id="ldap-and-nis">LDAP and NIS<a class="headerlink" href="#ldap-and-nis" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># List LDAP connections, then show one</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>isi<span class="w"> </span>auth<span class="w"> </span>ldap<span class="w"> </span>list
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>isi<span class="w"> </span>auth<span class="w"> </span>ldap<span class="w"> </span>view<span class="w"> </span>&lt;provider-name&gt;
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># List NIS connections, then show one</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>isi<span class="w"> </span>auth<span class="w"> </span>nis<span class="w"> </span>list
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>isi<span class="w"> </span>auth<span class="w"> </span>nis<span class="w"> </span>view<span class="w"> </span>&lt;provider-name&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Plan LDAP and NIS changes</p>
-<p>Deleting a connection, or changing its servers or search settings, could stop people signing in or opening their files. It could also change which user or group the system finds. Follow the steps above, and don't delete a connection to clear an error.</p>
-</div>
-<hr />
-<h2 id="local-accounts">Local accounts<a class="headerlink" href="#local-accounts" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># List local users and groups in one zone</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>isi<span class="w"> </span>auth<span class="w"> </span>users<span class="w"> </span>list<span class="w"> </span>--zone<span class="o">=</span>&lt;zone&gt;<span class="w"> </span>--provider<span class="o">=</span>&lt;local-provider&gt;
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>isi<span class="w"> </span>auth<span class="w"> </span>groups<span class="w"> </span>list<span class="w"> </span>--zone<span class="o">=</span>&lt;zone&gt;<span class="w"> </span>--provider<span class="o">=</span>&lt;local-provider&gt;
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># Show one local user</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>isi<span class="w"> </span>auth<span class="w"> </span>users<span class="w"> </span>view<span class="w"> </span>&lt;user&gt;<span class="w"> </span>--zone<span class="o">=</span>&lt;zone&gt;<span class="w"> </span>--provider<span class="o">=</span>&lt;local-provider&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-</code></pre></div>
-<p>Use the local connection's name from <code>isi auth status</code> for your zone. <strong>Before you disable, delete or change an account,</strong> find out what uses it. Make sure another approved administrator can sign in, and get approval. <strong>Don't delete and recreate an account to undo a change</strong>, because its ID and access may be different.</p>
-<hr />
-<h2 id="user-mapping-windows-and-unix">User mapping (Windows and UNIX)<a class="headerlink" href="#user-mapping-windows-and-unix" title="Permanent link">&para;</a></h2>
-<p>User mapping matches Windows and UNIX identities, so <strong>a wrong mapping could give someone the wrong access, or stop them opening their files</strong>. The old <code>isi auth mappings</code> commands, with an "s", aren't in either guide, so they were removed. The old mapping mode table wasn't checked, so it was removed too.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Show an existing mapping. Always include --nocreate</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>isi<span class="w"> </span>auth<span class="w"> </span>mapping<span class="w"> </span>view<span class="w"> </span>--uid<span class="o">=</span>&lt;uid&gt;<span class="w"> </span>--zone<span class="o">=</span>&lt;zone&gt;<span class="w"> </span>--nocreate
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Always use <code>--nocreate</code></p>
-<p>Dell says this option <strong>stops the command creating mappings that don't exist yet</strong>. Without it, the command may create one. If a mapping is missing, don't create, change or delete it. Contact the storage, Active Directory and LDAP teams, and Dell support.</p>
-</div>
-<hr />
-<h2 id="smb-nfs-and-kerberos">SMB, NFS and Kerberos<a class="headerlink" href="#smb-nfs-and-kerberos" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Show SMB settings for the cluster, then for one zone</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>isi<span class="w"> </span>smb<span class="w"> </span>settings<span class="w"> </span>global<span class="w"> </span>view
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>isi<span class="w"> </span>smb<span class="w"> </span>settings<span class="w"> </span>zone<span class="w"> </span>view<span class="w"> </span>--zone<span class="o">=</span>&lt;zone&gt;
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="c1"># List the NFS exports in one zone, then show one</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>isi<span class="w"> </span>nfs<span class="w"> </span>exports<span class="w"> </span>list<span class="w"> </span>--zone<span class="o">=</span>&lt;zone&gt;
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>isi<span class="w"> </span>nfs<span class="w"> </span>exports<span class="w"> </span>view<span class="w"> </span>&lt;export-id&gt;<span class="w"> </span>--zone<span class="o">=</span>&lt;zone&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Security changes could cut off users</p>
-<p>If you require SMB signing or encryption, or change Kerberos settings on an NFS export, <strong>people and apps that don't support it could lose access</strong>. Find everything that connects, and test a small approved group first. Keep the old settings and a tested way to restore access. Get approval before each change.</p>
-</div>
-<hr />
-<h2 id="time-settings">Time settings<a class="headerlink" href="#time-settings" title="Permanent link">&para;</a></h2>
-<p>Kerberos needs the cluster, its clients and the domain controllers to have the correct time. Follow your Active Directory team's time limits.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># List the time servers</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>isi<span class="w"> </span>ntp<span class="w"> </span>servers<span class="w"> </span>list
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-</code></pre></div>
-<p>This only shows which servers are set up. <strong>It doesn't prove that the time is correct.</strong> Check the time on every node and domain controller. Get approval before changing time servers, because a wrong time could stop people signing in.</p>
-<hr />
-<h2 id="sources-and-limits">Sources and limits<a class="headerlink" href="#sources-and-limits" title="Permanent link">&para;</a></h2>
+<p>The token shows the user's UID, SID and groups as OneFS sees them, which is the first check when access is wrong.</p>
+<h2 id="local-password-and-lockout-policy">Local Password and Lockout Policy<a class="headerlink" href="#local-password-and-lockout-policy" title="Permanent link">&para;</a></h2>
+<p>The local provider has password and lockout settings, for example <code>--min-password-length</code>, <code>--lockout-threshold</code>,
+<code>--lockout-duration</code> and <code>--max-password-age</code> on <code>isi auth local modify</code>. View them with
+<code>isi auth local view &lt;provider&gt;</code>.</p>
+<h2 id="multifactor-sign-in">Multifactor Sign-in<a class="headerlink" href="#multifactor-sign-in" title="Permanent link">&para;</a></h2>
+<p>OneFS supports Duo for SSH sign-in: see <code>isi auth duo modify</code> in the command reference and Dell's Security
+Configuration Guide.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Command names and options, and the delete warning:</strong> <em>OneFS CLI Command Reference</em>, versions 9.10 and 9.13. The 9.13 <em>CLI Administration Guide</em> also has the delete warning.</li>
-<li><strong>Not found:</strong> we searched the command reference and administration guide for both versions. They don't include <code>isi auth ads check</code>, <code>isi auth ads update</code>, <code>isi auth providers</code> or <code>isi auth mappings rules</code>.</li>
-<li>The steps and other advice are general safety guidance, not a Dell procedure. <strong>These commands weren't run on a real system</strong>, and other versions weren't checked.</li>
-</ul>
-<hr />
-<h2 id="related-reference">Related Reference<a class="headerlink" href="#related-reference" title="Permanent link">&para;</a></h2>
-<ul>
-<li><a href="../../../../../../security/ldap-integration/">Standard LDAP Integration</a> — field reference, service account standards, TLS requirements, and connectivity testing</li>
-<li><a href="../../../../../../security/saml-configuration/">Standard SAML Configuration</a> — SP/IdP setup, Azure AD and Okta steps, attribute mapping, and security requirements</li>
+<li><code>isi auth status</code> shows every provider online</li>
+<li>Test users from each zone can sign in and get the expected token</li>
 </ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -9272,7 +9123,7 @@ How to check PowerScale sign-in settings safely, and what to plan before changin
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 10:26:41 UTC"><span class="timeago" datetime="2026-12-01T10:26:41+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 10:26:41 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 08:03:55 UTC"><span class="timeago" datetime="2026-12-09T08:03:55+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 08:03:55 UTC">2026-12-09</span>
   </span>
 
     

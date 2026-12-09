@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Common Issues reference covering Quick Reference, Incident Triage.">
+        <meta name="description" content="Dell PowerScale common issues: NFS and SMB access, permissions, quotas, capacity, SyncIQ, performance and drives, with read-only isi checks from Dell's OneFS 9.13 guides.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerScale — Common Issues", "url": "https://chrisanastasiadis.com/storage/products/dell/powerscale/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common Issues reference covering Quick Reference, Incident Triage.", "dateModified": "2026-11-30", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerScale — Common Issues", "url": "https://chrisanastasiadis.com/storage/products/dell/powerscale/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Dell PowerScale common issues: NFS and SMB access, permissions, quotas, capacity, SyncIQ, performance and drives, with read-only isi checks from Dell's OneFS 9.13 guides.", "dateModified": "2026-12-09", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="PowerScale — Common Issues - Chris KB" />
-<meta property="og:description" content="Common Issues reference covering Quick Reference, Incident Triage." />
+<meta property="og:description" content="Dell PowerScale common issues: NFS and SMB access, permissions, quotas, capacity, SyncIQ, performance and drives, with read-only isi checks from Dell's OneFS 9.13 guides." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/powerscale/troubleshooting/common-issues.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/powerscale/troubleshooting/common-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="PowerScale — Common Issues - Chris KB" />
-<meta property="twitter:description" content="Common Issues reference covering Quick Reference, Incident Triage." />
+<meta property="twitter:description" content="Dell PowerScale common issues: NFS and SMB access, permissions, quotas, capacity, SyncIQ, performance and drives, with read-only isi checks from Dell's OneFS 9.13 guides." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/powerscale/troubleshooting/common-issues.png" />
 </head>
   
@@ -2767,17 +2767,6 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#diagnostic-flow" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Diagnostic Flow
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#before-you-begin" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2800,10 +2789,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#incident-triage" class="md-nav__link">
+  <a href="#before-you-escalate" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Incident Triage
+        Before You Escalate
       
     </span>
   </a>
@@ -9003,131 +8992,74 @@
 
 <h1 id="powerscale-common-issues">PowerScale — Common Issues<a class="headerlink" href="#powerscale-common-issues" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Common Issues reference covering Quick Reference, Incident Triage.
+Common Dell PowerScale (OneFS) problems and safe first checks with read-only isi commands from Dell's OneFS 9.13 guides: clients that can't connect, permissions, quotas, capacity, SyncIQ failures, slow performance and drive faults.
 
 *Applies to: PowerScale (Isilon) 9.x*
 </div>
+
 <p><img alt="PowerScale — Common Issues" src="../../../../../../assets/storage-dell-powerscale-troubleshooting-common-issues.svg" /></p>
-<p><img alt="PowerScale — Common Issues diagram: Diagnostic Flow, Quick Reference, Incident Triage, Verify resolution" src="kroki-generated-7152cd63-7f29-382b-830f-bc1268c50308.svg" /></p>
-<h2 id="diagnostic-flow">Diagnostic Flow<a class="headerlink" href="#diagnostic-flow" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
-</div>
-<hr />
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
-</ul>
-<hr />
+<!-- b1-ps -->
+<p>Commands come from Dell's <strong>PowerScale OneFS 9.13 CLI Command Reference</strong>, and only read information. Fixes that change
+the cluster need an approved change and the <a href="../../operations/procedures/#before-any-powerscale-change">safety steps</a>.</p>
 <h2 id="quick-reference">Quick Reference<a class="headerlink" href="#quick-reference" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Symptom</th>
-<th>Likely Cause</th>
-<th>Action</th>
+<th>First checks</th>
+<th>Notes</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>SyncIQ policy stuck in <code>running</code> or <code>failed</code></td>
-<td>Network interruption, snapshot conflict on source, or target cluster quota/capacity reached</td>
-<td><code>isi sync reports list --policy-name &lt;name&gt;</code>; check network to target; resolve snapshot or quota issue; restart with <code>isi sync policies run &lt;name&gt;</code></td>
+<td>NFS client can't mount</td>
+<td><code>isi nfs exports list --zone &lt;zone&gt;</code>, <code>isi network pools list</code></td>
+<td>Check the export's clients and the zone the client connects to</td>
 </tr>
 <tr>
-<td>Node in SMARTFAIL state</td>
-<td>Drive failures or hardware fault triggered automatic node removal</td>
-<td>Do NOT intervene manually; monitor <code>isi job list</code> for Restripe job progress; replace failed hardware; open Dell Support case</td>
+<td>SMB user can't open a share</td>
+<td><code>isi smb shares view &lt;share&gt; --zone &lt;zone&gt;</code>, <code>isi auth mapping token &lt;user&gt; --zone &lt;zone&gt;</code></td>
+<td>Compare share and file permissions with the user's token</td>
 </tr>
 <tr>
-<td>Write failure on a quota directory</td>
-<td>Hard quota threshold exceeded</td>
-<td><code>isi quota list --path /ifs/&lt;path&gt;</code>; raise or remove hard limit, or delete data to free space; notify directory owner</td>
+<td>Users can't sign in</td>
+<td><code>isi auth status</code>, <code>isi auth ads list</code></td>
+<td>Check the provider is online and time is in sync</td>
 </tr>
 <tr>
-<td>SmartConnect DNS name not resolving</td>
-<td>Missing NS delegation in parent DNS zone, or IP pool has no healthy nodes</td>
-<td>Verify NS record delegates zone to cluster node IPs; check pool health with <code>isi network pools list</code>; test with <code>nslookup &lt;sc-zone&gt;</code></td>
+<td>Writes fail with "disk full" in one directory</td>
+<td><code>isi quota quotas list --exceeded</code></td>
+<td>A hard quota may have been reached</td>
 </tr>
 <tr>
-<td>NFS stale file handle</td>
-<td>Node rebooted or network partition caused NFS client to lose session</td>
-<td>Remount on client; ensure NFS client uses SmartConnect DNS name, not a node IP directly</td>
+<td>Cluster filling up</td>
+<td><code>isi storagepool list</code>, <code>isi snapshot snapshots list</code></td>
+<td>Snapshots can hold a lot of space</td>
 </tr>
 <tr>
-<td>SMB access denied despite correct share permissions</td>
-<td>SID mapping issue between Windows identity and OneFS local user; ACL misconfiguration</td>
-<td>Check <code>isi auth users view --name &lt;user&gt; --zone &lt;zone&gt;</code>; verify AD provider is joined; review share ACL and directory ACL</td>
+<td>SyncIQ policy failed</td>
+<td><code>isi sync reports list</code>, <code>isi sync jobs list</code></td>
+<td>Read the report's errors; don't run recovery steps yet</td>
 </tr>
 <tr>
-<td>Cluster capacity unexpectedly full</td>
-<td>Snapshot accumulation, CloudPools recall, or runaway data ingest</td>
-<td><code>isi snapshot list</code>; delete expired snapshots; check <code>isi quota list</code> for violations; identify largest directories with <code>isi statistics query</code></td>
+<td>Slow performance</td>
+<td><code>isi statistics system</code>, <code>isi statistics client</code>, <code>isi job status</code></td>
+<td>Background jobs can use a lot of resources</td>
 </tr>
 <tr>
-<td>High per-node CPU or latency spike</td>
-<td>Imbalanced SmartConnect; hot directory; too many concurrent jobs</td>
-<td><code>isi statistics query current --keys CPU --nodes all</code>; check <code>isi job list</code> for competing cluster jobs; pause non-critical jobs</td>
+<td>Drive fault</td>
+<td><code>isi devices drive list --node-lnn all</code>, <code>isi event groups list</code></td>
+<td>Contact Dell Support before removing anything</td>
 </tr>
 </tbody>
 </table>
-<h2 id="incident-triage">Incident Triage<a class="headerlink" href="#incident-triage" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
-</div>
-<p>When clients report NFS/SMB errors, SyncIQ failures, or a node is unreachable, contact your incident lead and Dell Support first. Don't delay that call to work through the checks below.</p>
-<ul>
-<li>[ ] Run <code>isi status</code> immediately — confirm which nodes and drives are in a fault state; note SMARTFAIL nodes, DOWN nodes, and drive error counts</li>
-<li>[ ] Run <code>isi event list --limit 20</code> — find CRITICAL or ERROR events timestamped near the start of the incident; note the event code and description</li>
-<li>[ ] Check SyncIQ if the report involves replication failures: <code>isi sync policies list</code> and <code>isi sync reports list --limit 5</code> — identify the failing policy and the error message in the report</li>
-<li>[ ] Check quota violations if clients report write failures: <code>isi quota quotas list</code> — identify directories at or above hard threshold</li>
-<li>[ ] Verify network connectivity for client-facing interfaces: <code>isi network subnets list</code> — confirm all SmartConnect zones and IP pools are intact</li>
-<li>[ ] Check cluster job status: <code>isi job list</code> — a long-running Restripe after a node SMARTFAIL can cause elevated latency across the cluster</li>
-<li>[ ] Review per-node statistics for the affected time window: <code>isi statistics query current --keys CPU</code> and <code>isi statistics query current --keys DISK</code></li>
-<li>[ ] If a node is DOWN, do not manually remove it — open a Dell support case and monitor <code>isi job list</code> for Restripe progress</li>
-</ul>
-<table>
-<thead>
-<tr>
-<th>Question</th>
-<th>Answer</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Which nodes are SMARTFAIL or DOWN in isi status?</td>
-<td></td>
-</tr>
-<tr>
-<td>What CRITICAL events appear in isi event list?</td>
-<td></td>
-</tr>
-<tr>
-<td>Which SyncIQ policies are failing and what is the error?</td>
-<td></td>
-</tr>
-<tr>
-<td>Are any quota directories at or above hard threshold?</td>
-<td></td>
-</tr>
-<tr>
-<td>Is a Restripe job running and what is its progress?</td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<hr />
+<h2 id="before-you-escalate">Before You Escalate<a class="headerlink" href="#before-you-escalate" title="Permanent link">&para;</a></h2>
+<p>Collect the output listed in <a href="../escalation/">Escalation</a> and the time the problem started.</p>
 <h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the original symptom no longer occurs</li>
-<li>Check logs for any residual errors related to the issue</li>
-<li>Monitor for 10–15 minutes to confirm the fix is stable</li>
+<li>The symptom has stopped for the affected users</li>
+<li><code>isi event groups list</code> shows no new related events</li>
 </ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -9158,7 +9090,7 @@ Common Issues reference covering Quick Reference, Incident Triage.
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 20:46:48 UTC"><span class="timeago" datetime="2026-11-30T20:46:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 20:46:48 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 08:03:55 UTC"><span class="timeago" datetime="2026-12-09T08:03:55+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 08:03:55 UTC">2026-12-09</span>
   </span>
 
     

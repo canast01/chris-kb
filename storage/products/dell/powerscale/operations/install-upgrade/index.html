@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Install & Upgrade reference covering Software Version Matrix, Upgrade Paths, Refresh Planning, EOL Tracking.">
+        <meta name="description" content="Dell PowerScale OneFS upgrades: pre-upgrade assessment, isi upgrade cluster start, monitoring, patches, commit and rollback, from Dell's OneFS 9.13 command reference.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerScale — Install &amp; Upgrade", "url": "https://chrisanastasiadis.com/storage/products/dell/powerscale/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Install & Upgrade reference covering Software Version Matrix, Upgrade Paths, Refresh Planning, EOL Tracking.", "dateModified": "2026-12-01", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerScale — Install &amp; Upgrade", "url": "https://chrisanastasiadis.com/storage/products/dell/powerscale/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Dell PowerScale OneFS upgrades: pre-upgrade assessment, isi upgrade cluster start, monitoring, patches, commit and rollback, from Dell's OneFS 9.13 command reference.", "dateModified": "2026-12-09", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="PowerScale — Install &amp; Upgrade - Chris KB" />
-<meta property="og:description" content="Install & Upgrade reference covering Software Version Matrix, Upgrade Paths, Refresh Planning, EOL Tracking." />
+<meta property="og:description" content="Dell PowerScale OneFS upgrades: pre-upgrade assessment, isi upgrade cluster start, monitoring, patches, commit and rollback, from Dell's OneFS 9.13 command reference." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/powerscale/operations/install-upgrade.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/powerscale/operations/install-upgrade/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="PowerScale — Install &amp; Upgrade - Chris KB" />
-<meta property="twitter:description" content="Install & Upgrade reference covering Software Version Matrix, Upgrade Paths, Refresh Planning, EOL Tracking." />
+<meta property="twitter:description" content="Dell PowerScale OneFS upgrades: pre-upgrade assessment, isi upgrade cluster start, monitoring, patches, commit and rollback, from Dell's OneFS 9.13 command reference." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/powerscale/operations/install-upgrade.png" />
 </head>
   
@@ -2754,10 +2754,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#software-version-matrix" class="md-nav__link">
+  <a href="#before-the-upgrade" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Software Version Matrix
+        Before the Upgrade
       
     </span>
   </a>
@@ -2765,10 +2765,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#upgrade-paths" class="md-nav__link">
+  <a href="#assess-the-upgrade" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Upgrade Paths
+        Assess the Upgrade
       
     </span>
   </a>
@@ -2776,10 +2776,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#refresh-planning" class="md-nav__link">
+  <a href="#start-and-watch-the-upgrade" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Refresh Planning
+        Start and Watch the Upgrade
       
     </span>
   </a>
@@ -2787,10 +2787,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#eol-tracking" class="md-nav__link">
+  <a href="#commit-or-roll-back" class="md-nav__link">
     <span class="md-ellipsis">
       
-        EOL Tracking
+        Commit or Roll Back
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#patches" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Patches
       
     </span>
   </a>
@@ -9098,145 +9109,51 @@
 
 <h1 id="powerscale-install-upgrade">PowerScale — Install &amp; Upgrade<a class="headerlink" href="#powerscale-install-upgrade" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Install & Upgrade reference covering Software Version Matrix, Upgrade Paths, Refresh Planning, EOL Tracking.
+Upgrading PowerScale OneFS with the isi upgrade commands in Dell's OneFS 9.13 CLI Command Reference: checks before you start, the pre-upgrade assessment, starting and watching the upgrade, patches, and commit or rollback. Supported paths come from Dell's upgrade documentation.
 
 *Applies to: PowerScale (Isilon) 9.x*
 </div>
+
 <p><img alt="PowerScale — Install &amp; Upgrade" src="../../../../../../assets/storage-dell-powerscale-operations-install-upgrade.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
-</ul>
-<hr />
-<h2 id="software-version-matrix">Software Version Matrix<a class="headerlink" href="#software-version-matrix" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>OneFS Release</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>9.8.x</td>
-<td>Current GA; enhanced S3 multi-part improvements, CloudPools updates</td>
-</tr>
-<tr>
-<td>9.7.x</td>
-<td>Generally available; improved SmartQuota reporting and CloudIQ v2 support</td>
-</tr>
-<tr>
-<td>9.5.x</td>
-<td>Long-term support; widely deployed; recommended upgrade target if on 9.3 or earlier</td>
-</tr>
-<tr>
-<td>9.4.x</td>
-<td>General availability ended; upgrade to 9.5 or later recommended</td>
-</tr>
-<tr>
-<td>9.3.x</td>
-<td>End of standard support; security patches only</td>
-</tr>
-<tr>
-<td>8.2.x</td>
-<td>Extended support only; upgrade required for continued support</td>
-</tr>
-<tr>
-<td>8.1.x and earlier</td>
-<td>End of service life; no patches available</td>
-</tr>
-</tbody>
-</table>
-<p>Always verify upgrade path support in the Dell Upgrade Advisor before initiating.</p>
-<h2 id="upgrade-paths">Upgrade Paths<a class="headerlink" href="#upgrade-paths" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Patch-level upgrades</strong> (e.g., 9.5.0.x → 9.5.0.y): apply via <code>isi upgrade patch apply</code>; non-disruptive rolling node upgrade.</li>
-<li><strong>Minor version upgrades</strong> (e.g., 9.5.x → 9.7.x): must go through supported intermediate versions if skipping releases. Use the Dell Upgrade Advisor to confirm supported path.</li>
-<li><strong>Major version upgrades</strong> (e.g., 8.2.x → 9.5.x): requires careful planning; some node hardware may not support target OneFS version. Contact Dell Support for a compatibility check.</li>
-</ul>
-<p>Recommended upgrade sequence:</p>
+<!-- b1-ps -->
+<p>Commands come from Dell's <strong>PowerScale OneFS 9.13 CLI Command Reference</strong>. Nothing was run on a real cluster. Earlier
+versions of this page gave a version table, support dates and upgrade commands that we couldn't check, so they've been
+removed. Check the supported upgrade path and your nodes' support for the target version in Dell's upgrade
+documentation and release notes before you plan.</p>
+<h2 id="before-the-upgrade">Before the Upgrade<a class="headerlink" href="#before-the-upgrade" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Run <code>isi status</code> and resolve all node/drive errors.</li>
-<li>Pause all SyncIQ policies.</li>
-<li>Download the upgrade image to <code>/ifs/data/upgrades/</code> and verify checksum.</li>
-<li>Run the upgrade pre-check: <code>isi upgrade cluster pre-upgrade-check</code>.</li>
-<li>Initiate parallel upgrade (preferred for 9.x): <code>isi upgrade cluster upgrade --parallel</code>.</li>
-<li>Monitor with <code>isi upgrade view</code>.</li>
-<li>After completion, run <code>isi status</code>, resume SyncIQ policies, and verify client access.</li>
+<li>Check cluster health with the <a href="../health-checks/">health-check routine</a>. Fix problems first.</li>
+<li>Make sure there's a recent, tested backup or replica.</li>
+<li>Plan SyncIQ around the upgrade, following Dell's upgrade guide for your version.</li>
+<li>Copy the install image to a path under <code>/ifs</code>, and check it against Dell's published checksum.</li>
 </ol>
-<h2 id="refresh-planning">Refresh Planning<a class="headerlink" href="#refresh-planning" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Trigger</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Cluster capacity above 80% usable</td>
-<td>Plan node expansion; order and integrate new nodes per hardware compatibility matrix</td>
-</tr>
-<tr>
-<td>Node hardware reaching 7-year mark</td>
-<td>Evaluate node replacement; PowerScale allows non-disruptive rolling node retirement</td>
-</tr>
-<tr>
-<td>OneFS N-2 behind current GA</td>
-<td>Schedule upgrade; N-2 or older loses proactive support priority</td>
-</tr>
-<tr>
-<td>New node family released with significant performance gain</td>
-<td>Evaluate mixed-node cluster strategy; add new node type as a separate pool</td>
-</tr>
-<tr>
-<td>SyncIQ bandwidth consistently saturated</td>
-<td>Upgrade WAN circuit or shift to a closer DR site</td>
-</tr>
-</tbody>
-</table>
-<h2 id="eol-tracking">EOL Tracking<a class="headerlink" href="#eol-tracking" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Component</th>
-<th>Status</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>OneFS 8.1.x and below</td>
-<td>End of service life — no support</td>
-</tr>
-<tr>
-<td>OneFS 8.2.x</td>
-<td>Extended support only — no new fixes</td>
-</tr>
-<tr>
-<td>OneFS 9.3.x</td>
-<td>End of standard support — security patches only</td>
-</tr>
-<tr>
-<td>OneFS 9.5.x</td>
-<td>Active LTS — full support</td>
-</tr>
-<tr>
-<td>OneFS 9.7.x / 9.8.x</td>
-<td>Current GA — full support</td>
-</tr>
-</tbody>
-</table>
-<p>Check Dell's official notice for your exact node's end-of-support date. <strong>SmartFail moves a node's data so that the node can be removed.</strong> Before you plan to remove a node, check the cluster's protection, free space and minimum node count. Use Dell's steps for your exact model and OneFS version, and contact Dell Support.</p>
-<p>Check current status: https://www.dell.com/support/home/en-us/product-support/product/isilon-onefs/drivers</p>
-<hr />
+<h2 id="assess-the-upgrade">Assess the Upgrade<a class="headerlink" href="#assess-the-upgrade" title="Permanent link">&para;</a></h2>
+<p>The assessment runs the pre-upgrade checks without starting an upgrade:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>isi upgrade cluster assess start &lt;install-image-path&gt;
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>isi upgrade cluster assess view &lt;install-image-path&gt;
+</code></pre></div>
+<p>Resolve every problem it finds before you continue.</p>
+<h2 id="start-and-watch-the-upgrade">Start and Watch the Upgrade<a class="headerlink" href="#start-and-watch-the-upgrade" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>isi upgrade cluster start &lt;install-image-path&gt;
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>isi upgrade cluster view
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>isi upgrade cluster nodes list
+</code></pre></div>
+<p><code>isi upgrade cluster start</code> takes <code>--parallel</code> or <code>--simultaneous</code>; without them the upgrade is rolling. A simultaneous
+upgrade reboots all nodes at once, so clients lose access. Choose with Dell's guidance for your version.</p>
+<h2 id="commit-or-roll-back">Commit or Roll Back<a class="headerlink" href="#commit-or-roll-back" title="Permanent link">&para;</a></h2>
+<p>After the upgrade, test the cluster and clients. Then either commit it with <code>isi upgrade cluster commit</code>, or roll it back
+with <code>isi upgrade cluster rollback</code>. Check in Dell's guide what can still be rolled back before you commit.</p>
+<h2 id="patches">Patches<a class="headerlink" href="#patches" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>isi upgrade patches list
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>isi upgrade patches install &lt;patch&gt;
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>isi upgrade patches view &lt;patch&gt;
+</code></pre></div>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li><code>isi upgrade cluster view</code> shows the upgrade finished and committed</li>
+<li><code>isi version</code> shows the target version on every node</li>
+<li>The health-check routine passes, and clients can reach their data</li>
 </ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -9267,7 +9184,7 @@ Install & Upgrade reference covering Software Version Matrix, Upgrade Paths, Ref
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 08:03:55 UTC"><span class="timeago" datetime="2026-12-09T08:03:55+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 08:03:55 UTC">2026-12-09</span>
   </span>
 
     

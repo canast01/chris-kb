@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Dell InsightIQ scripts: log collection, restart, shutdown, startup, uninstall, IP conflict and network scripts, from Dell's InsightIQ 6.4.0 installation guide.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>InsightIQ — Scripts Reference - Chris KB</title>
+        <title>Dell InsightIQ — Scripts - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "InsightIQ — Scripts Reference", "url": "https://chrisanastasiadis.com/storage/products/netapp/insightiq/scripts/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-02", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell InsightIQ — Scripts", "url": "https://chrisanastasiadis.com/storage/products/netapp/insightiq/scripts/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Dell InsightIQ scripts: log collection, restart, shutdown, startup, uninstall, IP conflict and network scripts, from Dell's InsightIQ 6.4.0 installation guide.", "dateModified": "2026-12-09", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="InsightIQ — Scripts Reference - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:title" content="Dell InsightIQ — Scripts - Chris KB" />
+<meta property="og:description" content="Dell InsightIQ scripts: log collection, restart, shutdown, startup, uninstall, IP conflict and network scripts, from Dell's InsightIQ 6.4.0 installation guide." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/insightiq/scripts/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/netapp/insightiq/scripts/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="InsightIQ — Scripts Reference - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:title" content="Dell InsightIQ — Scripts - Chris KB" />
+<meta property="twitter:description" content="Dell InsightIQ scripts: log collection, restart, shutdown, startup, uninstall, IP conflict and network scripts, from Dell's InsightIQ 6.4.0 installation guide." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/insightiq/scripts/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#insightiq-scripts-reference" class="md-skip">
+        <a href="#dell-insightiq-scripts" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              InsightIQ — Scripts Reference
+              Dell InsightIQ — Scripts
             
           </span>
         </div>
@@ -1791,7 +1791,7 @@
   <span class="md-ellipsis">
     
   
-    NetApp InsightIQ — Release Notes
+    Dell InsightIQ — Release Notes
   
 
     
@@ -8678,7 +8678,7 @@
     
     <a href="../reports/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">InsightIQ: Scheduled Reports, CSV Export, and SLA Reporting</span>
+      <span class="kb-topnav__title">Dell InsightIQ — Reports</span>
     </a>
     
 
@@ -8689,7 +8689,7 @@
 
     
     <a href="../security/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">InsightIQ Security</span>
+      <span class="kb-topnav__title">Dell InsightIQ — Security</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8704,7 +8704,7 @@
       
       
       
-        <span class="md-tag">netapp</span>
+        <span class="md-tag">dell</span>
       
     
   </nav>
@@ -8714,50 +8714,70 @@
   
 
 
-<h1 id="insightiq-scripts-reference">InsightIQ — Scripts Reference<a class="headerlink" href="#insightiq-scripts-reference" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">requests.auth</span><span class="w"> </span><span class="kn">import</span> <span class="n">HTTPBasicAuth</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">IIQ_BASE</span> <span class="o">=</span> <span class="s2">"https://&lt;insightiq-host&gt;"</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">AUTH</span>     <span class="o">=</span> <span class="n">HTTPBasicAuth</span><span class="p">(</span><span class="s2">"svc-iiq-admin"</span><span class="p">,</span> <span class="s2">"&lt;password-from-secrets-manager&gt;"</span><span class="p">)</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="k">def</span><span class="w"> </span><span class="nf">iiq_get</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">params</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="n">resp</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">IIQ_BASE</span><span class="si">}</span><span class="s2">/api/v2</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>                        <span class="n">auth</span><span class="o">=</span><span class="n">AUTH</span><span class="p">,</span> <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">,</span> <span class="n">verify</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="n">resp</span><span class="o">.</span><span class="n">raise_for_status</span><span class="p">()</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="k">return</span> <span class="n">resp</span><span class="o">.</span><span class="n">json</span><span class="p">()</span>
-</code></pre></div>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">smtplib</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">email.mime.multipart</span><span class="w"> </span><span class="kn">import</span> <span class="n">MIMEMultipart</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">email.mime.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">MIMEBase</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">email</span><span class="w"> </span><span class="kn">import</span> <span class="n">encoders</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="k">def</span><span class="w"> </span><span class="nf">email_report</span><span class="p">(</span><span class="n">report_bytes</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">filename</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">recipients</span><span class="p">:</span> <span class="nb">list</span><span class="p">):</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    <span class="n">msg</span> <span class="o">=</span> <span class="n">MIMEMultipart</span><span class="p">()</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    <span class="n">msg</span><span class="p">[</span><span class="s2">"From"</span><span class="p">]</span>    <span class="o">=</span> <span class="s2">"insightiq-reports@company.com"</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    <span class="n">msg</span><span class="p">[</span><span class="s2">"To"</span><span class="p">]</span>      <span class="o">=</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">recipients</span><span class="p">)</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    <span class="n">msg</span><span class="p">[</span><span class="s2">"Subject"</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"InsightIQ Weekly Utilisation Report — </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>    <span class="n">part</span> <span class="o">=</span> <span class="n">MIMEBase</span><span class="p">(</span><span class="s2">"application"</span><span class="p">,</span> <span class="s2">"octet-stream"</span><span class="p">)</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    <span class="n">part</span><span class="o">.</span><span class="n">set_payload</span><span class="p">(</span><span class="n">report_bytes</span><span class="p">)</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>    <span class="n">encoders</span><span class="o">.</span><span class="n">encode_base64</span><span class="p">(</span><span class="n">part</span><span class="p">)</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>    <span class="n">part</span><span class="o">.</span><span class="n">add_header</span><span class="p">(</span><span class="s2">"Content-Disposition"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"attachment; filename=</span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>    <span class="n">msg</span><span class="o">.</span><span class="n">attach</span><span class="p">(</span><span class="n">part</span><span class="p">)</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>    <span class="k">with</span> <span class="n">smtplib</span><span class="o">.</span><span class="n">SMTP</span><span class="p">(</span><span class="s2">"relay.company.com"</span><span class="p">,</span> <span class="mi">587</span><span class="p">)</span> <span class="k">as</span> <span class="n">smtp</span><span class="p">:</span>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>        <span class="n">smtp</span><span class="o">.</span><span class="n">starttls</span><span class="p">()</span>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>        <span class="n">smtp</span><span class="o">.</span><span class="n">send_message</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/cluster-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># Query OneFS statistics API directly</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>svc-insightiq<span class="w"> </span>https://&lt;cluster-ip&gt;:8080/platform/1/statistics/summary/drive<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>.
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>svc-insightiq<span class="w"> </span>https://&lt;cluster-ip&gt;:8080/platform/3/statistics/current<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>-G<span class="w"> </span>--data-urlencode<span class="w"> </span><span class="s1">'keys=node.ifs.bytes.in.rate,node.ifs.bytes.out.rate'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>.
-</code></pre></div></p>
-<p><img alt="InsightIQ — Scripts Reference diagram: Component A, Component B, Component C" src="kroki-generated-7c3d3c22-3fbf-3d83-9263-85adc0371f1a.svg" /></p>
+<h1 id="dell-insightiq-scripts">Dell InsightIQ — Scripts<a class="headerlink" href="#dell-insightiq-scripts" title="Permanent link">&para;</a></h1>
+<div class="kb-summary">
+The maintenance scripts Dell ships with InsightIQ 6.4 in /usr/share/storagemonitoring/scripts, what each does according to Dell's installation guide, and cautions for using them.
+
+*Applies to: Dell PowerScale InsightIQ 6.4 (installation guide, November 2026)*
+</div>
+
+<h2 id="dells-scripts">Dell's Scripts<a class="headerlink" href="#dells-scripts" title="Permanent link">&para;</a></h2>
+<!-- b1-iiq -->
+
+<p><img alt="Dell&#x27;s Scripts diagram: logcollection.sh, Dell Support, restart.sh, InsightIQ containers" src="kroki-generated-0638b758-455f-3d93-9a6e-998f9d83c371.svg" />
+Facts come from Dell's <strong>PowerScale InsightIQ 6.4.0 Installation Guide</strong> (November 2026). Nothing was run on a real system.</p>
+<table>
+<thead>
+<tr>
+<th>Script</th>
+<th>What it does</th>
+<th>Caution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>log_collection.sh</code></td>
+<td>Bundles logs into a tar file</td>
+<td>Safe to run</td>
+</tr>
+<tr>
+<td><code>restart.sh</code></td>
+<td>Restarts one or all containers</td>
+<td>Interrupts collection briefly</td>
+</tr>
+<tr>
+<td><code>system_shutdown.sh</code></td>
+<td>Shuts down InsightIQ and the OS</td>
+<td>Stops monitoring</td>
+</tr>
+<tr>
+<td><code>system_startup.sh</code></td>
+<td>Starts InsightIQ</td>
+<td></td>
+</tr>
+<tr>
+<td><code>uninstall-iiq.sh</code></td>
+<td>Uninstalls InsightIQ</td>
+<td><strong>Deletes all collected data</strong></td>
+</tr>
+<tr>
+<td><code>check_ip_conflict.sh</code> / <code>check_ip_conflict_ova.sh</code></td>
+<td>Check for IP conflicts</td>
+<td></td>
+</tr>
+<tr>
+<td><code>update_iiq_network.sh</code> / <code>update_iiq_network_ova.sh</code></td>
+<td>Apply new network settings</td>
+<td>Can cut off access if wrong</td>
+</tr>
+</tbody>
+</table>
+<p>Usage details are in the Maintenance chapter of Dell's InsightIQ Administration Guide.</p>
+<h2 id="if-you-write-your-own-checks">If You Write Your Own Checks<a class="headerlink" href="#if-you-write-your-own-checks" title="Permanent link">&para;</a></h2>
+<p>Treat a failed command, timeout or empty result as UNKNOWN, not healthy. Never put passwords in scripts.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../">InsightIQ — Overview</a></li>
+<li><a href="../cli-reference/">CLI Reference</a></li>
 </ul>
 
 
@@ -8781,7 +8801,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 21:53:26 UTC"><span class="timeago" datetime="2026-12-02T21:53:26+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 21:53:26 UTC">2026-12-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 08:03:55 UTC"><span class="timeago" datetime="2026-12-09T08:03:55+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 08:03:55 UTC">2026-12-09</span>
   </span>
 
     
@@ -8818,7 +8838,7 @@
     
     <a href="../reports/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">InsightIQ: Scheduled Reports, CSV Export, and SLA Reporting</span>
+      <span class="kb-topnav__title">Dell InsightIQ — Reports</span>
     </a>
     
 
@@ -8829,7 +8849,7 @@
 
     
     <a href="../security/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">InsightIQ Security</span>
+      <span class="kb-topnav__title">Dell InsightIQ — Security</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8838,7 +8858,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../reports/" class="kb-mobile-nav__btn" title="Previous: InsightIQ: Scheduled Reports, CSV Export, and SLA Reporting">
+    <a href="../reports/" class="kb-mobile-nav__btn" title="Previous: Dell InsightIQ — Reports">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8848,7 +8868,7 @@
     </a>
 
     
-    <a href="../security/" class="kb-mobile-nav__btn" title="Next: InsightIQ Security">
+    <a href="../security/" class="kb-mobile-nav__btn" title="Next: Dell InsightIQ — Security">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8876,7 +8896,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../reports/" class="md-footer__link md-footer__link--prev" aria-label="Previous: InsightIQ: Scheduled Reports, CSV Export, and SLA Reporting">
+          <a href="../reports/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Dell InsightIQ — Reports">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8886,20 +8906,20 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                InsightIQ: Scheduled Reports, CSV Export, and SLA Reporting
+                Dell InsightIQ — Reports
               </div>
             </div>
           </a>
         
         
           
-          <a href="../security/" class="md-footer__link md-footer__link--next" aria-label="Next: InsightIQ Security">
+          <a href="../security/" class="md-footer__link md-footer__link--next" aria-label="Next: Dell InsightIQ — Security">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                InsightIQ Security
+                Dell InsightIQ — Security
               </div>
             </div>
             <div class="md-footer__button md-icon">

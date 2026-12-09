@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Firewall port reference for Dell PowerScale (formerly Isilon). Covers OneFS management, NFS, SMB, S3 object, FTP, HDFS, and SyncIQ cross-cluster...">
+        <meta name="description" content="Dell PowerScale OneFS ports from Dell's 9.13 guide: web interface 8080, NFS 2049, SMB 445, S3, NDMP 10000 and SmartSync 7722; other ports to confirm in the Security Configuration Guide.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell PowerScale (Isilon) — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/storage/products/dell/powerscale/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall port reference for Dell PowerScale (formerly Isilon). Covers OneFS management, NFS, SMB, S3 object, FTP, HDFS, and SyncIQ cross-cluster...", "dateModified": "2026-12-02", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell PowerScale (Isilon) — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/storage/products/dell/powerscale/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Dell PowerScale OneFS ports from Dell's 9.13 guide: web interface 8080, NFS 2049, SMB 445, S3, NDMP 10000 and SmartSync 7722; other ports to confirm in the Security Configuration Guide.", "dateModified": "2026-12-09", "datePublished": "2026-06-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Dell PowerScale (Isilon) — Ports and Network Requirements - Chris KB" />
-<meta property="og:description" content="Firewall port reference for Dell PowerScale (formerly Isilon). Covers OneFS management, NFS, SMB, S3 object, FTP, HDFS, and SyncIQ cross-cluster..." />
+<meta property="og:description" content="Dell PowerScale OneFS ports from Dell's 9.13 guide: web interface 8080, NFS 2049, SMB 445, S3, NDMP 10000 and SmartSync 7722; other ports to confirm in the Security Configuration Guide." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/powerscale/architecture/ports.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/powerscale/architecture/ports/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Dell PowerScale (Isilon) — Ports and Network Requirements - Chris KB" />
-<meta property="twitter:description" content="Firewall port reference for Dell PowerScale (formerly Isilon). Covers OneFS management, NFS, SMB, S3 object, FTP, HDFS, and SyncIQ cross-cluster..." />
+<meta property="twitter:description" content="Dell PowerScale OneFS ports from Dell's 9.13 guide: web interface 8080, NFS 2049, SMB 445, S3, NDMP 10000 and SmartSync 7722; other ports to confirm in the Security Configuration Guide." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/powerscale/architecture/ports.png" />
 </head>
   
@@ -2521,10 +2521,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#inbound-management" class="md-nav__link">
+  <a href="#before-you-begin" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Inbound — Management
+        Before you begin
       
     </span>
   </a>
@@ -2532,10 +2532,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#outbound-array-to-external" class="md-nav__link">
+  <a href="#ports-shown-in-dells-guide" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Outbound — Array to External
+        Ports Shown in Dell's Guide
       
     </span>
   </a>
@@ -2543,10 +2543,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#nfs-data-access" class="md-nav__link">
+  <a href="#check-your-clusters-settings" class="md-nav__link">
     <span class="md-ellipsis">
       
-        NFS Data Access
+        Check Your Cluster's Settings
       
     </span>
   </a>
@@ -2554,76 +2554,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#smb-data-access" class="md-nav__link">
+  <a href="#confirm-in-dells-documents" class="md-nav__link">
     <span class="md-ellipsis">
       
-        SMB Data Access
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#s3-object-access-s3-compatible-api" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        S3 Object Access (S3-Compatible API)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#hdfs-hadoop" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        HDFS (Hadoop)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#ftp-if-enabled" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        FTP (If Enabled)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#synciq-replication-cross-cluster" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        SyncIQ Replication (Cross-Cluster)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#active-directory-integration" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Active Directory Integration
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#firewall-zone-summary" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Firewall Zone Summary
+        Confirm in Dell's Documents
       
     </span>
   </a>
@@ -9035,7 +8969,7 @@
 
     
     <a href="../../deploy/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">Index</span>
+      <span class="kb-topnav__title">Dell PowerScale — Initial Deployment</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -9104,383 +9038,84 @@
 
 <h1 id="dell-powerscale-isilon-ports-and-network-requirements">Dell PowerScale (Isilon) — Ports and Network Requirements<a class="headerlink" href="#dell-powerscale-isilon-ports-and-network-requirements" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Firewall port reference for Dell PowerScale (formerly Isilon). Covers OneFS management, NFS, SMB, S3 object, FTP, HDFS, and SyncIQ cross-cluster replication.
+Network ports for Dell PowerScale (OneFS 9.13), limited to what Dell's OneFS CLI Administration Guide shows: the web interface on 8080, NFS, SMB, S3, NDMP and SmartSync. Confirm everything else, including SyncIQ, in Dell's PowerScale Security Configuration Guide.
 
 *Applies to: OneFS 9.x / PowerScale F-series and H-series*
 </div>
+
 <p><img alt="Dell PowerScale (Isilon) — Ports and Network Requirements" src="../../../../../../assets/storage-dell-powerscale-architecture-ports.svg" /></p>
-<h2 id="inbound-management">Inbound — Management<a class="headerlink" href="#inbound-management" title="Permanent link">&para;</a></h2>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<!-- b1-ps -->
+<p>Ports below are the ones Dell's <strong>PowerScale OneFS 9.13 CLI Administration Guide</strong> shows. Earlier versions of this page
+listed other ports we couldn't check, and got the web interface port wrong, so they've been removed. Get the full list
+for your version from Dell's <strong>PowerScale OneFS Security Configuration Guide</strong> before you write firewall rules.</p>
+<h2 id="ports-shown-in-dells-guide">Ports Shown in Dell's Guide<a class="headerlink" href="#ports-shown-in-dells-guide" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Purpose</th>
+<th>Service</th>
+<th>Notes from the guide</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>443</td>
-<td>TCP</td>
-<td>Admin workstations</td>
-<td>OneFS Web UI (HTTPS) and REST Platform API</td>
+<td>TCP 8080</td>
+<td>OneFS web administration interface (HTTPS)</td>
+<td>Default port</td>
 </tr>
 <tr>
-<td>22</td>
-<td>TCP</td>
-<td>Jump hosts</td>
-<td>SSH — OneFS CLI (isi commands)</td>
+<td>TCP 2049</td>
+<td>NFS</td>
+<td>Listed under the cluster's client TCP ports</td>
 </tr>
 <tr>
-<td>8080</td>
-<td>TCP</td>
-<td>Admin workstations (older OneFS)</td>
-<td>OneFS legacy management port (deprecated in 9.x)</td>
+<td>TCP 445</td>
+<td>SMB</td>
+<td>Listed under the cluster's client TCP ports</td>
 </tr>
 <tr>
-<td>161</td>
-<td>UDP</td>
-<td>Monitoring systems</td>
-<td>SNMP polling</td>
-</tr>
-</tbody>
-</table>
-<h2 id="outbound-array-to-external">Outbound — Array to External<a class="headerlink" href="#outbound-array-to-external" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>162</td>
-<td>UDP</td>
-<td>SNMP receiver</td>
-<td>SNMP traps</td>
+<td>TCP 20, 21, 80</td>
+<td>FTP and HTTP</td>
+<td>Also listed under the client TCP ports</td>
 </tr>
 <tr>
-<td>514</td>
-<td>UDP/TCP</td>
-<td>Syslog server</td>
-<td>OneFS syslog forwarding</td>
+<td>TCP 9020</td>
+<td>S3 over HTTP</td>
+<td>Example output. Check yours with <code>isi s3 settings global view</code></td>
 </tr>
 <tr>
-<td>123</td>
-<td>UDP</td>
-<td>NTP</td>
-<td>Time synchronisation</td>
-</tr>
-<tr>
-<td>25</td>
-<td>TCP</td>
-<td>SMTP relay</td>
-<td>Alert email</td>
-</tr>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>*.dell.com</td>
-<td>CloudIQ, ESRS, support</td>
-</tr>
-</tbody>
-</table>
-<h2 id="nfs-data-access">NFS Data Access<a class="headerlink" href="#nfs-data-access" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>2049</td>
-<td>TCP/UDP</td>
-<td>NFS clients</td>
-<td>NFS v3 / v4.1 file access</td>
-</tr>
-<tr>
-<td>111</td>
-<td>TCP/UDP</td>
-<td>NFS v3 clients</td>
-<td>rpcbind (portmapper)</td>
-</tr>
-<tr>
-<td>635</td>
-<td>TCP/UDP</td>
-<td>NFS v3 clients</td>
-<td>mountd</td>
-</tr>
-<tr>
-<td>4045</td>
-<td>TCP/UDP</td>
-<td>NFS v3 clients</td>
-<td>nlockmanager (file locking)</td>
-</tr>
-<tr>
-<td>4046</td>
-<td>TCP/UDP</td>
-<td>NFS v3 clients</td>
-<td>statd</td>
-</tr>
-</tbody>
-</table>
-<h2 id="smb-data-access">SMB Data Access<a class="headerlink" href="#smb-data-access" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>445</td>
-<td>TCP</td>
-<td>Windows / Linux SMB clients</td>
-<td>SMB direct TCP</td>
-</tr>
-<tr>
-<td>139</td>
-<td>TCP</td>
-<td>Legacy clients</td>
-<td>NetBIOS over TCP</td>
-</tr>
-</tbody>
-</table>
-<h2 id="s3-object-access-s3-compatible-api">S3 Object Access (S3-Compatible API)<a class="headerlink" href="#s3-object-access-s3-compatible-api" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>9020</td>
-<td>TCP</td>
-<td>S3 clients</td>
-<td>S3 HTTP</td>
-</tr>
-<tr>
-<td>9021</td>
-<td>TCP</td>
-<td>S3 clients</td>
 <td>S3 HTTPS</td>
+<td>S3 over HTTPS</td>
+<td>From OneFS 9.13, 443 or 1024 to 65535. Check with <code>isi s3 settings global view</code></td>
+</tr>
+<tr>
+<td>TCP 10000</td>
+<td>NDMP</td>
+<td>Shown by <code>isi ndmp settings global view</code></td>
+</tr>
+<tr>
+<td>TCP 7722</td>
+<td>SmartSync (inbound)</td>
+<td>Must be open in firewalls</td>
 </tr>
 </tbody>
 </table>
-<h2 id="hdfs-hadoop">HDFS (Hadoop)<a class="headerlink" href="#hdfs-hadoop" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>8020</td>
-<td>TCP</td>
-<td>Hadoop clients (NameNode port)</td>
-<td>HDFS data access via PowerScale HDFS connector</td>
-</tr>
-</tbody>
-</table>
-<h2 id="ftp-if-enabled">FTP (If Enabled)<a class="headerlink" href="#ftp-if-enabled" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>21</td>
-<td>TCP</td>
-<td>FTP clients</td>
-<td>FTP control channel</td>
-</tr>
-<tr>
-<td>Passive range</td>
-<td>TCP</td>
-<td>FTP clients</td>
-<td>FTP data (passive mode — configurable range)</td>
-</tr>
-</tbody>
-</table>
-<h2 id="synciq-replication-cross-cluster">SyncIQ Replication (Cross-Cluster)<a class="headerlink" href="#synciq-replication-cross-cluster" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Between</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>11111</td>
-<td>TCP</td>
-<td>PowerScale source → PowerScale target</td>
-<td>SyncIQ replication data transfer (default — configurable)</td>
-</tr>
-<tr>
-<td>7722</td>
-<td>TCP</td>
-<td>PowerScale source → PowerScale target</td>
-<td>SyncIQ control channel (OneFS 9.x)</td>
-</tr>
-</tbody>
-</table>
-<h2 id="active-directory-integration">Active Directory Integration<a class="headerlink" href="#active-directory-integration" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>389</td>
-<td>TCP</td>
-<td>AD DCs</td>
-<td>LDAP — domain join, user auth</td>
-</tr>
-<tr>
-<td>636</td>
-<td>TCP</td>
-<td>AD DCs</td>
-<td>LDAPS</td>
-</tr>
-<tr>
-<td>88</td>
-<td>TCP/UDP</td>
-<td>AD DCs</td>
-<td>Kerberos</td>
-</tr>
-<tr>
-<td>445</td>
-<td>TCP</td>
-<td>AD DCs</td>
-<td>SMB domain join</td>
-</tr>
-</tbody>
-</table>
-<h2 id="firewall-zone-summary">Firewall Zone Summary<a class="headerlink" href="#firewall-zone-summary" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>From</th>
-<th>To</th>
-<th>Ports</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Admin clients</td>
-<td>PowerScale mgmt IP</td>
-<td>443, 22</td>
-<td>OneFS UI and CLI</td>
-</tr>
-<tr>
-<td>NFS clients</td>
-<td>SmartConnect / data IPs</td>
-<td>2049, 111</td>
-<td>Use NFSv4.1 to reduce portmapper deps</td>
-</tr>
-<tr>
-<td>SMB clients</td>
-<td>SmartConnect / data IPs</td>
-<td>445</td>
-<td>SMB shares</td>
-</tr>
-<tr>
-<td>S3 clients</td>
-<td>Zone IPs</td>
-<td>9020/9021</td>
-<td>S3 object access</td>
-</tr>
-<tr>
-<td>Source cluster</td>
-<td>Target cluster</td>
-<td>11111, 7722</td>
-<td>SyncIQ replication</td>
-</tr>
-</tbody>
-</table>
+<h2 id="check-your-clusters-settings">Check Your Cluster's Settings<a class="headerlink" href="#check-your-clusters-settings" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>isi network external view
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>isi s3 settings global view
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>isi ndmp settings global view
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>isi http settings view
+</code></pre></div>
+<h2 id="confirm-in-dells-documents">Confirm in Dell's Documents<a class="headerlink" href="#confirm-in-dells-documents" title="Permanent link">&para;</a></h2>
+<p>SSH, SyncIQ replication, SNMP, syslog, NTP, DNS, authentication providers and Dell support connectivity all need
+firewall rules too. Take their ports from the Security Configuration Guide for your version.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert &lt;ca-file&gt;. Never skip the check with -k</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># From admin workstation — test OneFS API</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code}"</span><span class="w"> </span>https://&lt;powerscale-mgmt-ip&gt;/platform/1/cluster/config
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># From NFS client — test NFS export list</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>showmount<span class="w"> </span>-e<span class="w"> </span>&lt;smartconnect-zone-ip&gt;
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># From S3 client — test object API</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>curl<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code}"</span><span class="w"> </span>http://&lt;zone-ip&gt;:9020/
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># From source cluster CLI — test SyncIQ target</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>isi<span class="w"> </span>sync<span class="w"> </span>target<span class="w"> </span>list
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>200
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Export list for &lt;smartconnect-zone-ip&gt;:
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>/ifs/data/prod-bucket       &lt;client-subnet&gt;/24
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>/ifs/data/archive           &lt;client-subnet&gt;/24
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>/ifs/shared                 *
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>200
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>SyncIQ Target List:
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>ID                                   Hostname                Address            Port  Enabled
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>1a2b3c4d-5e6f-7g8h-9i0j-1k2l3m4n5o6p  dr-cluster-01.corp.local  192.168.50.10     8080  Yes
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>2b3c4d5e-6f7g-8h9i-0j1k-2l3m4n5o6p7q  dr-cluster-02.corp.local  192.168.51.10     8080  Yes
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-<tr>
-<td><code>showmount: clnt_create: RPC: Port mapper failure - Unable to receive: errno 113 (No route to host)</code></td>
-<td>Verify network connectivity to the SmartConnect zone IP and confirm NFS ports (111, 2049) are not blocked by firewall rules.</td>
-</tr>
-<tr>
-<td><code>isi: command not found</code></td>
-<td>Run these commands from the PowerScale cluster CLI (SSH to the cluster management IP), not from an external admin workstation.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<ul>
+<li>Every firewall rule for the cluster traces back to Dell's documentation or your cluster's own settings</li>
+<li>Clients and the replication partner connect after the rules are in place</li>
+</ul>
+<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../how-it-works/">Dell PowerScale — Architecture</a></li>
@@ -9509,7 +9144,7 @@ Firewall port reference for Dell PowerScale (formerly Isilon). Covers OneFS mana
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 21:53:26 UTC"><span class="timeago" datetime="2026-12-02T21:53:26+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 21:53:26 UTC">2026-12-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 08:03:55 UTC"><span class="timeago" datetime="2026-12-09T08:03:55+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 08:03:55 UTC">2026-12-09</span>
   </span>
 
     
@@ -9557,7 +9192,7 @@ Firewall port reference for Dell PowerScale (formerly Isilon). Covers OneFS mana
 
     
     <a href="../../deploy/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">Index</span>
+      <span class="kb-topnav__title">Dell PowerScale — Initial Deployment</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -9576,7 +9211,7 @@ Firewall port reference for Dell PowerScale (formerly Isilon). Covers OneFS mana
     </a>
 
     
-    <a href="../../deploy/" class="kb-mobile-nav__btn" title="Next: Index">
+    <a href="../../deploy/" class="kb-mobile-nav__btn" title="Next: Dell PowerScale — Initial Deployment">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -9621,13 +9256,13 @@ Firewall port reference for Dell PowerScale (formerly Isilon). Covers OneFS mana
         
         
           
-          <a href="../../deploy/" class="md-footer__link md-footer__link--next" aria-label="Next: Index">
+          <a href="../../deploy/" class="md-footer__link md-footer__link--next" aria-label="Next: Dell PowerScale — Initial Deployment">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Index
+                Dell PowerScale — Initial Deployment
               </div>
             </div>
             <div class="md-footer__button md-icon">
