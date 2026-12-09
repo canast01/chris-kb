@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Aria Operations for Logs backup and restore: VM-level backups of all nodes, memory impact, restore order (primary, workers, forwarders, agents) and IP rules, from Broadcom's 8.18 documentation.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Aria Operations for Logs — Backup and Restore", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/aria-operations-for-logs/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-02", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Aria Operations for Logs — Backup and Restore", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/aria-operations-for-logs/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Aria Operations for Logs backup and restore: VM-level backups of all nodes, memory impact, restore order (primary, workers, forwarders, agents) and IP rules, from Broadcom's 8.18 documentation.", "dateModified": "2026-12-09", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Aria Operations for Logs — Backup and Restore - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Aria Operations for Logs backup and restore: VM-level backups of all nodes, memory impact, restore order (primary, workers, forwarders, agents) and IP rules, from Broadcom's 8.18 documentation." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/aria-operations-for-logs/operations/backup-restore.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/aria-operations-for-logs/operations/backup-restore/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Aria Operations for Logs — Backup and Restore - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Aria Operations for Logs backup and restore: VM-level backups of all nodes, memory impact, restore order (primary, workers, forwarders, agents) and IP rules, from Broadcom's 8.18 documentation." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/aria-operations-for-logs/operations/backup-restore.png" />
 </head>
   
@@ -1373,7 +1373,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Aria Operations for Logs — Release Notes
+    Aria Operations for Logs — Release Notes
   
 
     
@@ -1738,10 +1738,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#see-also" class="md-nav__link">
+  <a href="#back-up" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        Back Up
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#restore" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Restore
       
     </span>
   </a>
@@ -1753,6 +1764,17 @@
     <span class="md-ellipsis">
       
         Verify
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#see-also" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        See also
       
     </span>
   </a>
@@ -1810,7 +1832,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Aria Operations for Logs — Frequently Asked Questions
+    Aria Operations for Logs — FAQ
   
 
     
@@ -1894,7 +1916,7 @@
   <span class="md-ellipsis">
     
   
-    Aria Ops for Logs — Procedures
+    Aria Operations for Logs — Procedures
   
 
     
@@ -1922,7 +1944,7 @@
   <span class="md-ellipsis">
     
   
-    Aria Operations for Logs — Scripts Reference
+    Aria Operations for Logs — Scripts
   
 
     
@@ -9093,7 +9115,7 @@
     
     <a href="../" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Aria Ops for Logs — Operations</span>
+      <span class="kb-topnav__title">Aria Operations for Logs — Operations</span>
     </a>
     
 
@@ -9144,181 +9166,42 @@
 
 
 <h1 id="aria-operations-for-logs-backup-and-restore">Aria Operations for Logs — Backup and Restore<a class="headerlink" href="#aria-operations-for-logs-backup-and-restore" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: VMware Aria 8.x</em>
-<img alt="Aria Operations for Logs — Backup and Restore" src="../../../../../../assets/virtualization-vmware-aria-operations-for-logs-operations-ba.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/vrli-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># curl asks for the password (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>ssh<span class="w"> </span>admin@vrli-prod-01.example.local
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Confirm cluster health before backup window</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span><span class="s2">"https://vrli-prod-01.example.local/api/v2/cluster/nodes"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span>jq<span class="w"> </span><span class="s1">'.nodes[] | {host: .hostname, state: .state}'</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># All nodes should show state: "ACTIVE"</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># Check disk usage — do not back up a node with &gt;90% disk (indicates ingestion pressure)</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>df<span class="w"> </span>-h<span class="w"> </span>/var/log/loginsight
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>admin@vrli-prod-01.example.local's password:
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>{
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>  "host": "vrli-prod-01.example.local",
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>  "state": "ACTIVE"
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>}
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>{
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>  "host": "vrli-prod-02.example.local",
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>  "state": "ACTIVE"
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>}
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>{
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>  "host": "vrli-prod-03.example.local",
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>  "state": "ACTIVE"
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>}
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>Filesystem     Size  Used Avail Use% Mounted on
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>/dev/sda3      2.0T  1.3T  698G  65% /var/log/loginsight
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-<tr>
-<td><code>jq: command not found</code></td>
-<td>Install jq on the VRLI node with <code>yum install -y jq</code> or use <code>grep</code> and <code>sed</code> to parse JSON if jq is unavailable.</td>
-</tr>
-<tr>
-<td><code>Permission denied (publickey,password)</code></td>
-<td>Verify the admin account credentials and SSH key are correct, and confirm the admin user has SSH access enabled in VRLI settings.</td>
-</tr>
-</tbody>
-</table>
+<div class="kb-summary">
+Backing up and restoring VMware Aria Operations for Logs with VM-level backup or replication, following Broadcom's 8.18 guidance: back up all nodes together, off-peak, and restore the primary node first.
+
+*Applies to: VMware Aria Operations for Logs 8.18 (8.18.8, November 2026)*
 </div>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">BASE</span><span class="o">=</span><span class="s2">"https://vrli-prod-01.example.local"</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nv">CA</span><span class="o">=</span>/path/to/vrli-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nb">read</span><span class="w"> </span>-rsp<span class="w"> </span><span class="s1">'admin password: '</span><span class="w"> </span>PW<span class="p">;</span><span class="w"> </span><span class="nb">echo</span><span class="w">   </span><span class="c1"># typed, not saved in shell history</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># api = curl with the password sent through a curl config, not the command line</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>api<span class="o">()</span><span class="w"> </span><span class="o">{</span><span class="w"> </span>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-K<span class="w"> </span>&lt;<span class="o">(</span><span class="nb">printf</span><span class="w"> </span><span class="s1">'user = "admin:%s"\n'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$PW</span><span class="s2">"</span><span class="o">)</span><span class="w"> </span><span class="s2">"</span><span class="nv">$@</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Export alert definitions</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>api<span class="w"> </span><span class="s2">"</span><span class="nv">$BASE</span><span class="s2">/api/v2/alerts"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.'</span><span class="w"> </span>&gt;<span class="w"> </span>vrli-alerts-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.json
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># Export notification channels</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>api<span class="w"> </span><span class="s2">"</span><span class="nv">$BASE</span><span class="s2">/api/v2/notification"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.'</span><span class="w"> </span>&gt;<span class="w"> </span>vrli-notifications-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.json
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c1"># Export agents and agent groups</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>api<span class="w"> </span><span class="s2">"</span><span class="nv">$BASE</span><span class="s2">/api/v2/agents/groups"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.'</span><span class="w"> </span>&gt;<span class="w"> </span>vrli-agent-groups-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.json
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="c1"># Export archive configuration</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>api<span class="w"> </span><span class="s2">"</span><span class="nv">$BASE</span><span class="s2">/api/v2/archiver"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.'</span><span class="w"> </span>&gt;<span class="w"> </span>vrli-archiver-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.json
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="nb">unset</span><span class="w"> </span>PW
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Administration → Archiving → Configure → enable NFS archive
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># From master node SSH</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>showmount<span class="w"> </span>-e<span class="w"> </span>nas-01.example.local
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>mount<span class="w"> </span>-t<span class="w"> </span>nfs<span class="w"> </span>nas-01.example.local:/exports/vrli-archive<span class="w"> </span>/mnt/test-archive
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>touch<span class="w"> </span>/mnt/test-archive/.write-test<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"OK"</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>rm<span class="w"> </span>/mnt/test-archive/.write-test
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>umount<span class="w"> </span>/mnt/test-archive
-</code></pre></div></p>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Export list for nas-01.example.local:
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>/exports/vrli-archive                    10.20.0.0/24
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>/exports/vrli-backup                     10.20.0.0/24
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>/exports/shared-data                     10.20.0.0/24
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>OK
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>mount.nfs: access denied by server while mounting nas-01.example.local:/exports/vrli-archive</code></td>
-<td>Verify the master node IP is in the NFS export's allowed subnet (10.20.0.0/24) and check <code>/etc/exports</code> on nas-01 for correct permissions.</td>
-</tr>
-<tr>
-<td><code>mount.nfs: No such file or directory</code></td>
-<td>Confirm the NFS export path <code>/exports/vrli-archive</code> exists on nas-01 by running <code>ls -la /exports/</code> on the NAS server.</td>
-</tr>
-<tr>
-<td><code>umount: /mnt/test-archive: target is busy</code></td>
-<td>Close any open file handles with <code>lsof /mnt/test-archive</code> and kill the associated processes before unmounting.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/vrli-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1"># curl asks for the password (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>ssh<span class="w"> </span>admin@vrli-prod-01.example.local
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">  </span><span class="s2">"https://localhost/api/v2/cluster/nodes"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">  </span>jq<span class="w"> </span><span class="s1">'.nodes[] | {host: .hostname, state: .state}'</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Administration → Cluster → each node should show state Active and ingestion rate &gt; 0 events/sec
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/vrli-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="c1"># curl asks for the password (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">  </span><span class="s2">"https://vrli-prod-01.example.local/api/v2/alerts"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'. | length'</span>
-</code></pre></div></p>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>42
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-<tr>
-<td><code>jq: parse error: Invalid JSON text at line 1</code></td>
-<td>Verify the API endpoint is correct and the service is responding with valid JSON; check that authentication credentials are valid by testing with <code>curl -s --cacert "$CA" -u admin "https://vrli-prod-01.example.local/api/v2/alerts" | head -20</code>.</td>
-</tr>
-<tr>
-<td><code>curl: (401) Unauthorized</code></td>
-<td>Confirm the admin password is correct; test credentials separately with a simpler endpoint like <code>/api/v2/health</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
+
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<!-- b1-aol -->
+<p>Facts come from Broadcom's <strong>VMware Aria Operations for Logs 8.18</strong> documentation (<a href="https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations-logs/vmware-aria-operations-for-logs-8-18.pdf">PDF</a>). Nothing was run on a real system. Aria Operations for Logs has no built-in backup. Use your VM backup or replication tool, and check its own
+documentation.</p>
+<p><img alt="Before you begin diagram: Back up all nodes at the same time, Restore primary first, Then workers, Then forwarders and agents, Verify" src="kroki-generated-50fea5bb-ad46-31b1-9d4c-6714909c217f.svg" /></p>
+<h2 id="back-up">Back Up<a class="headerlink" href="#back-up" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Back up or replicate every node of the cluster, and any forwarders, at the same time.</li>
+<li>Schedule backups off-peak. Broadcom notes memory and swap can reach almost 100% during backups, and workers can
+   briefly disconnect; add memory if needed.</li>
+<li>Before backing up, check there are no configuration problems and the cluster isn't at capacity.</li>
+<li>Back up agent configuration files on Windows and Linux machines too.</li>
+</ol>
+<h2 id="restore">Restore<a class="headerlink" href="#restore" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Power off the nodes being restored, and make sure no one is using a half-working cluster at the original site.</li>
+<li>Restore the primary node first, then the workers in any order, then forwarders, then agents.</li>
+<li>If you reuse IP addresses, each node must get back its own original IP and FQDN. Avoid split-brain when the
+   original and recovery sites use the same addresses.</li>
+</ol>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> vCenter read-only minimum; Administrator role for remediation steps</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li>Every node is connected in <strong>Management &gt; Cluster</strong>, and new events arrive</li>
 </ul>
-<hr />
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../procedures/">Aria Ops for Logs — Procedures</a></li>
 <li><a href="../../troubleshooting/common-issues/">Aria Operations for Logs — Common Issues</a></li>
 <li><a href="../health-checks/">Aria Operations for Logs — Health Checks</a></li>
-</ul>
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Alarms:</strong> vSphere Client → Home → Alarms — no new critical alarms after the operation</li>
-<li><strong>Events:</strong> monitor the vCenter Events view for the affected object for 5 minutes</li>
-<li><strong>Health check:</strong> run the morning health-check sequence for the affected product tier</li>
 </ul>
 
 
@@ -9342,7 +9225,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 11:12:53 UTC"><span class="timeago" datetime="2026-12-02T11:12:53+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 11:12:53 UTC">2026-12-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 08:56:53 UTC"><span class="timeago" datetime="2026-12-09T08:56:53+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 08:56:53 UTC">2026-12-09</span>
   </span>
 
     
@@ -9379,7 +9262,7 @@
     
     <a href="../" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Aria Ops for Logs — Operations</span>
+      <span class="kb-topnav__title">Aria Operations for Logs — Operations</span>
     </a>
     
 
@@ -9399,7 +9282,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../" class="kb-mobile-nav__btn" title="Previous: Aria Ops for Logs — Operations">
+    <a href="../" class="kb-mobile-nav__btn" title="Previous: Aria Operations for Logs — Operations">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -9437,7 +9320,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../" class="md-footer__link md-footer__link--prev" aria-label="Previous: Aria Ops for Logs — Operations">
+          <a href="../" class="md-footer__link md-footer__link--prev" aria-label="Previous: Aria Operations for Logs — Operations">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -9447,7 +9330,7 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                Aria Ops for Logs — Operations
+                Aria Operations for Logs — Operations
               </div>
             </div>
           </a>

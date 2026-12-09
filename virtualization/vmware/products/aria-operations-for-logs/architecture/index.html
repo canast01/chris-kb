@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Log analytics platform collecting syslog and LI Agent data from VMware infrastructure. Indexes and correlates logs in a Cassandra-backed hot tier with...">
+        <meta name="description" content="Aria Operations for Logs architecture: appliance, cluster, integrated load balancer, sizing and ports, from Broadcom's 8.18 documentation.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Aria Operations for Logs — Architecture", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/aria-operations-for-logs/architecture/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Log analytics platform collecting syslog and LI Agent data from VMware infrastructure. Indexes and correlates logs in a Cassandra-backed hot tier with...", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Aria Operations for Logs — Architecture", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/aria-operations-for-logs/architecture/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Aria Operations for Logs architecture: appliance, cluster, integrated load balancer, sizing and ports, from Broadcom's 8.18 documentation.", "dateModified": "2026-12-09", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Aria Operations for Logs — Architecture - Chris KB" />
-<meta property="og:description" content="Log analytics platform collecting syslog and LI Agent data from VMware infrastructure. Indexes and correlates logs in a Cassandra-backed hot tier with..." />
+<meta property="og:description" content="Aria Operations for Logs architecture: appliance, cluster, integrated load balancer, sizing and ports, from Broadcom's 8.18 documentation." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/aria-operations-for-logs/architecture/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/aria-operations-for-logs/architecture/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Aria Operations for Logs — Architecture - Chris KB" />
-<meta property="twitter:description" content="Log analytics platform collecting syslog and LI Agent data from VMware infrastructure. Indexes and correlates logs in a Cassandra-backed hot tier with..." />
+<meta property="twitter:description" content="Aria Operations for Logs architecture: appliance, cluster, integrated load balancer, sizing and ports, from Broadcom's 8.18 documentation." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/aria-operations-for-logs/architecture/index.png" />
 </head>
   
@@ -1373,7 +1373,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Aria Operations for Logs — Release Notes
+    Aria Operations for Logs — Release Notes
   
 
     
@@ -1480,7 +1480,7 @@
   <span class="md-ellipsis">
     
   
-    Aria Ops for Logs — Standards
+    Aria Operations for Logs — Design Standards
   
 
     
@@ -1536,7 +1536,7 @@
   <span class="md-ellipsis">
     
   
-    Aria Ops for Logs — Integrations
+    Aria Operations for Logs — Integrations
   
 
     
@@ -1564,7 +1564,7 @@
   <span class="md-ellipsis">
     
   
-    Aria Operations for Logs — Ports and Network Requirements
+    Aria Operations for Logs — Ports
   
 
     
@@ -8929,7 +8929,7 @@
     
     <a href="../release-notes/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">VMware Aria Operations for Logs — Release Notes</span>
+      <span class="kb-topnav__title">Aria Operations for Logs — Release Notes</span>
     </a>
     
 
@@ -8940,7 +8940,7 @@
 
     
     <a href="design-standards/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">Aria Ops for Logs — Standards</span>
+      <span class="kb-topnav__title">Aria Operations for Logs — Design Standards</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8981,39 +8981,21 @@
 
 <h1 id="aria-operations-for-logs-architecture">Aria Operations for Logs — Architecture<a class="headerlink" href="#aria-operations-for-logs-architecture" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Log analytics platform collecting syslog and LI Agent data from VMware infrastructure. Indexes and correlates logs in a Cassandra-backed hot tier with optional NFS archiving; provides real-time search, alerting, and bidirectional launch-in-context with Aria Operations.
+How VMware Aria Operations for Logs is built: a Photon OS virtual appliance that receives syslog and Ingestion API traffic, stores and indexes it, and serves searches, dashboards and alerts. Production deployments are clusters of at least three nodes on one Layer 2 network, fronted by the integrated load balancer.
 
-*Applies to: Aria Operations for Logs 8.x*
+*Applies to: VMware Aria Operations for Logs 8.18 (8.18.8, November 2026)*
 </div>
 
-<p><img alt="Aria Operations for Logs — Architecture — Diagram" src="../../../../../assets/virtualization-vmware-aria-operations-for-logs-architecture-diagram.svg" />
-<img alt="Aria Operations for Logs Cluster Architecture" src="../../../../../assets/aria-operations-for-logs-architecture-overview.svg" /></p>
-<div class="kb-grid kb-grid-3">
-<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>How it works, integrations, and design standards.</span></a>
-<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>Integration with ESXi, vCenter, NSX, and Aria Operations.</span></a>
-<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Sizing guidelines, HA design, and ingestion protocol best practices.</span></a>
-</div>
-
-<h2 id="cluster-topology">Cluster Topology<a class="headerlink" href="#cluster-topology" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Node Role</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Master</td>
-<td>Primary node — ingestion, indexing, query coordination, cluster management UI</td>
-</tr>
-<tr>
-<td>Worker</td>
-<td>Scale-out nodes — increase ingestion throughput and storage capacity</td>
-</tr>
-</tbody>
-</table>
-<p>Minimum for production HA: <strong>3 nodes</strong> (1 master + 2 workers) on separate ESXi hosts with anti-affinity rules.</p>
+<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
+<!-- b1-aol -->
+<p>Facts come from Broadcom's <strong>VMware Aria Operations for Logs 8.18</strong> documentation (<a href="https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations-logs/vmware-aria-operations-for-logs-8-18.pdf">PDF</a>). Nothing was run on a real system.</p>
+<p><img alt="Overview diagram: ESXi, vCenter, VMs, agents, Integrated load balancer (VIP), Primary node, Worker node, Users (443)" src="kroki-generated-522e617a-12dd-389e-8e33-0304ab41043f.svg" /></p>
+<ul>
+<li><a href="how-it-works/">How It Works</a>: ingestion, the event life cycle, retention and archiving</li>
+<li><a href="design-standards/">Design Standards</a>: sizing presets and cluster rules</li>
+<li><a href="ports/">Ports</a>: Broadcom's firewall recommendations</li>
+<li><a href="integrations/">Integrations</a>: vSphere, Aria Operations, Active Directory and forwarding</li>
+</ul>
 
 
 
@@ -9036,7 +9018,7 @@ Log analytics platform collecting syslog and LI Agent data from VMware infrastru
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 08:56:53 UTC"><span class="timeago" datetime="2026-12-09T08:56:53+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 08:56:53 UTC">2026-12-09</span>
   </span>
 
     
@@ -9073,7 +9055,7 @@ Log analytics platform collecting syslog and LI Agent data from VMware infrastru
     
     <a href="../release-notes/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">VMware Aria Operations for Logs — Release Notes</span>
+      <span class="kb-topnav__title">Aria Operations for Logs — Release Notes</span>
     </a>
     
 
@@ -9084,7 +9066,7 @@ Log analytics platform collecting syslog and LI Agent data from VMware infrastru
 
     
     <a href="design-standards/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">Aria Ops for Logs — Standards</span>
+      <span class="kb-topnav__title">Aria Operations for Logs — Design Standards</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -9093,7 +9075,7 @@ Log analytics platform collecting syslog and LI Agent data from VMware infrastru
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../release-notes/" class="kb-mobile-nav__btn" title="Previous: VMware Aria Operations for Logs — Release Notes">
+    <a href="../release-notes/" class="kb-mobile-nav__btn" title="Previous: Aria Operations for Logs — Release Notes">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -9103,7 +9085,7 @@ Log analytics platform collecting syslog and LI Agent data from VMware infrastru
     </a>
 
     
-    <a href="design-standards/" class="kb-mobile-nav__btn" title="Next: Aria Ops for Logs — Standards">
+    <a href="design-standards/" class="kb-mobile-nav__btn" title="Next: Aria Operations for Logs — Design Standards">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -9131,7 +9113,7 @@ Log analytics platform collecting syslog and LI Agent data from VMware infrastru
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../release-notes/" class="md-footer__link md-footer__link--prev" aria-label="Previous: VMware Aria Operations for Logs — Release Notes">
+          <a href="../release-notes/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Aria Operations for Logs — Release Notes">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -9141,20 +9123,20 @@ Log analytics platform collecting syslog and LI Agent data from VMware infrastru
                 Previous
               </span>
               <div class="md-ellipsis">
-                VMware Aria Operations for Logs — Release Notes
+                Aria Operations for Logs — Release Notes
               </div>
             </div>
           </a>
         
         
           
-          <a href="design-standards/" class="md-footer__link md-footer__link--next" aria-label="Next: Aria Ops for Logs — Standards">
+          <a href="design-standards/" class="md-footer__link md-footer__link--next" aria-label="Next: Aria Operations for Logs — Design Standards">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Aria Ops for Logs — Standards
+                Aria Operations for Logs — Design Standards
               </div>
             </div>
             <div class="md-footer__button md-icon">

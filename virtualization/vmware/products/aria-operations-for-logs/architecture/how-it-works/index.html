@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How It Works reference covering Overview, Log Pipeline Architecture, ESXi Syslog Configuration.">
+        <meta name="description" content="How Aria Operations for Logs works: ingestion, index partitions, retention, NFS archiving, the integrated load balancer and content packs, from Broadcom's 8.18 documentation.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Aria Operations for Logs — How It Works", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/aria-operations-for-logs/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How It Works reference covering Overview, Log Pipeline Architecture, ESXi Syslog Configuration.", "dateModified": "2026-11-30", "datePublished": "2026-05-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Aria Operations for Logs — How It Works", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/aria-operations-for-logs/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How Aria Operations for Logs works: ingestion, index partitions, retention, NFS archiving, the integrated load balancer and content packs, from Broadcom's 8.18 documentation.", "dateModified": "2026-12-09", "datePublished": "2026-05-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Aria Operations for Logs — How It Works - Chris KB" />
-<meta property="og:description" content="How It Works reference covering Overview, Log Pipeline Architecture, ESXi Syslog Configuration." />
+<meta property="og:description" content="How Aria Operations for Logs works: ingestion, index partitions, retention, NFS archiving, the integrated load balancer and content packs, from Broadcom's 8.18 documentation." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/aria-operations-for-logs/architecture/how-it-works.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/aria-operations-for-logs/architecture/how-it-works/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Aria Operations for Logs — How It Works - Chris KB" />
-<meta property="twitter:description" content="How It Works reference covering Overview, Log Pipeline Architecture, ESXi Syslog Configuration." />
+<meta property="twitter:description" content="How Aria Operations for Logs works: ingestion, index partitions, retention, NFS archiving, the integrated load balancer and content packs, from Broadcom's 8.18 documentation." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/aria-operations-for-logs/architecture/how-it-works.png" />
 </head>
   
@@ -1373,7 +1373,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Aria Operations for Logs — Release Notes
+    Aria Operations for Logs — Release Notes
   
 
     
@@ -1480,7 +1480,7 @@
   <span class="md-ellipsis">
     
   
-    Aria Ops for Logs — Standards
+    Aria Operations for Logs — Design Standards
   
 
     
@@ -1561,10 +1561,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#overview" class="md-nav__link">
+  <a href="#ingestion" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Overview
+        Ingestion
       
     </span>
   </a>
@@ -1572,10 +1572,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#log-pipeline-architecture" class="md-nav__link">
+  <a href="#retention-and-archiving" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Log Pipeline Architecture
+        Retention and Archiving
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#using-the-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Using the Data
       
     </span>
   </a>
@@ -1616,7 +1627,7 @@
   <span class="md-ellipsis">
     
   
-    Aria Ops for Logs — Integrations
+    Aria Operations for Logs — Integrations
   
 
     
@@ -1644,7 +1655,7 @@
   <span class="md-ellipsis">
     
   
-    Aria Operations for Logs — Ports and Network Requirements
+    Aria Operations for Logs — Ports
   
 
     
@@ -9009,7 +9020,7 @@
     
     <a href="../design-standards/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Aria Ops for Logs — Standards</span>
+      <span class="kb-topnav__title">Aria Operations for Logs — Design Standards</span>
     </a>
     
 
@@ -9020,7 +9031,7 @@
 
     
     <a href="../integrations/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">Aria Ops for Logs — Integrations</span>
+      <span class="kb-topnav__title">Aria Operations for Logs — Integrations</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -9061,19 +9072,26 @@
 
 <h1 id="aria-operations-for-logs-how-it-works">Aria Operations for Logs — How It Works<a class="headerlink" href="#aria-operations-for-logs-how-it-works" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-How It Works reference covering Overview, Log Pipeline Architecture, ESXi Syslog Configuration.
+How VMware Aria Operations for Logs handles a log event: it arrives over syslog or the Ingestion API, is indexed into a partition with its own retention period, can be archived to NFS, and is searched, charted and alerted on. When free disk space drops below 3 percent, the oldest data is retired.
 
-*Applies to: Aria Operations for Logs 8.x*
+*Applies to: VMware Aria Operations for Logs 8.18 (8.18.8, November 2026)*
 </div>
-<p><img alt="Aria Operations for Logs — How It Works" src="../../../../../../assets/virtualization-vmware-aria-operations-for-logs-architecture-.svg" /></p>
-<p><img alt="Aria Operations for Logs — How It Works diagram: Log Source (ESXi / vCenter / App), syslog / API (TCP 514 / 9543), Aria Ops for Logs (master + worker)" src="kroki-generated-e0bf5f4f-764b-3472-b781-2d3fc8fc0d0e.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>Aria Operations for Logs (formerly vRealize Log Insight) collects, indexes, and correlates log data from VMware infrastructure and other sources. It provides real-time search, pattern-based alerting, content pack dashboards, and bidirectional launch-in-context integration with Aria Operations. Logs are retained in a hot Cassandra index and optionally archived to NFS for long-term storage.</p>
-<h2 id="log-pipeline-architecture">Log Pipeline Architecture<a class="headerlink" href="#log-pipeline-architecture" title="Permanent link">&para;</a></h2>
-<div class="admonition warning">
-<p class="admonition-title">Diagram removed: don't use old copies</p>
-<p>The diagram that was here had lost some of its labels or arrows, so it could be misleading. <strong>Don't use saved or printed copies of it to plan or make changes.</strong> Check the vendor's guide for your exact version instead.</p>
-</div>
+
+<h2 id="ingestion">Ingestion<a class="headerlink" href="#ingestion" title="Permanent link">&para;</a></h2>
+<!-- b1-aol -->
+<p>Facts come from Broadcom's <strong>VMware Aria Operations for Logs 8.18</strong> documentation (<a href="https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations-logs/vmware-aria-operations-for-logs-8-18.pdf">PDF</a>). Nothing was run on a real system.</p>
+<p>Sources send events over syslog (514 UDP/TCP, or 1514/6514 with TLS) or the Ingestion API (9000, or 9543 with TLS).
+Windows and Linux agents use the API. Clients should send to the integrated load balancer (ILB) address, which spreads
+traffic across the nodes and keeps accepting it if a node fails.</p>
+<p><img alt="Ingestion diagram: Event arrives (syslog or API), Index partition (filter + retention), Search, dashboards, alerts, NFS archive" src="kroki-generated-92889a31-41d5-3fa5-967d-f152a95c8f51.svg" /></p>
+<h2 id="retention-and-archiving">Retention and Archiving<a class="headerlink" href="#retention-and-archiving" title="Permanent link">&para;</a></h2>
+<p>Index partitions let different kinds of log keep different retention periods. With archiving on, a partition's data is
+copied to an NFS mount (NFS v3 or v4, no authentication, read and write for guest accounts). Every minute the appliance
+checks free space; below 3 percent it retires the oldest data buckets.</p>
+<h2 id="using-the-data">Using the Data<a class="headerlink" href="#using-the-data" title="Permanent link">&para;</a></h2>
+<p>Searches, the Explore Logs chart, dashboards, content packs, alerts (email, webhook or Aria Operations) and scheduled
+reports work on the indexed events.</p>
+<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../design-standards/">Aria Ops for Logs — Standards</a></li>
@@ -9102,7 +9120,7 @@ How It Works reference covering Overview, Log Pipeline Architecture, ESXi Syslog
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 21:19:25 UTC"><span class="timeago" datetime="2026-11-30T21:19:25+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 21:19:25 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 08:56:53 UTC"><span class="timeago" datetime="2026-12-09T08:56:53+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 08:56:53 UTC">2026-12-09</span>
   </span>
 
     
@@ -9139,7 +9157,7 @@ How It Works reference covering Overview, Log Pipeline Architecture, ESXi Syslog
     
     <a href="../design-standards/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Aria Ops for Logs — Standards</span>
+      <span class="kb-topnav__title">Aria Operations for Logs — Design Standards</span>
     </a>
     
 
@@ -9150,7 +9168,7 @@ How It Works reference covering Overview, Log Pipeline Architecture, ESXi Syslog
 
     
     <a href="../integrations/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">Aria Ops for Logs — Integrations</span>
+      <span class="kb-topnav__title">Aria Operations for Logs — Integrations</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -9159,7 +9177,7 @@ How It Works reference covering Overview, Log Pipeline Architecture, ESXi Syslog
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../design-standards/" class="kb-mobile-nav__btn" title="Previous: Aria Ops for Logs — Standards">
+    <a href="../design-standards/" class="kb-mobile-nav__btn" title="Previous: Aria Operations for Logs — Design Standards">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -9169,7 +9187,7 @@ How It Works reference covering Overview, Log Pipeline Architecture, ESXi Syslog
     </a>
 
     
-    <a href="../integrations/" class="kb-mobile-nav__btn" title="Next: Aria Ops for Logs — Integrations">
+    <a href="../integrations/" class="kb-mobile-nav__btn" title="Next: Aria Operations for Logs — Integrations">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -9197,7 +9215,7 @@ How It Works reference covering Overview, Log Pipeline Architecture, ESXi Syslog
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../design-standards/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Aria Ops for Logs — Standards">
+          <a href="../design-standards/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Aria Operations for Logs — Design Standards">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -9207,20 +9225,20 @@ How It Works reference covering Overview, Log Pipeline Architecture, ESXi Syslog
                 Previous
               </span>
               <div class="md-ellipsis">
-                Aria Ops for Logs — Standards
+                Aria Operations for Logs — Design Standards
               </div>
             </div>
           </a>
         
         
           
-          <a href="../integrations/" class="md-footer__link md-footer__link--next" aria-label="Next: Aria Ops for Logs — Integrations">
+          <a href="../integrations/" class="md-footer__link md-footer__link--next" aria-label="Next: Aria Operations for Logs — Integrations">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Aria Ops for Logs — Integrations
+                Aria Operations for Logs — Integrations
               </div>
             </div>
             <div class="md-footer__button md-icon">
