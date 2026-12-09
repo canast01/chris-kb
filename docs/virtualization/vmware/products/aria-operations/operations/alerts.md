@@ -1,63 +1,49 @@
 ---
+description: "Aria Operations alerts: alert definitions, symptoms, recommendations, policies and notifications, from Broadcom's 8.18 documentation."
 tags:
   - aria-operations
   - operations
   - vmware
-description: "Aria Operations: Alert Definitions and Policies reference covering Alert Policies, Alert Suppression and Maintenance Windows, Notification Rules and..."
+
 ---
-# Aria Operations: Alert Definitions and Policies
+# Aria Operations — Alerts
 
 <div class="kb-summary">
-Aria Operations: Alert Definitions and Policies reference covering Alert Policies, Alert Suppression and Maintenance Windows, Notification Rules and Outbound Plugins, Common Alert Issues.
+How alerts work in VMware Aria Operations 8.18: alert definitions combine symptoms (conditions on metrics, properties or events) with recommendations, policies decide which alerts are active for which objects, and notifications send them out through outbound settings.
 
-*Applies to: Aria Ops 8.x*
+*Applies to: VMware Aria Operations 8.18 (up to 8.18.8)*
 </div>
-![Aria Operations: Alert Definitions and Policies](../../../../../assets/virtualization-vmware-aria-operations-operations-alerts.svg)
-
-Suppression rules can also be set at the policy level to automatically suppress alerts for objects placed in maintenance mode.
 
 ## Before you begin
 
-- **Access:** vCenter read-only minimum; Administrator role for remediation steps
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+<!-- b1-aop -->
+Facts come from Broadcom's **VMware Aria Operations 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations/vmware-aria-operations-8-18.pdf)). Nothing was run on a real system.
 
----
+```mermaid
+flowchart LR
+    S["Symptom definitions"] --> A["Alert definition"] --> P["Policy activates it"] --> R["Alert raised"] --> N["Notification via<br/>outbound settings"]
+```
 
-## Notification Rules and Outbound Plugins
+## Parts of an Alert
 
-Notifications route alert data to email, PagerDuty, SNMP traps, or webhooks.
-
-Navigation: **Administration > Outbound Settings**
-
-| Plugin Type | Use Case |
+| Part | What it is |
 |---|---|
-| Email / SMTP | Alert digest emails, on-call distribution lists |
-| REST Notification | Webhook to ServiceNow, Slack, or PagerDuty |
-| SNMP Trap | Legacy NMS integration |
-| Log File | Local log forwarding for SIEM ingestion |
+| Symptom definition | A condition on a metric, property, message or fault, often against a dynamic threshold |
+| Alert definition | One or more symptoms, the object type, impact (health, risk or efficiency) and criticality |
+| Recommendation | Suggested fix shown with the alert; can link to an action |
+| Policy | Turns alert definitions on or off for groups of objects |
+| Notification | Sends alerts by email, SNMP, webhook or other outbound plug-ins |
 
-Notification rules filter by: object type, alert criticality, alert definition name, and policy.
+## Where to Find Them
 
-## Common Alert Issues
-
-| Issue | Likely Cause | Fix |
-|---|---|---|
-| Alert fires then immediately cancels | Wait/cancel cycle too low | Increase wait cycle to 3+ |
-| Duplicate alerts flooding inbox | No cancel cycle configured | Set cancel cycle to 1 or 2 |
-| Alert not firing despite threshold breach | Object not in correct policy | Verify policy assignment in object details |
-| Notification not delivered | Outbound plugin misconfigured | Test plugin under Outbound Settings |
-| Smart alert thresholds unpredictable | Insufficient data history | Allow 30+ days for baseline learning period |
-| Adapter alerts missing | Adapter not collecting | Check adapter instance status under Administration |
-
----
+- Raised alerts: **Operations > Alerts** (also the **Administrative Alerts** tab for the cluster itself).
+- Definitions: **Operations > Configurations > Alert Definitions** and the symptom definitions beside it.
 
 ## Verify
 
-- **Alarms:** vSphere Client → Home → Alarms — no new critical alarms after the operation
-- **Events:** monitor the vCenter Events view for the affected object for 5 minutes
-- **Health check:** run the morning health-check sequence for the affected product tier
+- A test condition raises the alert and its notification arrives
+
+---
 
 ## See also
 

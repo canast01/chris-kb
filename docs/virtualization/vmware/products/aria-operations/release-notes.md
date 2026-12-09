@@ -1,48 +1,36 @@
 ---
+description: "Aria Operations release notes: 8.18.0 to 8.18.8 and upgrade notes, from Broadcom's documentation."
 tags:
   - aria-operations
   - vmware
-description: "Version history and release notes for VMware Aria Operations."
----
-# VMware Aria Operations — Release Notes
 
-*Applies to: VMware Aria 8.x*
+---
+# Aria Operations — Release Notes
 
 <div class="kb-summary">
-Version history and release notes for VMware Aria Operations.
+VMware Aria Operations 8.18 releases in Broadcom's documentation, 8.18.0 to 8.18.8, with upgrade points: replace remote collectors with cloud proxies before 8.16, and expect out-of-the-box content to be overwritten. From VCF 9.0 the product is VCF Operations.
+
+*Applies to: VMware Aria Operations 8.18 (up to 8.18.8)*
 </div>
 
-![Release Notes](../../../../assets/aria-operations-release-notes.svg)
+## Releases
 
-## Version History
+<!-- b1-aop -->
+Facts come from Broadcom's **VMware Aria Operations 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations/vmware-aria-operations-8-18.pdf)). Nothing was run on a real system.
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+```mermaid
+flowchart LR
+    A["8.18.0"] --> B["8.18.1 to 8.18.7"] --> C["8.18.8"] --> D["VCF Operations 9.x"]
+```
 
-| Version | Released | Summary | Notes |
-|---------|----------|---------|-------|
-| 8.18 | 2024-Q3 | Aria Operations 8.18 — AI-driven workload balancing | Not yet verified |
-| 8.16 | 2024-Q1 | Aria Operations 8.16 — cost driver enhancements | Not yet verified |
-| 8.14 | 2023-Q3 | Aria Operations 8.14 — vROps rebrand to Aria | Not yet verified |
-| 8.12 | 2023-Q1 | Aria Operations 8.12 — continuous availability cluster | Not yet verified |
-| 8.10 | 2022-Q3 | vROps 8.10 — Kubernetes monitoring GA | Not yet verified |
+| Release | Notes | Source |
+|---|---|---|
+| 8.18.8 | Latest in the 8.18 documentation | [8.18 documentation (PDF)](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations/vmware-aria-operations-8-18.pdf) |
+| 8.18.1 to 8.18.7 | Maintenance releases; each has its own release notes in the PDF | Same PDF |
+| 8.18.0 | Base release | Same PDF |
 
-## Key Terminology
+## Upgrade Notes
 
-**Major Version**
-: A release containing significant new features or architectural changes; may require additional planning and testing.
-
-**Patch Release**
-: A targeted fix release that addresses bugs or security issues within a major/minor version.
-
-**EOL (End of Life)**
-: Date after which the vendor no longer provides updates, security patches, or technical support.
-
-**Upgrade Path**
-: The supported sequence of versions a system must traverse to reach a target version (some versions cannot be skipped).
-
-## Upgrade Path
-
-Review the vendor's official upgrade documentation and compatibility matrix before beginning any version change. Validate that all dependent components (OS, drivers, integration plugins) support the target version. Perform upgrades in a staged approach: dev/test environment first, then production. Capture a snapshot or backup immediately prior to the upgrade window. After the upgrade, run post-validation health checks and confirm all services are operating normally.
+- Remote collectors must be replaced by cloud proxies before upgrading to 8.16 or later (KB 83059).
+- Upgrades overwrite changes made to out-of-the-box content; clone or export it first.
+- See [Install and Upgrade](operations/install-upgrade.md).

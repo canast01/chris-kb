@@ -1,65 +1,41 @@
 ---
+description: "Aria Operations dashboard standards: cloning predefined content, purpose, views, naming, sharing and export, based on Broadcom's 8.18 documentation."
 tags:
   - aria-operations
   - operations
   - vmware
-description: "Monitoring Dashboard Standards reference covering Grafana — Dashboard as Code, Validation Checklist, Dashboard Review Cadence."
+
 ---
-# Monitoring Dashboard Standards
+# Aria Operations — Dashboard Standards
 
 <div class="kb-summary">
-Monitoring Dashboard Standards reference covering Grafana — Dashboard as Code, Validation Checklist, Dashboard Review Cadence.
+Standards for building VMware Aria Operations dashboards: clone instead of editing predefined dashboards, one purpose per dashboard, reusable views, clear names, sharing through groups and exporting for backup.
 
-*Applies to: Aria Ops 8.x*
+*Applies to: VMware Aria Operations 8.18 (up to 8.18.8)*
 </div>
-
-```d2
-direction: right
-
-validation_checklist: "Validation Checklist" {shape: rectangle}
-dashboard_review_cadence: "Dashboard Review Cadence" {shape: rectangle}
-verify: "Verify" {shape: rectangle}
-
-validation_checklist -> dashboard_review_cadence
-dashboard_review_cadence -> verify
-```
 
 ## Before you begin
 
-- **Access:** vCenter read-only minimum; Administrator role for remediation steps
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+<!-- b1-aop -->
+Facts come from Broadcom's **VMware Aria Operations 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations/vmware-aria-operations-8-18.pdf)). Nothing was run on a real system. The standards below are good practice built on what the guide says; the one hard rule is that upgrades
+overwrite edits to predefined content.
 
----
+```mermaid
+flowchart LR
+    A["Clone, don't edit<br/>predefined"] --> B["One purpose"] --> C["Reuse views"] --> D["Share by group"] --> E["Export"]
+```
 
-## Validation Checklist
+## Standards
 
-- [ ] All required dashboards loading in monitoring tool
-- [ ] Metrics updating at configured refresh interval
-- [ ] Alert panel reflects current open alerts (not stale)
-- [ ] Time-zone consistent across all panels (UTC preferred for ops dashboards)
-- [ ] No broken panel queries (missing datasource or deleted metric)
-- [ ] Access permissions: read for all ops, edit only for monitoring team
-- [ ] Dashboard JSON committed to Git / versioned
-
-## Dashboard Review Cadence
-
-| Trigger | Action |
-|---|---|
-| Quarterly | Audit for stale panels and unused dashboards |
-| After major infra change | Update panels affected by the change |
-| New service onboarded | Add service to infrastructure overview within 5 days |
-| Alert threshold change | Update the corresponding dashboard annotation |
-
----
+1. **Clone** predefined dashboards and views before changing them.
+2. Give each dashboard **one audience and purpose**, and say so in its name.
+3. Build **views** once and reuse them in widgets, reports and dashboards.
+4. Share with **user groups**, not individuals.
+5. **Export** important custom dashboards (UI or `ops-cli dashboard export`) before upgrades.
 
 ## Verify
 
-- All dashboards follow the naming convention: `[Team] — [Scope] — [Type]`
-- Stale dashboards (unused for 90+ days) have been removed or archived
-- Dashboard panels display data within the last 15 minutes for live metrics
-- Newly onboarded services appear on the infrastructure overview dashboard
+- Custom dashboards are clones with clear names, shared by group, and have exports
 
 ---
 

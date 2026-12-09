@@ -1,41 +1,51 @@
 ---
+description: "Aria Operations install and upgrade: PAK files, snapshots of every node, preserving content, pre-update checks and Software Update, from Broadcom's 8.18 documentation."
 tags:
   - aria-operations
   - operations
   - vmware
 ---
-# Aria Operations Install & Upgrade
+# Aria Operations — Install and Upgrade
 
-*Applies to: VMware Aria 8.x*
-![Aria Operations Install & Upgrade](../../../../../assets/virtualization-vmware-aria-operations-operations-install-upg.svg)
+<div class="kb-summary">
+Upgrading VMware Aria Operations 8.18 following Broadcom's steps: download the right PAK file, take the cluster offline and snapshot every node, preserve customized content, then install the PAK from Software Update in the admin interface.
+
+*Applies to: VMware Aria Operations 8.18 (up to 8.18.8)*
+</div>
 
 ## Before you begin
 
-- **Access:** vCenter read-only minimum; Administrator role for remediation steps
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+<!-- b1-aop -->
+Facts come from Broadcom's **VMware Aria Operations 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations/vmware-aria-operations-8-18.pdf)). Nothing was run on a real system.
 
----
+- Download the correct PAK file. With cloud proxies, use the upgrade PAK that includes the cloud proxy.
+- Replace remote collectors with cloud proxies before upgrading to 8.16 or later (KB 83059).
+- Clone or export customized content: the upgrade overwrites changes to out-of-the-box alerts, symptoms,
+  recommendations, policies, views, dashboards, widgets and reports.
 
-!!! warning "Host enters maintenance mode"
-    ESXi remediation puts hosts into maintenance mode, triggering DRS evacuation. Confirm DRS is Fully Automated and HA admission control is satisfied before starting.
+```mermaid
+flowchart LR
+    A["Take cluster<br/>offline"] --> B["Snapshot each node<br/>(no memory, no quiesce)"] --> C["Admin UI: Software<br/>Update, install PAK"] --> D["Verify, then<br/>delete snapshots"]
+```
 
-## Backup
+## Install
 
-Aria Operations does not have a native backup tool. Use the following:
+See [Deploy](../deploy/index.md).
 
-| Method | What is Backed Up |
-|---|---|
-| VM snapshot (via vCenter) | Full appliance state — use before upgrades, not for operational backup |
-| File-level backup agent | PostgreSQL data files + config (requires LCM configuration) |
-| LCM backup | LCM configuration and product manifests |
+## Upgrade
 
-## EOL Tracking
+1. In `https://<primary-node>/admin`, click **Take Offline**.
+2. In the vSphere Client, snapshot every node without memory and without quiescing.
+3. In the admin interface, **Software Update > Install a Software Update**, and follow the wizard to upload and install
+   the PAK.
+4. Read the licence agreement and update information, and continue. The OS is updated and each VM restarts; this can
+   take hours on large clusters.
 
-- Broadcom Product Lifecycle Matrix: [support.broadcom.com/group/ecx/productlifecycle](https://support.broadcom.com/group/ecx/productlifecycle)
-- Aria Suite Lifecycle Manager — check installed product versions against the matrix quarterly
-- Aim to be no more than one major version behind the current release
+The update runs pre-checks first. Broadcom describes how to skip them, but warns this can cause blocking failures.
+
+## Verify
+
+- The cluster is online at the new version; then delete the snapshots, as they slow the nodes down
 
 ---
 
@@ -44,9 +54,3 @@ Aria Operations does not have a native backup tool. Use the following:
 - [Aria Operations Health Checks](../health-checks/)
 - [Aria Operations Common Issues](../../troubleshooting/common-issues/)
 - [Aria Operations Procedures](../procedures/)
-
-## Verify
-
-- **Alarms:** vSphere Client → Home → Alarms — no new critical alarms after the operation
-- **Events:** monitor the vCenter Events view for the affected object for 5 minutes
-- **Health check:** run the morning health-check sequence for the affected product tier

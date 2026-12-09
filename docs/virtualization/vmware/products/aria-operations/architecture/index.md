@@ -1,46 +1,32 @@
 ---
+description: "Aria Operations architecture: analytics nodes, witness node, cloud proxies, adapters and collector groups, from Broadcom's 8.18 documentation."
 tags:
   - architecture
   - aria-operations
   - vmware
-description: "Analytics cluster for vSphere performance, capacity, and compliance monitoring. Adapters collect metrics from vCenter, NSX, and storage; remote collectors..."
+
 ---
 # Aria Operations — Architecture
 
 <div class="kb-summary">
-Analytics cluster for vSphere performance, capacity, and compliance monitoring. Adapters collect metrics from vCenter, NSX, and storage; remote collectors extend reach into remote sites and DMZs without direct cluster connectivity.
+How VMware Aria Operations is built: an analytics cluster (primary, primary replica, data and witness nodes) that stores and analyzes data, and cloud proxies that collect it through adapters.
 
-*Applies to: Aria Operations 8.x*
+*Applies to: VMware Aria Operations 8.18 (up to 8.18.8)*
 </div>
 
-![Aria Operations — Architecture — Diagram](../../../../../assets/virtualization-vmware-aria-operations-architecture-diagram.svg)
-![Aria Operations Cluster Architecture](../../../../../assets/aria-operations-architecture-overview.svg)
+## Overview
 
-<div class="kb-grid kb-grid-3">
-<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>How it works, integrations, and design standards.</span></a>
-<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>Integration with vCenter, NSX, storage, and external monitoring tools.</span></a>
-<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Sizing guidelines, adapter configuration, and cluster design best practices.</span></a>
-</div>
+<!-- b1-aop -->
+Facts come from Broadcom's **VMware Aria Operations 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations/vmware-aria-operations-8-18.pdf)). Nothing was run on a real system.
 
-## Node Roles
+```mermaid
+flowchart LR
+    E["vCenter, NSX,<br/>other endpoints"] --> CP["Cloud proxies<br/>(adapters)"] --> AC["Analytics cluster:<br/>primary, replica, data"]
+    W["Witness node<br/>(CA only)"] -.-> AC
+    U["Users"] --> AC
+```
 
-| Node Role | Description |
-|---|---|
-| Primary | Hosts the UI, analytics controller, and cluster coordination |
-| Primary Replica | Hot standby — automatically promoted if Primary fails |
-| Data | Scale-out metric ingestion and storage nodes |
-| Remote Collector | Lightweight proxy for remote sites/DMZs; forwards to cluster without joining it |
-| Cloud Proxy | SaaS-hosted proxy for VMware Cloud on AWS integrations |
-
-## Deployment Sizing
-
-| Deployment Size | Nodes | Use Case |
-|---|---|---|
-| Small (xSmall) | 1 node | Lab / proof-of-concept |
-| Medium | Primary + Replica | Up to ~3,000 VMs |
-| Large | Primary + Replica + 2–4 Data Nodes | Up to ~10,000 VMs |
-| Extra Large | Primary + Replica + 4+ Data Nodes | Enterprise fleet |
-
----
-
-## Analytics Cluster Topology
+- [How It Works](how-it-works.md): nodes, adapters, collector groups and policies
+- [Design Standards](design-standards.md): sizing, HA and continuous availability
+- [Ports](ports.md): where Broadcom publishes port requirements
+- [Integrations](integrations.md): adapters, management packs and Aria Operations for Logs

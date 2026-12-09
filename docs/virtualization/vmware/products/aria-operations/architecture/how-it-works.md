@@ -1,111 +1,44 @@
 ---
+description: "How Aria Operations works: adapters, collector groups, analytics cluster, dynamic thresholds and policies, from Broadcom's 8.18 documentation."
 tags:
   - architecture
   - aria-operations
   - vmware
-description: "How It Works reference covering Overview, Cluster Topology, Node Roles, Sizing, Core Internal Services and 3 more sections."
+
 ---
 # Aria Operations — How It Works
 
 <div class="kb-summary">
-How It Works reference covering Overview, Cluster Topology, Node Roles, Sizing, Core Internal Services and 3 more sections.
+How VMware Aria Operations works: adapters on cloud proxies or analytics nodes collect metrics and properties from endpoints, the analytics cluster stores them and calculates dynamic thresholds, and policies decide which alerts, symptoms and capacity settings apply to each object.
 
-*Applies to: Aria Operations 8.x*
+*Applies to: VMware Aria Operations 8.18 (up to 8.18.8)*
 </div>
-![Aria Operations — How It Works](../../../../../assets/virtualization-vmware-aria-operations-architecture-how-it-wo.svg)
 
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
+## Data Flow
 
-participant "Managed Object\n(VM / Host / Datastore)" as OBJ
-participant "Collector Node" as COL
-participant "Analytics Cluster" as ANA
-participant "Aria Ops UI\n/ API" as UI
-actor "Admin" as ADM
+<!-- b1-aop -->
+Facts come from Broadcom's **VMware Aria Operations 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations/vmware-aria-operations-8-18.pdf)). Nothing was run on a real system.
 
-OBJ -> COL: Metrics (5-min polling)
-COL -> ANA: Ingest + normalise
-ANA -> ANA: Capacity model\n+ anomaly detection
-ANA -> UI: Alerts + recommendations
-ADM -> UI: View dashboard / set policy
-UI -> ANA: Apply action (right-size, reclaim)
-ANA -> OBJ: Execute remediation
-@enduml
+```mermaid
+flowchart LR
+    A["Adapter instance<br/>(for example vCenter)"] --> C["Cloud proxy or<br/>collector group"] --> N["Analytics nodes"] --> P["Policies: alerts,<br/>capacity, compliance"] --> U["Dashboards, views,<br/>reports"]
 ```
 
-## Overview
-
-Aria Operations (formerly vRealize Operations) is an analytics cluster that collects metrics, events, and properties from vSphere, NSX, storage, and cloud endpoints. Adapters (solutions/management packs) feed data into the cluster. Remote collectors extend monitoring reach into remote sites or DMZs without requiring firewall holes back to the primary cluster.
-
-## Cluster Topology
-
-![Cluster Topology](../../../../../assets/virtualization-vmware-aria-operations-architecture-how-it-works-mermaid-svg.svg)
-
-## Node Roles
-
-| Node Role | Description |
+| Part | What it does |
 |---|---|
-| Primary | Hosts the UI, analytics controller, and cluster coordination |
-| Primary Replica | Hot standby — automatically promoted if Primary fails |
-| Data | Scale-out metric ingestion and storage nodes |
-| Remote Collector | Lightweight proxy for remote sites/DMZs; forwards to cluster without joining it |
-| Cloud Proxy | SaaS-hosted proxy for VMware Cloud on AWS integrations |
+| Primary node | First node; runs the cluster's management functions |
+| Primary replica | Copy of the primary node when HA or continuous availability is on |
+| Data nodes | Add capacity for more objects and adapters |
+| Witness node | Tiebreaker between fault domains when continuous availability is on; it doesn't collect or store data |
+| Cloud proxy | Collects data from endpoints, with one-way communication to the cluster |
+| Collector group | Group of nodes of one type; if a node fails, its adapters move to another node in the group |
 
-## Sizing
+## Built-in Schedules
 
-| Size | Nodes | vCPUs | RAM | Monitored Objects |
-|---|---|---|---|---|
-| Extra Small | Primary only | 4 | 16 GB | Up to 500 VMs |
-| Small | Primary only | 8 | 32 GB | Up to 1,500 VMs |
-| Medium | Primary + Replica | 16 | 48 GB | Up to 3,500 VMs |
-| Large | Primary + Replica + 2 Data | 16 | 48 GB | Up to 10,000 VMs |
-| Extra Large | Primary + Replica + 4+ Data | 24 | 64 GB | 10,000+ VMs |
+By default, dynamic threshold calculation runs at 2:00 am, predictive DRS at 6:00 pm and cost calculation at 9:00 am.
+Broadcom advises backing up outside these times.
 
-Remote Collector: 2 vCPUs, 4 GB RAM per site.
-
-## Core Internal Services
-
-| Service | Process | Role |
-|---|---|---|
-| Analytics | `vmware-vcops-analytics` | Metric processing, anomaly detection, capacity analytics |
-| Collector | `vmware-vcops-collector` | Adapter framework; manages adapter instances |
-| Web UI (Casa) | `vmware-casa` | REST API and web application server |
-| GemFire | `vmware-vcops-gemfire` | In-memory distributed data grid — real-time metric cache |
-| Cassandra | `vmware-vcops-cassandra` | Long-term time-series metric storage |
-| Postgres | `vmware-vcops-postgres` | Configuration, alert, and deployment metadata |
-| Watchdog | `vmware-vcops-watchdog` | Restarts failed services automatically |
-
-## Adapters
-
-| Adapter | Monitored Objects |
-|---|---|
-| vSphere Solution (built-in) | vCenter, ESXi, VMs, datastores, clusters |
-| NSX-T Solution | NSX-T managers, transport nodes, logical switches |
-| vSAN Adapter (built-in) | vSAN cluster, disk groups, storage policies |
-| Storage Devices Pack | Pure Storage, NetApp, vSAN |
-| OS Management Pack | Windows, Linux via agent or WMI |
-| AWS / Azure / GCP | Cloud resource monitoring |
-
-## Persistent Storage
-
-| Path | Purpose | Minimum Size |
-|---|---|---|
-| `/storage/db` | Cassandra time-series metric data | 300 GB (large) |
-| `/storage/log` | Application and collector logs | 100 GB |
-| `/storage/core` | OS and application binaries | 50 GB |
-
-## Network Ports
-
-| Port | Protocol | Direction | Purpose |
-|---|---|---|---|
-| 443 | TCP | Inbound | Web UI and REST API |
-| 22 | TCP | Inbound | SSH admin access |
-| 4505/4506 | TCP | Inbound | Salt master — Remote Collector registration and data |
-| 443 | TCP | Outbound | vCenter, NSX, cloud adapters |
-| 9543 | TCP | Cluster-internal | Inter-node data replication |
-| 10010 | TCP | Cluster-internal | GemFire distributed data grid |
+---
 
 ## See also
 

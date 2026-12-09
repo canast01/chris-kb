@@ -1,60 +1,51 @@
 ---
+description: "Aria Operations FAQ: sizing, HA, continuous availability, cloud proxies, upgrades, backup and CLI tools, from Broadcom's 8.18 documentation."
 tags:
   - aria-operations
   - faq
   - operations
-description: "Common questions about VMware Aria Operations operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section."
----
-# VMware Aria Operations — Frequently Asked Questions
 
-*Applies to: VMware Aria 8.x*
+---
+# Aria Operations — FAQ
 
 <div class="kb-summary">
-Common questions about VMware Aria Operations operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Answers to common VMware Aria Operations questions from Broadcom's 8.18 documentation: sizing, HA and continuous availability, cloud proxies, upgrades, backup and command-line tools.
+
+*Applies to: VMware Aria Operations 8.18 (up to 8.18.8)*
 </div>
-![VMware Aria Operations — Frequently Asked Questions](../../../../../assets/virtualization-vmware-aria-operations-operations-faq.svg)
 
-## General
+## Design
 
-**Q: What Aria Operations version is recommended?**
-A: Aria Operations 8.16.x is the current recommendation. Check via Administration → Support → About.
+<!-- b1-aop -->
+Facts come from Broadcom's **VMware Aria Operations 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations/vmware-aria-operations-8-18.pdf)). Nothing was run on a real system.
 
-**Q: How do I check the current VMware Aria Operations version?**
-A: `Administration → Support → About`
+```mermaid
+flowchart LR
+    Q["Question"] --> F["This FAQ"] --> G["Broadcom 8.18 guide"]
+```
 
-## Configuration
+### How do I size a cluster?
 
-**Q: What is the default collection interval for metrics?**
-A: 5 minutes is the default collection interval. Reduce to 1 minute for high-frequency monitoring of critical VMs (increases storage). Aria Operations retains high-resolution data for 6 months, then rolls up to daily.
+With Broadcom's Sizing Guidelines, KB 2093783.
 
-**Q: How do I enable Aria Operations Workload Optimization?**
-A: Go to Optimize → Workload Optimization → Enable. Configure automation policies (Manual, Automated). Start with Manual mode to review recommendations before applying. Workload Optimization rebalances VMs across hosts based on capacity.
+### Is HA or continuous availability disaster recovery?
+
+No. Both protect within a site. Site Recovery Manager is the only supported DR tool.
+
+### Can I still deploy remote collectors?
+
+No. New remote collectors haven't been supported since 8.10; use cloud proxies.
 
 ## Operations
 
-**Q: How do I upgrade Aria Operations without downtime?**
-A: Aria Operations supports rolling upgrades for clustered deployments. Use LCM or the PAK-based upgrade via Administration → Software Update. The primary node upgrades first, then data nodes one at a time.
+### Will an upgrade keep my edits to default dashboards and alerts?
 
-**Q: What is the correct procedure to add a new vCenter adapter?**
-A: Administration → Solutions → vCenter Server → Add New. Provide vCenter FQDN and credentials. Aria Operations discovers all inventory (VMs, hosts, clusters) within the first collection cycle (5 minutes).
+No. Changes to out-of-the-box content are overwritten. Clone content before editing it.
 
-## Troubleshooting
+### Is there a built-in backup?
 
-**Q: Aria Operations shows a VM with 'Anomalous Metrics'. What does it mean?**
-A: Aria Operations' ML engine has detected metric values outside the normal baseline for that VM (CPU, memory, latency, etc.). Investigate whether this is expected load change or a problem. Check the 'What Changed' context in the alert details.
+No. Back up all node VMs with your backup tool, following Broadcom's best practices.
 
-**Q: Aria Operations is slow and collectors are lagging — where do I start?**
-A: Check Administration → Collector Groups for overloaded collectors. Balance object count across collectors. Check data node disk usage under Administration → Environment → Cluster Management. Consider adding data nodes for large environments.
+### Which command-line tools does it have?
 
-## Backup and Recovery
-
-**Q: How often should I back up Aria Operations?**
-A: Daily via LCM or Administration → Administration → Global Settings → Scheduled Backup. Backup includes all dashboards, alerts, policies, and custom metrics. Store off-appliance.
-
-**Q: Can I restore a single dashboard without a full Aria Operations restore?**
-A: Yes — dashboards can be exported to JSON (Dashboard → Export) and re-imported. Super Metrics and custom groups can also be exported individually. Full restore is needed only for system-level configuration recovery.
-
-## See Also
-
-- [VMware Aria Operations Operations](index.md)
-- [VMware Aria Operations Troubleshooting](../troubleshooting/index.md)
+Its tools are `ops-cli` on analytics nodes and `cprc-cli` on cloud proxies.

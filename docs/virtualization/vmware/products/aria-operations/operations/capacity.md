@@ -1,57 +1,44 @@
 ---
+description: "Aria Operations capacity: time remaining, capacity remaining, reclaim, rightsizing and What-If analysis, from Broadcom's 8.18 documentation."
 tags:
   - aria-operations
   - operations
   - vmware
-description: "Aria Operations: Capacity Analytics and Rightsizing reference covering Rightsizing Recommendations, Reclaim Workflow, Capacity Planning Reports, Common..."
+
 ---
-# Aria Operations: Capacity Analytics and Rightsizing
+# Aria Operations — Capacity
 
 <div class="kb-summary">
-Aria Operations: Capacity Analytics and Rightsizing reference covering Rightsizing Recommendations, Reclaim Workflow, Capacity Planning Reports, Common Capacity Issues.
+Capacity management in VMware Aria Operations 8.18: time remaining and capacity remaining for clusters and data centers, reclaiming idle and oversized resources, rightsizing VMs and testing changes with What-If analysis.
 
-*Applies to: Aria Ops 8.x*
+*Applies to: VMware Aria Operations 8.18 (up to 8.18.8)*
 </div>
-![Aria Operations: Capacity Analytics and Rightsizing](../../../../../assets/virtualization-vmware-aria-operations-operations-capacity.svg)
 
 ## Before you begin
 
-- **Access:** vCenter read-only minimum; Administrator role for remediation steps
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+<!-- b1-aop -->
+Facts come from Broadcom's **VMware Aria Operations 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations/vmware-aria-operations-8-18.pdf)). Nothing was run on a real system. Capacity settings, such as the demand or allocation model and buffers, come from the policy for each object.
 
----
+```mermaid
+flowchart LR
+    A["Assess: time and<br/>capacity remaining"] --> B["Reclaim idle<br/>resources"] --> C["Rightsize VMs"] --> D["What-If before<br/>changes"]
+```
 
-## Capacity Planning Reports
+## Features
 
-Run capacity planning reports to project future needs by cluster or datacenter.
-
-Navigation: **Reports > Report Templates > Capacity Report**
-
-| Report Type | Use Case |
+| Feature | Use |
 |---|---|
-| Capacity Overview | Single-page cluster summary for management |
-| VM Rightsizing | List of VMs with recommended changes |
-| What-If Analysis | Model impact of adding/removing workloads |
-| Time Remaining | Which clusters will be full within N days |
-
-## Common Capacity Issues
-
-| Issue | Likely Cause | Fix |
-|---|---|---|
-| Time remaining shows 0 days | Demand spike or wrong model | Switch to demand model, check for runaway VM |
-| Rightsizing not appearing | Insufficient data history | Wait for 30-day baseline window |
-| Capacity analytics stale | Collection adapter failing | Check adapter status, restart if needed |
-| What-If results not saving | Session timeout | Re-authenticate and rerun analysis |
-
----
+| Time remaining | How long until a cluster or data center runs out of CPU, memory or disk, based on forecasts |
+| Capacity remaining | How much more workload fits now |
+| Reclaim | Finds powered-off and idle VMs, old snapshots and orphaned disks |
+| Rightsizing | Finds oversized and undersized VMs |
+| What-If analysis | Models adding or removing VMs or hosts before you change anything |
 
 ## Verify
 
-- **Alarms:** vSphere Client → Home → Alarms — no new critical alarms after the operation
-- **Events:** monitor the vCenter Events view for the affected object for 5 minutes
-- **Health check:** run the morning health-check sequence for the affected product tier
+- Each cluster's time remaining is above your planning threshold, or a purchase or reclaim plan exists
+
+---
 
 ## See also
 

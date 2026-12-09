@@ -1,62 +1,41 @@
 ---
+description: "Aria Operations dashboards: predefined dashboards, widgets, views, creating and sharing dashboards, from Broadcom's 8.18 documentation."
 tags:
   - aria-operations
   - operations
   - vmware
-description: "Creating, Editing, and Sharing reference covering Dashboard Interactions, Sharing and Cloning Dashboards, Importing Community Dashboards, Common Dashboard..."
+
 ---
-# Aria Operations: Dashboards — Creating, Editing, and Sharing
+# Aria Operations — Dashboards
 
 <div class="kb-summary">
-Creating, Editing, and Sharing reference covering Dashboard Interactions, Sharing and Cloning Dashboards, Importing Community Dashboards, Common Dashboard Issues.
+Dashboards in VMware Aria Operations 8.18: predefined dashboards for common tasks, custom dashboards built from widgets and views, and sharing them with users and groups.
 
-*Applies to: Aria Ops 8.x*
+*Applies to: VMware Aria Operations 8.18 (up to 8.18.8)*
 </div>
-
-Popular community packs:
-
-| Pack | Coverage |
-|---|---|
-| vSphere Operations | CPU, memory, storage, network per cluster/host |
-| NSX-T Operations | Logical network health and flow telemetry |
-| vSAN Operations | Disk group health, capacity, performance |
-| Kubernetes | Container resource usage via Telegraf |
-
-```d2
-direction: right
-
-common_dashboard_issues: "Common Dashboard Issues" {shape: rectangle}
-verify: "Verify" {shape: rectangle}
-
-common_dashboard_issues -> verify
-```
 
 ## Before you begin
 
-- **Access:** vCenter read-only minimum; Administrator role for remediation steps
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+<!-- b1-aop -->
+Facts come from Broadcom's **VMware Aria Operations 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations/vmware-aria-operations-8-18.pdf)). Nothing was run on a real system.
 
----
+```mermaid
+flowchart LR
+    V["Views"] --> W["Widgets"] --> D["Dashboard"] --> S["Share with<br/>groups"]
+```
 
-## Common Dashboard Issues
+## Using Dashboards
 
-| Issue | Likely Cause | Fix |
-|---|---|---|
-| Widget shows "No Data" | Wrong object scope or metric key | Check widget configuration and object filter |
-| Dashboard loads slowly | Too many widgets or long time ranges | Reduce widget count or shorten time range |
-| Shared dashboard not visible | User lacks required role | Check user role permissions |
-| Import fails | Dashboard JSON version mismatch | Re-export from same Aria Ops version |
-| Widget interactions not working | Widgets not linked | Enable interactions in dashboard editor |
-
----
+- **Operations > Dashboards** lists the predefined dashboards (the guide has a chapter describing them) and your own.
+- A dashboard is made of **widgets**; many widgets show a **view** (a list, trend, distribution or summary of data).
+- Create a dashboard, add widgets, link widgets so selecting an object in one updates the others, then save it.
+- Share dashboards with user groups, or export them to move between systems (`ops-cli dashboard export` also works).
 
 ## Verify
 
-- **Alarms:** vSphere Client → Home → Alarms — no new critical alarms after the operation
-- **Events:** monitor the vCenter Events view for the affected object for 5 minutes
-- **Health check:** run the morning health-check sequence for the affected product tier
+- The dashboard shows data for the intended objects, and the groups it's shared with can open it
+
+---
 
 ## See also
 

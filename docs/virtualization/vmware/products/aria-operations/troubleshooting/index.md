@@ -1,36 +1,39 @@
 ---
+description: "Aria Operations troubleshooting: cluster status, cloud proxy checks, Troubleshooting Workbench and support bundles, from Broadcom's 8.18 documentation."
 tags:
   - aria-operations
   - troubleshooting
   - vmware
 search:
   boost: 1.5
-description: "Diagnosing Aria Operations adapter failures, data collection gaps, alert storms, and performance degradation."
+
 ---
 # Aria Operations — Troubleshooting
 
 <div class="kb-summary">
-Diagnosing Aria Operations adapter failures, data collection gaps, alert storms, and performance degradation.
+Troubleshooting VMware Aria Operations 8.18: administrative alerts and cluster status, cloud proxy problems with Broadcom's documented checks, the Troubleshooting Workbench for monitored objects, and support bundles for escalation.
 
-*Applies to: Aria Ops 8.x*
+*Applies to: VMware Aria Operations 8.18 (up to 8.18.8)*
 </div>
 
-<div class="kb-grid kb-grid-3">
+## Before you begin
 
-<a class="kb-card" href="common-issues/">
-  <strong>Common Issues</strong>
-  <span>Frequently seen problems and resolution steps.</span>
-</a>
+<!-- b1-aop -->
+Facts come from Broadcom's **VMware Aria Operations 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations/vmware-aria-operations-8-18.pdf)). Nothing was run on a real system. Decide first whether the problem is Aria Operations itself (cluster, proxies) or an object it monitors.
 
-<a class="kb-card" href="diagnostics/">
-  <strong>Diagnostics</strong>
-  <span>Log locations, diagnostic commands, and data collection.</span>
-</a>
+```mermaid
+flowchart LR
+    S["Symptom"] --> P{"Product or<br/>monitored object?"}
+    P -->|"product"| A["Admin UI, admin<br/>alerts, cprc-cli"]
+    P -->|"object"| W["Troubleshooting<br/>Workbench"]
+    A --> E["Support bundle,<br/>Broadcom case"]
+```
 
-<a class="kb-card" href="escalation/">
-  <strong>Escalation</strong>
-  <span>When and how to escalate to VMware support.</span>
-</a>
+- [Common Issues](common-issues.md)
+- [Diagnostics](diagnostics.md)
+- [Known Issues](known-issues.md)
+- [Escalation](escalation.md)
 
-</div>
+## Verify resolution
 
+- The cluster and proxies are online and the alert has cleared

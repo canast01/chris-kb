@@ -1,70 +1,41 @@
 ---
+description: "Aria Operations performance baselining: dynamic thresholds, Troubleshooting Workbench, trend views and comparisons, from Broadcom's 8.18 documentation."
 tags:
   - aria-operations
   - operations
   - vmware
 ---
-# Performance — Baselining
+# Aria Operations — Performance Baselining
 
-*Applies to: VMware Aria 8.x*
+<div class="kb-summary">
+Using VMware Aria Operations 8.18 to establish performance baselines: let dynamic thresholds learn, compare metrics over time in the Troubleshooting Workbench and views, and save trend views for before-and-after checks.
 
-```bash
-# CPU — 30 days from sar
-# For each day's summary:
-for d in $(seq 1 30); do
-    sar -u -f /var/log/sa/sa$(date -d "$d days ago" +%d) 2>/dev/null | \
-      awk '/Average/ {print $3}'
-done | awk '{sum+=$1; n++} END {printf "CPU 30d avg: %.1f%%\n", sum/n}'
-
-# Disk I/O — per device
-iostat -x 5 12 > /tmp/iostat-baseline.txt
-# Key fields: await (ms), r_await, w_await, util%
-
-# Memory
-free -m
-vmstat -S M 5 12
-```
-
-```yaml
-System:         web-prod-01
-Date:           2026-05-06
-Period:         30 days (Mon–Fri 08:00–18:00 business hours)
-
-CPU:            avg 28% | peak 74% | std dev ±12%
-Memory:         avg 61% | peak 82%
-Disk reads:     avg 1.2ms | peak 8ms
-Disk writes:    avg 2.1ms | peak 15ms
-IOPS:           avg 4,200 | peak 18,000
-Network (eth0): avg 180 Mbps | peak 620 Mbps
-
-App requests:   avg 340 req/min | peak 1,200
-Response (P95): avg 85ms | peak 340ms
-Error rate:     avg 0.02%
-```
-
-```d2
-direction: right
-
-verify: "Verify" {shape: rectangle}
-
-```
+*Applies to: VMware Aria Operations 8.18 (up to 8.18.8)*
+</div>
 
 ## Before you begin
 
-- **Access:** vCenter read-only minimum; Administrator role for remediation steps
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+<!-- b1-aop -->
+Facts come from Broadcom's **VMware Aria Operations 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations/vmware-aria-operations-8-18.pdf)). Nothing was run on a real system.
 
----
+```mermaid
+flowchart LR
+    A["Let thresholds<br/>learn"] --> B["Trend views"] --> C["Compare before<br/>and after changes"] --> D["Workbench for<br/>deviations"]
+```
 
----
+## Approach
+
+1. Collect for a while so dynamic thresholds reflect normal load.
+2. Build **trend views** for the metrics that matter (CPU ready, memory, latency) and save them.
+3. Before and after a change, compare the trend view for the same period length.
+4. Use the **Troubleshooting Workbench** to find metrics outside their normal range on an object and its related
+   objects.
 
 ## Verify
 
-- **Alarms:** vSphere Client → Home → Alarms — no new critical alarms after the operation
-- **Events:** monitor the vCenter Events view for the affected object for 5 minutes
-- **Health check:** run the morning health-check sequence for the affected product tier
+- Saved trend views exist for key clusters and applications, and deviations are explained
+
+---
 
 ## See also
 

@@ -1,136 +1,47 @@
 ---
+description: "Aria Operations backup and restore: whole-cluster VM backups, offline backups, no quiescing, restore rules and Site Recovery Manager DR, from Broadcom's 8.18 documentation."
 tags:
   - aria-operations
   - operations
   - vmware
 ---
-# Aria Operations Backup & Restore
+# Aria Operations — Backup and Restore
 
-*Applies to: VMware Aria 8.x*
-![Aria Operations Backup & Restore](../../../../../assets/virtualization-vmware-aria-operations-operations-backup-rest.svg)
+<div class="kb-summary">
+Backing up and restoring VMware Aria Operations following Broadcom's best practices: back up the whole cluster at the same time, ideally offline, without quiescing, and use Site Recovery Manager for disaster recovery.
 
-```bash
-ssh admin@vrops-prod-01.example.local
+*Applies to: VMware Aria Operations 8.18 (up to 8.18.8)*
+</div>
 
 ## Before you begin
 
-- **Access:** vCenter read-only minimum; Administrator role for remediation steps
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+<!-- b1-aop -->
+Facts come from Broadcom's **VMware Aria Operations 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations/vmware-aria-operations-8-18.pdf)). Nothing was run on a real system. Aria Operations has no built-in backup feature; you back up its VMs with your backup tool. Earlier versions
+of this page described a backup API that isn't in Broadcom's guide; it's been removed.
 
----
-
-## Trigger an immediate backup using the vracli tool
-vracli backup --location <backup-id>
-## <backup-id> is the ID of the configured external location (visible in UI)
-
-## List configured backup locations
-vracli backup list-locations
-
-## Check backup status
-vracli backup status
+```mermaid
+flowchart LR
+    A["Quiet period"] --> B["Take cluster<br/>offline"] --> C["Back up all nodes<br/>at the same time"] --> D["Bring online"]
 ```
 
-```text title="Expected output"
-admin@vrops-prod-01.example.local's password: 
-Welcome to VMware Aria Operations 8.14.2
-Last login: Wed Jan 15 14:32:18 UTC 2025 from 10.45.120.88
+## Backup
 
-vrops-prod-01:~> vracli backup list-locations
-Backup Locations:
-  ID: backup-s3-prod
-  Name: S3 Production Backup
-  Type: S3
-  Endpoint: s3.us-east-1.amazonaws.com
-  Bucket: aria-ops-backups
-  Status: Connected
+- Back up during quiet periods, outside the 2:00 am, 6:00 pm and 9:00 am internal jobs.
+- Take the cluster offline first if you can. If it stays online, don't quiesce the file system.
+- Back up the whole cluster (primary, replica, data, witness and cloud proxies), all VMDKs, starting at the same time.
+- Use resolvable host names and static IP addresses for every node.
 
-  ID: backup-nfs-dr
-  Name: NFS DR Site
-  Type: NFS
-  Endpoint: 10.50.200.15:/mnt/backups
-  Status: Connected
+## Restore
 
-vrops-prod-01:~> vracli backup --location backup-s3-prod
-Backup initiated successfully
-Backup ID: backup_20250115_143245_a7f2c9e1
-Location: backup-s3-prod
-Estimated duration: 45 minutes
+- When restoring to the same infrastructure, power off and delete the existing cluster first.
+- Remove cloud proxies that are down and add replacements.
+- If IP addresses change, change them before bringing the cluster online.
+- Restoring only part of a cluster isn't supported.
 
-vrops-prod-01:~> vracli backup status
-Backup Status:
-  Current Backup ID: backup_20250115_143245_a7f2c9e1
-  Status: In Progress
-  Progress: 34%
-  Elapsed Time: 15 minutes
-  Estimated Remaining: 30 minutes
-  Last Successful Backup: 2025-01-14 02:15:33 UTC
-```
+## Disaster Recovery
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Backup location 'backup-s3-prod' not found or inaccessible` | Verify the backup location ID exists in the UI under Administration > Backup and the credentials are still valid. |
-    | `Error: Insufficient disk space for backup staging (required: 250GB, available: 45GB)` | Increase available storage on the Aria Operations appliance or configure a remote staging location before retrying. |
-```bash
-CA=/path/to/vrops-prod-01-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-## Authenticate
-read -rsp 'admin password: ' PW; echo   # typed, not saved in shell history or the command line
-TOKEN=$(curl -s --cacert "$CA" -X POST "https://vrops-prod-01.example.local/suite-api/api/auth/token/acquire" \
-  -H "Content-Type: application/json" \
-  --data @<(printf '{"username":"admin","password":"%s","authSource":"Local"}' "$PW") | \
-  jq -r '.token')
-unset PW
+Site Recovery Manager is the only supported DR tool. Test recovery plans and clean up after tests.
 
-## List backup configurations
-curl -s --cacert "$CA" -H "Authorization: vRealizeOpsToken $TOKEN" \
-  "https://vrops-prod-01.example.local/suite-api/api/backups" | jq '.'
-
-## Trigger an immediate backup
-curl -s --cacert "$CA" -X POST -H "Authorization: vRealizeOpsToken $TOKEN" \
-  "https://vrops-prod-01.example.local/suite-api/api/backups/<backup-config-id>/actions/backup" | \
-  jq '.'
-```
-```text
-Administration → Backup/Restore → Restore → select backup → Restore
-```
-```bash
-ssh admin@vrops-prod-01.example.local
-vracli restore --backup-id <backup-timestamp-id>
-```
-```text
-Administration → Solutions → select adapter → Edit Instance → update credentials → Test Connection
-```
-```bash
-## After restoring all nodes from VM backup, run Cassandra repair on the primary node
-ssh admin@vrops-prod-01.example.local
-vracli cluster cassandra repair
-## This can take hours on large deployments — monitor progress in /storage/log/cassandra.log
-```
-
-
-```text title="Expected output"
-admin@vrops-prod-01.example.local's password: 
-Welcome to vRealize Operations Command Line Interface
-vracli 8.6.0.18012345
-
-Cassandra repair initiated on cluster
-Repair started at 2024-01-15 14:32:18 UTC
-Keyspace: system
-  Repair progress: 12% complete (estimated 3h 45m remaining)
-Keyspace: vrops
-  Repair progress: 8% complete (estimated 4h 12m remaining)
-
-Monitor progress with: tail -f /storage/log/cassandra.log
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `vracli: command not found` | SSH to the primary node and verify vracli is in the PATH or source the vRealize Operations environment setup script. |
-    | `Error: Cluster is not healthy. Cannot start repair.` | Verify all cluster nodes are online with `vracli cluster status` before attempting repair. |
-    | `Permission denied: user 'admin' does not have cluster repair privileges` | Ensure the admin user account has sufficient vRealize Operations administrative permissions or use a service account with cluster management rights. |
 ---
 
 ## See also
@@ -138,9 +49,3 @@ Monitor progress with: tail -f /storage/log/cassandra.log
 - [Aria Operations Procedures](../procedures/)
 - [Aria Operations Common Issues](../../troubleshooting/common-issues/)
 - [Aria Operations Health Checks](../health-checks/)
-
-## Verify
-
-- **Alarms:** vSphere Client → Home → Alarms — no new critical alarms after the operation
-- **Events:** monitor the vCenter Events view for the affected object for 5 minutes
-- **Health check:** run the morning health-check sequence for the affected product tier

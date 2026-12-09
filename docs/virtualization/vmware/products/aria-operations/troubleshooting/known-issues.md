@@ -1,68 +1,47 @@
 ---
+description: "Aria Operations known limits: remote collectors, content overwritten at upgrade, HA and CA not DR, snapshots and disks, partial restores, from Broadcom's 8.18 documentation."
 tags:
   - troubleshooting
   - aria-operations
   - vmware
   - known-issues
-description: "Catalog of known Aria Operations (vROps) bugs, error codes, and workarounds covering collector issues, adapter failures, and alerting."
+
 ---
-# VMware Aria Operations — Known Issues and Error Codes
+# Aria Operations — Known Issues
 
 <div class="kb-summary">
-Catalog of known Aria Operations (vROps) bugs, error codes, and workarounds covering collector issues, adapter failures, and alerting.
+Known limits of VMware Aria Operations 8.18 stated in Broadcom's documentation, and where each release's known issues are listed.
 
-*Applies to: Aria Operations 8.x*
+*Applies to: VMware Aria Operations 8.18 (up to 8.18.8)*
 </div>
-![VMware Aria Operations — Known Issues and Error Codes](../../../../../assets/virtualization-vmware-aria-operations-troubleshooting-known-.svg)
-
-
-
-
-
-```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-adapters_and_collectors: "Adapters and Collectors" {shape: rectangle}
-alerting_and_dashboards: "Alerting and Dashboards" {shape: rectangle}
-cluster: "Cluster" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> adapters_and_collectors: investigate
-symptom -> alerting_and_dashboards: investigate
-symptom -> cluster: investigate
-adapters_and_collectors -> resolution
-alerting_and_dashboards -> resolution
-cluster -> resolution
-```
 
 ## Before you begin
 
-- Aria Operations errors appear in `Administration → Management → Collector Groups` and `Administration → Management → Solutions`.
-- Logs: `/data/vcops/log/` on the Analytics cluster node; key log is `vcops-analytics.log`.
+<!-- b1-aop -->
+Facts come from Broadcom's **VMware Aria Operations 8.18** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations/vmware-aria-operations-8-18.pdf)). Nothing was run on a real system. The issues earlier versions of this page listed couldn't be traced to Broadcom's documents and have been
+removed.
 
-## Adapters and Collectors
+```mermaid
+flowchart LR
+    L["Limit"] --> G["8.18 guide"]
+    R["Release issues"] --> N["Release notes<br/>8.18.0 to 8.18.8"]
+```
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| vCenter adapter shows `No data collecting` | Aria Ops 8.x | Adapter credentials expired or vCenter certificate changed | Re-validate vCenter credentials in adapter instance; accept new cert fingerprint | N/A |
-| Remote Collector shows `Offline` after IP change | Aria Ops 8.x | Collector registered with old IP; cluster can't reach it | Re-register Collector with new IP; update Collector IP in cluster settings | N/A |
-| `SNMP adapter timeout` for network device | Aria Ops 8.x | SNMP community string incorrect or UDP 161 blocked | Verify community string; verify UDP 161 from Collector to device | N/A |
-| CIM adapter fails: `SSL handshake failure` | Aria Ops 8.x | ESXi CIM SSL certificate not trusted by Aria Ops | Add ESXi CIM certificate to Aria Ops trust store | N/A |
+| Limit | Details |
+|---|---|
+| Remote collectors | No new deployments since 8.10; replace with cloud proxies before 8.16 (KB 83059) |
+| Upgrades | Overwrite changes to out-of-the-box content |
+| HA and continuous availability | Not disaster recovery; Site Recovery Manager is the only supported DR tool |
+| Disk growth | Not possible on VMs with snapshots |
+| Restores | Restoring part of a cluster isn't supported |
+| Quiesced snapshots | Unsupported for backups of a running cluster |
 
-## Alerting and Dashboards
+## Release Issues
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| Alert `High CPU` never clears despite low CPU | Aria Ops 8.x | Cancel threshold not configured (only trigger threshold set) | Set `Cancel Trigger` in alert definition to auto-cancel when metric normalizes | N/A |
-| Dashboard widget shows `No Data` for custom metric | Aria Ops 8.x | Metric path typo in widget configuration | Verify metric path via `Administration → Metric Configuration`; use metric picker | N/A |
+Each release's known issues are in its release notes in Broadcom's
+[8.18 documentation](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations/vmware-aria-operations-8-18.pdf).
 
-## Cluster
-
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| Data node stuck in `Initializing` after cluster expand | Aria Ops 8.x | Time skew >60s between cluster nodes | Sync NTP on all nodes; verify same NTP source | N/A |
-| Analytics node OOM — containers restarting | Aria Ops 8.x | Insufficient RAM for inventory size | Upgrade VM to minimum 48 GB RAM for large environments (>5000 objects) | N/A |
+---
 
 ## See also
 
