@@ -9,7 +9,7 @@ description: "FOD — Operations reference: CLI Reference, Health Checks, Proced
 <div class="kb-summary">
 FOD — Operations reference: CLI Reference, Health Checks, Procedures, Install & Upgrade, and 2 more.
 
-*Applies to: Dell FOD*
+*Applies to: Dell Flex On Demand (Dell Financial Services)*
 </div>
 
 <div class="kb-grid kb-grid-3">

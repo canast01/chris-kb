@@ -2,205 +2,106 @@
 tags:
   - architecture
   - dell
-description: "How It Works reference covering Overview, Deployment Models, Storage Object Hierarchy, VPLEX Metro Topology, Director Architecture and 5 more sections."
+description: "How Dell VPLEX works: Local and Metro, the storage object hierarchy, write-through cache, detach rules and Cluster Witness, and the WAN limit, from Dell's GeoSynchrony 6.2 SP2 release notes and CLI guide."
 ---
 # VPLEX — How It Works
 
 <div class="kb-summary">
-How It Works reference covering Overview, Deployment Models, Storage Object Hierarchy, VPLEX Metro Topology, Director Architecture and 5 more sections.
+How Dell VPLEX works: it virtualises LUNs from back-end arrays and presents them to hosts as virtual volumes, within one site (VPLEX Local) or across two clusters at synchronous distance (VPLEX Metro), with an optional Cluster Witness. Facts come from Dell's GeoSynchrony 6.2 SP2 release notes and CLI guide.
 
 *Applies to: VPLEX*
 </div>
+
 ![VPLEX — How It Works](../../../../../assets/storage-dell-vplex-architecture-how-it-works.svg)
-
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
-
-participant "Host A\n(Site 1)" as HA
-participant "VPLEX\n(Site 1)" as VP1
-participant "WAN Interconnect\n(FC / IP)" as WAN
-participant "VPLEX\n(Site 2)" as VP2
-participant "Host B\n(Site 2)" as HB
-participant "Backend Storage\n(Site 1 + 2)" as STG
-
-== 1. Site 1 write, synchronously mirrored to Site 2 ==
-HA -> VP1: Write to distributed volume
-VP1 -> STG: Write to local backend
-VP1 -> WAN: Mirror write to site 2
-WAN -> VP2: Deliver write
-VP2 -> STG: Write to remote backend
-VP2 --> VP1: ACK
-VP1 --> HA: Write complete
-
-== 2. Site 2 read (sees the same volume) ==
-HB -> VP2: Read from same volume
-VP2 -> STG: Serve from local copy
-@enduml
-```
 
 ## Overview
 
-Dell VPLEX is a storage federation and virtualisation platform that decouples physical storage from the host view, presenting virtual volumes to hosts regardless of which back-end array holds the data. VPLEX Local, Metro, and Geo represent progressively wider federation scopes.
+From Dell's **GeoSynchrony 6.2 SP2 P1 release notes** (July 2026): VPLEX federates data on different storage arrays.
+**VPLEX Local** gives simpler management and non-disruptive data mobility across arrays. **VPLEX Metro** gives data
+access and mobility between **two VPLEX clusters within synchronous distances**, using distributed cache coherency.
+Other facts on this page come from the **VPLEX GeoSynchrony 6.2 SP2 CLI Reference Guide** (6.2.2, Rev. A00, April
+2026).
 
 ## Deployment Models
 
-| Model | Sites | Replication | RTT Limit | Active-Active | Use Case |
-|---|---|---|---|---|---|
-| VPLEX Local | 1 | Synchronous (within engine) | N/A | Yes (within site) | LUN virtualisation, data mobility |
-| VPLEX Metro | 2 | Synchronous (ICL) | ≤5ms | Yes (both sites) | Zero-RPO stretched cluster for VMware HA |
-| VPLEX Geo | 2+ | Asynchronous (RecoverPoint) | Any | No | Long-distance DR beyond Metro RTT limits |
+| Model | What it is | Notes from Dell's documents |
+|---|---|---|
+| VPLEX Local | One cluster at one site | Virtualises and moves data between arrays without disrupting hosts |
+| VPLEX Metro | Two clusters, synchronous distance | The guide's configuration limits give a maximum WAN round-trip time of 5 ms; Cluster Witness is optional |
 
 ## Storage Object Hierarchy
 
-VPLEX builds virtual volumes from back-end storage through a layered hierarchy:
+How the objects build on each other (from Dell's CLI guide):
 
-```d2
-direction: right
-
-arrayLUN: "Back-end Array LUN\n(PowerMax / Unity" {shape: rectangle}
-storageVol: "Storage Volume\n(VPLEX claims LUN" {shape: rectangle}
-extent: "Extent\n(VPLEX claim on storage volume" {shape: rectangle}
-localDev: "Local Device\n(RAID-0 or RAID-1 within cluster" {shape: rectangle}
-distDev: "Distributed Device\n(RAID-1 across two clusters — Metro only" {shape: rectangle}
-virtVol: "Virtual Volume\n(presented to hosts" {shape: rectangle}
-storageView: "Storage View\n(Host HBA → FE port → virtual volume" {shape: rectangle}
-
-arrayLUN -> storageVol
-storageVol -> extent
-extent -> localDev
-localDev -> distDev
-distDev -> virtVol
-virtVol -> storageView
+```mermaid
+flowchart LR
+    A["Back-end LUN"] -->|"claim"| B["Storage volume"]
+    B -->|"extent create"| C["Extent"]
+    C -->|"local-device create"| D["Local device"]
+    D -->|"ds dd create (Metro)"| E["Distributed device"]
+    D -->|"virtual-volume create"| F["Virtual volume"]
+    E -->|"virtual-volume create"| F
+    F -->|"storage view"| G["Host"]
 ```
 
-## VPLEX Metro Topology
-
-![VPLEX Metro Topology](../../../../../assets/storage-dell-vplex-architecture-how-it-works-mermaid-svg.svg)
-
-## Director Architecture
-
-Each VPLEX director contains:
-
-- **Front-end FC ports** — present virtual volumes to hosts via storage views
-- **Back-end FC ports** — connect to back-end arrays; discover and claim storage volumes
-- **NVRAM write cache** — mirrored between both directors in a pair
-- **High-speed interconnect** — connects both directors in a pair for cache mirroring
-
-| Unit | Description |
+| Object | Context in the CLI |
 |---|---|
-| Director | Single processing node with FE + BE FC ports and NVRAM write cache |
-| Director pair | Two directors in one engine; cache-mirrored; minimum HA unit |
-| Engine | Physical chassis housing one or two director pairs |
-| Cluster | One or more engines at a single site |
+| Storage volume | `/clusters/<cluster>/storage-elements/storage-volumes` |
+| Extent | `/clusters/<cluster>/storage-elements/extents` |
+| Local device (`raid-0`, `raid-1` or `raid-c`) | `/clusters/<cluster>/devices` |
+| Distributed device (one leg at each cluster) | `/distributed-storage/distributed-devices` |
+| Virtual volume | `/clusters/<cluster>/virtual-volumes` |
+| Storage view | `/clusters/<cluster>/exports/storage-views` |
 
-## Metro Write Path
+The configuration (metadata) is kept on a **meta-volume**; distributed devices also use **logging volumes**. Both are
+under `/clusters/<cluster>/system-volumes`.
 
-1. Host submits write to VPLEX Cluster-1 FE FC port
-2. Director writes to local NVRAM write cache
-3. VPLEX synchronously replicates to Cluster-2 over ICL
-4. Cluster-2 director acknowledges into its write cache
-5. Cluster-1 director acknowledges write completion to host
-6. Both clusters destage independently to their local arrays
+## Hardware
 
-Host write latency = local VPLEX cache latency + ICL round-trip latency.
+A cluster has one or more **engines**; each engine has **directors** (`/engines/<engine>/directors`). Dell's
+documents describe two hardware generations, **VS2** and **VS6**. On VS2 the CLI runs on the management server; on
+VS6 it runs on MMCS-A. Check Dell's hardware documents for port counts and speeds.
 
-## Witness (Quorum Arbitrator)
+## Cache
 
-The Witness VM (deployed at a third site) grants quorum on ICL failure:
+Dell's guide lists the virtual volume cache mode as **synchronous (write-through)**: a write is acknowledged after the
+back-end storage (and, for a distributed device, both legs) has it.
 
-- Without Witness: ICL failure suspends I/O on all distributed devices (both clusters go into lock-out to prevent split-brain)
-- With Witness: the first cluster to contact the Witness is granted quorum and continues serving I/O; the other is suspended
+## Link Failures, Detach Rules and Cluster Witness (Metro)
 
-Requirements: 2 vCPU / 4 GB RAM VM at a third failure domain; reachable from both clusters via management network.
+When the clusters lose contact, each **consistency group's detach rule** decides where I/O continues:
 
-## ICL Requirements
+- **winner** rule: I/O continues at the chosen cluster and is suspended at the other
+- **no-automatic-winner**: I/O stops at both clusters until someone chooses a winner (`consistency-group choose-winner`)
 
-| Parameter | Requirement |
-|---|---|
-| RTT budget | ≤5ms |
-| Minimum paths | 2 independent physical paths |
-| Interface | 10GbE or 25GbE |
-| Bandwidth | ≥2× peak write throughput at either site |
+**Cluster Witness** is optional. According to the guide, it monitors both clusters and lets VPLEX tell an
+inter-cluster link failure from a cluster failure, so the right detach rules apply. If the winning cluster has
+failed, Witness overrides the rule. It must be in a third failure domain, connected over a VPN to both management
+servers. When the link heals, the losing cluster waits for `consistency-group resume-at-loser`. See
+[Procedures](../operations/procedures.md#metro-inter-cluster-link-outage).
 
 ## Connectivity
 
-| Layer | Protocol | Details |
-|---|---|---|
-| Host → VPLEX | FC 8/16 Gb | Hosts zone to VPLEX front-end FC ports only |
-| VPLEX → Array | FC 8/16 Gb | VPLEX back-end ports zone to array target ports |
-| Metro ICL | 10/25 GbE | Synchronous write replication between clusters |
-| VPLEX → Witness | IP (management) | Quorum heartbeat |
-| Management | SSH / HTTPS | vplexcli over SSH; Unisphere over HTTPS |
+| Path | Notes |
+|---|---|
+| Hosts to VPLEX | Host HBAs to VPLEX front-end ports, through storage views |
+| VPLEX to arrays | VPLEX back-end ports to array ports; each storage volume should have 2 or more paths from every director |
+| Between clusters (Metro) | WAN COM over Fibre Channel or IP (`health-check` shows the type); `connectivity validate-wan-com` checks it |
+| Management | SSH for the CLI, HTTPS for Unisphere; an IPsec VPN between the management servers |
 
 ## Key CLI Commands
 
-```bash
-# Health and device status
-ll /clusters/*/health-indications/
-ll /engines/*/directors/*/hardware/
-ll /distributed-storage/distributed-devices/*/health-indications/
-health-check --full
-
-# Storage views and objects
-ll /clusters/*/exports/storage-views/
-ll /distributed-storage/consistency-groups/
-
-# Witness connectivity
-ll /clusters/cluster-1/cluster-witness/
+```text
+VPlexcli:/> health-check
+VPlexcli:/> cluster status
+VPlexcli:/> ll /clusters/cluster-1/virtual-volumes
+VPlexcli:/> ds summary
+VPlexcli:/> consistency-group summary
+VPlexcli:/> ll /cluster-witness
 ```
 
+See [CLI Reference](../operations/cli-reference.md).
 
-```text title="Expected output"
-/clusters/cluster-1/health-indications/:
-total 48
-drwxr-xr-x  4 root root  4096 Nov 14 09:23 .
-drwxr-xr-x 12 root root  4096 Nov 14 09:15 ..
--rw-r--r--  1 root root  2847 Nov 14 09:23 health-status.xml
--rw-r--r--  1 root root  1256 Nov 14 09:22 alerts.log
-
-/clusters/cluster-2/health-indications/:
-total 44
-drwxr-xr-x  4 root root  4096 Nov 14 09:24 .
-drwxr-xr-x 12 root root  4096 Nov 14 09:16 ..
--rw-r--r--  1 root root  3102 Nov 14 09:24 health-status.xml
-
-/engines/engine-1/directors/director-1/hardware/:
-total 52
-drwxr-xr-x  3 root root  4096 Nov 14 09:21 .
-drwxr-xr-x  5 root root  4096 Nov 14 09:18 ..
--rw-r--r--  1 root root  4521 Nov 14 09:21 pcie-cards.xml
--rw-r--r--  1 root root  2198 Nov 14 09:20 memory-modules.xml
--rw-r--r--  1 root root  1847 Nov 14 09:19 cpu-status.xml
-
-/distributed-storage/distributed-devices/device-001/health-indications/:
-total 40
-drwxr-xr-x  2 root root  4096 Nov 14 09:25 .
-drwxr-xr-x  2 root root  4096 Nov 14 09:25 ..
--rw-r--r--  1 root root  1923 Nov 14 09:25 device-health.xml
-
-Health Check Report - Full Diagnostic
-======================================
-Cluster Status: HEALTHY
-Engine Status: HEALTHY (2/2 engines online)
-Director Status: HEALTHY (4/4 directors online)
-Storage Device Status: HEALTHY (24/24 devices operational)
-Witness Connectivity: CONNECTED
-Last Check: 2024-11-14T09:25:47Z
-
-/clusters/cluster-1/exports/storage-views/:
-total 56
-drwxr-xr-x  6 root root  4096 Nov 14 09:26 .
-drwxr-xr-x  6 root root  4096 Nov 14 09:18 ..
-drwxr-xr-x  3 root root  4096 Nov 14 09:26 view-prod-01
-drwxr-xr-x  3 root root  4096 Nov 14 09:26 view-prod-02
-drwxr-xr-x  3 root root  4096 Nov 14 09:25 view-dev-01
-
-/distributed-storage/consistency-groups/:
-total 64
-drwxr-xr-
-```
 ---
 
 ## See also

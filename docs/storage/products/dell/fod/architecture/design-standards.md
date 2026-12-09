@@ -2,36 +2,41 @@
 tags:
   - architecture
   - dell
-description: "Standards reference covering Upgrade Notes, Design Standards."
+description: "Dell Flex On Demand planning: sizing Committed and Buffer Capacity, the terms to get in writing, and monitoring usage on the array."
 ---
 # FOD — Standards
 
 <div class="kb-summary">
-Standards reference covering Upgrade Notes, Design Standards.
+Planning guidance for Dell Flex On Demand: agree Committed and Buffer Capacity with Dell Financial Services, size from real usage data, and get the measurement terms in writing.
 
-*Applies to: Dell FOD*
+*Applies to: Dell Flex On Demand (Dell Financial Services)*
 </div>
+
 ![FOD — Standards](../../../../../assets/storage-dell-fod-architecture-design-standards.svg)
 
-> Part of the [Flex on Demand](../index.md) reference.
+## Before you begin
 
----
+<!-- b1-codfod -->
+Facts on this page come from **Dell Financial Services' Flex On Demand flyer** (undated; it still uses the Dell EMC name). It's the only Dell document we have for Flex On Demand. Your contract with Dell Financial Services (DFS) is the authority for your own terms.
 
-## Upgrade Notes
+## Sizing
 
-| Step | Action |
+| Decision | Guidance |
 |---|---|
-| 1 | FOD billing is unaffected by firmware upgrades, but confirm CloudIQ telemetry resumes promptly after any maintenance that takes the array offline |
-| 2 | After adding physical burst capacity under a FOD agreement, confirm CloudIQ reflects the new total installed capacity |
-| 3 | If the array is migrated or replaced, work with Dell to transfer the FOD contract to the new system SID |
+| Committed Capacity | Base it on what you use today, from the array's own capacity reports; you pay for it whatever you use |
+| Buffer Capacity | Base it on realistic growth over the term; the flyer says all of it is installed on day one |
+| Adding buffer | Plan for the conversation: adding buffer also raises your Committed Capacity and its payment |
 
-## Design Standards
+## Terms to Get in Writing
 
-- Monitor CloudIQ capacity trends weekly so burst events are visible before the end-of-month bill
-- Deploy two SCG appliances for redundancy — a single SCG failure silently causes telemetry gaps that complicate billing disputes
-- Automate monthly usage extraction via CloudIQ API and feed into a finance reporting system
-- Set the committed baseline conservatively at contract start; adjust upward at renewal
-- Review monthly metered usage report from CloudIQ or APEX Console and compare to contracted baseline
+- How usage is measured, how often, and by which tool
+- The billing period, and how you can see the measured figures
+- What happens if the measuring tool can't report
+- The process and notice for adding buffer, and for the end of the term
+
+## Monitoring
+
+Track used capacity with the array's own tools ([PowerMax](../../powermax/index.md), [PowerStore](../../powerstore/index.md) or [PowerScale](../../powerscale/index.md)) so you can compare it with what DFS bills.
 
 ---
 

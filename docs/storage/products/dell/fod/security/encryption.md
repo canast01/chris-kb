@@ -2,47 +2,33 @@
 tags:
   - dell
   - security
-description: "Encryption reference covering Encryption Controls, Key Points."
+description: "Dell Flex On Demand encryption: nothing of its own; use the array's encryption features."
 ---
 # FOD — Encryption
 
 <div class="kb-summary">
-Encryption reference covering Encryption Controls, Key Points.
+Dell Flex On Demand has no encryption settings of its own: it's a payment model. Data-at-rest and in-transit encryption are features of the array.
 
-*Applies to: Dell FOD*
+*Applies to: Dell Flex On Demand (Dell Financial Services)*
 </div>
+
 ![FOD — Encryption](../../../../../assets/storage-dell-fod-security-encryption.svg)
-
-> Part of the [Flex on Demand](../index.md) reference.
-
----
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+<!-- b1-codfod -->
+Facts on this page come from **Dell Financial Services' Flex On Demand flyer** (undated; it still uses the Dell EMC name). It's the only Dell document we have for Flex On Demand. Your contract with Dell Financial Services (DFS) is the authority for your own terms.
 
----
+## Encryption
 
-## Encryption Controls
+Flex On Demand is a payment model with no software or settings of its own, so there's no Flex On Demand
+encryption to configure. Data-at-rest and in-transit encryption are features of the array.
 
-| Control | Detail |
+| What | Where |
 |---|---|
-| **Telemetry transmission** | Capacity metrics are forwarded from the array to CloudIQ via the Secure Connect Gateway (SCG) over TLS 1.2 or higher. The payload contains only capacity counters — no user data, file contents, or host identifiers are transmitted. |
-| **APEX Console access** | The APEX Console web UI and its underlying REST API are served exclusively over HTTPS (TLS 1.2+). Certificate management is handled by Dell's cloud infrastructure; no customer-managed certificate is required. |
-| **SCG communication security** | The SCG appliance initiates all outbound connections to Dell's cloud endpoints. It uses certificate pinning to validate Dell's cloud TLS certificates, preventing man-in-the-middle interception. Inbound connections from Dell to the SCG are not required and should be blocked at the perimeter firewall. |
-| **Data-at-rest** | FOD is a metering and billing overlay; it does not own storage volumes. Data-at-rest encryption is governed entirely by the underlying array (PowerStore, PowerMax, Unity XT, etc.). Refer to the respective platform's security documentation for encryption configuration — for example, PowerStore supports D@RE using self-encrypting drives managed through Unisphere. |
-| **API encryption** | All APEX API calls (OAuth token exchange and subsequent requests) are made over HTTPS. API credentials are bearer tokens scoped to a service account; credentials in transit are protected by the same TLS layer as the console. |
-| **Internal array-to-SCG path** | Communication between the array and the co-located or remote SCG appliance travels over the management network segment. Place the SCG on a VLAN that is accessible to the array management interface only; do not route SCG traffic through untrusted segments. |
-
-## Key Points
-
-- No user data or file content ever leaves the array through the FOD telemetry path.
-- TLS 1.2 is the minimum enforced by Dell's endpoints; TLS 1.0 and 1.1 are not accepted.
-- Data-at-rest encryption for stored data is a platform-level control, not a FOD control.
-- If SCG uses a proxy for outbound internet access, ensure the proxy does not perform TLS inspection on Dell cloud endpoints — certificate pinning will cause the connection to fail.
+| The array's encryption | [PowerMax](../../powermax/index.md), [PowerStore](../../powerstore/index.md) or [PowerScale](../../powerscale/index.md) |
+| The usage-measurement tooling | Ask your Dell account team what it needs and how it's secured |
+| Access to DFS billing information | Your agreement with Dell Financial Services |
 
 ---
 

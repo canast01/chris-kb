@@ -1,14 +1,14 @@
 ---
 tags:
   - dell
-description: "Dell Capacity on Demand — software-defined capacity licensing for PowerMax and VMAX. Pre-installed drives are activated via license key with no truck roll..."
+description: "Dell Capacity on Demand: we have no Dell document that describes it, so these pages point to the array's own checked pages, to Flex On Demand and to your Dell agreement."
 ---
 # Dell Capacity on Demand
 
 <div class="kb-summary">
-Dell Capacity on Demand — software-defined capacity licensing for PowerMax and VMAX. Pre-installed drives are activated via license key with no truck roll required. Covers architecture, operations, and troubleshooting for COD lifecycle management.
+Dell Capacity on Demand: we have no Dell document that describes it, so these pages point to the array's own checked pages, to Flex On Demand and to your Dell agreement.
 
-*Applies to: Cloud for Desktop (COD)*
+*Applies to: Dell Capacity on Demand (no checked Dell source)*
 </div>
 
 <div class="kb-grid kb-grid-3">

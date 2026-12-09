@@ -2,90 +2,66 @@
 tags:
   - dell
   - learning-path
-description: "Recommended reading order for Dell VPLEX. Follow these stages in order to build a complete mental model before working with it in production."
+description: "Dell VPLEX learning path: architecture, deployment, operations, security and troubleshooting pages in order, based on Dell's GeoSynchrony 6.2 SP2 CLI guide and release notes."
 ---
 # Dell VPLEX — Learning Path
 
 <div class="kb-summary">
-Recommended reading order for Dell VPLEX. Follow these stages in order to build a complete mental model before working with it in production.
+Recommended reading order for Dell VPLEX, from how it works to troubleshooting. The pages use Dell's GeoSynchrony 6.2 SP2 CLI guide and release notes; read them in order before working on a production system.
 
 *Applies to: VPLEX*
 </div>
 
-```d2
-direction: right
+## Before you begin
 
-S1: "Architecture" {shape: rectangle}
-S2: "Deploy" {shape: rectangle}
-S3: "Operations" {shape: rectangle}
-S4: "Security" {shape: rectangle}
-S5: "Troubleshoot" {shape: rectangle}
+The pages below were rewritten from Dell's **VPLEX GeoSynchrony 6.2 SP2 CLI Reference Guide** (6.2.2, Rev. A00,
+April 2026) and the **6.2 SP2 P1 release notes**. Practise on a lab system, not production.
 
-S1 -> S2
-S2 -> S3
-S3 -> S4
-S4 -> S5
+```mermaid
+flowchart LR
+    S1["1. Architecture"] --> S2["2. Deployment"] --> S3["3. Operations"] --> S4["4. Security"] --> S5["5. Troubleshooting"]
 ```
 
 ## Stage 1 — Architecture
-**Goal**: Understand how VPLEX federates storage from multiple arrays into distributed volumes that hosts access concurrently from two sites.
 
-**Read in this order**:
-- [How It Works](../architecture/how-it-works/) — VPLEX cluster architecture (VS2, VS6), distributed volumes and virtual volumes, WAN link (inter-cluster communication), cache coherency protocol between sites, VPLEX Metro (concurrent access) vs VPLEX Geo (non-concurrent), and witness appliance role in split-brain resolution.
-- [Design Standards](../architecture/design-standards/) — Distributed volume design (which back-end arrays to federate), WAN latency and bandwidth requirements for Metro, cache size planning, consistency group membership for VPLEX Metro, and witness placement.
-- [Integrations](../architecture/integrations/) — PowerMax, PowerStore, and Unity back-end storage connectivity, VMware vSphere Metro Storage Cluster (vMSC) for HA across sites, Site Recovery Manager for orchestrated failover, and VPLEX management (Management Server) REST API.
+**Goal:** understand how VPLEX turns back-end LUNs into virtual volumes, and how a Metro behaves when the clusters
+lose contact.
 
-**Why first**: VPLEX's cache coherency model and the role of the witness are unique. Without understanding them, split-brain scenarios during a site outage cause data integrity failures.
+- [How It Works](../architecture/how-it-works.md) — Local and Metro, the object hierarchy, write-through cache,
+  detach rules and Cluster Witness
+- [Design Standards](../architecture/design-standards.md) — naming, storage views, zoning and Metro requirements
+- [Integrations](../architecture/integrations.md) — back-end arrays, hosts and vSphere, RecoverPoint, notifications
+- [Ports](../architecture/ports.md) — what's confirmed and what to check in the Security Configuration Guide
 
----
+**Why first:** in a Metro, choosing the wrong winning cluster after a link outage discards the other cluster's
+writes. You need the model before you touch the system.
 
 ## Stage 2 — Deployment
-**Goal**: Deploy VPLEX clusters at both sites, federate back-end storage, create distributed volumes, and present them to host clusters.
 
-**Read**:
-- [Deploy](../deploy/) — Management Server configuration, back-end storage discovery and claim, virtual volume creation from storage views, distributed device creation across clusters, host view (initiator group, port group, storage view) configuration, and WAN link setup.
-- [Install & Upgrade](../operations/install-upgrade/) — VPLEX GeoSynchrony software upgrades (non-disruptive rolling procedure), hardware component replacement, and post-upgrade distributed volume health validation.
-
-**Why second**: Back-end storage visibility and distributed device composition decisions are permanent post-creation. Adding new back-end arrays post-deploy requires careful migration planning.
-
----
+- [Deploy](../deploy/index.md) — EZ-Setup, claiming storage, building volumes and storage views
+- [Install and Upgrade](../operations/install-upgrade.md) — supported versions and non-disruptive upgrades
 
 ## Stage 3 — Operations
-**Goal**: Monitor distributed volume consistency, manage site mobility, and execute Metro failover when a site goes offline.
 
-**Read in this order**:
-- [Health Checks](../operations/health-checks/) — run the routine first on every shift; covers distributed device sync state, WAN link status and throughput, cache hit ratio at both clusters, witness connectivity, and back-end array health.
-- [CLI Reference](../operations/cli-reference/) — VPLEX CLI (Management Server shell) commands for distributed device, consistency group, storage view, and WAN link management; and Management Server REST API.
-- [Procedures](../operations/procedures/) — Planned site migration (move distributed volume to one cluster), Metro failover and failback, consistency group suspend and resume, adding new initiators to storage views, and back-end volume expansion.
-- [Backup & Restore](../operations/backup-restore/) — Snapshot from the back-end array (PowerMax SnapVX) on VPLEX-fronted volumes, and RecoverPoint for VPLEX (RPfVPLEX) integration for journal-based CDP.
-- [Scripts](../operations/scripts/) — Automation: distributed device health monitoring, WAN link latency alerting, and storage view audit reporting via REST API.
-
-**Why third**: VPLEX Metro failover requires understanding which cluster wins I/O ownership post-split. Operators who skip this can cause data corruption during an unplanned site event.
-
----
+- [CLI Reference](../operations/cli-reference.md) — logging in, the context tree and the main commands
+- [Health Checks](../operations/health-checks.md) — the daily routine
+- [Procedures](../operations/procedures.md) — consistency groups, link-outage recovery, provisioning and migration
+- [Backup and Restore](../operations/backup-restore.md) — meta-volume backups and recovery checks
+- [Scripts](../operations/scripts.md) — repeatable checks with `source` and `capture`
 
 ## Stage 4 — Security
-**Goal**: Restrict VPLEX management access and secure inter-cluster communication.
 
-**Read**:
-- [Access Control](../security/access-control/) — Management Server roles (Monitor, Architect, Operations, Superuser), storage view access restrictions, and separation of duties for Metro failover operations.
-- [Authentication](../security/authentication/) — LDAP integration for Management Server users, certificate-based inter-cluster authentication, and management API token management.
-- [Encryption](../security/encryption/) — WAN link encryption between VPLEX clusters, back-end array encryption co-existence with distributed volumes, and key management coordination.
-- [Hardening](../security/hardening/) — Management Server network isolation, TLS enforcement for REST API, audit logging for storage view and distributed device changes, and witness access restriction.
-
-**Why fourth**: VPLEX Metro failover is a critical operation. Management access controls must be validated before the platform handles production Metro workloads.
-
----
+- [Authentication](../security/authentication.md) — accounts, directory services and password policy
+- [Access Control](../security/access-control.md) — users, shell limits and storage views
+- [Encryption](../security/encryption.md) — data at rest on the arrays, certificates and the inter-cluster VPN
+- [Hardening](../security/hardening.md) — a checklist
 
 ## Stage 5 — Troubleshooting
-**Goal**: Diagnose WAN link failures, cache coherency errors, split-brain conditions, and back-end storage path issues.
 
-**Read**:
-- [Common Issues](../troubleshooting/common-issues/) — WAN link down causing Metro degraded mode, witness unreachable blocking automatic failover, back-end array path loss causing distributed device degradation, and storage view masking issues.
-- [Diagnostics](../troubleshooting/diagnostics/) — Management Server log collection, distributed device state query, WAN link diagnostics, back-end array connectivity checks, and SupportAssist bundle generation.
-- [Escalation](../troubleshooting/escalation/) — When to engage Dell support for VPLEX hardware, required Management Server log bundles, and escalation path for GeoSynchrony software defects.
-
-**Why last**: Troubleshooting makes most sense once you know the normal operating state.
+- [Common Issues](../troubleshooting/common-issues.md) — symptoms and first checks
+- [Diagnostics](../troubleshooting/diagnostics.md) — read-only investigation, step by step
+- [Known Issues](../troubleshooting/known-issues.md) — from Dell's release notes
+- [Escalation](../troubleshooting/escalation.md) — working with Dell Support
 
 ---
 

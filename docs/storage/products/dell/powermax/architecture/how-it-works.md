@@ -235,10 +235,8 @@ Cross-director zoning is the recommended practice — each host HBA should be zo
 
 ## Unisphere for PowerMax
 
-Unisphere is the browser-based management interface for PowerMax. It runs as a virtual appliance (vApp) on a vCenter environment and exposes both a GUI and a REST API.
+Unisphere for PowerMax is the browser-based management interface, with a REST API.
 
-- REST API base: `https://<unisphere-host>:8443/univmax/restapi/`
-- All operations available in the GUI are also available via REST — array configuration, storage group management, masking, SRDF management, snapshot management, and performance metrics
 - Multiple PowerMax arrays can be managed from a single Unisphere instance
 
 **Solutions Enabler (SYMCLI)** is the host-based command-line toolkit for PowerMax management. It communicates with the array directly over a gatekeeper device (a small SCSI device presented to the Solutions Enabler host).

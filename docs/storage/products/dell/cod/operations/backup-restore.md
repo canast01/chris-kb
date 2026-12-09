@@ -2,43 +2,32 @@
 tags:
   - dell
   - operations
-description: "Dell CoD (Capacity on Demand) backup and restore: licence file backup, configuration export via SYMCLI, and procedure to restore capacity entitlements..."
+description: "Dell Capacity on Demand backup and restore: no checked Dell source; use the array's pages, Flex On Demand and your Dell agreement."
 ---
 # COD — Backup & Restore
 
 <div class="kb-summary">
-Dell CoD (Capacity on Demand) backup and restore: licence file backup, configuration export via SYMCLI, and procedure to restore capacity entitlements after hardware replacement.
+Capacity on Demand backup and restore: no Dell document we have describes COD, so this page points to the array's own checked pages, Flex On Demand and your Dell agreement.
 
-*Applies to: Cloud for Desktop (COD)*
+*Applies to: Dell Capacity on Demand (no checked Dell source)*
 </div>
+
 ![COD — Backup & Restore](../../../../../assets/storage-dell-cod-operations-backup-restore.svg)
-
-> Part of the [COD](../index.md) reference.
-
----
-
-COD does not manage data backup directly. Key items to protect:
-
-- **COD license files**: store downloaded license key files (`.xml`/`.dat`) in a secure, backed-up location — a secrets vault or a protected network share accessible only to storage admins. Lost license files require re-issuance from the Dell License Portal, which can cause delays during emergency activations.
-- **COD inventory record**: maintain and back up the COD inventory tracking spreadsheet or CMDB records for each array including SID, activation dates, and headroom.
-- **SYMCLI audit log exports**: periodically export `symaudit -sid <SID> list` output to a file and retain for compliance purposes.
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+<!-- b1-codfod -->
+We have **no Dell document** that describes Capacity on Demand, and the Solutions Enabler and Unisphere guides we checked don't mention it. Earlier versions of this section described three different things under the COD name (capacity licensing on PowerMax, an S3 object store and a desktop service); none matched a Dell document, so that content has been removed. Confirm anything about COD with your Dell account team.
 
----
+## What You Can Rely On
 
----
+Protect data with the array's own features; keep your agreement with your contract records.
 
-## Verify
-
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+| Need | Where |
+|---|---|
+| Capacity on the array (used, free, installed) | The array's own section, such as [PowerMax](../../powermax/index.md) |
+| A Dell pay-as-you-use model we have a document for | [Flex On Demand](../../fod/architecture/how-it-works.md) (Dell Financial Services) |
+| The terms of any capacity agreement you have | Your contract and your Dell account team |
 
 ---
 

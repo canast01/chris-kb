@@ -2,28 +2,32 @@
 tags:
   - architecture
   - dell
-description: "Capacity on Demand integration with VMware, Unisphere, and storage management platforms."
+description: "Dell Capacity on Demand integrations: no checked Dell source; use the array's pages, Flex On Demand and your Dell agreement."
 ---
 # COD — Integrations
 
 <div class="kb-summary">
-Capacity on Demand integration with VMware, Unisphere, and storage management platforms.
+Capacity on Demand integrations: no Dell document we have describes COD, so this page points to the array's own checked pages, Flex On Demand and your Dell agreement.
 
-*Applies to: Cloud for Desktop (COD)*
+*Applies to: Dell Capacity on Demand (no checked Dell source)*
 </div>
+
 ![COD — Integrations](../../../../../assets/storage-dell-cod-architecture-integrations.svg)
 
-> Part of the [COD](../index.md) reference.
+## Before you begin
 
----
+<!-- b1-codfod -->
+We have **no Dell document** that describes Capacity on Demand, and the Solutions Enabler and Unisphere guides we checked don't mention it. Earlier versions of this section described three different things under the COD name (capacity licensing on PowerMax, an S3 object store and a desktop service); none matched a Dell document, so that content has been removed. Confirm anything about COD with your Dell account team.
 
-| Integration | Notes |
+## What You Can Rely On
+
+No COD integrations are documented in the sources we have.
+
+| Need | Where |
 |---|---|
-| Unisphere for PowerMax | Primary GUI for COD activation and license status; also exposes REST API for capacity queries |
-| SYMCLI / Solutions Enabler | Command-line interface for license inspection, COD activation, and capacity discovery |
-| Dell License Management Portal | Source of COD license key files; SID-tied entitlements managed here |
-| CloudIQ | Provides capacity forecasting; shows active vs. total installed capacity and COD headroom |
-| CMDB / change management | COD activations must be recorded as changes; CMDB updated after each activation |
+| Capacity on the array (used, free, installed) | The array's own section, such as [PowerMax](../../powermax/index.md) |
+| A Dell pay-as-you-use model we have a document for | [Flex On Demand](../../fod/architecture/how-it-works.md) (Dell Financial Services) |
+| The terms of any capacity agreement you have | Your contract and your Dell account team |
 
 ---
 

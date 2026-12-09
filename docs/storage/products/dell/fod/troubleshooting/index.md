@@ -11,7 +11,7 @@ description: "FOD — Troubleshooting navigation for Common Issues, Diagnostics,
 <div class="kb-summary">
 FOD — Troubleshooting navigation for Common Issues, Diagnostics, Escalation.
 
-*Applies to: Dell FOD*
+*Applies to: Dell Flex On Demand (Dell Financial Services)*
 </div>
 
 <div class="kb-grid kb-grid-3">

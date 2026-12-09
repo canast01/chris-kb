@@ -1,14 +1,14 @@
 ---
 tags:
   - dell
-description: "Dell Flex on Demand — consumption-based capacity metering on PowerMax, PowerStore, and PowerScale. Covers architecture, operations, security, and..."
+description: "Dell Flex On Demand: a Dell Financial Services payment model with a fixed Committed Capacity payment and a variable payment for the Buffer Capacity you use. Facts come from DFS's Flex On Demand flyer."
 ---
 # Dell Flex on Demand
 
 <div class="kb-summary">
-Dell Flex on Demand — consumption-based capacity metering on PowerMax, PowerStore, and PowerScale. Covers architecture, operations, security, and troubleshooting for FOD subscription management.
+Dell Flex On Demand: a Dell Financial Services payment model with a fixed Committed Capacity payment and a variable payment for the Buffer Capacity you use. Facts come from DFS's Flex On Demand flyer.
 
-*Applies to: Dell FOD*
+*Applies to: Dell Flex On Demand (Dell Financial Services)*
 </div>
 
 <div class="kb-grid kb-grid-3">

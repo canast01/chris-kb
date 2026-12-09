@@ -2,38 +2,31 @@
 tags:
   - architecture
   - dell
-description: "Consumption-based capacity model on PowerMax, PowerStore, and PowerScale. Additional capacity is pre-installed in the array and metered monthly — billing..."
+description: "Flex On Demand architecture: Committed and Buffer Capacity, all installed on day one, with usage measured by automated tools installed with the equipment (Dell Financial Services' flyer)."
 ---
 # Flex on Demand — Architecture
 
 <div class="kb-summary">
-Consumption-based capacity model on PowerMax, PowerStore, and PowerScale. Additional capacity is pre-installed in the array and metered monthly — billing is based on peak-hour consumption above the committed baseline, not physical installation.
+Flex On Demand architecture: Committed and Buffer Capacity, all installed on day one, with usage measured by automated tools installed with the equipment (Dell Financial Services' flyer).
 
-*Applies to: Dell FOD*
+*Applies to: Dell Flex On Demand (Dell Financial Services)*
 </div>
-
-![Flex on Demand — Architecture — Diagram](../../../../../assets/storage-dell-fod-architecture-diagram.svg)
-
-!!! warning "Diagram removed: don't use old copies"
-    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
-
-![Flex on Demand Architecture](../../../../../assets/fod-architecture-overview.svg)
 
 <div class="kb-grid kb-grid-3">
 <a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>How it works, integrations, and design standards.</span></a>
-<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>Integration with CloudIQ, Secure Connect Gateway, and APEX billing.</span></a>
-<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Baseline configuration, burst monitoring, and SCG redundancy practices.</span></a>
+<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>The usage-measurement tooling and what to ask Dell.</span></a>
+<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Sizing Committed and Buffer Capacity, and the terms to get in writing.</span></a>
 </div>
 
-## Metering Model
+## Overview
 
-| Tier | Description |
-|---|---|
-| Committed baseline | Licensed outright — always billed; immediately usable |
-| Burst range | Pre-installed; metered monthly at per-TiB rate above baseline |
-| Burst ceiling | Maximum metered capacity; over-ceiling usage may incur over-usage charges |
+From Dell Financial Services' Flex On Demand flyer:
 
-Billing is based on the **maximum capacity used in any single hour** during the billing month (peak-hour metering).
+```mermaid
+flowchart LR
+    A["Committed Capacity<br/>fixed payment"] --> C["All equipment<br/>installed on day one"]
+    B["Buffer Capacity<br/>pay for what you use"] --> C
+    C --> D["Usage measured by tools<br/>installed with the equipment"]
+```
 
-## FOD Data Flow
-
+See [How It Works](how-it-works.md) for details.

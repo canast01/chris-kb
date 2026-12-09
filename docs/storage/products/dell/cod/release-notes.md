@@ -1,11 +1,11 @@
 ---
 tags:
   - dell
-description: "Version history and release notes for Dell COD."
+description: "Dell Capacity on Demand release notes: no checked Dell source; use the array's pages, Flex On Demand and your Dell agreement."
 ---
 # Dell COD — Release Notes
 
-*Applies to: Dell Cloud Object Detachment*
+*Applies to: Dell Capacity on Demand (no checked Dell source)*
 
 <div class="kb-summary">
 Version history and release notes for Dell COD.
@@ -13,35 +13,17 @@ Version history and release notes for Dell COD.
 
 ![Release Notes](../../../../assets/cod-release-notes.svg)
 
-## Version History
+## Before you begin
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+<!-- b1-codfod -->
+We have **no Dell document** that describes Capacity on Demand, and the Solutions Enabler and Unisphere guides we checked don't mention it. Earlier versions of this section described three different things under the COD name (capacity licensing on PowerMax, an S3 object store and a desktop service); none matched a Dell document, so that content has been removed. Confirm anything about COD with your Dell account team.
 
-| Version | Released | Summary | Notes |
-|---------|----------|---------|-------|
-| 3.2 | 2024-Q2 | COD 3.2 — PowerMax 10.1 on-demand capacity | Not yet verified |
-| 3.1 | 2023-Q3 | COD 3.1 — automated capacity reporting | Not yet verified |
-| 3.0 | 2022-Q4 | COD 3.0 — REST API for capacity management | Not yet verified |
-| 2.5 | 2022-Q1 | COD 2.5 — CloudIQ integration | Not yet verified |
-| 2.4 | 2021-Q2 | COD 2.4 — usage forecasting model | Not yet verified |
+## What You Can Rely On
 
-## Key Terminology
+We have no COD release notes. Software release notes belong to the arrays.
 
-**Major Version**
-: A release containing significant new features or architectural changes; may require additional planning and testing.
-
-**Patch Release**
-: A targeted fix release that addresses bugs or security issues within a major/minor version.
-
-**EOL (End of Life)**
-: Date after which the vendor no longer provides updates, security patches, or technical support.
-
-**Upgrade Path**
-: The supported sequence of versions a system must traverse to reach a target version (some versions cannot be skipped).
-
-## Upgrade Path
-
-Review the vendor's official upgrade documentation and compatibility matrix before beginning any version change. Validate that all dependent components (OS, drivers, integration plugins) support the target version. Perform upgrades in a staged approach: dev/test environment first, then production. Capture a snapshot or backup immediately prior to the upgrade window. After the upgrade, run post-validation health checks and confirm all services are operating normally.
+| Need | Where |
+|---|---|
+| Capacity on the array (used, free, installed) | The array's own section, such as [PowerMax](../powermax/index.md) |
+| A Dell pay-as-you-use model we have a document for | [Flex On Demand](../fod/architecture/how-it-works.md) (Dell Financial Services) |
+| The terms of any capacity agreement you have | Your contract and your Dell account team |

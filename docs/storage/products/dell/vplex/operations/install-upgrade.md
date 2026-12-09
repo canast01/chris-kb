@@ -2,115 +2,80 @@
 tags:
   - dell
   - operations
-description: "Install & Upgrade reference covering GeoSynchrony Version Matrix, Upgrade Paths, Hardware Lifecycle, EOL Tracking."
+description: "Dell VPLEX install and upgrade: GeoSynchrony support status from the 6.2 SP2 P1 release notes, NDU with ndu pre-check and ndu start, and the VPLEX Witness change for 6.2.2 P1."
 ---
 # Dell VPLEX — Install & Upgrade
 
 <div class="kb-summary">
-Install & Upgrade reference covering GeoSynchrony Version Matrix, Upgrade Paths, Hardware Lifecycle, EOL Tracking.
+Installing and upgrading Dell VPLEX GeoSynchrony: which versions are still supported according to Dell's 6.2 SP2 Patch 1 release notes (6.2.2.1.0.40, July 2026), and how non-disruptive upgrades (NDU) work with ndu pre-check and ndu start, following Dell's SolVe procedures.
 
 *Applies to: VPLEX*
 </div>
+
 ![Dell VPLEX — Install & Upgrade](../../../../../assets/storage-dell-vplex-operations-install-upgrade.svg)
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+Facts come from Dell's **VPLEX GeoSynchrony 6.2 SP2 Patch 1 Release Notes** (Rev. A00, July 2026) and the
+**VPLEX GeoSynchrony 6.2 SP2 CLI Reference Guide** (6.2.2, Rev. A00, April 2026). Installation and upgrades follow
+the procedures Dell generates in **SolVe Desktop / SolVe Online**; this page doesn't replace them.
 
----
+## GeoSynchrony Support Status
 
-## GeoSynchrony Version Matrix
+From the 6.2 SP2 P1 release notes ([Dell Support](https://www.dell.com/support)):
 
-VPLEX runs the GeoSynchrony software stack. Dell publishes end-of-support dates for each GeoSynchrony release. Running an unsupported version means no security patches, no bug fixes, and no Dell support for software issues.
+| Version | Status in the release notes |
+|---|---|
+| 6.2 SP2 Patch 1 (6.2.2.1.0.40) | Current release (July 2026) |
+| 6.2 SP1 | End of service support (EOSS) on July 31, 2029 |
+| 6.2 Patch 7 | EOSS on July 31, 2025 |
+| 6.2 P0 to P7 | End of service life (EOSL) |
+| 5.5.x, 6.0.x, 6.1.x | EOSL |
 
-| GeoSynchrony Version | Release | End of Primary Support | Notes |
-|---|---|---|---|
-| 6.2.x | 2023–2024 | TBA | Current recommended release |
-| 6.1.x | 2022–2023 | TBA | Supported; upgrade to 6.2.x recommended |
-| 6.0.x | 2021–2022 | 2024 | Near end-of-support; plan upgrade |
-| 5.5.x | 2019–2021 | 2023 | End of primary support; no further patches |
-| 5.4.x and below | Pre-2019 | Expired | Must upgrade immediately |
+Dell recommends upgrading to the latest target code or the latest supported version. Check the current target code on
+Dell's support site before you plan.
 
-Check the current GeoSynchrony version: `ll /version/` in `vplexcli`.
+## New Installations
 
-## Upgrade Paths
+The release notes list the documents to use, in order: the GeoSynchrony 6.2.2.1 release notes, the CLI guide, and the
+product guide, together with the **Installing a VPLEX in a Customer Rack** and configuration procedures in SolVe
+Online. Initial setup uses the EZ-Setup wizard; see [Deploy](../deploy/index.md).
 
-GeoSynchrony upgrades follow a one-version-at-a-time path for major version jumps. Patch releases (6.1.x to 6.1.y) can typically be applied directly. Consult the Dell VPLEX Upgrade Guide for your specific version pair before beginning.
+## Non-Disruptive Upgrade (NDU)
 
-**Pre-upgrade checklist:**
+From the CLI guide:
 
-1. Confirm the target GeoSynchrony release notes and verify compatibility with backend array firmware versions, VMware vSphere versions, and host OS multipath driver versions.
-2. Verify that a valid Witness is configured and reachable from both Metro clusters.
-3. Confirm all distributed devices are in a healthy sync state: `ll /distributed-storage/distributed-devices/*/health-indications/`
-4. Confirm all consistency groups are healthy.
-5. Take a VMS VM snapshot before beginning.
-
-**Upgrade procedure (per cluster):**
-
-1. Download the GeoSynchrony upgrade bundle from [https://www.dell.com/support](https://www.dell.com/support) and verify the checksum.
-2. Upload the bundle to the VMS.
-3. Upgrade one director at a time per engine using the rolling upgrade procedure in the VPLEX Upgrade Guide. Verify director health before proceeding to the next.
-4. After all directors in a cluster are upgraded, confirm distributed device sync state and host connectivity.
-5. Upgrade the VMS management software after all directors reach the new code level.
-6. For Metro deployments, upgrade one cluster at a time; verify cross-cluster operation before upgrading the second cluster.
-7. Post-upgrade: run `health-check --full` and validate all distributed devices show healthy status.
-
-```d2
-direction: right
-
-preCheck: "Pre-upgrade checklist\nCompatibility matrix verified\nAll devices in-sync\nVMS snapshot taken" {shape: rectangle}
-dl: "Download GeoSynchrony bundle\ndell.com/support\nVerify checksum" {shape: rectangle}
-dir1A: "Upgrade director-1-1-A\nVerify health-state: ok" {shape: rectangle}
-dir1B: "Upgrade director-1-1-B\nVerify health-state: ok" {shape: rectangle}
-ddCheck1: "Confirm distributed device\nsync state after engine-1-1" {shape: rectangle}
-nextEngine: "Repeat for next engine\n(if present" {shape: rectangle}
-upgradeVms: "Upgrade VMS\nmanagement software" {shape: rectangle}
-hcFull: "health-check --full\nNo warnings or errors" {shape: rectangle}
-cluster2: "Upgrade Cluster-2\n(Metro — same sequence" {shape: rectangle}
-done: "Upgrade complete\nUpdate lifecycle register" {shape: rectangle}
-
-preCheck -> dl
-dl -> dir1A
-dir1A -> dir1B
-dir1B -> ddCheck1
-ddCheck1 -> nextEngine
-nextEngine -> upgradeVms
-upgradeVms -> hcFull
-hcFull -> cluster2
-cluster2 -> done
+```text
+VPlexcli:/> health-check
+VPlexcli:/> ndu pre-check
+VPlexcli:/> ndu status
 ```
 
-## Hardware Lifecycle
+- `ndu pre-check` checks that the upgrade path is supported, the configuration supports NDU, and clusters and volumes
+  are healthy. **It must run within 24 hours before the NDU starts.**
+- Fix **every** issue the pre-check reports before `ndu start`. `ndu start` has options to skip pre-checks; use them
+  only when you fully understand the problem, because skipping checks risks data unavailability.
+- Dell recommends upgrading with the procedure from SolVe Desktop, which gives the exact `ndu start` command for your
+  system.
+- `ndu status` shows progress.
 
-VPLEX hardware generations have fixed EOL dates. Key hardware end-of-sale and end-of-support milestones:
+## Upgrading to 6.2.2 P1
 
-| Platform | Status | Notes |
-|---|---|---|
-| VPLEX VS2 (current director hardware) | Active | Supported under current ProSupport contracts |
-| VPLEX GS400/GS200 (earlier directors) | End-of-sale | Support continuation per contract; check Dell EOL notices |
+The release notes say:
 
-For hardware EOL, replacement options are:
-
-- **VPLEX hardware refresh**: replace directors with current-generation hardware; software configuration is preserved.
-- **Migration to alternative platform**: for environments where VPLEX functionality is replaced by storage-array-native replication (e.g., PowerStore Metro Node), contact the Dell account team for a migration assessment.
-
-## EOL Tracking
-
-- Subscribe to Dell product notifications for VPLEX at [https://www.dell.com/support](https://www.dell.com/support) to receive EOL announcements.
-- Review the Dell Support Product EOL page quarterly.
-- Maintain a lifecycle register for each VPLEX cluster recording: GeoSynchrony version, director hardware model, ProSupport contract expiry, and planned upgrade/refresh date.
-- Coordinate VPLEX lifecycle events with backend array and host OS refresh cycles to avoid compatibility gaps.
-
----
+- After the NDU to 6.2.2 P1, follow **KBA 000225190**: it runs a script that fixes Cluster Witness configuration
+  issues, updates the platform health check, and installs support tools.
+- **VPLEX Witness** can't be upgraded from SLES 11 to SLES 15. Unconfigure it before the upgrade, then reconfigure it
+  with the SLES 15 based OVA (`cws-server-6.2.2.1.0.40.ova`, or the VHD). Configuring Witness needs help from Dell
+  support.
+- Cluster Witness must be in a third failure domain, with power and network separate from both clusters.
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- `version -a` shows the new version on every component
+- `health-check` shows no errors and `cluster status` shows **ok** at every cluster
+- For a Metro, `ll /cluster-witness` shows Witness working again
+- Hosts have all their paths
 
 ---
 

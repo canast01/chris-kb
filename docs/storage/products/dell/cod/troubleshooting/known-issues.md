@@ -4,44 +4,34 @@ tags:
   - cod
   - dell
   - known-issues
-description: "Dell COD (Capacity on Demand) is a PowerMax capacity licensing model, not a separate software product. Known issues relate to license activation via ESRS..."
+description: "Dell Capacity on Demand known issues: no checked Dell source; use the array's pages, Flex On Demand and your Dell agreement."
 ---
 # Dell COD — Known Issues and Error Codes
 
 <div class="kb-summary">
-Dell COD (Capacity on Demand) is a PowerMax capacity licensing model, not a separate software product. Known issues relate to license activation via ESRS and capacity validation.
+Capacity on Demand known issues: no Dell document we have describes COD, so this page points to the array's own checked pages, Flex On Demand and your Dell agreement.
 
-*Applies to: Dell PowerMax COD licensing*
+*Applies to: Dell Capacity on Demand (no checked Dell source)*
 </div>
+
 ![Dell COD — Known Issues and Error Codes](../../../../../assets/storage-dell-cod-troubleshooting-known-issues.svg)
-
-
-
-
-
-```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-license_activation: "License Activation" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> license_activation: investigate
-license_activation -> resolution
-```
 
 ## Before you begin
 
-- COD issues are almost always ESRS connectivity (TCP 443 to esrs.dell.com) or license entitlement mismatch.
-- View COD status in Unisphere for PowerMax → System → Capacity On Demand.
+<!-- b1-codfod -->
+We have **no Dell document** that describes Capacity on Demand, and the Solutions Enabler and Unisphere guides we checked don't mention it. Earlier versions of this section described three different things under the COD name (capacity licensing on PowerMax, an S3 object store and a desktop service); none matched a Dell document, so that content has been removed. Confirm anything about COD with your Dell account team.
 
-## License Activation
+## What You Can Rely On
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| COD capacity not activating: `ESRS unreachable` | PowerMax | TCP 443 blocked from PowerMax to esrs.dell.com | Open firewall; verify: `curl -s https://esrs.dell.com` from management network | N/A |
-| `COD license limit exceeded` alert | PowerMax | Provisioned capacity exceeds purchased COD tier | Contact Dell to expand COD entitlement; or decommission storage | N/A |
-| COD validation fails after ESRS gateway replacement | PowerMax | ESRS gateway not re-registered with PowerMax | Re-register new ESRS gateway in Unisphere → System → ConnectEMC | N/A |
+No COD known issues are published in the sources we have.
+
+| Need | Where |
+|---|---|
+| Capacity on the array (used, free, installed) | The array's own section, such as [PowerMax](../../powermax/index.md) |
+| A Dell pay-as-you-use model we have a document for | [Flex On Demand](../../fod/architecture/how-it-works.md) (Dell Financial Services) |
+| The terms of any capacity agreement you have | Your contract and your Dell account team |
+
+---
 
 ## See also
 

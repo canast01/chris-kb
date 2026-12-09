@@ -2,75 +2,48 @@
 tags:
   - architecture
   - dell
-description: "How It Works reference covering Overview, Metering Model, Supported Platforms, Use Cases, Best Practices."
+description: "How Dell Flex On Demand works: Committed Capacity, Buffer Capacity, usage measurement and adding buffer, from Dell Financial Services' flyer."
 ---
 # Flex on Demand — How It Works
 
 <div class="kb-summary">
-How It Works reference covering Overview, Metering Model, Supported Platforms, Use Cases, Best Practices.
+How Dell Flex On Demand works: a Dell Financial Services payment model with a fixed Committed Capacity payment and a variable payment for the Buffer Capacity you use, with all equipment installed on day one.
 
-*Applies to: Dell FOD*
+*Applies to: Dell Flex On Demand (Dell Financial Services)*
 </div>
+
 ![Flex on Demand — How It Works](../../../../../assets/storage-dell-fod-architecture-how-it-works.svg)
 
 ## Overview
 
-Dell Flex on Demand (FOD) is a consumption-based capacity model in which additional storage capacity is pre-installed in the array but metered — you pay only for what you use above the committed baseline. Usage is reported monthly via the CloudIQ telemetry pipeline, and burst consumption above the committed tier is billed at a per-TiB rate. FOD is available on PowerMax, PowerStore, and PowerScale platforms.
+<!-- b1-codfod -->
+Facts on this page come from **Dell Financial Services' Flex On Demand flyer** (undated; it still uses the Dell EMC name). It's the only Dell document we have for Flex On Demand. Your contract with Dell Financial Services (DFS) is the authority for your own terms.
 
-## FOD Licence Lifecycle
+Flex On Demand is a **payment model from Dell Financial Services**, not a product feature you configure. According to
+the flyer, it's offered on Dell storage, Intel-based PowerEdge servers, selected HCI solutions and (when the flyer was
+written) PowerOne converged infrastructure.
 
-```d2
-direction: right
+## How It Works
 
-PORTAL: "Dell Portal\n(licensing.dell.com)\nPurchase FOD licence" {shape: rectangle}
-KEY: "Activation Key\n(emailed to customer)\nalphanumeric string" {shape: rectangle}
-CMD: "Customer applies key\n`symcfg -auth activate`\nor Unisphere GUI" {shape: rectangle}
-ARRAY: "PowerMax Array\nFeature enabled\nExpiry date set" {shape: rectangle}
-MONITOR: "Monitor\nUnisphere dashboard\nor SYMCLI audit report" {shape: rectangle}
-RENEW: "Renewal\n(before expiry)\nor Deactivation" {shape: rectangle}
+The flyer describes three steps:
 
-PORTAL -> KEY
-KEY -> CMD
-CMD -> ARRAY
-ARRAY -> MONITOR
-MONITOR -> RENEW
-RENEW -> PORTAL
+```mermaid
+flowchart LR
+    A["1. Project and select<br/>Agree Committed and<br/>Buffer Capacity"] --> B["2. Use it<br/>Everything installed<br/>on day one"]
+    B --> C["3. Flex<br/>Usage keeps near the top?<br/>Option to add buffer"]
 ```
 
-## Metering Model
-
-![Flex on Demand — How It Works — Diagram](../../../../../assets/storage-dell-fod-architecture-how-it-works-diagram.svg)
-
-FOD contracts define a **base** commitment and a **burst ceiling**. Usage between base and ceiling is billed monthly. Usage above the burst ceiling may trigger over-usage charges or require an immediate license upgrade.
-
-Metering is based on the **maximum capacity used in any hour** during the billing month (peak-hour metering).
-
-## Supported Platforms
-
-| Platform | FOD Availability |
+| Term | Meaning (from the flyer) |
 |---|---|
-| PowerMax | Yes — pre-installed drives, metered via CloudIQ |
-| PowerStore | Yes — block and file capacity |
-| PowerScale | Yes — node-based metering |
+| Committed Capacity | The capacity you need now; a **fixed** part of each payment, whatever you use |
+| Buffer Capacity | Extra capacity installed for future needs; you pay a **variable** amount for what you use |
+| Usage measurement | Buffer usage is measured regularly by automated tools installed with the equipment |
+| Adding buffer | If usage consistently takes most of the buffer, you can have more buffer installed; your Committed Capacity and its payment then increase |
 
-## Use Cases
+## What the Flyer Doesn't Say
 
-| Use Case |
-|---|
-| Variable workload patterns where paying for peak capacity all the time is wasteful |
-| Dev/test environments needing burst capacity periodically with a low committed baseline |
-| Businesses wanting to avoid capital expenditure on storage while remaining on-premises |
-| Organisations running APEX Flex on Demand subscriptions as part of a broader APEX agreement |
-| Situations where procurement lead times are too long to meet workload growth demands |
-
-## Best Practices
-
-| Recommendation | Detail |
-|---|---|
-| Set committed baseline conservatively at contract start | Easier to raise baseline at renewal than recover overbilled burst charges |
-| Monitor CloudIQ capacity trends weekly | Burst events are visible before the end-of-month bill |
-| Ensure Secure Connect Gateway redundancy | A single SCG failure causing telemetry gaps can complicate billing disputes |
-| Automate monthly usage extraction via CloudIQ API | Feed into finance reporting to eliminate manual reconciliation |
+The flyer doesn't describe how usage is calculated (for example averages or peaks), the billing period, which tools
+measure usage, or what happens at the end of the term. Get these from your DFS agreement or account manager.
 
 ---
 

@@ -11,7 +11,7 @@ description: "COD — Troubleshooting navigation for Common Issues, Diagnostics,
 <div class="kb-summary">
 COD — Troubleshooting navigation for Common Issues, Diagnostics, Escalation.
 
-*Applies to: Cloud for Desktop (COD)*
+*Applies to: Dell Capacity on Demand (no checked Dell source)*
 </div>
 
 <div class="kb-grid kb-grid-3">

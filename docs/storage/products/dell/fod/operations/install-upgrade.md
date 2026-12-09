@@ -2,90 +2,35 @@
 tags:
   - dell
   - operations
-description: "Dell FoD install and upgrade: SCG registration for automatic telemetry, FoD licence activation procedure, and upgrade path for capacity tier changes."
+description: "Dell Flex On Demand installation: everything is installed on day one; array software upgrades follow the array's own process."
 ---
 # FOD — Install & Upgrade
 
 <div class="kb-summary">
-Dell FoD install and upgrade: SCG registration for automatic telemetry, FoD licence activation procedure, and upgrade path for capacity tier changes.
+Installing Dell Flex On Demand: Dell installs all the equipment, including the Buffer Capacity, on day one. There's no Flex On Demand software to install or upgrade.
 
-*Applies to: Dell FOD*
+*Applies to: Dell Flex On Demand (Dell Financial Services)*
 </div>
+
 ![FOD — Install & Upgrade](../../../../../assets/storage-dell-fod-operations-install-upgrade.svg)
-
----
-
-FOD billing is managed by Dell — there is no on-premises software upgrade for the FOD metering system itself. Lifecycle tasks focus on:
-
-| Step | Action |
-|---|---|
-| 1 | FOD billing is unaffected by firmware upgrades, but confirm CloudIQ telemetry resumes promptly after any maintenance that takes the array offline |
-| 2 | After adding physical burst capacity under a FOD agreement, confirm CloudIQ reflects the new total installed capacity |
-| 3 | If the array is migrated or replaced, work with Dell to transfer the FOD contract to the new system SID |
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+<!-- b1-codfod -->
+Facts on this page come from **Dell Financial Services' Flex On Demand flyer** (undated; it still uses the Dell EMC name). It's the only Dell document we have for Flex On Demand. Your contract with Dell Financial Services (DFS) is the authority for your own terms.
 
----
+## Installation
 
-## License Key Management
+According to the flyer, Dell installs **all** the technology, Committed and Buffer Capacity, on day one, along with the
+automated tools that measure usage. There's no separate Flex On Demand software to install.
 
-```bash
-# --- List all license entitlements (identifies FOD base and burst tiers) ---
-symcfg -sid <sid> list -license
+## Upgrades
 
-# Common FOD-related license feature names:
-#   PowerMax FOD Base Capacity      – Committed base TB
-#   PowerMax FOD Burst Capacity     – Burst ceiling TB
-#   VMAX3 Flex on Demand Base       – Legacy VMAX3 FOD base
-
-# --- Import an updated license file ---
-symlmf -sid <sid> import -file /tmp/new_fod_license.dat
-
-# Verify the import updated the licensed capacity
-symcfg -sid <sid> list -license
-```
-
-
-```text title="Expected output"
-Symmetrix ID: 000297123456789
-
-License Information:
-Feature Name                          Capacity    Expiration Date
-PowerMax FOD Base Capacity            50.00 TB    2025-12-31
-PowerMax FOD Burst Capacity           25.00 TB    2025-12-31
-VMAX3 Flex on Demand Base             0.00 TB     Expired
-
-License file /tmp/new_fod_license.dat imported successfully.
-Import timestamp: 2024-01-15 14:32:47 UTC
-License ID: LIC-4A9F2E8B1C7D5F3A
-
-Symmetrix ID: 000297123456789
-
-License Information:
-Feature Name                          Capacity    Expiration Date
-PowerMax FOD Base Capacity            75.00 TB    2026-12-31
-PowerMax FOD Burst Capacity           40.00 TB    2026-12-31
-VMAX3 Flex on Demand Base             0.00 TB     Expired
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `symcfg: Cannot open Symmetrix <sid>` | Verify the SID is correct and the array is reachable via `symcfg -sid <sid> list -director`. |
-    | `symlmf: License file format invalid or corrupted` | Ensure the license file is not truncated and was obtained directly from Dell EMC licensing portal. |
-    | `symlmf: Permission denied on /tmp/new_fod_license.dat` | Run the import command with appropriate privileges (sudo) or move the file to a readable location. |
----
-
-## Verify
-
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+| What | How |
+|---|---|
+| Array software | The array's own upgrade process: [PowerMax](../../powermax/index.md), [PowerStore](../../powerstore/index.md) or [PowerScale](../../powerscale/index.md) |
+| More Buffer Capacity | A commercial request; see [Procedures](procedures.md) |
+| The usage-measurement tooling | Ask Dell; check before any change that it keeps reporting |
 
 ---
 

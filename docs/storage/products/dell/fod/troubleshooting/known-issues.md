@@ -4,45 +4,34 @@ tags:
   - fod
   - dell
   - known-issues
-description: "Dell FOD (Feature on Demand) is a software feature licensing mechanism for Dell arrays. Known issues relate to license key download, ESRS activation, and..."
+description: "Dell Flex On Demand known issues: none in the sources we have; see the arrays' release notes."
 ---
 # Dell FOD — Known Issues and Error Codes
 
 <div class="kb-summary">
-Dell FOD (Feature on Demand) is a software feature licensing mechanism for Dell arrays. Known issues relate to license key download, ESRS activation, and feature enablement on array.
+No Dell Flex On Demand known issues are documented in the sources we have. Known issues for the equipment are in the arrays' release notes.
 
-*Applies to: Dell FOD for PowerStore, PowerMax, Unity*
+*Applies to: Dell Flex On Demand (Dell Financial Services)*
 </div>
+
 ![Dell FOD — Known Issues and Error Codes](../../../../../assets/storage-dell-fod-troubleshooting-known-issues.svg)
-
-
-
-
-
-```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-license_activation: "License Activation" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> license_activation: investigate
-license_activation -> resolution
-```
 
 ## Before you begin
 
-- FOD license keys are downloaded from `my.dell.com` or via ESRS.
-- Features are enabled in the array management UI (Unisphere / PowerStore Manager) after applying the license key.
-- If online activation fails, offline activation is always available via `my.dell.com` → Licensing portal.
+<!-- b1-codfod -->
+Facts on this page come from **Dell Financial Services' Flex On Demand flyer** (undated; it still uses the Dell EMC name). It's the only Dell document we have for Flex On Demand. Your contract with Dell Financial Services (DFS) is the authority for your own terms.
 
-## License Activation
+## Known Issues
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| `Invalid license key` when applying FOD | Any | License key for wrong array serial number | Verify license serial number matches array; regenerate key at `my.dell.com` | N/A |
-| ESRS activation fails: `Cannot contact licensing server` | Any | TCP 443 blocked from array to licensing.dell.com | Open firewall; use offline activation from `my.dell.com` as alternative | N/A |
-| Feature enabled in UI but not activating | Any | Array requires reboot or service restart after FOD | Follow array-specific FOD activation steps (some features require service restart) | N/A |
+| Area | Where to look |
+|---|---|
+| Flex On Demand terms | None published; ask your account manager |
+| The equipment | The array's release notes: [PowerMax](../../powermax/index.md), [PowerStore](../../powerstore/index.md) or [PowerScale](../../powerscale/index.md) |
+
+Earlier versions of this page listed Flex On Demand errors that weren't in any Dell document we could check, so
+they've been removed.
+
+---
 
 ## See also
 

@@ -2,32 +2,31 @@
 tags:
   - architecture
   - dell
-description: "Software-defined capacity licensing for Dell PowerMax and VMAX arrays. Physical drives are pre-installed at the factory but logically locked until a COD..."
+description: "Capacity on Demand architecture: no Dell document we have describes it. See the array's own pages and Flex On Demand."
 ---
 # Capacity on Demand — Architecture
 
 <div class="kb-summary">
-Software-defined capacity licensing for Dell PowerMax and VMAX arrays. Physical drives are pre-installed at the factory but logically locked until a COD license is applied — activation is instantaneous via SYMCLI or Unisphere with no truck roll required.
+Capacity on Demand architecture: no Dell document we have describes it. See the array's own pages and Flex On Demand.
 
-*Applies to: Cloud for Desktop (COD)*
+*Applies to: Dell Capacity on Demand (no checked Dell source)*
 </div>
 
-![Capacity on Demand — Architecture — Diagram](../../../../../assets/storage-dell-cod-architecture-diagram.svg)
 ![Capacity on Demand Architecture](../../../../../assets/cod-architecture-overview.svg)
 
 <div class="kb-grid kb-grid-3">
 <a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>How it works, integrations, and design standards.</span></a>
-<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>Integration with PowerMax, Unisphere, SYMCLI, and Dell License Portal.</span></a>
-<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>COD activation workflow, DR site pre-install patterns, and license management.</span></a>
+<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>What is and isn't documented about COD integrations.</span></a>
+<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Sizing from array figures, and getting terms in writing.</span></a>
 </div>
 
-## Capacity States
+## Overview
 
-| State | Description |
-|---|---|
-| Active capacity | Licensed and immediately allocatable to thin pools and storage groups |
-| COD reserved capacity | Physically installed; logically locked — visible in hardware inventory but not allocatable |
-| Activated COD | Former reserved capacity after license applied — instantly joins the active pool |
+No Dell document we have describes Capacity on Demand. Earlier versions of this page described capacity states and
+license activation that we couldn't check, so they've been removed.
 
-## COD Model
-
+```mermaid
+flowchart LR
+    A["Question about COD"] --> B["Your agreement and<br/>Dell account team"]
+    A --> C["Array capacity:<br/>the array's own pages"]
+```

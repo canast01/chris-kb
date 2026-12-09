@@ -48,7 +48,7 @@ solutions_enabler -> resolution
 ## Before you begin
 
 - PowerMax alerts appear in Unisphere for PowerMax → Alerts Dashboard.
-- Use `symcfg list -health` via Solutions Enabler to get array health status.
+- Use `symcfg list -v -sid <SID>` and `symcfg list -dir all -sid <SID>` (Solutions Enabler) to see array and director details.
 - ESRS / SRS must be active for Dell proactive support and SRDF remote replication monitoring.
 
 ## Host Connectivity

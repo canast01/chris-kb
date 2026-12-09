@@ -4,42 +4,17 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
-description: "Vendor escalation procedures, support contacts, and information requirements for Dell VPLEX support cases."
+description: "Escalating Dell VPLEX problems to Dell Support: first checks, safe data collection, collect-diagnostics on request, the case description, and what not to do."
 ---
 # Dell VPLEX — Escalation
 
 <div class="kb-summary">
-Vendor escalation procedures, support contacts, and information requirements for Dell VPLEX support cases.
+How to escalate a Dell VPLEX problem to Dell Support: what to check first, what to collect with read-only commands from Dell's GeoSynchrony 6.2 SP2 CLI guide, how to describe the problem, and what not to do during an incident.
 
 *Applies to: VPLEX*
 </div>
+
 ![Dell VPLEX — Escalation](../../../../../assets/storage-dell-vplex-troubleshooting-escalation.svg)
-
-```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-support_portal: "Support Portal" {shape: rectangle}
-opening_a_case: "Opening a Case" {shape: rectangle}
-severity_levels: "Severity Levels" {shape: rectangle}
-diagnostic_information_to_provide: "Diagnostic Information to Provide" {shape: rectangle}
-escalation_path: "Escalation Path" {shape: rectangle}
-what_dell_support_will_typically_ask: "What Dell Support Will Typically Ask" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> support_portal: investigate
-symptom -> opening_a_case: investigate
-symptom -> severity_levels: investigate
-symptom -> diagnostic_information_to_provide: investigate
-symptom -> escalation_path: investigate
-symptom -> what_dell_support_will_typically_ask: investigate
-support_portal -> resolution
-opening_a_case -> resolution
-severity_levels -> resolution
-diagnostic_information_to_provide -> resolution
-escalation_path -> resolution
-what_dell_support_will_typically_ask -> resolution
-```
 
 !!! danger "Check for secrets before you share anything with support"
     Command output, logs, screenshots and support bundles can contain **passwords, tokens, keys, customer data and details about your systems**.
@@ -54,143 +29,79 @@ what_dell_support_will_typically_ask -> resolution
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Gather first:** recent error message text, event timestamps, and affected object names
-- **Scope:** confirm whether the issue affects a single object, host, cluster, or site
-- **Escalation:** open a vendor support ticket before running any destructive step
-- **Logging:** document each command and output — required if escalation is needed
+Commands come from Dell's **VPLEX GeoSynchrony 6.2 SP2 CLI Reference Guide** (6.2.2, Rev. A00, April 2026). The rest
+is general advice: Dell's support pages and your support contract define how cases, severities and response times
+work. Nothing here was run on a real system.
 
----
+!!! danger "In a Metro, don't choose a winner on your own"
+    During an inter-cluster link outage, choosing the wrong winning cluster discards the other cluster's writes.
+    Don't run `consistency-group choose-winner`, detach anything or restart directors while you wait for Dell,
+    unless you're following the documented steps in [Procedures](../operations/procedures.md#metro-inter-cluster-link-outage)
+    with the application owners.
 
-## Support Portal
+## Pre-Escalation Self-Check
 
-Dell EMC Support: [https://www.dell.com/support](https://www.dell.com/support)
+These only show information. Run them at the `VPlexcli:/>` prompt:
 
-- Log in with a MyDell account linked to your ProSupport contract
-- Navigate to **Cases** to open a new case or view existing cases
-- Navigate to **Contracts & Warranties** to verify VPLEX support entitlement before opening a case
-- VPLEX serial numbers can be found via `vplexcli -q -e "ll /engines/engine-1-1/"` — include the serial number when opening the case
+| Check | Command | What to record |
+|---|---|---|
+| Overall health | `health-check` | Every error and warning |
+| Clusters | `cluster status` | Health state, operational status, health indications |
+| Versions | `version -a` | GeoSynchrony and component versions |
+| Configuration | `validate-system-configuration` | Any check that isn't ok |
+| Rebuilds | `rebuild status` | Active rebuilds and progress |
+| Consistency groups | `consistency-group summary` | Any suspended group |
+| WAN (Metro) | `connectivity validate-wan-com` | Port groups that aren't ok |
+| Cluster Witness (Metro) | `ll /cluster-witness` | Its state |
 
-## Opening a Case
+## Collect Diagnostics
 
-1. Confirm the VPLEX system is registered under your ProSupport contract in the Dell Support portal.
-2. Collect all diagnostic information listed in [Diagnostics](diagnostics.md) before opening the case.
-3. Go to [https://www.dell.com/support](https://www.dell.com/support) → **Contact Support** → **Create Service Request**.
-4. Select product: **Dell EMC VPLEX**.
-5. Enter the system serial number from `ll /engines/engine-1-1/`.
-6. Set severity level (see table below).
-7. In the case description, include:
-   - Clear description of the symptom and business impact
-   - When the issue started (UTC timestamp)
-   - Any changes made within the 72 hours before the issue started
-   - GeoSynchrony version: `ll /clusters/cluster-1/system-volumes/version/`
-   - Full health check output: `health-check --full`
-8. Attach the support bundle to the case immediately after creation.
-9. Record the case number and share with the on-call team.
+Run `collect-diagnostics` **only when Dell Support asks**. It writes a base file and a larger extended file to
+`/diag/collect-diagnostics-out` on the management server; Dell's guide recommends sending the base file first. Send
+files only through the secure upload in your Dell case.
 
-## Severity Levels
+## Write the Timeline
 
-| Severity | Criteria | Initial Response Target | Update Cadence |
-|---|---|---|---|
-| Severity 1 | Production I/O fully suspended; all hosts unable to access VPLEX volumes; active data loss risk | 30 minutes | Every 2 hours until resolved |
-| Severity 2 | System degraded but I/O continuing: director down, distributed device out-of-sync, Witness unreachable | 2 hours | Every 4 hours |
-| Severity 3 | Non-critical functional issue; single non-production volume affected; minor warning in health-check | Next business day | As updated |
-| Severity 4 | General question; planning request; low-impact cosmetic issue | 2 business days | As updated |
+```text
+VPLEX serial numbers (TLA) and type (Local or Metro):
+GeoSynchrony version:
+Issue first seen (time and time zone):
+Last known healthy:
+Changes in the 72 hours before:
+What hosts and applications see:
+cluster status and health-check results:
+Steps already taken (and steps deliberately NOT taken):
+Existing Dell case number, if any:
+```
 
-Response times are governed by the specific ProSupport contract tier. ProSupport Mission Critical provides faster response than standard ProSupport Plus. Verify your entitlement in the Support portal before assuming SLA times.
+## Opening the Case
 
-## Diagnostic Information to Provide
+Open the case through Dell Support for your system's serial number, following Dell's current support site and your
+contract. Choose the severity from **business impact**: for example, I/O stopped at both clusters is more severe
+than one director down with I/O continuing. For production-down problems, also phone Dell Support, using the number
+on Dell's support site or in your contract. If a case isn't moving, ask Dell to escalate it, and involve your Dell
+account team.
 
-Attach these before or immediately after case creation. Dell Support will ask for all of them; providing upfront reduces time-to-resolution.
+## Support Response Times
 
-| Item | How to Collect |
-|---|---|
-| Support bundle | `collect-support-log -f /var/log/support_bundle.tar.gz` from vplexcli |
-| GeoSynchrony version | `vplexcli -q -e "ll /clusters/cluster-1/system-volumes/version/"` |
-| Full health check output | `vplexcli -q -e "health-check --full"` |
-| Cluster health indications | `vplexcli -q -e "ll /clusters/*/health-indications/"` |
-| Distributed device health | `vplexcli -q -e "ll /distributed-storage/distributed-devices/*/health-indications/"` |
-| Director hardware health | `vplexcli -q -e "ll /engines/*/directors/*/hardware/"` |
-| Witness status | `vplexcli -q -e "ll /clusters/*/cluster-witness/"` |
-| Consistency group state | `vplexcli -q -e "ll /distributed-storage/consistency-groups/"` |
-| ICL status | `vplexcli -q -e "ll /clusters/*/communication/inter-cluster-links/"` |
-| Host path output | `powermt display dev=all` or `multipath -ll` from affected hosts |
-| VMS management log excerpt | `tail -500 /var/log/VPlex/vplexmanagement.log` from VMS |
-| Timeline of events | List: when issue was first observed; what changed in the preceding 72h |
+Response times depend on your Dell support contract and the case severity. Check your contract or ask your Dell
+account team. This page doesn't list them, because they change.
 
-## Escalation Path
+## What NOT to Do
 
-Use this path when a case is not progressing at the expected pace.
-
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
-
-### Step 1 — Case Update Request
-
-Add a detailed comment to the open case requesting escalation. Include:
-- Time elapsed since case opening
-- Current case status and last update
-- Business impact (hosts affected, applications down, revenue impact if applicable)
-- Specific technical question that is blocking resolution
-
-### Step 2 — Account Team Escalation
-
-If the case has not been responded to within the SLA window or is making insufficient progress:
-
-1. Contact your Dell account manager or Technical Account Manager (TAM) by phone and email.
-2. Provide the case number and a summary of the business impact.
-3. Request the account team engage Dell EMC Services management.
-
-### Step 3 — Mission Critical Escalation
-
-If you have a ProSupport Mission Critical contract:
-
-1. Call the Mission Critical support line (on your contract documentation) — this bypasses standard queuing and connects directly to a senior engineer.
-2. Reference the existing case number.
-3. Mission Critical provides 24/7 access to senior engineers for Severity 1 issues and can dispatch on-site support.
-
-### Step 4 — Executive Escalation
-
-For Severity 1 cases lasting beyond 4 hours without meaningful progress:
-
-1. Contact your Dell sales representative and request executive escalation.
-2. Escalation goes to Dell EMC Services management who can redirect resources directly.
-3. Document all escalation actions and timestamps in the case.
-
-## What Dell Support Will Typically Ask
-
-Prepare answers to these questions before the first support call:
-
-| Question | Where to Find the Answer |
-|---|---|
-| What is the GeoSynchrony version? | `ll /clusters/cluster-1/system-volumes/version/` |
-| What is the system serial number? | `ll /engines/engine-1-1/` |
-| When did the issue start? | VMS management log; host I/O monitoring timestamps |
-| What changed in the 72 hours before the issue? | Change management records; vplexcli log |
-| Is this VPLEX Local, Metro, or Geo? | Known from deployment documentation |
-| Is the VMS accessible? | SSH to VMS: `ssh service@<VMS_IP>` |
-| Can you collect a support bundle? | `collect-support-log -f /var/log/support_bundle.tar.gz` |
-| What is the current Witness state? | `ll /clusters/*/cluster-witness/` |
-| What is the ICL state? | `ll /clusters/*/communication/inter-cluster-links/` |
-| What is host-side path visibility? | `powermt display dev=all` or `multipath -ll` |
-
-## Contacting Dell for Parts / Hardware Replacement
-
-For director hardware replacement (physical dispatch):
-
-1. Open a support case at Severity 2 (degraded system).
-2. Confirm the defective component from `ll /engines/*/directors/*/hardware/`.
-3. Dell Support will confirm the part number and dispatch a field service engineer (FSE) or ship the part depending on your support contract (on-site vs. parts-only).
-4. Do not remove or reseat the faulted director until Dell Support confirms the correct procedure — incorrect handling may impact the surviving director's cache state.
-5. Record the replacement part serial numbers and update the hardware inventory in the CMDB after the repair.
-
----
+| Don't | Why | Instead |
+|---|---|---|
+| Choose both clusters as the winner | Both clusters write independently; one side's changes are lost | Wait for Dell, or follow the documented recovery |
+| Run resume-at-loser with applications still running there | Applications see their data change | Stop the applications first |
+| Restart directors or the management server | Hosts can lose paths, and evidence is lost | Let Dell decide |
+| Destroy, detach or unexport objects | Data loss or lost access | Freeze changes until Dell confirms |
+| Open a second case for the same incident | It splits the history | Update the existing case |
 
 ## Verify resolution
 
-- Confirm the original symptom no longer occurs
-- Check logs for any residual errors related to the issue
-- Monitor for 10–15 minutes to confirm the fix is stable
+- `health-check` shows no errors and `cluster status` shows **ok** at every cluster
+- `consistency-group summary` shows no suspended groups, and `rebuild status` shows no unexpected rebuilds
+- Hosts have all their paths back, and the application owners confirm their systems work
 
 ---
 

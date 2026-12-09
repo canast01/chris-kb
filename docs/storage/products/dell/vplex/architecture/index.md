@@ -2,46 +2,43 @@
 tags:
   - architecture
   - dell
-description: "Dell VPLEX is a storage federation and virtualisation platform that decouples physical storage from the host view, presenting virtual volumes regardless..."
+description: "Dell VPLEX architecture: Local and Metro, the storage object hierarchy, detach rules and Cluster Witness, integrations and design standards."
 ---
 # VPLEX — Architecture
 
 <div class="kb-summary">
-Dell VPLEX is a storage federation and virtualisation platform that decouples physical storage from the host view, presenting virtual volumes regardless of which back-end array holds the data. VPLEX Metro provides zero-RPO active-active stretched storage across two sites with a ≤5ms RTT ICL.
+Dell VPLEX virtualises LUNs from back-end arrays and presents them to hosts as virtual volumes. VPLEX Local works within one site; VPLEX Metro joins two clusters at synchronous distance (the CLI guide's limits give a 5 ms maximum WAN round-trip time), with an optional Cluster Witness.
 
 *Applies to: VPLEX*
 </div>
 
-![VPLEX — Architecture — Diagram](../../../../../assets/storage-dell-vplex-architecture-diagram.svg)
-
-![VPLEX — Architecture](../../../../../assets/storage-dell-vplex-architecture-mermaid-svg.svg)
-![VPLEX Architecture](../../../../../assets/vplex-architecture-overview.svg)
 
 <div class="kb-grid kb-grid-3">
   <a class="kb-card" href="how-it-works/">
     <div class="kb-card-icon">⚙️</div>
     <div class="kb-card-title">How It Works</div>
-    <div class="kb-card-desc">Storage object hierarchy, Metro write path, Witness quorum arbitration, ICL requirements, and vplexcli reference.</div>
+    <div class="kb-card-desc">Storage object hierarchy, write-through cache, detach rules and Cluster Witness, and connectivity.</div>
   </a>
   <a class="kb-card" href="integrations/">
     <div class="kb-card-icon">🔗</div>
     <div class="kb-card-title">Integrations</div>
-    <div class="kb-card-desc">VMware Metro Storage Cluster (vMSC), RecoverPoint (Geo), PowerMax and Unity back-end arrays.</div>
+    <div class="kb-card-desc">Back-end arrays, hosts and vSphere, RecoverPoint, call-home and SNMP.</div>
   </a>
   <a class="kb-card" href="design-standards/">
     <div class="kb-card-icon">📐</div>
     <div class="kb-card-title">Design Standards</div>
-    <div class="kb-card-desc">Model selection (Local / Metro / Geo), ICL bandwidth sizing, Witness placement, and storage view zoning standards.</div>
+    <div class="kb-card-desc">Naming, storage views and zoning, Metro requirements, and a go-live checklist.</div>
   </a>
 </div>
 
 ## Deployment Models
 
-| Model | Sites | Replication | RTT Limit | Active-Active | Use Case |
-|---|---|---|---|---|---|
-| VPLEX Local | 1 | Synchronous (within engine) | N/A | Yes (within site) | LUN virtualisation, data mobility |
-| VPLEX Metro | 2 | Synchronous (ICL) | ≤5ms | Yes (both sites) | Zero-RPO stretched cluster for VMware HA |
-| VPLEX Geo | 2+ | Asynchronous (RecoverPoint) | Any | No | Long-distance DR beyond Metro RTT limits |
+From Dell's GeoSynchrony 6.2 SP2 P1 release notes and CLI guide:
 
-## Topology
+| Model | What it is | Notes |
+|---|---|---|
+| VPLEX Local | One cluster at one site | Simpler management and non-disruptive data mobility across arrays |
+| VPLEX Metro | Two clusters at synchronous distance | Maximum WAN round-trip time 5 ms (CLI guide limits); optional Cluster Witness in a third failure domain |
+
+See [How It Works](how-it-works.md) for details.
 

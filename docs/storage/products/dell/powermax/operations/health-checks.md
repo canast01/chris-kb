@@ -67,7 +67,7 @@ here was run on a real array.**
 sid="REPLACE_WITH_APPROVED_ARRAY_ID"
 if [ "$sid" = "REPLACE_WITH_APPROVED_ARRAY_ID" ]; then
   echo "CHECK FAILED: set the approved array ID first"
-elif ! result=$(symcfg -sid "$sid" show); then
+elif ! result=$(symcfg list -v -sid "$sid"); then
   echo "CHECK FAILED: the query didn't work. This array's state is unknown."
 elif [ -z "$result" ]; then
   echo "CHECK FAILED: the query returned nothing. This array's state is unknown."
@@ -105,9 +105,8 @@ symsg list -sid SymmID
 symsnapvx -sid SymmID list
 ```
 
-`symstat` isn't in the three Solutions Enabler guides used for our PowerMax and SRDF reviews.
-**That doesn't mean it's not a real command.** Find it in Dell's guide for your version
-before you use it.
+The Solutions Enabler guides used for our PowerMax and SRDF reviews don't document a performance-statistics
+command. Use Unisphere for PowerMax's performance views.
 
 ## If You Find a Problem
 

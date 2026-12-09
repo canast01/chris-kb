@@ -2,72 +2,32 @@
 tags:
   - dell
   - operations
-description: "Lifecycle reference covering Entitlement Lifecycle, COD Entitlement Review Cadence, Frame Decommission — COD Implications, COD vs. Standard Capacity..."
+description: "Dell Capacity on Demand installation and upgrades: no checked Dell source; use the array's pages, Flex On Demand and your Dell agreement."
 ---
 # COD — Lifecycle
 
 <div class="kb-summary">
-Lifecycle reference covering Entitlement Lifecycle, COD Entitlement Review Cadence, Frame Decommission — COD Implications, COD vs. Standard Capacity Purchase.
+Capacity on Demand installation and upgrades: no Dell document we have describes COD, so this page points to the array's own checked pages, Flex On Demand and your Dell agreement.
 
-*Applies to: Cloud for Desktop (COD)*
+*Applies to: Dell Capacity on Demand (no checked Dell source)*
 </div>
+
 ![COD — Lifecycle](../../../../../assets/storage-dell-cod-operations-install-upgrade.svg)
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+<!-- b1-codfod -->
+We have **no Dell document** that describes Capacity on Demand, and the Solutions Enabler and Unisphere guides we checked don't mention it. Earlier versions of this section described three different things under the COD name (capacity licensing on PowerMax, an S3 object store and a desktop service); none matched a Dell document, so that content has been removed. Confirm anything about COD with your Dell account team.
 
----
+## What You Can Rely On
 
-## Entitlement Lifecycle
+Array software upgrades follow the array's own process.
 
-COD entitlements are tracked in the Dell License Management Portal and are tied to a specific PowerMax frame serial number (SID). The lifecycle of a COD entitlement follows this path:
-
-Cross-reference this output against the Dell License Management Portal to confirm the portal record matches what the array reports. Discrepancies must be resolved with Dell before the next capacity review.
-
-## COD Entitlement Review Cadence
-
-| Review | Frequency | Action |
-|---|---|---|
-| Inventory reconciliation | Every 6 months | Compare symcli license output to Dell portal and CMDB |
-| Growth trend review | Monthly | Check CloudIQ capacity forecast against COD headroom |
-| COD procurement planning | Annually (or when within 6 months of exhausting COD headroom) | Engage Dell account team for next COD increment |
-
-## Frame Decommission — COD Implications
-
-When decommissioning a PowerMax array:
-
-1. Migrate all data from the array before decommissioning
-2. Remove all storage groups and thin pools
-3. Contact the Dell account team to discuss COD entitlement disposition:
-   - If replacing with a new frame: transfer entitlements to the new SID
-   - If reducing capacity: COD licenses expire with the frame (generally not refundable)
-4. Remove the array from Unisphere and Solutions Enabler management
-5. Deregister from SCG and Dell Support portal
-6. Physical decommission or return to Dell (if on a leased/COD subscription)
-
-## COD vs. Standard Capacity Purchase
-
-Understanding when COD makes more sense than buying standard licensed capacity upfront:
-
-| Scenario | Recommended Approach |
+| Need | Where |
 |---|---|
-| Growth is predictable and sustained | Purchase standard capacity — lower unit cost |
-| Growth is uncertain or seasonal | COD — pay only when activated; avoids stranded spend |
-| DR site headroom for failover | COD — DR capacity rarely needed at full scale, but must be available instantly |
-| Cloud migration (temporary scale-up) | COD — activate for the migration period; headroom not needed after migration completes |
-| Service provider burst capacity | COD — provision tenant capacity rapidly without procurement delays |
-
----
-
-## Verify
-
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+| Capacity on the array (used, free, installed) | The array's own section, such as [PowerMax](../../powermax/index.md) |
+| A Dell pay-as-you-use model we have a document for | [Flex On Demand](../../fod/architecture/how-it-works.md) (Dell Financial Services) |
+| The terms of any capacity agreement you have | Your contract and your Dell account team |
 
 ---
 

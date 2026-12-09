@@ -6,7 +6,7 @@ description: "Storage federation and virtualization platform — active-active L
 # Dell VPLEX
 
 <div class="kb-summary">
-Storage federation and virtualization platform — active-active LUN access (VPLEX Local), synchronous metro mirroring (VPLEX Metro), and data mobility across heterogeneous arrays without host disruption.
+Storage federation and virtualization platform — non-disruptive data mobility across different arrays (VPLEX Local), and access to the same data from two clusters at synchronous distance (VPLEX Metro).
 
 *Applies to: VPLEX*
 </div>

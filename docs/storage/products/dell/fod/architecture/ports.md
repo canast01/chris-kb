@@ -6,37 +6,36 @@ tags:
   - networking
   - firewall
   - ports
-description: "Firewall port reference for Dell FOD (Feature on Demand). FOD enables software features on Dell arrays via license keys downloaded from Dell or activated..."
+description: "Dell Flex On Demand network ports: none documented for the payment model; ask Dell what the usage-measurement tooling needs."
 ---
 # Dell FOD — Ports and Network Requirements
 
 <div class="kb-summary">
-Firewall port reference for Dell FOD (Feature on Demand). FOD enables software features on Dell arrays via license keys downloaded from Dell or activated via ESRS. Port requirements are the same as call-home / ESRS.
+Network ports for Dell Flex On Demand: none of its own; the usage-measurement tooling's needs aren't in the flyer, so get them from Dell for your agreement.
 
-*Applies to: Dell FOD for PowerStore, PowerMax, Unity*
+*Applies to: Dell Flex On Demand (Dell Financial Services)*
 </div>
+
 ![Dell FOD — Ports and Network Requirements](../../../../../assets/storage-dell-fod-architecture-ports.svg)
 
-## Feature Activation (ESRS / Dell Support Portal)
+## Before you begin
 
-| Port | Protocol | Source | Destination | Purpose |
-|---|---|---|---|---|
-| 443 | TCP | Array management IP | esrs.dell.com, licensing.dell.com | FOD license key validation and download |
-| 443 | TCP | Admin workstation | my.dell.com | Admin downloads license key from Dell portal |
+<!-- b1-codfod -->
+Facts on this page come from **Dell Financial Services' Flex On Demand flyer** (undated; it still uses the Dell EMC name). It's the only Dell document we have for Flex On Demand. Your contract with Dell Financial Services (DFS) is the authority for your own terms.
 
-## Array Management UI (License Activation)
+## Ports
 
-| Port | Protocol | Source | Purpose |
-|---|---|---|---|
-| 443 | TCP | Admin workstations | Unisphere / PowerStore Manager — apply FOD license |
-| 8443 | TCP | Admin workstations | Unisphere for PowerMax — apply FOD license |
+Flex On Demand is a payment model, so it has **no ports of its own**. The flyer says usage is measured by automated
+tools installed with the equipment, but doesn't say what network access they need.
 
-## Firewall Summary
+| What | Where to find it |
+|---|---|
+| The array's own management and service ports | The array's section: [PowerMax](../../powermax/index.md), [PowerStore](../../powerstore/index.md) or [PowerScale](../../powerscale/index.md) |
+| Whatever the usage-measurement tooling needs | Ask your Dell account team, for your agreement |
 
-| From | To | Ports | Notes |
-|---|---|---|---|
-| Array mgmt IP | esrs.dell.com | 443 | License key pull from Dell |
-| Admin workstation | my.dell.com | 443 | Portal download (optional — can transfer offline) |
+Don't open ports on a guess; get the list from Dell in writing.
+
+---
 
 ## See also
 

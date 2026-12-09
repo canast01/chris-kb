@@ -2,113 +2,60 @@
 tags:
   - dell
   - operations
-description: "Backup configuration, restore procedures, and validation for Dell VPLEX."
+description: "Dell VPLEX backup and recovery: meta-volume backups, configuration records, collect-diagnostics, and checks after director, WAN or site failures, from Dell's GeoSynchrony 6.2 SP2 CLI guide."
 ---
 # Dell VPLEX — Backup & Restore
 
 <div class="kb-summary">
-Backup configuration, restore procedures, and validation for Dell VPLEX.
+What to back up on Dell VPLEX and how recovery works: meta-volume backups with configuration metadata-backup, saved records of views, groups and devices, diagnostics for Dell, and the documented checks after a director, link or site failure, from Dell's GeoSynchrony 6.2 SP2 CLI guide.
 
 *Applies to: VPLEX*
 </div>
+
 ![Dell VPLEX — Backup & Restore](../../../../../assets/storage-dell-vplex-operations-backup-restore.svg)
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+Commands come from Dell's **VPLEX GeoSynchrony 6.2 SP2 CLI Reference Guide** (6.2.2, Rev. A00, April 2026). They
+weren't run on a real system. VPLEX doesn't back up host data: the back-end arrays and your backup software do
+that. This page covers the VPLEX configuration.
 
----
+## What to Back Up
 
-## Overview
-
-VPLEX is a storage virtualisation layer; it does not store data itself — data resides on the backend arrays. VPLEX configuration backup covers the management and virtualisation layer. Data protection is the responsibility of the backend arrays and the applications using VPLEX volumes.
-
-## Configuration Backup
-
-Back up the following VPLEX configuration artefacts regularly:
-
-| Artefact | Method | Frequency |
+| Item | How (from the CLI guide) | When |
 |---|---|---|
-| VMS VM snapshot | Hypervisor snapshot or backup | Before every change and weekly |
-| VPLEX configuration export | `vplexcli` configuration export commands | Weekly and before major changes |
-| Storage view inventory | `ll /clusters/*/exports/storage-views/` export | Weekly |
-| Consistency group membership | `ll /distributed-storage/consistency-groups/` export | Weekly |
-| Distributed device mapping | `ll /distributed-storage/distributed-devices/` export | Weekly |
+| Meta-volume (the VPLEX configuration) | `configuration metadata-backup` selects the backup volumes and creates the first backup; `meta-volume backup` backs up to chosen volumes | Set up at installation; check before every change |
+| Storage views | Save the output of `export storage-view summary` and `ll /clusters/cluster-1/exports/storage-views` | Before changes, and regularly |
+| Consistency groups | Save `consistency-group summary` and `ll /clusters/cluster-1/consistency-groups` | Before changes, and regularly |
+| Distributed devices (Metro) | Save `ds summary` and `ll /distributed-storage/distributed-devices` | Before changes, and regularly |
+| Versions | Save `version -a` | Before upgrades |
 
-**VMS VM backup is critical**: VMS is a management plane VM. Its loss does not affect I/O (hosts continue to access volumes), but without a VMS backup, configuration recovery requires manual re-creation or Dell support assistance.
+Dell's guide says each meta-volume backup volume must be at least as large as the active meta-volume, currently 78 GB
+per storage volume.
 
-## Collecting a Support Bundle
+## Diagnostics for Dell Support
 
-A VPLEX support bundle captures configuration, logs, and health state for troubleshooting and support case submission:
+Run `collect-diagnostics` **only when Dell Support asks**. It writes a base file and a larger extended file to
+`/diag/collect-diagnostics-out` on the management server. Send them only through your Dell case.
 
-```bash
-# From within vplexcli
-collect-support-log -f /var/log/support_bundle.tar.gz
-
-# Copy to a jump host from VMS OS shell
-scp service@<VMS_IP>:/var/log/support_bundle.tar.gz admin@<jump_host>:/tmp/
-```
-
-
-```text title="Expected output"
-Collecting support logs from VPLEX cluster...
-Gathering system diagnostics...
-Compressing log files...
-Support bundle created successfully: /var/log/support_bundle.tar.gz
-Bundle size: 487.3 MB
-Timestamp: 2024-01-15T14:32:18Z
-
-service@192.168.1.45's password:
-support_bundle.tar.gz                                    100%  487MB   12.4MB/s   00:39
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Permission denied (publickey,password).` | Verify the service account credentials and ensure SSH key-based authentication is configured, or use `scp -o PubkeyAuthentication=no` to force password prompt. |
-    | `No such file or directory` | Confirm the support bundle was successfully created by running `ls -lh /var/log/support_bundle.tar.gz` on the VPLEX management station before attempting the SCP transfer. |
-    | `Connection refused` | Ensure the jump host SSH daemon is running and accessible on port 22, or specify an alternate port with `scp -P <port_number>`. |
 ## Recovery Scenarios
 
-**VMS loss (management plane only):**
-- Host I/O continues uninterrupted — VPLEX directors do not depend on VMS for data path
-- Restore the VMS VM from the most recent backup or snapshot
-- If no backup exists, VMS must be re-deployed and the VPLEX configuration re-imported; engage Dell support
+**Director failure:** check `ll /engines/*/directors` and `cluster status`, and open a Dell case. Director
+replacement follows Dell's procedures (SolVe Desktop).
 
-**Director failure:**
-- A single director failure within a director pair reduces redundancy but does not interrupt I/O (cache mirroring continues on the surviving director)
-- Replace the failed director hardware using the Dell VPLEX Director Replacement guide
-- Verify director health post-replacement: `ll /engines/*/directors/*/hardware/`
+**Inter-cluster link outage (Metro):** what happens depends on the detach rules and Cluster Witness. If I/O stops and
+someone must choose a winner, follow [Procedures](procedures.md#metro-inter-cluster-link-outage): the winner keeps its
+writes, and the losing cluster's changes during the outage are discarded.
 
-**Metro site failure:**
-- The Witness automatically grants quorum to the surviving cluster
-- Hosts at the surviving site continue I/O on distributed volumes
-- After the failed site recovers: reconnect the ICL, verify Witness connectivity, allow distributed devices to resync
-- Monitor resync progress: `ll /distributed-storage/distributed-devices/*/health-indications/`
-
-![Recovery Scenarios](../../../../../assets/storage-dell-vplex-operations-backup-restore-mermaid-svg.svg)
-
-## Validation
-
-After any recovery:
-
-- [ ] `health-check --full` returns no errors
-- [ ] `ll /distributed-storage/distributed-devices/*/health-indications/` — all devices `health-state: ok`
-- [ ] `ll /distributed-storage/consistency-groups/` — all CGs `operational-status: ok`
-- [ ] Host path validation: `powermt display dev=all` or `multipath -ll` shows all expected paths active
-- [ ] Application owners confirm I/O has resumed normally
-
----
+**After a site or link comes back:** the losing cluster may wait in **requires-resume-at-loser**. Stop its
+applications, then run `consistency-group resume-at-loser`, and watch `rebuild status` until the resync finishes.
 
 ## Verify
 
-- `health-check --full` returns no errors across all VPLEX components
-- `ll /distributed-storage/distributed-devices/*/health-indications/` — all devices show `health-state: ok`
-- `ll /distributed-storage/consistency-groups/` — all CGs show `operational-status: ok`
-- Host multipath check (`multipath -ll` or `powermt display dev=all`) shows all expected paths active
+- `health-check` shows no errors and `cluster status` shows **ok** at every cluster
+- `consistency-group summary` shows no suspended groups, and `rebuild status` shows no unexpected rebuilds
+- Hosts have all their paths (`multipath -ll` or your multipathing tool)
+- The application owners confirm their systems work
 
 ---
 

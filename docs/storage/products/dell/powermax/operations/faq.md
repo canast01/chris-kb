@@ -49,7 +49,7 @@ A: Check Unisphere Performance tab for the affected storage group. Review front-
 ## Backup and Recovery
 
 **Q: How often should I back up PowerMax configuration?**
-A: Weekly SYMCLI configuration export: `symconfigure -sid <sid> -f config_backup.txt list`. Also enable Unisphere scheduled config backup under System → Backup Configuration. Store off-array.
+A: Dell's Solutions Enabler 10.5 guide documents backing up the masking (access control) database to a file, for example `symaccess backup -sid <sid> -f aclx_backup -nop`. Keep the file off the array. For a full configuration backup, ask Dell what your version supports.
 
 **Q: Can I restore a single storage group's masking view without a full config restore?**
 A: Yes — recreate the masking view via Unisphere or SYMCLI using the backed-up configuration. Masking view components (storage group, host group, port group) are independent objects and can be recreated individually.

@@ -2,246 +2,110 @@
 tags:
   - dell
   - operations
-description: "Health Checks reference covering Daily Checks, Health Check, Cluster Status, Director Health, Pre-Change Checklist and 1 more sections."
+description: "Dell VPLEX health checks: a daily routine of read-only VPlexcli commands (health-check, cluster status, validate-system-configuration, rebuild status, connectivity) from Dell's GeoSynchrony 6.2 SP2 CLI guide."
 ---
 # Dell VPLEX — Health Checks
 
 <div class="kb-summary">
-Health Checks reference covering Daily Checks, Health Check, Cluster Status, Director Health, Pre-Change Checklist and 1 more sections.
+Read-only health checks for Dell VPLEX using commands from Dell's GeoSynchrony 6.2 SP2 CLI guide: health-check, cluster status, validate-system-configuration, rebuild status, back-end and WAN connectivity, and Cluster Witness.
 
 *Applies to: VPLEX*
 </div>
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
-
----
+Commands come from Dell's **VPLEX GeoSynchrony 6.2 SP2 CLI Reference Guide** (6.2.2, Rev. A00, April 2026). They
+weren't run on a real system. Run them at the `VPlexcli:/>` prompt; see [CLI Reference](cli-reference.md) for how to
+log in. Everything on this page only shows information.
 
 ## Run This Routine
 
-1. **Cluster health:** `ll /clusters/` — all clusters Healthy
-2. **Director status:** `ll /engines/*/directors/*` — all directors Healthy
-3. **Distributed device health:** `ll /clusters/*/distributed-devices/*` — check operational status
-4. **Port health:** `ll /engines/*/directors/*/ports/*` — all ports Logged-In
-5. **Consistency group health:** `ll /clusters/*/consistency-groups/*` — all CGs Healthy
-6. **Witness health (Metro):** `ll /clusters/*/witness/*` — witness Connected
-7. **Backend volume status:** `ll /clusters/*/storage-volumes/*` — check for degraded volumes
+Connect to the management server (VS2) or MMCS-A (VS6) as described in the CLI guide, start the CLI, and run these commands at the `VPlexcli:/>` prompt:
+
+```bash
+ssh service@<management-server>
+vplexcli
+```
+
+```text
+VPlexcli:/> health-check
+VPlexcli:/> cluster status
+VPlexcli:/> validate-system-configuration
+VPlexcli:/> rebuild status
+VPlexcli:/> connectivity validate-be
+VPlexcli:/> ds summary
+VPlexcli:/> consistency-group summary
+VPlexcli:/> ll /cluster-witness
+```
+
+Skip `ds summary` and the Cluster Witness check on a VPLEX Local. A blank or failed result isn't a pass: check it in
+Unisphere for VPLEX too.
 
 ## Daily Checks
 
 ![Daily Checks](../../../../../assets/storage-dell-vplex-hc-daily-checks.svg)
 
-![Daily Checks](../../../../../assets/storage-dell-vplex-operations-health-checks-mermaid-svg.svg)
-
-| Check | Command | Notes |
+| Check | Command | Healthy result |
 |---|---|---|
-| Check cluster health indications | `ll /clusters/*/health-indications/` | All health-indications should show `health-state: ok`; investigate any cluster showing a non-ok state |
-| Check distributed device health | `ll /distributed-storage/distributed-devices/*/health-indications/` | All distributed devices should show `health-state: ok` and `rebuild-allowed: true`; an `out-of-sync` device requires immediate attention |
-| Check director hardware health | `ll /engines/*/directors/*/hardware/` | All directors should show healthy component states; a faulted director reduces redundancy and must be escalated |
-| Verify Witness connectivity for Metro deployments | `ll /metro-node/*/witness/` | Witness should show `connected: true` and `reachable: true`; loss of Witness connectivity risks I/O suspension on a subsequent site failure |
-| Check consistency group state | `ll /distributed-storage/consistency-groups/` | All groups should show `operational-status: ok` |
-| Verify storage views are intact for all hosts | `ll /clusters/*/exports/storage-views/` | Confirm the expected number of storage views and initiator-to-port mappings |
-| Review any active alerts in Unisphere for VPLEX or from email/SNMP | | |
+| Overall health | `health-check` | No errors. `--full` runs every check |
+| Clusters | `cluster status` | Health state **ok**; operational status **ok** |
+| Configuration | `validate-system-configuration` | Cache mirroring, logging volume, meta-volume and back-end checks all **ok** |
+| Rebuilds | `rebuild status` | No active rebuilds you didn't expect |
+| Back-end paths | `connectivity validate-be` | No dead or unreachable storage volumes; each has 2 or more paths. `-d` gives details |
+| WAN (Metro) | `connectivity validate-wan-com` | Expected connectivity on every port group |
+| Distributed devices (Metro) | `ds summary` | No unhealthy or suspended devices |
+| Consistency groups | `consistency-group summary` | No suspended groups |
 
 ## Health Check
 
 ![Health Check](../../../../../assets/storage-dell-vplex-hc-health-check.svg)
 
-Run these checks before any VPLEX maintenance or as first-response steps when a host reports I/O issues.
+`health-check` gives a high-level view by default (`-m`). It combines `version`, `cluster status`,
+`cluster summary`, `connectivity validate-be`, `connectivity validate-wan-com`, `ds summary`,
+`export storage-view summary`, `virtual-volume summary`, `storage-volume summary` and a listing of the system
+volumes. Options from the guide run one area at a time: `--configuration`, `--back-end`, `--front-end`, `--cache`,
+`--consistency-group`, `--wan`, `--cluster_witness`, and `--limits` (configuration limits).
 
-- [ ] `ll /clusters/*/health-indications/` — all clusters show `health-state: ok`
-- [ ] `ll /distributed-storage/distributed-devices/*/health-indications/` — all distributed devices show `health-state: ok`; no devices in `out-of-sync` or `rebuilding` state
-- [ ] `ll /engines/*/directors/*/hardware/` — all directors across all engines are healthy; no director components in a faulted state
-- [ ] `ll /metro-node/*/witness/` — Witness is `connected` and `reachable` from both clusters (Metro deployments)
-- [ ] `ll /distributed-storage/consistency-groups/` — all consistency groups show `operational-status: ok`
-- [ ] `ll /clusters/*/exports/storage-views/` — storage views are present with the expected initiator and port bindings
-- [ ] `health-check --full` — system-level health check returns no warnings or errors
-- [ ] ICL (inter-cluster link) latency between Metro sites is within the expected sub-10ms threshold
-
-```bash
-# Check cluster-level health indications
-ll /clusters/*/health-indications/
-
-# Check all distributed device health states
-ll /distributed-storage/distributed-devices/*/health-indications/
-
-# Check director hardware health across all engines
-ll /engines/*/directors/*/hardware/
-
-# Check Witness connectivity (Metro deployments)
-ll /metro-node/*/witness/
-
-# Check consistency group operational status
-ll /distributed-storage/consistency-groups/
-
-# List all storage views and their initiator-to-port bindings
-ll /clusters/*/exports/storage-views/
-
-# Run a full system health check
-health-check --full
-
-# Show cluster hardware inventory
-ll /clusters/*/hardware/
-```
-
-
-```text title="Expected output"
-total 48
-drwxr-xr-x 3 root root 4096 Jan 15 10:23 cluster-1/
-drwxr-xr-x 3 root root 4096 Jan 15 10:23 cluster-2/
-
-total 156
-drwxr-xr-x 2 root root 4096 Jan 15 10:22 dev-0/
-drwxr-xr-x 2 root root 4096 Jan 15 10:22 dev-1/
-drwxr-xr-x 2 root root 4096 Jan 15 10:22 dev-2/
-drwxr-xr-x 2 root root 4096 Jan 15 10:22 dev-3/
-
-total 92
-drwxr-xr-x 4 root root 4096 Jan 15 10:21 engine-1-director-1/
-drwxr-xr-x 4 root root 4096 Jan 15 10:21 engine-2-director-1/
-
-total 28
-drwxr-xr-x 2 root root 4096 Jan 15 10:20 witness-node-a/
-drwxr-xr-x 2 root root 4096 Jan 15 10:20 witness-node-b/
-
-total 64
-drwxr-xr-x 3 root root 4096 Jan 15 10:19 cg-prod-01/
-drwxr-xr-x 3 root root 4096 Jan 15 10:19 cg-prod-02/
-drwxr-xr-x 3 root root 4096 Jan 15 10:19 cg-dr-01/
-
-total 112
-drwxr-xr-x 5 root root 4096 Jan 15 10:18 sv-esx-cluster-01/
-drwxr-xr-x 5 root root 4096 Jan 15 10:18 sv-database-tier/
-drwxr-xr-x 5 root root 4096 Jan 15 10:18 sv-backup-01/
-
-System Health Check Results:
-  Cluster Status: HEALTHY
-  Distributed Devices: 4/4 ONLINE
-  Director Hardware: 2/2 OPERATIONAL
-  Witness Connectivity: CONNECTED
-  Consistency Groups: 3/3 SYNCHRONIZED
-  Overall System Status: OPTIMAL
-
-total 204
-drwxr-xr-x 3 root root 4096 Jan 15 10:17 cluster-1/
-drwxr-xr-x 3 root root 4096 Jan 15 10:17 cluster-2/
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ls: cannot access '/clusters/*/health-indications/': No such file or directory` | Verify the VPLEX management console is running and the cluster paths are correctly mounted with `mount | grep clusters`. |
-    | `health-check: command not found` | Ensure you are logged into the VPLEX management CLI with proper credentials and the health-check utility is in your PATH. |
-    | `Permission denied` | Run the commands with appropriate VPLEX administrative privileges. |
 ## Cluster Status
 
 ![Cluster Status](../../../../../assets/storage-dell-vplex-hc-cluster-status.svg)
 
-```bash
-VPlexcli:/> ll /clusters/
-VPlexcli:/> ll /clusters/cluster-1/
-VPlexcli:/> ll /clusters/cluster-2/
-```
+Values Dell's guide gives for `cluster status`:
 
+| Field | Values that need a look |
+|---|---|
+| Health state | degraded, minor failure (for example unreachable storage volumes), major failure, critical failure, unknown |
+| Operational status | cluster departure, degraded, device out of date, expelled, suspended exports, transitioning |
+| Health indications | Explains any health state other than **ok** |
+| local-com | warning, error, fail |
 
-```text title="Expected output"
-VPlexcli:/> ll /clusters/
-    cluster-1
-    cluster-2
-
-VPlexcli:/> ll /clusters/cluster-1/
-    director-1
-    director-2
-    storage-array-1
-    storage-array-2
-
-VPlexcli:/> ll /clusters/cluster-2/
-    director-1
-    director-2
-    storage-array-3
-    storage-array-4
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: path does not exist` | Verify the cluster name is correct and the cluster is online using `ll /clusters/` first. |
-    | `Error: insufficient privileges` | Ensure your VPlexcli user account has read permissions; contact your VPLEX administrator to grant access. |
-All clusters should show `operational-status: ok`.
+**suspended exports** can mean VPLEX is waiting for you to confirm that I/O should resume, after a link failure or
+the loss of a director. Find out why before you resume anything; see [Procedures](procedures.md).
 
 ## Director Health
 
 ![Director Health](../../../../../assets/storage-dell-vplex-hc-director-health.svg)
 
-```bash
-VPlexcli:/> ll /engines/*/directors/
-VPlexcli:/> ll /engines/engine-1-1/directors/
+```text
+VPlexcli:/> ll /engines/*/directors
+VPlexcli:/> director uptime
+VPlexcli:/> version -a
 ```
 
-
-```text title="Expected output"
-/engines/engine-1-1/directors/:
-  director-1-1-a
-  director-1-1-b
-  director-1-2-a
-  director-1-2-b
-
-/engines/engine-1-2/directors/:
-  director-1-2-a
-  director-1-2-b
-  director-1-3-a
-  director-1-3-b
-
-/engines/engine-2-1/directors/:
-  director-2-1-a
-  director-2-1-b
-  director-2-2-a
-  director-2-2-b
-
-/engines/engine-1-1/directors/:
-  director-1-1-a
-  director-1-1-b
-  director-1-2-a
-  director-1-2-b
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Invalid path /engines/*/directors/` | Use the full engine name (e.g., `/engines/engine-1-1/directors/`) as wildcard expansion is not supported in VPlexcli. |
-    | `No such object: /engines/engine-1-1/directors/` | Verify the engine is online and the director objects exist by running `ll /engines/engine-1-1/` first to confirm the engine name. |
-All directors should be `operational-status: ok` and `health-state: ok`.
+Each director should be present and running, with the same software version as the others.
 
 ## Pre-Change Checklist
 
-- [ ] All directors `operational-status: ok`
-- [ ] All storage volumes `operational-status: ok`
-- [ ] Distributed devices `service-status: running`
-- [ ] No active critical alerts
-- [ ] Inter-cluster connectivity healthy
-
-## Health Summary Table
-
-| Component | Check | Expected |
-|---|---|---|
-| Cluster | `ll /clusters/` | operational-status: ok |
-| Directors | `ll /engines/*/directors/` | health-state: ok |
-| Storage volumes | `ll .../storage-volumes/` | operational-status: ok |
-| Virtual volumes | `ll .../virtual-volumes/` | operational-status: ok |
-| WAN COM | `ll .../connectivity/` | operational-status: ok |
-| Alerts | `ll /alerts/` | No critical alerts |
-
----
+- [ ] `health-check` and `cluster status` are clean, and you saved the output
+- [ ] `validate-system-configuration` reports no errors
+- [ ] `rebuild status` shows no active rebuilds
+- [ ] For a Metro: WAN connectivity and Cluster Witness are healthy
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- Every command in [Run This Routine](#run-this-routine) gives a healthy result
+- Unisphere for VPLEX shows no unexpected alerts
+- Hosts have all their paths to their VPLEX volumes
 
 ---
 

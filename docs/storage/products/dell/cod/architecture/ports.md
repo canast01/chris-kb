@@ -6,34 +6,34 @@ tags:
   - networking
   - firewall
   - ports
-description: "Firewall port reference for Dell COD (Capacity on Demand). COD is a capacity licensing model for PowerMax, not a separate software product. The relevant..."
+description: "Dell Capacity on Demand network ports: no checked Dell source; use the array's pages, Flex On Demand and your Dell agreement."
 ---
 # Dell COD — Ports and Network Requirements
 
 <div class="kb-summary">
-Firewall port reference for Dell COD (Capacity on Demand). COD is a capacity licensing model for PowerMax, not a separate software product. The relevant port is the ESRS/ConnectEMC call-home channel that validates COD entitlements.
+Capacity on Demand network ports: no Dell document we have describes COD, so this page points to the array's own checked pages, Flex On Demand and your Dell agreement.
 
-*Applies to: Dell PowerMax COD licensing*
+*Applies to: Dell Capacity on Demand (no checked Dell source)*
 </div>
+
 ![Dell COD — Ports and Network Requirements](../../../../../assets/storage-dell-cod-architecture-ports.svg)
 
-## Call-Home (ESRS) — Required for COD License Validation
+## Before you begin
 
-| Port | Protocol | Source | Destination | Purpose |
-|---|---|---|---|---|
-| 443 | TCP | PowerMax array management IP | esrs.dell.com | ESRS — COD license entitlement check and call-home |
+<!-- b1-codfod -->
+We have **no Dell document** that describes Capacity on Demand, and the Solutions Enabler and Unisphere guides we checked don't mention it. Earlier versions of this section described three different things under the COD name (capacity licensing on PowerMax, an S3 object store and a desktop service); none matched a Dell document, so that content has been removed. Confirm anything about COD with your Dell account team.
 
-## Unisphere Management
+## What You Can Rely On
 
-| Port | Protocol | Source | Purpose |
-|---|---|---|---|
-| 8443 | TCP | Admin workstations | Unisphere for PowerMax — view COD capacity status |
+No COD ports are documented. Use the array's own port list, and get anything extra from Dell in writing.
 
-## Firewall Summary
+| Need | Where |
+|---|---|
+| Capacity on the array (used, free, installed) | The array's own section, such as [PowerMax](../../powermax/index.md) |
+| A Dell pay-as-you-use model we have a document for | [Flex On Demand](../../fod/architecture/how-it-works.md) (Dell Financial Services) |
+| The terms of any capacity agreement you have | Your contract and your Dell account team |
 
-| From | To | Ports | Notes |
-|---|---|---|---|
-| PowerMax mgmt IP | esrs.dell.com | 443 | Required for COD activation and validation |
+---
 
 ## See also
 

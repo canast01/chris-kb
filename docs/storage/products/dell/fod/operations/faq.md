@@ -3,58 +3,48 @@ tags:
   - dell-fod
   - faq
   - operations
-description: "Common questions about Dell Features on Demand operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section."
+description: "Dell Flex On Demand FAQ: what it is, how payments work, adding buffer, and where the flyer is silent."
 ---
-# Dell Features on Demand — Frequently Asked Questions
+# Dell Flex On Demand — Frequently Asked Questions
 
-*Applies to: Dell EMC Storage*
+*Applies to: Dell Flex On Demand (Dell Financial Services)*
 
 <div class="kb-summary">
-Common questions about Dell Features on Demand operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Common questions about Dell Flex On Demand operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
 </div>
-![Dell Features on Demand — Frequently Asked Questions](../../../../../assets/storage-dell-fod-operations-faq.svg)
 
-## General
+![Dell Flex On Demand — Frequently Asked Questions](../../../../../assets/storage-dell-fod-operations-faq.svg)
 
-**Q: How do I check which FoD licences are active on a Dell array?**
-A: For PowerStore: PowerStore Manager → Settings → Licences. For Unity: Unisphere for Unity → System → Licences. For PowerMax: Unisphere → System → Licences. Active FoD features are listed with their entitlement status.
+## Before you begin
 
-**Q: How do I check the current Dell Features on Demand version?**
-A: `Unisphere → System → Licences → Features on Demand`
+<!-- b1-codfod -->
+Facts on this page come from **Dell Financial Services' Flex On Demand flyer** (undated; it still uses the Dell EMC name). It's the only Dell document we have for Flex On Demand. Your contract with Dell Financial Services (DFS) is the authority for your own terms.
 
-## Configuration
+### What is Flex On Demand?
 
-**Q: What features are included in the base array licence vs FoD?**
-A: Base licences include core block/file functionality. FoD unlocks advanced features: synchronous replication, data reduction, cloud tiering, and analytics. Review the Dell FoD catalogue for your specific array model.
+A Dell Financial Services payment model: you pay a fixed amount for Committed Capacity and a variable amount for the
+Buffer Capacity you use.
 
-**Q: How do I activate a new FoD feature licence?**
-A: Obtain the licence key from Dell (via Support portal or account team). Apply in the array management UI: System → Licences → Apply Key. Most features activate immediately without downtime.
+### Is the Buffer Capacity installed up front?
 
-## Operations
+Yes. The flyer says all the technology is installed and available on day one.
 
-**Q: How do I plan a FoD feature rollout across multiple arrays?**
-A: Activate on a test array first. Validate the feature works as expected. Roll out to production arrays one at a time. For replication features, activate on both source and target arrays before configuring replication.
+### How is usage measured?
 
-**Q: What is the correct procedure to request a new FoD trial licence?**
-A: Contact Dell Support or your account team. Specify the array serial number and the feature to trial. Dell provides a 90-day trial key. Permanent licensing requires a purchase order.
+By automated tools installed with the equipment, measured regularly. The flyer doesn't say how the figure is
+calculated; check your agreement.
 
-## Troubleshooting
+### What if we keep using most of the buffer?
 
-**Q: Array shows 'FoD Licence Expiring in 30 Days'. What does it mean?**
-A: A trial or term licence for a feature is expiring. If you are using the feature in production, contact Dell immediately to purchase a permanent licence. The feature will be disabled when the licence expires.
+You can have more Buffer Capacity installed. Your Committed Capacity and its payment then increase.
 
-**Q: Activating a FoD feature caused unexpected performance impact — where do I start?**
-A: Some FoD features (deduplication, compression, encryption) have CPU overhead. Review CloudIQ performance metrics. Contact Dell Support if the impact exceeds expected levels for your configuration.
+### Is there a Flex On Demand CLI?
 
-## Backup and Recovery
+No. Use the array's own tools: [PowerMax](../../powermax/index.md), [PowerStore](../../powerstore/index.md) or [PowerScale](../../powerscale/index.md).
 
-**Q: Should I back up FoD licence keys?**
-A: Yes — store all FoD licence keys in a secure credential store. Dell can reissue keys but this takes 1-2 business days. Document the array serial number and associated FoD features in your CMDB.
-
-**Q: If I rebuild an array, are FoD licences automatically re-applied?**
-A: No — you must re-apply FoD licence keys after a factory reset or rebuild. Ensure keys are stored securely and retrievable before initiating any destructive operation on the array.
+---
 
 ## See Also
 
-- [Dell Features on Demand Operations](index.md)
-- [Dell Features on Demand Troubleshooting](../../../../troubleshooting/index.md)
+- [Dell Flex On Demand Operations](index.md)
+- [Dell Flex On Demand Troubleshooting](../../../../troubleshooting/index.md)

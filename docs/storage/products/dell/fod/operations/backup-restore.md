@@ -2,43 +2,32 @@
 tags:
   - dell
   - operations
-description: "Dell FoD (Flex on Demand) backup and restore: entitlement file backup, SCG configuration export, and procedure to restore capacity licences after..."
+description: "Dell Flex On Demand backup: nothing of its own; use the array's data protection and keep agreement and usage records."
 ---
 # FOD — Backup & Restore
 
 <div class="kb-summary">
-Dell FoD (Flex on Demand) backup and restore: entitlement file backup, SCG configuration export, and procedure to restore capacity licences after replacement.
+Backup and restore for Dell Flex On Demand: there's nothing Flex On Demand-specific to back up. Protect data with the array's own features, and keep your agreement and usage records.
 
-*Applies to: Dell FOD*
+*Applies to: Dell Flex On Demand (Dell Financial Services)*
 </div>
+
 ![FOD — Backup & Restore](../../../../../assets/storage-dell-fod-operations-backup-restore.svg)
-
-> Part of the [Flex on Demand](../index.md) reference.
-
----
-
-FOD does not manage data backup directly. Key items to protect:
-
-- **FOD license files**: store downloaded license key files in a secure, backed-up location.
-- **Monthly usage reports**: export and retain monthly consumption reports from the APEX Console for billing reconciliation and dispute resolution.
-- **Contracted baseline documentation**: retain records of the contracted base and burst ceiling values, contract dates, and any baseline adjustment requests.
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+<!-- b1-codfod -->
+Facts on this page come from **Dell Financial Services' Flex On Demand flyer** (undated; it still uses the Dell EMC name). It's the only Dell document we have for Flex On Demand. Your contract with Dell Financial Services (DFS) is the authority for your own terms.
 
----
+## What to Protect
 
----
+| Item | How |
+|---|---|
+| Data on the equipment | The array's own data protection: [PowerMax](../../powermax/index.md), [PowerStore](../../powerstore/index.md) or [PowerScale](../../powerscale/index.md) |
+| The DFS agreement | Your contract records |
+| Monthly usage figures | Keep the [Health Checks](health-checks.md) results with your finance records |
 
-## Verify
-
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+Flex On Demand itself holds no configuration you could back up or restore.
 
 ---
 

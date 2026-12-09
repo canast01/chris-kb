@@ -3,7 +3,7 @@ tags:
   - dell-vplex
   - faq
   - operations
-description: "Common questions about Dell VPLEX operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section."
+description: "Dell VPLEX FAQ: versions, cache mode, Metro latency limit, non-disruptive upgrades, adding back-end storage, metadata backups and Metro link outages, from Dell's GeoSynchrony 6.2 SP2 CLI guide."
 ---
 # Dell VPLEX — Frequently Asked Questions
 
@@ -12,47 +12,63 @@ description: "Common questions about Dell VPLEX operations, configuration, and t
 <div class="kb-summary">
 Common questions about Dell VPLEX operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
 </div>
+
 ![Dell VPLEX — Frequently Asked Questions](../../../../../assets/storage-dell-vplex-operations-faq.svg)
+
+## Before you begin
+
+Answers come from Dell's **VPLEX GeoSynchrony 6.2 SP2 CLI Reference Guide** (6.2.2, Rev. A00, April 2026) unless they
+say otherwise. Check Dell's documents for your own version.
 
 ## General
 
-**Q: What VPLEX OS version is recommended?**
-A: VPLEX GeoSynchrony 6.2.x is the current recommendation. Check via Management Console: System → About VPLEX.
+**Q: How do I check the GeoSynchrony version?**
+A: At the `VPlexcli:/>` prompt, run `version -a`. `health-check` also shows the product version.
 
-**Q: How do I check the current Dell VPLEX version?**
-A: `Management Console → System → About VPLEX`
+**Q: Which version should I run?**
+A: One that Dell still supports, with current patches. Check Dell's release notes and support site. This page
+doesn't recommend a version, because that changes.
 
 ## Configuration
 
-**Q: What is the default cache mode for VPLEX volumes?**
-A: Write-back cache is the default for optimal performance. Write-through mode is available for compliance environments where data must be committed to back-end storage before acknowledgement. Configure per virtual volume.
+**Q: What cache mode do VPLEX virtual volumes use?**
+A: Dell's guide lists the cache mode as **synchronous (write-through)**.
 
-**Q: How do I enable VPLEX Metro for active-active stretched clustering?**
-A: Configure a VPLEX Metro cluster with two VPLEX clusters connected via synchronous WAN link (<10ms RTT). Create distributed devices and distributed virtual volumes. Requires VPLEX Metro licence. Zoning is required on both fabrics.
+**Q: What WAN latency does a VPLEX Metro allow?**
+A: The configuration limits in the guide's `health-check --limits` example show a maximum WAN round-trip time of
+**5 ms** for a Metro. Check `health-check --limits` on your own system.
 
 ## Operations
 
-**Q: How do I upgrade VPLEX OS without disrupting host I/O?**
-A: VPLEX NDU upgrades directors one at a time. I/O fails over to remaining directors during each director's upgrade. Use Management Console → System → Software → Upgrade. Schedule during low-activity window.
+**Q: How do I upgrade GeoSynchrony without disrupting hosts?**
+A: With a non-disruptive upgrade (NDU), following the upgrade procedure in Dell's SolVe Desktop. `ndu pre-check`
+must run **within 24 hours** before `ndu start`, and every issue it finds must be fixed first. `ndu status` shows
+progress. See [Install and Upgrade](install-upgrade.md).
 
-**Q: What is the correct procedure to add a new back-end storage volume to VPLEX?**
-A: Zone the new back-end LUN to the VPLEX initiators. Run discovery: `management-server/devices> ll` to see new storage views. Create a storage volume in VPLEX and build an extent, device, and virtual volume on top of it.
+**Q: How do I add new back-end storage?**
+A: Zone the array to the VPLEX back-end ports and present the LUNs, then run `array re-discover`, claim the storage
+volumes (`array claim` or `storage-volume claim`), and build extents, devices and virtual volumes. See
+[Procedures](procedures.md#create-a-virtual-volume).
 
 ## Troubleshooting
 
-**Q: VPLEX shows 'Director communication loss'. What does it mean?**
-A: Two VPLEX directors cannot communicate — potential split-brain risk in Metro configurations. Check inter-director network. If one director is truly offline, ensure the surviving director has quorum before allowing host writes. Contact Dell Support immediately.
+**Q: What do I check first when something looks wrong?**
+A: `health-check` and `cluster status`. The health indications explain any state that isn't **ok**. See
+[Diagnostics](../troubleshooting/diagnostics.md).
 
-**Q: VPLEX cache hit rate is low — where do I start?**
-A: Check Management Console Performance tab for cache statistics. Low hit rate indicates working set exceeds VPLEX cache. Review which virtual volumes have the most misses. Consider adding VPLEX cache expansion if available for your model.
+**Q: I/O stopped at both clusters of a Metro. What now?**
+A: The clusters have probably lost contact, and the detach rule needs someone to choose a winner. Don't guess: the
+winner keeps its writes and the other cluster's changes are discarded. Follow
+[Procedures](procedures.md#metro-inter-cluster-link-outage) with the application owners, or open a Dell case.
 
 ## Backup and Recovery
 
-**Q: How often should I back up VPLEX configuration?**
-A: Weekly: `management-server> configuration backup create`. Store off-VPLEX. Back up before any upgrade or major configuration change. VPLEX configuration backup includes all virtual volume definitions and cluster settings.
+**Q: How do I back up the VPLEX configuration?**
+A: The configuration (metadata) lives on the **meta-volume**. `configuration metadata-backup` selects the backup
+volumes and creates the first backup; the guide says each backup volume must be at least as large as the active
+meta-volume (currently 78 GB per storage volume). See [Backup and Restore](backup-restore.md).
 
-**Q: Can I recover a corrupted VPLEX distributed device without data loss?**
-A: Contact Dell Support immediately for distributed device issues — recovery requires expert guidance. For Metro configurations, ensure the surviving site has consistent data before any recovery attempt. Do not force-rebuild without Dell guidance.
+---
 
 ## See Also
 

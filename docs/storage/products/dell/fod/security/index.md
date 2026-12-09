@@ -9,7 +9,7 @@ description: "FOD — Security reference: Authentication, Access Control, Encryp
 <div class="kb-summary">
 FOD — Security reference: Authentication, Access Control, Encryption, Hardening.
 
-*Applies to: Dell FOD*
+*Applies to: Dell Flex On Demand (Dell Financial Services)*
 </div>
 
 <div class="kb-grid kb-grid-3">

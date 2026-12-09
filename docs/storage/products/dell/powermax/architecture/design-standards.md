@@ -77,7 +77,7 @@ Every new PowerMax deployment should meet the following baseline before handover
 - [ ] Array registered in CMDB with SID, model, location, and owning team
 - [ ] Solutions Enabler `netcnfg` file updated to include the array SID and IP
 - [ ] Unisphere for PowerMax configured with LDAP/AD authentication and local admin account disabled
-- [ ] All front-end director ports zoned correctly; zoning validated with `symcfg -sid <SID> show`
+- [ ] All front-end director ports zoned correctly; host logins checked with `symaccess list logins -sid <SID>`
 - [ ] Storage groups created per application with correct SLO assigned
 - [ ] Masking views created and verified — hosts can see LUNs and I/O is confirming on both paths
 - [ ] SRDF groups created, pairs established, and pair states confirmed `Synchronized` or `Consistent`

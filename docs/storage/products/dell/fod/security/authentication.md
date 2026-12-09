@@ -2,41 +2,33 @@
 tags:
   - dell
   - security
-description: "Dell FoD authentication: SCG service account management, CloudIQ SSO configuration, API token rotation, and audit trail review for capacity entitlement..."
+description: "Dell Flex On Demand authentication: nothing of its own; use the array's authentication features."
 ---
 # FOD — Authentication
 
 <div class="kb-summary">
-Dell FoD authentication: SCG service account management, CloudIQ SSO configuration, API token rotation, and audit trail review for capacity entitlement changes.
+Dell Flex On Demand has no authentication settings of its own: it's a payment model. Logins are handled by the array's own accounts and directory settings.
 
-*Applies to: Dell FOD*
+*Applies to: Dell Flex On Demand (Dell Financial Services)*
 </div>
+
 ![FOD — Authentication](../../../../../assets/storage-dell-fod-security-authentication.svg)
-
-> Part of the [Flex on Demand](../index.md) reference.
-
----
-
-FOD metering access is managed through the underlying array management interfaces (Unisphere for PowerMax, PowerStore Manager) and the Dell APEX Console. Authentication follows the same model as those platforms.
-
-- **Unisphere**: local accounts or LDAP/AD integration. Use a dedicated read-only service account for FOD capacity monitoring automation.
-- **APEX Console**: Dell account-based authentication with optional SSO/federation via Azure AD or Okta.
-- **CloudIQ API**: OAuth2 client credentials for programmatic access to metered usage data.
----
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+<!-- b1-codfod -->
+Facts on this page come from **Dell Financial Services' Flex On Demand flyer** (undated; it still uses the Dell EMC name). It's the only Dell document we have for Flex On Demand. Your contract with Dell Financial Services (DFS) is the authority for your own terms.
 
----
+## Authentication
 
-## Related Reference
+Flex On Demand is a payment model with no software or settings of its own, so there's no Flex On Demand
+authentication to configure. Logins are handled by the array's own accounts and directory settings.
 
-- [Standard LDAP Integration](../../../../../security/ldap-integration/index.md) — field reference, service account standards, TLS requirements, and connectivity testing
-- [Standard SAML Configuration](../../../../../security/saml-configuration/index.md) — SP/IdP setup, Azure AD and Okta steps, attribute mapping, and security requirements
+| What | Where |
+|---|---|
+| The array's authentication | [PowerMax](../../powermax/index.md), [PowerStore](../../powerstore/index.md) or [PowerScale](../../powerscale/index.md) |
+| The usage-measurement tooling | Ask your Dell account team what it needs and how it's secured |
+| Access to DFS billing information | Your agreement with Dell Financial Services |
 
 ---
 

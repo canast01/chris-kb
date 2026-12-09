@@ -9,7 +9,7 @@ description: "COD — Operations reference: CLI Reference, Health Checks, Proced
 <div class="kb-summary">
 COD — Operations reference: CLI Reference, Health Checks, Procedures, Install & Upgrade, and 2 more.
 
-*Applies to: Cloud for Desktop (COD)*
+*Applies to: Dell Capacity on Demand (no checked Dell source)*
 </div>
 
 <div class="kb-grid kb-grid-3">

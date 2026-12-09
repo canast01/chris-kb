@@ -7348,13 +7348,13 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
     including stop and update).
 - [x] storage/products/dell/cloudiq
   - B1 (2026-12-02, ciq1 + ciq4, 29 page edits): checked against Dell white paper "Dell AIOps: A Detailed Review" (H15691, text in .cache/cert-phase-a/ciq). Removed 16 API blocks (unverified endpoints, write calls to a read-only API), invented notification rules / test buttons / capacity thresholds, alert acknowledge in CloudIQ (alerts are acknowledged on the system only), Dismiss / Schedule with Dell buttons, wrong menu paths and roles. OPEN: `scg` commands and Secure Connect Gateway UI paths on deploy (no SCG guide locally); merge into dell-aiops is a structural decision, not done. Verified API base/token URL are on apex-storage-as-a-service cli-reference (AIOps API guide 1.1.0).
-- [ ] storage/products/dell/cod
+- [x] storage/products/dell/cod
 - [ ] storage/products/dell/data-domain
 - [x] storage/products/dell/dell-aiops
   - B1 (2026-12-02, ai1 + ai2, all 24 pages rewritten): almost all content was invented (wrong API hosts api.cloudiq.dell.com / cloudiq.apis.dell.com, write calls on a read-only API, made-up settings pages, version table 1.0-2.4, roles, recommendation priorities, confidence scores, model feedback). Rebuilt from Dell white paper H15691, the Dell AIOps Collector Security Configuration Guide, AIOps REST API guide 1.1.0 values and SCG 5.x ports already checked on apex-storage-as-a-service. Nothing run against a live tenant. OPEN: Collector ports to vCenter/switches not in the docs; data retention/location not in the docs.
 - [ ] storage/products/dell/ecs
-- [ ] storage/products/dell/fod
-- [ ] storage/products/dell/powermax
+- [x] storage/products/dell/fod
+- [x] storage/products/dell/powermax
   - Pass 1 (2026-12-02, pm1): invalid SE commands replaced (checked vs SE 10.5/10.0/10.4 guides), drives -> symdisk, set ttl, versions 10.0-10.5, EOL/9.x removed, Check 73 rules. OPEN: symstat options (46 uses) not in local guides; verify vs SE CLI reference, then tick.
 - [x] storage/products/dell/powerpath
   - Done (2026-12-02, pp1, 16 pages). Later: architecture/ports.md PPMA ports 8443/9988 unverified.
@@ -7412,7 +7412,7 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
     SLA times. Removed 27 empty or wrong diagrams; added a Check 73 rule.
     **Nothing was run on real arrays.** Follow-up: 371 empty "0 steps" procedure
     diagrams on other products; ports and Unisphere menu paths not checked.
-- [ ] storage/products/dell/vplex
+- [x] storage/products/dell/vplex
 - [ ] storage/products/netapp/insightiq
 - [x] storage/products/netapp/keystone
   - B1 (2026-11-29): read all 28 pages and edited them (3 are menu pages: labels, plus

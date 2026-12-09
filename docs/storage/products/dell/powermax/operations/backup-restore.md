@@ -177,7 +177,7 @@ symsnapvx -sid <SID> list
 symsnapvx -sid <SID> list -sg MY_PROD_SG
 
 # Verbose listing — shows generation, creation time, linked status
-symsnapvx -sid <SID> list -sg MY_PROD_SG -v
+symsnapvx -sid <SID> list -sg MY_PROD_SG -detail
 
 # Show details of a specific snapshot name
 symsnapvx -sid <SID> snap -sg MY_PROD_SG -name SNAP_20260501 show
@@ -355,8 +355,8 @@ Monitor snapshot space consumption to avoid pool exhaustion and snapshot failure
 # Show SRP (Storage Resource Pool) capacity — includes snapshot space
 symcfg -sid <SID> list -srp
 
-# Detailed thin pool consumption — snapshot tracks counted here
-symcfg -sid <SID> show -pool -thin -demand
+# Detailed SRP view
+symcfg -sid <SID> list -srp -detail
 
 # Count total snapshots across all SGs
 symsnapvx -sid <SID> list | grep -c "Name"

@@ -1,7 +1,7 @@
 ---
 tags:
   - dell
-description: "Version history and release notes for Dell VPLEX."
+description: "Dell VPLEX GeoSynchrony release and support status from the 6.2 SP2 P1 release notes: current release, end of service support and end of service life dates."
 ---
 # Dell VPLEX — Release Notes
 
@@ -13,35 +13,45 @@ Version history and release notes for Dell VPLEX.
 
 ![Release Notes](../../../../assets/vplex-release-notes.svg)
 
+## Before you begin
+
+Facts come from Dell's **VPLEX GeoSynchrony 6.2 Service Pack 2 Patch 1 Release Notes** (Rev. A00, July 2026) and
+the **VPLEX GeoSynchrony 6.2 SP2 CLI Reference Guide**. Check Dell's support site for anything newer.
+
 ## Version History
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+Source: [Dell Support — VPLEX GeoSynchrony 6.2 SP2 P1 release notes](https://www.dell.com/support)
 
-| Version | Released | Summary | Notes |
-|---------|----------|---------|-------|
-| 6.2 | 2024-Q2 | VPLEX 6.2 — cloud provider metadata sync | Not yet verified |
-| 6.1 | 2023-Q3 | VPLEX 6.1 — concurrent I/O improvements | Not yet verified |
-| 6.0 | 2022-Q4 | VPLEX 6.0 — GeoSynchrony management API v2 | Not yet verified |
-| 5.5 | 2022-Q1 | VPLEX 5.5 — metro witness enhancements | Not yet verified |
-| 5.4 | 2021-Q2 | VPLEX 5.4 — distributed cache improvements | Not yet verified |
+| Version | Status in the release notes |
+|---|---|
+| 6.2 SP2 Patch 1 (6.2.2.1.0.40) | Current release, July 2026 (release notes on [Dell Online Support](https://www.dell.com/support/home)) |
+| 6.2 SP1 | End of service support (EOSS) July 31, 2029 |
+| 6.2 Patch 7 | EOSS July 31, 2025 |
+| 6.2 Patch 5 and 6 | EOSS January 31, 2025 |
+| 6.2 Patch 4 | EOSS February 29, 2024 |
+| 6.2 Patch 3 | EOSS May 31, 2023 |
+| 6.2.0.0 | EOSS January 31, 2023 |
+| 6.1.x | EOSS August 31, 2021 |
+| 6.0.x | EOSS August 31, 2021 |
+| 5.5.x | EOSS February 28, 2021 |
+
+The release notes also say that 5.5.x, 6.0.x, 6.1.x and 6.2 P0 to P7 have reached **end of service life (EOSL)**, and
+that Dell recommends upgrading to the latest target code or latest supported version.
+
+## Other Notes from the Release Notes
+
+- The Flash-based UI reached end of support on December 31, 2020; GeoSynchrony 6.2 introduced an HTML5 UI
+- VPLEX Performance Monitor (VPM) is supported only up to GeoSynchrony 5.5.x
+- Upgrading to 6.2.2 P1 needs KBA 000225190 afterwards, and VPLEX Witness must be redeployed from the SLES 15 OVA;
+  see [Install and Upgrade](operations/install-upgrade.md)
 
 ## Key Terminology
 
-**Major Version**
-: A release containing significant new features or architectural changes; may require additional planning and testing.
+**EOSS (end of service support)**
+: The date after which Dell stops providing service support for that version.
 
-**Patch Release**
-: A targeted fix release that addresses bugs or security issues within a major/minor version.
+**EOSL (end of service life)**
+: The version is no longer serviced.
 
-**EOL (End of Life)**
-: Date after which the vendor no longer provides updates, security patches, or technical support.
-
-**Upgrade Path**
-: The supported sequence of versions a system must traverse to reach a target version (some versions cannot be skipped).
-
-## Upgrade Path
-
-Review the vendor's official upgrade documentation and compatibility matrix before beginning any version change. Validate that all dependent components (OS, drivers, integration plugins) support the target version. Perform upgrades in a staged approach: dev/test environment first, then production. Capture a snapshot or backup immediately prior to the upgrade window. After the upgrade, run post-validation health checks and confirm all services are operating normally.
+**Target code**
+: The version Dell currently recommends; check Dell's support site.
