@@ -1,82 +1,48 @@
 ---
+description: "Deploying Superna Eyeglass 2.15.1: OVF deployment, time sync, the OneFS eyeglass service account and adding clusters, from Superna's installation guide."
 tags:
   - deployment
-  - netapp
+  - dell
 search:
   boost: 1.5
 ---
+# Superna Eyeglass — Deploy
 
-```d2
-direction: right
+<div class="kb-summary">
+Deploying Superna Eyeglass Disaster Recovery Edition 2.15.1: download the installer from Superna Support, deploy the OVF in vSphere (or the VHDX in Hyper-V), turn off VM time sync, create the eyeglass service account on each PowerScale cluster, then add the clusters.
 
-plan: "Plan" {shape: oval}
-prerequisites: "Prerequisites" {shape: rectangle}
-deploy_the_eyeglass_appliance: "Deploy the Eyeglass Appliance" {shape: rectangle}
-connect_to_source_cluster: "Connect to Source Cluster" {shape: rectangle}
-connect_to_dr_cluster: "Connect to DR Cluster" {shape: rectangle}
-configure_replication_jobs: "Configure Replication Jobs" {shape: rectangle}
-configure_user_and_group_sync: "Configure User and Group Sync" {shape: rectangle}
-validate: "Validate" {shape: oval}
-
-plan -> prerequisites
-prerequisites -> deploy_the_eyeglass_appliance
-deploy_the_eyeglass_appliance -> connect_to_source_cluster
-connect_to_source_cluster -> connect_to_dr_cluster
-connect_to_dr_cluster -> configure_replication_jobs
-configure_replication_jobs -> configure_user_and_group_sync
-configure_user_and_group_sync -> validate
-```
+*Applies to: Superna Disaster Recovery Edition (Eyeglass) 2.15.1 for Dell PowerScale*
+</div>
 
 ## Before you begin
 
-- **Access:** admin credentials for the target system and any upstream dependencies (DNS, NTP, vCenter, directory services)
-- **Timing:** safe to run during a scheduled maintenance window; allow 1-2 hours for initial deployment
-- **Dependencies:** network connectivity verified; DNS resolvable; NTP configured; any licence keys available
-- **Logging:** record every IP address, hostname, and credential set assigned during this deployment
+<!-- b1-sup -->
+Facts come from Superna's documentation for **Disaster Recovery Edition 2.15.1** at [docs.superna.io](https://docs.superna.io/dellcyber/disasterrecovery/). Nothing was run on a real system. Follow Superna's [installation guide](https://docs.superna.io/dellcyber/disasterrecovery/installation_guide/)
+for exact steps and commands.
 
----
+- Size the VM: see [Design Standards](../architecture/design-standards.md)
+- Open the [required ports](../architecture/ports.md)
+- Check that your OneFS versions are supported
 
-# Superna Eyeglass — Initial Deployment
+```mermaid
+flowchart LR
+    A["Download from<br/>support.superna.net"] --> B["Deploy OVF<br/>or VHDX"] --> C["Turn off VM<br/>time sync"] --> D["Create eyeglass<br/>account on clusters"] --> E["Add clusters"] --> F["Check DR<br/>Dashboard"]
+```
 
-## Prerequisites
+## Steps
 
-PowerScale (Isilon) clusters at both sites (production and DR), vSphere for Eyeglass virtual appliance, network access between Eyeglass and both clusters (HTTPS 8080/443), Eyeglass licence, DNS entries for both cluster SmartConnect zones.
-
-## Deploy the Eyeglass Appliance
-
-Download OVA from Superna portal, deploy to vSphere, assign IP/DNS/gateway, power on, complete first-boot wizard.
-
-## Connect to Source Cluster
-
-Eyeglass Configuration → Add Cluster → enter source PowerScale management IP/FQDN → credentials (admin or service account with appropriate role) → test connectivity → save.
-
-## Connect to DR Cluster
-
-Add second cluster (DR PowerScale) → credentials → test → save.
-
-## Configure Replication Jobs
-
-Eyeglass → Configuration Replication → New Job → select source cluster → select shares/exports/quotas to replicate → select DR cluster as target → set schedule → save.
-
-## Configure User and Group Sync
-
-Eyeglass → User and Group Replication → enable → select source and target clusters → test sync.
-
-## Run First Sync
-
-Trigger manual sync for all replication jobs → verify shares/exports/quotas appear on DR cluster → verify ACLs are preserved.
-
-## Validate the Deployment
-
-Eyeglass → DR Testing → Runbook → generate DR readiness report → verify all jobs show Ready → document last sync timestamp → schedule first DR test.
-
----
+1. Download the installer from [Superna Support](https://support.superna.net) and unzip it.
+2. In vSphere, deploy the `.ovf` with its `.vmdk`. For Hyper-V use the VHDX.
+3. Turn off time synchronization between the VM and its host. Superna says this is mandatory.
+4. On each PowerScale cluster, create the `eyeglass` service account, give it the privileges in Superna's guide, and
+   add the sudoers entries with `isi_visudo`. Set the password interactively, not on the command line.
+5. Sign in to the web interface at `https://<eyeglass-address>` with Chrome and change the built-in users' passwords.
+6. Add each cluster (OneFS API port 8080).
 
 ## Verify
 
-- **Cluster health:** all nodes show online in the management UI
-- **Volume access:** mount a test LUN/NFS export from a host and confirm read/write
-- **Replication:** confirm replication partner shows last-sync within RPO window
+- `igls admin health` returns `{"success": true}`
+- Every cluster shows in the inventory, and the DR Dashboard shows readiness for each policy
 
 ---
 

@@ -1,66 +1,51 @@
 ---
+description: "How Superna Eyeglass works: configuration replication, DR readiness on the DR Dashboard, failover types and DR rehearsal, from Superna's 2.15.1 documentation."
 tags:
   - architecture
-  - netapp
-description: "How It Works reference covering Overview, Component Topology, Connectivity, Key CLI Commands, Sizing and 1 more sections."
+  - dell
 ---
 # Superna Eyeglass — How It Works
 
 <div class="kb-summary">
-How It Works reference covering Overview, Component Topology, Connectivity, Key CLI Commands, Sizing and 1 more sections.
+How Superna Eyeglass Disaster Recovery Edition works: it inventories SyncIQ policies and their configuration on each PowerScale cluster, replicates share, export and quota settings, scores DR readiness, and runs failovers by SyncIQ policy, access zone, IP pool or DFS.
 
-*Applies to: Superna Eyeglass*
+*Applies to: Superna Disaster Recovery Edition (Eyeglass) 2.15.1 for Dell PowerScale*
 </div>
-![Superna Eyeglass — How It Works](../../../../../assets/storage-netapp-superna-eyeglass-architecture-how-it-works.svg)
 
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
+## Configuration Sync
 
-participant "ONTAP Source\n(primary SVM)" as SRC
-participant "SnapMirror\nRelationship" as SM
-participant "ONTAP Target\n(DR SVM)" as TGT
-participant "Superna Eyeglass\n(DR orchestrator)" as EG
-participant "AD / DNS" as AD
-actor "Admin" as ADM
+<!-- b1-sup -->
+Facts come from Superna's documentation for **Disaster Recovery Edition 2.15.1** at [docs.superna.io](https://docs.superna.io/dellcyber/disasterrecovery/). Nothing was run on a real system.
 
-EG -> SM: Monitor replication lag
-SM --> EG: Lag + relationship state
-ADM -> EG: Initiate DR test / failover
-EG -> SM: Quiesce source SVM
-EG -> TGT: Break SnapMirror + mount volumes
-EG -> AD: Update DNS CNAME to target
-EG -> AD: Update CIFS shares + exports
-AD --> EG: DNS propagated
-EG --> ADM: Failover complete — clients reconnecting
-@enduml
+Eyeglass reads each cluster through the OneFS API with a service account. It keeps the SMB shares, NFS exports and
+quotas that SyncIQ doesn't copy in step on the target cluster, so they're ready when you fail over.
+
+```mermaid
+flowchart LR
+    I["Inventory clusters"] --> C["Sync shares,<br/>exports, quotas"] --> R["DR readiness<br/>(OK / Warning / Error)"] --> F["Failover wizard"]
 ```
 
-## Overview
+## DR Readiness
 
-Superna Eyeglass is a DR orchestration platform purpose-built for NetApp PowerScale (Isilon). It automates the share, quota, and DNS reconfiguration steps that previously required hours of manual work during a SyncIQ failover. Eyeglass continuously monitors DR readiness and scores it at 100% only when all shares, exports, quotas, and DNS zones are aligned between primary and DR clusters.
+The **DR Dashboard** shows readiness as OK, Warning or Error. Superna's overview says it checks more than 30 conditions.
+**Runbook Robot** runs a test failover every night on a non-production zone or policy set aside for it.
 
-## Component Topology
+## Failover Types
 
-!!! warning "Diagram removed: don't use old copies"
-    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
+| Type | What fails over | Notes from Superna's docs |
+|---|---|---|
+| DFS mode | Shares behind Microsoft DFS targets | No DNS, SPN or SmartConnect changes; recommended for SMB |
+| Access zone | A whole access zone | Moves SmartConnect names (DNS dual delegation) and SPNs |
+| IP pool | One pool within a zone | Finer-grained than a whole zone |
+| SyncIQ policy | One policy | No SPN handling; suited to NFS with fewer than 30 hosts |
 
-## Sizing
+Access zone, IP pool and DFS failovers also support three-site setups. **DR Rehearsal Mode** lets you test without
+disrupting production.
 
-| Environment | Eyeglass VM Size |
-|---|---|
-| < 500 shares | 4 vCPU, 8 GB RAM |
-| 500–2,000 shares | 8 vCPU, 16 GB RAM |
-| > 2,000 shares | 8 vCPU, 32 GB RAM |
+## Source
 
-## RPO Tiers
-
-| Data Tier | SyncIQ Schedule | RPO Target | Alert Threshold |
-|---|---|---|---|
-| Tier 1 (critical file services) | Continuous | < 15 minutes | > 10 minutes lag |
-| Tier 2 (departmental shares) | Every 4 hours | < 4 hours | > 3.5 hours lag |
-| Tier 3 (archival) | Daily | < 24 hours | > 20 hours lag |
+- [Superna DR overview](https://docs.superna.io/dellcyber/disasterrecovery/)
+- [Failover guide](https://docs.superna.io/dellcyber/disasterrecovery/configuration/failover_guide/)
 
 ---
 

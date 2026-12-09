@@ -1,69 +1,43 @@
 ---
+description: "Superna Eyeglass common issues: web access, AD sign-in over SMB, cluster API access, DNS delegation and MTU, from Superna's 2.15.1 documentation."
 tags:
-  - netapp
+  - dell
   - troubleshooting
 search:
   boost: 1.5
-description: "Common Superna Eyeglass issues — sync failures, DR test errors, configuration drift, and SyncIQ job problems."
+
 ---
 # Superna Eyeglass — Common Issues
 
 <div class="kb-summary">
-Common Superna Eyeglass issues — sync failures, DR test errors, configuration drift, and SyncIQ job problems.
+Common Superna Eyeglass problems and what Superna's documentation points to: web interface access, AD sign-in, cluster connection, readiness warnings and slow pages.
 
-*Applies to: Superna Eyeglass*
+*Applies to: Superna Disaster Recovery Edition (Eyeglass) 2.15.1 for Dell PowerScale*
 </div>
-![Superna Eyeglass — Common Issues](../../../../../assets/storage-netapp-superna-eyeglass-troubleshooting-common-issue.svg)
-
-Common Eyeglass issues include SyncIQ policies not being detected, low DR readiness scores, DNS cutover failures, and failover jobs that stall or complete with errors. Most issues trace back to API connectivity between Eyeglass and the PowerScale clusters, configuration drift between the primary and DR cluster, or DNS delegation misconfiguration.
-
-| Issue | Likely Cause | Resolution |
-|---|---|---|
-| SyncIQ policy not detected | Eyeglass-to-OneFS API connectivity failure | Check Eyeglass cluster credentials and OneFS API reachability; re-register cluster in Eyeglass |
-| DR readiness score low | Quota or share mismatch between clusters | Review Eyeglass sync log; re-run share/quota sync; check for manually created shares not in Eyeglass |
-| DNS cutover failure | DNS delegation not configured or DNS plugin issue | Verify DNS delegation zone configuration; check Eyeglass DNS plugin logs; test manual DNS cutover |
-| Failover stuck / not completing | API timeout, share conflict, or quota error | Review Eyeglass admin UI task log; check OneFS audit log for errors; use manual intervention steps in Eyeglass UI |
-| RPO breach alerts | SyncIQ replication lag exceeding threshold | Check SyncIQ job status on source cluster (`isi sync jobs list`); check network bandwidth between sites |
-| Eyeglass appliance unreachable | VM or network issue | Verify VM is powered on in vCenter; check management network connectivity; check Eyeglass service status via console |
-
-```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-diagnostic_flow: "Diagnostic Flow" {shape: rectangle}
-verify_resolution: "Verify resolution" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> diagnostic_flow: investigate
-symptom -> verify_resolution: investigate
-diagnostic_flow -> resolution
-verify_resolution -> resolution
-```
-
-## Diagnostic Flow
-
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
-
----
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Gather first:** recent error message text, event timestamps, and affected object names
-- **Scope:** confirm whether the issue affects a single object, host, cluster, or site
-- **Escalation:** open a vendor support ticket before running any destructive step
-- **Logging:** document each command and output — required if escalation is needed
+<!-- b1-sup -->
+Facts come from Superna's documentation for **Disaster Recovery Edition 2.15.1** at [docs.superna.io](https://docs.superna.io/dellcyber/disasterrecovery/). Nothing was run on a real system. Run `igls admin health` first.
 
----
+```mermaid
+flowchart LR
+    S["Symptom"] --> T["Table below"] --> R["igls appliance report"]
+```
 
----
+| Symptom | Check |
+|---|---|
+| Web interface won't load | Port 443 open from your network; use Chrome |
+| Pages don't update live | Websocket ports 2011 and 2012 open |
+| AD users can't sign in | The cluster's System zone has an AD provider; SMB 2 on 445 open to it; sign in as `user@domain` |
+| A cluster won't connect | OneFS API port 8080 and SSH 22 open; the `eyeglass` account's privileges and password |
+| Access zone readiness errors about DNS | Dual DNS delegation for SmartConnect names; UDP 53 to the GroupNet DNS servers |
+| Odd timeouts or slow transfers | ICMP blocked can drop the MTU to 536 bytes |
+| Time-related errors | VM time sync with the host is off, and NTP matches the clusters |
 
 ## Verify resolution
 
-- Confirm the original symptom no longer occurs
-- Check logs for any residual errors related to the issue
-- Monitor for 10–15 minutes to confirm the fix is stable
+- The symptom has gone and the DR Dashboard is OK
 
 ---
 

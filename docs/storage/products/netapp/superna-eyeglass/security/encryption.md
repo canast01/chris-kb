@@ -1,35 +1,39 @@
 ---
+description: "Superna Eyeglass encryption: HTTPS on 443, TLS 1.2 to OneFS on 8080 and SSL keys in backups, from Superna's 2.15.1 documentation."
 tags:
-  - netapp
+  - dell
   - security
-description: "Superna Eyeglass encryption — TLS configuration and data-in-transit security for Eyeglass management communications."
+
 ---
 # Superna Eyeglass — Encryption
 
 <div class="kb-summary">
-Superna Eyeglass encryption — TLS configuration and data-in-transit security for Eyeglass management communications.
+Encryption in Superna Eyeglass Disaster Recovery Edition: HTTPS for the web interface, TLS 1.2 to the OneFS API, and how SSL private keys are handled in backups.
 
-*Applies to: Superna Eyeglass*
+*Applies to: Superna Disaster Recovery Edition (Eyeglass) 2.15.1 for Dell PowerScale*
 </div>
-![Superna Eyeglass — Encryption](../../../../../assets/storage-netapp-superna-eyeglass-security-encryption.svg)
-
-The Eyeglass management console must be accessible only via HTTPS — HTTP access should be disabled or redirected. All communication between Eyeglass and the PowerScale OneFS API uses HTTPS (ports 8080/443).
-
-| Control | Detail |
-|---|---|
-| Console access | HTTPS only; HTTP access disabled or redirected |
-| API token management | Store in secrets manager; rotate on schedule and on personnel change |
-
-API tokens used by automation scripts must be stored in a secrets manager (e.g. CyberArk, HashiCorp Vault) and rotated on a defined schedule. Tokens should not be stored in plaintext in scripts or version control.
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+<!-- b1-sup -->
+Facts come from Superna's documentation for **Disaster Recovery Edition 2.15.1** at [docs.superna.io](https://docs.superna.io/dellcyber/disasterrecovery/). Nothing was run on a real system.
 
----
+```mermaid
+flowchart LR
+    B["Browser"] -->|"HTTPS 443"| E["Eyeglass"] -->|"TLS 1.2, 8080"| P["PowerScale API"]
+```
+
+## In Transit
+
+- The web interface uses HTTPS on 443; port 80 only redirects.
+- Eyeglass calls the OneFS API over TLS 1.2 on port 8080.
+
+## Keys in Backups
+
+Support Backup archives leave out SSL private keys; Restore Backup restores them. Protect backup files you copy off the
+appliance.
+
+Data encryption at rest on PowerScale is a OneFS feature, not an Eyeglass one.
 
 ---
 

@@ -1,50 +1,38 @@
 ---
+description: "Superna Eyeglass hardening: default passwords, AD roles, ports, OS patches and backups, from Superna's 2.15.1 documentation."
 tags:
-  - netapp
+  - dell
   - security
-description: "Hardening reference covering Audit Log Forwarding, Appliance Patching."
+
 ---
 # Superna Eyeglass — Hardening
 
 <div class="kb-summary">
-Hardening reference covering Audit Log Forwarding, Appliance Patching.
+Hardening steps for a Superna Eyeglass appliance drawn from Superna's documentation: change default passwords, use AD groups for roles, limit ports, keep the OS patched and keep backups off the appliance.
 
-*Applies to: Superna Eyeglass*
+*Applies to: Superna Disaster Recovery Edition (Eyeglass) 2.15.1 for Dell PowerScale*
 </div>
-![Superna Eyeglass — Hardening](../../../../../assets/storage-netapp-superna-eyeglass-security-hardening.svg)
-
-| Control | Detail |
-|---|---|
-| Audit log | All failover and configuration events logged; forward to SIEM |
-| Appliance hardening | Disable unused services; keep appliance patched to current release |
-| Service account rotation | Eyeglass service account credentials rotated every 90 days (coordinate with CyberArk policy) |
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+<!-- b1-sup -->
+Facts come from Superna's documentation for **Disaster Recovery Edition 2.15.1** at [docs.superna.io](https://docs.superna.io/dellcyber/disasterrecovery/). Nothing was run on a real system.
 
----
+```mermaid
+flowchart LR
+    A["Change default<br/>passwords"] --> B["AD groups<br/>for roles"] --> C["Limit ports"] --> D["Patch OS"] --> E["Backups off<br/>the appliance"]
+```
 
-## Audit Log Forwarding
+## Checklist
 
-All failover events are recorded in the Eyeglass audit log. Forward the audit log to a SIEM:
+1. Change the passwords of `admin`, `rwdefend` and `auditor`.
+2. Give people access through AD groups mapped to roles, not shared accounts.
+3. Allow only the [ports Superna lists](../architecture/ports.md); limit 443, 2011, 2012 and 22 to admin networks.
+4. Let the appliance reach the openSUSE mirrors (port 80) for weekly patches, or patch it another way.
+5. Give the OneFS `eyeglass` account only the privileges Superna lists.
+6. Copy backups off the appliance and protect them.
 
-1. Eyeglass Admin UI: Configuration → Syslog
-2. Enter SIEM IP, port 514 (UDP) or 6514 (TLS)
-
-Alert in SIEM on:
-- Failover initiated (any event)
-- DR readiness score < 100% for > 15 minutes
-- Eyeglass appliance unreachable
-
-## Appliance Patching
-
-- Keep the Eyeglass appliance updated to the current release — Superna releases patches that address security vulnerabilities in the appliance OS and application stack
-- Disable any unused services on the Eyeglass appliance via the Admin UI
-- Verify the appliance VM guest OS is on the Superna supported OS list (Admin UI → System Info)
+Never put passwords on command lines.
 
 ---
 

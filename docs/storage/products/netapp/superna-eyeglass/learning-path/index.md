@@ -1,94 +1,34 @@
 ---
+description: "Superna Eyeglass learning path: reading order through architecture, deployment, operations, security and troubleshooting pages."
 tags:
   - learning-path
-  - netapp
-description: "Recommended reading order for Superna Eyeglass. Follow these stages in order to build a complete mental model before working with it in production."
+  - dell
 ---
 # Superna Eyeglass — Learning Path
 
 <div class="kb-summary">
-Recommended reading order for Superna Eyeglass. Follow these stages in order to build a complete mental model before working with it in production.
+Recommended reading order for Superna Eyeglass Disaster Recovery Edition: architecture, deployment, readiness and failover operations, security and troubleshooting.
 
-*Applies to: Superna Eyeglass*
+*Applies to: Superna Disaster Recovery Edition (Eyeglass) 2.15.1 for Dell PowerScale*
 </div>
 
-```d2
-direction: right
+## Reading Order
 
-S1: "Architecture" {shape: rectangle}
-S2: "Deploy" {shape: rectangle}
-S3: "Operations" {shape: rectangle}
-S4: "Security" {shape: rectangle}
-S5: "Troubleshoot" {shape: rectangle}
-
-S1 -> S2
-S2 -> S3
-S3 -> S4
-S4 -> S5
+<!-- b1-sup -->
+```mermaid
+flowchart LR
+    A["Architecture"] --> D["Deploy"] --> O["Operations"] --> S["Security"] --> T["Troubleshoot"]
 ```
 
-## Stage 1 — Architecture
+1. [How It Works](../architecture/how-it-works.md), [Design Standards](../architecture/design-standards.md) and
+   [Ports](../architecture/ports.md). You'll need to know PowerScale SyncIQ, SmartConnect and access zones.
+2. [Deploy](../deploy/index.md) and [Install and Upgrade](../operations/install-upgrade.md).
+3. [Health Checks](../operations/health-checks.md), [Procedures](../operations/procedures.md) and
+   [Backup and Restore](../operations/backup-restore.md).
+4. [Security](../security/index.md).
+5. [Troubleshooting](../troubleshooting/index.md) and [Escalation](../troubleshooting/escalation.md).
 
-**Goal**: Understand how Eyeglass monitors CIFS audit events, detects ransomware anomalies, and provides automated lockout and recovery capabilities for NetApp storage.
-
-**Read in this order**:
-
-- [How It Works](../architecture/how-it-works/) — Eyeglass appliance architecture: audit event ingestion from ONTAP CIFS audit logs, anomaly detection engine, automated lockout via Active Directory account disable, alert pipeline
-- [Design Standards](../architecture/design-standards/) — Detection sensitivity tuning, anomaly threshold configuration, lockout scope (user vs share), recovery runbook design, multi-cluster federation sizing
-- [Integrations](../architecture/integrations/) — ONTAP CIFS audit log streaming, Active Directory for lockout actions, SIEM/syslog integration, email alerting, SNMP trap integration
-
-**Why first**: Eyeglass acts autonomously during a ransomware event — understanding the detection model and lockout scope before deployment prevents overly aggressive or under-sensitive configurations.
-
----
-
-## Stage 2 — Deployment
-
-**Goal**: Deploy the Eyeglass virtual appliance, connect ONTAP clusters, and validate audit event ingestion.
-
-**Read**:
-
-- [Deploy](../deploy/) — OVA deployment, ONTAP cluster registration with audit-capable credentials, CIFS audit policy configuration on SVMs, Active Directory service account for lockout actions, initial sensitivity calibration
-
----
-
-## Stage 3 — Operations
-
-**Goal**: Monitor audit events, review anomaly alerts, manage lockout actions, and execute recovery workflows.
-
-**Read in this order**:
-
-- [Health Checks](../operations/health-checks/) — Run the routine first on every shift; verify audit event ingestion is current, review active anomaly alerts, confirm AD lockout service account is functional
-- [CLI Reference](../operations/cli-reference/) — Eyeglass REST API for alert queries, lockout status checks, and policy configuration; ONTAP CLI commands for CIFS audit policy management
-- [Procedures](../operations/procedures/) — Responding to a ransomware alert: validate anomaly, contain (lockout), assess scope, initiate snapshot recovery; unblock a legitimate user after false positive
-- [Backup & Restore](../operations/backup-restore/) — Snapshot-based recovery workflow for ransomware-affected volumes; coordinating ONTAP snapshot restore with Eyeglass incident tracking
-- [Scripts](../operations/scripts/) — Alert suppression scripts for known maintenance windows, automated incident report generation, anomaly trend reporting
-
----
-
-## Stage 4 — Security
-
-**Goal**: Secure Eyeglass management access and ensure the lockout service account is appropriately privileged and audited.
-
-**Read**:
-
-- [Access Control](../security/access-control/) — Eyeglass admin vs read-only roles, restricting who can approve or override lockout actions, audit of manual policy changes
-- [Authentication](../security/authentication/) — Eyeglass web UI authentication (local and AD), two-factor authentication for admin accounts, ONTAP credential storage security
-- [Encryption](../security/encryption/) — HTTPS enforcement for Eyeglass management UI, encrypted ONTAP API connections, secure storage of AD service account credentials
-- [Hardening](../security/hardening/) — Restrict Eyeglass management network access, limit AD lockout account to minimum required permissions, enable audit log export to SIEM
-
----
-
-## Stage 5 — Troubleshooting
-
-**Goal**: Diagnose missed detections, false positive lockouts, and audit log ingestion failures.
-
-**Read**:
-
-- [Common Issues](../troubleshooting/common-issues/) — Audit events not being received, false positive lockout of legitimate user, anomaly threshold triggering on backup jobs, AD account disable failing due to permissions
-- [Diagnostics](../troubleshooting/diagnostics/) — Eyeglass appliance logs, ONTAP CIFS audit policy verification, AD service account permission test, anomaly engine log review
-- [Escalation](../troubleshooting/escalation/) — Superna support case process, log bundle export from Eyeglass, ONTAP audit configuration review with NetApp
-
-**Why last**: Troubleshooting missed detections or false positives requires a clear mental model of the audit event pipeline and anomaly engine thresholds — established in the Architecture and Operations stages.
+Superna doesn't publish a certification exam that we could find. Dell's PowerScale exams cover SyncIQ itself.
 
 ---
 

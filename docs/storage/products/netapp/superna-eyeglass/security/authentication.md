@@ -1,37 +1,38 @@
 ---
+description: "Superna Eyeglass authentication: local accounts, AD sign-in proxied through PowerScale over SMB 445, and 2FA, from Superna's 2.15.1 documentation."
 tags:
-  - netapp
+  - dell
   - security
-description: "Superna Eyeglass authentication — LDAP/AD integration, SSO configuration, and MFA enforcement."
+
 ---
 # Superna Eyeglass — Authentication
 
 <div class="kb-summary">
-Superna Eyeglass authentication — LDAP/AD integration, SSO configuration, and MFA enforcement.
+How users sign in to Superna Eyeglass: local appliance accounts, or Active Directory accounts checked through a PowerScale cluster over SMB, plus two-factor status with igls.
 
-*Applies to: Superna Eyeglass*
+*Applies to: Superna Disaster Recovery Edition (Eyeglass) 2.15.1 for Dell PowerScale*
 </div>
-![Superna Eyeglass — Authentication](../../../../../assets/storage-netapp-superna-eyeglass-security-authentication.svg)
-
-Eyeglass admin access is controlled through built-in roles: **admin** (full access including failover initiation) and **read-only** (dashboard and reporting access only).
-
-| Role | Access Level |
-|---|---|
-| admin | Full access including failover initiation and configuration changes |
-| read-only | Dashboard and reporting access only |
-
-Enforce least privilege — assign read-only to personnel who only require visibility into DR state without the ability to trigger failover actions.
-
-OneFS API credentials stored in Eyeglass for cluster connectivity should use dedicated service accounts with the minimum required OneFS privileges. See the [Integrations](../architecture/integrations.md) page for the required PowerScale role configuration.
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+<!-- b1-sup -->
+Facts come from Superna's documentation for **Disaster Recovery Edition 2.15.1** at [docs.superna.io](https://docs.superna.io/dellcyber/disasterrecovery/). Nothing was run on a real system.
 
----
+```mermaid
+flowchart LR
+    U["user@domain"] --> E["Eyeglass"] -->|"SMB 2, port 445"| P["PowerScale<br/>System zone"] --> A["Active Directory"]
+```
+
+## Sign-in Types
+
+- **Local** accounts on the appliance.
+- **Active Directory** through PowerScale: the cluster's System zone needs an AD provider, and SMB 2 on port 445 must be
+  open. Users sign in as `<sam account name>@<DNS domain name>`.
+
+`igls admin auth` lists the AD domains set up for sign-in. `igls auth 2fa --command status` shows two-factor status.
+
+Earlier versions of this page described LDAP and Kerberos connections from the appliance that Superna's docs don't
+mention.
 
 ---
 

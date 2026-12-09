@@ -1,61 +1,49 @@
 ---
+description: "Superna Eyeglass known limits: unsupported OneFS versions, ECS, SyncIQ policy failover limits and MTU without ICMP, from Superna's 2.15.1 documentation."
 tags:
   - troubleshooting
   - superna-eyeglass
-  - netapp
+  - dell
   - known-issues
-description: "Catalog of known Superna Eyeglass bugs, error codes, and workarounds covering SyncIQ DR orchestration, share replication, and AD integration."
+
 ---
-# Superna Eyeglass — Known Issues and Error Codes
+# Superna Eyeglass — Known Issues
 
 <div class="kb-summary">
-Catalog of known Superna Eyeglass bugs, error codes, and workarounds covering SyncIQ DR orchestration, share replication, and AD integration.
+Known limits of Superna Eyeglass Disaster Recovery Edition 2.15.1 stated in Superna's documentation, and where to find the full list of known issues.
 
-*Applies to: Superna Eyeglass 2.x / 3.x for PowerScale (OneFS)*
+*Applies to: Superna Disaster Recovery Edition (Eyeglass) 2.15.1 for Dell PowerScale*
 </div>
-![Superna Eyeglass — Known Issues and Error Codes](../../../../../assets/storage-netapp-superna-eyeglass-troubleshooting-known-issues.svg)
-
-
-
-
-
-```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-dr_orchestration: "DR Orchestration" {shape: rectangle}
-share_and_quota_replication: "Share and Quota Replication" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> dr_orchestration: investigate
-symptom -> share_and_quota_replication: investigate
-dr_orchestration -> resolution
-share_and_quota_replication -> resolution
-```
 
 ## Before you begin
 
-- Eyeglass errors appear in the web UI under `Administration → Activity → Jobs`.
-- Logs: `/var/log/superna/` on the Eyeglass appliance.
-- Most issues are API connectivity to PowerScale (port 8080) or AD (LDAP 636).
+<!-- b1-sup -->
+Facts come from Superna's documentation for **Disaster Recovery Edition 2.15.1** at [docs.superna.io](https://docs.superna.io/dellcyber/disasterrecovery/). Nothing was run on a real system. The issues earlier versions of this page listed couldn't be traced to Superna's documents and have been removed.
 
-## DR Orchestration
+```mermaid
+flowchart LR
+    L["Limit"] --> D["Superna docs"]
+    I["Other issues"] --> R["Release notes"]
+```
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| Failover job fails: `SyncIQ policy not in compliance` | Eyeglass 3.x | SyncIQ lag exceeds RPO before failover triggered | Allow SyncIQ to complete sync; retry failover; or override RPO check for emergency failover | N/A |
-| `Cannot connect to cluster` during failover | Eyeglass 3.x | DR cluster API (port 8080) unreachable at time of failover | Verify TCP 8080 from Eyeglass to DR cluster SmartConnect | N/A |
-| Share replication incomplete: `AD object not found` | Eyeglass 3.x | AD user or group referenced in share ACL does not exist on DR AD domain | Ensure AD is synced / extended to DR site before failover | N/A |
+## Limits From Superna's Docs
 
-## Share and Quota Replication
+| Limit | Details |
+|---|---|
+| OneFS 9.6.x, 9.4.x and older | Not supported by 2.15.1 |
+| Dell ECS | Not supported for DR |
+| SyncIQ policy failover | Doesn't manage SPNs; Superna suggests it for NFS with fewer than 30 hosts |
+| ICMP blocked | MTU can fall to 536 bytes |
+| Appliance restore | Backup and appliance releases must match, unless you use `--anyrelease` for a limited restore |
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| Quota replication not running on schedule | Eyeglass 3.x | Eyeglass scheduler service stopped after appliance update | Restart Eyeglass services: `service eyeglass restart` | N/A |
-| Share ACL replication fails: `LDAP authentication failed` | Eyeglass 3.x | AD LDAPS (636) certificate expired or changed | Update LDAP certificate in Eyeglass → Configuration → LDAP | N/A |
+## Full List
+
+Read the release notes for your version on [docs.superna.io](https://docs.superna.io/dellcyber/disasterrecovery/).
+
+---
 
 ## See also
 
 - [Superna Eyeglass — Common Issues](../common-issues/)
 - [Dell PowerScale — Known Issues](../../../dell/powerscale/troubleshooting/known-issues.md)
-- [NetApp ONTAP — Known Issues](../../ontap/troubleshooting/known-issues.md)
+- [Dell PowerScale — Known Issues](../../../dell/powerscale/troubleshooting/known-issues.md)

@@ -1,34 +1,37 @@
 ---
+description: "Superna Eyeglass scripts: safe use of read-only igls commands in monitoring scripts, from Superna's 2.15.1 CLI guide."
 tags:
-  - netapp
+  - dell
   - operations
-description: "Automation scripts for Superna Eyeglass — DR test operations, configuration reporting, and SyncIQ health monitoring."
+
 ---
 # Superna Eyeglass — Scripts
 
 <div class="kb-summary">
-Automation scripts for Superna Eyeglass — DR test operations, configuration reporting, and SyncIQ health monitoring.
+Scripting checks against Superna Eyeglass: wrapping the read-only igls admin commands, treating failures as unknown, and keeping passwords out of scripts.
 
-*Applies to: Superna Eyeglass*
+*Applies to: Superna Disaster Recovery Edition (Eyeglass) 2.15.1 for Dell PowerScale*
 </div>
-![Superna Eyeglass — Scripts](../../../../../assets/storage-netapp-superna-eyeglass-operations-scripts.svg)
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+<!-- b1-sup -->
+Facts come from Superna's documentation for **Disaster Recovery Edition 2.15.1** at [docs.superna.io](https://docs.superna.io/dellcyber/disasterrecovery/). Nothing was run on a real system. Earlier versions of this page used igls commands that don't exist; they've been removed.
 
----
+```mermaid
+flowchart LR
+    A["igls admin health"] --> B{"success true?"}
+    B -->|"yes"| C["OK"]
+    B -->|"no, error or timeout"| D["UNKNOWN / alert"]
+```
 
----
+## Guidance
 
-## Verify
-
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- Use only read-only commands: `igls admin health`, `igls admin version`, `igls admin schedules`.
+- `igls admin health` returns `{"success": true}` when healthy. Treat anything else, an error or a timeout as
+  UNKNOWN, not healthy.
+- Never put passwords in scripts. Run the script on the appliance as a user that can run igls.
+- Don't script failovers. Use the failover wizard with a person watching.
 
 ---
 

@@ -7469,7 +7469,7 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
     SnapMirror Cloud network path, whether changing peer encryption interrupts replication,
     what SVM replication copies, SnapCenter failover claims, ASA r2 steps, and the
     "Applies to" labels.
-- [ ] storage/products/netapp/superna-eyeglass
+- [x] storage/products/netapp/superna-eyeglass
 - [ ] storage/products/pure/evergreen
 - [ ] storage/products/pure/evergreen-one
 - [ ] storage/products/pure/flasharray

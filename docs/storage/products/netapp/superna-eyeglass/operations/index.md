@@ -1,48 +1,40 @@
 ---
+description: "Superna Eyeglass operations: DR readiness, configuration replication, appliance backups and igls status commands, from Superna's 2.15.1 documentation."
 tags:
-  - netapp
+  - dell
   - operations
-description: "Superna Eyeglass day-to-day operations — DR orchestration, configuration sync monitoring, and SyncIQ policy management."
+
 ---
 # Superna Eyeglass — Operations
 
 <div class="kb-summary">
-Superna Eyeglass day-to-day operations — DR orchestration, configuration sync monitoring, and SyncIQ policy management.
+Running Superna Eyeglass Disaster Recovery Edition day to day: watching DR readiness, keeping configuration replication running, backing up the appliance, and the read-only igls commands for checking it.
 
-*Applies to: Superna Eyeglass*
+*Applies to: Superna Disaster Recovery Edition (Eyeglass) 2.15.1 for Dell PowerScale*
 </div>
 
-<div class="kb-grid kb-grid-3">
+## Before you begin
 
-<a class="kb-card" href="cli-reference/">
-  <strong>CLI Reference</strong>
-  <span>igls CLI, REST API, failover, failback, sync status, and OneFS SyncIQ commands.</span>
-</a>
+<!-- b1-sup -->
+Facts come from Superna's documentation for **Disaster Recovery Edition 2.15.1** at [docs.superna.io](https://docs.superna.io/dellcyber/disasterrecovery/). Nothing was run on a real system. Sign in to the web interface with Chrome, or over SSH for igls commands.
 
-<a class="kb-card" href="health-checks/">
-  <strong>Health Checks</strong>
-  <span>Daily and weekly checklists, appliance health, SyncIQ status, and DR validation.</span>
-</a>
+```mermaid
+flowchart LR
+    A["Appliance healthy"] --> B["DR Dashboard<br/>all OK"] --> C["Replication jobs<br/>running"] --> D["Backups kept"]
+```
 
-<a class="kb-card" href="procedures/">
-  <strong>Procedures</strong>
-  <span>Failover, failback, DNS cutover, and day-to-day operational procedures.</span>
-</a>
+## Daily
 
-<a class="kb-card" href="install-upgrade/">
-  <strong>Install & Upgrade</strong>
-  <span>Version compatibility, upgrade process, OneFS impact, EOL tracking, and licensing.</span>
-</a>
+1. `igls admin health` returns `{"success": true}`.
+2. The DR Dashboard shows OK for each policy or zone you protect. Fix Warnings and Errors before you need to fail over.
+3. Replication job schedules are enabled: `igls admin schedules`.
+4. If you use Runbook Robot, last night's test failover passed.
 
-<a class="kb-card" href="backup-restore/">
-  <strong>Backup & Restore</strong>
-  <span>Appliance configuration backup and restore procedures.</span>
-</a>
+## Weekly
 
-<a class="kb-card" href="scripts/">
-  <strong>Scripts</strong>
-  <span>Automation scripts for health checks, RPO reporting, and failover validation.</span>
-</a>
+- A daily backup exists in `/opt/superna/var/backup` (Eyeglass keeps 7 days). Copy one off the appliance.
 
-  <a class="kb-card" href="faq/"><strong>FAQ</strong><span>Frequently asked questions, common issues, and quick answers for day-to-day operations.</span></a>
-</div>
+## Pages
+
+- [Health Checks](health-checks.md), [Procedures](procedures.md), [Backup and Restore](backup-restore.md)
+- [Install and Upgrade](install-upgrade.md), [CLI Reference](cli-reference.md), [Scripts](scripts.md), [FAQ](faq.md)

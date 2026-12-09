@@ -1,30 +1,31 @@
 ---
+description: "Superna Eyeglass architecture: the appliance, its connections to PowerScale, and where to read about failover types, ports and sizing."
 tags:
   - architecture
-  - netapp
-description: "Superna Eyeglass DR orchestration for NetApp PowerScale — automates SyncIQ failover, SMB/NFS share reconfiguration, quota migration, and DNS cutover in..."
+  - dell
 ---
 # Superna Eyeglass — Architecture
 
 <div class="kb-summary">
-Superna Eyeglass DR orchestration for NetApp PowerScale — automates SyncIQ failover, SMB/NFS share reconfiguration, quota migration, and DNS cutover in 5–15 minutes.
+The Superna Eyeglass appliance is a virtual machine that talks to each Dell PowerScale cluster over the OneFS API (port 8080) and SSH, tracks SyncIQ policies and their shares, exports and quotas, reports DR readiness and runs failovers.
 
-*Applies to: Superna Eyeglass*
+*Applies to: Superna Disaster Recovery Edition (Eyeglass) 2.15.1 for Dell PowerScale*
 </div>
 
-![Superna Eyeglass — Architecture — Diagram](../../../../../assets/storage-netapp-superna-eyeglass-architecture-diagram.svg)
-![Superna Eyeglass Architecture](../../../../../assets/superna-eyeglass-architecture-overview.svg)
+## Overview
 
-<div class="kb-grid kb-grid-3">
-<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>Failover execution flow, DR readiness scoring, CLI commands, sizing, and RPO tiers.</span></a>
-<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>PowerScale SyncIQ, Active Directory DNS, and SNMP/email alerting.</span></a>
-<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Policy naming, RPO tier assignments, readiness thresholds, and test schedule.</span></a>
-</div>
+<!-- b1-sup -->
+Facts come from Superna's documentation for **Disaster Recovery Edition 2.15.1** at [docs.superna.io](https://docs.superna.io/dellcyber/disasterrecovery/). Nothing was run on a real system.
 
-| Component | Role | Location |
-|---|---|---|
-| Eyeglass Primary Appliance | Monitors SyncIQ; syncs share/quota config; DR orchestration control | Primary site |
-| Eyeglass DR Appliance | Standby node; activates when primary site unavailable | DR site |
-| PowerScale SyncIQ | Underlying data replication engine | Both sites |
-| DNS Integration | Automated SmartConnect zone cutover during failover | Primary / DR DNS |
+```mermaid
+flowchart LR
+    E["Eyeglass appliance<br/>(VM)"] -->|"OneFS API 8080, SSH 22"| A["PowerScale<br/>source cluster"]
+    E -->|"OneFS API 8080, SSH 22"| B["PowerScale<br/>target cluster"]
+    A -->|"SyncIQ"| B
+    U["Admins (browser 443)"] --> E
+```
 
+- [How It Works](how-it-works.md): readiness, failover types and the failover wizard
+- [Ports](ports.md): Superna's firewall table
+- [Design Standards](design-standards.md): appliance sizing and failover planning
+- [Integrations](integrations.md): PowerScale, Active Directory, DNS, email and phone-home

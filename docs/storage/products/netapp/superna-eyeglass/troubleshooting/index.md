@@ -1,35 +1,35 @@
 ---
+description: "Superna Eyeglass troubleshooting: appliance health, the appliance report, readiness errors and support logs, from Superna's 2.15.1 documentation."
 tags:
-  - netapp
+  - dell
   - troubleshooting
 search:
   boost: 1.5
-description: "Diagnosing Superna Eyeglass replication failures, configuration sync errors, DR orchestration issues, and Eyeglass connectivity."
+
 ---
 # Superna Eyeglass — Troubleshooting
 
 <div class="kb-summary">
-Diagnosing Superna Eyeglass replication failures, configuration sync errors, DR orchestration issues, and Eyeglass connectivity.
+Troubleshooting Superna Eyeglass Disaster Recovery Edition: checking the appliance, reading the appliance report, fixing DR readiness warnings, and sending support logs to Superna.
 
-*Applies to: Superna Eyeglass*
+*Applies to: Superna Disaster Recovery Edition (Eyeglass) 2.15.1 for Dell PowerScale*
 </div>
 
-<div class="kb-grid kb-grid-3">
+## Before you begin
 
-<a class="kb-card" href="common-issues/">
-  <strong>Common Issues</strong>
-  <span>SyncIQ detection failures, readiness score drops, DNS cutover errors, and failover stalls.</span>
-</a>
+<!-- b1-sup -->
+Facts come from Superna's documentation for **Disaster Recovery Edition 2.15.1** at [docs.superna.io](https://docs.superna.io/dellcyber/disasterrecovery/). Nothing was run on a real system. Make a Support Backup before changing anything.
 
-<a class="kb-card" href="diagnostics/">
-  <strong>Diagnostics</strong>
-  <span>Diagnostic commands, log locations, and API connectivity checks.</span>
-</a>
+```mermaid
+flowchart LR
+    S["Symptom"] --> H["igls admin health"] --> R["igls appliance report"] --> D["DR Dashboard detail"] --> E["Superna Support"]
+```
 
-<a class="kb-card" href="escalation/">
-  <strong>Escalation</strong>
-  <span>Support bundle collection, SR requirements, severity levels, and vendor escalation path.</span>
-</a>
+- [Common Issues](common-issues.md)
+- [Diagnostics](diagnostics.md)
+- [Known Issues](known-issues.md)
+- [Escalation](escalation.md)
 
-</div>
+## Verify resolution
 
+- Health returns success and the DR Dashboard is OK again

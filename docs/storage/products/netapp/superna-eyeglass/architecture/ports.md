@@ -1,128 +1,59 @@
 ---
+description: "Superna Eyeglass ports: web interface 443, OneFS API 8080, SSH 22, SMB 445, websockets 2011/2012, DNS, NTP, SMTP and phone-home, from Superna's installation guide."
 tags:
   - superna-eyeglass
-  - netapp
+  - dell
   - networking
   - firewall
   - ports
   - DR
-description: "Firewall port reference for Superna Eyeglass (PowerScale / Isilon DR orchestration and file auditing). Eyeglass runs as a virtual appliance and connects..."
+
 ---
-# Superna Eyeglass — Ports and Network Requirements
+# Superna Eyeglass — Ports
 
 <div class="kb-summary">
-Firewall port reference for Superna Eyeglass (PowerScale / Isilon DR orchestration and file auditing). Eyeglass runs as a virtual appliance and connects to PowerScale clusters and AD to manage SyncIQ failover and quota/share replication.
+The network ports Superna Eyeglass Disaster Recovery Edition needs, from Superna's installation guide: 443 for the web interface, 8080 and 22 to PowerScale, 445 for AD sign-in, websockets on 2011 and 2012, and DNS, NTP, SMTP and phone-home.
 
-*Applies to: Superna Eyeglass 2.x / 3.x for PowerScale (OneFS)*
+*Applies to: Superna Disaster Recovery Edition (Eyeglass) 2.15.1 for Dell PowerScale*
 </div>
-![Superna Eyeglass — Ports and Network Requirements](../../../../../assets/storage-netapp-superna-eyeglass-architecture-ports.svg)
 
-## Network Zones
+## Firewall Table
 
-```
-┌───────────────────────────────────────────────────────────────────────────────────────────────────────┐
-│  Admin Browsers  │──8081──▶┌─────────────────────────────────┐
-└──────────────────┘         │  Superna Eyeglass Appliance     │
-                             │  (Linux VM)                     │
-                             └────┬──────────────┬────────────┘
-                                  │              │
-                              443/8080         636/389
-                                  │              │
-                     ┌────────────▼──────┐  ┌───▼──────────────┐
-                     │  PowerScale       │  │  Active Directory │
-                     │  Clusters         │  │  (LDAP / Kerberos)│
-                     │  (Primary + DR)   │  └──────────────────┘
-                     └───────────────────┘
+<!-- b1-sup -->
+Facts come from Superna's documentation for **Disaster Recovery Edition 2.15.1** at [docs.superna.io](https://docs.superna.io/dellcyber/disasterrecovery/). Nothing was run on a real system.
+
+```mermaid
+flowchart LR
+    B["Admin browser"] -->|"443 (80 redirects), 2011, 2012, 22"| E["Eyeglass"]
+    E -->|"8080 API, 22 SSH, 445 SMB"| P["PowerScale"]
+    E -->|"53, 123, 25, 80, 443"| O["DNS, NTP, mail,<br/>patches, phone-home"]
 ```
 
-## Inbound — Admin to Eyeglass
+| Port | From → to | Purpose |
+|---|---|---|
+| TCP 443 | Browser → Eyeglass | Web interface (port 80 only redirects to 443) |
+| TCP 2011, 2012 | Browser → Eyeglass | Websockets for live updates |
+| TCP 22 | Admin → Eyeglass | SSH |
+| TCP 8080 (TLS 1.2) | Eyeglass → PowerScale | OneFS REST API, with the service account |
+| TCP 22 | Eyeglass → PowerScale | OneFS CLI over SSH |
+| TCP 445 | Eyeglass → PowerScale | SMB, for AD sign-in through the cluster |
+| UDP 53 | Eyeglass → DNS servers | Name resolution, and checking dual DNS delegation |
+| UDP 123 | Eyeglass → NTP | Time (use the clusters' NTP source) |
+| TCP 25 | Eyeglass → mail server | Alarm email |
+| TCP 80 | Eyeglass → openSUSE mirrors | Weekly OS patches |
+| TCP 443 | Eyeglass → internet | Phone-home and log upload |
 
-| Port | Protocol | Source | Purpose |
-|---|---|---|---|
-| 8081 | TCP | Admin browsers | Eyeglass web UI (HTTPS) |
-| 22 | TCP | Jump hosts | SSH — Eyeglass appliance OS access |
+Allow ICMP too: without it, Superna notes the MTU can fall to 536 bytes. Earlier versions of this page put the web
+interface on 8081 and listed LDAP and Kerberos ports that aren't in Superna's table.
 
-## Eyeglass to PowerScale (Outbound)
+## Source
 
-| Port | Protocol | Source | Destination | Purpose |
-|---|---|---|---|---|
-| 8080 | TCP | Eyeglass appliance | PowerScale SmartConnect / mgmt IP | OneFS Platform API — cluster monitoring, SyncIQ policy management, quota/share config |
-| 443 | TCP | Eyeglass appliance | PowerScale mgmt IP | Newer OneFS — HTTPS platform API |
-| 22 | TCP | Eyeglass appliance | PowerScale mgmt IP | SSH — configuration push and automation |
+[Superna installation guide](https://docs.superna.io/dellcyber/disasterrecovery/installation_guide/)
 
-## Eyeglass to Active Directory (Outbound)
+---
 
-| Port | Protocol | Source | Destination | Purpose |
-|---|---|---|---|---|
-| 636 | TCP | Eyeglass appliance | AD domain controllers | LDAP/S — user and group sync (share permissions, quota owners) |
-| 389 | TCP | Eyeglass appliance | AD domain controllers | LDAP — fallback if LDAPS not available |
-| 88 | TCP/UDP | Eyeglass appliance | AD domain controllers | Kerberos — authentication |
-
-## Eyeglass to NFS (File Auditing — Optional)
-
-| Port | Protocol | Source | Destination | Purpose |
-|---|---|---|---|---|
-| 2049 | TCP | Eyeglass appliance | PowerScale NFS data IP | NFS — file access for audit scanning |
-| 111 | TCP/UDP | Eyeglass appliance | PowerScale NFS data IP | Portmapper / rpcbind for NFS mount |
-
-## Firewall Zone Summary
-
-| From | To | Ports | Notes |
-|---|---|---|---|
-| Admin browsers | Eyeglass appliance | 8081 | Web UI |
-| Eyeglass appliance | PowerScale mgmt | 8080 or 443, 22 | API + SSH — required for DR orchestration |
-| Eyeglass appliance | Active Directory | 636, 389, 88 | LDAP/Kerberos |
-| Eyeglass appliance | PowerScale NFS | 2049, 111 | File auditing only |
-
-## Verify
-
-```bash
-# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
-# From Eyeglass appliance — test PowerScale API
-curl -s -o /dev/null -w "%{http_code}" https://<powerscale-mgmt>:8080/platform/latest/
-
-# From Eyeglass appliance — test AD LDAPS
-ldapsearch -H ldaps://<ad-dc>:636 -x -b "dc=domain,dc=com" "(cn=*)" cn
-
-# From Eyeglass appliance — test SSH to PowerScale
-ssh admin@<powerscale-mgmt> "isi version"
-
-# From admin workstation — test Eyeglass UI
-curl -s -o /dev/null -w "%{http_code}" https://<eyeglass-ip>:8081/
-```
-
-
-```text title="Expected output"
-200
-# extended LDIF
-#
-# LDAPv3
-# base <dc=domain,dc=com> with scope subtlevel
-# filter: (cn=*)
-# requesting: cn
-#
-
-dn: cn=Administrator,cn=Users,dc=domain,dc=com
-cn: Administrator
-
-dn: cn=Guest,cn=Users,dc=domain,dc=com
-cn: Guest
-
-dn: cn=Eyeglass-Service,ou=ServiceAccounts,dc=domain,dc=com
-cn: Eyeglass-Service
-
-OneFS 9.4.0.0 (Build 9.4.0.0_1234567890)
-200
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `ldapsearch: error (49) Invalid Credentials` | Verify AD service account credentials and ensure the bind DN format matches your domain structure (e.g., `cn=Eyeglass-Service,ou=ServiceAccounts,dc=domain,dc=com`). |
-    | `ssh: connect to host <powerscale-mgmt> port 22: Connection refused` | Confirm SSH is enabled on PowerScale cluster and the management IP is reachable; check firewall rules allowing port 22 from Eyeglass appliance. |
 ## See also
 
 - [Superna Eyeglass — Architecture](../how-it-works/)
 - [Dell PowerScale — Ports](../../../dell/powerscale/architecture/ports.md)
-- [NetApp ONTAP — Ports](../../ontap/architecture/ports.md)
+- [Dell PowerScale — Ports](../../../dell/powerscale/architecture/ports.md)

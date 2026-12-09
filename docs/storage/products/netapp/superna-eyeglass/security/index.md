@@ -1,38 +1,31 @@
 ---
+description: "Superna Eyeglass security overview: users and roles, AD sign-in, the eyeglass service account, 2FA and network access, from Superna's 2.15.1 documentation."
 tags:
-  - netapp
+  - dell
   - security
-description: "Superna Eyeglass hardening — RBAC, TLS enforcement, audit logging, and management interface access controls."
+
 ---
 # Superna Eyeglass — Security
 
 <div class="kb-summary">
-Superna Eyeglass hardening — RBAC, TLS enforcement, audit logging, and management interface access controls.
+Security for Superna Eyeglass Disaster Recovery Edition: the built-in users and roles, Active Directory sign-in through PowerScale, the OneFS service account, two-factor sign-in, and limiting network access.
 
-*Applies to: Superna Eyeglass*
+*Applies to: Superna Disaster Recovery Edition (Eyeglass) 2.15.1 for Dell PowerScale*
 </div>
 
-<div class="kb-grid kb-grid-3">
+## Before you begin
 
-<a class="kb-card" href="authentication/">
-  <strong>Authentication</strong>
-  <span>Built-in roles, least privilege, and service account requirements.</span>
-</a>
+<!-- b1-sup -->
+Facts come from Superna's documentation for **Disaster Recovery Edition 2.15.1** at [docs.superna.io](https://docs.superna.io/dellcyber/disasterrecovery/). Nothing was run on a real system.
 
-<a class="kb-card" href="access-control/">
-  <strong>Access Control</strong>
-  <span>Network restrictions, RBAC, audit log, and SIEM integration.</span>
-</a>
+```mermaid
+flowchart LR
+    U["Users"] --> A["Authentication<br/>(local or AD)"] --> R["Roles"] --> E["Eyeglass"] -->|"eyeglass account"| P["PowerScale"]
+```
 
-<a class="kb-card" href="encryption/">
-  <strong>Encryption</strong>
-  <span>HTTPS enforcement and API token management.</span>
-</a>
+## Overview
 
-<a class="kb-card" href="hardening/">
-  <strong>Hardening</strong>
-  <span>Audit log forwarding, appliance patching, and service account rotation.</span>
-</a>
-
-</div>
-
+- [Authentication](authentication.md): local and AD sign-in, 2FA
+- [Access Control](access-control.md): built-in users and roles
+- [Encryption](encryption.md): TLS to PowerScale and the web interface
+- [Hardening](hardening.md): first steps after deployment
