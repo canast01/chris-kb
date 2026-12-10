@@ -8,7 +8,7 @@ description: "Pure Storage Evergreen hardware subscription model — non-disrupt
 <div class="kb-summary">
 Pure Storage Evergreen hardware subscription model — non-disruptive controller refreshes, Purity upgrades, and Ever Modern lifecycle for FlashArray and FlashBlade. Covers architecture, operations, security, and troubleshooting.
 
-*Applies to: Evergreen*
+*Applies to: Everpure (formerly Pure Storage) Evergreen//Forever, Evergreen//Foundation and Evergreen//Flex subscriptions (program terms as published in 2026)*
 </div>
 
 <div class="kb-grid kb-grid-3">

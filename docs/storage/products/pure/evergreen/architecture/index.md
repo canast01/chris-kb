@@ -9,7 +9,7 @@ description: "Architecture reference for Pure Storage Evergreen. Covers the non-
 <div class="kb-summary">
 Architecture reference for Pure Storage Evergreen. Covers the non-disruptive controller refresh model, active-active HA, DirectFlash Modules, host connectivity, replication options, and subscription design standards.
 
-*Applies to: Evergreen*
+*Applies to: Everpure (formerly Pure Storage) Evergreen//Forever, Evergreen//Foundation and Evergreen//Flex subscriptions (program terms as published in 2026)*
 </div>
 
 ![Evergreen Architecture](../../../../../assets/evergreen-architecture-overview.svg)

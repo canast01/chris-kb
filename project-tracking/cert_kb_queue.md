@@ -7470,7 +7470,7 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
     what SVM replication copies, SnapCenter failover claims, ASA r2 steps, and the
     "Applies to" labels.
 - [x] storage/products/netapp/superna-eyeglass
-- [ ] storage/products/pure/evergreen
+- [x] storage/products/pure/evergreen
 - [x] storage/products/pure/evergreen-one
 - [x] storage/products/pure/flasharray
 - [x] storage/products/pure/flashblade

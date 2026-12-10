@@ -1,46 +1,42 @@
 ---
+description: "Evergreen misunderstandings corrected from Everpure's program terms."
 tags:
   - troubleshooting
   - evergreen
   - pure-storage
   - known-issues
-description: "Evergreen is a commercial subscription program — it has no dedicated software or appliance. All operational known issues are tracked in the underlying..."
+
 ---
-# Pure Storage Evergreen — Known Issues and Error Codes
+# Evergreen — Known Issues
 
 <div class="kb-summary">
-Evergreen is a commercial subscription program — it has no dedicated software or appliance. All operational known issues are tracked in the underlying array (FlashArray or FlashBlade) known-issues pages. This page covers Evergreen-specific subscription and upgrade process issues.
+Common Evergreen misunderstandings: that it's a lease, that Flex is a lease, that new controllers come automatically without renewing, and that it covers FlashArray only.
 
-*Applies to: Evergreen//Forever, Evergreen//Flex*
+*Applies to: Everpure (formerly Pure Storage) Evergreen//Forever, Evergreen//Foundation and Evergreen//Flex subscriptions (program terms as published in 2026)*
 </div>
-![Pure Storage Evergreen — Known Issues and Error Codes](../../../../../assets/storage-pure-evergreen-troubleshooting-known-issues.svg)
 
+## Misunderstandings
 
+<!-- b1-eg -->
+Facts come from Everpure's (formerly Pure Storage) public Evergreen pages: the [Evergreen Program Description](https://www.everpuredata.com/legal/evergreen-program-description.html), the [Evergreen//Forever subscription page](https://www.everpuredata.com/products/evergreen-staas/forever/subscriptions.html), Everpure's Evergreen//Flex FAQ, and the Pure1 REST API 1.7 specification. Your own contract and quote take precedence. Nothing was run on a real system.
 
-
-
-```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-upgrade_process_issues: "Upgrade Process Issues" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> upgrade_process_issues: investigate
-upgrade_process_issues -> resolution
+```mermaid
+flowchart LR
+    M["Belief"] --> F["Fact"]
 ```
 
-## Before you begin
+## Misunderstandings
 
-- Evergreen is a subscription program — all operational port/software issues are tracked against the underlying FlashArray or FlashBlade hardware.
-- For controller swap scheduling or upgrade process questions, contact **Pure Storage Customer Success**.
+| Belief | Fact |
+|---|---|
+| Evergreen is a lease | You own Forever, Foundation and Flex hardware |
+| Controllers are replaced automatically | Ever Modern comes with a 3-year renewal (6 years for //E) |
+| FlashArray only | Covers FlashArray and FlashBlade |
+| Flex is for FlashBlade blade swaps | Flex is usage-based pricing on owned hardware |
 
-## Upgrade Process Issues
+Source: [Program Description](https://www.everpuredata.com/legal/evergreen-program-description.html).
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| Controller swap window missed — array shows old controller | Any | Pure scheduling gap; controller not swapped during agreed maintenance window | Contact Pure Customer Success to reschedule controller swap | N/A |
-| `Cannot upgrade — Pure1 connectivity required` message | Purity 6.x | Non-disruptive controller upgrade requires active phone-home | Restore Pure1 connectivity (TCP 443 to pure1.purestorage.com); retry upgrade scheduling | N/A |
+---
 
 ## See also
 

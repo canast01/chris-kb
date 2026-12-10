@@ -9,7 +9,7 @@ description: "Evergreen — Operations reference: Health Checks, Procedures, Com
 <div class="kb-summary">
 Evergreen — Operations reference: Health Checks, Procedures, Common Issues, CLI Reference, and 3 more.
 
-*Applies to: Evergreen*
+*Applies to: Everpure (formerly Pure Storage) Evergreen//Forever, Evergreen//Foundation and Evergreen//Flex subscriptions (program terms as published in 2026)*
 </div>
 
 ![Evergreen — Operations — Diagram](../../../../../assets/storage-pure-evergreen-operations-diagram.svg)

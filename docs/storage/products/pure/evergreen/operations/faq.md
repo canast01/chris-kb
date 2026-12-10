@@ -1,60 +1,47 @@
 ---
+description: "Evergreen FAQ from Everpure's program terms."
 tags:
   - pure-evergreen
   - faq
   - operations
-description: "Common questions about Pure Storage Evergreen operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section."
----
-# Pure Storage Evergreen — Frequently Asked Questions
 
-*Applies to: Pure Storage*
+---
+# Evergreen — FAQ
 
 <div class="kb-summary">
-Common questions about Pure Storage Evergreen operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Answers to common Evergreen questions: do you own the hardware, when do you get new controllers, what's Flex, and how do trade-in credits work.
+
+*Applies to: Everpure (formerly Pure Storage) Evergreen//Forever, Evergreen//Foundation and Evergreen//Flex subscriptions (program terms as published in 2026)*
 </div>
-![Pure Storage Evergreen — Frequently Asked Questions](../../../../../assets/storage-pure-evergreen-operations-faq.svg)
 
-## General
+## Answers
 
-**Q: How do I verify my array is enrolled in the Evergreen programme?**
-A: Log in to Pure1 → Arrays → select the array → Support Contracts → confirm Evergreen subscription is active. Check that Controller Evergreen is enabled for non-disruptive controller upgrades.
+<!-- b1-eg -->
+Facts come from Everpure's (formerly Pure Storage) public Evergreen pages: the [Evergreen Program Description](https://www.everpuredata.com/legal/evergreen-program-description.html), the [Evergreen//Forever subscription page](https://www.everpuredata.com/products/evergreen-staas/forever/subscriptions.html), Everpure's Evergreen//Flex FAQ, and the Pure1 REST API 1.7 specification. Your own contract and quote take precedence. Nothing was run on a real system.
 
-**Q: How do I check the current Pure Storage Evergreen version?**
-A: `Pure1 → Arrays → Support Contracts`
+```mermaid
+flowchart LR
+    Q["Question"] --> F["This FAQ"]
+```
 
-## Configuration
+## Answers
 
-**Q: What does Evergreen//Forever include by default?**
-A: Evergreen//Forever includes non-disruptive controller upgrades every 3 years (for FlashArray), software upgrades, and DirectFlash module refreshes. Capacity is not included — only the controller and software refresh.
+### Do I own the hardware?
 
-**Q: How do I schedule a controller upgrade under Evergreen//Forever?**
-A: Contact Pure Support or your account team 90 days before the 3-year refresh window. Pure coordinates the upgrade timing and performs the non-disruptive controller swap. Downtime is not required.
+Yes with Evergreen//Forever, //Foundation and //Flex. With Evergreen//One, Everpure owns it.
 
-## Operations
+### When do I get new controllers?
 
-**Q: How does Pure perform non-disruptive controller upgrades under Evergreen?**
-A: Pure connects remotely, migrates I/O to one controller, replaces the other, then migrates back. Total host-visible impact: zero (HA failover handles I/O during swap). Typically completed in 2-4 hours per array.
+Ever Modern delivers new controllers (FlashArray) or blades (FlashBlade) when you renew for another
+3 years; every 6 years for the //E family.
 
-**Q: What is the correct procedure to initiate an Evergreen controller refresh?**
-A: Log a support case with Pure labelled 'Evergreen Controller Refresh'. Pure verifies eligibility, schedules the work, and ships new controllers. Coordinate with your maintenance window calendar.
+### What's Evergreen//Flex?
 
-## Troubleshooting
+Owned hardware bought at a discount, paid for by a reserve commitment (at least 30% of effective
+capacity) plus on-demand use above it. Capacity can move between Flex arrays of the same family in
+the same site.
 
-**Q: Pure1 shows 'Evergreen refresh due'. What does it mean?**
-A: Your array is eligible for a controller refresh under the Evergreen programme. Schedule the refresh within the eligibility window — delaying too long may forfeit the refresh entitlement.
+### How do trade-in credits work?
 
-**Q: Post-Evergreen upgrade performance is different from pre-upgrade — where do I start?**
-A: New controllers may have different performance characteristics (higher baseline throughput, different latency profiles). Review Pure1 performance metrics before and after. Contact Pure if performance is below pre-upgrade baselines.
-
-## Backup and Recovery
-
-**Q: Is there any configuration backup needed before an Evergreen upgrade?**
-A: Pure backs up all array configuration as part of the upgrade process. No customer action required. However, verify your application-level backups are current before the upgrade window as a standard precaution.
-
-**Q: What if an Evergreen upgrade causes unexpected issues?**
-A: Contact Pure Support immediately. Pure can roll back the controller swap if issues occur within the upgrade window. Pure1 monitoring is active throughout the upgrade to detect anomalies.
-
-## See Also
-
-- [Pure Storage Evergreen Operations](index.md)
-- [Pure Storage Evergreen Troubleshooting](../../../../troubleshooting/index.md)
+Ever Agile gives credit when you change models. Capacity Consolidation gives up to 50% credit on a new
+capacity expansion and up to 25% of the Forever subscription.

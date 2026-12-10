@@ -1,40 +1,45 @@
 ---
+description: "Evergreen network requirements."
 tags:
   - evergreen
   - pure-storage
   - networking
   - firewall
   - ports
-description: "Pure Storage Evergreen is a commercial subscription program — it is not a separate software product and does not introduce additional network ports. All..."
+
 ---
-# Pure Storage Evergreen — Ports and Network Requirements
+# Evergreen — Ports and Network Requirements
 
 <div class="kb-summary">
-Pure Storage Evergreen is a commercial subscription program — it is not a separate software product and does not introduce additional network ports. All port requirements come from the underlying FlashArray or FlashBlade hardware being managed.
+Evergreen has no network ports of its own; the arrays need phone home (outbound HTTPS to Everpure) so support, Pure1 and upgrades work. Array ports are on the FlashArray and FlashBlade pages.
 
-*Applies to: Evergreen//Forever, Evergreen//Flex subscription programs*
+*Applies to: Everpure (formerly Pure Storage) Evergreen//Forever, Evergreen//Foundation and Evergreen//Flex subscriptions (program terms as published in 2026)*
 </div>
-![Pure Storage Evergreen — Ports and Network Requirements](../../../../../assets/storage-pure-evergreen-architecture-ports.svg)
 
-## How It Works
+## Overview
 
-Evergreen is Pure Storage's non-disruptive upgrade and subscription licensing model. Customers receive ongoing controller and software upgrades as part of their subscription — no separate Evergreen management plane or appliance is deployed on-premises.
+<!-- b1-eg -->
+Facts come from Everpure's (formerly Pure Storage) public Evergreen pages: the [Evergreen Program Description](https://www.everpuredata.com/legal/evergreen-program-description.html), the [Evergreen//Forever subscription page](https://www.everpuredata.com/products/evergreen-staas/forever/subscriptions.html), Everpure's Evergreen//Flex FAQ, and the Pure1 REST API 1.7 specification. Your own contract and quote take precedence. Nothing was run on a real system.
 
-The only network-level requirement specific to Evergreen is that each array can reach **pure1.purestorage.com:443** to enable proactive support, upgrade scheduling, and entitlement verification.
+```mermaid
+flowchart LR
+    A["Array"] -->|"phone home"| E["Everpure"]
+```
 
-## Relevant Port Pages
+## Requirements
 
-| Component | Ports Page |
+| Flow | Notes |
 |---|---|
-| FlashArray (block storage) | [Pure Storage FlashArray — Ports](../../../flasharray/architecture/ports/) |
-| FlashBlade (file/object) | [Pure Storage FlashBlade — Ports](../../../flashblade/architecture/ports/) |
-| Pure1 cloud telemetry | [Pure1 — Ports](../../../pure1/architecture/ports/) |
+| Phone home | Outbound HTTPS from each array, direct or by proxy |
+| Array ports | [FlashArray ports](../../flasharray/architecture/ports.md), [FlashBlade ports](../../flashblade/architecture/ports.md) |
 
-## Upgrade-Related Connectivity (Outbound)
+Earlier versions of this page listed ports we couldn't verify; they've been removed.
 
-| Port | Protocol | Source | Destination | Purpose |
-|---|---|---|---|---|
-| 443 | TCP | FlashArray/FlashBlade mgmt IP | pure1.purestorage.com | Upgrade notifications, controller swap coordination, entitlement check |
+## Verify
+
+- Each array phones home
+
+---
 
 ## See also
 
