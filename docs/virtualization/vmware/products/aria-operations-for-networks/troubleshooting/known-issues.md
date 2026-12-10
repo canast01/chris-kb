@@ -1,67 +1,40 @@
 ---
+description: "Aria Operations for Networks 6.14 known limits: backups, bundles, collectors, IP changes and intents, from Broadcom's documentation."
 tags:
   - troubleshooting
   - aria-operations-for-networks
   - vmware
   - known-issues
-description: "Catalog of known Aria Operations for Networks (vRNI) bugs, error codes, and workarounds covering collector connectivity, data source configuration, and..."
+
 ---
-# VMware Aria Operations for Networks — Known Issues and Error Codes
+# Aria Operations for Networks — Known Issues
 
 <div class="kb-summary">
-Catalog of known Aria Operations for Networks (vRNI) bugs, error codes, and workarounds covering collector connectivity, data source configuration, and flow analysis.
+Documented Aria Operations for Networks 6.14 limits from Broadcom's guide: configuration-only backups, two support bundles at a time, an existing collector can't be pointed at a new platform, IP changes need a manual sequence, and some intents don't work for virtual entities.
 
-*Applies to: Aria Operations for Networks 6.x*
+*Applies to: VMware Aria Operations for Networks 6.14 (named VCF Operations for networks in VCF 9)*
 </div>
-![VMware Aria Operations for Networks — Known Issues and Error Codes](../../../../../assets/virtualization-vmware-aria-operations-for-networks-troublesh.svg)
 
+## Issues
 
+<!-- b1-aon -->
+Facts come from Broadcom's **VMware Aria Operations for Networks 6.14** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations-network/vmware-aria-operations-for-networks-6-14.pdf)). Nothing was run on a real system. Check Broadcom's release notes for issues in your exact version.
 
-
-
-```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-data_sources: "Data Sources" {shape: rectangle}
-flow_analysis: "Flow Analysis" {shape: rectangle}
-platform: "Platform" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> data_sources: investigate
-symptom -> flow_analysis: investigate
-symptom -> platform: investigate
-data_sources -> resolution
-flow_analysis -> resolution
-platform -> resolution
+```mermaid
+flowchart LR
+    E["Limit"] --> T["Find in table"] --> F["Workaround"]
 ```
 
-## Before you begin
+| Limit | What to do |
+|---|---|
+| Backups cover configuration only, not flows or applications | Expect history to restart after a restore |
+| Only two support bundles are kept | Download each bundle before creating more |
+| An existing collector can't point to a new platform | Deploy a new collector; `pair-collector set-platform` only updates a changed platform IP or FQDN |
+| Platform IP changes | Run `change-network-settings`, then `update-IP-change` on the other nodes, `finalize-IP-change` on platform1, and `pair-collector set-platform` on collectors |
+| Some intents (duplicate IP or MAC, HSRP/VRRP checks) don't work for virtual entities | Use them for physical devices |
+| A collector shut down during discovery shows `--` as the status | Start the collector and run discovery again |
 
-- vRNI errors appear in `Settings → Infrastructure and Support → Data Sources`.
-- Logs: SSH to Platform node; logs under `/home/ubuntu/log/`.
-
-## Data Sources
-
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| vCenter data source shows `Auth failed` | vRNI 6.x | vCenter credentials changed or service account locked | Update credentials in vRNI data source settings | N/A |
-| NSX-T data source `Connection timeout` | vRNI 6.x | Collector cannot reach NSX Manager on 443 | Verify TCP 443 from Collector to NSX Manager IPs | N/A |
-| `SNMP collection failed` for physical switch | vRNI 6.x | SNMP v2c community string mismatch or UDP 161 blocked | Update community string; verify UDP 161 from Collector to switch | N/A |
-
-## Flow Analysis
-
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| IPFIX flows not appearing from NSX | vRNI 6.x | IPFIX not enabled on NSX logical switches | Enable IPFIX on NSX-T via `Fabric → Profiles → IPFIX Collector Profile` | N/A |
-| Flow data missing for specific VMs | vRNI 6.x | VM not in inventory scope of connected vCenter | Ensure VM's vCenter is added as data source; resync inventory | N/A |
-
-## Platform
-
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| `Platform UI unreachable` after upgrade | vRNI 6.x | Upgrade script left `nginx` service in failed state | SSH to Platform: `service nginx restart` | N/A |
-| Collector shows `Offline` after reboot | vRNI 6.x | Collector appliance NTP drift from Platform | Sync Collector NTP source with Platform; restart Collector registration | N/A |
+---
 
 ## See also
 

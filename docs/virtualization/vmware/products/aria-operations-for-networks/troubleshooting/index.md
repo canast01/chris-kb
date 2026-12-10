@@ -1,39 +1,34 @@
 ---
+description: "Aria Operations for Networks 6.14 troubleshooting overview: CLI checks, data sources, support bundles and the support tunnel."
 tags:
   - aria-networks
   - troubleshooting
   - vmware
 search:
   boost: 1.5
-description: "Diagnosing Aria Ops for Networks collector failures, flow data gaps, and path analysis errors."
+
 ---
-# Aria Ops for Networks — Troubleshooting
+# Aria Operations for Networks — Troubleshooting
 
 <div class="kb-summary">
-Diagnosing Aria Ops for Networks collector failures, flow data gaps, and path analysis errors.
+Troubleshooting Aria Operations for Networks 6.14: check service status and disk usage in the consoleuser CLI, collector pairing and data source errors, then create a support bundle and, if asked, enable the support tunnel for Broadcom support.
 
-*Applies to: Aria Networks 6.x*
-</div>
-![Aria Ops for Networks — Troubleshooting](../../../../../assets/virtualization-vmware-aria-operations-for-networks-troublesh.svg)
-
-
-
-<div class="kb-grid kb-grid-3">
-
-<a class="kb-card" href="common-issues/">
-  <strong>Common Issues</strong>
-  <span>Frequently seen problems and resolution steps.</span>
-</a>
-
-<a class="kb-card" href="diagnostics/">
-  <strong>Diagnostics</strong>
-  <span>Log locations, diagnostic commands, and data collection.</span>
-</a>
-
-<a class="kb-card" href="escalation/">
-  <strong>Escalation</strong>
-  <span>When and how to escalate to VMware support.</span>
-</a>
-
+*Applies to: VMware Aria Operations for Networks 6.14 (named VCF Operations for networks in VCF 9)*
 </div>
 
+## Before you begin
+
+<!-- b1-aon -->
+Facts come from Broadcom's **VMware Aria Operations for Networks 6.14** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations-network/vmware-aria-operations-for-networks-6-14.pdf)). Nothing was run on a real system.
+
+```mermaid
+flowchart LR
+    A["show-service-status"] --> B["Data source<br/>errors"] --> C["Support bundle"] --> D["Broadcom case"]
+```
+
+## Pages
+
+- [Common Issues](common-issues.md): symptoms and first checks
+- [Diagnostics](diagnostics.md): CLI checks and support bundles
+- [Escalation](escalation.md): what to gather, support tunnel
+- [Known Issues](known-issues.md): documented limits

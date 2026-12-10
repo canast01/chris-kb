@@ -7495,7 +7495,7 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
 - [x] virtualization/vmware/products/aria-automation
 - [x] virtualization/vmware/products/aria-operations
 - [x] virtualization/vmware/products/aria-operations-for-logs
-- [ ] virtualization/vmware/products/aria-operations-for-networks
+- [x] virtualization/vmware/products/aria-operations-for-networks
 - [x] virtualization/vmware/products/aria-suite-lifecycle
 - [x] virtualization/vmware/products/horizon
 - [x] virtualization/vmware/products/powercli

@@ -1,42 +1,33 @@
 ---
+description: "Aria Operations for Networks 6.14 security overview: users, roles, certificates and hardening, from Broadcom's documentation."
 tags:
   - aria-networks
   - security
   - vmware
-description: "Aria Ops for Networks hardening — collector security, RBAC configuration, and certificate management."
+
 ---
-# Aria Ops for Networks — Security
+# Aria Operations for Networks — Security
 
 <div class="kb-summary">
-Aria Ops for Networks hardening — collector security, RBAC configuration, and certificate management.
+Security for Aria Operations for Networks 6.14: local, LDAP and VMware Identity Manager users with Admin, Member or Auditor roles, account lockout after failed logins, data source certificate validation, custom UI certificates and TLS 1.2/1.3.
 
-*Applies to: Aria Networks 6.x*
-</div>
-![Aria Ops for Networks — Security](../../../../../assets/virtualization-vmware-aria-operations-for-networks-security-.svg)
-
-
-
-<div class="kb-grid kb-grid-3">
-
-<a class="kb-card" href="authentication/">
-  <strong>Authentication</strong>
-  <span>SSO, LDAP, local accounts, and identity sources.</span>
-</a>
-
-<a class="kb-card" href="access-control/">
-  <strong>Access Control</strong>
-  <span>Roles, permissions, and least privilege access.</span>
-</a>
-
-<a class="kb-card" href="encryption/">
-  <strong>Encryption</strong>
-  <span>Data encryption and certificate management.</span>
-</a>
-
-<a class="kb-card" href="hardening/">
-  <strong>Hardening</strong>
-  <span>Security baselines and compliance configuration.</span>
-</a>
-
+*Applies to: VMware Aria Operations for Networks 6.14 (named VCF Operations for networks in VCF 9)*
 </div>
 
+## Before you begin
+
+<!-- b1-aon -->
+Facts come from Broadcom's **VMware Aria Operations for Networks 6.14** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations-network/vmware-aria-operations-for-networks-6-14.pdf)). Nothing was run on a real system.
+
+```mermaid
+flowchart LR
+    U["Local, LDAP,<br/>vIDM users"] --> R["Admin, Member,<br/>Auditor"]
+    C["Certificates"] --> V["Data source validation,<br/>custom UI cert"]
+```
+
+## Pages
+
+- [Authentication](authentication.md): local, LDAP and vIDM sign-in, lockout
+- [Access Control](access-control.md): roles
+- [Encryption](encryption.md): TLS and certificates
+- [Hardening](hardening.md): checklist

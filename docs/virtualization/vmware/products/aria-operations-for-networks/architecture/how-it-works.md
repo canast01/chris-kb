@@ -1,103 +1,45 @@
 ---
+description: "How Aria Operations for Networks 6.14 works: collectors, pairing, data sources, flows and the platform, from Broadcom's documentation."
 tags:
   - architecture
   - aria-networks
   - vmware
-description: "How It Works reference covering Deployment Model, Application Discovery Mechanism, Flow Data Retention Defaults, Internal Service Architecture."
+
 ---
 # Aria Operations for Networks — How It Works
 
 <div class="kb-summary">
-How It Works reference covering Deployment Model, Application Discovery Mechanism, Flow Data Retention Defaults, Internal Service Architecture.
+How Aria Operations for Networks 6.14 works: collector VMs are paired with the platform using a shared secret, poll configuration from data sources and receive NetFlow/IPFIX/sFlow flows; the platform correlates flows, VMs, firewall rules and applications for search, the network map and micro-segmentation planning.
 
-*Applies to: Aria Operations for Networks 6.x*
+*Applies to: VMware Aria Operations for Networks 6.14 (named VCF Operations for networks in VCF 9)*
 </div>
-![Aria Operations for Networks — How It Works](../../../../../assets/virtualization-vmware-aria-operations-for-networks-architect.svg)
 
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
+## Components
 
-participant "Data Sources\n(NSX / vCenter / AWS / Azure)" as SRC
-participant "Collector VM\n(proxy)" as COL
-participant "Aria Ops for Networks\nPlatform VM" as AOFN
-participant "Flow Analysis\nEngine" as FLOW
-participant "Path Analysis" as PATH
-actor "Network Admin" as ADM
+<!-- b1-aon -->
+Facts come from Broadcom's **VMware Aria Operations for Networks 6.14** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations-network/vmware-aria-operations-for-networks-6-14.pdf)). Nothing was run on a real system.
 
-SRC -> COL: API polling + IPFIX flows
-COL -> AOFN: Forward telemetry
-AOFN -> FLOW: Process NetFlow / IPFIX
-AOFN -> PATH: Build topology model
-ADM -> AOFN: Run path trace (src → dst)
-PATH --> ADM: Hop-by-hop path + security groups
-ADM -> AOFN: Security audit query
-AOFN --> ADM: Micro-segmentation gaps
-@enduml
+```mermaid
+flowchart LR
+    S["Shared secret<br/>from platform UI"] --> C["Collector VM"] -->|"paired"| P["Platform"]
+    F["Flows: IPFIX,<br/>NetFlow, sFlow"] --> C
 ```
 
-## Deployment Model
-
-Aria Operations for Networks (AON, formerly vRealize Network Insight / VRNi) consists of two distinct VM roles deployed from separate OVAs:
-
-| Component | Role | Count |
-|---|---|---|
-| **Platform VM** | UI, analytics engine, data store, API endpoint | 1 per deployment |
-| **Collector VM** | Data collection agent — communicates with data sources | 1–N (one per NSX-T/vCenter site recommended) |
-
-Collectors maintain a persistent TLS connection back to the Platform VM on TCP 443. All raw flow data, API-pulled topology, and parsed configs are shipped from Collector to Platform for indexing. The Platform VM is the sole persistent data store — Collectors hold no long-term state.
-
-### AON Flow Data Pipeline
-
-![AON Flow Data Pipeline](../../../../../assets/virtualization-vmware-aria-operations-for-networks-architecture-how-it-works-mermaid-svg.svg)
-
-### Stage 4: Push to NSX
-
-Recommendations can be exported or pushed directly:
-- **Export**: Download as CSV or JSON for manual review before applying
-- **Push to NSX**: AON calls the NSX-T API to create security groups and DFW rules directly (requires NSX-T integration with write permissions — separate from the read-only data source)
-
-## Application Discovery Mechanism
-
-AON's application discovery uses three methods:
-
-1. **Flow-based clustering**: VMs that communicate with each other above a configurable threshold are grouped as candidate application tiers.
-2. **DNS/hostname pattern matching**: VM names are parsed with configurable regex patterns to auto-label tiers (e.g., `web-`, `app-`, `db-`).
-3. **NSX tag import**: Existing NSX tags on VMs are imported and mapped to application definitions.
-
-Discovery results appear under: **Plan & Assess → Applications → Discovered Applications**
-
-## Flow Data Retention Defaults
-
-| Data Type | Default Retention | Configurable |
-|---|---|---|
-| Raw flow records (full detail) | 30 days | Yes (dependent on disk) |
-| Aggregated flow summaries | 6 months | Yes |
-| Topology snapshots | 30 days | No |
-| Security recommendations | Until manually cleared | — |
-| Problem/alert history | 90 days | No |
-| Audit logs | 90 days | No |
-
-Retention is disk-constrained. Platform VM disk usage is monitored and old data is purged when disk utilization exceeds 80% of the data partition.
-
-To check current retention configuration:
-**UI**: Settings → Infrastructure → Platform → Data Retention
-
-## Internal Service Architecture
-
-The Platform VM runs a set of internal services on Ubuntu:
-
-| Service | Function |
+| Component | Role |
 |---|---|
-| `vrni-platform` | Core application service (Spring Boot) |
-| `cassandra` | Time-series flow data store |
-| `kafka` | Internal message bus between collector and platform |
-| `elasticsearch` | Search index for topology and flows |
-| `nginx` | Reverse proxy for HTTPS UI and API |
-| `postgres` | Configuration and metadata database |
+| Platform VM (one, or a cluster) | Processing, storage, web UI and REST API |
+| Collector VM | Collects data from data sources and flows, sends it to the platform |
+| Data source | vCenter, NSX, switches, routers, firewalls, load balancers, clouds, CMDBs, physical flow exporters |
 
-Collectors run a lightweight agent that communicates only outbound to the Platform on TCP 443 — no listening ports are required on the Collector beyond those for flow ingestion (UDP 2055, UDP 6343).
+## How Data Flows
+
+1. You add data sources in **Settings > Accounts and Data Sources**, each assigned to a collector.
+2. The collector polls their configuration and receives flows (for example IPFIX from vCenter or NSX).
+3. The platform correlates flows with VMs, security groups and firewall rules, for search, the network map,
+   applications and micro-segmentation recommendations.
+4. Backups cover configuration only, not flows or application data.
+
+---
 
 ## See also
 
