@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How It Works reference covering Overview, Scale-Out Architecture, HA Topology, Connectivity, File Services and 3 more sections.">
+        <meta name="description" content="FlashBlade architecture: file and object services, data VIPs, file systems, buckets and protection, from Everpure's public documentation.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "FlashBlade — How It Works", "url": "https://chrisanastasiadis.com/storage/products/pure/flashblade/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How It Works reference covering Overview, Scale-Out Architecture, HA Topology, Connectivity, File Services and 3 more sections.", "dateModified": "2026-12-01", "datePublished": "2026-05-12"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "FlashBlade — How It Works", "url": "https://chrisanastasiadis.com/storage/products/pure/flashblade/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "FlashBlade architecture: file and object services, data VIPs, file systems, buckets and protection, from Everpure's public documentation.", "dateModified": "2026-12-10", "datePublished": "2026-05-12"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="FlashBlade — How It Works - Chris KB" />
-<meta property="og:description" content="How It Works reference covering Overview, Scale-Out Architecture, HA Topology, Connectivity, File Services and 3 more sections." />
+<meta property="og:description" content="FlashBlade architecture: file and object services, data VIPs, file systems, buckets and protection, from Everpure's public documentation." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/pure/flashblade/architecture/how-it-works.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/pure/flashblade/architecture/how-it-works/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="FlashBlade — How It Works - Chris KB" />
-<meta property="twitter:description" content="How It Works reference covering Overview, Scale-Out Architecture, HA Topology, Connectivity, File Services and 3 more sections." />
+<meta property="twitter:description" content="FlashBlade architecture: file and object services, data VIPs, file systems, buckets and protection, from Everpure's public documentation." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/pure/flashblade/architecture/how-it-works.png" />
 </head>
   
@@ -2093,7 +2093,7 @@
   <span class="md-ellipsis">
     
   
-    Pure FlashBlade — Release Notes
+    FlashBlade — Release Notes
   
 
     
@@ -2292,10 +2292,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#scale-out-architecture" class="md-nav__link">
+  <a href="#building-blocks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Scale-Out Architecture
+        Building Blocks
       
     </span>
   </a>
@@ -2303,10 +2303,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#ha-topology" class="md-nav__link">
+  <a href="#platform" class="md-nav__link">
     <span class="md-ellipsis">
       
-        HA Topology
+        Platform
       
     </span>
   </a>
@@ -2314,54 +2314,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#connectivity" class="md-nav__link">
+  <a href="#verify" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Connectivity
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#file-services" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        File Services
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#object-services-s3" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Object Services (S3)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#purityfb-data-services" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Purity//FB Data Services
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#health-commands" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Health Commands
+        Verify
       
     </span>
   </a>
@@ -2430,7 +2386,7 @@
   <span class="md-ellipsis">
     
   
-    Pure Storage FlashBlade — Ports and Network Requirements
+    FlashBlade — Ports
   
 
     
@@ -8352,249 +8308,79 @@
 
 <h1 id="flashblade-how-it-works">FlashBlade — How It Works<a class="headerlink" href="#flashblade-how-it-works" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-How It Works reference covering Overview, Scale-Out Architecture, HA Topology, Connectivity, File Services and 3 more sections.
+How FlashBlade works: a scale-out platform running Purity//FB that serves file (NFS, SMB) and S3 object from one namespace, with data VIPs on subnets, file systems and buckets, snapshots, replication and SafeMode; models are //S, //E and //EXA.
 
-*Applies to: FlashBlade Purity//FB 4.x*
+*Applies to: Everpure (formerly Pure Storage) FlashBlade, Purity//FB 4.x (documented through 4.8.6; management REST API 2.x)*
 </div>
-<p><img alt="FlashBlade — How It Works" src="../../../../../../assets/storage-pure-flashblade-architecture-how-it-works.svg" /></p>
-<p><img alt="FlashBlade — How It Works diagram: Client (NFS / S3 / SMB), Purity//FB (blade OS), Fabric Module (100GbE switch fabric), Flash Blade (NVMe SSD)" src="kroki-generated-86878a27-ea68-3d99-b980-d368db59e1ff.svg" /></p>
+
 <h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>Pure Storage FlashBlade is a scale-out all-flash storage platform running Purity//FB OS, purpose-built for unstructured data workloads: AI/ML training data, analytics, high-performance computing, backup repositories, and large-scale file storage. Unlike FlashArray's fixed dual-controller appliance, FlashBlade uses a disaggregated scale-out architecture where both compute and flash capacity scale together by adding blades to a chassis.</p>
-<p>Each FlashBlade blade is an independent storage node containing its own NVMe flash and compute resources. The chassis hosts multiple blades plus Fabric Modules (FMs) that provide the high-speed internal interconnect. This delivers consistently high aggregate throughput regardless of access pattern — critical for GPU training jobs demanding tens of GB/s of sustained bandwidth.</p>
-<p>FlashBlade serves NFS v3/v4.1, SMB 2/3, S3 object, and HDFS natively from a single platform without any protocol gateway.</p>
-<h2 id="scale-out-architecture">Scale-Out Architecture<a class="headerlink" href="#scale-out-architecture" title="Permanent link">&para;</a></h2>
-<p><img alt="Scale-Out Architecture diagram: Blade 1, Blade 2, Blade 3, Blade N…, Fabric Management Module (NVMe-oF internal fabric), 10 / 25 / 100 GbE Data Ports" src="kroki-generated-6ff28130-4f74-3e3b-b070-761fd6ab353e.svg" /></p>
-<h2 id="ha-topology">HA Topology<a class="headerlink" href="#ha-topology" title="Permanent link">&para;</a></h2>
-<p>FlashBlade does not use a dual-controller model. High availability is achieved through blade-level and Fabric Module redundancy:</p>
+<!-- b1-fb -->
+<p>Facts come from Everpure's (formerly Pure Storage) public documentation at <a href="https://support.everpuredata.com">support.everpuredata.com</a> and the official FlashBlade REST API specification (<a href="https://github.com/PureStorage-OpenConnect/swagger">PureStorage-OpenConnect/swagger</a>). The full Purity//FB user guide and CLI reference need a support login, so only commands shown in public Everpure documents are used. Nothing was run on a real system.</p>
+<p><img alt="Overview diagram: NFS, SMB, S3 clients, FlashBlade, Purity//FB, File systems, buckets, Pure1" src="kroki-generated-c6bff284-eab4-3e46-84c6-8da1d8c22a1e.svg" /></p>
+<h2 id="building-blocks">Building Blocks<a class="headerlink" href="#building-blocks" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Object</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>File system</td>
+<td>NFS and SMB data (<code>purefs create</code>)</td>
+</tr>
+<tr>
+<td>Object store account, user, access key</td>
+<td>S3 tenancy and credentials</td>
+</tr>
+<tr>
+<td>Bucket</td>
+<td>S3 object container</td>
+</tr>
+<tr>
+<td>Subnet, data VIP</td>
+<td>Client-facing network addresses (<code>purenetwork vip create --servicelist data</code>)</td>
+</tr>
+<tr>
+<td>Policies</td>
+<td>Snapshot, NFS export, quota, lifecycle and access policies</td>
+</tr>
+<tr>
+<td>Replica links</td>
+<td>File system and bucket replication to another array</td>
+</tr>
+</tbody>
+</table>
+<h2 id="platform">Platform<a class="headerlink" href="#platform" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Positioning (Everpure)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FlashBlade//S</td>
+<td>Scale-out unified fast file and object; scale capacity and performance independently</td>
+</tr>
+<tr>
+<td>FlashBlade//E</td>
+<td>All-flash repository storage where capacity and cost matter more than peak performance</td>
+</tr>
+<tr>
+<td>FlashBlade//EXA</td>
+<td>Highest throughput and metadata performance, for AI workloads</td>
+</tr>
+</tbody>
+</table>
+<p>Sources: <a href="https://support.everpuredata.com/r/flashblades/flashblades">FlashBlade//S</a>, <a href="https://support.everpuredata.com/r/flashbladee/flashbladee">FlashBlade//E</a>,
+<a href="https://support.everpuredata.com/r/flashbladeexa/flashbladeexa">FlashBlade//EXA</a>.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Blade redundancy:</strong> Data is distributed (striped and replicated) across multiple blades; a single blade failure causes no data loss and only a proportional reduction in capacity and performance while the array rebalances.</li>
-<li><strong>Fabric Module redundancy:</strong> Two FMs per chassis provide redundant internal connectivity; an FM failure does not interrupt data access.</li>
-<li><strong>Power and cooling:</strong> Dual redundant power supplies and fan trays, each connected to separate PDUs.</li>
+<li>You can name each object and where it is managed</li>
 </ul>
-<p><strong>Failover behaviour for blade failure:</strong></p>
-<ol>
-<li>Purity//FB detects the blade failure and marks it unavailable.</li>
-<li>Data striped across the failed blade is reconstructed from parity/replicas on surviving blades.</li>
-<li>Client access (NFS, SMB, S3, HDFS) continues uninterrupted — performance and capacity are reduced during rebuild.</li>
-<li>Insert a replacement blade; Purity//FB automatically rebalances data across the new blade.</li>
-</ol>
-<p><strong>Protocol service HA:</strong> Each FlashBlade presents a virtual IP (VIP) per protocol service; VIPs float across blades automatically on blade failure. NFS and SMB clients reconnect automatically to the new VIP host; S3 clients require no reconfiguration.</p>
-<h2 id="connectivity">Connectivity<a class="headerlink" href="#connectivity" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Protocol</th>
-<th>Standard</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>NFS v3</td>
-<td>NFSv3 over TCP/UDP</td>
-<td>Widely supported; suitable for Linux clients and HPC workloads</td>
-</tr>
-<tr>
-<td>NFS v4.1</td>
-<td>NFSv4.1 over TCP</td>
-<td>Stateful; supports pNFS for parallel access; recommended for AI/ML</td>
-</tr>
-<tr>
-<td>SMB 2.0 / 3.0</td>
-<td>SMB over TCP</td>
-<td>Windows file sharing; SMB 3.0 supports encryption and multichannel</td>
-</tr>
-<tr>
-<td>S3 (object)</td>
-<td>S3-compatible REST API</td>
-<td>Bucket/object model; compatible with AWS S3 SDK, Boto3, and most S3 clients</td>
-</tr>
-<tr>
-<td>HDFS</td>
-<td>HDFS-over-IP</td>
-<td>Compatible with Hadoop/Spark workloads without a dedicated Hadoop cluster</td>
-</tr>
-</tbody>
-</table>
-<p>Network requirements: data interfaces 10 GbE minimum (25/100 GbE recommended for AI/ML); dedicated replication interface on separate VLAN; management on dedicated 1 GbE; MTU 9000 (jumbo frames) end-to-end for NFS and S3.</p>
-<h2 id="file-services">File Services<a class="headerlink" href="#file-services" title="Permanent link">&para;</a></h2>
-<p>FlashBlade provides NFS and SMB through managed filesystems.</p>
-<div class="admonition danger">
-<p class="admonition-title">Commands that opened access and erased a file system removed</p>
-<p>The old block created a file system and allowed unsafe network access to it. It then <strong>deleted and permanently erased a file system</strong>. Pasting the whole block could <strong>skip any chance to recover the data</strong>. We haven't confirmed how long you'd have, or whether SafeMode would stop this. <strong>Don't rely on either to save your data.</strong> <strong><code>*(rw,no_root_squash)</code> lets any network host that can reach the system read and write files with full admin access.</strong> If anyone used it, ask the storage and security teams to check <strong>straight away</strong> who can connect, who has connected and which files changed. If someone may have got in without permission, <strong>let the security team lead straight away</strong>. Limit access with the app owners, because removing it suddenly could stop apps. <strong>If data was deleted or erased by mistake, contact Pure support and the backup team immediately.</strong> Say what happened and when. Don't delete, erase, overwrite or resync anything else. <strong>Don't reuse the name or try to recover it yourself.</strong> Keep the logs. If data was lost or people have lost access, treat it as an emergency. Follow the <a href="../../operations/procedures/#delete-or-erase-data-safely">delete and erase safety steps</a>. This is general safety guidance. It wasn't checked against a Pure guide.</p>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># List file systems (this command wasn't checked against a Pure guide)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>purefb<span class="w"> </span>fs<span class="w"> </span>list
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-</code></pre></div>
-<h2 id="object-services-s3">Object Services (S3)<a class="headerlink" href="#object-services-s3" title="Permanent link">&para;</a></h2>
-<p>FlashBlade provides S3-compatible object storage through accounts, buckets, and access keys.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>purefb<span class="w"> </span>bucket<span class="w"> </span>list
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>purefb<span class="w"> </span>bucket<span class="w"> </span>create<span class="w"> </span>--name<span class="w"> </span>&lt;bucket_name&gt;<span class="w"> </span>--account<span class="w"> </span>&lt;account_name&gt;
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>purefb<span class="w"> </span>object-store-account<span class="w"> </span>create<span class="w"> </span>--name<span class="w"> </span>&lt;account_name&gt;
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>purefb<span class="w"> </span>object-store-user<span class="w"> </span>create<span class="w"> </span>--name<span class="w"> </span>&lt;user_name&gt;<span class="w"> </span>--account<span class="w"> </span>&lt;account_name&gt;
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>purefb<span class="w"> </span>object-store-access-key<span class="w"> </span>create<span class="w"> </span>--user<span class="w"> </span>&lt;user_name&gt;/&lt;account_name&gt;
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># S3 client access</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>aws<span class="w"> </span>s3<span class="w"> </span>ls<span class="w"> </span>--endpoint-url<span class="w"> </span>https://&lt;flashblade_s3_vip&gt;/
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>aws<span class="w"> </span>s3<span class="w"> </span>cp<span class="w"> </span>local_file.txt<span class="w"> </span>s3://&lt;bucket_name&gt;/<span class="w"> </span>--endpoint-url<span class="w"> </span>https://&lt;flashblade_s3_vip&gt;/
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Name                          Account                       Created
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>test-bucket-01                prod-account                  2024-01-15T09:23:44Z
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>archive-bucket-02             dev-account                   2024-01-14T16:45:12Z
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>backup-bucket-03              prod-account                  2024-01-10T11:02:33Z
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>Account created successfully: prod-account
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>User created successfully: s3-user
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>Access Key created successfully
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>Access Key ID: PKABC123DEF456GHI789
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>Secret Access Key: +jK9mL2nOpQrStUvWxYz1aB3cD4eF5gH6iJ7kL8m
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>2024-01-15 14:32:18       1024 local_file.txt
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>upload: ./local_file.txt to s3://test-bucket-01/local_file.txt
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>error: account '&lt;account_name&gt;' does not exist</code></td>
-<td>Create the object-store-account before creating users with <code>purefb object-store-account create --name &lt;account_name&gt;</code>.</td>
-</tr>
-<tr>
-<td><code>An error occurred (InvalidAccessKeyId) when calling the ListBuckets operation: The Access Key Id you provided does not exist in our records.</code></td>
-<td>Verify the AWS credentials are set correctly with <code>aws configure</code> and match the access key created via <code>purefb object-store-access-key create</code>.</td>
-</tr>
-<tr>
-<td><code>error: unable to connect to https://&lt;flashblade_s3_vip&gt;/: certificate verify failed</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and add it the way this tool's guide says. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h2 id="purityfb-data-services">Purity//FB Data Services<a class="headerlink" href="#purityfb-data-services" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Component</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Blades</td>
-<td>Individual storage nodes; capacity and performance scale by adding blades</td>
-</tr>
-<tr>
-<td>Fabric Modules (FM)</td>
-<td>High-speed internal interconnect; redundant FMs provide fault tolerance</td>
-</tr>
-<tr>
-<td>Purity//FB OS</td>
-<td>Runs across all blades; manages data services including dedup, compression, snapshots, and replication</td>
-</tr>
-<tr>
-<td>ActiveDR</td>
-<td>Async replication for filesystems and object store to a remote FlashBlade for DR</td>
-</tr>
-<tr>
-<td>ActiveCluster (FB)</td>
-<td>Synchronous replication for filesystems between two FlashBlade arrays for RPO=0 (Purity//FB 4.x+)</td>
-</tr>
-<tr>
-<td>SafeMode snapshots</td>
-<td>Immutable, admin-delete-locked snapshots for ransomware protection</td>
-</tr>
-<tr>
-<td>Pure1</td>
-<td>SaaS monitoring, capacity forecasting, upgrade scheduling, and AI analytics</td>
-</tr>
-</tbody>
-</table>
-<h2 id="health-commands">Health Commands<a class="headerlink" href="#health-commands" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>purefb<span class="w"> </span>array<span class="w"> </span>list<span class="w">              </span><span class="c1"># array status, Purity version</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>purefb<span class="w"> </span>blade<span class="w"> </span>list<span class="w">              </span><span class="c1"># all blades with health state and capacity</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>purefb<span class="w"> </span>hardware<span class="w"> </span>list<span class="w">           </span><span class="c1"># hardware components (FMs, PSUs, fans)</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>purefb<span class="w"> </span>alert<span class="w"> </span>list<span class="w">              </span><span class="c1"># active alerts</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>purefb<span class="w"> </span>filesystem<span class="w"> </span>list<span class="w">         </span><span class="c1"># filesystems with capacity usage</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>purefb<span class="w"> </span>bucket<span class="w"> </span>list<span class="w">             </span><span class="c1"># S3 buckets</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>purefb<span class="w"> </span>snap<span class="w"> </span>list<span class="w">               </span><span class="c1"># filesystem and object store snapshots</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>purefb<span class="w"> </span>replication<span class="w"> </span>list<span class="w">        </span><span class="c1"># ActiveDR links and lag</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>purefb<span class="w"> </span>network<span class="w"> </span>interface<span class="w"> </span>list<span class="w">  </span><span class="c1"># data and replication interface status</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Name          Status    Version           Capacity
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>flashblade-1  Optimal   5.3.2             365.3 TB
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>flashblade-2  Optimal   5.3.2             365.3 TB
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>Name     Status    Capacity      Used       Health
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>blade-1  Optimal   365.3 TB      142.8 TB   OK
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>blade-2  Optimal   365.3 TB      156.2 TB   OK
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>blade-3  Optimal   365.3 TB      128.5 TB   OK
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>Name     Type       Status    Count
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>FM-1     Controller Optimal   2
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>PSU-1    Power      Optimal   4
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>FAN-1    Cooling    Optimal   8
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>Severity  Code    Message                              Time
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>Warning   PFA001  Disk predictive failure imminent     2024-01-15T09:42:31Z
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>Critical  TEMP02  Blade-2 temperature threshold high   2024-01-15T08:15:22Z
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>Name              Provisioned  Used       Snapshots
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>data-prod         50.0 TB      38.2 TB    12
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>archive-backup    100.0 TB     67.5 TB    8
-<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a>logs-retention    25.0 TB      19.3 TB    4
-<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a>
-<a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a>Name              Owner        Size       Created
-<a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a>backup-archive    eng-team     2.3 TB     2024-01-10T14:22:00Z
-<a id="__codelineno-5-26" name="__codelineno-5-26" href="#__codelineno-5-26"></a>metrics-store     ops-team     5.8 TB     2024-01-12T09:15:00Z
-<a id="__codelineno-5-27" name="__codelineno-5-27" href="#__codelineno-5-27"></a>
-<a id="__codelineno-5-28" name="__codelineno-5-28" href="#__codelineno-5-28"></a>Name                           Type       Created              Size
-<a id="__codelineno-5-29" name="__codelineno-5-29" href="#__codelineno-5-29"></a>data-prod.20240115-0200       Filesystem 2024-01-15T02:00:00Z 38.2 TB
-<a id="__codelineno-5-30" name="__codelineno-5-30" href="#__codelineno-5-30"></a>backup-archive.20240114-2300  Object     2024-01-14T23:00:00Z 2.3 TB
-<a id="__codelineno-5-31" name="__codelineno-5-31" href="#__codelineno-5-31"></a>
-<a id="__codelineno-5-32" name="__codelineno-5-32" href="#__codelineno-5-32"></a>Source Array      Target Array      Status    Lag (ms)
-<a id="__codelineno-5-33" name="__codelineno-5-33" href="#__codelineno-5-33"></a>flashblade-1      flashblade-dr     Active    45
-<a id="__codelineno-5-34" name="__codelineno-5-34" href="#__codelineno-5-34"></a>flashblade-1      flashblade-dr2    Active    128
-<a id="__codelineno-5-35" name="__codelineno-5-35" href="#__codelineno-5-35"></a>
-<a id="__codelineno-5-36" name="__codelineno-5-36" href="#__codelineno-5-36"></a>Name      IP Address       Status    Role
-<a id="__codelineno-5-37" name="__codelineno-5-37" href="#__codelineno-5-37"></a>eth0      10.21.100.45     Up        Data
-<a id="__codelineno-5-38" name="__codelineno-5-38" href="#__codelineno-5-38"></a>eth1      10.21.100.46     Up        Data
-<a id="__codelineno-5-39" name="__codelineno-5-39" href="#__codelineno-5-39"></a>eth2      10.22.50.10      Up        Replication
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Connection refused (10.21.100.45:443)</code></td>
-<td>Verify the FlashBlade management IP is reachable and the REST API service is running with <code>purefb network interface list</code>.</td>
-</tr>
-<tr>
-<td><code>Error: Invalid credentials</code></td>
-<td>Confirm your API token is valid and not expired by re-authenticating with <code>purefb login</code>.</td>
-</tr>
-<tr>
-<td><code>Error: Array not found</code></td>
-<td>Ensure the array name or IP is correctly configured in your purefb connection settings.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -8624,7 +8410,7 @@ How It Works reference covering Overview, Scale-Out Architecture, HA Topology, C
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 20:20:46 UTC"><span class="timeago" datetime="2026-12-01T20:20:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 20:20:46 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 10, 2026 05:49:33 UTC"><span class="timeago" datetime="2026-12-10T05:49:33+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 10, 2026 05:49:33 UTC">2026-12-10</span>
   </span>
 
     

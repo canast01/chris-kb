@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Design Standards reference covering Naming Conventions, Sizing Guidelines, Build Baseline, Configuration Checklist.">
+        <meta name="description" content="FlashBlade design standards: networking, protocols, identity and protection, from Everpure's public documentation.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "FlashBlade — Design Standards", "url": "https://chrisanastasiadis.com/storage/products/pure/flashblade/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Design Standards reference covering Naming Conventions, Sizing Guidelines, Build Baseline, Configuration Checklist.", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "FlashBlade — Design Standards", "url": "https://chrisanastasiadis.com/storage/products/pure/flashblade/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "FlashBlade design standards: networking, protocols, identity and protection, from Everpure's public documentation.", "dateModified": "2026-12-10", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="FlashBlade — Design Standards - Chris KB" />
-<meta property="og:description" content="Design Standards reference covering Naming Conventions, Sizing Guidelines, Build Baseline, Configuration Checklist." />
+<meta property="og:description" content="FlashBlade design standards: networking, protocols, identity and protection, from Everpure's public documentation." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/pure/flashblade/architecture/design-standards.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/pure/flashblade/architecture/design-standards/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="FlashBlade — Design Standards - Chris KB" />
-<meta property="twitter:description" content="Design Standards reference covering Naming Conventions, Sizing Guidelines, Build Baseline, Configuration Checklist." />
+<meta property="twitter:description" content="FlashBlade design standards: networking, protocols, identity and protection, from Everpure's public documentation." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/pure/flashblade/architecture/design-standards.png" />
 </head>
   
@@ -2093,7 +2093,7 @@
   <span class="md-ellipsis">
     
   
-    Pure FlashBlade — Release Notes
+    FlashBlade — Release Notes
   
 
     
@@ -2253,10 +2253,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#naming-conventions" class="md-nav__link">
+  <a href="#overview" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Naming Conventions
+        Overview
       
     </span>
   </a>
@@ -2264,10 +2264,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#sizing-guidelines" class="md-nav__link">
+  <a href="#design-points" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sizing Guidelines
+        Design Points
       
     </span>
   </a>
@@ -2275,21 +2275,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#build-baseline" class="md-nav__link">
+  <a href="#verify" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Build Baseline
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#configuration-checklist" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Configuration Checklist
+        Verify
       
     </span>
   </a>
@@ -2386,7 +2375,7 @@
   <span class="md-ellipsis">
     
   
-    Pure Storage FlashBlade — Ports and Network Requirements
+    FlashBlade — Ports
   
 
     
@@ -8308,157 +8297,51 @@
 
 <h1 id="flashblade-design-standards">FlashBlade — Design Standards<a class="headerlink" href="#flashblade-design-standards" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Design Standards reference covering Naming Conventions, Sizing Guidelines, Build Baseline, Configuration Checklist.
+FlashBlade design points from Everpure's public documentation: separate data VIPs per service on planned subnets, NFS or SMB plus S3 on one platform, identity through Active Directory or LDAP, snapshots and SafeMode for protection, and replication to a second array.
 
-*Applies to: FlashBlade Purity//FB 4.x*
+*Applies to: Everpure (formerly Pure Storage) FlashBlade, Purity//FB 4.x (documented through 4.8.6; management REST API 2.x)*
 </div>
-<p><img alt="FlashBlade — Design Standards" src="../../../../../../assets/storage-pure-flashblade-architecture-design-standards.svg" /></p>
-<p>FlashBlade Design Checklist</p>
-<h2 id="naming-conventions">Naming Conventions<a class="headerlink" href="#naming-conventions" title="Permanent link">&para;</a></h2>
+
+<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
+<!-- b1-fb -->
+<p>Facts come from Everpure's (formerly Pure Storage) public documentation at <a href="https://support.everpuredata.com">support.everpuredata.com</a> and the official FlashBlade REST API specification (<a href="https://github.com/PureStorage-OpenConnect/swagger">PureStorage-OpenConnect/swagger</a>). The full Purity//FB user guide and CLI reference need a support login, so only commands shown in public Everpure documents are used. Nothing was run on a real system.</p>
+<p><img alt="Overview diagram: Subnets, data VIPs, Protocols: NFS, SMB, S3, Identity, Snapshots, replication" src="kroki-generated-bca3081d-c9aa-3f2b-979d-39e9b60dac7e.svg" /></p>
+<h2 id="design-points">Design Points<a class="headerlink" href="#design-points" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Object</th>
-<th>Pattern</th>
-<th>Example</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Filesystem</td>
-<td><code>&lt;env&gt;-&lt;team&gt;-&lt;purpose&gt;</code></td>
-<td><code>prod-ml-training-data</code></td>
-</tr>
-<tr>
-<td>Filesystem (backup)</td>
-<td><code>&lt;env&gt;-&lt;source_system&gt;-&lt;tier&gt;</code></td>
-<td><code>prod-veeam-daily</code></td>
-</tr>
-<tr>
-<td>S3 bucket</td>
-<td><code>&lt;env&gt;-&lt;team&gt;-&lt;purpose&gt;</code> (lowercase, no underscores)</td>
-<td><code>prod-analytics-raw</code></td>
-</tr>
-<tr>
-<td>Object store account</td>
-<td><code>&lt;team&gt;</code> or <code>&lt;application&gt;</code></td>
-<td><code>ml-platform</code></td>
-</tr>
-<tr>
-<td>Object store user</td>
-<td><code>&lt;service_account_name&gt;</code></td>
-<td><code>svc-veeam-backup</code></td>
-</tr>
-<tr>
-<td>NFS export path</td>
-<td><code>/&lt;env&gt;/&lt;team&gt;/&lt;purpose&gt;</code></td>
-<td><code>/prod/ml/training-data</code></td>
-</tr>
-<tr>
-<td>SMB share</td>
-<td><code>&lt;ENV&gt;-&lt;TEAM&gt;-&lt;PURPOSE&gt;</code></td>
-<td><code>PROD-ANALYTICS-SHARE</code></td>
-</tr>
-<tr>
-<td>Snapshot (filesystem)</td>
-<td><code>&lt;fsname&gt;.&lt;purpose&gt;.&lt;date&gt;</code></td>
-<td><code>prod-ml-training-data.weekly.20260501</code></td>
-</tr>
-<tr>
-<td>Replica link</td>
-<td><code>&lt;source_fs&gt;-to-&lt;remote&gt;</code></td>
-<td><code>prod-ml-training-data-to-dr</code></td>
-</tr>
-<tr>
-<td>Array name</td>
-<td><code>&lt;site&gt;-fb-&lt;seq&gt;</code></td>
-<td><code>lon-fb-01</code></td>
-</tr>
-</tbody>
-</table>
-<h2 id="sizing-guidelines">Sizing Guidelines<a class="headerlink" href="#sizing-guidelines" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Dimension</th>
+<th>Area</th>
 <th>Guidance</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Minimum blades</td>
-<td>3 blades minimum for production redundancy (parity can tolerate 1 blade loss)</td>
+<td>Networking</td>
+<td>Plan subnets and data VIPs per service; use link aggregation on the uplinks</td>
 </tr>
 <tr>
-<td>Scale-out</td>
-<td>Add blades in the same chassis up to the chassis maximum; add chassis for larger deployments</td>
+<td>Protocols</td>
+<td>NFS and SMB file systems, S3 buckets; multi-protocol access with a chosen access-control style</td>
 </tr>
 <tr>
-<td>Per-blade capacity</td>
-<td>Varies by blade model: FlashBlade//S 500 = 500 TB usable per blade</td>
+<td>Identity</td>
+<td>Active Directory or LDAP for file users; object store accounts and users for S3</td>
 </tr>
 <tr>
-<td>Aggregate throughput</td>
-<td>Scales linearly with blades — each blade adds to aggregate bandwidth; a 10-blade FlashBlade//S delivers 90+ GB/s</td>
+<td>Protection</td>
+<td>Snapshot policies, SafeMode, file system and bucket replication</td>
 </tr>
 <tr>
-<td>Maximum filesystem size</td>
-<td>Up to 4 PB per filesystem (configuration-dependent)</td>
-</tr>
-<tr>
-<td>S3 bucket limits</td>
-<td>No hard limit on bucket count; object count scales to billions per bucket</td>
-</tr>
-<tr>
-<td>Data reduction</td>
-<td>Inline dedup + compression; backup workloads achieve 2:1–3:1; AI/ML raw data typically 1:1 (incompressible)</td>
+<td>Capacity</td>
+<td>Watch array space and data reduction; expand blades or chassis as Everpure plans</td>
 </tr>
 </tbody>
 </table>
-<h2 id="build-baseline">Build Baseline<a class="headerlink" href="#build-baseline" title="Permanent link">&para;</a></h2>
-<p>Required settings to configure on every new FlashBlade before production:</p>
+<p>Everpure's FlashBlade//S site planning guide covers power, rack and cabling.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>[ ] Set array name to match naming convention</li>
-<li>[ ] Configure DNS servers and domain</li>
-<li>[ ] Configure NTP servers and validate time sync</li>
-<li>[ ] Set timezone</li>
-<li>[ ] Configure syslog forwarding to central log aggregator</li>
-<li>[ ] Configure SMTP alert relay and admin email alert recipients</li>
-<li>[ ] Join Active Directory (for SMB authentication and admin LDAP)</li>
-<li>[ ] Configure LDAP for NFS user/group ID mapping if required</li>
-<li>[ ] Create local break-glass admin account; store credentials in PAM vault</li>
-<li>[ ] Disable default admin account after AD/LDAP is validated</li>
-<li>[ ] Enable Pure1 phone-home and verify connectivity</li>
-<li>[ ] Configure management interface on dedicated management VLAN</li>
-<li>[ ] Configure data interfaces on dedicated data VLANs (separate NFS, SMB, S3 as needed)</li>
-<li>[ ] Configure replication interface on a dedicated replication VLAN</li>
-<li>[ ] Configure NFS export policies to restrict client IP access to authorised subnets (no <code>*</code> in production)</li>
-<li>[ ] Configure SMB share-level permissions and integrate with AD security groups</li>
-<li>[ ] Enable SafeMode (immutable snapshots) — engage Pure Support to enable</li>
-<li>[ ] Apply SSL certificate from internal CA on management interface</li>
-<li>[ ] Document blade count, chassis serial, management IP, Purity//FB version, and network VIPs in CMDB</li>
+<li>The design lists subnets, VIPs, protocols, identity and protection</li>
 </ul>
-<h2 id="configuration-checklist">Configuration Checklist<a class="headerlink" href="#configuration-checklist" title="Permanent link">&para;</a></h2>
-<p>Ordered steps for initial FlashBlade setup:</p>
-<ol>
-<li><strong>Rack and cable</strong> — install chassis, connect dual power supplies to separate PDUs, connect management Ethernet, connect data Ethernet (10/25/100 GbE), connect replication Ethernet</li>
-<li><strong>Initial access</strong> — connect to management IP via browser or SSH; complete initial setup wizard</li>
-<li><strong>Set array name and timezone</strong> — configure array name to match naming convention; set timezone and NTP</li>
-<li><strong>Register in Pure1</strong> — register FlashBlade serial number in Pure1 to activate licensing and monitoring</li>
-<li><strong>Configure data interfaces</strong> — assign IP addresses to data VIPs for NFS, SMB, and S3; bind to correct VLANs</li>
-<li><strong>Configure replication interface</strong> — assign IP to replication VLAN; verify reachability to DR site</li>
-<li><strong>Configure alert notifications</strong> — SMTP relay and admin email addresses</li>
-<li><strong>Configure syslog forwarding</strong> — forward to SIEM or log aggregator</li>
-<li><strong>Configure authentication</strong> — join AD for SMB and admin auth; configure LDAP for NFS UID/GID mapping; create role-mapped admin groups</li>
-<li><strong>Apply security hardening</strong> — see <a href="../../security/">Security</a></li>
-<li><strong>Create filesystems</strong> — provision using naming convention; set capacity limits per team or workload</li>
-<li><strong>Configure NFS exports</strong> — set export policies with source IP restrictions; configure NFSv4.1 pNFS if required</li>
-<li><strong>Configure SMB shares</strong> — set share-level permissions mapped to AD groups; enable SMB encryption if required</li>
-<li><strong>Create object store accounts and buckets</strong> — create per-team or per-application S3 accounts; create buckets with lifecycle policies</li>
-<li><strong>Configure snapshot schedules</strong> — create per-filesystem snapshot policies with appropriate retention aligned with application RPO</li>
-<li><strong>Configure replication</strong> — set up replica links to the remote FlashBlade for ActiveDR; verify lag is within RPO</li>
-<li><strong>Validate and document</strong> — confirm all filesystems, exports, and buckets are accessible; run <code>purefb alert list</code> and <code>purefb blade list</code>; record build in CMDB</li>
-</ol>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -8488,7 +8371,7 @@ Design Standards reference covering Naming Conventions, Sizing Guidelines, Build
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 10, 2026 05:49:33 UTC"><span class="timeago" datetime="2026-12-10T05:49:33+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 10, 2026 05:49:33 UTC">2026-12-10</span>
   </span>
 
     
