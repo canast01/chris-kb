@@ -1,70 +1,41 @@
 ---
+description: "VCF 9.0 known limits: vIDM and Aria Operations for Logs upgrade gaps, fleet management backups, express patches and NSX convergence, from Broadcom's documentation."
 tags:
   - troubleshooting
   - vcf
   - vmware
   - known-issues
   - vcf-5
-description: "Catalog of known VCF bugs, error codes, and workarounds covering SDDC Manager, bring-up, and lifecycle management."
+
 ---
-# VMware Cloud Foundation — Known Issues and Error Codes
+# VCF — Known Issues
 
 <div class="kb-summary">
-Catalog of known VCF bugs, error codes, and workarounds covering SDDC Manager, bring-up, and lifecycle management.
+Documented VCF 9.0 limits and upgrade gaps from Broadcom's guide: no upgrade path for VMware Identity Manager or Aria Operations for Logs, Aria Suite Lifecycle replaced by fleet management, fleet management backups kept on the appliance, and express patches not applied by the installer.
 
-*Applies to: VCF 4.x / 5.x*
+*Applies to: VMware Cloud Foundation 9.0 (9.0.x documentation, through 9.0.2.0)*
 </div>
-![VMware Cloud Foundation — Known Issues and Error Codes](../../../../../assets/virtualization-vmware-vmware-cloud-foundation-troubleshootin.svg)
 
+## Issues
 
+<!-- b1-vcf -->
+Facts come from Broadcom's **VMware Cloud Foundation 9.0** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vcf/vcf-90/vmware-cloud-foundation-9-0.pdf)). Nothing was run on a real system. Check Broadcom's release notes for issues in your exact version.
 
-
-
-```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-bringup: "Bring-Up" {shape: rectangle}
-sddc_manager: "SDDC Manager" {shape: rectangle}
-lifecycle_management: "Lifecycle Management" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> bringup: investigate
-symptom -> sddc_manager: investigate
-symptom -> lifecycle_management: investigate
-bringup -> resolution
-sddc_manager -> resolution
-lifecycle_management -> resolution
+```mermaid
+flowchart LR
+    E["Limit"] --> T["Find in table"] --> F["Workaround"]
 ```
 
-## Before you begin
+| Limit | What to do |
+|---|---|
+| VMware Identity Manager has no upgrade path to 9.0 | Deploy VCF Identity Broker; keep vIDM while VCF Automation 9.0 uses it |
+| Aria Operations for Logs has no upgrade path | Redeploy VCF Operations for logs 9.0 |
+| Aria Suite Lifecycle has no upgrade path | A VCF Operations fleet management appliance takes over |
+| Fleet management file-based backups stay on the appliance | Copy them elsewhere, or they're lost with the VM |
+| VCF Installer doesn't apply express patches | Apply them manually after deployment |
+| NSX converging (9.0.0) | Not supported in 9.0.0; some NSX 4.1.0.2+ deployments can converge from 9.0.1 |
 
-- VCF errors appear in SDDC Manager → Inventory → Workflows; expand failed task for error detail.
-- SDDC Manager logs: `/var/log/vmware/vcf/domainmanager/` and `/var/log/vmware/vcf/lcm/`.
-- VCF bring-up failures require fresh deployment — partial bring-up cannot be resumed from all failure points.
-
-## Bring-Up
-
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| Cloud Builder validation fails: `DNS resolution failed` | VCF 4.x / 5.x | DNS not pre-configured for all VCF component FQDNs | Create all A/PTR records before bring-up; VCF requires forward and reverse DNS | N/A |
-| Bring-up fails at `Deploying VCSA` | VCF 4.x | Insufficient disk space on management host | Ensure each management host has ≥1.4 TB raw per VCF BOM; verify vSAN datastore headroom | N/A |
-| `NTP validation failed` during preflight | VCF 4.x / 5.x | NTP offset >500ms on Cloud Builder or management hosts | Sync all hosts to same NTP source; verify offset with `ntpq -p` | N/A |
-
-## SDDC Manager
-
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| `SDDC Manager services not responding` after upgrade | VCF 5.x | LCM upgrade incomplete due to disk pressure | Check `/var/log/` disk usage on SDDC Manager VM; purge old logs; restart `vcf-lcm` service | N/A |
-| Workload domain creation fails: `Cannot contact NSX Manager` | VCF 4.x / 5.x | NSX Manager not fully initialized before VCF calls it | Wait for NSX Manager cluster to reach STABLE state; retry domain creation | N/A |
-
-## Lifecycle Management
-
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| LCM upgrade fails: `Bundle checksum mismatch` | VCF 4.x / 5.x | Bundle downloaded with network interruption | Re-download bundle from depot; verify SHA256 checksum | N/A |
-| `Host precheck failed — existing VIBs conflict` | VCF 5.x | Third-party VIBs installed outside VCF lifecycle | Remove conflicting VIBs before upgrade; re-add via VCF-managed mechanism post-upgrade | N/A |
-| Certificate rotation fails on NSX component | VCF 5.x | NSX certificate rotation requires Manager in STABLE state | Check NSX Manager cluster status; ensure no pending DFW realizations before rotation | N/A |
+---
 
 ## See also
 

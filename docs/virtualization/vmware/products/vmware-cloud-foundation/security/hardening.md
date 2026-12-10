@@ -1,50 +1,39 @@
 ---
+description: "VCF 9.0 hardening: certificates, passwords, backups, SSO and health checks, from Broadcom's documentation."
 tags:
   - security
   - vcf
   - vmware
-description: "Hardening reference covering Hardening Checklist, Network Access Controls."
+
 ---
 # VCF — Hardening
 
 <div class="kb-summary">
-Hardening reference covering Hardening Checklist, Network Access Controls.
+Hardening VCF 9.0 based on Broadcom's guide: CA-signed certificates with automatic renewal, a common password policy with regular updates, an external SFTP backup target with strong SSH algorithms, single sign-on through Identity Broker, and regular sos certificate and NTP checks.
 
-*Applies to: VCF 4.x / 5.x*
+*Applies to: VMware Cloud Foundation 9.0 (9.0.x documentation, through 9.0.2.0)*
 </div>
-![VCF — Hardening](../../../../../assets/virtualization-vmware-vmware-cloud-foundation-security-harde.svg)
 
 ## Before you begin
 
-- **Access:** vCenter Administrator role
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+<!-- b1-vcf -->
+Facts come from Broadcom's **VMware Cloud Foundation 9.0** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vcf/vcf-90/vmware-cloud-foundation-9-0.pdf)). Nothing was run on a real system. Earlier versions of this page had settings we couldn't find in Broadcom's documents; they've been removed.
+
+```mermaid
+flowchart LR
+    A["CA-signed certs"] --> B["Password policy"] --> C["External SFTP<br/>backups"] --> D["sos checks"]
+```
+
+## Checklist
+
+1. Configure a CA and replace self-signed certificates; turn on automatic renewal.
+2. Apply one password policy across accounts and update passwords through VCF Operations, not on the components.
+3. Use an external SFTP backup target with SHA-2 SSH algorithms (FIPS mode has a stricter list).
+4. Use VCF Identity Broker for single sign-on.
+5. Run `./sos --certificate-health` and `./sos --ntp-health` regularly ([Health Checks](../operations/health-checks.md)).
+6. Track password expiry: SDDC Manager's local accounts expire after 365 days by default.
 
 ---
-
-## Hardening Checklist
-
-- [ ] All default passwords rotated via SDDC Manager Password Management at first use
-- [ ] Password rotation schedule configured to 90 days (or per policy)
-- [ ] SDDC Manager RBAC roles mapped to AD groups — no shared local accounts for day-to-day operations
-- [ ] Local `admin` and `vcf` accounts locked after initial deployment; passwords stored in vault
-- [ ] TLS 1.2 minimum enforced on all VCF component endpoints
-- [ ] Certificates for all components replaced with CA-signed certificates via SDDC Manager Certificate Management
-- [ ] Syslog forwarding to SIEM configured under Administration → Syslog
-- [ ] Network access to SDDC Manager UI (TCP 443) restricted to management jump-host CIDR via firewall
-- [ ] vSAN data-at-rest encryption enabled for workload domains handling sensitive data
-- [ ] SDDC Manager audit logs reviewed monthly
-
-## Network Access Controls
-
-| Source | Destination | Port | Purpose |
-|---|---|---|---|
-| Management jump-host | SDDC Manager IP | TCP 443 | SDDC Manager UI/API |
-| SDDC Manager | vCenter IPs | TCP 443 | Component management |
-| SDDC Manager | NSX Manager IPs | TCP 443 | NSX API |
-| SDDC Manager | ESXi management IPs | TCP 443, 902 | Host management |
-| SDDC Manager | SIEM IP | UDP/TCP 514 or TLS 6514 | Syslog |
 
 ## See also
 

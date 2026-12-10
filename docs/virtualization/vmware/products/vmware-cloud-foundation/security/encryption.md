@@ -1,20 +1,41 @@
 ---
+description: "VCF 9.0 certificates: viewing, certificate authorities, CA-signed replacement and automatic renewal, plus vSAN encryption, from Broadcom's documentation."
 tags:
   - security
   - vcf
   - vmware
 ---
-# VMware Cloud Foundation — Encryption
+# VCF — Encryption
 
-*Applies to: VMware vSphere 7.x / 8.x*
-![VMware Cloud Foundation — Encryption](../../../../../assets/virtualization-vmware-vmware-cloud-foundation-security-encry.svg)
+<div class="kb-summary">
+Certificates in VCF 9.0: view certificates and alerts in VCF Operations (Fleet Management > Certificates), configure a Microsoft CA or OpenSSL, then replace certificates or turn on automatic renewal; management components support only Microsoft CA.
+
+*Applies to: VMware Cloud Foundation 9.0 (9.0.x documentation, through 9.0.2.0)*
+</div>
 
 ## Before you begin
 
-- **Access:** vCenter Administrator role
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+<!-- b1-vcf -->
+Facts come from Broadcom's **VMware Cloud Foundation 9.0** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vcf/vcf-90/vmware-cloud-foundation-9-0.pdf)). Nothing was run on a real system. Certificate changes affect connections between components; plan a window.
+
+```mermaid
+flowchart LR
+    A["Fleet Management ><br/>Certificates"] --> B["Configure CA"] --> C["Replace or<br/>auto-renew"]
+```
+
+## Certificates
+
+1. In VCF Operations, **Fleet Management > Certificates**; choose VCF Management or a VCF Instance or domain.
+   **Certificate Alerts** lists problems.
+2. **Configure CA**: Microsoft CA (management and instance components) or OpenSSL on SDDC Manager (instance components
+   only). For Microsoft CA, prepare the CA, check connectivity and keep time in sync with SDDC Manager.
+3. Replace certificates with CA-signed or external CA-signed certificates, or set up automatic renewal.
+4. VCF Operations can also take a custom web certificate (.pem) in its administration interface at `/admin`.
+
+## Data Encryption
+
+vSAN supports data-in-transit encryption between hosts and data-at-rest encryption with an external KMS or vCenter's
+key provider.
 
 ---
 

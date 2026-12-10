@@ -1,20 +1,41 @@
 ---
+description: "VCF 9.0 access control: managed accounts, password permissions, local SDDC Manager accounts and password rules, from Broadcom's documentation."
 tags:
   - security
   - vcf
   - vmware
 ---
-# VMware Cloud Foundation — Access Control
+# VCF — Access Control
 
-*Applies to: VMware vSphere 7.x / 8.x*
-![VMware Cloud Foundation — Access Control](../../../../../assets/virtualization-vmware-vmware-cloud-foundation-security-acces.svg)
+<div class="kb-summary">
+Accounts and permissions in VCF 9.0: VCF Operations manages passwords for management components (fleet management, Automation, Identity Broker, Operations and its add-ons) and instance components (ESX, NSX, vCenter, SDDC Manager backup password), with Fleet Management permissions for password tasks.
+
+*Applies to: VMware Cloud Foundation 9.0 (9.0.x documentation, through 9.0.2.0)*
+</div>
 
 ## Before you begin
 
-- **Access:** vCenter Administrator role
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+<!-- b1-vcf -->
+Facts come from Broadcom's **VMware Cloud Foundation 9.0** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vcf/vcf-90/vmware-cloud-foundation-9-0.pdf)). Nothing was run on a real system.
+
+```mermaid
+flowchart LR
+    U["Administrator"] --> P["Fleet Management:<br/>Passwords:Manage"] --> A["Update, Remediate"]
+```
+
+## Managed Accounts
+
+| Scope | Components |
+|---|---|
+| VCF Management | Fleet management, VCF Automation, VCF Identity Broker, VCF Operations, for logs, for networks |
+| VCF Instance or domain | ESX, NSX Manager, vCenter, SDDC Manager (backup password only) |
+
+## Permissions and Local Accounts
+
+- Password remediation needs **Fleet Management: Passwords:Manage** and **Passwords:View**.
+- SDDC Manager's local `vcf` and `root` accounts are managed in the OS, with a default expiry of 365 days.
+- Broadcom recommends one common password policy across accounts; its default rules include a maximum length of 20,
+  mixed case, a number and a special character, and no dictionary words or palindromes.
 
 ---
 

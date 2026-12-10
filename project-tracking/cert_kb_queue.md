@@ -7534,7 +7534,7 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
     menu names, and a tested read-only status script.
 - [x] virtualization/vmware/products/tanzu
 - [x] virtualization/vmware/topics
-- [ ] virtualization/vmware/products/vmware-cloud-foundation
+- [x] virtualization/vmware/products/vmware-cloud-foundation
 - [x] virtualization/vmware/products/vsphere-replication
   - B1 (2026-11-29): read all 27 pages (the remaining text blocks on replaced pages were
     removed) and replaced them using Broadcom's vSphere Replication 9.0 guide (51 pages

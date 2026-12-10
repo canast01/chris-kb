@@ -1,48 +1,35 @@
 ---
+description: "VCF 9.0 releases: 9.0, 9.0.1.0 and 9.0.2.0 dates and what changed from VCF 5.x, from Broadcom's release notes."
 tags:
   - vcf
   - vmware
-description: "Version history and release notes for VMware Cloud Foundation."
----
-# VMware Cloud Foundation — Release Notes
 
-*Applies to: VMware vSphere 7.x / 8.x*
+---
+# VCF — Release Notes
 
 <div class="kb-summary">
-Version history and release notes for VMware Cloud Foundation.
+VMware Cloud Foundation 9.0 releases from Broadcom's release notes: 9.0 (17 June 2025), 9.0.1.0 (29 September 2025) and 9.0.2.0 (20 January 2026), plus patch and async releases; Broadcom has since released 9.1.
+
+*Applies to: VMware Cloud Foundation 9.0 (9.0.x documentation, through 9.0.2.0)*
 </div>
 
-![Release Notes](../../../../assets/vmware-cloud-foundation-release-notes.svg)
+## Releases
 
-## Version History
+<!-- b1-vcf -->
+Facts come from Broadcom's **VMware Cloud Foundation 9.0** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vcf/vcf-90/vmware-cloud-foundation-9-0.pdf)). Nothing was run on a real system. Earlier versions of this page had an invented release table; it's been replaced.
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+```mermaid
+flowchart LR
+    A["9.0<br/>Jun 2025"] --> B["9.0.1.0<br/>Sep 2025"] --> C["9.0.2.0<br/>Jan 2026"] --> D["9.1"]
+```
 
-| Version | Released | Summary | Notes |
-|---------|----------|---------|-------|
-| 5.2 | 2024-Q3 | VCF 5.2 — consolidated architecture GA | Not yet verified |
-| 5.1.1 | 2024-Q1 | VCF 5.1.1 — NSX 4.1, vSAN 8 U2 alignment | Not yet verified |
-| 5.1 | 2023-Q3 | VCF 5.1 — vSphere 8 U1 integrated baseline | Not yet verified |
-| 5.0 | 2022-Q4 | VCF 5.0 — NSX-T to NSX rebrand, single pane | Not yet verified |
-| 4.5 | 2022-Q1 | VCF 4.5 — vSphere 7 LTS, lifecycle management | Not yet verified |
+| Release | Date | Notes |
+|---|---|---|
+| 9.0 | 17 Jun 2025 | Build 24755599; VCF Installer replaces Cloud Builder; ESX 9.0 and vCenter 9.0 |
+| 9.0.1.0 | 29 Sep 2025 | Some NSX deployments outside VCF can be converged through the installer |
+| 9.0.2.0 | 20 Jan 2026 | Later component patches (for example SDDC Manager 9.0.2.0100) |
 
-## Key Terminology
+You can deploy 9.0.2 directly without installing 9.0.0 or 9.0.1 first. The VCF Installer doesn't apply express patch
+releases; apply those afterwards. Check Broadcom's release notes for 9.1 and later.
 
-**Major Version**
-: A release containing significant new features or architectural changes; may require additional planning and testing.
-
-**Patch Release**
-: A targeted fix release that addresses bugs or security issues within a major/minor version.
-
-**EOL (End of Life)**
-: Date after which the vendor no longer provides updates, security patches, or technical support.
-
-**Upgrade Path**
-: The supported sequence of versions a system must traverse to reach a target version (some versions cannot be skipped).
-
-## Upgrade Path
-
-Review the vendor's official upgrade documentation and compatibility matrix before beginning any version change. Validate that all dependent components (OS, drivers, integration plugins) support the target version. Perform upgrades in a staged approach: dev/test environment first, then production. Capture a snapshot or backup immediately prior to the upgrade window. After the upgrade, run post-validation health checks and confirm all services are operating normally.
+Source: [VMware Cloud Foundation 9.0 documentation (PDF)](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vcf/vcf-90/vmware-cloud-foundation-9-0.pdf).

@@ -1,39 +1,33 @@
 ---
+description: "VCF 9.0 security overview: Identity Broker and SSO models, accounts and passwords, certificates and hardening, from Broadcom's documentation."
 tags:
   - security
   - vcf
   - vmware
-description: "Security reference for VMware Cloud Foundation. Covers SDDC Manager authentication, role-based access control, certificate and key management, and..."
+
 ---
 # VCF — Security
 
 <div class="kb-summary">
-Security reference for VMware Cloud Foundation. Covers SDDC Manager authentication, role-based access control, certificate and key management, and hardening baselines across the full VCF stack.
+Security for VCF 9.0: VCF Identity Broker connects an identity provider for single sign-on across the fleet, VCF Operations manages passwords and certificates for management and instance components, and local appliance accounts have their own expiry rules.
 
-*Applies to: VCF 4.x / 5.x*
+*Applies to: VMware Cloud Foundation 9.0 (9.0.x documentation, through 9.0.2.0)*
 </div>
 
-<div class="kb-grid kb-grid-3">
+## Before you begin
 
-<a class="kb-card" href="authentication/">
-  <strong>Authentication</strong>
-  <span>SSO, LDAP, local accounts, and identity sources.</span>
-</a>
+<!-- b1-vcf -->
+Facts come from Broadcom's **VMware Cloud Foundation 9.0** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vcf/vcf-90/vmware-cloud-foundation-9-0.pdf)). Nothing was run on a real system.
 
-<a class="kb-card" href="access-control/">
-  <strong>Access Control</strong>
-  <span>Roles, permissions, and least privilege access.</span>
-</a>
+```mermaid
+flowchart LR
+    I["Identity provider"] --> B["VCF Identity Broker"] --> F["Fleet components"]
+    O["VCF Operations"] --> P["Passwords,<br/>certificates"]
+```
 
-<a class="kb-card" href="encryption/">
-  <strong>Encryption</strong>
-  <span>Data encryption, key management, and TLS configuration.</span>
-</a>
+## Pages
 
-<a class="kb-card" href="hardening/">
-  <strong>Hardening</strong>
-  <span>Security baselines, compliance, and STIG configuration.</span>
-</a>
-
-</div>
-
+- [Authentication](authentication.md): Identity Broker and single sign-on models
+- [Access Control](access-control.md): accounts and password permissions
+- [Encryption](encryption.md): certificates and certificate authorities
+- [Hardening](hardening.md): checklist

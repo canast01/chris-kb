@@ -1,70 +1,37 @@
 ---
+description: "VCF 9.0 scripts: sos, SDDC Manager API tokens, VCF PowerCLI, credential handling and safe failure handling, from Broadcom's documentation."
 tags:
   - operations
   - vcf
   - vmware
 ---
-# VMware Cloud Foundation — Operational Scripts
+# VCF — Scripts
 
-*Applies to: VMware vSphere 7.x / 8.x*
-![VMware Cloud Foundation — Operational Scripts](../../../../../assets/virtualization-vmware-vmware-cloud-foundation-operations-scr.svg)
+<div class="kb-summary">
+Guidance for scripting VCF 9.0: use the documented sos options and the SDDC Manager API with bearer tokens, use VCF PowerCLI for vSphere tasks, never put passwords in commands, and treat failures as unknown.
 
-```powershell
-┌──────────────────────────── VMware Cloud Foundation — Operational Scripts ────────────────────────────┐
-│                                                                                                       │
-│  PowerVCF scripts automate VCF operations: domain inventory, upgrade status,                          │
-│  credential audit, certificate expiry check, and health report generation.                            │
-│                                                                                                       │
-│   ┌──────────────────────────────────────────────┐  ┌─────────────────────────────────────────────┐   │
-│   │              Inventory Scripts               │  │            Health & Cert Scripts            │   │
-│   │          Get-VCFDomain | Export-Csv          │  │           Request-VCFToken (auth)           │   │
-│   │           Get-VCFHost (all hosts)            │  │         Get-VCFCertificate (expiry)         │   │
-│   │        Get-VCFCluster (all clusters)         │  │       VMware.CloudFoundation.Reporting      │   │
-│   │          Get-VCFCredential (audit)           │  │            Invoke-VcfHealthReport           │   │
-│   └──────────────────────────────────────────────┘  └─────────────────────────────────────────────┘   │
-│                                                                                                       │
-│  PowerVCF scripts connect to SDDC Manager REST API; read-only ops need no approval.                   │
-│                                                                                                       │
-│                          ▼                                                 ▼                          │
-│                                                                                                       │
-│   ┌──────────────────────────────────────────────┐  ┌─────────────────────────────────────────────┐   │
-│   │               Upgrade Scripts                │  │             Automation Examples             │   │
-│   │         Get-VCFBundle (list bundles)         │  │            New-VCFDomain (create)           │   │
-│   │            Start-VCFBundleUpload             │  │           Add-VCFHost (commission)          │   │
-│   │          Start-VCFUpgrade (trigger)          │  │          Set-VCFCredential (rotate)         │   │
-│   │          Get-VCFTask (status poll)           │  │          Watch upgrade via task ID          │   │
-│   └──────────────────────────────────────────────┘  └─────────────────────────────────────────────┘   │
-│                                                                                                       │
-│  Physical Infrastructure (the hardware everything above runs on):                                     │
-│  Scripts run from management jump host; connect to SDDC Manager on port 443;                          │
-│  VMware.CloudFoundation.Reporting module needs PowerCLI + PowerVCF.                                   │
-│                                                                                                       │
-│  Key terms:                                                                                           │
-│                                                                                                       │
-│  PowerVCF       = PowerShell module for SDDC Manager automation                                       │
-│  Request-VCFToken= authenticate and store bearer token for session                                    │
-│  Get-VCFBundle  = list available upgrade bundles in depot/local                                       │
-│  Start-VCFUpgrade= trigger upgrade for a domain or component                                          │
-│  Get-VCFTask   = poll async task status by task ID                                                    │
-│  Invoke-VcfHealthReport= generates HTML health report for all domains                                 │
-│  Get-VCFCertificate= certificate expiry report for all components                                     │
-│  New-VCFDomain = automate workload domain creation via API                                            │
-│  Add-VCFHost   = commission new host to SDDC Manager                                                  │
-│  Set-VCFCredential= trigger credential rotation for component                                         │
-│  Reporting module= VMware.CloudFoundation.Reporting on PowerShell Gallery                             │
-│  Task ID       = async operation ID; poll with Get-VCFTask until complete                             │
-│                                                                                                       │
-└───────────────────────────────────────────────────────────────────────────────────────────────────────┘
-```
+*Applies to: VMware Cloud Foundation 9.0 (9.0.x documentation, through 9.0.2.0)*
+</div>
 
 ## Before you begin
 
-- **Access:** vCenter read-only minimum; Administrator role for remediation steps
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+<!-- b1-vcf -->
+Facts come from Broadcom's **VMware Cloud Foundation 9.0** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vcf/vcf-90/vmware-cloud-foundation-9-0.pdf)). Nothing was run on a real system. Earlier versions of this page used basic authentication and API paths that don't exist; they've been
+removed.
 
----
+```mermaid
+flowchart LR
+    A["Token from<br/>POST /v1/tokens"] --> B["Documented API<br/>calls"] --> C["Check result;<br/>failure = UNKNOWN"]
+```
+
+## Guidance
+
+- For health reports, script `./sos --health-check --short` on SDDC Manager and keep the output.
+- For the SDDC Manager API, get a token with `POST /v1/tokens` and send it as a Bearer token; check each path in
+  Broadcom's API reference for your version.
+- Use VCF PowerCLI for vSphere tasks; Broadcom documents it for VCF administration.
+- Read credentials from a vault or prompt; never put them in scripts or command lines.
+- Treat errors and empty output as UNKNOWN, not healthy.
 
 ---
 
@@ -72,9 +39,3 @@ tags:
 
 - [VCF Operations — CLI Reference](../cli-reference/)
 - [VCF — Procedures](../procedures/)
-
-## Verify
-
-- **Alarms:** vSphere Client → Home → Alarms — no new critical alarms after the operation
-- **Events:** monitor the vCenter Events view for the affected object for 5 minutes
-- **Health check:** run the morning health-check sequence for the affected product tier

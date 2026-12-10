@@ -1,61 +1,47 @@
 ---
+description: "VCF 9.0 design: fleet deployment models, simple versus high-availability components, domain rules and planning workbook, from Broadcom's documentation."
 tags:
   - architecture
   - vcf
   - vmware
 ---
-# VMware Cloud Foundation — Design Standards
+# VCF — Design Standards
 
-*Applies to: VMware vSphere 7.x / 8.x*
-![VMware Cloud Foundation — Design Standards](../../../../../assets/virtualization-vmware-vmware-cloud-foundation-architecture-d.svg)
+<div class="kb-summary">
+Design standards for VCF 9.0 from Broadcom's documentation: choose a fleet deployment model (single site, multiple sites, multiple regions), simple or high-availability management components, domains with vSphere HA and DRS, and size hosts with the Planning and Preparation Workbook.
 
-```powershell
-┌───────────────────────────── VMware Cloud Foundation — Design Standards ──────────────────────────────┐
-│                                                                                                       │
-│  VCF design standards define domain layout, host sizing, VLAN scheme, NSX topology,                   │
-│  and upgrade sequencing following VMware VCF design guidance.                                         │
-│                                                                                                       │
-│   ┌──────────────────────────────────────────────┐  ┌─────────────────────────────────────────────┐   │
-│   │                Domain Design                 │  │                Network Design               │   │
-│   │          1 mgmt domain: min 4 hosts          │  │           VLANs: mgmt/vSAN/vMotion          │   │
-│   │             1+ workload domains              │  │          NSX overlay: VXLAN/GENEVE          │   │
-│   │            Separate VC per domain            │  │            25GbE minimum uplinks            │   │
-│   │           NSX: shared or dedicated           │  │             MTU 9000: all VLANs             │   │
-│   └──────────────────────────────────────────────┘  └─────────────────────────────────────────────┘   │
-│                                                                                                       │
-│  Mgmt domain hosts VCF tooling; workload domains host applications.                                   │
-│                                                                                                       │
-│                          ▼                                                 ▼                          │
-│                                                                                                       │
-│   ┌──────────────────────────────────────────────┐  ┌─────────────────────────────────────────────┐   │
-│   │              Upgrade Standards               │  │               Sizing Standards              │   │
-│   │           SDDC Mgr: upgrade via UI           │  │            Mgmt hosts: 512GB RAM+           │   │
-│   │         Bundle: download from depot          │  │         Workload: right-size for app        │   │
-│   │          Upgrade order: VCF defined          │  │             vSAN: HCL disks only            │   │
-│   │         Pre-check: run before apply          │  │             NVMe/SSD: ESA or OSA            │   │
-│   └──────────────────────────────────────────────┘  └─────────────────────────────────────────────┘   │
-│                                                                                                       │
-│  Physical Infrastructure (the hardware everything above runs on):                                     │
-│  Servers must be on VCF HCL; 25GbE TOR switches; dedicated management network;                        │
-│  separate OOB management (iDRAC/iLO) for host lifecycle.                                              │
-│                                                                                                       │
-│  Key terms:                                                                                           │
-│                                                                                                       │
-│  Management domain= first VCF domain; hosts SDDC Manager + shared infra                               │
-│  Workload domain = application cluster; separate lifecycle from mgmt                                  │
-│  SDDC Manager  = automation hub; upgrade bundles applied here                                         │
-│  Bundle        = VCF update package; downloaded from VMware depot                                     │
-│  Pre-check     = automated readiness validation before applying bundle                                │
-│  NSX shared    = one NSX manager serving multiple domains                                             │
-│  NSX dedicated = per-domain NSX manager for isolation                                                 │
-│  GENEVE        = NSX-T overlay protocol; replaced VXLAN                                               │
-│  MTU 9000      = jumbo frames; required for all VCF network segments                                  │
-│  OOB           = Out-of-Band management; iDRAC/iLO for host power/BIOS                                │
-│  HCL           = Hardware Compatibility List; VCF-specific requirements                               │
-│  Upgrade order = VCF prescribes sequence; SDDC Mgr → vCenter → ESXi → NSX                             │
-│                                                                                                       │
-└───────────────────────────────────────────────────────────────────────────────────────────────────────┘
+*Applies to: VMware Cloud Foundation 9.0 (9.0.x documentation, through 9.0.2.0)*
+</div>
+
+## Deployment Models
+
+<!-- b1-vcf -->
+Facts come from Broadcom's **VMware Cloud Foundation 9.0** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vcf/vcf-90/vmware-cloud-foundation-9-0.pdf)). Nothing was run on a real system.
+
+```mermaid
+flowchart LR
+    A["Single site,<br/>minimal footprint"] --> B["Single site"] --> C["Multiple sites,<br/>one region"] --> D["Multiple regions"]
 ```
+
+Broadcom's VCF Design documentation covers these fleet models: single site with minimal footprint, single site,
+multiple sites in one region, multiple sites across regions, and multiple sites in one region plus more regions.
+
+## Simple or High Availability
+
+| Component | Simple | High availability |
+|---|---|---|
+| VCF Operations | Primary node | Primary, replica and data nodes |
+| NSX Manager | 1 node | 3 nodes |
+| VCF Automation | 1 node | 3 nodes |
+| vCenter, collector, fleet management, SDDC Manager | 1 each | 1 each |
+
+## Domain Rules
+
+- Each domain has one vCenter and clusters with vSphere HA and DRS enabled.
+- Use the Planning and Preparation Workbook for host counts; they depend on storage and the deployment model.
+- Stateless ESX hosts aren't supported.
+
+---
 
 ## See also
 
