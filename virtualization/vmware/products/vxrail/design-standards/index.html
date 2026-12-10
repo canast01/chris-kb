@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="VxRail design standards: node count and cluster size limits, vSAN-backed storage requirements, witness node placement, dual-switch topology rules, and L2...">
+        <meta name="description" content="VxRail design requirements: cluster types, vCenter options, networking, vSAN ESA and lifecycle rules, from Dell's documentation.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>VxRail Standards - Chris KB</title>
+        <title>VxRail — Design Requirements - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VxRail Standards", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vxrail/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "VxRail design standards: node count and cluster size limits, vSAN-backed storage requirements, witness node placement, dual-switch topology rules, and L2...", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VxRail — Design Requirements", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vxrail/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "VxRail design requirements: cluster types, vCenter options, networking, vSAN ESA and lifecycle rules, from Dell's documentation.", "dateModified": "2026-12-10", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="VxRail Standards - Chris KB" />
-<meta property="og:description" content="VxRail design standards: node count and cluster size limits, vSAN-backed storage requirements, witness node placement, dual-switch topology rules, and L2..." />
+<meta property="og:title" content="VxRail — Design Requirements - Chris KB" />
+<meta property="og:description" content="VxRail design requirements: cluster types, vCenter options, networking, vSAN ESA and lifecycle rules, from Dell's documentation." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vxrail/design-standards/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/vxrail/design-standards/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="VxRail Standards - Chris KB" />
-<meta property="twitter:description" content="VxRail design standards: node count and cluster size limits, vSAN-backed storage requirements, witness node placement, dual-switch topology rules, and L2..." />
+<meta property="twitter:title" content="VxRail — Design Requirements - Chris KB" />
+<meta property="twitter:description" content="VxRail design requirements: cluster types, vCenter options, networking, vSAN ESA and lifecycle rules, from Dell's documentation." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vxrail/design-standards/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#vxrail-standards" class="md-skip">
+        <a href="#vxrail-design-requirements" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              VxRail Standards
+              VxRail — Design Requirements
             
           </span>
         </div>
@@ -2361,7 +2361,7 @@
   <span class="md-ellipsis">
     
   
-    Dell VxRail — Release Notes
+    VxRail — Release Notes
   
 
     
@@ -9671,7 +9671,7 @@
 
     
     <a href="../field-reference/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">VxRail Field Reference</span>
+      <span class="kb-topnav__title">VxRail — Field Reference</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -9696,213 +9696,57 @@
   
 
 
-<h1 id="vxrail-standards">VxRail Standards<a class="headerlink" href="#vxrail-standards" title="Permanent link">&para;</a></h1>
+<h1 id="vxrail-design-requirements">VxRail — Design Requirements<a class="headerlink" href="#vxrail-design-requirements" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-VxRail design standards: node count and cluster size limits, vSAN-backed storage requirements, witness node placement, dual-switch topology rules, and L2 network requirements.
+VxRail design requirements from Dell's guides: pick a cluster type (3–64 node vSAN, 2–64 dynamic nodes, stretched or 2-node with a witness, satellite), choose VxRail-managed or customer-managed vCenter, plan networks with the Network Planning Guide, and keep updates in VxRail LCM.
 
-*Applies to: VxRail 7.x · 8.x*
+*Applies to: Dell VxRail 8.0.x (documentation through 8.0.390)*
 </div>
 
-<p>VxRail Design Requirements — Key Standards
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>┌───────────────────────────────────────────────────────────────────────────────────────────────────────┐
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>│  Network VLAN Separation (required)                                                                   │
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>│                                                                                                       │
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>│  VLAN: Management   MTU 1500   ESXi mgmt, vCenter                                                     │
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>│  VLAN: vMotion      MTU 9000   live VM migration (jumbo)                                              │
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>│  VLAN: vSAN         MTU 9000   storage traffic (jumbo)                                                │
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>│  VLAN: VxRail Mgmt  MTU 1500   VxRail Manager internal                                                │
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>│  VLAN: VM Traffic   per-app    workload connectivity                                                  │
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>└───────────────────────────────────────────────────────────────────────────────────────────────────────┘
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>                               │
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>                               │
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>┌────────────────────────────────────────────────── ▼ ──────────────────────────────────────────────────┐
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>│  Firmware / Software Rule                                                                             │
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>│  All updates MUST go through VxRail LCM Composite Bundle                                              │
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>│  Never update vSphere, vSAN, or firmware independently                                                │
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>│  Verify HCL alignment after every LCM bundle apply                                                    │
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>└───────────────────────────────────────────────────────────────────────────────────────────────────────┘
-</code></pre></div></p>
-<hr />
-<p><img alt="VxRail Standards diagram: Naming Conventions, Cluster Sizing Standards, vSAN Storage Policy Standards, Network VLAN Standards, Firmware and Software Standards" src="kroki-generated-6ad150c5-663f-32ba-a528-3b649a0ff62f.svg" /></p>
-<h2 id="naming-conventions">Naming Conventions<a class="headerlink" href="#naming-conventions" title="Permanent link">&para;</a></h2>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<!-- b1-vx -->
+<p>Facts come from Dell's <strong>VxRail 8.0.x Administration Guide</strong> (Rev. 15, June 2026), <strong>VxRail 8.0.x Release Notes</strong> (through 8.0.390, August 2026), <strong>VxRail Security Configuration Guide</strong> (Rev. 15, July 2025) and <strong>VxRail RESTful API Cookbook</strong> (August 2020), all from Dell Support. Nothing was run on a real system. Earlier versions of this page had rules we couldn't find in Dell's documents (for example that every node must be the
+same model); they've been replaced.</p>
+<p><img alt="Before you begin diagram: Cluster type, vCenter option, Network plan, LCM-only updates" src="kroki-generated-2f95a3d6-7d25-306e-806b-ff551ac7f69a.svg" /></p>
+<h2 id="requirements">Requirements<a class="headerlink" href="#requirements" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Item</th>
-<th>Standard</th>
-<th>Example</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Node hostname</td>
-<td><code>&lt;site&gt;-vxr-&lt;nn&gt;</code></td>
-<td><code>lon-vxr-01</code></td>
-</tr>
-<tr>
-<td>Cluster name</td>
-<td><code>&lt;site&gt;-vxr-cluster-&lt;nn&gt;</code></td>
-<td><code>lon-vxr-cluster-01</code></td>
-</tr>
-<tr>
-<td>vCenter datacenter</td>
-<td><code>&lt;site&gt;-dc</code></td>
-<td><code>lon-dc</code></td>
-</tr>
-<tr>
-<td>vSAN datastore</td>
-<td><code>vsanDatastore</code> (default) or <code>&lt;site&gt;-vsan-ds</code></td>
-<td><code>lon-vsan-ds</code></td>
-</tr>
-<tr>
-<td>iDRAC DNS name</td>
-<td><code>&lt;node-hostname&gt;-idrac</code></td>
-<td><code>lon-vxr-01-idrac</code></td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="cluster-sizing-standards">Cluster Sizing Standards<a class="headerlink" href="#cluster-sizing-standards" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
+<th>Area</th>
 <th>Requirement</th>
-<th>Standard</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Minimum cluster size</td>
-<td>3 nodes (satisfies FTT=1 vSAN)</td>
-</tr>
-<tr>
-<td>Recommended minimum (production)</td>
-<td>4 nodes (allows 1 node in maintenance with FTT=1 intact)</td>
-</tr>
-<tr>
-<td>Recommended for FTT=2</td>
-<td>6 nodes minimum</td>
-</tr>
-<tr>
-<td>Node SKU selection</td>
-<td>All nodes within a cluster must be the same SKU for supported operation</td>
-</tr>
-<tr>
-<td>Mixed-node clusters</td>
-<td>Not supported in standard VxRail; contact Dell for stretched/mixed configs</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="vsan-storage-policy-standards">vSAN Storage Policy Standards<a class="headerlink" href="#vsan-storage-policy-standards" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Policy</th>
-<th>Workload Type</th>
-<th>FTT</th>
-<th>Method</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Production (capacity-optimised)</td>
-<td>Standard VMs</td>
-<td>FTT=1</td>
-<td>RAID-5 (requires 4+ nodes)</td>
-</tr>
-<tr>
-<td>Production (performance-optimised)</td>
-<td>Latency-sensitive VMs</td>
-<td>FTT=1</td>
-<td>RAID-1 (mirroring)</td>
-</tr>
-<tr>
-<td>Critical / high-value</td>
-<td>Databases, critical app tiers</td>
-<td>FTT=2</td>
-<td>RAID-6 (requires 6+ nodes)</td>
-</tr>
-<tr>
-<td>Swap / temp objects</td>
-<td>VM swap files</td>
-<td>FTT=1</td>
-<td>RAID-1</td>
-</tr>
-</tbody>
-</table>
-<p>Do not apply FTT=0 policies to production VMs — a single disk failure will cause data loss.</p>
-<hr />
-<h2 id="network-vlan-standards">Network VLAN Standards<a class="headerlink" href="#network-vlan-standards" title="Permanent link">&para;</a></h2>
-<p>Each traffic type must use a separate VLAN. Commingling traffic types on a single VLAN is not supported for production VxRail clusters.</p>
-<table>
-<thead>
-<tr>
-<th>Traffic Type</th>
-<th>VLAN Purpose</th>
-<th>MTU</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Management</td>
-<td>ESXi mgmt, vCenter communication</td>
-<td>1500</td>
-</tr>
-<tr>
-<td>vMotion</td>
-<td>VM live migration</td>
-<td>9000 (jumbo)</td>
+<td>Cluster size</td>
+<td>Standard vSAN 3–64 nodes; dynamic nodes 2–64; 2-node and stretched need a witness</td>
 </tr>
 <tr>
 <td>vSAN</td>
-<td>vSAN storage traffic</td>
-<td>9000 (jumbo)</td>
+<td>OSA, or ESA on 8.0.x (not 8.0.010); 8.0.x ESA clusters can mix hardware platforms (see release notes)</td>
 </tr>
 <tr>
-<td>VxRail Management</td>
-<td>VxRail Manager internal</td>
-<td>1500</td>
+<td>vCenter</td>
+<td>VxRail-managed (internal clusters) or customer-managed (required for stretched and external)</td>
 </tr>
 <tr>
-<td>VM traffic</td>
-<td>Guest VM workload traffic</td>
-<td>Per application</td>
+<td>Networking</td>
+<td>Top-of-rack switches; IPv6 multicast on the management VLAN for discovery; design with Dell's <strong>VxRail Network Planning Guide</strong></td>
+</tr>
+<tr>
+<td>Jumbo frames</td>
+<td>Supported; Dell's guide has the procedure to configure them</td>
+</tr>
+<tr>
+<td>Lifecycle</td>
+<td>Update the stack with VxRail LCM; CVS reports drift from the validated state</td>
+</tr>
+<tr>
+<td>Failure tolerance</td>
+<td>The default vSAN policy tolerates one failure</td>
 </tr>
 </tbody>
 </table>
-<p>Jumbo frames (MTU 9000) must be configured end-to-end for vMotion and vSAN VLANs — including on the physical switch ports and uplinks.</p>
-<hr />
-<h2 id="firmware-and-software-standards">Firmware and Software Standards<a class="headerlink" href="#firmware-and-software-standards" title="Permanent link">&para;</a></h2>
-<ul>
-<li>All node firmware versions <strong>must</strong> match the VxRail Hardware Compatibility List (HCL) for the cluster's current VxRail bundle version.</li>
-<li>Firmware must not be updated independently of the VxRail LCM bundle — independent firmware updates break HCL alignment.</li>
-<li>vSphere, vSAN, and NSX component versions must match the VxRail Composite Bundle BOM exactly.</li>
-<li>Do not install additional VIBs or third-party software on VxRail ESXi nodes without Dell qualification.</li>
-</ul>
-<p><strong>Verify current bundle version:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>VxRail Manager → System → Software Versions → Current Bundle
-</code></pre></div>
-<hr />
-<h2 id="change-management-standards">Change Management Standards<a class="headerlink" href="#change-management-standards" title="Permanent link">&para;</a></h2>
-<ul>
-<li>All VxRail lifecycle operations (LCM upgrades, node additions, node replacements) require a change ticket.</li>
-<li>VxRail LCM upgrades must not be started during business hours — schedule for approved maintenance windows.</li>
-<li>Node additions require pre-validation in VxRail Manager before physical installation.</li>
-<li>Post-change: verify cluster health in VxRail Manager and vSAN Skyline Health before closing the change.</li>
-</ul>
-<hr />
-<h2 id="cmdb-standards">CMDB Standards<a class="headerlink" href="#cmdb-standards" title="Permanent link">&para;</a></h2>
-<p>Each VxRail node must be registered in the CMDB with:</p>
-<ul>
-<li>Node serial number and service tag</li>
-<li>Cluster membership</li>
-<li>vSAN disk group configuration</li>
-<li>iDRAC IP address</li>
-<li>Firmware version and VxRail bundle version</li>
-<li>Support contract expiry date</li>
-</ul>
 
 
 
@@ -9925,7 +9769,7 @@ VxRail design standards: node count and cluster size limits, vSAN-backed storage
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 10, 2026 04:36:28 UTC"><span class="timeago" datetime="2026-12-10T04:36:28+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 10, 2026 04:36:28 UTC">2026-12-10</span>
   </span>
 
     
@@ -9973,7 +9817,7 @@ VxRail design standards: node count and cluster size limits, vSAN-backed storage
 
     
     <a href="../field-reference/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">VxRail Field Reference</span>
+      <span class="kb-topnav__title">VxRail — Field Reference</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -9992,7 +9836,7 @@ VxRail design standards: node count and cluster size limits, vSAN-backed storage
     </a>
 
     
-    <a href="../field-reference/" class="kb-mobile-nav__btn" title="Next: VxRail Field Reference">
+    <a href="../field-reference/" class="kb-mobile-nav__btn" title="Next: VxRail — Field Reference">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -10037,13 +9881,13 @@ VxRail design standards: node count and cluster size limits, vSAN-backed storage
         
         
           
-          <a href="../field-reference/" class="md-footer__link md-footer__link--next" aria-label="Next: VxRail Field Reference">
+          <a href="../field-reference/" class="md-footer__link md-footer__link--next" aria-label="Next: VxRail — Field Reference">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                VxRail Field Reference
+                VxRail — Field Reference
               </div>
             </div>
             <div class="md-footer__button md-icon">

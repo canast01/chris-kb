@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="End-to-end deployment guide for a new VxRail cluster. Covers pre-deployment readiness, the First Run Wizard, vCenter integration, vSAN validation, OMIVV...">
+        <meta name="description" content="VxRail 8.0.x deployment: planning, Day 1 bring-up through the wizard or API with a dry run, and cluster expansion, from Dell's documentation.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VxRail — Deploy", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vxrail/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "End-to-end deployment guide for a new VxRail cluster. Covers pre-deployment readiness, the First Run Wizard, vCenter integration, vSAN validation, OMIVV...", "dateModified": "2026-12-09", "datePublished": "2026-06-03"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VxRail — Deploy", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vxrail/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "VxRail 8.0.x deployment: planning, Day 1 bring-up through the wizard or API with a dry run, and cluster expansion, from Dell's documentation.", "dateModified": "2026-12-10", "datePublished": "2026-06-03"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="VxRail — Deploy - Chris KB" />
-<meta property="og:description" content="End-to-end deployment guide for a new VxRail cluster. Covers pre-deployment readiness, the First Run Wizard, vCenter integration, vSAN validation, OMIVV..." />
+<meta property="og:description" content="VxRail 8.0.x deployment: planning, Day 1 bring-up through the wizard or API with a dry run, and cluster expansion, from Dell's documentation." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vxrail/deploy/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/vxrail/deploy/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="VxRail — Deploy - Chris KB" />
-<meta property="twitter:description" content="End-to-end deployment guide for a new VxRail cluster. Covers pre-deployment readiness, the First Run Wizard, vCenter integration, vSAN validation, OMIVV..." />
+<meta property="twitter:description" content="VxRail 8.0.x deployment: planning, Day 1 bring-up through the wizard or API with a dry run, and cluster expansion, from Dell's documentation." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vxrail/deploy/index.png" />
 </head>
   
@@ -2361,7 +2361,7 @@
   <span class="md-ellipsis">
     
   
-    Dell VxRail — Release Notes
+    VxRail — Release Notes
   
 
     
@@ -9660,7 +9660,7 @@
     
     <a href="../cli-reference/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">VxRail CLI Reference</span>
+      <span class="kb-topnav__title">VxRail — Command Quick Reference</span>
     </a>
     
 
@@ -9671,7 +9671,7 @@
 
     
     <a href="../design-standards/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">VxRail Standards</span>
+      <span class="kb-topnav__title">VxRail — Design Requirements</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -9712,937 +9712,44 @@
 
 <h1 id="vxrail-deploy">VxRail — Deploy<a class="headerlink" href="#vxrail-deploy" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-End-to-end deployment guide for a new VxRail cluster. Covers pre-deployment readiness, the First Run Wizard, vCenter integration, vSAN validation, OMIVV plugin setup, and Day 1 post-deployment hardening.
+Deploying VxRail: plan the network with Dell's Network Planning Guide, rack the nodes and top-of-rack switches, then run the Day 1 bring-up from the VxRail Manager wizard or the VxRail API (validate with a dry run first); expand later by powering on new nodes that VxRail Manager discovers.
 
-*Applies to: VxRail 7.x / 8.x*
+*Applies to: Dell VxRail 8.0.x (documentation through 8.0.390)*
 </div>
 
-<hr />
-<p><img alt="VxRail — Deploy diagram: Plan, Phase 1: Physical Readiness, Phase 2: First Run Wizard, Phase 3: vSAN Configuration, Phase 4: Network Validation" src="kroki-generated-ffd418f9-8098-3e24-b4ae-251ce64da568.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<!-- b1-vx -->
+<p>Facts come from Dell's <strong>VxRail 8.0.x Administration Guide</strong> (Rev. 15, June 2026), <strong>VxRail 8.0.x Release Notes</strong> (through 8.0.390, August 2026), <strong>VxRail Security Configuration Guide</strong> (Rev. 15, July 2025) and <strong>VxRail RESTful API Cookbook</strong> (August 2020), all from Dell Support. Nothing was run on a real system. Earlier versions of this page used commands that aren't in Dell's documents; they've been removed. Dell or a
+partner often performs the initial deployment; Dell publishes the full procedure in SolVe Online.</p>
 <ul>
-<li><strong>Access:</strong> vCenter Administrator role and SSH access to VCSA/ESXi hosts</li>
-<li><strong>Environment:</strong> DNS, NTP, and network connectivity verified before starting</li>
-<li><strong>Change management:</strong> change request approved; maintenance window scheduled</li>
-<li><strong>Rollback:</strong> snapshot or backup taken immediately before deployment begins</li>
-<li><strong>Time estimate:</strong> 30–90 minutes — do not start if less than 2 hours are available</li>
+<li>Plan VLANs, IPs, DNS, NTP and the vCenter option (VxRail-managed or customer-managed) with Dell's <strong>VxRail Network
+  Planning Guide</strong>.</li>
+<li>Configure the top-of-rack switches, including IPv6 multicast on the management VLAN for node discovery.</li>
 </ul>
-<hr />
-<h2 id="phase-1-physical-readiness">Phase 1: Physical Readiness<a class="headerlink" href="#phase-1-physical-readiness" title="Permanent link">&para;</a></h2>
-<p>VxRail nodes ship pre-racked or are racked on-site. Before running the First Run Wizard every prerequisite below must pass — the wizard does not retry failed DNS or NTP lookups gracefully.</p>
-<p><strong>Racking and cabling</strong></p>
+<p><img alt="Before you begin diagram: Plan network, Rack nodes, switches, Set VxRail Manager IP, Dry run, Day 1 bring-up" src="kroki-generated-d87e8a96-1962-31ed-a22c-f4310e0cf7a5.svg" /></p>
+<h2 id="day-1-bring-up-through-the-api">Day 1 Bring-Up through the API<a class="headerlink" href="#day-1-bring-up-through-the-api" title="Permanent link">&para;</a></h2>
+<p>From the VxRail API cookbook:</p>
+<ol>
+<li>Set the VxRail Manager IP: <code>POST /rest/vxm/v1/network/vxrail-manager</code>.</li>
+<li>Validate the JSON configuration: <code>POST /rest/vxm/v1/system/initialize?dryrun=true</code>, and watch
+   <code>/rest/vxm/v1/system/initialize/status</code>.</li>
+<li>When the dry run reports no warnings or errors, run <code>POST /rest/vxm/v1/system/initialize</code> and watch the same status
+   endpoint.</li>
+</ol>
+<p>The VxRail Manager first-run wizard does the same steps interactively.</p>
+<h2 id="expansion">Expansion<a class="headerlink" href="#expansion" title="Permanent link">&para;</a></h2>
+<p>Power on new nodes; VxRail Manager detects them. Use <strong>Expand a cluster</strong> in VxRail Manager; up to six nodes can be added
+in parallel.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Follow the Dell VxRail Network Planning Guide for your appliance model (E/P/V/S series)</li>
-<li>Each node needs: 2 × 25GbE (or 100GbE) data NICs to ToR switches + 1 × dedicated iDRAC port</li>
-<li>Dual switch uplinks required for HA — active/standby or LACP (VxRail supports both)</li>
-<li>iDRAC port on a dedicated OOB management VLAN or shared management VLAN (separate from vmk0)</li>
+<li>The cluster appears in vCenter with the VxRail plug-in, and VxRail health shows no errors</li>
 </ul>
-<p><strong>iDRAC IP assignment per node (DCUI)</strong></p>
-<p>On each node, at the physical console (or iDRAC front-panel LCD):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>iDRAC Settings (F2 at POST or iDRAC front panel)
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  → Network Settings
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    → Static IP: &lt;idrac-ip&gt;
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    → Subnet: &lt;mask&gt;
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    → Gateway: &lt;gateway&gt;
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    → DNS: &lt;dns-server&gt;
-</code></pre></div>
-<p>Verify iDRAC is reachable before proceeding:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># From jump host on OOB management VLAN</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>ping<span class="w"> </span>-c<span class="w"> </span><span class="m">3</span><span class="w"> </span>&lt;node1-idrac-ip&gt;
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>ping<span class="w"> </span>-c<span class="w"> </span><span class="m">3</span><span class="w"> </span>&lt;node2-idrac-ip&gt;
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>ping<span class="w"> </span>-c<span class="w"> </span><span class="m">3</span><span class="w"> </span>&lt;node3-idrac-ip&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>PING 192.168.1.101 (192.168.1.101) 56(84) bytes of data.
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>64 bytes from 192.168.1.101: icmp_seq=1 ttl=64 time=2.34 ms
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>64 bytes from 192.168.1.101: icmp_seq=2 ttl=64 time=2.18 ms
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>64 bytes from 192.168.1.101: icmp_seq=3 ttl=64 time=2.41 ms
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>--- 192.168.1.101 statistics ---
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>3 packets transmitted, 3 received, 0% packet loss, time 2004ms
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>rtt min/avg/max/stddev = 2.18/2.31/2.41/0.10 ms
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>PING 192.168.1.102 (192.168.1.102) 56(84) bytes of data.
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>64 bytes from 192.168.1.102: icmp_seq=1 ttl=64 time=1.89 ms
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>64 bytes from 192.168.1.102: icmp_seq=2 ttl=64 time=2.05 ms
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>64 bytes from 192.168.1.102: icmp_seq=3 ttl=64 time=1.97 ms
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>--- 192.168.1.102 statistics ---
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>3 packets transmitted, 3 received, 0% packet loss, time 2003ms
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>rtt min/avg/max/stddev = 1.89/1.97/2.05/0.07 ms
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>PING 192.168.1.103 (192.168.1.103) 56(84) bytes of data.
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>64 bytes from 192.168.1.103: icmp_seq=1 ttl=64 time=3.12 ms
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>64 bytes from 192.168.1.103: icmp_seq=2 ttl=64 time=3.28 ms
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>64 bytes from 192.168.1.103: icmp_seq=3 ttl=64 time=3.05 ms
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>--- 192.168.1.103 statistics ---
-<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>3 packets transmitted, 3 received, 0% packet loss, time 2005ms
-<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a>rtt min/avg/max/stddev = 3.05/3.15/3.28/0.11 ms
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ping: sendto: No route to host</code></td>
-<td>Verify the jump host is on the OOB management VLAN and routing to the iDRAC subnet is configured.</td>
-</tr>
-<tr>
-<td><code>ping: unknown host &lt;node1-idrac-ip&gt;</code></td>
-<td>Confirm the iDRAC IP addresses are correct and resolvable, or use explicit IP addresses instead of hostnames.</td>
-</tr>
-<tr>
-<td><code>100% packet loss</code></td>
-<td>Check that iDRAC interfaces are powered on, network cables are connected, and firewall rules allow ICMP on the OOB management network.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>DNS pre-creation</strong></p>
-<p>Create A and PTR records for ALL of the following FQDNs before starting the wizard. Missing DNS records cause wizard failure or post-deploy vCenter join errors.</p>
-<table>
-<thead>
-<tr>
-<th>Record</th>
-<th>Example FQDN</th>
-<th>Type</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>VxRail Manager</td>
-<td>vxrail-manager.example.local</td>
-<td>A + PTR</td>
-</tr>
-<tr>
-<td>vCenter (embedded)</td>
-<td>vcenter.example.local</td>
-<td>A + PTR</td>
-</tr>
-<tr>
-<td>Node 01</td>
-<td>vxrail-node-01.example.local</td>
-<td>A + PTR</td>
-</tr>
-<tr>
-<td>Node 02</td>
-<td>vxrail-node-02.example.local</td>
-<td>A + PTR</td>
-</tr>
-<tr>
-<td>Node 03</td>
-<td>vxrail-node-03.example.local</td>
-<td>A + PTR</td>
-</tr>
-</tbody>
-</table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Verify DNS resolves forward and reverse before wizard</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>nslookup<span class="w"> </span>vxrail-manager.example.local
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>nslookup<span class="w"> </span>node-01.example.local
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># Verify reverse lookup for vCenter IP</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>nslookup<span class="w"> </span><span class="m">10</span>.0.1.20
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Server:     10.0.1.10
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>Address:    10.0.1.10#53
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>Name:   vxrail-manager.example.local
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>Address: 10.0.1.50
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>Server:     10.0.1.10
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>Address:    10.0.1.10#53
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>Name:   node-01.example.local
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>Address: 10.0.1.51
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>Server:     10.0.1.10
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>Address:    10.0.1.10#53
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>10.0.1.20.in-addr.arpa  name = vcenter.example.local.
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>** server can't find vxrail-manager.example.local: NXDOMAIN</code></td>
-<td>Verify the hostname exists in DNS and check the domain suffix matches your environment (use <code>nslookup vxrail-manager.example.local &lt;dns-server-ip&gt;</code> to test against the correct nameserver).</td>
-</tr>
-<tr>
-<td><code>** server can't find 10.0.1.20.in-addr.arpa: NXDOMAIN</code></td>
-<td>Confirm reverse DNS zones are configured on your DNS server and the PTR record exists for the vCenter IP address.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>NTP reachability</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># From jump host on management VLAN — NTP must be reachable from this VLAN</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>ntpdate<span class="w"> </span>-q<span class="w"> </span>ntp1.example.local
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>ntpdate<span class="w"> </span>-q<span class="w"> </span>ntp2.example.local
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>server 10.20.50.12, stratum 3, offset 0.002341, delay 0.045123
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>server 10.20.50.13, stratum 3, offset -0.001876, delay 0.041567
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>no server suitable for synchronization found</code></td>
-<td>Verify NTP servers are reachable from the management VLAN by running <code>ping ntp1.example.local</code> and check firewall rules allow UDP port 123.</td>
-</tr>
-<tr>
-<td><code>getaddrinfo: Name or service not known</code></td>
-<td>Confirm DNS resolution works on the jump host with <code>nslookup ntp1.example.local</code> and verify the NTP server hostnames are correct in your environment.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Switch VLAN and MTU configuration</strong></p>
-<table>
-<thead>
-<tr>
-<th>Network</th>
-<th>VLAN ID</th>
-<th>MTU</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Management</td>
-<td>100</td>
-<td>1500</td>
-<td>vmk0; iDRAC OOB may share or use dedicated VLAN</td>
-</tr>
-<tr>
-<td>vMotion</td>
-<td>101</td>
-<td>9000</td>
-<td>vmk1; jumbo frames required</td>
-</tr>
-<tr>
-<td>vSAN</td>
-<td>102</td>
-<td>9000</td>
-<td>vmk2; jumbo frames required — verify on both switch ports</td>
-</tr>
-<tr>
-<td>VM traffic</td>
-<td>200–299</td>
-<td>1500</td>
-<td>VM port groups; trunk on host uplinks</td>
-</tr>
-</tbody>
-</table>
-<p>Verify MTU is set to 9000 on all switch ports carrying vSAN and vMotion traffic before the wizard runs. Mismatched MTU causes vSAN build failures that are difficult to diagnose post-deploy.</p>
-<p><strong>Exit criterion:</strong> All nodes iDRAC reachable. All FQDNs resolve forward and reverse. NTP reachable. Switch VLANs and MTU confirmed by network team.</p>
-<hr />
-<h2 id="phase-2-first-run-wizard">Phase 2: First Run Wizard<a class="headerlink" href="#phase-2-first-run-wizard" title="Permanent link">&para;</a></h2>
-<p>The First Run Wizard is a browser-based workflow that runs before vCenter exists. It discovers nodes, collects network configuration, deploys VxRail Manager, and (for embedded deployments) deploys the vCenter VCSA — all automatically.</p>
-<p><strong>Access the wizard</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Navigate from a browser on the management VLAN</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="c1"># The wizard is served from the VxRail bootstrap agent on node 1</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>https://&lt;node1-management-ip&gt;/
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>(no output — this is a browser navigation URL, not a bash command)
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>The VxRail bootstrap wizard loads in your browser at:
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>- URL: https://192.168.1.100/
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>- Page title: "VxRail Deployment Wizard"
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>- Status: Bootstrap agent listening on port 443
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>- Node 1 management IP: 192.168.1.100
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>- Session established with TLS 1.2
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (7) Failed to connect to 192.168.1.100 port 443: Connection refused</code></td>
-<td>Verify node 1 is powered on, bootstrap agent is running, and the management VLAN network is correctly configured on your client.</td>
-</tr>
-<tr>
-<td><code>SSL_ERROR_BAD_CERT_DOMAIN</code></td>
-<td>The certificate is self-signed during bootstrap; add a security exception in your browser or use <code>curl --cacert "$CA"</code> if testing via CLI.</td>
-</tr>
-<tr>
-<td><code>ERR_NAME_NOT_RESOLVED</code> or <code>nodename nor servname provided</code></td>
-<td>Ensure the node1 management IP is reachable from your client and DNS/hosts file is configured if using a hostname instead of an IP address.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Accept the self-signed certificate warning. Default credentials at first access: no login required — the wizard prompts for all passwords as part of setup.</p>
-<p><strong>Wizard input sequence</strong></p>
-<table>
-<thead>
-<tr>
-<th>Step</th>
-<th>Input</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1. Welcome</td>
-<td>Accept EULA</td>
-<td>Review Dell and VMware license agreements</td>
-</tr>
-<tr>
-<td>2. Network discovery</td>
-<td>Auto-discovers all nodes on management VLAN</td>
-<td>Confirm all expected nodes are listed</td>
-</tr>
-<tr>
-<td>3. Node network config</td>
-<td>Management, vMotion, vSAN IPs per node</td>
-<td>Enter static IPs for all VMkernel ports</td>
-</tr>
-<tr>
-<td>4. DNS / NTP</td>
-<td>VxRail Manager FQDN, DNS servers, NTP servers</td>
-<td>Must match pre-created DNS records exactly</td>
-</tr>
-<tr>
-<td>5. vCenter type</td>
-<td>Embedded or External</td>
-<td>See table below</td>
-</tr>
-<tr>
-<td>6. SSO domain</td>
-<td>e.g. <code>vsphere.local</code></td>
-<td>Cannot be changed post-deploy without full reinstall</td>
-</tr>
-<tr>
-<td>7. Passwords</td>
-<td>vCenter admin, SSO admin, VxRail Manager mystic</td>
-<td>Document securely — not recoverable without reset</td>
-</tr>
-<tr>
-<td>8. Review + Deploy</td>
-<td>Summary screen</td>
-<td>Wizard runs 30–60 min unattended</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Embedded vs External vCenter</strong></p>
-<table>
-<thead>
-<tr>
-<th>Factor</th>
-<th>Embedded</th>
-<th>External</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>vCenter location</td>
-<td>Deployed inside the VxRail cluster automatically</td>
-<td>Pre-existing vCenter you provide FQDN for</td>
-</tr>
-<tr>
-<td>Use case</td>
-<td>Single-cluster or small deployments</td>
-<td>Multi-cluster, multi-site, existing vCenter infrastructure</td>
-</tr>
-<tr>
-<td>Recovery complexity</td>
-<td>Higher — vCenter VM is on vSAN it manages</td>
-<td>Lower — vCenter is independent of this cluster</td>
-</tr>
-<tr>
-<td>Supported from</td>
-<td>All VxRail versions</td>
-<td>VxRail 4.7+</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Wizard deploys automatically:</strong>
-- VxRail Manager VM on node 1 (4 vCPU, 12 GB RAM, 60 GB disk minimum)
-- Embedded vCenter VCSA (if selected)
-- Configures all VMkernel ports on all nodes
-- Creates the vSphere cluster object with DRS + HA enabled</p>
-<p><strong>Exit criterion:</strong> Wizard completes without errors. VxRail Manager UI accessible at <code>https://&lt;vxm-ip&gt;</code>. vCenter accessible at <code>https://&lt;vcenter-fqdn&gt;</code>.</p>
-<hr />
-<h2 id="phase-3-vsan-configuration">Phase 3: vSAN Configuration<a class="headerlink" href="#phase-3-vsan-configuration" title="Permanent link">&para;</a></h2>
-<p>VxRail Manager automatically claims disks and configures vSAN during and after the First Run Wizard. Manual disk claiming is not required or recommended on VxRail — the wizard handles it.</p>
-<p><strong>OSA vs ESA architecture</strong></p>
-<table>
-<thead>
-<tr>
-<th>Architecture</th>
-<th>Cache tier</th>
-<th>Capacity tier</th>
-<th>Minimum VxRail</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>OSA (Original Storage Architecture)</td>
-<td>NVMe or SSD (10–20% of total)</td>
-<td>SSD or HDD</td>
-<td>All versions</td>
-</tr>
-<tr>
-<td>ESA (Express Storage Architecture)</td>
-<td>None — single tier</td>
-<td>NVMe only</td>
-<td>VxRail 8.0+</td>
-</tr>
-</tbody>
-</table>
-<p>OSA creates disk groups (1 cache device + 1–7 capacity devices per node). ESA uses all NVMe as a single pool with no explicit cache assignment.</p>
-<p><strong>Verify vSAN health post-deploy</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># From any ESXi node SSH session</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>health<span class="w"> </span>cluster<span class="w"> </span>get
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c1"># Summary view — check for any red or yellow items</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>health<span class="w"> </span>summary<span class="w"> </span>get
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>Cluster Health Status:
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>  Cluster Status: healthy
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>  Hosts Participating: 4
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>  Hosts Healthy: 4
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>  Hosts Unhealthy: 0
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>  Hosts Disconnected: 0
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>  Data Health: Healthy
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>  Memory Health: Healthy
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>  Network Health: Healthy
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>  Physical Disk Health: Healthy
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>  Capacity Health: Healthy
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>Summary Health Status:
-<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a>  Overall Cluster Status: green
-<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a>  Cluster Capacity: 87% used
-<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a>  Rebalance Progress: 100%
-<a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a>  Resync Activity: None
-<a id="__codelineno-10-18" name="__codelineno-10-18" href="#__codelineno-10-18"></a>  Component Limit Status: green
-<a id="__codelineno-10-19" name="__codelineno-10-19" href="#__codelineno-10-19"></a>  Network Connectivity: green
-<a id="__codelineno-10-20" name="__codelineno-10-20" href="#__codelineno-10-20"></a>  Host Health: green
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Could not connect to VSAN cluster</code></td>
-<td>Ensure VSAN is enabled on the cluster and the host is part of a valid VSAN cluster; run <code>esxcli vsan cluster get</code> to verify cluster membership.</td>
-</tr>
-<tr>
-<td><code>Error: Permission denied</code></td>
-<td>Log in with root credentials or an account with VSAN administration privileges; use <code>esxcli system permission list</code> to verify your role.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Create production SPBM policy</strong></p>
-<p>The default vSAN storage policy (FTT=0) provides no redundancy. Always create and apply a production policy before placing any workload VMs.</p>
-<p>In vCenter: Policies and Profiles → VM Storage Policies → Create:
-- Name: <code>VxRail-RAID1-FTT1</code>
-- Failures to tolerate: 1
-- RAID method: RAID-1 (Mirroring)
-- Apply to: VxRail Manager VM, vCenter VM, and all production VMs</p>
-<p><strong>Verify vSAN health via PowerCLI</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="nb">Connect-VIServer</span> <span class="n">vcenter</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">local</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="nb">Get-VsanClusterHealthSummary</span> <span class="n">-Cluster</span> <span class="s2">"VxRail-Cluster"</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">OverallHealth</span>
-</code></pre></div>
-<p>Expected output: <code>green</code></p>
-<p><strong>Check VxRail Manager version and cluster status</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/vxm-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="c1"># curl asks for the password (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>mystic<span class="w"> </span>https://&lt;vxm-ip&gt;/rest/vxm/v1/system<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>{
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>  "id": "vxm-01.lab.local",
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>  "version": "7.0.410-28915276",
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>  "build": "28915276",
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>  "productName": "VxRail Manager",
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>  "serialNumber": "VXM123456789ABC",
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>  "systemStatus": "Healthy",
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>  "clusterStatus": "Online",
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>  "nodeCount": 4,
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>  "totalCapacity": {
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>    "cpu": 384,
-<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>    "memory": 3072,
-<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>    "storage": 614400
-<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a>  },
-<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a>  "lastUpdated": "2024-01-15T14:32:18Z",
-<a id="__codelineno-13-16" name="__codelineno-13-16" href="#__codelineno-13-16"></a>  "licenseStatus": "Valid",
-<a id="__codelineno-13-17" name="__codelineno-13-17" href="#__codelineno-13-17"></a>  "supportStatus": "Active"
-<a id="__codelineno-13-18" name="__codelineno-13-18" href="#__codelineno-13-18"></a>}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-<tr>
-<td><code>curl: (7) Failed to connect to &lt;vxm-ip&gt; port 443: Connection refused</code></td>
-<td>Verify the VxRail Manager IP address is correct and the management interface is reachable with <code>ping &lt;vxm-ip&gt;</code>.</td>
-</tr>
-<tr>
-<td><code>jq: parse error: Invalid JSON at line 1</code></td>
-<td>Ensure <code>python3 -m json.tool</code> is installed; if unavailable, use <code>jq</code> instead or remove the formatter to see the raw response.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Exit criterion:</strong> vSAN health all green. VxRail Manager reports cluster healthy. Production SPBM policy created and applied to VxRail Manager and vCenter VMs.</p>
-<hr />
-<h2 id="phase-4-network-validation">Phase 4: Network Validation<a class="headerlink" href="#phase-4-network-validation" title="Permanent link">&para;</a></h2>
-<p>VxRail Manager configures VMkernel ports automatically, but you must validate that all ports are present and functioning on every node after the wizard completes.</p>
-<p><strong>Expected VMkernel ports per node</strong></p>
-<table>
-<thead>
-<tr>
-<th>VMkernel</th>
-<th>Traffic type</th>
-<th>VLAN</th>
-<th>MTU</th>
-<th>Service tag</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>vmk0</td>
-<td>Management</td>
-<td>Management VLAN</td>
-<td>1500</td>
-<td>Management</td>
-</tr>
-<tr>
-<td>vmk1</td>
-<td>vMotion</td>
-<td>vMotion VLAN</td>
-<td>9000</td>
-<td>vMotion</td>
-</tr>
-<tr>
-<td>vmk2</td>
-<td>vSAN</td>
-<td>vSAN VLAN</td>
-<td>9000</td>
-<td>vSAN</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Verify VMkernel ports on all nodes via PowerCLI</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="nb">Connect-VIServer</span> <span class="n">vcenter</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">local</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="nb">Get-VMHost</span> <span class="n">-Location</span> <span class="p">(</span><span class="nb">Get-Cluster</span> <span class="s2">"VxRail-Cluster"</span><span class="p">)</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">ConnectionState</span>
-</code></pre></div>
-<p>Expected output: all nodes <code>Connected</code>.</p>
-<p><strong>Verify all VMkernel IPs from a specific host</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c1"># SSH to any VxRail node</span>
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>list
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>ipv4<span class="w"> </span>get
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>Name  Enabled  Connected  MTU  MAC Address        IPV4 Address      Netmask         Broadcast
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>----  -------  ---------  ---  -----------------  ----------------  --------------  ----------------
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>vmk0  true     true       1500  00:50:56:c0:00:01  192.168.1.45      255.255.255.0   192.168.1.255
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>vmk1  true     true       1500  00:50:56:c0:00:02  192.168.100.45    255.255.255.0   192.168.100.255
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>vmk2  false    false      1500  00:50:56:c0:00:03  0.0.0.0           0.0.0.0         0.0.0.0
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>vmk3  true     true       9000  00:50:56:c0:00:04  10.20.30.45       255.255.255.0   10.20.30.255
-<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a>
-<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>Name  IPV4 Address      Netmask         Broadcast           DHCP   DefaultGateway
-<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a>----  ----------------  --------------  ------------------  -----  ----------------
-<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a>vmk0  192.168.1.45      255.255.255.0   192.168.1.255       false  192.168.1.1
-<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a>vmk1  192.168.100.45    255.255.255.0   192.168.100.255     false  192.168.100.1
-<a id="__codelineno-16-12" name="__codelineno-16-12" href="#__codelineno-16-12"></a>vmk2  0.0.0.0           0.0.0.0         0.0.0.0             false  0.0.0.0
-<a id="__codelineno-16-13" name="__codelineno-16-13" href="#__codelineno-16-13"></a>vmk3  10.20.30.45       255.255.255.0   10.20.30.255        false  10.20.30.1
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Could not connect to the host. The host may not be running, or a network error may have occurred.</code></td>
-<td>Verify SSH connectivity to the VxRail node and confirm the ESXi host is powered on and responsive.</td>
-</tr>
-<tr>
-<td><code>Unknown command or namespace.</code></td>
-<td>Ensure you are connected to an ESXi host with esxcli enabled; this command does not work on vCenter or management appliances.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>MTU test on vSAN network</strong></p>
-<p>Run from each node to each peer node vSAN VMkernel IP. All tests must succeed (0% packet loss) before the cluster is considered production-ready.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="c1"># SSH to node 1 — test vSAN MTU to node 2 vSAN VMkernel IP</span>
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="c1"># 8972 = 9000 MTU minus 28 bytes IP+ICMP header</span>
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk2<span class="w"> </span>-d<span class="w"> </span>-s<span class="w"> </span><span class="m">8972</span><span class="w"> </span>&lt;node2-vsan-vmk-ip&gt;
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="c1"># Repeat for all node pairs</span>
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk2<span class="w"> </span>-d<span class="w"> </span>-s<span class="w"> </span><span class="m">8972</span><span class="w"> </span>&lt;node3-vsan-vmk-ip&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>PING 192.168.100.12 (192.168.100.12): 8972 data bytes
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>8980 bytes from 192.168.100.12: icmp_seq=0 ttl=64 time=0.456 ms
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>8980 bytes from 192.168.100.12: icmp_seq=1 ttl=64 time=0.423 ms
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>8980 bytes from 192.168.100.12: icmp_seq=2 ttl=64 time=0.441 ms
-<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>8980 bytes from 192.168.100.12: icmp_seq=3 ttl=64 time=0.438 ms
-<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a>--- 192.168.100.12 statistics ---
-<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a>4 packets transmitted, 4 packets received, 0% packet loss
-<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a>round-trip min/avg/max = 0.423/0.439/0.456 ms
-<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a>
-<a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a>PING 192.168.100.13 (192.168.100.13): 8972 data bytes
-<a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a>8980 bytes from 192.168.100.13: icmp_seq=0 ttl=64 time=0.512 ms
-<a id="__codelineno-18-12" name="__codelineno-18-12" href="#__codelineno-18-12"></a>8980 bytes from 192.168.100.13: icmp_seq=1 ttl=64 time=0.498 ms
-<a id="__codelineno-18-13" name="__codelineno-18-13" href="#__codelineno-18-13"></a>8980 bytes from 192.168.100.13: icmp_seq=2 ttl=64 time=0.505 ms
-<a id="__codelineno-18-14" name="__codelineno-18-14" href="#__codelineno-18-14"></a>8980 bytes from 192.168.100.13: icmp_seq=3 ttl=64 time=0.489 ms
-<a id="__codelineno-18-15" name="__codelineno-18-15" href="#__codelineno-18-15"></a>--- 192.168.100.13 statistics ---
-<a id="__codelineno-18-16" name="__codelineno-18-16" href="#__codelineno-18-16"></a>4 packets transmitted, 4 packets received, 0% packet loss
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>PING 192.168.100.12 (192.168.100.12): 8972 data bytes (100% packet loss)</code></td>
-<td>Verify vSAN VMkernel interface MTU is set to 9000 on both nodes using <code>esxcli network ip interface list</code>.</td>
-</tr>
-<tr>
-<td><code>sendto() failed (Message too long)</code></td>
-<td>Reduce packet size or confirm physical switch and vSAN portgroup MTU settings match 9000 bytes across all uplinks.</td>
-</tr>
-<tr>
-<td><code>Unable to route to host</code></td>
-<td>Verify vSAN VMkernel IP is correct and the vSAN network is properly isolated and routable between nodes.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Verify OMIVV plugin in vCenter</strong></p>
-<p>After wizard: vCenter → Menu → OpenManage Integration for VMware vCenter should appear. If the plugin is not present, see Phase 5 for manual installation.</p>
-<p><strong>Exit criterion:</strong> All nodes connected in vCenter. vmk0/vmk1/vmk2 present and correct on all nodes. MTU tests pass across all node pairs. OMIVV plugin visible in vCenter menu.</p>
-<hr />
-<h2 id="phase-5-supportassist-and-omivv">Phase 5: SupportAssist and OMIVV<a class="headerlink" href="#phase-5-supportassist-and-omivv" title="Permanent link">&para;</a></h2>
-<p>OMIVV (OpenManage Integration for VMware vCenter) surfaces Dell hardware alerts, firmware inventory, and warranty data directly in vCenter. SupportAssist enables Dell cloud-based proactive diagnostics. Both should be enabled before the cluster goes to production.</p>
-<p><strong>Install OMIVV plugin (if not auto-installed)</strong></p>
-<p>The OMIVV OVA is available from the Dell support portal. Deploy via vCenter:</p>
-<ol>
-<li>vCenter → Deploy OVF Template → provide OMIVV OVA path</li>
-<li>Configure OMIVV appliance: IP, hostname, admin password</li>
-<li>After deploy: navigate to <code>https://&lt;omivv-ip&gt;</code> → register with vCenter</li>
-<li>In vCenter → Menu → OpenManage Integration → Configure → Add vCenter connection</li>
-</ol>
-<p><strong>Enable SupportAssist via VxRail Plugin</strong></p>
-<ol>
-<li>vCenter → Menu → VxRail → Support → SupportAssist</li>
-<li>Enable SupportAssist → enter Dell support account credentials (or create account)</li>
-<li>Configure contact info and preferred support language</li>
-<li>Test connection → confirm status shows "Connected"</li>
-</ol>
-<p><strong>Configure Dell Connect (outbound HTTPS only)</strong></p>
-<p>SupportAssist requires outbound HTTPS (port 443) from VxRail Manager to <code>esrs.emc.com</code> and <code>supportassist.emc.com</code>. No inbound connections are required.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/esrs-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="c1"># Verify outbound connectivity from VxRail Manager VM SSH</span>
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>https://esrs.emc.com
-<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>https://supportassist.emc.com
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>&lt;!DOCTYPE html&gt;
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>&lt;html&gt;
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>&lt;head&gt;
-<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>&lt;title&gt;EMC ESRS Portal&lt;/title&gt;
-<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a>&lt;/head&gt;
-<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a>&lt;body&gt;
-<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a>&lt;h1&gt;Welcome to ESRS&lt;/h1&gt;
-<a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a>&lt;/body&gt;
-<a id="__codelineno-20-9" name="__codelineno-20-9" href="#__codelineno-20-9"></a>&lt;/html&gt;
-<a id="__codelineno-20-10" name="__codelineno-20-10" href="#__codelineno-20-10"></a>&lt;!DOCTYPE html&gt;
-<a id="__codelineno-20-11" name="__codelineno-20-11" href="#__codelineno-20-11"></a>&lt;html&gt;
-<a id="__codelineno-20-12" name="__codelineno-20-12" href="#__codelineno-20-12"></a>&lt;head&gt;
-<a id="__codelineno-20-13" name="__codelineno-20-13" href="#__codelineno-20-13"></a>&lt;title&gt;Dell EMC SupportAssist&lt;/title&gt;
-<a id="__codelineno-20-14" name="__codelineno-20-14" href="#__codelineno-20-14"></a>&lt;/head&gt;
-<a id="__codelineno-20-15" name="__codelineno-20-15" href="#__codelineno-20-15"></a>&lt;body&gt;
-<a id="__codelineno-20-16" name="__codelineno-20-16" href="#__codelineno-20-16"></a>&lt;h1&gt;SupportAssist Online&lt;/h1&gt;
-<a id="__codelineno-20-17" name="__codelineno-20-17" href="#__codelineno-20-17"></a>&lt;/body&gt;
-<a id="__codelineno-20-18" name="__codelineno-20-18" href="#__codelineno-20-18"></a>&lt;/html&gt;
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (7) Failed to connect to esrs.emc.com port 443: Connection timed out</code></td>
-<td>Verify network connectivity from VxRail Manager VM, check firewall rules allow outbound HTTPS to EMC domains, and confirm DNS resolution with <code>nslookup esrs.emc.com</code>.</td>
-</tr>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-<tr>
-<td><code>curl: (6) Could not resolve host: esrs.emc.com</code></td>
-<td>Verify DNS servers are configured correctly on the VxRail Manager VM with <code>cat /etc/resolv.conf</code> and test with <code>nslookup 8.8.8.8</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>If a proxy is required, configure it in VxRail Manager: Settings → Network → Proxy.</p>
-<p><strong>Verify hardware monitoring</strong></p>
-<p>In vCenter → Menu → OpenManage Integration → Hosts and Clusters: all nodes should show hardware health green with firmware inventory populated.</p>
-<p><strong>Exit criterion:</strong> OMIVV shows all nodes with green hardware health. SupportAssist shows Connected status. Dell hardware alerts are visible in vCenter alarms.</p>
-<hr />
-<h2 id="phase-6-post-deploy-hardening-and-baseline">Phase 6: Post-Deploy Hardening and Baseline<a class="headerlink" href="#phase-6-post-deploy-hardening-and-baseline" title="Permanent link">&para;</a></h2>
-<p><strong>Change VxRail Manager mystic password</strong></p>
-<p>The <code>mystic</code> account is the local service account for VxRail Manager REST API and CLI access. Change the default password immediately after deployment.</p>
-<p>In VxRail Manager UI: Settings → System → Change Password (mystic account)</p>
-<div class="admonition danger">
-<p class="admonition-title">Password change command removed</p>
-<p>It put the old and new passwords in the command, so they could be saved in its history. Use VxRail Manager and Dell's guide for your version. First, find out what else uses the account, make sure another administrator can sign in, and store the new password securely. If you used a real password in an old command or script, tell your security team. If an upgrade or other change is running, ask Dell support before you change it. The safety advice is general guidance, not a Dell procedure. Other versions weren't checked.</p>
-</div>
-<p><strong>Change iDRAC default passwords on all nodes</strong></p>
-<p>Default iDRAC credentials (root / Calvin) must be changed on every node. Do this via RACADM from each node's ESXi SSH session or from a jump host with RACADM installed.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="c1"># Change iDRAC root password via RACADM (run on each node or via iDRAC IP remotely)</span>
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>racadm<span class="w"> </span><span class="nb">set</span><span class="w"> </span>idrac.users.2.password<span class="w"> </span>&lt;NewPassword&gt;
-<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>
-<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a><span class="c1"># Verify the change took effect</span>
-<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a>racadm<span class="w"> </span>get<span class="w"> </span>idrac.users.2.username
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>RACADM.2.1 -- Dell EMC RACADM CLI Tool, Version 2.1.1.0
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>Copyright (C) 2009-2023 Dell Inc. All rights reserved.
-<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>
-<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a>Object value modified successfully.
-<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a>root
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>RACADM.1.1 -- Unexpected EOF while processing command</code></td>
-<td>Ensure the iDRAC IP is reachable. Run racadm in an SSH session to the iDRAC rather than passing a password on the command line.</td>
-</tr>
-<tr>
-<td><code>Error: IPMI command failed: Insufficient privilege</code></td>
-<td>Verify you are running RACADM as root or with sudo, or that the current iDRAC user has administrator privileges.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Alternatively use the iDRAC web UI: iDRAC Settings → User Authentication → Local Users → root → Change Password.</p>
-<p><strong>Enable lockdown mode on all hosts</strong></p>
-<div class="admonition danger">
-<p class="admonition-title">Commands that changed access to hosts removed</p>
-<p>The old command turned on lockdown mode on <strong>every host in a cluster</strong>. <strong>No other way in was tested first.</strong> <strong>If a change may have started, keep every working vCenter, host and console session open. Don't repeat, undo or extend it.</strong> Contact the VMware and security teams and vendor support. Say which hosts may be affected, and when it happened. Don't turn lockdown mode on or off, choose "Remediate", change maintenance mode, or restart or disconnect hosts on your own. From a <strong>separate</strong> session, test approved vCenter and emergency console access. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. <strong>If someone may have got in without permission, let the security team lead.</strong> The safety steps are general guidance, not a vendor procedure.</p>
-</div>
-<p><strong>We haven't confirmed which lockdown mode, accounts or direct host access VxRail needs.</strong> Our local copy of Dell's API cookbook doesn't mention lockdown mode. Check Dell's guide for your exact version and ask Dell support before changing anything. <strong>Don't add or remove Exception Users, even <code>root</code> or VxRail service accounts, until Dell, Broadcom and the security team agree.</strong> Removing an account could stop VxRail updates or support tools from working.</p>
-<p><strong>What Broadcom says:</strong></p>
-<ul>
-<li><strong>Normal mode:</strong> the host's own console (DCUI) keeps running. Users listed in <code>DCUI.Access</code>, and Exception Users with administrator rights, can use it. People who can use it can also turn Normal mode off (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html">Broadcom's vSphere 8.0 lockdown guide</a>).</li>
-<li><strong>Strict mode:</strong> DCUI is stopped, and Strict mode can only be turned off from the vSphere Client (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html">Broadcom's vSphere 8.0 lockdown guide</a>).</li>
-<li><strong>If vCenter is lost in Strict mode:</strong> you can't access the host unless the ESXi Shell and SSH are on <strong>and</strong> Exception Users are set up. <strong>If you can't restore the vCenter connection, you must reinstall the host</strong> (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html">Broadcom's vSphere 7.0 lockdown guide</a>).</li>
-<li><strong>Open sessions:</strong> when lockdown mode starts, the host closes sessions for everyone except Exception Users with administrator rights (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html">Broadcom's vSphere 8.0 lockdown guide</a>).</li>
-<li><strong>Exception Users:</strong> this list is for service accounts, such as those used for backups. Adding administrators <strong>"defeats the purpose of lockdown mode"</strong> (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html">Broadcom's vSphere 7.0 lockdown guide</a>).</li>
-<li><strong><code>DCUI.Access</code>:</strong> this gives emergency DCUI access if vCenter is lost. Its users don't need administrator rights on the host (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html">Broadcom's vSphere 7.0 lockdown guide</a>).</li>
-</ul>
-<p>The 8.0 guide doesn't say what happens if vCenter is lost. Check Broadcom's guide for your exact version.</p>
-<p><strong>Before changing lockdown mode, SSH or the ESXi Shell:</strong></p>
-<ol>
-<li>Choose <strong>one host</strong> and check its exact vCenter, owner and version with a second person. Save its current lockdown mode, Exception Users, <code>DCUI.Access</code> users, SSH and Shell settings in approved storage.</li>
-<li>Find everything that signs in to the host directly, including backup, monitoring, hardware and support tools. <strong>Don't remove an account until its owner and the vendor agree.</strong></li>
-<li>Check that vCenter is healthy, and that its backup has been restored in a safe test. From separate sessions, test vCenter access and emergency console access. <strong>For Normal mode, confirm that an approved emergency account can use DCUI.</strong></li>
-<li>Agree how to recover, and when to stop. <strong>Don't use Strict mode</strong> until Broadcom, the security team and any hardware vendor agree on a tested recovery plan for losing vCenter. Make sure everyone accepts the reinstall risk.</li>
-<li>Get approval. Use vCenter to change <strong>one setting on one host</strong>, and keep a working vCenter session open.</li>
-<li>Test vCenter, emergency access, backups, monitoring and support tools from new sessions. <strong>If a check fails, is blank or isn't clear, stop and get help.</strong> Get separate approval before changing another setting or host.</li>
-</ol>
-<p><strong>Configure vCenter VAMI file-based backup</strong></p>
-<p>vCenter VCSA (for embedded deployments) should be backed up via the VAMI backup facility.</p>
-<ol>
-<li>Navigate to <code>https://&lt;vcenter-fqdn&gt;:5480</code> → Backup → Configure</li>
-<li>Backup location: SFTP or FTPS target (not on the vSAN datastore the VCSA manages)</li>
-<li>Schedule: daily, retain 3 copies minimum</li>
-<li>Encryption password: set and document securely</li>
-</ol>
-<p><strong>Configure LCM upgrade baseline</strong></p>
-<ol>
-<li>vCenter → Menu → Lifecycle Manager → Baselines</li>
-<li>Create a VxRail-aware upgrade baseline (VxRail Manager integrates with LCM for coordinated upgrades)</li>
-<li>VxRail upgrades must go through VxRail Manager → not directly through LCM baselines</li>
-<li>In VxRail Manager UI: LCM → Upload Bundle → initiate from VxRail Manager, not vCenter LCM directly</li>
-</ol>
-<p><strong>Take VxRail Manager VM backup</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="c"># Snapshot VxRail Manager VM as a baseline post-deploy snapshot</span>
-<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a><span class="nb">Connect-VIServer</span> <span class="n">vcenter</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">local</span>
-<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a><span class="nv">$vm</span> <span class="p">=</span> <span class="nb">Get-VM</span> <span class="s2">"VxRail-Manager"</span>
-<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a><span class="nb">New-Snapshot</span> <span class="n">-VM</span> <span class="nv">$vm</span> <span class="n">-Name</span> <span class="s2">"Post-Deploy-Baseline"</span> <span class="n">-Description</span> <span class="s2">"Clean post-deploy state before production use"</span>
-</code></pre></div>
-<p>Also integrate VxRail Manager VM into any existing VM backup solution (Avamar, VBEM, etc.).</p>
-<p><strong>Review SSH and the ESXi Shell</strong></p>
-<p><strong>We removed the commands that turned off host access.</strong> One block turned off SSH and the ESXi Shell on one host. The other turned off SSH on <strong>every host in a cluster</strong>. Follow the one-host safety steps above, and treat SSH and the ESXi Shell as separate changes. Check with Dell support that VxRail doesn't need either service for an update or support task.</p>
-<p><strong>Exit criterion:</strong> All passwords changed. Lockdown mode, SSH and ESXi Shell settings approved, with another way in tested on each host. VAMI backup scheduled and tested. VxRail Manager VM snapshot taken.</p>
-<hr />
-<h2 id="post-deployment-checklist">Post-Deployment Checklist<a class="headerlink" href="#post-deployment-checklist" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Check</th>
-<th>Command / Location</th>
-<th>Expected</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>All nodes connected</td>
-<td>vCenter → Hosts and Clusters</td>
-<td>Connected</td>
-</tr>
-<tr>
-<td>vSAN health</td>
-<td><code>esxcli vsan health cluster get</code></td>
-<td>All green</td>
-</tr>
-<tr>
-<td>vSAN MTU test</td>
-<td><code>vmkping -I vmk2 -d -s 8972 &lt;peer&gt;</code></td>
-<td>0% packet loss</td>
-</tr>
-<tr>
-<td>VMkernel ports present</td>
-<td><code>esxcli network ip interface list</code></td>
-<td>vmk0, vmk1, vmk2 on all nodes</td>
-</tr>
-<tr>
-<td>VxRail Manager accessible</td>
-<td><code>https://&lt;vxm-ip&gt;</code> → cluster health</td>
-<td>Healthy</td>
-</tr>
-<tr>
-<td>VxRail Manager version</td>
-<td><code>curl -s --cacert "$CA" -u mystic https://&lt;vxm-ip&gt;/rest/vxm/v1/system</code></td>
-<td>Current release</td>
-</tr>
-<tr>
-<td>OMIVV hardware health</td>
-<td>vCenter → Menu → OpenManage Integration</td>
-<td>All nodes green</td>
-</tr>
-<tr>
-<td>SupportAssist status</td>
-<td>vCenter → Menu → VxRail → Support</td>
-<td>Connected</td>
-</tr>
-<tr>
-<td>mystic password changed</td>
-<td>VxRail Manager → Settings → Credentials</td>
-<td>Non-default</td>
-</tr>
-<tr>
-<td>iDRAC passwords changed</td>
-<td>iDRAC web UI or <code>racadm get idrac.users.2</code></td>
-<td>Non-default (not Calvin)</td>
-</tr>
-<tr>
-<td>Lockdown mode enabled</td>
-<td>vCenter → Host → Configure → Security Profile</td>
-<td>Normal</td>
-</tr>
-<tr>
-<td>SSH disabled</td>
-<td>vCenter → Host → Configure → Security Profile → Services</td>
-<td>Stopped</td>
-</tr>
-<tr>
-<td>SPBM policy applied</td>
-<td>vCenter → Policies and Profiles</td>
-<td>RAID-1 FTT=1 on mgmt VMs</td>
-</tr>
-<tr>
-<td>VAMI backup configured</td>
-<td><code>https://&lt;vcenter-fqdn&gt;:5480</code> → Backup</td>
-<td>Scheduled, last run success</td>
-</tr>
-<tr>
-<td>VxRail Manager VM backup</td>
-<td>Snapshot or backup job</td>
-<td>Post-deploy baseline exists</td>
-</tr>
-<tr>
-<td>DNS all records resolve</td>
-<td><code>nslookup &lt;fqdn&gt;</code> for each component</td>
-<td>Forward + reverse match</td>
-</tr>
-<tr>
-<td>NTP synced on all nodes</td>
-<td><code>esxcli system ntp get</code></td>
-<td>NTP enabled, synced</td>
-</tr>
-</tbody>
-</table>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../architecture/how-it-works/">VxRail — How It Works (VMware Platform)</a></li>
 <li><a href="../operations/health-checks/">VxRail — Health Checks</a></li>
 <li><a href="../troubleshooting/common-issues/">VxRail — Common Issues</a></li>
-</ul>
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>vSphere Client:</strong> confirm the component is visible and shows a healthy status</li>
-<li><strong>Alarms:</strong> Home → Alarms — no new critical alarms after deployment</li>
-<li><strong>Logs:</strong> review vmware.log / recent events for any errors in the first 5 minutes</li>
 </ul>
 
 
@@ -10666,7 +9773,7 @@ End-to-end deployment guide for a new VxRail cluster. Covers pre-deployment read
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 08:03:55 UTC"><span class="timeago" datetime="2026-12-09T08:03:55+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 08:03:55 UTC">2026-12-09</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 10, 2026 04:36:28 UTC"><span class="timeago" datetime="2026-12-10T04:36:28+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 10, 2026 04:36:28 UTC">2026-12-10</span>
   </span>
 
     
@@ -10703,7 +9810,7 @@ End-to-end deployment guide for a new VxRail cluster. Covers pre-deployment read
     
     <a href="../cli-reference/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">VxRail CLI Reference</span>
+      <span class="kb-topnav__title">VxRail — Command Quick Reference</span>
     </a>
     
 
@@ -10714,7 +9821,7 @@ End-to-end deployment guide for a new VxRail cluster. Covers pre-deployment read
 
     
     <a href="../design-standards/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">VxRail Standards</span>
+      <span class="kb-topnav__title">VxRail — Design Requirements</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -10723,7 +9830,7 @@ End-to-end deployment guide for a new VxRail cluster. Covers pre-deployment read
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../cli-reference/" class="kb-mobile-nav__btn" title="Previous: VxRail CLI Reference">
+    <a href="../cli-reference/" class="kb-mobile-nav__btn" title="Previous: VxRail — Command Quick Reference">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -10733,7 +9840,7 @@ End-to-end deployment guide for a new VxRail cluster. Covers pre-deployment read
     </a>
 
     
-    <a href="../design-standards/" class="kb-mobile-nav__btn" title="Next: VxRail Standards">
+    <a href="../design-standards/" class="kb-mobile-nav__btn" title="Next: VxRail — Design Requirements">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -10761,7 +9868,7 @@ End-to-end deployment guide for a new VxRail cluster. Covers pre-deployment read
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../cli-reference/" class="md-footer__link md-footer__link--prev" aria-label="Previous: VxRail CLI Reference">
+          <a href="../cli-reference/" class="md-footer__link md-footer__link--prev" aria-label="Previous: VxRail — Command Quick Reference">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -10771,20 +9878,20 @@ End-to-end deployment guide for a new VxRail cluster. Covers pre-deployment read
                 Previous
               </span>
               <div class="md-ellipsis">
-                VxRail CLI Reference
+                VxRail — Command Quick Reference
               </div>
             </div>
           </a>
         
         
           
-          <a href="../design-standards/" class="md-footer__link md-footer__link--next" aria-label="Next: VxRail Standards">
+          <a href="../design-standards/" class="md-footer__link md-footer__link--next" aria-label="Next: VxRail — Design Requirements">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                VxRail Standards
+                VxRail — Design Requirements
               </div>
             </div>
             <div class="md-footer__button md-icon">

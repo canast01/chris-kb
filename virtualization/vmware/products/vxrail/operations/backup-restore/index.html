@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Backup and restore coverage for VxRail clusters. Covers VxRail Manager VM backup, pre-LCM snapshots, ESXi host configuration export, vCenter VAMI...">
+        <meta name="description" content="VxRail 8.0.x backup and restore: recovery bundle, vxm_backup_restore.py, backup policy options and vCenter file-based restore, from Dell's documentation.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>VxRail — Backup & Restore - Chris KB</title>
+        <title>VxRail — Backup and Restore - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VxRail — Backup &amp; Restore", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vxrail/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Backup and restore coverage for VxRail clusters. Covers VxRail Manager VM backup, pre-LCM snapshots, ESXi host configuration export, vCenter VAMI...", "dateModified": "2026-12-02", "datePublished": "2026-06-03"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VxRail — Backup and Restore", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vxrail/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "VxRail 8.0.x backup and restore: recovery bundle, vxm_backup_restore.py, backup policy options and vCenter file-based restore, from Dell's documentation.", "dateModified": "2026-12-10", "datePublished": "2026-06-03"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="VxRail — Backup &amp; Restore - Chris KB" />
-<meta property="og:description" content="Backup and restore coverage for VxRail clusters. Covers VxRail Manager VM backup, pre-LCM snapshots, ESXi host configuration export, vCenter VAMI..." />
+<meta property="og:title" content="VxRail — Backup and Restore - Chris KB" />
+<meta property="og:description" content="VxRail 8.0.x backup and restore: recovery bundle, vxm_backup_restore.py, backup policy options and vCenter file-based restore, from Dell's documentation." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vxrail/operations/backup-restore.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/vxrail/operations/backup-restore/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="VxRail — Backup &amp; Restore - Chris KB" />
-<meta property="twitter:description" content="Backup and restore coverage for VxRail clusters. Covers VxRail Manager VM backup, pre-LCM snapshots, ESXi host configuration export, vCenter VAMI..." />
+<meta property="twitter:title" content="VxRail — Backup and Restore - Chris KB" />
+<meta property="twitter:description" content="VxRail 8.0.x backup and restore: recovery bundle, vxm_backup_restore.py, backup policy options and vCenter file-based restore, from Dell's documentation." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vxrail/operations/backup-restore.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#vxrail-backup-restore" class="md-skip">
+        <a href="#vxrail-backup-and-restore" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              VxRail — Backup &amp; Restore
+              VxRail — Backup and Restore
             
           </span>
         </div>
@@ -2361,7 +2361,7 @@
   <span class="md-ellipsis">
     
   
-    Dell VxRail — Release Notes
+    VxRail — Release Notes
   
 
     
@@ -3135,7 +3135,7 @@
   <span class="md-ellipsis">
     
   
-    VxRail — Backup &amp; Restore
+    VxRail — Backup and Restore
   
 
     
@@ -3153,7 +3153,7 @@
   <span class="md-ellipsis">
     
   
-    VxRail — Backup &amp; Restore
+    VxRail — Backup and Restore
   
 
     
@@ -3190,49 +3190,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vxrail-manager-vm-backup" class="md-nav__link">
+  <a href="#manual-backup" class="md-nav__link">
     <span class="md-ellipsis">
       
-        VxRail Manager VM Backup
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="VxRail Manager VM Backup">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#veeam-backup-policy" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Veeam Backup Policy
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#pre-lcm-snapshot-temporary-safety-net" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Pre-LCM Snapshot (Temporary Safety Net)
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#esxi-host-configuration-export" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        ESXi Host Configuration Export
+        Manual Backup
       
     </span>
   </a>
@@ -3240,99 +3201,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vcenter-file-based-backup-vami" class="md-nav__link">
+  <a href="#backup-policy" class="md-nav__link">
     <span class="md-ellipsis">
       
-        vCenter File-Based Backup (VAMI)
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="vCenter File-Based Backup (VAMI)">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#configure-vami-backup-schedule" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Configure VAMI Backup Schedule
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#validate-vami-backup" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Validate VAMI Backup
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#restore-considerations" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Restore Considerations
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Restore Considerations">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#if-vxrail-manager-vm-is-lost" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        If VxRail Manager VM is Lost
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#if-vcenter-is-lost" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        If vCenter is Lost
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#if-an-esxi-node-must-be-rebuilt" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        If an ESXi Node Must Be Rebuilt
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#backup-schedule-summary" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Backup Schedule Summary
+        Backup Policy
       
     </span>
   </a>
@@ -3340,10 +3212,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#see-also" class="md-nav__link">
+  <a href="#vcenter" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        vCenter
       
     </span>
   </a>
@@ -3355,6 +3227,17 @@
     <span class="md-ellipsis">
       
         Verify
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#see-also" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        See also
       
     </span>
   </a>
@@ -3412,7 +3295,7 @@
   <span class="md-ellipsis">
     
   
-    VxRail Cluster Expansion
+    VxRail — Cluster Expansion
   
 
     
@@ -3440,7 +3323,7 @@
   <span class="md-ellipsis">
     
   
-    VxRail Daily Checks
+    VxRail — Daily Checks
   
 
     
@@ -3468,7 +3351,7 @@
   <span class="md-ellipsis">
     
   
-    Dell VxRail — Frequently Asked Questions
+    VxRail — FAQ
   
 
     
@@ -3524,7 +3407,7 @@
   <span class="md-ellipsis">
     
   
-    VxRail — Install &amp; Upgrade
+    VxRail — Install and Upgrade
   
 
     
@@ -3552,7 +3435,7 @@
   <span class="md-ellipsis">
     
   
-    VxRail LCM Failure Triage
+    VxRail — LCM Failure Triage
   
 
     
@@ -3580,7 +3463,7 @@
   <span class="md-ellipsis">
     
   
-    VxRail Maintenance Window
+    VxRail — Maintenance Windows
   
 
     
@@ -3664,7 +3547,7 @@
   <span class="md-ellipsis">
     
   
-    VxRail Post-Change Validation
+    VxRail — Post-Change Validation
   
 
     
@@ -3748,7 +3631,7 @@
   <span class="md-ellipsis">
     
   
-    VxRail Appliance — Scripts
+    VxRail — API Scripting
   
 
     
@@ -3776,7 +3659,7 @@
   <span class="md-ellipsis">
     
   
-    VxRail Support Case Prep
+    VxRail — Support Case Preparation
   
 
     
@@ -10343,7 +10226,7 @@
     
     <a href="../" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">VxRail Operations</span>
+      <span class="kb-topnav__title">VxRail — Operations</span>
     </a>
     
 
@@ -10393,271 +10276,45 @@
   
 
 
-<h1 id="vxrail-backup-restore">VxRail — Backup &amp; Restore<a class="headerlink" href="#vxrail-backup-restore" title="Permanent link">&para;</a></h1>
+<h1 id="vxrail-backup-and-restore">VxRail — Backup and Restore<a class="headerlink" href="#vxrail-backup-and-restore" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Backup and restore coverage for VxRail clusters. Covers VxRail Manager VM backup, pre-LCM snapshots, ESXi host configuration export, vCenter VAMI file-based backup, and restore considerations for each component if lost.
+Backing up VxRail 8.0.x following Dell's guide: back up the recovery bundle to the primary datastore, then back up VxRail Manager with vxm_backup_restore.py manually or on a schedule (optionally to SFTP); back up vCenter with its own file-based backup, and restore it following Dell's procedure.
 
-*Applies to: VxRail 7.x / 8.x*
+*Applies to: Dell VxRail 8.0.x (documentation through 8.0.390)*
 </div>
-<p><img alt="VxRail — Backup &amp; Restore" src="../../../../../../assets/virtualization-vmware-vxrail-operations-backup-restore.svg" /></p>
-<hr />
+
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<!-- b1-vx -->
+<p>Facts come from Dell's <strong>VxRail 8.0.x Administration Guide</strong> (Rev. 15, June 2026), <strong>VxRail 8.0.x Release Notes</strong> (through 8.0.390, August 2026), <strong>VxRail Security Configuration Guide</strong> (Rev. 15, July 2025) and <strong>VxRail RESTful API Cookbook</strong> (August 2020), all from Dell Support. Nothing was run on a real system.</p>
 <ul>
-<li><strong>Access:</strong> vCenter read-only minimum; Administrator role for remediation steps</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li>Before the first backup (and after each upgrade), copy <code>recoveryBundle.zip</code> to the primary datastore.</li>
+<li>The backup script restarts services when it finishes, and some features may be unavailable while it runs.</li>
 </ul>
-<hr />
-<h2 id="vxrail-manager-vm-backup">VxRail Manager VM Backup<a class="headerlink" href="#vxrail-manager-vm-backup" title="Permanent link">&para;</a></h2>
-<p>VxRail Manager is a Linux appliance VM running on the first VxRail node. It holds:</p>
+<p><img alt="Before you begin diagram: Recovery bundle to datastore, vxmbackuprestore.py -b, Schedule policy (SFTP optional)" src="kroki-generated-f305ebdd-f81a-33b0-97f3-955202801888.svg" /></p>
+<h2 id="manual-backup">Manual Backup<a class="headerlink" href="#manual-backup" title="Permanent link">&para;</a></h2>
+<p>Open the VxRail Manager console, log in as <code>mystic</code> and <code>su</code> to root (or as root), then:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">cd</span><span class="w"> </span>/mystic/vxm_backup_restore/
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>mcp_python<span class="w"> </span>vxm_backup_restore.py<span class="w"> </span>-b
+</code></pre></div>
+<div class="highlight"><span class="filename">Notes</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Use "python vxm_backup_restore.py -b" on 8.0.240 and earlier. On 8.0.370 and later, vxm_backup_restore_limited_bandwidth.py
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>is available for limited-bandwidth sites.
+</code></pre></div>
+<h2 id="backup-policy">Backup Policy<a class="headerlink" href="#backup-policy" title="Permanent link">&para;</a></h2>
+<p>Options include <code>--period</code> (manual, daily, weekly, monthly), <code>--hour</code>, <code>--minute</code>, <code>--rotation</code>, <code>--keeplog</code> and
+<code>--location</code> (SFTP only). The script also has password options for the SFTP server and backup encryption; use the wizard
+so passwords aren't typed on the command line. The schedule uses VxRail Manager's time zone (check with <code>date</code>).</p>
+<h2 id="vcenter">vCenter<a class="headerlink" href="#vcenter" title="Permanent link">&para;</a></h2>
+<p>Back up vCenter with its file-based backup. Dell's guide has a chapter on restoring vCenter from it.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Cluster configuration and topology data</li>
-<li>Node inventory and health history</li>
-<li>LCM bundle metadata and upgrade history</li>
-<li>vCenter plugin state and credentials</li>
+<li>A recent backup exists and the recovery bundle on the datastore matches the current version</li>
 </ul>
-<p><strong>If VxRail Manager is lost without a backup, the cluster continues to run but LCM upgrades, node expansion, and VxRail Plugin functionality are unavailable until VxRail Manager is restored or redeployed.</strong></p>
-<h3 id="veeam-backup-policy">Veeam Backup Policy<a class="headerlink" href="#veeam-backup-policy" title="Permanent link">&para;</a></h3>
-<p>Back up the VxRail Manager VM as you would any other critical infrastructure VM:</p>
-<ul>
-<li><strong>Frequency:</strong> Daily</li>
-<li><strong>Retention:</strong> 14 recovery points (14 days)</li>
-<li><strong>Target:</strong> External backup repository (not on the same vSAN cluster being backed up)</li>
-<li><strong>Application consistency:</strong> Veeam guest agent not required — file-system quiesce is sufficient</li>
-</ul>
-<p>In Veeam Backup &amp; Replication: add the VxRail Manager VM to a backup job with the above schedule. VxRail Manager does not need to be shut down for backup.</p>
-<h3 id="pre-lcm-snapshot-temporary-safety-net">Pre-LCM Snapshot (Temporary Safety Net)<a class="headerlink" href="#pre-lcm-snapshot-temporary-safety-net" title="Permanent link">&para;</a></h3>
-<p>Before starting an LCM upgrade, take a snapshot of the VxRail Manager VM as a quick rollback point:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>vCenter → VxRail Manager VM → Snapshots → Take Snapshot
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>Name: "Pre-LCM-&lt;bundle-version&gt;-&lt;date&gt;"
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>Description: "Pre-upgrade snapshot before LCM to &lt;version&gt;"
-</code></pre></div>
-<p><strong>Don't delete this snapshot just because 24 hours have passed.</strong> It isn't a backup, and it can grow, so watch free space. Keep it until the owners and Dell support agree that it can be removed. This is a general safety rule, not a vendor procedure.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># PowerCLI — take a pre-LCM snapshot</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nv">$vm</span> <span class="p">=</span> <span class="nb">Get-VM</span> <span class="s2">"VxRail-Manager"</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nb">New-Snapshot</span> <span class="n">-VM</span> <span class="nv">$vm</span> <span class="n">-Name</span> <span class="s2">"Pre-LCM-7.0.401-</span><span class="p">$(</span><span class="nb">Get-Date</span> <span class="n">-Format</span> <span class="s1">'yyyyMMdd'</span><span class="p">)</span><span class="s2">"</span> <span class="p">`</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>  <span class="n">-Description</span> <span class="s2">"Pre-upgrade snapshot"</span> <span class="n">-Quiesce</span> <span class="nv">$false</span> <span class="n">-Memory</span> <span class="nv">$false</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c"># Command removed. Read the warning below.</span>
-</code></pre></div>
-<div class="admonition danger">
-<p class="admonition-title">Snapshot delete command removed</p>
-<p>Don't delete snapshots in bulk, or just because of their age or name. Check each one with the app and backup teams, make sure no backup or other job needs it, and check free space. Combining a snapshot needs free space, so deleting one on a full datastore can make things worse. If space is low, get help from the storage and VMware teams first. Then use <a href="../../../powercli/operations/procedures/#remove-one-snapshot">the safe steps for one snapshot</a>. This is a general safety rule, not a vendor procedure.</p>
-</div>
-<hr />
-<h2 id="esxi-host-configuration-export">ESXi Host Configuration Export<a class="headerlink" href="#esxi-host-configuration-export" title="Permanent link">&para;</a></h2>
-<p>Export each VxRail node's ESXi configuration bundle before LCM upgrades or node replacement. This bundle captures the host's networking, storage, and advanced settings — it can be used to restore a replacement node to the same configuration.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Connect to vCenter</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Connect-VIServer</span> <span class="n">-Server</span> <span class="n">vcenter</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">local</span> <span class="n">-Credential</span> <span class="p">(</span><span class="nb">Get-Credential</span><span class="p">)</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c"># Export configuration bundle for each VxRail node</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nv">$nodes</span> <span class="p">=</span> <span class="p">@(</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="s2">"vxrail-node-01.example.local"</span><span class="p">,</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="s2">"vxrail-node-02.example.local"</span><span class="p">,</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    <span class="s2">"vxrail-node-03.example.local"</span><span class="p">,</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>    <span class="s2">"vxrail-node-04.example.local"</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="p">)</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="nv">$destPath</span> <span class="p">=</span> <span class="s2">"C:\backups\vxrail\esxi-config"</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="nb">New-Item</span> <span class="n">-ItemType</span> <span class="n">Directory</span> <span class="n">-Force</span> <span class="n">-Path</span> <span class="nv">$destPath</span> <span class="p">|</span> <span class="nb">Out-Null</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="c"># $host is reserved in PowerShell, so the old version failed but still printed "Exported".</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="c"># This version stops on the first error, and only prints what was really saved</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="k">foreach</span> <span class="p">(</span><span class="nv">$node</span> <span class="k">in</span> <span class="nv">$nodes</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>    <span class="nv">$vmHost</span> <span class="p">=</span> <span class="nb">Get-VMHost</span> <span class="n">-Name</span> <span class="nv">$node</span> <span class="n">-ErrorAction</span> <span class="n">Stop</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>    <span class="nv">$result</span> <span class="p">=</span> <span class="nb">Get-VMHostFirmware</span> <span class="n">-VMHost</span> <span class="nv">$vmHost</span> <span class="n">-BackupConfiguration</span> <span class="n">-DestinationPath</span> <span class="nv">$destPath</span> <span class="n">-ErrorAction</span> <span class="n">Stop</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>    <span class="nv">$result</span>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="p">}</span>
-</code></pre></div>
-<p><strong>Check that every node's file is there and isn't empty.</strong> If any export failed, find out why before relying on these backups. Store the exported <code>.tgz</code> files on an off-cluster location (NAS, SFTP server, or backup repo — not on the vSAN datastore being protected).</p>
-<hr />
-<h2 id="vcenter-file-based-backup-vami">vCenter File-Based Backup (VAMI)<a class="headerlink" href="#vcenter-file-based-backup-vami" title="Permanent link">&para;</a></h2>
-<p>VxRail Manager does <strong>not</strong> handle vCenter backup. vCenter must be backed up separately via the VAMI (vCenter Appliance Management Interface).</p>
-<p><strong>VAMI URL:</strong> <code>https://&lt;vcenter-ip&gt;:5480</code></p>
-<p><strong>For VxRail clusters with embedded vCenter:</strong> this is the only supported backup method. Embedded vCenter cannot be backed up via Veeam or snapshot in the same way as external vCenter.</p>
-<h3 id="configure-vami-backup-schedule">Configure VAMI Backup Schedule<a class="headerlink" href="#configure-vami-backup-schedule" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nt">URL</span><span class="p">:</span><span class="w">       </span><span class="l l-Scalar l-Scalar-Plain">https://&lt;vcenter-ip&gt;:5480</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nt">Navigate</span><span class="p">:</span><span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">Backup → Configure</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nt">Protocol</span><span class="p">:</span><span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">SFTP</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="nt">Location</span><span class="p">:</span><span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">sftp://&lt;backup-server&gt;/vcenter-backups/</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="nt">Username</span><span class="p">:</span><span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">&lt;sftp-username&gt;</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="nt">Password</span><span class="p">:</span><span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">&lt;sftp-password&gt;</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="nt">Frequency</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Daily</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="nt">Time</span><span class="p">:</span><span class="w">      </span><span class="l l-Scalar l-Scalar-Plain">02:00 (off-peak window)</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="nt">Retain</span><span class="p">:</span><span class="w">    </span><span class="l l-Scalar l-Scalar-Plain">14 backups</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="nt">Encrypt</span><span class="p">:</span><span class="w">   </span><span class="l l-Scalar l-Scalar-Plain">Yes (set a passphrase — record it securely)</span>
-</code></pre></div>
-<p>Verify the backup schedule is running: <strong>VAMI → Backup → Backup Status</strong> — the last backup timestamp should match the scheduled time.</p>
-<h3 id="validate-vami-backup">Validate VAMI Backup<a class="headerlink" href="#validate-vami-backup" title="Permanent link">&para;</a></h3>
-<p>Periodically confirm backup files are present on the SFTP target:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># List recent vCenter backup directories on SFTP target</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>ls<span class="w"> </span>-lth<span class="w"> </span>/vcenter-backups/<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Each successful backup creates a directory with timestamp</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Example: 2026-06-01_02-00-00</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>total 2847
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>drwxr-xr-x 4 root root 4096 Jun  1 02:00 2026-06-01_02-00-00
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>drwxr-xr-x 4 root root 4096 May 31 02:00 2026-05-31_02-00-00
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>drwxr-xr-x 4 root root 4096 May 30 02:00 2026-05-30_02-00-00
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>drwxr-xr-x 4 root root 4096 May 29 02:00 2026-05-29_02-00-00
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>drwxr-xr-x 4 root root 4096 May 28 02:00 2026-05-28_02-00-00
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>drwxr-xr-x 4 root root 4096 May 27 02:00 2026-05-27_02-00-00
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>drwxr-xr-x 4 root root 4096 May 26 02:00 2026-05-26_02-00-00
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>drwxr-xr-x 4 root root 4096 May 25 02:00 2026-05-25_02-00-00
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ls: cannot access '/vcenter-backups/': No such file or directory</code></td>
-<td>Verify the SFTP target mount point exists and is mounted with <code>mount | grep vcenter-backups</code>.</td>
-</tr>
-<tr>
-<td><code>ls: cannot open directory '/vcenter-backups/': Permission denied</code></td>
-<td>Check directory permissions with <code>stat /vcenter-backups/</code> and ensure your user has read access.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="restore-considerations">Restore Considerations<a class="headerlink" href="#restore-considerations" title="Permanent link">&para;</a></h2>
-<h3 id="if-vxrail-manager-vm-is-lost">If VxRail Manager VM is Lost<a class="headerlink" href="#if-vxrail-manager-vm-is-lost" title="Permanent link">&para;</a></h3>
-<ol>
-<li><strong>Cluster continues operating</strong> — ESXi, vSAN, and VMs continue to run without VxRail Manager</li>
-<li><strong>Restore from Veeam backup</strong> — restore the VxRail Manager VM to the same cluster using Veeam Instant Recovery or a full VM restore</li>
-<li><strong>If backup is unavailable</strong> — contact Dell Support to redeploy VxRail Manager from scratch. This requires the cluster serial number and Dell support credentials. Redeployment does not affect running VMs or vSAN data.</li>
-<li><strong>After restore</strong> — log in to VxRail Manager and verify the plugin reconnects to vCenter. Check that node inventory is populated and LCM shows the correct current version.</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/vxm-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1"># Verify VxRail Manager has reconnected after restore</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span>-u<span class="w"> </span>mystic<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">  </span><span class="s2">"https://&lt;vxm-ip&gt;/rest/vxm/v1/cluster"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>{
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>  "id": "cluster-1",
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>  "name": "VxRail-Cluster-01",
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>  "version": "7.0.510-26041961",
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>  "health": "Healthy",
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>  "state": "Connected",
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>  "nodes": 4,
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>  "capacity_gb": 12288,
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>  "used_gb": 8456,
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>  "last_refresh": "2024-01-15T14:32:18Z",
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>  "manager_ip": "192.168.1.100",
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>  "manager_status": "Online",
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>  "interconnect_status": "Connected",
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>  "vsan_health": "Healthy",
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>  "replication_factor": 3
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (7) Failed to connect to &lt;vxm-ip&gt; port 443: Connection refused</code></td>
-<td>Verify VxRail Manager is fully booted and accessible; check network connectivity with <code>ping &lt;vxm-ip&gt;</code> and confirm HTTPS service is running.</td>
-</tr>
-<tr>
-<td><code>{"error": "Invalid credentials", "code": 401}</code></td>
-<td>Verify the base64-encoded username and password are correct by decoding with <code>echo 'bXlzdGljOnBhc3N3b3Jk' | base64 -d</code> and confirm the account has API access permissions.</td>
-</tr>
-<tr>
-<td><code>command not found: python3</code></td>
-<td>Install Python 3 with your package manager (<code>apt install python3</code> on Debian/Ubuntu or <code>yum install python3</code> on RHEL) or pipe to <code>jq</code> instead if available.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="if-vcenter-is-lost">If vCenter is Lost<a class="headerlink" href="#if-vcenter-is-lost" title="Permanent link">&para;</a></h3>
-<ol>
-<li><strong>VMs continue to run</strong> on ESXi hosts — vSphere HA and DRS stop functioning but workloads are unaffected</li>
-<li><strong>VxRail Plugin becomes unavailable</strong> — LCM and node management via VxRail Plugin require vCenter</li>
-<li><strong>Restore vCenter from VAMI backup:</strong></li>
-<li>Deploy a new vCenter appliance (same version as backup)</li>
-<li>During setup, select <strong>Restore from backup</strong></li>
-<li>Provide SFTP credentials and select the backup to restore</li>
-<li>Provide the encryption passphrase set during backup</li>
-<li><strong>After restore</strong> — vCenter reconnects to ESXi hosts; VxRail Plugin reregisters automatically with VxRail Manager</li>
-</ol>
-<h3 id="if-an-esxi-node-must-be-rebuilt">If an ESXi Node Must Be Rebuilt<a class="headerlink" href="#if-an-esxi-node-must-be-rebuilt" title="Permanent link">&para;</a></h3>
-<ol>
-<li>VxRail nodes cannot be reinstalled with standard ESXi — the VxRail-specific ESXi image must be used</li>
-<li>Use VxRail Manager to trigger a node reimaging via the <strong>VxRail Plugin → Cluster → Nodes → Re-image Node</strong> workflow</li>
-<li>The node's ESXi configuration backup (from <code>Get-VMHostFirmware</code>) can be applied after reimaging to restore advanced settings</li>
-<li>After reimaging and rejoining the cluster, vSAN rebalances data onto the restored node automatically</li>
-</ol>
-<hr />
-<h2 id="backup-schedule-summary">Backup Schedule Summary<a class="headerlink" href="#backup-schedule-summary" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Component</th>
-<th>Method</th>
-<th>Frequency</th>
-<th>Retention</th>
-<th>Target</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>VxRail Manager VM</td>
-<td>Veeam backup job</td>
-<td>Daily</td>
-<td>14 days</td>
-<td>External Veeam repo</td>
-</tr>
-<tr>
-<td>VxRail Manager VM</td>
-<td>vSphere snapshot (pre-LCM only)</td>
-<td>Before each LCM</td>
-<td>Delete within 24h</td>
-<td>vSAN (temporary)</td>
-</tr>
-<tr>
-<td>ESXi node config</td>
-<td><code>Get-VMHostFirmware</code></td>
-<td>Before each LCM</td>
-<td>Keep last 2 per node</td>
-<td>Off-cluster SFTP/NAS</td>
-</tr>
-<tr>
-<td>vCenter Server</td>
-<td>VAMI file-based backup</td>
-<td>Daily</td>
-<td>14 copies</td>
-<td>External SFTP target</td>
-</tr>
-</tbody>
-</table>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../procedures/">VxRail — Procedures</a></li>
 <li><a href="../../troubleshooting/common-issues/">VxRail — Common Issues</a></li>
 <li><a href="../health-checks/">VxRail — Health Checks</a></li>
-</ul>
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Alarms:</strong> vSphere Client → Home → Alarms — no new critical alarms after the operation</li>
-<li><strong>Events:</strong> monitor the vCenter Events view for the affected object for 5 minutes</li>
-<li><strong>Health check:</strong> run the morning health-check sequence for the affected product tier</li>
 </ul>
 
 
@@ -10681,7 +10338,7 @@ Backup and restore coverage for VxRail clusters. Covers VxRail Manager VM backup
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 12:07:52 UTC"><span class="timeago" datetime="2026-12-02T12:07:52+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 12:07:52 UTC">2026-12-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 10, 2026 04:36:28 UTC"><span class="timeago" datetime="2026-12-10T04:36:28+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 10, 2026 04:36:28 UTC">2026-12-10</span>
   </span>
 
     
@@ -10718,7 +10375,7 @@ Backup and restore coverage for VxRail clusters. Covers VxRail Manager VM backup
     
     <a href="../" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">VxRail Operations</span>
+      <span class="kb-topnav__title">VxRail — Operations</span>
     </a>
     
 
@@ -10738,7 +10395,7 @@ Backup and restore coverage for VxRail clusters. Covers VxRail Manager VM backup
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../" class="kb-mobile-nav__btn" title="Previous: VxRail Operations">
+    <a href="../" class="kb-mobile-nav__btn" title="Previous: VxRail — Operations">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -10776,7 +10433,7 @@ Backup and restore coverage for VxRail clusters. Covers VxRail Manager VM backup
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../" class="md-footer__link md-footer__link--prev" aria-label="Previous: VxRail Operations">
+          <a href="../" class="md-footer__link md-footer__link--prev" aria-label="Previous: VxRail — Operations">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -10786,7 +10443,7 @@ Backup and restore coverage for VxRail clusters. Covers VxRail Manager VM backup
                 Previous
               </span>
               <div class="md-ellipsis">
-                VxRail Operations
+                VxRail — Operations
               </div>
             </div>
           </a>

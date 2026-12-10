@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="VxRail architecture overview — node hardware, HCI cluster topology, vSAN disk groups, and management stack integration.">
+        <meta name="description" content="VxRail 8.0.x architecture: nodes, VxRail Manager, cluster types and vCenter options, from Dell's documentation.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VxRail — Architecture", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vxrail/architecture/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "VxRail architecture overview — node hardware, HCI cluster topology, vSAN disk groups, and management stack integration.", "dateModified": "2026-11-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VxRail — Architecture", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vxrail/architecture/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "VxRail 8.0.x architecture: nodes, VxRail Manager, cluster types and vCenter options, from Dell's documentation.", "dateModified": "2026-12-10", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="VxRail — Architecture - Chris KB" />
-<meta property="og:description" content="VxRail architecture overview — node hardware, HCI cluster topology, vSAN disk groups, and management stack integration." />
+<meta property="og:description" content="VxRail 8.0.x architecture: nodes, VxRail Manager, cluster types and vCenter options, from Dell's documentation." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vxrail/architecture/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/vxrail/architecture/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="VxRail — Architecture - Chris KB" />
-<meta property="twitter:description" content="VxRail architecture overview — node hardware, HCI cluster topology, vSAN disk groups, and management stack integration." />
+<meta property="twitter:description" content="VxRail 8.0.x architecture: nodes, VxRail Manager, cluster types and vCenter options, from Dell's documentation." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vxrail/architecture/index.png" />
 </head>
   
@@ -2361,7 +2361,7 @@
   <span class="md-ellipsis">
     
   
-    Dell VxRail — Release Notes
+    VxRail — Release Notes
   
 
     
@@ -2470,7 +2470,7 @@
   <span class="md-ellipsis">
     
   
-    VxRail — Cluster Software Stack and Data Plane
+    VxRail — Cluster Software Stack
   
 
     
@@ -2526,7 +2526,7 @@
   <span class="md-ellipsis">
     
   
-    VxRail — How It Works (VMware Platform)
+    VxRail — How It Works
   
 
     
@@ -2582,7 +2582,7 @@
   <span class="md-ellipsis">
     
   
-    VxRail — Ports and Network Requirements
+    VxRail — Ports
   
 
     
@@ -9805,7 +9805,7 @@
     
     <a href="../release-notes/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Dell VxRail — Release Notes</span>
+      <span class="kb-topnav__title">VxRail — Release Notes</span>
     </a>
     
 
@@ -9816,7 +9816,7 @@
 
     
     <a href="cluster-software-stack/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">VxRail — Cluster Software Stack and Data Plane</span>
+      <span class="kb-topnav__title">VxRail — Cluster Software Stack</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -9850,52 +9850,21 @@
 
 <h1 id="vxrail-architecture">VxRail — Architecture<a class="headerlink" href="#vxrail-architecture" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-VxRail architecture overview — node hardware, HCI cluster topology, vSAN disk groups, and management stack integration.
+How VxRail is built: PowerEdge-based nodes running ESXi and vSAN (OSA or ESA), VxRail Manager as a vCenter plug-in, top-of-rack switches, and cluster types from 2-node to 64-node standard clusters, dynamic nodes, stretched clusters and satellite nodes.
 
-*Applies to: VxRail 7.x · 8.x*
+*Applies to: Dell VxRail 8.0.x (documentation through 8.0.390)*
 </div>
 
-<p><img alt="VxRail Architecture" src="../../../../../assets/vxrail-architecture-overview.svg" /></p>
-<div class="kb-grid kb-grid-3">
-<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>How it works, integrations, and design standards.</span></a>
-<a class="kb-card" href="cluster-software-stack/"><strong>Cluster Software Stack</strong><span>HCI node cluster, software stack, and data plane overview.</span></a>
-<a class="kb-card" href="../integration/"><strong>Integration</strong><span>Integration with vCenter, NSX, Aria Operations, and Dell SupportAssist.</span></a>
-<a class="kb-card" href="../design-standards/"><strong>Design Standards</strong><span>Sizing, VMkernel network design, vSAN policy, and cluster configuration best practices.</span></a>
-</div>
-
-<h2 id="cluster-topology">Cluster Topology<a class="headerlink" href="#cluster-topology" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Parameter</th>
-<th>Value</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Minimum cluster size</td>
-<td>3 nodes (FTT=1 vSAN RAID-1 or RAID-5 with 4+ nodes)</td>
-</tr>
-<tr>
-<td>Maximum cluster size</td>
-<td>64 nodes</td>
-</tr>
-<tr>
-<td>Node types</td>
-<td>All-flash, NVMe, hybrid (spinning + cache tier)</td>
-</tr>
-<tr>
-<td>Dedicated management nodes</td>
-<td>Optional — separate nodes for vCenter and management VMs</td>
-</tr>
-<tr>
-<td>Stretched cluster</td>
-<td>2 data sites + 1 witness; requires stretched vSAN</td>
-</tr>
-</tbody>
-</table>
-<h2 id="hci-node-cluster">HCI Node Cluster<a class="headerlink" href="#hci-node-cluster" title="Permanent link">&para;</a></h2>
-<p><img alt="HCI Node Cluster diagram: VxRail Manager (lifecycle management), vCenter Server, VxRail Cluster 3 – 64 nodes, VxRail Node 1 vSAN cache + capacity, Node 2" src="kroki-generated-460ad2ae-4df6-3325-a78e-706f07c6a4a3.svg" /></p>
+<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
+<!-- b1-vx -->
+<p>Facts come from Dell's <strong>VxRail 8.0.x Administration Guide</strong> (Rev. 15, June 2026), <strong>VxRail 8.0.x Release Notes</strong> (through 8.0.390, August 2026), <strong>VxRail Security Configuration Guide</strong> (Rev. 15, July 2025) and <strong>VxRail RESTful API Cookbook</strong> (August 2020), all from Dell Support. Nothing was run on a real system.</p>
+<p><img alt="Overview diagram: VxRail nodes: ESXi + vSAN, vCenter with VxRail Manager plug-in, ToR switches, Lifecycle, health, expansion" src="kroki-generated-77c1b5c9-e08d-3c3b-a377-a74c7d401b18.svg" /></p>
+<ul>
+<li><a href="how-it-works/">How It Works</a>: components, discovery and failure tolerance</li>
+<li><a href="design-standards/">Design Standards</a>: cluster types and vCenter options</li>
+<li><a href="ports/">Ports</a>: VxRail-specific services and ports</li>
+<li><a href="integrations/">Integrations</a>: dynamic nodes, external storage, Dell services</li>
+</ul>
 
 
 
@@ -9918,7 +9887,7 @@ VxRail architecture overview — node hardware, HCI cluster topology, vSAN disk 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 22, 2026 18:38:51 UTC"><span class="timeago" datetime="2026-11-22T18:38:51+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 22, 2026 18:38:51 UTC">2026-11-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 10, 2026 04:36:28 UTC"><span class="timeago" datetime="2026-12-10T04:36:28+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 10, 2026 04:36:28 UTC">2026-12-10</span>
   </span>
 
     
@@ -9955,7 +9924,7 @@ VxRail architecture overview — node hardware, HCI cluster topology, vSAN disk 
     
     <a href="../release-notes/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Dell VxRail — Release Notes</span>
+      <span class="kb-topnav__title">VxRail — Release Notes</span>
     </a>
     
 
@@ -9966,7 +9935,7 @@ VxRail architecture overview — node hardware, HCI cluster topology, vSAN disk 
 
     
     <a href="cluster-software-stack/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">VxRail — Cluster Software Stack and Data Plane</span>
+      <span class="kb-topnav__title">VxRail — Cluster Software Stack</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -9975,7 +9944,7 @@ VxRail architecture overview — node hardware, HCI cluster topology, vSAN disk 
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../release-notes/" class="kb-mobile-nav__btn" title="Previous: Dell VxRail — Release Notes">
+    <a href="../release-notes/" class="kb-mobile-nav__btn" title="Previous: VxRail — Release Notes">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -9985,7 +9954,7 @@ VxRail architecture overview — node hardware, HCI cluster topology, vSAN disk 
     </a>
 
     
-    <a href="cluster-software-stack/" class="kb-mobile-nav__btn" title="Next: VxRail — Cluster Software Stack and Data Plane">
+    <a href="cluster-software-stack/" class="kb-mobile-nav__btn" title="Next: VxRail — Cluster Software Stack">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -10013,7 +9982,7 @@ VxRail architecture overview — node hardware, HCI cluster topology, vSAN disk 
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../release-notes/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Dell VxRail — Release Notes">
+          <a href="../release-notes/" class="md-footer__link md-footer__link--prev" aria-label="Previous: VxRail — Release Notes">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -10023,20 +9992,20 @@ VxRail architecture overview — node hardware, HCI cluster topology, vSAN disk 
                 Previous
               </span>
               <div class="md-ellipsis">
-                Dell VxRail — Release Notes
+                VxRail — Release Notes
               </div>
             </div>
           </a>
         
         
           
-          <a href="cluster-software-stack/" class="md-footer__link md-footer__link--next" aria-label="Next: VxRail — Cluster Software Stack and Data Plane">
+          <a href="cluster-software-stack/" class="md-footer__link md-footer__link--next" aria-label="Next: VxRail — Cluster Software Stack">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                VxRail — Cluster Software Stack and Data Plane
+                VxRail — Cluster Software Stack
               </div>
             </div>
             <div class="md-footer__button md-icon">

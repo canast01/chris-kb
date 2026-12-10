@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="VxRail diagnostic commands: tail VxRail Manager mystic.log and lcm.log, grep ESXi vmkernel.log for vSAN LSOM/DOM errors, collect iDRAC SEL hardware event...">
+        <meta name="description" content="VxRail 8.0.x diagnostics: log bundle types and how to collect them, from Dell's documentation.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VxRail — Diagnostics", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vxrail/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "VxRail diagnostic commands: tail VxRail Manager mystic.log and lcm.log, grep ESXi vmkernel.log for vSAN LSOM/DOM errors, collect iDRAC SEL hardware event...", "dateModified": "2026-12-09", "datePublished": "2026-06-03"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VxRail — Diagnostics", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vxrail/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "VxRail 8.0.x diagnostics: log bundle types and how to collect them, from Dell's documentation.", "dateModified": "2026-12-10", "datePublished": "2026-06-03"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="VxRail — Diagnostics - Chris KB" />
-<meta property="og:description" content="VxRail diagnostic commands: tail VxRail Manager mystic.log and lcm.log, grep ESXi vmkernel.log for vSAN LSOM/DOM errors, collect iDRAC SEL hardware event..." />
+<meta property="og:description" content="VxRail 8.0.x diagnostics: log bundle types and how to collect them, from Dell's documentation." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vxrail/troubleshooting/diagnostics.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/vxrail/troubleshooting/diagnostics/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="VxRail — Diagnostics - Chris KB" />
-<meta property="twitter:description" content="VxRail diagnostic commands: tail VxRail Manager mystic.log and lcm.log, grep ESXi vmkernel.log for vSAN LSOM/DOM errors, collect iDRAC SEL hardware event..." />
+<meta property="twitter:description" content="VxRail 8.0.x diagnostics: log bundle types and how to collect them, from Dell's documentation." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vxrail/troubleshooting/diagnostics.png" />
 </head>
   
@@ -2361,7 +2361,7 @@
   <span class="md-ellipsis">
     
   
-    Dell VxRail — Release Notes
+    VxRail — Release Notes
   
 
     
@@ -3606,10 +3606,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-1-check-vxrail-manager-logs" class="md-nav__link">
+  <a href="#from-the-cli" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 1 — Check VxRail Manager logs
+        From the CLI
       
     </span>
   </a>
@@ -3617,82 +3617,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-2-check-esxi-host-logs" class="md-nav__link">
+  <a href="#bundle-types" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 2 — Check ESXi host logs
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#step-3-check-idrac-for-hardware-faults" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Step 3 — Check iDRAC for hardware faults
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#step-4-collect-vm-support-esxi-bundle" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Step 4 — Collect vm-support ESXi bundle
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#step-5-generate-dell-vxrail-support-bundle" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Step 5 — Generate Dell VxRail support bundle
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Step 5 — Generate Dell VxRail support bundle">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#via-vxrail-plugin-ui-path" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Via VxRail plugin (UI path)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#via-vxrail-manager-api" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Via VxRail Manager API
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#log-locations" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Log locations
+        Bundle Types
       
     </span>
   </a>
@@ -3704,17 +3632,6 @@
     <span class="md-ellipsis">
       
         See also
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#verify-resolution" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Verify resolution
       
     </span>
   </a>
@@ -3772,7 +3689,7 @@
   <span class="md-ellipsis">
     
   
-    VxRail Host Alerts
+    VxRail — Host Alerts
   
 
     
@@ -3800,7 +3717,7 @@
   <span class="md-ellipsis">
     
   
-    Dell VxRail — Known Issues and Error Codes
+    VxRail — Known Issues
   
 
     
@@ -3828,7 +3745,7 @@
   <span class="md-ellipsis">
     
   
-    VxRail LCM Failures
+    VxRail — LCM Failures
   
 
     
@@ -3856,7 +3773,7 @@
   <span class="md-ellipsis">
     
   
-    VxRail Manager Unavailable
+    VxRail — VxRail Manager Unavailable
   
 
     
@@ -3884,7 +3801,7 @@
   <span class="md-ellipsis">
     
   
-    VxRail Network Alerts
+    VxRail — Network Alerts
   
 
     
@@ -3912,7 +3829,7 @@
   <span class="md-ellipsis">
     
   
-    VxRail Support Bundle Failures
+    VxRail — Support Bundle Failures
   
 
     
@@ -3940,7 +3857,7 @@
   <span class="md-ellipsis">
     
   
-    VxRail vSAN Alerts
+    VxRail — vSAN Alerts
   
 
     
@@ -10171,437 +10088,35 @@
 
 <h1 id="vxrail-diagnostics">VxRail — Diagnostics<a class="headerlink" href="#vxrail-diagnostics" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-VxRail diagnostic commands: tail VxRail Manager mystic.log and lcm.log, grep ESXi vmkernel.log for vSAN LSOM/DOM errors, collect iDRAC SEL hardware event logs with racadm, and generate the Dell VxRail support bundle via the plugin UI or REST API.
+Collecting diagnostics for VxRail 8.0.x from Dell's guide: log bundles from VxRail Manager (full, or by component: VxRail Manager, vCenter, ESXi, iDRAC, platform, connectivity, witness, satellite) through the UI, /mystic/generateLogBundle or the API.
 
-*Applies to: VxRail 7.x / 8.x*
+*Applies to: Dell VxRail 8.0.x (documentation through 8.0.390)*
 </div>
-<p><img alt="VxRail — Diagnostics" src="../../../../../../assets/virtualization-vmware-vxrail-troubleshooting-diagnostics.svg" /></p>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
-</div>
-<p><img alt="VxRail — Diagnostics diagram: Step 1 — Check VxRail Manager logs, Step 2 — Check ESXi host logs, Step 3 — Check iDRAC for hardware faults" src="kroki-generated-160c8395-a934-38ba-99e3-87ad1ec606e3.svg" /></p>
+
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> SSH to VxRail Manager (<code>mystic@&lt;vxrail-manager-ip&gt;</code>); ESXi root SSH access; iDRAC SSH or racadm remote access; vCenter admin credentials</li>
-<li><strong>Gather first:</strong> the specific symptom (plugin error, LCM pre-check name, vSAN health alarm, iDRAC hardware alert), the affected node IP or service tag, and when the issue started</li>
-<li><strong>Scope:</strong> confirm whether the issue affects one node, one VxRail cluster, or the vCenter-VxRail integration layer</li>
-</ul>
-<hr />
-<h2 id="step-1-check-vxrail-manager-logs">Step 1 — Check VxRail Manager logs<a class="headerlink" href="#step-1-check-vxrail-manager-logs" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># SSH to VxRail Manager</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ssh<span class="w"> </span>mystic@&lt;vxrail-manager-ip&gt;
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># List all log files with sizes</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>sudo<span class="w"> </span>ls<span class="w"> </span>-lh<span class="w"> </span>/var/log/mystic/
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># mystic.log — Main VxRail Manager daemon log</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>sudo<span class="w"> </span>tail<span class="w"> </span>-500<span class="w"> </span>/var/log/mystic/mystic.log
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>sudo<span class="w"> </span>tail<span class="w"> </span>-500<span class="w"> </span>/var/log/mystic/mystic.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"error\|exception\|critical\|fail"</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># Watch live during active troubleshooting</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>sudo<span class="w"> </span>tail<span class="w"> </span>-f<span class="w"> </span>/var/log/mystic/mystic.log
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># lcm.log — LCM upgrade operations</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>sudo<span class="w"> </span>tail<span class="w"> </span>-200<span class="w"> </span>/var/log/mystic/lcm.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"error\|fail\|exception\|timeout"</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="c1"># Find a specific upgrade run by date</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>sudo<span class="w"> </span>grep<span class="w"> </span><span class="s2">"2026-06-15"</span><span class="w"> </span>/var/log/mystic/lcm.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"error\|fail"</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="c1"># access.log — REST API call history and error codes</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>sudo<span class="w"> </span>grep<span class="w"> </span><span class="s2">" 5[0-9][0-9] "</span><span class="w"> </span>/var/log/mystic/access.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-50<span class="w">   </span><span class="c1"># server errors</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>sudo<span class="w"> </span>grep<span class="w"> </span><span class="s2">" 401 "</span><span class="w"> </span>/var/log/mystic/access.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20<span class="w">            </span><span class="c1"># auth failures</span>
+<!-- b1-vx -->
+<p>Facts come from Dell's <strong>VxRail 8.0.x Administration Guide</strong> (Rev. 15, June 2026), <strong>VxRail 8.0.x Release Notes</strong> (through 8.0.390, August 2026), <strong>VxRail Security Configuration Guide</strong> (Rev. 15, July 2025) and <strong>VxRail RESTful API Cookbook</strong> (August 2020), all from Dell Support. Nothing was run on a real system. Earlier versions of this page used commands that aren't in Dell's documents; they've been removed. A full
+bundle can take a long time.</p>
+<p><img alt="Before you begin diagram: UI, CLI or API, Log bundle, /tmp/mystic/dc/, Attach to SR" src="kroki-generated-d1c1a33e-1a67-3bf2-9ea9-5845306b3f9e.svg" /></p>
+<h2 id="from-the-cli">From the CLI<a class="headerlink" href="#from-the-cli" title="Permanent link">&para;</a></h2>
+<p>Log in to VxRail Manager as <code>mystic</code>, <code>su root</code>, then:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>/mystic/generateLogBundle
 </code></pre></div>
-<p><div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>mystic@vxrail-manager:~$ ssh mystic@192.168.1.45
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Last login: Wed Jun 12 10:34:22 2026 from 192.168.1.100
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>mystic@vxrail-manager:~$ sudo ls -lh /var/log/mystic/
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>total 2.3G
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>-rw-r--r-- 1 root root 1.2G Jun 15 14:22 mystic.log
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>-rw-r--r-- 1 root root 456M Jun 15 13:45 lcm.log
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>-rw-r--r-- 1 root root 312M Jun 15 14:19 access.log
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>-rw-r--r-- 1 root root  84M Jun 14 22:10 mystic.log.1
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>-rw-r--r-- 1 root root  12M Jun 12 18:33 lcm.log.1
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>-rw-r--r-- 1 root root 8.4M Jun 11 06:15 audit.log
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>mystic@vxrail-manager:~$ sudo tail -500 /var/log/mystic/mystic.log
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>[2026-06-15 14:22:18.456] INFO: VxRail Manager v8.0.210 started successfully
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>[2026-06-15 14:22:45.123] INFO: Connected to vCenter 192.168.1.50:443
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>[2026-06-15 14:23:12.789] INFO: Cluster health check: 4/4 nodes online
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>[2026-06-15 14:24:33.012] DEBUG: Inventory sync completed - 127 VMs registered
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>[2026-06-15 14:25:01.445] INFO: License validation passed (expires 2027-12-31)
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>mystic@vxrail-manager:~$ sudo tail -500 /var/log/mystic/mystic.log | grep -i "error\|exception\|critical\|fail"
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>[2026-06-15 13:18:44.567] ERROR: Failed to reach node-3 (192.168.1.53) - connection timeout
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>[2026-06-15 13:19:22.891] CRITICAL: Cluster quorum lost - 2/4 nodes unreachable
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>[2026-06-15 13:20:15.334] ERROR: Exception in thread "inventory-sync": java.net.SocketTimeoutException
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>mystic@vxrail-manager:~$ sudo tail -f /var/log/mystic/mystic.log
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>[2026-06-15 14:26:02.123] INFO: Health check cycle 847 started
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>[2026-06-15 14:26:15.456] INFO: Node-1 CPU: 42%, Memory: 68%, Disk: 81%
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>[2026-06-15 14:26:15.789] INFO: Node-2 CPU: 38%, Memory: 71%, Disk: 79%
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>^C
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>
-<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>mystic@vxrail-manager:~$ sudo tail -200 /var/log/mystic/lcm.log | grep -i "error\|fail\|exception\|timeout"
-<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>[2026-06-
+<div class="highlight"><span class="filename">Example output (from Dell&#x27;s guide)</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Start to collect log bundle.
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>types: vxm,vcenter,esxi,idrac,platform
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Collect log bundle successfully.
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Please find the generated log bundle here:
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>/tmp/mystic/dc/VxRail_Support_Bundle_&lt;id&gt;_&lt;date&gt;.zip
 </code></pre></div>
-LCM phase sequence to check in lcm.log:</p>
-<table>
-<thead>
-<tr>
-<th>Phase</th>
-<th>What to look for</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>PRECHECK</td>
-<td><code>precheck.*FAIL</code> — check name tells you what to fix</td>
-</tr>
-<tr>
-<td>DOWNLOAD</td>
-<td><code>download.*fail\|bundle.*error</code> — depot/proxy issue</td>
-</tr>
-<tr>
-<td>STAGING</td>
-<td><code>TIMEOUT</code> — iDRAC or ESXi unreachable during staging</td>
-</tr>
-<tr>
-<td>UPGRADE</td>
-<td><code>stage.*failed</code> — check the specific failing component</td>
-</tr>
-<tr>
-<td>POSTCHECKS</td>
-<td><code>postcheck.*fail</code> — verify node health after upgrade</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="step-2-check-esxi-host-logs">Step 2 — Check ESXi host logs<a class="headerlink" href="#step-2-check-esxi-host-logs" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># SSH to the affected ESXi host</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>ssh<span class="w"> </span>root@&lt;esxi-host-ip&gt;
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># vmkernel.log — vSAN storage layer and network errors</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>tail<span class="w"> </span>-200<span class="w"> </span>/var/log/vmkernel.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"vsan\|LSOM\|DOM"</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>tail<span class="w"> </span>-200<span class="w"> </span>/var/log/vmkernel.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"APD\|PDL\|NMP\|path"</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>tail<span class="w"> </span>-200<span class="w"> </span>/var/log/vmkernel.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"vmnic\|uplink\|link down"</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># Wider search window</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"LSOM\|error"</span><span class="w"> </span>/var/log/vmkernel.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-200
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="c1"># hostd.log — Host management and vCenter connection</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>tail<span class="w"> </span>-200<span class="w"> </span>/var/log/hostd.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"error\|fail"</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"vpxd\|vCenter\|connect"</span><span class="w"> </span>/var/log/hostd.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-50
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="c1"># Storage path status</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>path<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span><span class="s2">"Active"</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="c1"># Expected: all paths Active; problem: Dead, Standby (unexpected)</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="c1"># vSAN object list on this host</span>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>list<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-30
-</code></pre></div>
-<p><div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Connected to 192.168.1.45
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>root@esx-prod-04:~]
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>2024-01-15T09:23:47.123Z cpu18:2097379)LSOM: [lsom-object-6f4a8c2d] Resync in progress, 2 components degraded
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>2024-01-15T09:24:12.456Z cpu22:2098401)DOM: Object 6f4a8c2d-dom-object state: DEGRADED, replica count 2/3
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>2024-01-15T09:25:03.789Z cpu8:2099145)vsan: Network partition detected on vmnic2, latency 450ms
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>2024-01-15T09:26:15.234Z cpu14:2100023)APD: Device naa.6001405a1b2c3d4e5f6g7h8i9j0k1l2m timeout after 140s
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>2024-01-15T09:27:44.567Z cpu19:2101567)NMP: Adapter vmhba3 path state change: Dead
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>2024-01-15T09:28:01.890Z cpu5:2102234)vmnic1 Link Down detected, speed 10000Mbps
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>2024-01-15T09:28:45.123Z cpu11:2103012)uplink failover triggered on dvSwitch-vsan
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>2024-01-15T09:29:33.456Z cpu16:2103890)LSOM: Resync error on component 4a7b9c1e, retrying...
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>2024-01-15T09:31:22.789Z hostd[2045]: [error] Failed to connect to vCenter vpxd at 192.168.1.10:443
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>2024-01-15T09:32:05.012Z hostd[2045]: [error] vCenter heartbeat timeout, connection lost
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>2024-01-15T09:33:18.345Z vpxd: Connection attempt 3/5 failed, retrying in 30s
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>Name                          State     Adapter  Channel  Target  LUN  PathState
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>vmhba3:C0:T0:L0               Dead      vmhba3   0        0       0    Dead
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>vmhba4:C0:T1:L0               Active    vmhba4   0        1       0    Active
-<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>vmhba3:C0:T1:L0               Standby   vmhba3   0        1       0    Standby
-<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>vmhba5:C0:T0:L0               Active    vmhba5   0        0       0    Active
-<a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a>
-<a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a>Object UUID                          Bytes       Congestion  Health
-<a id="__codelineno-3-28" name="__codelineno-3-28" href="#__codelineno-3-28"></a>6f4a8c2d-2e5f-4a1b-9c3d-7e8f1a2b3c4d 107374182400 0%          Degraded
-<a id="__codelineno-3-29" name="__codelineno-3-29" href="#__codelineno-3-29"></a>5e7d9a1c-3f6b-4d2e-8a5f-9c1d2e3f4a5b 53687091200  5%          Healthy
-<a id="__codelineno-3-30" name="__codelineno-3-30" href="#__codelineno-3-30"></a>4c6e8b2d-1a3f-5e7c-9d2b-4f6a8c1d3e5f 214748364800 0%          Healthy
-</code></pre></div>
-vmkernel.log patterns:</p>
-<table>
-<thead>
-<tr>
-<th>Pattern</th>
-<th>Meaning</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>LSOM: disk ... failed</code></td>
-<td>Local disk failure — check iDRAC SEL</td>
-</tr>
-<tr>
-<td><code>DOM: component ... absent</code></td>
-<td>vSAN object component absent; node may be offline</td>
-</tr>
-<tr>
-<td><code>NMP: no more paths</code></td>
-<td>All paths dead — PDL condition</td>
-</tr>
-<tr>
-<td><code>APD START</code></td>
-<td>All Paths Down — storage temporarily unreachable</td>
-</tr>
-<tr>
-<td><code>vmnic ... link state changed to down</code></td>
-<td>NIC link dropped — check cable or switch port</td>
-</tr>
-<tr>
-<td><code>VSAN: network partition</code></td>
-<td>Nodes cannot communicate on vSAN vmkernel network</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="step-3-check-idrac-for-hardware-faults">Step 3 — Check iDRAC for hardware faults<a class="headerlink" href="#step-3-check-idrac-for-hardware-faults" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># SSH to node iDRAC</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>ssh<span class="w"> </span>root@&lt;node-idrac-ip&gt;
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Then, in the iDRAC SSH session</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>racadm<span class="w"> </span>getsel
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># System Event Log — primary hardware fault source</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>racadm<span class="w"> </span>getsel<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-50
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>racadm<span class="w"> </span>getsel<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"critical\|warning\|fault"</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c1"># Full system summary</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>racadm<span class="w"> </span>getsysinfo<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"fault\|warning\|critical"</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="c1"># Power supply status</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>racadm<span class="w"> </span>getsysinfo<span class="w"> </span>-t<span class="w"> </span>pwrsupply
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="c1"># Fan status (failure causes thermal shutdown)</span>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>racadm<span class="w"> </span>getsysinfo<span class="w"> </span>-t<span class="w"> </span>fan
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a>
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a><span class="c1"># Disk and RAID controller health</span>
-<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a>racadm<span class="w"> </span>storage<span class="w"> </span>get<span class="w"> </span>pdisks<span class="w"> </span>-o<span class="w"> </span>-p<span class="w"> </span>State,PredictiveFailureState,MediaType
-<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a>racadm<span class="w"> </span>storage<span class="w"> </span>get<span class="w"> </span>controllers<span class="w"> </span>-o
-<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a>
-<a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a><span class="c1"># NIC link status</span>
-<a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a>racadm<span class="w"> </span>getniccfg<span class="w"> </span>-n<span class="w"> </span>NIC.Integrated.1-1
-<a id="__codelineno-4-26" name="__codelineno-4-26" href="#__codelineno-4-26"></a>
-<a id="__codelineno-4-27" name="__codelineno-4-27" href="#__codelineno-4-27"></a><span class="c1"># Temperature readings</span>
-<a id="__codelineno-4-28" name="__codelineno-4-28" href="#__codelineno-4-28"></a>racadm<span class="w"> </span>getsysinfo<span class="w"> </span>-t<span class="w"> </span>temp
-<a id="__codelineno-4-29" name="__codelineno-4-29" href="#__codelineno-4-29"></a>
-<a id="__codelineno-4-30" name="__codelineno-4-30" href="#__codelineno-4-30"></a><span class="c1"># Quick hardware diagnostic test</span>
-<a id="__codelineno-4-31" name="__codelineno-4-31" href="#__codelineno-4-31"></a>racadm<span class="w"> </span>diagnostics<span class="w"> </span>run<span class="w"> </span>-t<span class="w"> </span>QuickTest
-</code></pre></div>
-<p><div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>root@management-host:~# ssh root@192.168.1.45
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>root@192.168.1.45's password: 
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>root@idrac-192.168.1.45:~# racadm getsel | tail -50
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>SEL Records: 247
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>ID | Date | Time | Sensor | Event
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>1a2 | 01/15/2025 | 14:32:18 | PS1 Status | Power Supply 1 Failure
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>1a3 | 01/15/2025 | 14:33:05 | Fan1 | Fan Speed Low Warning
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>1a4 | 01/15/2025 | 14:35:22 | Temp Sensor CPU1 | Temperature Critical
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>1a5 | 01/15/2025 | 14:36:10 | RAID Controller | Predictive Failure Detected
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>...
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>root@idrac-192.168.1.45:~# racadm getsel | grep -i "critical\|warning\|fault"
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>1a3 | 01/15/2025 | 14:33:05 | Fan1 | Fan Speed Low Warning
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>1a4 | 01/15/2025 | 14:35:22 | Temp Sensor CPU1 | Temperature Critical
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>1a5 | 01/15/2025 | 14:36:10 | RAID Controller | Predictive Failure Detected
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>root@idrac-192.168.1.45:~# racadm getsysinfo | grep -i "fault\|warning\|critical"
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>System Health Status: Critical
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>PSU1 Status: Non-Recoverable Error
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>Fan Module 1: Warning
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>root@idrac-192.168.1.45:~# racadm getsysinfo -t pwrsupply
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>PSU1 Status: Non-Recoverable Error (Voltage out of range)
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>PSU2 Status: OK
-<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a>root@idrac-192.168.1.45:~# racadm getsysinfo -t fan
-<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a>Fan1 Speed: 8500 RPM (Warning threshold exceeded)
-<a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a>Fan2 Speed: 6200 RPM
-<a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a>Fan3 Speed: 6150 RPM
-<a id="__codelineno-5-26" name="__codelineno-5-26" href="#__codelineno-5-26"></a>Fan4 Speed: 6180 RPM
-<a id="__codelineno-5-27" name="__codelineno-5-27" href="#__codelineno-5-27"></a>root@idrac-192.168.1.45:~# racadm storage get pdisks -o -p State,PredictiveFailureState,MediaType
-<a id="__codelineno-5-28" name="__codelineno-5-28" href="#__codelineno-5-28"></a>ID | State | PredictiveFailureState | MediaType
-<a id="__codelineno-5-29" name="__codelineno-5-29" href="#__codelineno-5-29"></a>Disk.Bay.1 | Online | No | SSD
-<a id="__codelineno-5-30" name="__codelineno-5-30" href="#__codelineno-5-30"></a>Disk.Bay.2 | Online | Yes | SSD
-<a id="__codelineno-5-31" name="__codelineno-5-31" href="#__codelineno-5-31"></a>Disk.Bay.3 | Degraded | No | SSD
-<a id="__codelineno-5-32" name="__codelineno-5-32" href="#__codelineno-5-32"></a>Disk.Bay.4 | Online | No | SSD
-<a id="__codelineno-5-33" name="__codelineno-5-33" href="#__codelineno-5-33"></a>root@idrac-192.168.1.45:~# racadm storage get controllers -o
-<a id="__codelineno-5-34" name="__codelineno-5-34" href="#__codelineno-5-34"></a>ID | Status | CacheSizeInMB | FirmwareVersion
-<a id="__codelineno-5-35" name="__codelineno-5-35" href="#__codelineno-5-35"></a>RAID.SolidStateController.1-1 | Optimal | 2048 | 7.42.00.00-20240815
-<a id="__codelineno-5-36" name="__codelineno-5-36" href="#__codelineno-5-36"></a>root@idrac-192.168.1.45:~# racadm getniccfg -n NIC.Integrated.1-1
-<a id="__codelineno-5-37" name="__codelineno-5-37" href="#__codelineno-5-37"></a>NIC.Integrated.1-1
-<a id="__codelineno-5-38" name="__codelineno-5-38" href="#__codelineno-5-38"></a>Speed: 10 Gbps
-<a id="__codelineno-5-39" name="__codelineno-5-39" href="#__codelineno-5-39"></a>Duplex: Full
-<a id="__codelineno-5-40" name="__codelineno-5-40" href="#__codelineno-5-40"></a>Link Status
-</code></pre></div>
-SEL patterns to look for:</p>
-<table>
-<thead>
-<tr>
-<th>SEL Entry</th>
-<th>Meaning</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Physical Disk ... Predictive Failure</code></td>
-<td>Disk imminent failure — plan replacement</td>
-</tr>
-<tr>
-<td><code>Physical Disk ... Failed</code></td>
-<td>Disk has failed — replace immediately</td>
-</tr>
-<tr>
-<td><code>Power Supply ... Failure</code></td>
-<td>PSU failed — check and replace</td>
-</tr>
-<tr>
-<td><code>Memory ... Correctable ECC</code></td>
-<td>Single-bit memory error — monitor</td>
-</tr>
-<tr>
-<td><code>Memory ... Uncorrectable ECC</code></td>
-<td>Multi-bit error — DIMM replacement required</td>
-</tr>
-<tr>
-<td><code>Network interface ... link down</code></td>
-<td>NIC link lost — check cable and switch</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="step-4-collect-vm-support-esxi-bundle">Step 4 — Collect vm-support ESXi bundle<a class="headerlink" href="#step-4-collect-vm-support-esxi-bundle" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Collect full ESXi diagnostic bundle (does not impact running VMs)</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>ssh<span class="w"> </span>root@&lt;esxi-host-ip&gt;
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>vm-support<span class="w"> </span>-n<span class="w"> </span>-w<span class="w"> </span>/tmp/
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Duration: 2-5 minutes</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="c1"># List the generated bundle file</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>ls<span class="w"> </span>-lh<span class="w"> </span>/tmp/*.tgz
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="c1"># SCP to management workstation</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>scp<span class="w"> </span>root@&lt;esxi-host-ip&gt;:/tmp/esx-&lt;hostname&gt;-&lt;timestamp&gt;.tgz<span class="w"> </span>./
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>root@esxi-host-01:~] vm-support -n -w /tmp/
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>Generating support bundle...
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>Collecting system logs (this may take a few minutes)...
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>Bundle generation completed successfully.
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>Created: /tmp/esx-esxi-host-01-2024-01-15--10-34-22.tgz
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>root@esxi-host-01:~] ls -lh /tmp/*.tgz
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>-rw-r--r-- 1 root root 487M Jan 15 10:34 /tmp/esx-esxi-host-01-2024-01-15--10-34-22.tgz
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>root@esxi-host-01:~] exit
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>Connection to 192.168.1.42 closed.
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>$ scp root@192.168.1.42:/tmp/esx-esxi-host-01-2024-01-15--10-34-22.tgz ./
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>esx-esxi-host-01-2024-01-15--10-34-22.tgz    100%  487MB   8.2MB/s   00:59
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Permission denied (publickey,password).</code></td>
-<td>Verify SSH key is loaded or use <code>ssh-keyscan</code> to add the host key, then retry the connection.</td>
-</tr>
-<tr>
-<td><code>No such file or directory</code></td>
-<td>Confirm the exact bundle filename from the <code>ls -lh</code> output and use the correct timestamp in the SCP command path.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>The vm-support bundle includes: vmkernel.log, hostd.log, vpxa.log, network config, storage config, and running process state.</p>
-<hr />
-<h2 id="step-5-generate-dell-vxrail-support-bundle">Step 5 — Generate Dell VxRail support bundle<a class="headerlink" href="#step-5-generate-dell-vxrail-support-bundle" title="Permanent link">&para;</a></h2>
-<h3 id="via-vxrail-plugin-ui-path">Via VxRail plugin (UI path)<a class="headerlink" href="#via-vxrail-plugin-ui-path" title="Permanent link">&para;</a></h3>
-<p>Navigate to: <strong>VxRail Plugin → Support → Generate Support Bundle</strong></p>
-<p>Bundle generation takes 10–20 minutes. The download link appears when complete. Contents: VxRail Manager logs, node health data, iDRAC logs, and ESXi log excerpts from all nodes.</p>
-<h3 id="via-vxrail-manager-api">Via VxRail Manager API<a class="headerlink" href="#via-vxrail-manager-api" title="Permanent link">&para;</a></h3>
-<div class="admonition danger">
-<p class="admonition-title">Support log commands removed</p>
-<p>They put a password in the command and skipped the certificate check. Use VxRail Manager to collect the logs Dell support asks for. They can contain private information, so only send them through Dell's approved method. If you used a real password in an old command or script, tell your security team. If an upgrade or other change is running, ask Dell support before you change it. The safety advice is general guidance, not a Dell procedure. Other versions weren't checked.</p>
-</div>
-<hr />
-<h2 id="log-locations">Log locations<a class="headerlink" href="#log-locations" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Log Source</th>
-<th>Best For</th>
-<th>Path / Command</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>mystic.log</td>
-<td>Plugin errors, API failures</td>
-<td><code>/var/log/mystic/mystic.log</code> on VxRail Manager</td>
-</tr>
-<tr>
-<td>lcm.log</td>
-<td>LCM pre-check and upgrade stage failures</td>
-<td><code>/var/log/mystic/lcm.log</code> on VxRail Manager</td>
-</tr>
-<tr>
-<td>access.log</td>
-<td>REST API call history</td>
-<td><code>/var/log/mystic/access.log</code> on VxRail Manager</td>
-</tr>
-<tr>
-<td>vmkernel.log</td>
-<td>vSAN I/O errors, disk failures, network drops</td>
-<td><code>/var/log/vmkernel.log</code> on ESXi host</td>
-</tr>
-<tr>
-<td>hostd.log</td>
-<td>vCenter connectivity, VM operations</td>
-<td><code>/var/log/hostd.log</code> on ESXi host</td>
-</tr>
-<tr>
-<td>iDRAC SEL</td>
-<td>Hardware fault timeline</td>
-<td><code>racadm getsel</code> against node iDRAC</td>
-</tr>
-<tr>
-<td>vm-support bundle</td>
-<td>Full ESXi snapshot</td>
-<td><code>vm-support -n -w /tmp/</code> on ESXi host</td>
-</tr>
-<tr>
-<td>VxRail support bundle</td>
-<td>Full cluster snapshot</td>
-<td>VxRail plugin → Support → Generate Support Bundle</td>
-</tr>
-</tbody>
-</table>
+<h2 id="bundle-types">Bundle Types<a class="headerlink" href="#bundle-types" title="Permanent link">&para;</a></h2>
+<p>Full, VxRail Manager, vCenter, ESXi, iDRAC, platform, connectivity, by node, by component, witness and satellite node
+bundles can be collected from VxRail Manager. Delete old bundles from VxRail Manager when they're no longer needed. The
+API equivalent is <code>POST /rest/vxm/v1/support/logs</code>.</p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../common-issues/">VxRail — Common Issues</a></li>
 <li><a href="../escalation/">VxRail — Escalation</a></li>
-</ul>
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
-<ul>
-<li>VxRail plugin loads in vCenter without error; node health shows green in VxRail Manager</li>
-<li><code>sudo tail -50 /var/log/mystic/mystic.log</code> shows no new ERROR entries after the fix</li>
-<li>LCM operation completes: upgrade phases reach POSTCHECKS with no FAIL entries in lcm.log</li>
-<li><code>grep -i "LSOM\|DOM\|APD\|PDL" /var/log/vmkernel.log | tail -10</code> shows no new error events</li>
-<li>iDRAC SEL shows no new Critical events: <code>racadm getsel | grep -i critical</code></li>
-<li>vSAN health UI in vCenter shows all checks green with no warnings</li>
 </ul>
 
 
@@ -10625,7 +10140,7 @@ SEL patterns to look for:</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 9, 2026 08:03:55 UTC"><span class="timeago" datetime="2026-12-09T08:03:55+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 9, 2026 08:03:55 UTC">2026-12-09</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 10, 2026 04:36:28 UTC"><span class="timeago" datetime="2026-12-10T04:36:28+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 10, 2026 04:36:28 UTC">2026-12-10</span>
   </span>
 
     

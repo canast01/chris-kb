@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="RASR is the Dell VxRail node rebuild utility. It boots from a USB drive or ISO, wipes the local disks, re-images ESXi and VxRail Manager, and returns the...">
+        <meta name="description" content="VxRail RASR: what it is, when it's used and where Dell publishes the procedure.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VxRail — Rapid Appliance Self Recovery (RASR)", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vxrail/rasr/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "RASR is the Dell VxRail node rebuild utility. It boots from a USB drive or ISO, wipes the local disks, re-images ESXi and VxRail Manager, and returns the...", "dateModified": "2026-11-30", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VxRail — Rapid Appliance Self Recovery (RASR)", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vxrail/rasr/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "VxRail RASR: what it is, when it's used and where Dell publishes the procedure.", "dateModified": "2026-12-10", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="VxRail — Rapid Appliance Self Recovery (RASR) - Chris KB" />
-<meta property="og:description" content="RASR is the Dell VxRail node rebuild utility. It boots from a USB drive or ISO, wipes the local disks, re-images ESXi and VxRail Manager, and returns the..." />
+<meta property="og:description" content="VxRail RASR: what it is, when it's used and where Dell publishes the procedure." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vxrail/rasr/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/vxrail/rasr/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="VxRail — Rapid Appliance Self Recovery (RASR) - Chris KB" />
-<meta property="twitter:description" content="RASR is the Dell VxRail node rebuild utility. It boots from a USB drive or ISO, wipes the local disks, re-images ESXi and VxRail Manager, and returns the..." />
+<meta property="twitter:description" content="VxRail RASR: what it is, when it's used and where Dell publishes the procedure." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vxrail/rasr/index.png" />
 </head>
   
@@ -2361,7 +2361,7 @@
   <span class="md-ellipsis">
     
   
-    Dell VxRail — Release Notes
+    VxRail — Release Notes
   
 
     
@@ -9660,7 +9660,7 @@
     
     <a href="../operations/support-case-prep/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">VxRail Support Case Prep</span>
+      <span class="kb-topnav__title">VxRail — Support Case Preparation</span>
     </a>
     
 
@@ -9698,407 +9698,28 @@
 
 <h1 id="vxrail-rapid-appliance-self-recovery-rasr">VxRail — Rapid Appliance Self Recovery (RASR)<a class="headerlink" href="#vxrail-rapid-appliance-self-recovery-rasr" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-RASR is the Dell VxRail node rebuild utility. It boots from a USB drive or ISO, wipes the local disks,
-re-images ESXi and VxRail Manager, and returns the node to a factory-clean state — used when a node is
-unrecoverable by normal means and must be rebuilt from scratch before rejoining the cluster.
+RASR (Rapid Appliance Self Recovery) reinstalls a VxRail node from a factory image; Dell provides RASR image bundles per release and publishes the procedure in SolVe Online, so follow that procedure, usually with Dell support.
 
-*Applies to: VxRail 7.x · 8.x*
+*Applies to: Dell VxRail 8.0.x (documentation through 8.0.390)*
 </div>
 
-<hr />
-<p><img alt="VxRail — Rapid Appliance Self Recovery (RASR) diagram: What RASR Does, When to Use RASR, Prerequisites, RASR Procedure, Post-Recovery Validation, Common Issues" src="kroki-generated-ba634ce2-8643-3f3a-99c4-7e92dd81a20a.svg" /></p>
-<h2 id="what-rasr-does">What RASR Does<a class="headerlink" href="#what-rasr-does" title="Permanent link">&para;</a></h2>
-<p>RASR is a bare-metal recovery tool distributed by Dell for VxRail nodes. When booted, it:</p>
-<ol>
-<li>Wipes all local storage (ESXi boot bank, scratch partition, vSAN cache/capacity disks are not touched by default — the ESXi and OS partitions are targeted).</li>
-<li>Re-installs the ESXi version bundled in the RASR ISO.</li>
-<li>Re-installs the VxRail Manager component at the baseline version in the ISO.</li>
-<li>Leaves the node in a state where VxRail Manager (on the surviving cluster nodes) can re-register it and re-provision vSAN capacity.</li>
-</ol>
-<p>RASR does <strong>not</strong> touch the vSAN capacity disks unless you explicitly choose the full-wipe option. This allows vSAN data to be rebuilt from surviving replicas rather than restored from backup.</p>
-<hr />
-<h2 id="when-to-use-rasr">When to Use RASR<a class="headerlink" href="#when-to-use-rasr" title="Permanent link">&para;</a></h2>
-<p>Use RASR when a node cannot be recovered by any other means:</p>
+<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
+<!-- b1-vx -->
+<p>Facts come from Dell's <strong>VxRail 8.0.x Administration Guide</strong> (Rev. 15, June 2026), <strong>VxRail 8.0.x Release Notes</strong> (through 8.0.390, August 2026), <strong>VxRail Security Configuration Guide</strong> (Rev. 15, July 2025) and <strong>VxRail RESTful API Cookbook</strong> (August 2020), all from Dell Support. Nothing was run on a real system. Earlier versions of this page had a step-by-step procedure we couldn't check against Dell's documents; it's
+been removed. Use Dell's SolVe Online procedure for your exact version.</p>
+<p><img alt="Overview diagram: Node needs reimage, Dell SR, SolVe RASR procedure, Add node back" src="kroki-generated-465bb215-90e2-3c8d-9abd-c7e38b4d7d45.svg" /></p>
+<h2 id="what-we-know-from-dells-documents">What We Know from Dell's Documents<a class="headerlink" href="#what-we-know-from-dells-documents" title="Permanent link">&para;</a></h2>
 <ul>
-<li>ESXi boot bank is corrupted and the node will not boot to the hypervisor.</li>
-<li>VxRail Manager database on the node is broken and re-deployment has failed.</li>
-<li>Node is stuck in a failed upgrade state and rollback is not possible.</li>
-<li>Hardware (motherboard, boot media) was replaced and the node needs a clean OS install.</li>
-<li>Dell GSS has directed you to use RASR as part of a support case resolution.</li>
+<li>Dell ships RASR image bundles with releases; the 8.0.x release notes mention a single factory install, RASR and NIM
+  image bundle for VD45xC compute nodes covering vSAN OSA and ESA.</li>
+<li>Release notes list RASR-related fixes (for example VXP-64433, VXP-87065), so check them for your version.</li>
 </ul>
-<p>Do <strong>not</strong> use RASR as a first response to a degraded node. Try these in order first:</p>
-<ol>
-<li>ESXi DCUI recovery / <code>esxcli</code> repairs.</li>
-<li>VxRail Manager re-deployment from the vSphere Client plugin.</li>
-<li>Node removal and clean re-add via LCM.</li>
-<li>Escalate to Dell GSS — they confirm RASR is appropriate before you proceed.</li>
-</ol>
-<hr />
-<div class="admonition danger">
-<p class="admonition-title">All local data on this node is permanently destroyed</p>
-<p>RASR wipes all local disks and re-images from scratch. Any data not protected by vSAN replication or an external backup is unrecoverable. Confirm vSAN FTT compliance, evacuate all VMs, and open a Dell GSS support case <strong>before</strong> starting. There is no undo.</p>
-</div>
-<h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
-<p>Before starting RASR:</p>
-<p><strong>Cluster health:</strong></p>
+<h2 id="before-using-rasr">Before Using RASR<a class="headerlink" href="#before-using-rasr" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Verify vSAN FTT policy is ≥1 and is currently being satisfied across all other nodes:
-  <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># From any ESXi host in the cluster</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>health<span class="w"> </span>cluster<span class="w"> </span>list
-</code></pre></div></li>
-<li>Confirm no existing vSAN objects are in a degraded/absent state that would worsen under another node absence:
-  <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>degraded
-</code></pre></div></li>
-<li>Check vSAN resync queue is empty (or at least trending down) before pulling the node:
-  <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>resync<span class="w"> </span>summary
-</code></pre></div></li>
+<li>Open a Dell service request.</li>
+<li>Make sure cluster health and capacity allow the node to be out of the cluster.</li>
+<li>Back up VxRail Manager and vCenter.</li>
 </ul>
-<p><strong>Node isolation:</strong></p>
-<ul>
-<li>Place the node into vSphere maintenance mode with full data migration:
-  <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>vim-cmd<span class="w"> </span>hostsvc/maintenance_mode_enter<span class="w"> </span>&lt;host-fqdn&gt;
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># Or via esxcli from vCenter</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>esxcli<span class="w"> </span>--server<span class="w"> </span>&lt;vcenter-fqdn&gt;<span class="w"> </span>--vihost<span class="w"> </span>&lt;node-fqdn&gt;<span class="w"> </span>system<span class="w"> </span>maintenanceMode<span class="w"> </span><span class="nb">set</span><span class="w"> </span>-e<span class="w"> </span><span class="nb">true</span><span class="w"> </span>-m<span class="w"> </span>ensureAccessibility
-</code></pre></div></li>
-<li>Confirm no VMs remain on the node:
-  <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>esxcli<span class="w"> </span>vm<span class="w"> </span>process<span class="w"> </span>list
-</code></pre></div></li>
-</ul>
-<p><strong>RASR ISO preparation:</strong></p>
-<ul>
-<li>Download the correct RASR ISO from the Dell Support site. The ISO version <strong>must match</strong> the VxRail software bundle currently running on the cluster. Mismatched versions will fail re-registration.</li>
-<li>Navigate to: <code>dell.com/support</code> → Product → VxRail → Drivers &amp; Downloads → RASR ISO</li>
-<li>
-<p>Write the ISO to a USB drive (≥16 GB, USB 3.0 recommended):</p>
-<div class="admonition danger">
-<p class="admonition-title">This erases the whole target disk</p>
-<p>Choosing the wrong disk can <strong>wipe the computer</strong>. Check disk names, sizes and serial
-numbers before and after you plug in the USB drive. Make sure it's the right drive, not
-mounted, and has no data you need. Have a second person check it. <strong>If you're not sure,
-stop.</strong> Never guess what to put in place of <code>/dev/sdX</code>. Device names can change, so check
-again just before you run the command.</p>
-</div>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Linux/macOS workstation</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>sudo<span class="w"> </span>dd<span class="w"> </span><span class="k">if</span><span class="o">=</span>VxRail_RASR_&lt;version&gt;.iso<span class="w"> </span><span class="nv">of</span><span class="o">=</span>/dev/sdX<span class="w"> </span><span class="nv">bs</span><span class="o">=</span>4M<span class="w"> </span><span class="nv">status</span><span class="o">=</span>progress<span class="w"> </span><span class="nv">oflag</span><span class="o">=</span>sync
-</code></pre></div>
-- Alternatively, mount the ISO as virtual media via iDRAC:
-  - iDRAC UI → Configuration → Virtual Media → Connect Virtual Media → attach ISO file.</p>
-</li>
-</ul>
-<p><strong>Documentation:</strong></p>
-<ul>
-<li>Record the node's iDRAC IP, ESXi management IP, hostname, vSAN disk group layout.</li>
-<li>Open a Dell GSS support case before starting. Reference the case number in your change record.</li>
-</ul>
-<hr />
-<h2 id="rasr-procedure">RASR Procedure<a class="headerlink" href="#rasr-procedure" title="Permanent link">&para;</a></h2>
-<h3 id="step-1-boot-from-rasr-media">Step 1 — Boot from RASR Media<a class="headerlink" href="#step-1-boot-from-rasr-media" title="Permanent link">&para;</a></h3>
-<ol>
-<li>Access iDRAC for the target node:
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>   https://&lt;idrac-ip&gt;
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>   ```
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>2. Open the **Virtual Console** (iDRAC UI → Dashboard → Launch Virtual Console).
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>3. If using physical USB: insert the RASR USB drive into the node.
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>   If using virtual media: attach the RASR ISO as described in prerequisites.
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>4. Reboot the node and interrupt boot with **F11** (Boot Manager).
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>5. Select the RASR USB drive or virtual CD/DVD as the boot device.
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>6. The node boots into the RASR menu within 2–3 minutes.
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>### Step 2 — Run the RASR Wizard
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>1. On the RASR boot screen, select **VxRail Rapid Appliance Self Recovery**.
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>2. Accept the EULA.
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>3. Choose recovery type:
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>   - **ESXi Recovery Only** — re-images ESXi and VxRail Manager; does not touch vSAN capacity disks. Use this in most cases.
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>   - **Full Factory Reset** — wipes all disks including vSAN capacity. Use only when directed by Dell GSS or when replacing all storage hardware.
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>4. Confirm the target disks shown on screen match the node's boot media. Do not proceed if unexpected disks are listed.
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>5. Confirm and start the recovery. The process takes approximately 20–40 minutes depending on hardware.
-<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a>6. The node reboots automatically when RASR completes.
-<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a>
-<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a>### Step 3 — Initial Node Configuration
-<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a>
-<a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a>After reboot the node presents an unconfigured ESXi host. VxRail Manager on the cluster will detect it.
-<a id="__codelineno-6-24" name="__codelineno-6-24" href="#__codelineno-6-24"></a>
-<a id="__codelineno-6-25" name="__codelineno-6-25" href="#__codelineno-6-25"></a>1. Verify the node is reachable on the management network:
-<a id="__codelineno-6-26" name="__codelineno-6-26" href="#__codelineno-6-26"></a>   ```bash
-<a id="__codelineno-6-27" name="__codelineno-6-27" href="#__codelineno-6-27"></a>   ping &lt;node-management-ip&gt;
-<a id="__codelineno-6-28" name="__codelineno-6-28" href="#__codelineno-6-28"></a>   ```
-<a id="__codelineno-6-29" name="__codelineno-6-29" href="#__codelineno-6-29"></a>2. Log into the node's DCUI or SSH to confirm ESXi is running and the management IP is correct:
-<a id="__codelineno-6-30" name="__codelineno-6-30" href="#__codelineno-6-30"></a>   ```bash
-<a id="__codelineno-6-31" name="__codelineno-6-31" href="#__codelineno-6-31"></a>   ssh root@&lt;node-management-ip&gt;
-<a id="__codelineno-6-32" name="__codelineno-6-32" href="#__codelineno-6-32"></a>   esxcli network ip interface list
-<a id="__codelineno-6-33" name="__codelineno-6-33" href="#__codelineno-6-33"></a>   ```
-<a id="__codelineno-6-34" name="__codelineno-6-34" href="#__codelineno-6-34"></a>3. If the management IP is missing or wrong, set it from DCUI:
-<a id="__codelineno-6-35" name="__codelineno-6-35" href="#__codelineno-6-35"></a>   - DCUI → Configure Management Network → IPv4 Configuration → set IP/mask/gateway.
-<a id="__codelineno-6-36" name="__codelineno-6-36" href="#__codelineno-6-36"></a>
-<a id="__codelineno-6-37" name="__codelineno-6-37" href="#__codelineno-6-37"></a>### Step 4 — Re-register Node with VxRail Manager
-<a id="__codelineno-6-38" name="__codelineno-6-38" href="#__codelineno-6-38"></a>
-<a id="__codelineno-6-39" name="__codelineno-6-39" href="#__codelineno-6-39"></a>1. Log into vCenter with the VxRail plugin.
-<a id="__codelineno-6-40" name="__codelineno-6-40" href="#__codelineno-6-40"></a>2. Navigate to: **VxRail plugin → Cluster → Hosts → Add Host** (exact label varies by VxRail Manager version).
-<a id="__codelineno-6-41" name="__codelineno-6-41" href="#__codelineno-6-41"></a>3. VxRail Manager will discover the rebuilt node, validate its hardware and firmware, then provision it back into the cluster.
-<a id="__codelineno-6-42" name="__codelineno-6-42" href="#__codelineno-6-42"></a>4. Monitor progress in the VxRail plugin task view. Re-registration typically takes 30–60 minutes.
-<a id="__codelineno-6-43" name="__codelineno-6-43" href="#__codelineno-6-43"></a>5. On completion the node appears in vCenter as Connected and in a healthy state.
-<a id="__codelineno-6-44" name="__codelineno-6-44" href="#__codelineno-6-44"></a>
-<a id="__codelineno-6-45" name="__codelineno-6-45" href="#__codelineno-6-45"></a>### Step 5 — Exit Maintenance Mode
-<a id="__codelineno-6-46" name="__codelineno-6-46" href="#__codelineno-6-46"></a>
-<a id="__codelineno-6-47" name="__codelineno-6-47" href="#__codelineno-6-47"></a>```bash
-<a id="__codelineno-6-48" name="__codelineno-6-48" href="#__codelineno-6-48"></a>vim-cmd hostsvc/maintenance_mode_exit &lt;host-fqdn&gt;
-<a id="__codelineno-6-49" name="__codelineno-6-49" href="#__codelineno-6-49"></a># Verify
-<a id="__codelineno-6-50" name="__codelineno-6-50" href="#__codelineno-6-50"></a>esxcli system maintenanceMode get
-</code></pre></div></li>
-</ol>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>(no output — command completes silently)
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>Enabled: false
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>vim-cmd: command not found</code></td>
-<td>Ensure you are running this command on the ESXi host directly or via SSH, not from a remote client without vSphere CLI installed.</td>
-</tr>
-<tr>
-<td><code>Error: Unable to change maintenanceMode state</code></td>
-<td>Verify the host is in maintenance mode and you have administrator privileges; check <code>esxcli system maintenanceMode get</code> first to confirm current state.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="post-recovery-validation">Post-Recovery Validation<a class="headerlink" href="#post-recovery-validation" title="Permanent link">&para;</a></h2>
-<p>Run these checks after the node has rejoined the cluster:</p>
-<p><strong>vSAN health:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># From any cluster ESXi host</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>health<span class="w"> </span>cluster<span class="w"> </span>list
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># All checks should return: green</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Cluster                                           Health State
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>----------------------------------------------------  -----------
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>a1b2c3d4-5e6f-7g8h-9i0j-1k2l3m4n5o6p             green
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>----------------------------------------------------  -----------
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>Cluster UUID: a1b2c3d4-5e6f-7g8h-9i0j-1k2l3m4n5o6p
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>Cluster Health: green
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>Object Repair Timer: 300
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>Delayed Object Repair Timer: 3600
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>Cluster Witness Host: esx-witness-01.lab.local
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>Cluster Witness Status: online
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>----------------------------------------------------  -----------
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>Health Check Results:
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>  Component Limit Health: green
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>  Cluster Capacity Health: green
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a>  Network Connectivity Health: green
-<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a>  Disk Balance Health: green
-<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a>  Memory Balance Health: green
-<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a>  Physical Disk Health: green
-<a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a>  Congestion Health: green
-<a id="__codelineno-9-21" name="__codelineno-9-21" href="#__codelineno-9-21"></a>  Stretched Cluster Health: green
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Could not connect to the local hostd agent (127.0.0.1:443).</code></td>
-<td>Ensure the ESXi host is fully booted and hostd service is running with <code>systemctl status hostd</code>.</td>
-</tr>
-<tr>
-<td><code>Error: VSAN is not enabled on this cluster.</code></td>
-<td>Enable VSAN on the cluster through vCenter or verify the host is part of a VSAN-enabled cluster.</td>
-</tr>
-<tr>
-<td><code>Error: Unknown command or namespace vsan health cluster.</code></td>
-<td>Verify you are running this command on an ESXi 6.5+ host; older versions use different VSAN health commands.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Check object resync has started and is completing</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>resync<span class="w"> </span>summary
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="c1"># BytesToSync should be decreasing; allow time for full resync before calling done</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Cluster UUID: 52e4d8f1-7a2c-4d9e-b1e3-8f9c2a5d6e7f
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>Resync Status: In Progress
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>BytesToSync: 2847291392
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>BytesResyncedSoFar: 1523847168
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>ResyncRate: 45.2 MB/s
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>EstimatedTimeRemaining: 22 minutes
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>ObjectsToResync: 847
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>ObjectsResyncedSoFar: 512
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>ResyncPercentage: 60.4%
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Could not connect to the VMware vSAN Health Service</code></td>
-<td>Ensure vSAN is properly initialized on the cluster and all hosts are in a healthy state; run <code>esxcli vsan cluster get</code> to verify cluster membership.</td>
-</tr>
-<tr>
-<td><code>Error: vSAN is not enabled on this cluster</code></td>
-<td>Enable vSAN on the cluster through vCenter or run <code>esxcli vsan cluster new</code> on the first host if initializing a new cluster.</td>
-</tr>
-<tr>
-<td><code>Resync Status: Stuck or No Progress</code></td>
-<td>Check for network connectivity issues between hosts, verify disk health with <code>esxcli vsan storage list</code>, and ensure sufficient free capacity exists on the cluster.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Node health in vCenter:</strong></p>
-<ul>
-<li>vCenter → Hosts and Clusters → select rebuilt node → Monitor → Hardware Health — confirm no hardware alerts.</li>
-<li>VxRail plugin → cluster view → verify node shows healthy status and correct firmware baseline.</li>
-</ul>
-<p><strong>iDRAC and firmware:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># SSH into rebuilt node</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>esxcli<span class="w"> </span>software<span class="w"> </span>vib<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>dell
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="c1"># Compare VIB versions to cluster baseline</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Dell_bootbank_DellEMCVxRailSupport_7.0.100-15.0.0_19191751.vib
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>Dell_bootbank_iDRAC_7.0.100-15.0.0_19191751.vib
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>Dell_bootbank_DellEMCPowerEdgeRAID_7.0.100-15.0.0_19191751.vib
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>Dell_bootbank_DellEMCStorageServices_7.0.100-15.0.0_19191751.vib
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>Dell_bootbank_DellEMCSystemUpdate_7.0.100-15.0.0_19191751.vib
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>Dell_bootbank_DellEMCDiagnostics_7.0.100-15.0.0_19191751.vib
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>esxcli: command not found</code></td>
-<td>Ensure you are connected via SSH to an ESXi host with proper shell access enabled.</td>
-</tr>
-<tr>
-<td><code>grep: (standard input): No such file or directory</code></td>
-<td>Verify the node has completed the rebuild process and esxcli is responding; try running <code>esxcli system version get</code> first to confirm connectivity.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<ul>
-<li>iDRAC UI → System → Firmware Inventory — confirm iDRAC, BIOS, NIC, and storage controller firmware match cluster peers.</li>
-<li>If firmware is mismatched, run an LCM remediation from VxRail Manager to bring the node into compliance.</li>
-</ul>
-<p><strong>Alarms:</strong></p>
-<ul>
-<li>vCenter → Alarms — verify no active alarms related to the rebuilt node.</li>
-<li>VxRail plugin → Health — verify cluster health score has returned to green.</li>
-</ul>
-<p><strong>vSAN capacity:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>storage<span class="w"> </span>list
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="c1"># Confirm disk groups on the rebuilt node are present and healthy</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>Node: node-4.vxrail.local
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>  Disk Group 1:
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>    UUID: 52e4c8f1-9a2b-4c3d-8e1f-7a9b2c3d4e5f
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>    Health: Healthy
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>    Capacity: 1.86 TB
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>    Used: 847.3 GB
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>    Disk Group Members:
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>      - ssd-1 (Cache): 372 GB - Healthy
-<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>      - hdd-1 (Capacity): 1.49 TB - Healthy
-<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>      - hdd-2 (Capacity): 1.49 TB - Healthy
-<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a>  Disk Group 2:
-<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a>    UUID: 7f8e9d0c-1b2a-3c4d-5e6f-7a8b9c0d1e2f
-<a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a>    Health: Healthy
-<a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a>    Capacity: 1.86 TB
-<a id="__codelineno-15-15" name="__codelineno-15-15" href="#__codelineno-15-15"></a>    Used: 623.1 GB
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>vsan cluster is not healthy</code></td>
-<td>Wait for cluster rebalancing to complete after node rebuild, then rerun the command.</td>
-</tr>
-<tr>
-<td><code>Unable to connect to the local vSAN agent</code></td>
-<td>Ensure the vSAN service is running on the node with <code>systemctl status vsanvpd</code> and restart if needed.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
-<p><strong>RASR ISO version mismatch</strong>
-: The rebuilt node's ESXi/VxRail version does not match the cluster. Re-registration fails. Solution: download the exact RASR ISO version matching the cluster's current LCM bundle and redo RASR.</p>
-<p><strong>Node not discovered by VxRail Manager after rebuild</strong>
-: Management network unreachable. Check the ESXi management IP in DCUI, verify the VLAN tag on the switch port, and confirm the management VMkernel interface is up.</p>
-<p><strong>vSAN disk groups not re-created after re-registration</strong>
-: Expected if the disks were not wiped. VxRail Manager re-claims them during node provisioning. If disk groups remain absent after provisioning completes, run:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>storage<span class="w"> </span>add<span class="w"> </span>-s<span class="w"> </span>&lt;ssd-naa-id&gt;<span class="w"> </span>-d<span class="w"> </span>&lt;hdd-naa-id&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>Add disk group with SSD &lt;ssd-naa-id&gt; and HDD &lt;hdd-naa-id&gt;? [y/N]: y
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>Processing disk group creation...
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>Disk group created successfully.
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>Disk group UUID: 522e3f4a-7b8c-4d2e-9f1a-8c3b5e7d9a2f
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>SSD device: naa.60014056b216e2b8a4e4cb8b9c3d5e7f
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>HDD device: naa.60014056a1c3f7e2b9d4a5c6e8f0g1h2
-<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>Disk group status: healthy
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Device naa.60014056b216e2b8a4e4cb8b9c3d5e7f not found</code></td>
-<td>Verify the NAA ID is correct by running <code>esxcli storage core device list</code> and copy the exact identifier.</td>
-</tr>
-<tr>
-<td><code>Error: Disk group creation failed: Device is already in use</code></td>
-<td>Ensure both SSD and HDD are not already part of another disk group or VMFS datastore by checking <code>esxcli vsan storage list</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Contact Dell GSS before manually recreating disk groups.</p>
-<p><strong>RASR halts with "disk not found" error</strong>
-: Boot media (M.2 or SD card) is faulty or missing. Replace the boot media, reseat it, and retry RASR.</p>
-<p><strong>Node fails maintenance mode exit — vSAN objects not compliant</strong>
-: vSAN resync is still in progress. Wait for <code>esxcli vsan resync summary</code> to show <code>BytesToSync: 0</code> before exiting maintenance mode.</p>
-<p><strong>iDRAC firmware out of compliance after RASR</strong>
-: RASR installs a baseline that may be older than the cluster's current firmware level. Run LCM remediation from VxRail Manager immediately after the node is healthy to close the firmware gap.</p>
 
 
 
@@ -10121,7 +9742,7 @@ again just before you run the command.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 12:34:59 UTC"><span class="timeago" datetime="2026-11-30T12:34:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 12:34:59 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 10, 2026 04:36:28 UTC"><span class="timeago" datetime="2026-12-10T04:36:28+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 10, 2026 04:36:28 UTC">2026-12-10</span>
   </span>
 
     
@@ -10158,7 +9779,7 @@ again just before you run the command.</p>
     
     <a href="../operations/support-case-prep/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">VxRail Support Case Prep</span>
+      <span class="kb-topnav__title">VxRail — Support Case Preparation</span>
     </a>
     
 
@@ -10178,7 +9799,7 @@ again just before you run the command.</p>
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../operations/support-case-prep/" class="kb-mobile-nav__btn" title="Previous: VxRail Support Case Prep">
+    <a href="../operations/support-case-prep/" class="kb-mobile-nav__btn" title="Previous: VxRail — Support Case Preparation">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -10216,7 +9837,7 @@ again just before you run the command.</p>
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../operations/support-case-prep/" class="md-footer__link md-footer__link--prev" aria-label="Previous: VxRail Support Case Prep">
+          <a href="../operations/support-case-prep/" class="md-footer__link md-footer__link--prev" aria-label="Previous: VxRail — Support Case Preparation">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -10226,7 +9847,7 @@ again just before you run the command.</p>
                 Previous
               </span>
               <div class="md-ellipsis">
-                VxRail Support Case Prep
+                VxRail — Support Case Preparation
               </div>
             </div>
           </a>

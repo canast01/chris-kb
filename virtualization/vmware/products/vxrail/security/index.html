@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="VxRail security: vCenter SSO integration, VxRail Manager account lockout policy, TLS 1.2 enforcement, SCG certificate management, and role separation for...">
+        <meta name="description" content="VxRail 8.0.x security overview: accounts, passwords, TLS, FIPS, certificates and STIG hardening, from Dell's documentation.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>VxRail Security - Chris KB</title>
+        <title>VxRail — Security - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VxRail Security", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vxrail/security/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "VxRail security: vCenter SSO integration, VxRail Manager account lockout policy, TLS 1.2 enforcement, SCG certificate management, and role separation for...", "dateModified": "2026-12-02", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VxRail — Security", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vxrail/security/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "VxRail 8.0.x security overview: accounts, passwords, TLS, FIPS, certificates and STIG hardening, from Dell's documentation.", "dateModified": "2026-12-10", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="VxRail Security - Chris KB" />
-<meta property="og:description" content="VxRail security: vCenter SSO integration, VxRail Manager account lockout policy, TLS 1.2 enforcement, SCG certificate management, and role separation for..." />
+<meta property="og:title" content="VxRail — Security - Chris KB" />
+<meta property="og:description" content="VxRail 8.0.x security overview: accounts, passwords, TLS, FIPS, certificates and STIG hardening, from Dell's documentation." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vxrail/security/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/vxrail/security/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="VxRail Security - Chris KB" />
-<meta property="twitter:description" content="VxRail security: vCenter SSO integration, VxRail Manager account lockout policy, TLS 1.2 enforcement, SCG certificate management, and role separation for..." />
+<meta property="twitter:title" content="VxRail — Security - Chris KB" />
+<meta property="twitter:description" content="VxRail 8.0.x security overview: accounts, passwords, TLS, FIPS, certificates and STIG hardening, from Dell's documentation." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vxrail/security/index.png" />
 </head>
   
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              VxRail Security
+              VxRail — Security
             
           </span>
         </div>
@@ -2361,7 +2361,7 @@
   <span class="md-ellipsis">
     
   
-    Dell VxRail — Release Notes
+    VxRail — Release Notes
   
 
     
@@ -9820,241 +9820,24 @@
   
 
 
-<h1 id="vxrail-security">VxRail Security<a class="headerlink" href="#vxrail-security" title="Permanent link">&para;</a></h1>
+<h1 id="vxrail-security">VxRail — Security<a class="headerlink" href="#vxrail-security" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-VxRail security: vCenter SSO integration, VxRail Manager account lockout policy, TLS 1.2 enforcement, SCG certificate management, and role separation for VxRail Admin.
+Security for VxRail 8.0.x from Dell's Security Configuration Guide: accounts set at first run (iDRAC, vCenter, VxRail Manager root, service and mystic users, node root), password rotation from 8.0.210, TLS 1.2/1.3, optional FIPS mode, certificates, and the VxRail STIG Hardening Package.
 
-*Applies to: VxRail 7.x / 8.x*
+*Applies to: Dell VxRail 8.0.x (documentation through 8.0.390)*
 </div>
 
-<hr />
-<p><img alt="VxRail Security diagram: Hardening Checklist, iDRAC Hardening, ESXi Lockdown Mode, vSAN Encryption, Certificate Management, vCenter RBAC, VxRail Core" src="kroki-generated-9ef3b08e-d167-358f-a35d-bc5929ca9fd3.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<!-- b1-vx -->
+<p>Facts come from Dell's <strong>VxRail 8.0.x Administration Guide</strong> (Rev. 15, June 2026), <strong>VxRail 8.0.x Release Notes</strong> (through 8.0.390, August 2026), <strong>VxRail Security Configuration Guide</strong> (Rev. 15, July 2025) and <strong>VxRail RESTful API Cookbook</strong> (August 2020), all from Dell Support. Nothing was run on a real system.</p>
+<p><img alt="Before you begin diagram: Accounts set at first run, Rotate passwords, Certificates, STIG package, FIPS if required" src="kroki-generated-0f188622-0200-390c-a247-c47be9d593c9.svg" /></p>
+<h2 id="pages">Pages<a class="headerlink" href="#pages" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> vCenter Administrator role</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><a href="authentication/">Authentication</a>: accounts and sign-in</li>
+<li><a href="access-control/">Access Control</a>: roles and password rotation</li>
+<li><a href="encryption/">Encryption</a>: TLS, FIPS and certificates</li>
+<li><a href="hardening/">Hardening</a>: checklist</li>
 </ul>
-<hr />
-<h2 id="hardening-checklist">Hardening Checklist<a class="headerlink" href="#hardening-checklist" title="Permanent link">&para;</a></h2>
-<ul>
-<li>[ ] All iDRAC default credentials changed; iDRAC access restricted to management VLAN</li>
-<li>[ ] iDRAC audit logging enabled on all nodes</li>
-<li>[ ] Secure Boot enabled on all nodes (where supported by node generation)</li>
-<li>[ ] ESXi lockdown mode enabled (Normal minimum; Strict for high-security environments)</li>
-<li>[ ] ESXi root password changed from default; stored in vault; local access via break-glass only</li>
-<li>[ ] vSAN data-at-rest encryption enabled for clusters handling sensitive data</li>
-<li>[ ] VxRail Manager and ESXi certificates replaced with CA-signed certs via VxRail Manager workflow</li>
-<li>[ ] vCenter RBAC scoped — VxRail operator role mapped to an AD group; no shared admin credentials</li>
-<li>[ ] SNMP community strings managed via vault; v3 preferred over v2c</li>
-<li>[ ] Syslog forwarding from ESXi hosts to SIEM configured</li>
-</ul>
-<hr />
-<h2 id="idrac-hardening">iDRAC Hardening<a class="headerlink" href="#idrac-hardening" title="Permanent link">&para;</a></h2>
-<p>Each VxRail node has a dedicated iDRAC management interface. Harden at deployment:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># From iDRAC RACADM CLI — set a strong password for the root account</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>racadm<span class="w"> </span><span class="nb">set</span><span class="w"> </span>iDRAC.Users.2.Password<span class="w"> </span>&lt;new-password&gt;
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Disable unused interfaces (serial, local RACADM if not required)</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>racadm<span class="w"> </span><span class="nb">set</span><span class="w"> </span>iDRAC.LocalSecurity.LocalConfig<span class="w"> </span><span class="m">0</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Enable iDRAC audit logging</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>racadm<span class="w"> </span><span class="nb">set</span><span class="w"> </span>iDRAC.AuditLog.Enable<span class="w"> </span><span class="m">1</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Restrict iDRAC to management network subnet (IP filter)</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>racadm<span class="w"> </span><span class="nb">set</span><span class="w"> </span>iDRAC.IPBlocking.BlockEnable<span class="w"> </span><span class="m">1</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>racadm<span class="w"> </span><span class="nb">set</span><span class="w"> </span>iDRAC.IPBlocking.RangeAddr<span class="w"> </span>&lt;mgmt-subnet&gt;
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>racadm<span class="w"> </span><span class="nb">set</span><span class="w"> </span>iDRAC.IPBlocking.RangeMask<span class="w"> </span>&lt;subnet-mask&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>RACADM: Performing set on property iDRAC.Users.2.Password
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>(no output — command completes silently)
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>RACADM: Performing set on property iDRAC.LocalSecurity.LocalConfig
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>(no output — command completes silently)
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>RACADM: Performing set on property iDRAC.AuditLog.Enable
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>(no output — command completes silently)
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>RACADM: Performing set on property iDRAC.IPBlocking.BlockEnable
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>(no output — command completes silently)
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>RACADM: Performing set on property iDRAC.IPBlocking.RangeAddr
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>(no output — command completes silently)
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>RACADM: Performing set on property iDRAC.IPBlocking.RangeMask
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>RACADM: Error: DRAC_E_INVALID_PARAMETER (DRAC error 0x00000002)</code></td>
-<td>Verify the password meets iDRAC complexity requirements (minimum 8 characters, uppercase, lowercase, number, special character) and that user ID 2 exists.</td>
-</tr>
-<tr>
-<td><code>RACADM: Error: DRAC_E_UNSUPPORTED_OPERATION (DRAC error 0x00000005)</code></td>
-<td>Ensure you are connected to the iDRAC via SSH or serial console with root/DRAC credentials, not a remote RACADM session.</td>
-</tr>
-<tr>
-<td><code>RACADM: Error: DRAC_E_INVALID_IPADDRESS (DRAC error 0x00000009)</code></td>
-<td>Verify the management subnet IP address and mask are in valid CIDR notation (e.g., 10.0.0.0 and 255.255.255.0).</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="esxi-lockdown-mode">ESXi Lockdown Mode<a class="headerlink" href="#esxi-lockdown-mode" title="Permanent link">&para;</a></h2>
-<p>Lockdown mode forces all ESXi management through vCenter, preventing direct host access.</p>
-<table>
-<thead>
-<tr>
-<th>Mode</th>
-<th>Effect</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Normal lockdown</td>
-<td>Limits direct access. Only some users can use DCUI</td>
-</tr>
-<tr>
-<td>Strict lockdown</td>
-<td>Stops DCUI. Some approved accounts may still have direct access. <strong>Losing vCenter could mean reinstalling the host</strong> (see the <a href="access-control/">VxRail access page</a>)</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Before changing lockdown mode:</strong> follow the steps on the <a href="access-control/">VxRail access page</a>.</p>
-<div class="admonition danger">
-<p class="admonition-title">Commands that changed access to hosts removed</p>
-<p>The old command turned on lockdown mode on <strong>every host in a cluster</strong>. <strong>No other way in was tested first.</strong> <strong>If a change may have started, keep every working vCenter, host and console session open. Don't repeat, undo or extend it.</strong> Contact the VMware and security teams and vendor support. Say which hosts may be affected, and when it happened. Don't turn lockdown mode on or off, choose "Remediate", change maintenance mode, or restart or disconnect hosts on your own. From a <strong>separate</strong> session, test approved vCenter and emergency console access. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. <strong>If someone may have got in without permission, let the security team lead.</strong> The safety steps are general guidance, not a vendor procedure.</p>
-</div>
-<p><strong>We haven't confirmed which lockdown mode, accounts or direct host access VxRail needs.</strong> Our local copy of Dell's API cookbook doesn't mention lockdown mode. Check Dell's guide for your exact version and ask Dell support before changing anything. <strong>Don't add or remove Exception Users, even <code>root</code> or VxRail service accounts, until Dell, Broadcom and the security team agree.</strong> Removing an account could stop VxRail updates or support tools from working.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># View only: check one host. $conn must be your approved vCenter connection</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Get-VMHost</span> <span class="n">-Name</span> <span class="s2">"&lt;vxrail-host&gt;"</span> <span class="n">-Server</span> <span class="nv">$conn</span> <span class="n">-ErrorAction</span> <span class="n">Stop</span> <span class="p">|</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"Lockdown"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">Config</span><span class="p">.</span><span class="n">LockdownMode</span><span class="p">}}</span>
-</code></pre></div>
-<p><strong>A blank result or an error means the check failed.</strong> A result only shows the current mode. It doesn't prove that emergency access works.</p>
-<p><strong>Exception list</strong> (accounts that can access even in lockdown mode):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># View exception users</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Get-VMHost</span> <span class="s2">"vxr-host"</span> <span class="p">|</span> <span class="nb">Get-View</span> <span class="p">|</span> <span class="nb">Select </span><span class="n">-ExpandProperty</span> <span class="n">Config</span> <span class="p">|</span> <span class="nb">Select </span><span class="n">-ExpandProperty</span> <span class="n">LockdownExceptionUsers</span>
-</code></pre></div>
-<hr />
-<h2 id="vsan-encryption">vSAN Encryption<a class="headerlink" href="#vsan-encryption" title="Permanent link">&para;</a></h2>
-<p>For workload domains with sensitive data requirements:</p>
-<ol>
-<li>Deploy and configure a KMS (Key Management Server) — the KMS must be HA-redundant.</li>
-<li>In vCenter → Cluster → Configure → vSAN → Services → Data-at-Rest Encryption → Enable.</li>
-<li>Accept the warning about re-formatting disk groups (initial enablement triggers a rolling disk group reformat — plan for resync time).</li>
-<li>Configure key rotation schedule per policy.</li>
-</ol>
-<p><strong>Verify encryption is active:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># From ESXi on a VxRail node</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"encrypt"</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># PowerCLI</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>Get-Cluster<span class="w"> </span><span class="p">|</span><span class="w"> </span>Get-View<span class="w"> </span><span class="p">|</span><span class="w"> </span>Select<span class="w"> </span>-ExpandProperty<span class="w"> </span>ConfigurationEx<span class="w"> </span><span class="p">|</span><span class="w"> </span>Select<span class="w"> </span>-ExpandProperty<span class="w"> </span>VsanConfigInfo
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a># esxcli vsan debug object list | grep -i "encrypt"
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>Object UUID: 52e4c8f1-a3b2-4d7e-9c1f-8e2b3a4c5d6e Flags: 0x0001 (encrypted) Policy: raid1 Size: 102400 MB
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>Object UUID: 7f3a9b2c-1d4e-5a6f-8b9c-2e3f4a5b6c7d Flags: 0x0001 (encrypted) Policy: raid5 Size: 204800 MB
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>Object UUID: 9c2d1e3f-4a5b-6c7d-8e9f-0a1b2c3d4e5f Flags: 0x0000 (unencrypted) Policy: raid1 Size: 51200 MB
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a># Get-Cluster | Get-View | Select -ExpandProperty ConfigurationEx | Select -ExpandProperty VsanConfigInfo
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>Enabled                    : True
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>EncryptionEnabled          : True
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>EncryptionKeyProvider      : kmip
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>EncryptionKeyProviderId    : kmip-provider-01
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>EncryptionKeyStatus        : connected
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>EncryptionCipherAlgorithm  : AES-256
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>EncryptionDeduplication    : True
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>EncryptionCompressionLevel : 6
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Connect-VIServer : The server certificate could not be validated</code></td>
-<td>Add <code>-IgnoreCertificateErrors</code> to the PowerCLI command or configure trusted certificates on the vCenter server.</td>
-</tr>
-<tr>
-<td><code>esxcli: Unknown command or namespace vsan debug object</code></td>
-<td>Verify VSAN is licensed and enabled on the ESXi host by running <code>esxcli vsan cluster get</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="certificate-management">Certificate Management<a class="headerlink" href="#certificate-management" title="Permanent link">&para;</a></h2>
-<p>VxRail Manager orchestrates certificate replacement for both ESXi hosts and VxRail Manager itself.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>VxRail Manager UI → System → Certificates → Replace Certificate
-</code></pre></div>
-<p><strong>ESXi host certificate renewal:</strong></p>
-<ul>
-<li>This is done via VxRail Manager, not directly through vCenter.</li>
-<li>VxRail Manager will push the certificate to all nodes in the cluster.</li>
-<li>Schedule during a low-risk window — the certificate replacement causes a brief disruption to the vCenter-host connection.</li>
-</ul>
-<p><strong>VxRail Manager certificate renewal:</strong></p>
-<ol>
-<li>Generate a CSR from VxRail Manager → System → Certificates → Generate CSR.</li>
-<li>Submit to internal CA and receive the signed cert.</li>
-<li>Import via VxRail Manager → System → Certificates → Upload Certificate.</li>
-</ol>
-<hr />
-<h2 id="vcenter-rbac">vCenter RBAC<a class="headerlink" href="#vcenter-rbac" title="Permanent link">&para;</a></h2>
-<p>VxRail does not require vCenter Admin on the cluster for routine operations — scope access appropriately.</p>
-<table>
-<thead>
-<tr>
-<th>Role</th>
-<th>Scope</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>VxRail Administrator</td>
-<td>VxRail cluster object</td>
-<td>Full VxRail Manager and LCM operations</td>
-</tr>
-<tr>
-<td>vCenter Administrator</td>
-<td>Management domain vCenter</td>
-<td>Break-glass only</td>
-</tr>
-<tr>
-<td>Read-Only</td>
-<td>VxRail cluster</td>
-<td>Monitoring-only access</td>
-</tr>
-</tbody>
-</table>
-<p>Map these roles to AD groups — avoid assigning roles to individual AD user accounts.</p>
-<hr />
-<h2 id="syslog-forwarding">Syslog Forwarding<a class="headerlink" href="#syslog-forwarding" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Command that changed every host in a cluster removed</p>
-<p>The old command replaced each host's log target with <strong>one UDP server</strong>, then restarted logging on <strong>every host in a cluster</strong>. It didn't save the old targets or check that logs arrived. Its check also listed <strong>every host PowerCLI found</strong>, not just this cluster. <strong>If a change may have started, contact the logging and security teams straight away.</strong> Check that recent test events from <strong>every affected host</strong> reach each approved log server. Don't delete local logs, restart logging again or send another list of servers. <strong>If logs may have been lost or gone to the wrong place, or an attack may be involved, let the security team lead.</strong> Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. The safety steps are general guidance, not a vendor procedure.</p>
-</div>
-<p><strong>To change where hosts send their logs:</strong></p>
-<ol>
-<li>Save each host's current log targets in approved storage. <strong>A new value may replace every existing target</strong>, including security log servers.</li>
-<li>Get the complete approved list from the logging and security teams, including the protocol and port. Check that the firewall allows it. Ask whether UDP is acceptable, because it can drop logs without warning.</li>
-<li>Get approval. Change <strong>one host</strong>, using vCenter or Broadcom's guide for your version.</li>
-<li>Send a test event, and check that it reaches <strong>every</strong> approved log server. Check that security alerts still work.</li>
-<li>If anything fails or isn't clear, stop and get help. Change the next host only after the last one has passed.</li>
-</ol>
-<p><strong>For VxRail, also ask Dell support</strong> whether VxRail Manager or its updates depend on these settings.</p>
 
 
 
@@ -10077,7 +9860,7 @@ VxRail security: vCenter SSO integration, VxRail Manager account lockout policy,
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 05:59:07 UTC"><span class="timeago" datetime="2026-12-02T05:59:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 05:59:07 UTC">2026-12-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 10, 2026 04:36:28 UTC"><span class="timeago" datetime="2026-12-10T04:36:28+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 10, 2026 04:36:28 UTC">2026-12-10</span>
   </span>
 
     
