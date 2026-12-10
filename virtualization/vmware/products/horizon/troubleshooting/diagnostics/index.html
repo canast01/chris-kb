@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Horizon diagnostic commands: read Connection Server debug-.log and vlsi-.log logs, collect the support bundle from Horizon Admin UI, inspect Horizon Agent...">
+        <meta name="description" content="Horizon 8 diagnostics: console log collection, support tool log levels and bundles, agent log paths and vdmadmin -H, from Omnissa's documentation.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Horizon — Diagnostics", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/horizon/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Horizon diagnostic commands: read Connection Server debug-.log and vlsi-.log logs, collect the support bundle from Horizon Admin UI, inspect Horizon Agent...", "dateModified": "2026-12-02", "datePublished": "2026-05-16"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Horizon — Diagnostics", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/horizon/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Horizon 8 diagnostics: console log collection, support tool log levels and bundles, agent log paths and vdmadmin -H, from Omnissa's documentation.", "dateModified": "2026-12-10", "datePublished": "2026-05-16"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Horizon — Diagnostics - Chris KB" />
-<meta property="og:description" content="Horizon diagnostic commands: read Connection Server debug-.log and vlsi-.log logs, collect the support bundle from Horizon Admin UI, inspect Horizon Agent..." />
+<meta property="og:description" content="Horizon 8 diagnostics: console log collection, support tool log levels and bundles, agent log paths and vdmadmin -H, from Omnissa's documentation." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/horizon/troubleshooting/diagnostics.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/horizon/troubleshooting/diagnostics/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Horizon — Diagnostics - Chris KB" />
-<meta property="twitter:description" content="Horizon diagnostic commands: read Connection Server debug-.log and vlsi-.log logs, collect the support bundle from Horizon Admin UI, inspect Horizon Agent..." />
+<meta property="twitter:description" content="Horizon 8 diagnostics: console log collection, support tool log levels and bundles, agent log paths and vdmadmin -H, from Omnissa's documentation." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/horizon/troubleshooting/diagnostics.png" />
 </head>
   
@@ -1669,7 +1669,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Horizon — Release Notes
+    Horizon — Release Notes
   
 
     
@@ -2106,7 +2106,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Horizon — Common Issues
+    Horizon — Common Issues
   
 
     
@@ -2198,10 +2198,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-1-check-horizon-admin-ui-events" class="md-nav__link">
+  <a href="#horizon-console" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 1 — Check Horizon Admin UI events
+        Horizon Console
       
     </span>
   </a>
@@ -2209,10 +2209,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-2-read-connection-server-debug-log" class="md-nav__link">
+  <a href="#support-tool-on-a-connection-server" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 2 — Read Connection Server debug log
+        Support Tool on a Connection Server
       
     </span>
   </a>
@@ -2220,10 +2220,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-3-check-horizon-agent-in-the-desktop-vm" class="md-nav__link">
+  <a href="#agent-logs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 3 — Check Horizon Agent in the desktop VM
+        Agent Logs
       
     </span>
   </a>
@@ -2231,54 +2231,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-4-test-uag-health-and-display-protocol-ports" class="md-nav__link">
+  <a href="#health-monitors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 4 — Test UAG health and display protocol ports
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#step-5-use-vdmadmin-for-session-and-assignment-diagnostics" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Step 5 — Use vdmadmin for session and assignment diagnostics
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#step-6-query-horizon-rest-api" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Step 6 — Query Horizon REST API
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#step-7-collect-horizon-support-bundle" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Step 7 — Collect Horizon support bundle
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#log-locations" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Log locations
+        Health Monitors
       
     </span>
   </a>
@@ -2290,17 +2246,6 @@
     <span class="md-ellipsis">
       
         See also
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#verify-resolution" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Verify resolution
       
     </span>
   </a>
@@ -2358,7 +2303,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Horizon — Known Issues and Error Codes
+    Horizon — Known Issues
   
 
     
@@ -9097,7 +9042,7 @@
     
     <a href="../common-issues/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">VMware Horizon — Common Issues</span>
+      <span class="kb-topnav__title">Horizon — Common Issues</span>
     </a>
     
 
@@ -9149,266 +9094,65 @@
 
 <h1 id="horizon-diagnostics">Horizon — Diagnostics<a class="headerlink" href="#horizon-diagnostics" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Horizon diagnostic commands: read Connection Server debug-*.log and vlsi-*.log logs, collect the support bundle from Horizon Admin UI, inspect Horizon Agent logs in the desktop VM, test UAG health and display protocol port connectivity, query the Horizon REST API for pool and session status, and use vdmadmin to list sessions and assignments.
+Collecting diagnostics for Omnissa Horizon 8: Log Collection in Horizon Console, the Connection Server support tool (log levels 0 to 3 and a vdm-sdct bundle on the desktop), Horizon Agent log locations and the vdmadmin health monitors.
 
-*Applies to: Horizon 8.x*
+*Applies to: Omnissa Horizon 8 (documentation as of November 2026; administration guide 2603)*
 </div>
-<p><img alt="Horizon — Diagnostics" src="../../../../../../assets/virtualization-vmware-horizon-troubleshooting-diagnostics.svg" /></p>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
-</div>
-<p><img alt="Horizon — Diagnostics diagram: Step 1 — Check Horizon Admin UI events, Step 2 — Read Connection Server debug log, Step 3 — Check Horizon Agent in the desktop VM" src="kroki-generated-d157ee7f-fa90-329f-b4ea-7ed84711fdab.svg" /></p>
+
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> Horizon admin role; PowerShell on Connection Server(s); SSH to UAG appliance; access to the desktop VM (or RDP/console) if diagnosing agent issues</li>
-<li><strong>Gather first:</strong> the specific symptom (login fails with error code, pool shows red, session connects but black screen), the affected username, the pool name, and the time the issue started</li>
-<li><strong>Scope:</strong> confirm whether the issue affects one user, one pool, one Connection Server, or all Horizon sessions</li>
-</ul>
-<hr />
-<h2 id="step-1-check-horizon-admin-ui-events">Step 1 — Check Horizon Admin UI events<a class="headerlink" href="#step-1-check-horizon-admin-ui-events" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># On a Connection Server — Windows Event Log for Horizon events</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-WinEvent</span> <span class="n">-LogName</span> <span class="s2">"Application"</span> <span class="n">-MaxEvents</span> <span class="n">100</span> <span class="p">|</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">ProviderName</span> <span class="o">-like</span> <span class="s2">"*VMware*"</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>  <span class="nb">Select-Object</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">LevelDisplayName</span><span class="p">,</span> <span class="n">Message</span> <span class="p">|</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>  <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">LevelDisplayName</span> <span class="o">-eq</span> <span class="s2">"Error"</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>  <span class="nb">Format-List</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c"># ADAM (VMwareVDMDS) directory service errors (LDAP/AD connectivity)</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="nb">Get-WinEvent</span> <span class="n">-LogName</span> <span class="s2">"ADAM (VMwareVDMDS)"</span> <span class="n">-MaxEvents</span> <span class="n">20</span> <span class="p">|</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>  <span class="nb">Select-Object</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">LevelDisplayName</span><span class="p">,</span> <span class="n">Message</span> <span class="p">|</span> <span class="nb">Format-List</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c"># Check Connection Server service state</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="nb">Get-Service</span> <span class="n">-Name</span> <span class="s2">"wsnm"</span><span class="p">,</span> <span class="s2">"VMwareVDMDS"</span><span class="p">,</span> <span class="s2">"cpsvc"</span> <span class="p">|</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>  <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Status</span><span class="p">,</span> <span class="n">StartType</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c"># Expected: all Running</span>
-</code></pre></div>
-<hr />
-<h2 id="step-2-read-connection-server-debug-log">Step 2 — Read Connection Server debug log<a class="headerlink" href="#step-2-read-connection-server-debug-log" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Log directory on Connection Server</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nv">$logDir</span> <span class="p">=</span> <span class="s2">"C:\ProgramData\VMware\VDM\logs"</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nb">Get-ChildItem</span> <span class="nv">$logDir</span> <span class="n">-Filter</span> <span class="s2">"debug-*.log"</span> <span class="p">|</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>  <span class="nb">Sort-Object</span> <span class="n">LastWriteTime</span> <span class="n">-Descending</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">3</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c"># Most recent errors in debug log</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="nb">Select-String</span> <span class="n">-Path</span> <span class="s2">"$logDir\debug-*.log"</span> <span class="n">-Pattern</span> <span class="s2">"ERROR"</span> <span class="p">|</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>  <span class="nb">Select-Object</span> <span class="n">-Last</span> <span class="n">50</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-ExpandProperty</span> <span class="n">Line</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c"># Filter by specific user for login failures</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="nb">Select-String</span> <span class="n">-Path</span> <span class="s2">"$logDir\debug-*.log"</span> <span class="n">-Pattern</span> <span class="s2">"user.name@domain"</span> <span class="p">|</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>  <span class="nb">Select-Object</span> <span class="n">-Last</span> <span class="n">30</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-ExpandProperty</span> <span class="n">Line</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="c"># vCenter API interaction log (for provisioning failures)</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="nb">Select-String</span> <span class="n">-Path</span> <span class="s2">"$logDir\vlsi-*.log"</span> <span class="n">-Pattern</span> <span class="s2">"ERROR\|Fault\|Exception"</span> <span class="p">|</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>  <span class="nb">Select-Object</span> <span class="n">-Last</span> <span class="n">30</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-ExpandProperty</span> <span class="n">Line</span>
-</code></pre></div>
-<hr />
-<h2 id="step-3-check-horizon-agent-in-the-desktop-vm">Step 3 — Check Horizon Agent in the desktop VM<a class="headerlink" href="#step-3-check-horizon-agent-in-the-desktop-vm" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Inside the desktop VM (or remotely if you have access)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nv">$agentLogDir</span> <span class="p">=</span> <span class="s2">"C:\ProgramData\VMware\VDM\logs"</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c"># Horizon Agent debug log (connection, entitlement, and agent startup)</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nb">Select-String</span> <span class="n">-Path</span> <span class="s2">"$agentLogDir\debug-*.log"</span> <span class="n">-Pattern</span> <span class="s2">"ERROR\|FAIL"</span> <span class="p">|</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>  <span class="nb">Select-Object</span> <span class="n">-Last</span> <span class="n">30</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c"># Display protocol log (Blast/PCoIP session issues, black screen)</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="nb">Select-String</span> <span class="n">-Path</span> <span class="s2">"$agentLogDir\wsnm_*.log"</span> <span class="n">-Pattern</span> <span class="s2">"ERROR"</span> <span class="p">|</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>  <span class="nb">Select-Object</span> <span class="n">-Last</span> <span class="n">30</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="c"># Check Horizon Agent service is running</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="nb">Get-Service</span> <span class="n">-Name</span> <span class="s2">"VMware Horizon View Agent"</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="c"># Expected: Status = Running</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="c"># Check agent Windows Event Log</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="nb">Get-WinEvent</span> <span class="n">-LogName</span> <span class="s2">"Application"</span> <span class="p">|</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>  <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">ProviderName</span> <span class="o">-like</span> <span class="s2">"*Horizon*"</span> <span class="o">-or</span> <span class="nv">$_</span><span class="p">.</span><span class="n">ProviderName</span> <span class="o">-like</span> <span class="s2">"*VMware*"</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>  <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">20</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">Message</span> <span class="p">|</span> <span class="nb">Format-List</span>
-</code></pre></div>
-<hr />
-<h2 id="step-4-test-uag-health-and-display-protocol-ports">Step 4 — Test UAG health and display protocol ports<a class="headerlink" href="#step-4-test-uag-health-and-display-protocol-ports" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/uag-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># From a host that can reach the UAG — test the health endpoint</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>https://&lt;uag-fqdn&gt;:9443/rest/healthcheck
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Expected: HTTP 200 OK; JSON with "ok":true</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c1"># Test display protocol ports from a client or jump host</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>nc<span class="w"> </span>-vz<span class="w"> </span>&lt;uag-fqdn&gt;<span class="w"> </span><span class="m">443</span><span class="w">   </span><span class="c1"># HTTPS (required for all protocols)</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>nc<span class="w"> </span>-vz<span class="w"> </span>&lt;uag-fqdn&gt;<span class="w"> </span><span class="m">8443</span><span class="w">  </span><span class="c1"># Blast HTTPS / DTLS</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>nc<span class="w"> </span>-vz<span class="w"> </span>&lt;uag-fqdn&gt;<span class="w"> </span><span class="m">4172</span><span class="w">  </span><span class="c1"># PCoIP UDP (test with TCP first as approximation)</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="c1"># Check path to UAG</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>traceroute<span class="w"> </span>&lt;uag-fqdn&gt;
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="c1"># SSH to UAG appliance for log inspection</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>ssh<span class="w"> </span>root@&lt;uag-ip&gt;
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>tail<span class="w"> </span>-100<span class="w"> </span>/opt/vmware/gateway/logs/esmanager.log
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>tail<span class="w"> </span>-100<span class="w"> </span>/opt/vmware/gateway/logs/gateway.log
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="c1"># Collect UAG log bundle via REST API</span>
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-X<span class="w"> </span>GET<span class="w"> </span><span class="s2">"https://&lt;uag-fqdn&gt;:9443/rest/v1/config/logs/collect"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a><span class="w">  </span>-u<span class="w"> </span>admin<span class="w"> </span>-o<span class="w"> </span>uag-logs-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.zip
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>{
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>  "ok": true,
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>  "version": "2312.1",
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>  "timestamp": "2024-01-15T14:32:18Z",
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>  "components": {
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    "gateway": "healthy",
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>    "authmanager": "healthy",
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>    "connectionserver": "connected"
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>  }
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>}
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>Connection to uag.corp.local 443 port [tcp/https] succeeded!
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>Connection to uag.corp.local 8443 port [tcp/https] succeeded!
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>Connection to uag.corp.local 4172 port [tcp] succeeded!
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>traceroute to uag.corp.local (10.50.12.45), 30 hops max, 60 byte packets
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a> 1  gateway.corp.local (10.50.0.1)  2.145 ms  1.987 ms  2.034 ms
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a> 2  core-rtr-01.corp.local (10.50.1.1)  8.234 ms  8.156 ms  8.301 ms
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a> 3  10.50.12.45 (10.50.12.45)  12.567 ms  12.489 ms  12.634 ms
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>Last login: Mon Jan 15 14:28:33 2024 from 10.50.8.92
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a>root@uag-prod-01:~# tail -100 /opt/vmware/gateway/logs/esmanager.log
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a>[2024-01-15T14:31:22.456Z] INFO  [ConnectionServer] Connected to cs-01.corp.local:443
-<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a>[2024-01-15T14:31:45.123Z] INFO  [SessionManager] Active sessions: 247
-<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a>[2024-01-15T14:32:01.789Z] DEBUG [AuthManager] SAML assertion validated
-<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a>root@uag-prod-01:~# tail -100 /opt/vmware/gateway/logs/gateway.log
-<a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a>[2024-01-15T14:30:15.234Z] INFO  [GatewayServer] Listening on 0.0.0.0:443
-<a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a>[2024-01-15T14:31:33.567Z] INFO  [BlastServer] DTLS handshake successful from 192.168.1.105
-<a id="__codelineno-4-26" name="__codelineno-4-26" href="#__codelineno-4-26"></a>[2024-01-15T14:32:18.901Z] INFO  [LoadBalancer] Health check passed
-<a id="__codelineno-4-27" name="__codelineno-4-27" href="#__codelineno-4-27"></a>root@uag-prod-01:~# exit
-<a id="__codelineno-4-28" name="__codelineno-4-28" href="#__codelineno-4-28"></a>  % Total    % Received % Xferd  Average Speed   Time     Time      Time  Current
-<a id="__codelineno-4-29" name="__codelineno-4-29" href="#__codelineno-4-29"></a>                 Dload  Upload   Download Speed   Time     Time     Time  Current
-<a id="__codelineno-4-30" name="__codelineno-4-30" href="#__codelineno-4-30"></a>100 18.4M  100 18.4M    0     0  2847k      0  --:--:--  --:--:--  --:--:--  0:00:06
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<!-- b1-hz -->
+<p>Facts come from Omnissa's <strong>Horizon 8</strong> documentation (<a href="https://docs.omnissa.com/Horizon8InstallUpgrade/Horizon8InstallationandUpgrade/">Installation and Upgrade</a>, <a href="https://docs.omnissa.com/Horizon-Administration-V2603/BackingUpHorizonConnectionServerData">Administration 2603</a> and the <a href="https://techzone.omnissa.com/resource/horizon-8-architecture">Horizon 8 architecture</a> guide). Nothing was run on a real system. Sign in to a Connection Server as a user in the Administrators role. Console log collection needs the
+Collection Operation Logs privilege.</p>
+<p><img alt="Before you begin diagram: Raise log level, Reproduce, Generate bundle (vdm-sdct), Reset level" src="kroki-generated-b712a78f-cdeb-3239-80da-0b4946146abc.svg" /></p>
+<h2 id="horizon-console">Horizon Console<a class="headerlink" href="#horizon-console" title="Permanent link">&para;</a></h2>
+<p><strong>Troubleshooting &gt; Log Collection</strong>: choose the feature and level, then download bundles for Connection Servers,
+desktop pools and farms.</p>
+<h2 id="support-tool-on-a-connection-server">Support Tool on a Connection Server<a class="headerlink" href="#support-tool-on-a-connection-server" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Start menu, <strong>Horizon &gt; Set View Connection Server Log Levels</strong>, and enter a level:</li>
+</ol>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Level</th>
+<th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
+<td>0</td>
+<td>Reset to the default</td>
 </tr>
 <tr>
-<td><code>Connection refused</code></td>
-<td>Verify the UAG hostname/IP is correct, the appliance is powered on, and firewall rules allow traffic from your client to the UAG on the tested port.</td>
+<td>1</td>
+<td>Normal</td>
 </tr>
 <tr>
-<td><code>ssh: Permission denied (publickey,password)</code></td>
-<td>Ensure you are using the correct root password and that SSH is enabled on the target appliance (it is disabled by default on most Horizon appliances).</td>
+<td>2</td>
+<td>Debug (default)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Full</td>
 </tr>
 </tbody>
 </table>
-</div>
-<hr />
-<h2 id="step-5-use-vdmadmin-for-session-and-assignment-diagnostics">Step 5 — Use vdmadmin for session and assignment diagnostics<a class="headerlink" href="#step-5-use-vdmadmin-for-session-and-assignment-diagnostics" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c"># vdmadmin.exe is in C:\Program Files\VMware\VMware View\Server\tools\bin\</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nv">$vdmadmin</span> <span class="p">=</span> <span class="s2">"C:\Program Files\VMware\VMware View\Server\tools\bin\vdmadmin.exe"</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c"># List active sessions for a specific pool</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="p">&amp;</span> <span class="nv">$vdmadmin</span> <span class="n">-L</span> <span class="n">-d</span> <span class="p">&lt;</span><span class="n">pool-name</span><span class="p">&gt;</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="c"># Shows: user, machine, session state, protocol, start time</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="c"># List user assignments to a dedicated desktop pool</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="p">&amp;</span> <span class="nv">$vdmadmin</span> <span class="n">-A</span> <span class="n">-d</span> <span class="p">&lt;</span><span class="n">pool-name</span><span class="p">&gt;</span> <span class="n">-list</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="c"># Shows: which machines are assigned to which users</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="c"># List all Connection Servers in the pod</span>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="p">&amp;</span> <span class="nv">$vdmadmin</span> <span class="n">-S</span> <span class="n">-list</span>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="c"># Shows: CS hostname, version, connection state</span>
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="c"># For floating pool — list current desktop state</span>
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a><span class="p">&amp;</span> <span class="nv">$vdmadmin</span> <span class="n">-M</span> <span class="n">-d</span> <span class="p">&lt;</span><span class="n">pool-name</span><span class="p">&gt;</span> <span class="n">-list</span>
-</code></pre></div>
-<hr />
-<h2 id="step-6-query-horizon-rest-api">Step 6 — Query Horizon REST API<a class="headerlink" href="#step-6-query-horizon-rest-api" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Sign-in commands that printed a token removed</p>
-<p>The old block <strong>printed the full token</strong>, so it could be saved in terminal history, logs or recordings. It also put a <strong>password in the command</strong> and skipped the certificate check, so a fake server could have captured it. If a real password was used, tell the security team. Whoever has a token may be able to use the account <strong>without its password</strong>, until the token expires or is cancelled. If a secret may have been exposed, <strong>contact the security team straight away and let them lead</strong>. Keep the logs, and don't copy or share it. <strong>Don't replace or delete it</strong> until they know what uses it and have a tested plan. Don't print a token, or part of one, to check sign-in. <strong>Getting a token doesn't prove that it works.</strong> Use the product's guide, a secure way to enter passwords, and a trusted certificate. Check the result <strong>without printing any sign-in data</strong>. Later commands on this page may still use a token. <strong>Stop if you don't have one you got securely.</strong> This is general safety guidance.</p>
-</div>
-<hr />
-<h2 id="step-7-collect-horizon-support-bundle">Step 7 — Collect Horizon support bundle<a class="headerlink" href="#step-7-collect-horizon-support-bundle" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c"># Via Horizon Admin UI (recommended for CS logs + vCenter events)</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c"># Navigate to: Horizon Admin → Troubleshooting → Generate Support Bundle</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c"># Click: Generate → Download</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c"># The bundle includes: all CS log files, ADAM DB export, event log, vCenter events</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="c"># Via PowerShell on Connection Server (if UI is unavailable)</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c"># The bundle location after UI generation:</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="nb">Get-ChildItem</span> <span class="s2">"C:\ProgramData\VMware\VDM\logs\*bundle*"</span> <span class="p">|</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>  <span class="nb">Sort-Object</span> <span class="n">LastWriteTime</span> <span class="n">-Descending</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">1</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="c"># For escalation, include:</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="c"># - Horizon support bundle (from CS or Admin UI)</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="c"># - Horizon Agent debug log from affected desktop VM</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="c"># - UAG log bundle (from UAG REST API)</span>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="c"># - Session ID or username, time of failure, and error code from the UI or client</span>
-</code></pre></div>
-<hr />
-<h2 id="log-locations">Log locations<a class="headerlink" href="#log-locations" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Component</th>
-<th>Path</th>
-<th>What to look for</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Connection Server</td>
-<td><code>C:\ProgramData\VMware\VDM\logs\debug-*.log</code></td>
-<td>Auth failures, pool provisioning errors, broker decisions</td>
-</tr>
-<tr>
-<td>CS vCenter ops</td>
-<td><code>C:\ProgramData\VMware\VDM\logs\vlsi-*.log</code></td>
-<td>vCenter API errors during provisioning</td>
-</tr>
-<tr>
-<td>Horizon Agent</td>
-<td><code>C:\ProgramData\VMware\VDM\logs\debug-*.log</code> (in desktop VM)</td>
-<td>Agent startup, entitlement, and session errors</td>
-</tr>
-<tr>
-<td>Agent display</td>
-<td><code>C:\ProgramData\VMware\VDM\logs\wsnm_*.log</code></td>
-<td>Blast/PCoIP protocol session events</td>
-</tr>
-<tr>
-<td>UAG edge</td>
-<td><code>/opt/vmware/gateway/logs/esmanager.log</code></td>
-<td>Edge service brokering and connection errors</td>
-</tr>
-<tr>
-<td>UAG gateway</td>
-<td><code>/opt/vmware/gateway/logs/gateway.log</code></td>
-<td>Main UAG log; HTTPS and protocol routing</td>
-</tr>
-<tr>
-<td>Windows events</td>
-<td><code>Get-WinEvent -LogName Application</code></td>
-<td>VMware provider events for both CS and Agent</td>
-</tr>
-</tbody>
-</table>
+<ol>
+<li>Reproduce the problem.</li>
+<li>Start menu, <strong>Horizon &gt; Generate View Connection Server Log Bundle</strong>. Files go to a <code>vdm-sdct</code> folder on the
+   desktop.</li>
+</ol>
+<h2 id="agent-logs">Agent Logs<a class="headerlink" href="#agent-logs" title="Permanent link">&para;</a></h2>
+<p>Horizon Agent logs are in <code>&lt;drive&gt;:\ProgramData\Omnissa\Horizon\logs</code>; installer logs are in the installing user's
+<code>AppData\Local\Temp</code>. Group Policy can change the location.</p>
+<h2 id="health-monitors">Health Monitors<a class="headerlink" href="#health-monitors" title="Permanent link">&para;</a></h2>
+<p><code>vdmadmin -H -list -xml</code> lists the monitors (CBMonitor, DBMonitor, DomainMonitor, SGMonitor, VCMonitor) and their
+instances.</p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../common-issues/">Horizon — Common Issues</a></li>
 <li><a href="../escalation/">Horizon — Escalation</a></li>
-</ul>
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
-<ul>
-<li><code>curl -s --cacert "$CA" https://&lt;uag-fqdn&gt;:9443/rest/healthcheck</code> returns <code>{"ok":true}</code> for all UAGs</li>
-<li>The previously failing user can log in and reach a desktop without errors</li>
-<li>Horizon Admin UI → Events shows no new ERROR-level events for the affected pool or user</li>
-<li>Blast display protocol connectivity test (<code>nc -vz uag 8443</code>) succeeds from the affected client network</li>
-<li>Pool provisioning shows green in Horizon Admin UI → Desktops</li>
 </ul>
 
 
@@ -9432,7 +9176,7 @@ Horizon diagnostic commands: read Connection Server debug-*.log and vlsi-*.log l
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 12:07:52 UTC"><span class="timeago" datetime="2026-12-02T12:07:52+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 12:07:52 UTC">2026-12-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 10, 2026 00:30:35 UTC"><span class="timeago" datetime="2026-12-10T00:30:35+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 10, 2026 00:30:35 UTC">2026-12-10</span>
   </span>
 
     
@@ -9469,7 +9213,7 @@ Horizon diagnostic commands: read Connection Server debug-*.log and vlsi-*.log l
     
     <a href="../common-issues/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">VMware Horizon — Common Issues</span>
+      <span class="kb-topnav__title">Horizon — Common Issues</span>
     </a>
     
 
@@ -9489,7 +9233,7 @@ Horizon diagnostic commands: read Connection Server debug-*.log and vlsi-*.log l
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../common-issues/" class="kb-mobile-nav__btn" title="Previous: VMware Horizon — Common Issues">
+    <a href="../common-issues/" class="kb-mobile-nav__btn" title="Previous: Horizon — Common Issues">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -9527,7 +9271,7 @@ Horizon diagnostic commands: read Connection Server debug-*.log and vlsi-*.log l
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../common-issues/" class="md-footer__link md-footer__link--prev" aria-label="Previous: VMware Horizon — Common Issues">
+          <a href="../common-issues/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Horizon — Common Issues">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -9537,7 +9281,7 @@ Horizon diagnostic commands: read Connection Server debug-*.log and vlsi-*.log l
                 Previous
               </span>
               <div class="md-ellipsis">
-                VMware Horizon — Common Issues
+                Horizon — Common Issues
               </div>
             </div>
           </a>

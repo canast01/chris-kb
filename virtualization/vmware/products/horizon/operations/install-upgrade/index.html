@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Install and Upgrade reference covering Horizon Agent Installation in Golden Image, UAG Deployment, App Volumes Manager Installation, Upgrade Order...">
+        <meta name="description" content="Horizon 8 upgrades: order of components, Connection Server preparation, in-place upgrades in a replicated group, no downgrade, from Omnissa's documentation.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Horizon — Install and Upgrade", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/horizon/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Install and Upgrade reference covering Horizon Agent Installation in Golden Image, UAG Deployment, App Volumes Manager Installation, Upgrade Order...", "dateModified": "2026-12-01", "datePublished": "2026-05-16"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Horizon — Install and Upgrade", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/horizon/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Horizon 8 upgrades: order of components, Connection Server preparation, in-place upgrades in a replicated group, no downgrade, from Omnissa's documentation.", "dateModified": "2026-12-10", "datePublished": "2026-05-16"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Horizon — Install and Upgrade - Chris KB" />
-<meta property="og:description" content="Install and Upgrade reference covering Horizon Agent Installation in Golden Image, UAG Deployment, App Volumes Manager Installation, Upgrade Order..." />
+<meta property="og:description" content="Horizon 8 upgrades: order of components, Connection Server preparation, in-place upgrades in a replicated group, no downgrade, from Omnissa's documentation." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/horizon/operations/install-upgrade.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/horizon/operations/install-upgrade/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Horizon — Install and Upgrade - Chris KB" />
-<meta property="twitter:description" content="Install and Upgrade reference covering Horizon Agent Installation in Golden Image, UAG Deployment, App Volumes Manager Installation, Upgrade Order..." />
+<meta property="twitter:description" content="Horizon 8 upgrades: order of components, Connection Server preparation, in-place upgrades in a replicated group, no downgrade, from Omnissa's documentation." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/horizon/operations/install-upgrade.png" />
 </head>
   
@@ -1669,7 +1669,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Horizon — Release Notes
+    Horizon — Release Notes
   
 
     
@@ -2026,7 +2026,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Horizon — Frequently Asked Questions
+    Horizon — FAQ
   
 
     
@@ -2054,7 +2054,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Horizon — Health Checks
+    Horizon — Health Checks
   
 
     
@@ -2146,10 +2146,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#uag-deployment" class="md-nav__link">
+  <a href="#install" class="md-nav__link">
     <span class="md-ellipsis">
       
-        UAG Deployment
+        Install
       
     </span>
   </a>
@@ -2157,10 +2157,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#app-volumes-manager-installation" class="md-nav__link">
+  <a href="#prepare-once-per-replicated-group" class="md-nav__link">
     <span class="md-ellipsis">
       
-        App Volumes Manager Installation
+        Prepare (once per replicated group)
       
     </span>
   </a>
@@ -2168,54 +2168,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#upgrade-order" class="md-nav__link">
+  <a href="#upgrade-each-connection-server" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Upgrade Order
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#upgrade-a-connection-server-rolling" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Upgrade a Connection Server (Rolling)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#version-compatibility-reference" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Version Compatibility Reference
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#post-install-verification" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Post-Install Verification
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#see-also" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        See also
+        Upgrade Each Connection Server
       
     </span>
   </a>
@@ -2227,6 +2183,17 @@
     <span class="md-ellipsis">
       
         Verify
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#see-also" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        See also
       
     </span>
   </a>
@@ -9159,7 +9126,7 @@
     
     <a href="../health-checks/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">VMware Horizon — Health Checks</span>
+      <span class="kb-topnav__title">Horizon — Health Checks</span>
     </a>
     
 
@@ -9211,120 +9178,42 @@
 
 <h1 id="horizon-install-and-upgrade">Horizon — Install and Upgrade<a class="headerlink" href="#horizon-install-and-upgrade" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Install and Upgrade reference covering Horizon Agent Installation in Golden Image, UAG Deployment, App Volumes Manager Installation, Upgrade Order, Upgrade a Connection Server (Rolling) and 2 more sections.
+Upgrading Omnissa Horizon 8 in Omnissa's order: clients, then prepare and upgrade Connection Servers one at a time (snapshot, vdmexport, disable in the load balancer), then Edge appliances, group policies, vSphere and finally Horizon Agents.
 
-*Applies to: Horizon 8.x*
+*Applies to: Omnissa Horizon 8 (documentation as of November 2026; administration guide 2603)*
 </div>
-<p><img alt="Horizon — Install and Upgrade" src="../../../../../../assets/virtualization-vmware-horizon-operations-install-upgrade.svg" /></p>
-<p>Key components:
-- <code>Core</code> — required
-- <code>BlastAgent</code> — Blast Extreme display protocol
-- <code>PCoIP</code> — PCoIP display protocol (optional if Blast-only)
-- <code>SVIAgent</code> — Instant Clone support (required for IC pools)
-- <code>USB</code> — USB redirection
-- <code>RTAV</code> — Real-Time Audio-Video</p>
-<p>Shut down the VM and take a snapshot before creating a pool.</p>
-<hr />
+
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<!-- b1-hz -->
+<p>Facts come from Omnissa's <strong>Horizon 8</strong> documentation (<a href="https://docs.omnissa.com/Horizon8InstallUpgrade/Horizon8InstallationandUpgrade/">Installation and Upgrade</a>, <a href="https://docs.omnissa.com/Horizon-Administration-V2603/BackingUpHorizonConnectionServerData">Administration 2603</a> and the <a href="https://techzone.omnissa.com/resource/horizon-8-architecture">Horizon 8 architecture</a> guide). Nothing was run on a real system. Check upgrade paths in the Product Interoperability Matrix. After upgrading a Connection Server you can't
+downgrade it.</p>
+<p><img alt="Before you begin diagram: Clients, Connection Servers (one at a time), Edge appliances, GPO templates, vCenter, ESXi, Horizon Agents" src="kroki-generated-700a38a3-747b-3724-a5e7-f599fbae06e8.svg" /></p>
+<h2 id="install">Install<a class="headerlink" href="#install" title="Permanent link">&para;</a></h2>
+<p>See <a href="../../deploy/">Deploy</a>.</p>
+<h2 id="prepare-once-per-replicated-group">Prepare (once per replicated group)<a class="headerlink" href="#prepare-once-per-replicated-group" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> vCenter read-only minimum; Administrator role for remediation steps</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li>Snapshot the Connection Server VM and back up the Horizon LDAP with <code>vdmexport</code>.</li>
+<li>Record each server's IP address, name and settings in Horizon Console.</li>
+<li>Check the vCenter certificate is CA-signed and the licence covers the new version.</li>
 </ul>
-<hr />
-<div class="admonition warning">
-<p class="admonition-title">Host enters maintenance mode</p>
-<p>ESXi remediation puts hosts into maintenance mode, triggering DRS evacuation. Confirm DRS is Fully Automated and HA admission control is satisfied before starting.</p>
-</div>
-<h2 id="uag-deployment">UAG Deployment<a class="headerlink" href="#uag-deployment" title="Permanent link">&para;</a></h2>
-<p>UAG is deployed from OVA. Use PowerShell for repeatable deployment:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Download UAG OVA and deploy-ova-uag.ps1 from VMware</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c"># Edit uag.ini config file:</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="no">[General]</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">source</span><span class="p">=</span><span class="n">VMware-Unified-Access-Gateway</span><span class="p">-&lt;</span><span class="n">version</span><span class="p">&gt;.</span><span class="n">ova</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">target</span><span class="p">=</span><span class="n">vi</span><span class="p">://</span><span class="n">administrator</span><span class="nv">@vsphere</span><span class="p">.</span><span class="k">local:</span><span class="n">password</span><span class="nv">@vcenter</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">local</span><span class="p">/...</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">deploymentOption</span><span class="p">=</span><span class="n">onenic</span>  <span class="c"># or twonic, threenic for DMZ placement</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">netInternet</span><span class="p">=</span><span class="n">VM</span> <span class="n">Network</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">netManagementNetwork</span><span class="p">=</span><span class="n">VM</span> <span class="n">Network</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">netBackendNetwork</span><span class="p">=</span><span class="n">VM</span> <span class="n">Network</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="no">[Horizon]</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">proxyDestinationUrl</span><span class="p">=</span><span class="n">https</span><span class="p">://</span><span class="n">horizon-cs01</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="k">local:</span><span class="n">443</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">proxyDestinationUrlThumbprints</span><span class="p">=</span><span class="n">sha1</span><span class="p">:&lt;</span><span class="n">cs01-thumbprint</span><span class="p">&gt;</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c"># Deploy</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">pwsh</span> <span class="n">deploy-ova-uag</span><span class="p">.</span><span class="n">ps1</span> <span class="n">uag</span><span class="p">.</span><span class="n">ini</span>
-</code></pre></div>
-<p>Post-deployment, configure Edge Service settings via UAG Admin UI (port 9443) or REST API.</p>
-<hr />
-<h2 id="app-volumes-manager-installation">App Volumes Manager Installation<a class="headerlink" href="#app-volumes-manager-installation" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Deploy App Volumes Manager on Windows Server</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">App-Volumes-Manager</span><span class="p">-&lt;</span><span class="n">version</span><span class="p">&gt;.</span><span class="n">exe</span> <span class="p">/</span><span class="n">silent</span> <span class="p">/</span><span class="n">norestart</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c"># Configure SQL database connection during wizard</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c"># Default port: HTTPS 443</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c"># After install, register Connection Servers:</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c"># App Volumes Manager → Configuration → Managers → Register new</span>
-</code></pre></div>
-<hr />
-<h2 id="upgrade-order">Upgrade Order<a class="headerlink" href="#upgrade-order" title="Permanent link">&para;</a></h2>
-<p>Upgrade components in this strict order:</p>
+<h2 id="upgrade-each-connection-server">Upgrade Each Connection Server<a class="headerlink" href="#upgrade-each-connection-server" title="Permanent link">&para;</a></h2>
 <ol>
-<li><strong>vCenter</strong> (if upgrading vSphere simultaneously)</li>
-<li><strong>Connection Servers</strong> — one at a time, verify health before proceeding to next</li>
-<li><strong>UAG</strong> — redeploy from new OVA (stateless appliance — redeploy is the upgrade path)</li>
-<li><strong>Horizon Agent in golden image</strong> — update snapshot, push to pools</li>
-<li><strong>App Volumes Manager</strong></li>
-<li><strong>App Volumes Agent</strong> (in App Volumes VHD/AppStacks — update via App Volumes Manager)</li>
+<li>Disable it in Horizon Console (<strong>Settings &gt; Servers &gt; Connection Servers &gt; Disable</strong>), which takes it out of the load
+   balancer.</li>
+<li>Run the new installer (<code>Omnissa-Horizon-Connection-Server-x86_64-&lt;version&gt;-&lt;build&gt;.exe</code>); it detects the old version
+   and upgrades in place, including the Horizon LDAP. No reboot is needed.</li>
+<li>Enable it again and move to the next. Budget 15 to 30 minutes per server.</li>
 </ol>
-<blockquote>
-<p>Never upgrade Connection Servers simultaneously — always rolling, one at a time.</p>
-</blockquote>
-<hr />
-<h2 id="upgrade-a-connection-server-rolling">Upgrade a Connection Server (Rolling)<a class="headerlink" href="#upgrade-a-connection-server-rolling" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># 1. Put the CS being upgraded into Quiesce mode (drains sessions)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c">#    Horizon Console → Settings → Servers → [CS] → Set Maintenance Mode: Quiesce</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c"># 2. Wait for sessions to drain or force-migrate</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c"># 3. Run the new installer (upgrade in-place)</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">VMware-Horizon-Connection-Server-x86_64</span><span class="p">-&lt;</span><span class="nb">new-version</span><span class="p">&gt;.</span><span class="n">exe</span> <span class="p">/</span><span class="n">silent</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c"># 4. Verify service is running</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="nb">Get-Service</span> <span class="n">-Name</span> <span class="s2">"VMware Horizon View Connection Server"</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="c"># 5. Disable maintenance mode</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c">#    Horizon Console → Settings → Servers → [CS] → Disable Maintenance Mode</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="c"># 6. Proceed to next Connection Server</span>
-</code></pre></div>
-<hr />
-<h2 id="version-compatibility-reference">Version Compatibility Reference<a class="headerlink" href="#version-compatibility-reference" title="Permanent link">&para;</a></h2>
-<p>Check the VMware Product Interoperability Matrix before upgrade:
-- https://interopmatrix.vmware.com
-- Key dependencies: Horizon ↔ vSphere ↔ App Volumes ↔ DEM ↔ vSAN</p>
-<hr />
-<h2 id="post-install-verification">Post-Install Verification<a class="headerlink" href="#post-install-verification" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Verify all Connection Servers are healthy after upgrade</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Get-HVLocalSession</span>  <span class="c"># should return sessions from all CS nodes</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c"># Horizon Console → Dashboard → all servers green</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c"># Test desktop provisioning — create a test pool, provision 1 desktop, confirm it connects</span>
-</code></pre></div>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>All Connection Servers show the new version and healthy status, then upgrade the remaining components in order</li>
+</ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../health-checks/">VMware Horizon — Health Checks</a></li>
 <li><a href="../../troubleshooting/common-issues/">VMware Horizon — Common Issues</a></li>
 <li><a href="../procedures/">Horizon — Procedures</a></li>
-</ul>
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Alarms:</strong> vSphere Client → Home → Alarms — no new critical alarms after the operation</li>
-<li><strong>Events:</strong> monitor the vCenter Events view for the affected object for 5 minutes</li>
-<li><strong>Health check:</strong> run the morning health-check sequence for the affected product tier</li>
 </ul>
 
 
@@ -9348,7 +9237,7 @@ Install and Upgrade reference covering Horizon Agent Installation in Golden Imag
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 10, 2026 00:30:35 UTC"><span class="timeago" datetime="2026-12-10T00:30:35+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 10, 2026 00:30:35 UTC">2026-12-10</span>
   </span>
 
     
@@ -9385,7 +9274,7 @@ Install and Upgrade reference covering Horizon Agent Installation in Golden Imag
     
     <a href="../health-checks/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">VMware Horizon — Health Checks</span>
+      <span class="kb-topnav__title">Horizon — Health Checks</span>
     </a>
     
 
@@ -9405,7 +9294,7 @@ Install and Upgrade reference covering Horizon Agent Installation in Golden Imag
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../health-checks/" class="kb-mobile-nav__btn" title="Previous: VMware Horizon — Health Checks">
+    <a href="../health-checks/" class="kb-mobile-nav__btn" title="Previous: Horizon — Health Checks">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -9443,7 +9332,7 @@ Install and Upgrade reference covering Horizon Agent Installation in Golden Imag
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../health-checks/" class="md-footer__link md-footer__link--prev" aria-label="Previous: VMware Horizon — Health Checks">
+          <a href="../health-checks/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Horizon — Health Checks">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -9453,7 +9342,7 @@ Install and Upgrade reference covering Horizon Agent Installation in Golden Imag
                 Previous
               </span>
               <div class="md-ellipsis">
-                VMware Horizon — Health Checks
+                Horizon — Health Checks
               </div>
             </div>
           </a>

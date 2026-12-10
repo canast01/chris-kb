@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Backup and Restore reference covering Verify the Backup, App Volumes Manager Database Backup, DEM Config Share Backup, AppStack VMDK Backup, Golden Image...">
+        <meta name="description" content="Horizon 8 backup and restore: scheduled backups, vdmexport options, decrypting with vdmimport -d and importing with vdmimport -f, from Omnissa's documentation.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Horizon — Backup and Restore", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/horizon/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Backup and Restore reference covering Verify the Backup, App Volumes Manager Database Backup, DEM Config Share Backup, AppStack VMDK Backup, Golden Image...", "dateModified": "2026-12-01", "datePublished": "2026-05-16"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Horizon — Backup and Restore", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/horizon/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Horizon 8 backup and restore: scheduled backups, vdmexport options, decrypting with vdmimport -d and importing with vdmimport -f, from Omnissa's documentation.", "dateModified": "2026-12-10", "datePublished": "2026-05-16"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Horizon — Backup and Restore - Chris KB" />
-<meta property="og:description" content="Backup and Restore reference covering Verify the Backup, App Volumes Manager Database Backup, DEM Config Share Backup, AppStack VMDK Backup, Golden Image..." />
+<meta property="og:description" content="Horizon 8 backup and restore: scheduled backups, vdmexport options, decrypting with vdmimport -d and importing with vdmimport -f, from Omnissa's documentation." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/horizon/operations/backup-restore.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/horizon/operations/backup-restore/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Horizon — Backup and Restore - Chris KB" />
-<meta property="twitter:description" content="Backup and Restore reference covering Verify the Backup, App Volumes Manager Database Backup, DEM Config Share Backup, AppStack VMDK Backup, Golden Image..." />
+<meta property="twitter:description" content="Horizon 8 backup and restore: scheduled backups, vdmexport options, decrypting with vdmimport -d and importing with vdmimport -f, from Omnissa's documentation." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/horizon/operations/backup-restore.png" />
 </head>
   
@@ -1669,7 +1669,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Horizon — Release Notes
+    Horizon — Release Notes
   
 
     
@@ -2034,182 +2034,43 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#back-up" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Back Up
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#restore" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Restore
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
         See also
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#verify-the-backup" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Verify the Backup
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#app-volumes-manager-database-backup" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        App Volumes Manager Database Backup
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="App Volumes Manager Database Backup">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#sql-server-backup-t-sql" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        SQL Server Backup (T-SQL)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#sql-agent-job-powershell-setup" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        SQL Agent Job (PowerShell setup)
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#dem-config-share-backup" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        DEM Config Share Backup
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="DEM Config Share Backup">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#robocopy-backup" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Robocopy Backup
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#powershell-with-date-stamp" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        PowerShell with Date Stamp
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#appstack-vmdk-backup" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        AppStack VMDK Backup
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#golden-image-snapshot-management" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Golden Image Snapshot Management
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#connection-server-restore-procedure" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Connection Server Restore Procedure
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Connection Server Restore Procedure">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#scenario-single-cs-failure-others-still-running" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Scenario: Single CS Failure (Others Still Running)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#scenario-all-connection-servers-lost-full-pod-recovery" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Scenario: All Connection Servers Lost (Full Pod Recovery)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#scenario-ldif-import-fails" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Scenario: LDIF Import Fails
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#writable-volume-app-volumes-backup" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Writable Volume (App Volumes) Backup
       
     </span>
   </a>
@@ -2267,7 +2128,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Horizon — Frequently Asked Questions
+    Horizon — FAQ
   
 
     
@@ -2295,7 +2156,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Horizon — Health Checks
+    Horizon — Health Checks
   
 
     
@@ -9254,7 +9115,7 @@
     
     <a href="../" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Horizon (VDI) — Operations</span>
+      <span class="kb-topnav__title">Horizon — Operations</span>
     </a>
     
 
@@ -9306,30 +9167,41 @@
 
 <h1 id="horizon-backup-and-restore">Horizon — Backup and Restore<a class="headerlink" href="#horizon-backup-and-restore" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Backup and Restore reference covering Verify the Backup, App Volumes Manager Database Backup, DEM Config Share Backup, AppStack VMDK Backup, Golden Image Snapshot Management and 2 more sections.
+Backing up and restoring Omnissa Horizon 8 configuration: scheduled or Backup Now backups in Horizon Console, vdmexport for manual exports, and vdmimport to restore after decrypting the encrypted backup with the data recovery password.
 
-*Applies to: Horizon 8.x*
+*Applies to: Omnissa Horizon 8 (documentation as of November 2026; administration guide 2603)*
 </div>
-<p><img alt="Horizon — Backup and Restore" src="../../../../../../assets/virtualization-vmware-horizon-operations-backup-restore.svg" /></p>
-<p>Backup Sources                        Backup Methods</p>
-<p><strong>What is included in the LDIF export:</strong>
-- Desktop pool definitions
-- Farm definitions
-- Entitlements (pool-to-AD-group mappings)
-- Persistent disk assignments (Full Clone)
-- Global settings (LDAP-stored)
-- vCenter server registrations
-- App Volumes Manager registrations</p>
-<p><strong>What is NOT included:</strong>
-- SSL certificates (backed up separately as .pfx files)
-- Event database (SQL — backed up separately)
-- Connection Server service account passwords (re-entered at restore time)</p>
+
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<!-- b1-hz -->
+<p>Facts come from Omnissa's <strong>Horizon 8</strong> documentation (<a href="https://docs.omnissa.com/Horizon8InstallUpgrade/Horizon8InstallationandUpgrade/">Installation and Upgrade</a>, <a href="https://docs.omnissa.com/Horizon-Administration-V2603/BackingUpHorizonConnectionServerData">Administration 2603</a> and the <a href="https://techzone.omnissa.com/resource/horizon-8-architecture">Horizon 8 architecture</a> guide). Nothing was run on a real system. Earlier versions of this page restored backups without decrypting them and used <code>vdmimport</code> options that
+don't exist; they've been corrected.</p>
 <ul>
-<li><strong>Access:</strong> vCenter read-only minimum; Administrator role for remediation steps</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li>Keep the <strong>data recovery password</strong> safe; encrypted backups can't be restored without it.</li>
+<li>Backups cover the Horizon LDAP configuration only, not the event database.</li>
+<li>Replicated Connection Servers aren't a backup: a loss in one can spread to all.</li>
+</ul>
+<p><img alt="Before you begin diagram: Scheduled backup or vdmexport, Encrypted LDIF, vdmimport -d (decrypt), vdmimport -f (import)" src="kroki-generated-d6ed4703-6225-3ac9-acd3-274d39b3184b.svg" /></p>
+<h2 id="back-up">Back Up<a class="headerlink" href="#back-up" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Settings &gt; Servers</strong>, select a Connection Server, <strong>Backup</strong> tab: set the frequency (hourly to every 2 weeks), the
+  maximum number of backups and the folder. <strong>Backup Now</strong> runs one immediately.</li>
+<li>Or run <code>vdmexport -f mylocalexport.LDF</code> in <code>C:\Program Files\Omnissa\Horizon\Server\tools\bin</code>. Options: <code>-v</code> plain
+  text, <code>-c</code> plain text without sensitive values (not usable for restore), <code>-g</code> the Cloud Pod Architecture global LDAP.</li>
+<li>One Connection Server is enough; all replicas hold the same data.</li>
+</ul>
+<h2 id="restore">Restore<a class="headerlink" href="#restore" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Decrypt the backup; <code>-p ""</code> prompts for the data recovery password:
+   <code>vdmimport -d -p "" -f MyEncryptedexport.LDF &gt; MyDecryptedexport.LDF</code></li>
+<li>Import it as a user with the Administrators role: <code>vdmimport -f MyDecryptedexport.LDF</code></li>
+<li>To rebuild a single failed Connection Server, follow Omnissa's "Reinstall Horizon Connection Server with a Backup
+   Configuration": install new, import, uninstall Connection Server keeping the <code>OmnissaHzeDS</code> instance, then reinstall
+   and accept the existing LDAP.</li>
+</ol>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Backups appear in the backup folder on schedule, and a test restore has been practised</li>
 </ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -9338,162 +9210,6 @@ Backup and Restore reference covering Verify the Backup, App Volumes Manager Dat
 <li><a href="../../troubleshooting/common-issues/">VMware Horizon — Common Issues</a></li>
 <li><a href="../health-checks/">VMware Horizon — Health Checks</a></li>
 </ul>
-<h2 id="verify-the-backup">Verify the Backup<a class="headerlink" href="#verify-the-backup" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Check file was created and is non-zero</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nv">$backup</span> <span class="p">=</span> <span class="s2">"C:\Backups\horizon-config-latest.ldif"</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="k">if</span> <span class="p">((</span><span class="nb">Get-Item</span> <span class="nv">$backup</span><span class="p">).</span><span class="n">Length</span> <span class="o">-gt</span> <span class="n">1MB</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="nb">Write-Host</span> <span class="s2">"Backup OK: </span><span class="p">$((</span><span class="nb">Get-Item</span> <span class="nv">$backup</span><span class="p">).</span><span class="n">Length</span> <span class="p">/</span> <span class="n">1MB</span><span class="p">)</span><span class="s2"> MB"</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="p">}</span> <span class="k">else</span> <span class="p">{</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="nb">Write-Warning</span> <span class="s2">"Backup file is suspiciously small — check vdmexport output"</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="p">}</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c"># Quick content check — should contain Connection Server entries</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="nb">Select-String</span> <span class="n">-Path</span> <span class="nv">$backup</span> <span class="n">-Pattern</span> <span class="s2">"cn=vdi"</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">5</span>
-</code></pre></div>
-<hr />
-<h2 id="app-volumes-manager-database-backup">App Volumes Manager Database Backup<a class="headerlink" href="#app-volumes-manager-database-backup" title="Permanent link">&para;</a></h2>
-<p>App Volumes Manager uses a SQL Server database (<code>cloudvolumes</code> by default).</p>
-<h3 id="sql-server-backup-t-sql">SQL Server Backup (T-SQL)<a class="headerlink" href="#sql-server-backup-t-sql" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1">-- Full backup</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">BACKUP</span><span class="w"> </span><span class="k">DATABASE</span><span class="w"> </span><span class="p">[</span><span class="n">cloudvolumes</span><span class="p">]</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="k">TO</span><span class="w"> </span><span class="n">DISK</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">N</span><span class="s1">'D:\SQLBackups\cloudvolumes_full.bak'</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="k">WITH</span><span class="w"> </span><span class="n">COMPRESSION</span><span class="p">,</span><span class="w"> </span><span class="n">STATS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1">-- Verify backup</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">RESTORE</span><span class="w"> </span><span class="n">VERIFYONLY</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">DISK</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">N</span><span class="s1">'D:\SQLBackups\cloudvolumes_full.bak'</span><span class="p">;</span>
-</code></pre></div>
-<h3 id="sql-agent-job-powershell-setup">SQL Agent Job (PowerShell setup)<a class="headerlink" href="#sql-agent-job-powershell-setup" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Using dbatools module</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Install-Module</span> <span class="n">dbatools</span> <span class="n">-Scope</span> <span class="n">CurrentUser</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c"># Backup</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nb">Backup-DbaDatabase</span> <span class="n">-SqlInstance</span> <span class="n">sql01</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span> <span class="p">`</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>  <span class="n">-Database</span> <span class="n">cloudvolumes</span> <span class="p">`</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>  <span class="n">-BackupDirectory</span> <span class="s2">"\\backupserver\SQLBackups\AppVolumes"</span> <span class="p">`</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>  <span class="n">-CompressBackup</span> <span class="p">`</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>  <span class="n">-Checksum</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c"># Restore test (to alternate instance)</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="nb">Restore-DbaDatabase</span> <span class="n">-SqlInstance</span> <span class="n">sql01-test</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span> <span class="p">`</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>  <span class="n">-Path</span> <span class="s2">"\\backupserver\SQLBackups\AppVolumes\cloudvolumes_*.bak"</span> <span class="p">`</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>  <span class="n">-DatabaseName</span> <span class="n">cloudvolumes_restore_test</span> <span class="p">`</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>  <span class="n">-WithReplace</span>
-</code></pre></div>
-<hr />
-<h2 id="dem-config-share-backup">DEM Config Share Backup<a class="headerlink" href="#dem-config-share-backup" title="Permanent link">&para;</a></h2>
-<p>The DEM config share is a standard SMB file share — back it up with whatever agent-based or share-snapshot method you use for file servers.</p>
-<h3 id="robocopy-backup">Robocopy Backup<a class="headerlink" href="#robocopy-backup" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>:: Mirror DEM config share to backup location
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>robocopy \\fileserver\DEMConfig D:\Backups\DEMConfig /MIR /LOG:D:\Logs\dem-backup.log /NP /R:3 /W:10
-</code></pre></div>
-<h3 id="powershell-with-date-stamp">PowerShell with Date Stamp<a class="headerlink" href="#powershell-with-date-stamp" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nv">$src</span> <span class="p">=</span> <span class="s2">"\\fileserver\DEMConfig"</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nv">$dst</span> <span class="p">=</span> <span class="s2">"D:\Backups\DEMConfig\</span><span class="p">$(</span><span class="nb">Get-Date</span> <span class="n">-Format</span> <span class="s1">'yyyyMMdd'</span><span class="p">)</span><span class="s2">"</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nb">New-Item</span> <span class="n">-ItemType</span> <span class="n">Directory</span> <span class="n">-Path</span> <span class="nv">$dst</span> <span class="n">-Force</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">robocopy</span> <span class="nv">$src</span> <span class="nv">$dst</span> <span class="p">/</span><span class="n">MIR</span> <span class="p">/</span><span class="n">R</span><span class="p">:</span><span class="n">3</span> <span class="p">/</span><span class="n">W</span><span class="p">:</span><span class="n">5</span> <span class="p">/</span><span class="n">LOG</span><span class="p">:</span><span class="s2">"D:\Logs\dem-backup-</span><span class="p">$(</span><span class="nb">Get-Date</span> <span class="n">-Format</span> <span class="s1">'yyyyMMdd'</span><span class="p">)</span><span class="s2">.log"</span>
-</code></pre></div>
-<p><strong>What is in the DEM Config Share:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>DEMConfig\
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>  General\          — Global DEM settings
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>  FlexEngine\       — FlexEngine policies (app settings capture, drive maps, etc.)
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>  DirectFlex\       — DirectFlex triggers
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>  Exports\          — Exported settings bundles
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>  PolicyTemplates\  — Custom policy templates
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>  Logging\          — DEM agent logs (read/write by all desktops)
-</code></pre></div>
-<p>Note: The <code>Logging\</code> subfolder can grow large. Exclude from backup or set a retention policy.</p>
-<hr />
-<h2 id="appstack-vmdk-backup">AppStack VMDK Backup<a class="headerlink" href="#appstack-vmdk-backup" title="Permanent link">&para;</a></h2>
-<p>AppStacks are stored as VMDKs on a datastore. Back them up via:</p>
-<ol>
-<li><strong>Datastore-level backup</strong> (preferred if using a backup product with VADP support, e.g., Veeam, Commvault) — back up the <code>cloudvolumes/apps/</code> folder as VM-agnostic VMDK files</li>
-<li><strong>File copy to NFS/CIFS backup share</strong> — AppStacks are read-only so file copy is safe while desktops are running</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c"># PowerCLI — copy AppStack VMDKs to backup datastore</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nb">Connect-VIServer</span> <span class="n">vcenter</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="nv">$srcDS</span> <span class="p">=</span> <span class="nb">Get-Datastore</span> <span class="s2">"SAN-Datastore01"</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="nv">$dstDS</span> <span class="p">=</span> <span class="nb">Get-Datastore</span> <span class="s2">"Backup-Datastore"</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c"># Use Copy-DatastoreItem (requires datastore provider)</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="nb">New-PSDrive</span> <span class="n">-Name</span> <span class="n">srcDS</span> <span class="n">-PSProvider</span> <span class="n">VimDatastore</span> <span class="n">-Root</span> <span class="s2">"\"</span> <span class="n">-Datastore</span> <span class="nv">$srcDS</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="nb">New-PSDrive</span> <span class="n">-Name</span> <span class="n">dstDS</span> <span class="n">-PSProvider</span> <span class="n">VimDatastore</span> <span class="n">-Root</span> <span class="s2">"\"</span> <span class="n">-Datastore</span> <span class="nv">$dstDS</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="nb">Copy-DatastoreItem</span> <span class="n">-Item</span> <span class="s2">"srcDS:\cloudvolumes\apps\*"</span> <span class="p">`</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>  <span class="n">-Destination</span> <span class="s2">"dstDS:\cloudvolumes-backup\</span><span class="p">$(</span><span class="nb">Get-Date</span> <span class="n">-Format</span> <span class="s1">'yyyyMMdd'</span><span class="p">)</span><span class="s2">\"</span> <span class="p">`</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>  <span class="n">-Recurse</span>
-</code></pre></div>
-<hr />
-<h2 id="golden-image-snapshot-management">Golden Image Snapshot Management<a class="headerlink" href="#golden-image-snapshot-management" title="Permanent link">&para;</a></h2>
-<p>Golden image snapshots are the recovery point for Instant Clone pool image quality.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c"># List snapshots on golden image VM</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nb">Get-VM</span> <span class="s2">"GoldenImage-Win11"</span> <span class="p">|</span> <span class="nb">Get-Snapshot</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Created</span><span class="p">,</span> <span class="n">Description</span> <span class="p">|</span> <span class="nb">Format-Table</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c"># Verify snapshot is in "PUBLISHED" state (by naming convention)</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="nb">Get-VM</span> <span class="s2">"GoldenImage-Win11"</span> <span class="p">|</span> <span class="nb">Get-Snapshot</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Name</span> <span class="o">-like</span> <span class="s2">"*PUBLISHED*"</span> <span class="p">}</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c"># Command removed. Read the warning below.</span>
-</code></pre></div>
-<div class="admonition danger">
-<p class="admonition-title">Bulk delete removed: first check that no desktop pool uses the snapshot</p>
-<p>Don't delete snapshots in bulk, or just because of their age or name. Check each one with the app and backup teams, make sure no backup or other job needs it, and check free space. Combining a snapshot needs free space, so deleting one on a full datastore can make things worse. If space is low, get help from the storage and VMware teams first. Then use <a href="../../../powercli/operations/procedures/#remove-one-snapshot">the safe steps for one snapshot</a>. This is a general safety rule, not a vendor procedure.</p>
-</div>
-<hr />
-<h2 id="connection-server-restore-procedure">Connection Server Restore Procedure<a class="headerlink" href="#connection-server-restore-procedure" title="Permanent link">&para;</a></h2>
-<h3 id="scenario-single-cs-failure-others-still-running">Scenario: Single CS Failure (Others Still Running)<a class="headerlink" href="#scenario-single-cs-failure-others-still-running" title="Permanent link">&para;</a></h3>
-<p>No restore needed — ADAM replicates automatically. Install a new Connection Server, add it to the pod:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>:: During Connection Server install, choose "Add a Replica Server"
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>:: Point to existing Connection Server FQDN
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>:: ADAM config replicates automatically within minutes
-</code></pre></div>
-<h3 id="scenario-all-connection-servers-lost-full-pod-recovery">Scenario: All Connection Servers Lost (Full Pod Recovery)<a class="headerlink" href="#scenario-all-connection-servers-lost-full-pod-recovery" title="Permanent link">&para;</a></h3>
-<ol>
-<li>Install Windows Server, join domain, install Horizon Connection Server (choose <strong>Standard</strong> install)</li>
-<li>Import the LDIF backup:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>cd "C:\Program Files\VMware\VMware View\Server\tools\bin"
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>:: Import backed-up configuration
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>vdmimport.exe -f C:\Backups\horizon-config-backup.ldif
-</code></pre></div>
-<ol>
-<li>Re-enter credentials for:</li>
-<li>vCenter service account password</li>
-<li>AD bind account password (Instant Clone domain join)</li>
-<li>
-<p>App Volumes Manager credentials</p>
-</li>
-<li>
-<p>Re-upload SSL certificate (import .pfx to Windows certificate store, bind to Horizon)</p>
-</li>
-<li>
-<p>Verify pools, entitlements, and vCenter registration in Admin Console</p>
-</li>
-<li>
-<p>Install additional Connection Servers as replicas (ADAM replicates from the restored primary)</p>
-</li>
-</ol>
-<h3 id="scenario-ldif-import-fails">Scenario: LDIF Import Fails<a class="headerlink" href="#scenario-ldif-import-fails" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>:: Import with verbose logging
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>vdmimport.exe -f C:\Backups\horizon-config-backup.ldif -v
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>:: Common error: duplicate entries — use -u flag to update instead of add
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>vdmimport.exe -f C:\Backups\horizon-config-backup.ldif -u
-</code></pre></div>
-<hr />
-<h2 id="writable-volume-app-volumes-backup">Writable Volume (App Volumes) Backup<a class="headerlink" href="#writable-volume-app-volumes-backup" title="Permanent link">&para;</a></h2>
-<p>Writable volumes contain user-installed apps and data. They require consistent backup (VM-aware or quiesced).</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c"># Using Veeam PowerShell snap-in (example)</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="nb">Add-PSSnapin</span> <span class="n">VeeamPSSnapIn</span>
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="c"># Protect the App Volumes writable volume datastore</span>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="c"># In practice, use VADP-aware backup that quiesces VMDKs</span>
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="c"># OR — only back up writables for users who require it (not all deployments need this)</span>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a><span class="c"># File copy approach (offline volumes only — only safe when user is logged off)</span>
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a><span class="c"># Check if writable is attached (in-use) before copying</span>
-</code></pre></div>
-<p><strong>Recommendation for most environments:</strong> Writable volumes are for user-installed apps, not primary data. Rely on the App Volumes Manager DB backup (which records the assignment) and re-provision the writable volume VMDK if lost. User-installed apps can be re-installed or recaptured as AppStacks.</p>
 
 
 
@@ -9516,7 +9232,7 @@ Backup and Restore reference covering Verify the Backup, App Volumes Manager Dat
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 03:47:31 UTC"><span class="timeago" datetime="2026-12-01T03:47:31+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 03:47:31 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 10, 2026 00:30:35 UTC"><span class="timeago" datetime="2026-12-10T00:30:35+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 10, 2026 00:30:35 UTC">2026-12-10</span>
   </span>
 
     
@@ -9553,7 +9269,7 @@ Backup and Restore reference covering Verify the Backup, App Volumes Manager Dat
     
     <a href="../" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Horizon (VDI) — Operations</span>
+      <span class="kb-topnav__title">Horizon — Operations</span>
     </a>
     
 
@@ -9573,7 +9289,7 @@ Backup and Restore reference covering Verify the Backup, App Volumes Manager Dat
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../" class="kb-mobile-nav__btn" title="Previous: Horizon (VDI) — Operations">
+    <a href="../" class="kb-mobile-nav__btn" title="Previous: Horizon — Operations">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -9611,7 +9327,7 @@ Backup and Restore reference covering Verify the Backup, App Volumes Manager Dat
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../" class="md-footer__link md-footer__link--prev" aria-label="Previous: Horizon (VDI) — Operations">
+          <a href="../" class="md-footer__link md-footer__link--prev" aria-label="Previous: Horizon — Operations">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -9621,7 +9337,7 @@ Backup and Restore reference covering Verify the Backup, App Volumes Manager Dat
                 Previous
               </span>
               <div class="md-ellipsis">
-                Horizon (VDI) — Operations
+                Horizon — Operations
               </div>
             </div>
           </a>

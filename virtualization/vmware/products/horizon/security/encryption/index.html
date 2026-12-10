@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Horizon 8 encryption: Connection Server certificates, vdm friendly name, Blast and PCoIP gateways, vCenter certificates and cipher suites, from Omnissa's documentation.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>VMware Horizon — Encryption - Chris KB</title>
+        <title>Horizon — Encryption - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VMware Horizon — Encryption", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/horizon/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-02", "datePublished": "2026-05-16"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Horizon — Encryption", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/horizon/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Horizon 8 encryption: Connection Server certificates, vdm friendly name, Blast and PCoIP gateways, vCenter certificates and cipher suites, from Omnissa's documentation.", "dateModified": "2026-12-10", "datePublished": "2026-05-16"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="VMware Horizon — Encryption - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:title" content="Horizon — Encryption - Chris KB" />
+<meta property="og:description" content="Horizon 8 encryption: Connection Server certificates, vdm friendly name, Blast and PCoIP gateways, vCenter certificates and cipher suites, from Omnissa's documentation." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/horizon/security/encryption.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/horizon/security/encryption/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="VMware Horizon — Encryption - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:title" content="Horizon — Encryption - Chris KB" />
+<meta property="twitter:description" content="Horizon 8 encryption: Connection Server certificates, vdm friendly name, Blast and PCoIP gateways, vCenter certificates and cipher suites, from Omnissa's documentation." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/horizon/security/encryption.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#vmware-horizon-encryption" class="md-skip">
+        <a href="#horizon-encryption" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              VMware Horizon — Encryption
+              Horizon — Encryption
             
           </span>
         </div>
@@ -1669,7 +1669,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Horizon — Release Notes
+    Horizon — Release Notes
   
 
     
@@ -2103,7 +2103,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Horizon — Encryption
+    Horizon — Encryption
   
 
     
@@ -2121,7 +2121,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Horizon — Encryption
+    Horizon — Encryption
   
 
     
@@ -2145,6 +2145,39 @@
       Table of contents
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#before-you-begin" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Before you begin
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#connection-server-certificates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Connection Server Certificates
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cipher-suites" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cipher Suites
+      
+    </span>
+  </a>
+  
+</li>
       
         <li class="md-nav__item">
   <a href="#see-also" class="md-nav__link">
@@ -9037,54 +9070,33 @@
   
 
 
-<h1 id="vmware-horizon-encryption">VMware Horizon — Encryption<a class="headerlink" href="#vmware-horizon-encryption" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: VMware Horizon 8.x</em>
-<img alt="VMware Horizon — Encryption" src="../../../../../../assets/virtualization-vmware-horizon-security-encryption.svg" /></p>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/uag-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1">## Before you begin</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>-<span class="w"> </span>**Access:**<span class="w"> </span>vCenter<span class="w"> </span>Administrator<span class="w"> </span>role
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>-<span class="w"> </span>**Change<span class="w"> </span>management:**<span class="w"> </span>security<span class="w"> </span>changes<span class="w"> </span>require<span class="w"> </span>CAB<span class="w"> </span>approval<span class="w"> </span><span class="k">in</span><span class="w"> </span>most<span class="w"> </span>environments
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>-<span class="w"> </span>**Rollback<span class="w"> </span>plan:**<span class="w"> </span>document<span class="w"> </span>current<span class="w"> </span>state<span class="w"> </span>before<span class="w"> </span>any<span class="w"> </span>security<span class="w"> </span>control<span class="w"> </span>change
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>-<span class="w"> </span>**Testing:**<span class="w"> </span>validate<span class="w"> </span><span class="k">in</span><span class="w"> </span>a<span class="w"> </span>non-production<span class="w"> </span>environment<span class="w"> </span>first<span class="w"> </span>where<span class="w"> </span>possible
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>---
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1">## Option 1: Via UAG Admin UI (port 9443) → SSL Server Certificate → Upload</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1">## Upload PKCS12 (.pfx) or PEM (cert + key)</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1">## Option 2: Via UAG REST API</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-X<span class="w"> </span>PUT<span class="w"> </span><span class="s2">"https://uag.example.local:9443/rest/v1/config/certs/ssl"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">  </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">  </span>-F<span class="w"> </span><span class="s2">"file=@/path/to/uag.pfx"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="w">  </span>-F<span class="w"> </span><span class="s2">"password=pfxpassword"</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="l l-Scalar l-Scalar-Plain">Group Policy → Computer Configuration → Policies → VMware Blast</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">Clipboard Redirection</span><span class="p p-Indicator">:</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">Disabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">no clipboard between client and desktop</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">Client to Agent only</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">paste from client → desktop, not reverse</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">Agent to Client only</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">paste from desktop → client, not reverse</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">Enabled (bidirectional)</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">default — not recommended for sensitive data</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Group Policy → User Configuration → VMware Horizon Client Configuration → USB
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  Allow USB Redirection: Enabled
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  Exclude Device Family: Storage (block USB mass storage to prevent data exfiltration)
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>  Allow specific VID/PID: &lt;CAC reader VID:PID&gt; (allow smart card readers only)
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c">## Restrict TLS on Connection Server to 1.2 and 1.3 only</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c">## Edit locked.properties file:</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nv">$lockedProps</span> <span class="p">=</span> <span class="s2">"C:\Program Files\VMware\VMware View\Server\sslgateway\conf\locked.properties"</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="nb">Add-Content</span> <span class="nv">$lockedProps</span> <span class="s2">"</span><span class="se">`n</span><span class="s2">sslprotocols=TLSv1.2,TLSv1.3"</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="nb">Add-Content</span> <span class="nv">$lockedProps</span> <span class="s2">"enabledCipherSuites=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256"</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c">## Restart Connection Server service</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="nb">Restart-Service</span> <span class="s2">"VMware Horizon View Connection Server"</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Group Policy → Computer Configuration → VMware Horizon Agent
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>  Drive Redirection: Disabled
-</code></pre></div></p>
+<h1 id="horizon-encryption">Horizon — Encryption<a class="headerlink" href="#horizon-encryption" title="Permanent link">&para;</a></h1>
+<div class="kb-summary">
+TLS certificates and ciphers in Omnissa Horizon 8: replace each Connection Server's self-signed certificate with a CA-signed one (Friendly name vdm, with private key) on every server in the pod, use CA-signed vCenter certificates, and restrict cipher suites with Group Policy.
+
+*Applies to: Omnissa Horizon 8 (documentation as of November 2026; administration guide 2603)*
+</div>
+
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<!-- b1-hz -->
+<p>Facts come from Omnissa's <strong>Horizon 8</strong> documentation (<a href="https://docs.omnissa.com/Horizon8InstallUpgrade/Horizon8InstallationandUpgrade/">Installation and Upgrade</a>, <a href="https://docs.omnissa.com/Horizon-Administration-V2603/BackingUpHorizonConnectionServerData">Administration 2603</a> and the <a href="https://techzone.omnissa.com/resource/horizon-8-architecture">Horizon 8 architecture</a> guide). Nothing was run on a real system. Certificate changes affect client connections; plan a window.</p>
+<p><img alt="Before you begin diagram: CA-signed cert with private key, Import to Windows computer store, Friendly name vdm, Repeat on every Connection Server" src="kroki-generated-f6e5860d-4005-384c-9e12-7cd007056584.svg" /></p>
+<h2 id="connection-server-certificates">Connection Server Certificates<a class="headerlink" href="#connection-server-certificates" title="Permanent link">&para;</a></h2>
+<ul>
+<li>The installer creates a self-signed certificate. Replace it with a CA-signed certificate in production.</li>
+<li>Import it into the Windows local computer store with its private key, set the <strong>Friendly name</strong> to <code>vdm</code>, and import
+  the root and intermediate certificates if the server doesn't already trust them. Do this on every Connection Server
+  in the pod.</li>
+<li>The Blast Secure Gateway uses the Connection Server's certificate; the PCoIP Secure Gateway has its own, which can be
+  replaced.</li>
+<li>Newer versions can also import <code>.pem</code> or <code>.pfx</code> certificates through Certificate Management in Horizon Console.</li>
+<li>Use CA-signed certificates on vCenter before adding it in production.</li>
+</ul>
+<h2 id="cipher-suites">Cipher Suites<a class="headerlink" href="#cipher-suites" title="Permanent link">&para;</a></h2>
+<p>Omnissa documents setting <strong>SSL Cipher Suite Order</strong> by Group Policy (Computer Configuration &gt; Policies &gt;
+Administrative Templates &gt; Network &gt; SSL Configuration Settings) to a list of ECDHE and DHE AES suites; in FIPS mode,
+list GCM suites only.</p>
+<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../hardening/">Horizon — Hardening</a></li>
@@ -9112,7 +9124,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 12:07:52 UTC"><span class="timeago" datetime="2026-12-02T12:07:52+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 12:07:52 UTC">2026-12-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 10, 2026 00:30:35 UTC"><span class="timeago" datetime="2026-12-10T00:30:35+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 10, 2026 00:30:35 UTC">2026-12-10</span>
   </span>
 
     
