@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Why the Pure FlashArray scripts were removed, and how to check the system by hand.">
+        <meta name="description" content="FlashArray scripting: py-pure-client and REST 2.x, with a safe read-only example.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "FlashArray — Scripts", "url": "https://chrisanastasiadis.com/storage/products/pure/flasharray/operations/scripts/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Why the Pure FlashArray scripts were removed, and how to check the system by hand.", "dateModified": "2026-12-01", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "FlashArray — Scripts", "url": "https://chrisanastasiadis.com/storage/products/pure/flasharray/operations/scripts/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "FlashArray scripting: py-pure-client and REST 2.x, with a safe read-only example.", "dateModified": "2026-12-10", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="FlashArray — Scripts - Chris KB" />
-<meta property="og:description" content="Why the Pure FlashArray scripts were removed, and how to check the system by hand." />
+<meta property="og:description" content="FlashArray scripting: py-pure-client and REST 2.x, with a safe read-only example." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/pure/flasharray/operations/scripts.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/pure/flasharray/operations/scripts/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="FlashArray — Scripts - Chris KB" />
-<meta property="twitter:description" content="Why the Pure FlashArray scripts were removed, and how to check the system by hand." />
+<meta property="twitter:description" content="FlashArray scripting: py-pure-client and REST 2.x, with a safe read-only example." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/pure/flasharray/operations/scripts.png" />
 </head>
   
@@ -2019,7 +2019,7 @@
   <span class="md-ellipsis">
     
   
-    Pure FlashArray — Release Notes
+    FlashArray — Release Notes
   
 
     
@@ -2322,7 +2322,7 @@
   <span class="md-ellipsis">
     
   
-    FlashArray — Backup &amp; Restore
+    FlashArray — Backup and Restore
   
 
     
@@ -2378,7 +2378,7 @@
   <span class="md-ellipsis">
     
   
-    FlashArray — Known Issues
+    FlashArray — Common Issues
   
 
     
@@ -2406,7 +2406,7 @@
   <span class="md-ellipsis">
     
   
-    Pure Storage FlashArray — Frequently Asked Questions
+    FlashArray — FAQ
   
 
     
@@ -2462,7 +2462,7 @@
   <span class="md-ellipsis">
     
   
-    FlashArray — Install &amp; Upgrade
+    FlashArray — Install and Upgrade
   
 
     
@@ -2582,10 +2582,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#why-the-scripts-were-removed" class="md-nav__link">
+  <a href="#read-only-check" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Why the scripts were removed
+        Read-Only Check
       
     </span>
   </a>
@@ -2593,21 +2593,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#check-pure-flasharray-by-hand" class="md-nav__link">
+  <a href="#verify" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Check Pure FlashArray by hand
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#if-you-write-your-own-checks" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        If you write your own checks
+        Verify
       
     </span>
   </a>
@@ -8420,70 +8409,41 @@
 
 <h1 id="flasharray-scripts">FlashArray — Scripts<a class="headerlink" href="#flasharray-scripts" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Why the Pure FlashArray scripts were removed, and how to check the system by hand.
+Scripting FlashArray with Everpure's Python client (py-pure-client) and REST API 2.x: a read-only health script that reads the token from a prompt and treats errors and empty results as UNKNOWN.
 
-*Applies to: FlashArray Purity 6.x*
+*Applies to: Everpure (formerly Pure Storage) FlashArray, Purity//FA 6.x (documented through 6.12.4, REST API 2.59)*
 </div>
-<p><img alt="FlashArray — Scripts" src="../../../../../../assets/storage-pure-flasharray-operations-scripts.svg" /></p>
+
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<!-- b1-fa -->
+<p>Facts come from Everpure's (formerly Pure Storage) public documentation at <a href="https://support.everpuredata.com">support.everpuredata.com</a> and the official FlashArray REST API specification (<a href="https://github.com/PureStorage-OpenConnect/swagger">PureStorage-OpenConnect/swagger</a>). The full Purity//FA user guide and CLI reference need a support login, so only commands shown in public Everpure documents are used. Nothing was run on a real system.</p>
+<p><img alt="Before you begin diagram: API token (prompt), flasharray.Client, getalerts, getarraysspace, Report" src="kroki-generated-2c154504-6cff-323f-869b-f10175d61c15.svg" /></p>
 <ul>
-<li><strong>Access:</strong> sign in to Pure FlashArray with your own account. View-only access is enough for most of these checks</li>
-<li><strong>Guide:</strong> have the vendor's guide for your exact model and software version</li>
-<li><strong>List:</strong> know every part, connection and replica you expect to see</li>
-<li><strong>Stop if:</strong> anything is blank, missing, out of date or unclear. Don't start or sign off a change</li>
+<li>Install the client: <code>pip3 install py-pure-client</code>. Use a readonly user's API token.</li>
+<li>Never store the token in the script; this example reads it from a prompt.</li>
 </ul>
-<hr />
-<h2 id="why-the-scripts-were-removed">Why the scripts were removed<a class="headerlink" href="#why-the-scripts-were-removed" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">All 10 scripts were removed. Don't use saved or scheduled copies</p>
-<p><strong>At least one could say everything was fine when it had no useful data.</strong> Check the system by hand today. Set up alerts another way and test that they arrive, <strong>then</strong> turn off the old copies. Check by hand until then. Recheck any change that one of these scripts helped approve or sign off.</p>
-</div>
-<p>We tested three of the 10 scripts with <strong>fake</strong> commands that couldn't connect to any system. They all gave the right answer for healthy and faulty test data, but could also give a false pass. The other 7 weren't tested, so they were removed too. These tests used sample data, not a real system.</p>
-<table>
-<thead>
-<tr>
-<th>Script</th>
-<th>False result</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Pre-change check</td>
-<td><strong>"Safe to proceed"</strong> when the first check worked but later results were blank</td>
-</tr>
-<tr>
-<td>Post-change check</td>
-<td><strong>"Change completed successfully"</strong> when the first check worked but later results were blank or only had header rows</td>
-</tr>
-<tr>
-<td>Daily check</td>
-<td><strong>"All drives healthy"</strong> and no failure code, in the same cases as the post-change check</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Why this happened:</strong> the scripts only looked for signs of a problem. If they got no useful data, they found no problems and passed. All three failed when later checks returned an error message, but only because it contained the word <strong>"error"</strong>. A different message might pass. If a later command failed, they stopped without a final answer.</p>
-<h2 id="check-pure-flasharray-by-hand">Check Pure FlashArray by hand<a class="headerlink" href="#check-pure-flasharray-by-hand" title="Permanent link">&para;</a></h2>
-<p><img alt="Check Pure FlashArray by hand diagram: Treat it as UNKNOWN Don&#x27;t start or sign off a change, Are there any faults or warnings, or is anything missing?" src="kroki-generated-89187470-9ac2-3d9c-a633-04c9facb4f80.svg" /></p>
-<p><em>This is a general safety rule, not a vendor procedure.</em></p>
-<ol>
-<li>Use the system's own management tools. Make sure you're on the <strong>right system</strong> and the data is <strong>up to date</strong>.</li>
-<li><strong>Controllers and hardware:</strong> every expected part is listed and healthy.</li>
-<li><strong>Drives and space:</strong> every drive is healthy, and storage space is shown.</li>
-<li><strong>Alerts:</strong> every open alert has been read, not just the critical ones.</li>
-<li><strong>Replication and pods:</strong> every expected connection, pod and replica is listed and up to date.</li>
-<li><strong>Hosts:</strong> ask the server team to check that every expected path works.</li>
-<li><strong>If anything is missing, out of date, faulty or unclear, stop.</strong> Don't restart, reset, remove or delete anything to clear a problem. Contact the vendor's support team.</li>
-</ol>
-<p><strong>If a change is already running,</strong> don't stop it suddenly. Check the system directly, and contact the vendor's support team if you aren't sure.</p>
-<h2 id="if-you-write-your-own-checks">If you write your own checks<a class="headerlink" href="#if-you-write-your-own-checks" title="Permanent link">&para;</a></h2>
+<h2 id="read-only-check">Read-Only Check<a class="headerlink" href="#read-only-check" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>python3<span class="w"> </span>-<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="s">import getpass</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="s">from pypureclient import flasharray</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="s">c = flasharray.Client(target='fa01.example.local', api_token=getpass.getpass('API token: '))</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="s">alerts = c.get_alerts(filter="state='open'")</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="s">space = c.get_arrays_space()</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="s">if alerts.status_code != 200 or space.status_code != 200:</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="s">    raise SystemExit('UNKNOWN: API call failed')</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="s">for a in alerts.items:</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="s">    print(a.severity, a.component_name, a.summary)</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="s">for s in space.items:</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="s">    print('capacity', s.capacity, 'data reduction', s.space.data_reduction)</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="s">EOF</span>
+</code></pre></div>
+<div class="highlight"><span class="filename">What to look for</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>One line per open alert (severity, component, summary), then capacity and data reduction.
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>UNKNOWN means the call failed; no alert lines means no open alerts.
+</code></pre></div>
+<p>The client methods used here (<code>get_alerts</code>, <code>get_arrays_space</code>) are in py-pure-client's FA 2.59 client.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Return <strong>UNKNOWN</strong> and an error code for failed commands, timeouts, error messages, and blank, incomplete or unexpected results. A table with only header rows isn't a pass.</li>
-<li>Check that you got <strong>every expected item</strong>. Only accept healthy values listed in the vendor's guide for your version.</li>
-<li><strong>Don't treat "no faults found" as a pass.</strong> The check must also prove that it got complete, up-to-date data.</li>
-<li>Don't hide errors, for example with <code>2&gt;/dev/null</code> or <code>|| true</code>. Save each command's result before doing anything else.</li>
-<li>Never put passwords or access tokens in scripts or commands, or turn off certificate or SSH host key checks.</li>
-<li>Don't write, change or delete anything during a check.</li>
-<li>Test healthy, faulty, failed, blank, header-only and error results. Then test it safely on a real system. <strong>A script can't approve a change. Someone must check the results.</strong></li>
+<li>The script prints UNKNOWN when the array is unreachable</li>
 </ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -8514,7 +8474,7 @@ Why the Pure FlashArray scripts were removed, and how to check the system by han
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 08:47:35 UTC"><span class="timeago" datetime="2026-12-01T08:47:35+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 08:47:35 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 10, 2026 05:10:16 UTC"><span class="timeago" datetime="2026-12-10T05:10:16+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 10, 2026 05:10:16 UTC">2026-12-10</span>
   </span>
 
     

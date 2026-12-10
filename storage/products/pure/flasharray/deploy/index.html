@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="FlashArray deployment: what Everpure installs, and the first configuration tasks with verified commands, from Everpure's public documentation.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Index - Chris KB</title>
+        <title>FlashArray — Deploy - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Index", "url": "https://chrisanastasiadis.com/storage/products/pure/flasharray/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-11-30", "datePublished": "2026-06-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "FlashArray — Deploy", "url": "https://chrisanastasiadis.com/storage/products/pure/flasharray/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "FlashArray deployment: what Everpure installs, and the first configuration tasks with verified commands, from Everpure's public documentation.", "dateModified": "2026-12-10", "datePublished": "2026-06-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Index - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:title" content="FlashArray — Deploy - Chris KB" />
+<meta property="og:description" content="FlashArray deployment: what Everpure installs, and the first configuration tasks with verified commands, from Everpure's public documentation." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/pure/flasharray/deploy/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/pure/flasharray/deploy/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Index - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:title" content="FlashArray — Deploy - Chris KB" />
+<meta property="twitter:description" content="FlashArray deployment: what Everpure installs, and the first configuration tasks with verified commands, from Everpure's public documentation." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/pure/flasharray/deploy/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#before-you-begin" class="md-skip">
+        <a href="#flasharray-deploy" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Index
+              FlashArray — Deploy
             
           </span>
         </div>
@@ -2019,7 +2019,7 @@
   <span class="md-ellipsis">
     
   
-    Pure FlashArray — Release Notes
+    FlashArray — Release Notes
   
 
     
@@ -8044,7 +8044,7 @@
     
     <a href="../architecture/ports/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Pure FlashArray — Ports and Network Requirements</span>
+      <span class="kb-topnav__title">FlashArray — Ports</span>
     </a>
     
 
@@ -8055,7 +8055,7 @@
 
     
     <a href="../learning-path/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">Pure Storage FlashArray — Learning Path</span>
+      <span class="kb-topnav__title">FlashArray — Learning Path</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8087,412 +8087,36 @@
   
 
 
-<p><img alt="Index diagram: Plan, Prerequisites, Run Purity Initial Setup, Configure Management Network, Configure Host Connectivity (FC or iSCSI), Create First Volume" src="kroki-generated-f266b180-69cb-3f84-adb9-1338dc709758.svg" /></p>
+<h1 id="flasharray-deploy">FlashArray — Deploy<a class="headerlink" href="#flasharray-deploy" title="Permanent link">&para;</a></h1>
+<div class="kb-summary">
+FlashArray deployment, as far as public documents go: Everpure or a partner installs the array; you then configure DNS, NTP, directory services, hosts, volumes, protection groups and Pure1 connectivity with the GUI, CLI or REST API.
+
+*Applies to: Everpure (formerly Pure Storage) FlashArray, Purity//FA 6.x (documented through 6.12.4, REST API 2.59)*
+</div>
+
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<!-- b1-fa -->
+<p>Facts come from Everpure's (formerly Pure Storage) public documentation at <a href="https://support.everpuredata.com">support.everpuredata.com</a> and the official FlashArray REST API specification (<a href="https://github.com/PureStorage-OpenConnect/swagger">PureStorage-OpenConnect/swagger</a>). The full Purity//FA user guide and CLI reference need a support login, so only commands shown in public Everpure documents are used. Nothing was run on a real system.</p>
+<p><img alt="Before you begin diagram: Install by Everpure or partner, DNS, NTP, directory, Hosts, volumes, Protection groups" src="kroki-generated-ff192322-6445-38c9-8c1e-6e03cf6467ff.svg" /></p>
 <ul>
-<li><strong>Access:</strong> admin credentials for the target system and any upstream dependencies (DNS, NTP, vCenter, directory services)</li>
-<li><strong>Timing:</strong> safe to run during a scheduled maintenance window; allow 1-2 hours for initial deployment</li>
-<li><strong>Dependencies:</strong> network connectivity verified; DNS resolvable; NTP configured; any licence keys available</li>
-<li><strong>Logging:</strong> record every IP address, hostname, and credential set assigned during this deployment</li>
+<li>Physical installation and first-time setup are done by Everpure or a certified partner.</li>
+<li>Have the network design ready: management, iSCSI or FC, replication and (for File Services) file VIFs.</li>
 </ul>
-<hr />
-<h1 id="flasharray-initial-deployment">FlashArray — Initial Deployment<a class="headerlink" href="#flasharray-initial-deployment" title="Permanent link">&para;</a></h1>
-<p>This guide covers deploying a Pure Storage FlashArray (//X, //C, or //XL series) from physical installation through validated host connectivity. All steps apply to Purity//FA 6.x.</p>
-<hr />
-<h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
-<p><strong>Hardware:</strong></p>
-<ul>
-<li>FlashArray chassis with controller modules installed (dual controllers for HA)</li>
-<li>DirectFlash modules (NVMe flash) populated — Pure ships arrays at the ordered capacity</li>
-<li>25GbE or 100GbE switches for iSCSI or NVMe-oF connectivity (or FC switches for Fibre Channel)</li>
-<li>OOB management network switch with DHCP for initial discovery, or pre-configured static IP</li>
-</ul>
-<p><strong>Network planning:</strong></p>
-<table>
-<thead>
-<tr>
-<th>Component</th>
-<th>IP / Port</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Management VIP</td>
-<td>10.0.0.50</td>
-</tr>
-<tr>
-<td>CT0 management</td>
-<td>10.0.0.51</td>
-</tr>
-<tr>
-<td>CT1 management</td>
-<td>10.0.0.52</td>
-</tr>
-<tr>
-<td>iSCSI data VIF (CT0)</td>
-<td>10.0.10.10</td>
-</tr>
-<tr>
-<td>iSCSI data VIF (CT1)</td>
-<td>10.0.10.11</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Software:</strong></p>
-<ul>
-<li>Purity//FA 6.x (pre-installed at factory — verify the version post-setup)</li>
-<li>Pure Storage Host Utilities installed on each host (Linux, Windows, VMware ESXi)</li>
-<li>Pure1 account for monitoring (register at <code>pure1.purestorage.com</code>)</li>
-<li>NTP server accessible from the management network</li>
-</ul>
-<hr />
-<h2 id="run-purity-initial-setup">Run Purity Initial Setup<a class="headerlink" href="#run-purity-initial-setup" title="Permanent link">&para;</a></h2>
-<p><strong>Locate the array on the network:</strong></p>
-<ol>
-<li>After racking and powering on, the array management interface acquires an IP via DHCP on the management switch. Check your DHCP server for the lease, or connect directly via serial console (9600/8N1) to read the assigned IP from the console output.</li>
-<li>Browse to <code>https://&lt;dhcp_assigned_ip&gt;</code> and log in using the credentials in the Quick Start Guide shipped with the array.</li>
-</ol>
-<p><strong>Run the initial setup wizard:</strong></p>
-<ol>
-<li>Accept the EULA.</li>
-<li>The <strong>Initial Setup Wizard</strong> presents the following screens in order:</li>
-<li><strong>Array name:</strong> Set a short DNS-compatible name (e.g., <code>fa-prod-01</code>).</li>
-<li><strong>Management network:</strong> Enter the management VIP, CT0 management IP, CT1 management IP, subnet mask, and gateway.</li>
-<li><strong>DNS:</strong> Enter primary and secondary DNS server IPs.</li>
-<li><strong>NTP:</strong> Enter the NTP server address. Accurate time is critical for replication consistency.</li>
-<li><strong>SMTP / Alert email:</strong> Enter a relay server and destination email for alerts.</li>
-<li><strong>Admin password:</strong> Set a strong password. Pure recommends integrating with LDAP or SAML after initial setup.</li>
-<li>Click <strong>Finish</strong>. Purity applies the configuration and reconnects at the new management VIP.</li>
-</ol>
-<p><strong>Verify Purity version and array health:</strong></p>
-<ol>
-<li>Log in at <code>https://&lt;management_vip&gt;</code>.</li>
-<li>Navigate to <strong>Storage &gt; Array</strong>. All hardware components should show green.</li>
-<li>Note the Purity version from <strong>System &gt; Software</strong>. If the version is not current, check Pure1 for available upgrades.</li>
-</ol>
-<hr />
-<h2 id="configure-management-network">Configure Management Network<a class="headerlink" href="#configure-management-network" title="Permanent link">&para;</a></h2>
-<p>After the wizard, fine-tune the management network configuration.</p>
-<ol>
-<li>Navigate to <strong>System &gt; Network</strong>.</li>
-<li>Verify that CT0 and CT1 management IPs and the management VIP are correct.</li>
-<li>Confirm the DNS configuration resolves correctly:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Via Purity CLI (SSH to management VIP as pureuser)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>puredns<span class="w"> </span>resolve<span class="w"> </span>--hostname<span class="w"> </span>your.ntp.server
+<h2 id="first-configuration">First Configuration<a class="headerlink" href="#first-configuration" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>purearray<span class="w"> </span>setattr<span class="w"> </span>--ntpserver<span class="w"> </span>ntp1.example.local,ntp2.example.local
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>puredns<span class="w"> </span>setattr<span class="w"> </span>--nameservers<span class="w"> </span><span class="m">10</span>.0.0.10,10.0.0.11
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>purehost<span class="w"> </span>create<span class="w"> </span>--iqnlist<span class="w"> </span>iqn.1998-01.com.vmware:esx01<span class="w"> </span>esx01
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>purevol<span class="w"> </span>create<span class="w"> </span>--size<span class="w"> </span>2T<span class="w"> </span>vol01
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>purehost<span class="w"> </span>connect<span class="w"> </span>--vol<span class="w"> </span>vol01<span class="w"> </span>esx01
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>your.ntp.server: 203.0.113.42
+<div class="highlight"><span class="filename">What to look for</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Each command lists the object it created or changed. Check with purearray list, puredns list,
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>purehost list and purevol list. An error message means nothing was changed.
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: DNS resolution failed for your.ntp.server</code></td>
-<td>Verify the hostname is correct and that the FlashArray's DNS servers are configured with <code>puredns list</code> and update if needed using <code>puredns set --servers &lt;ip1&gt; &lt;ip2&gt;</code>.</td>
-</tr>
-<tr>
-<td><code>Error: Connection refused</code></td>
-<td>Ensure you are SSH'd into the FlashArray management VIP as the pureuser account and have network connectivity to the management interface.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<ol>
-<li>Set the time zone:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>puretime<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--timezone<span class="w"> </span>Europe/London
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>puretime<span class="w"> </span>list
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Verify NTP sync status is "Synced"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Timezone set to Europe/London
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>Timezone: Europe/London
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>NTP Servers: 169.254.169.123, 169.254.169.124
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>NTP Sync Status: Synced
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>Last NTP Sync: 2024-01-15T14:32:18Z
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>Current Time: 2024-01-15 14:32:45 GMT
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>puretime: command not found</code></td>
-<td>Ensure you are logged into the Pure FlashArray management interface or SSH session with appropriate CLI access.</td>
-</tr>
-<tr>
-<td><code>NTP Sync Status: Unsynced</code></td>
-<td>Verify NTP servers are reachable and correctly configured; check network connectivity to the configured NTP server IPs.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<ol>
-<li>Configure the management interface for a dedicated management VLAN if required:</li>
-</ol>
-<p>Navigate to <strong>System &gt; Network &gt; Management Interfaces</strong> and set the VLAN tag on the management ports.</p>
-<hr />
-<h2 id="configure-host-connectivity-fc-or-iscsi">Configure Host Connectivity (FC or iSCSI)<a class="headerlink" href="#configure-host-connectivity-fc-or-iscsi" title="Permanent link">&para;</a></h2>
-<p><strong>FC Connectivity:</strong></p>
-<ol>
-<li>Navigate to <strong>Storage &gt; Ports</strong>. FC target port WWPNs are listed per controller.</li>
-<li>Record the WWPNs for CT0 and CT1 — you will use these for SAN zoning.</li>
-<li>Create zones on your FC switches:</li>
-<li>One zone per host HBA port, including that HBA's WWN and the FlashArray FC target ports it should reach.</li>
-<li>Best practice: zone each host HBA to both CT0 and CT1 FC ports for HA.</li>
-<li>After zoning, log in to the Purity UI. Navigate to <strong>Storage &gt; Hosts</strong> and click <strong>Create Host</strong>.</li>
-<li>The host's WWPNs should appear automatically after zoning is established. Select them and click <strong>Create</strong>.</li>
-</ol>
-<p><strong>iSCSI Connectivity:</strong></p>
-<ol>
-<li>Navigate to <strong>System &gt; Network &gt; Data Interfaces (iSCSI)</strong>.</li>
-<li>Configure iSCSI VIFs on both controllers:</li>
-<li>Click <strong>Edit</strong> on each interface and assign the IP address, subnet mask, and MTU (9000 recommended).</li>
-<li>Ensure both CT0 and CT1 iSCSI interfaces are on the same iSCSI VLAN as the hosts.</li>
-<li>On the host (Linux example):</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Install and enable iSCSI initiator</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>yum<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>iscsi-initiator-utils
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>iscsid
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Discover the FlashArray iSCSI targets</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>iscsiadm<span class="w"> </span>-m<span class="w"> </span>discovery<span class="w"> </span>-t<span class="w"> </span>st<span class="w"> </span>-p<span class="w"> </span><span class="m">10</span>.0.10.10
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># Log in to all targets</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>iscsiadm<span class="w"> </span>-m<span class="w"> </span>node<span class="w"> </span>-L<span class="w"> </span>all
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c1"># Install Pure Host Package for optimal multipath settings</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="c1"># (Download from support.purestorage.com)</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>rpm<span class="w"> </span>-ivh<span class="w"> </span>pure-storage-host-utilities-&lt;version&gt;.x86_64.rpm
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Loaded plugins: fastestmirror
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>Loading mirror speeds from cached hostinfo
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>Resolving Dependencies
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>--&gt; Running transaction check
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>---&gt; Package iscsi-initiator-utils.x86_64 0:6.2.0.877-21.el7 will be installed
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>--&gt; Processing Dependency: iscsi-initiator-utils-iscsiuio for package: iscsi-initiator-utils-6.2.0.877-21.el7.x86_64
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>--&gt; Finished Dependency Resolution
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>Installed:
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>  iscsi-initiator-utils.x86_64 0:6.2.0.877-21.el7
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>Created symlink from /etc/systemd/system/multi-user.target.wants/iscsid.service to /usr/lib/systemd/system/iscsid.service.
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>10.0.10.10:3260,1 iqn.2010-06.com.purestorage:flasharray.1234567890abcdef.1
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>10.0.10.10:3260,2 iqn.2010-06.com.purestorage:flasharray.1234567890abcdef.2
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>Logging in to [iface: default, target: iqn.2010-06.com.purestorage:flasharray.1234567890abcdef.1, portal: 10.0.10.10,3260] (multiple)
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>Login to [iface: default, target: iqn.2010-06.com.purestorage:flasharray.1234567890abcdef.1, portal: 10.0.10.10,3260] successful.
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>Login to [iface: default, target: iqn.2010-06.com.purestorage:flasharray.1234567890abcdef.2, portal: 10.0.10.10,3260] successful.
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>Preparing...                          ################################# [100%]
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>Updating / installing...
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>   1:pure-storage-host-utilities-6.1.0-1 ################################# [100%]
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>iscsiadm: No records found</code></td>
-<td>Verify the FlashArray iSCSI portal IP (10.0.10.10) is reachable and iSCSI service is enabled on the array using <code>ping 10.0.10.10</code> and checking array network settings.</td>
-</tr>
-<tr>
-<td><code>rpm: error reading package header</code></td>
-<td>Download the correct Pure Host Package RPM file from support.purestorage.com matching your OS version and verify the file is not corrupted with <code>file pure-storage-host-utilities-*.x86_64.rpm</code>.</td>
-</tr>
-<tr>
-<td><code>iscsid.service is not running</code></td>
-<td>Start the iSCSI daemon explicitly with <code>systemctl start iscsid</code> before attempting discovery or login.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<ol>
-<li>Register the host in Purity by entering its IQN manually:</li>
-</ol>
-<p>Navigate to <strong>Storage &gt; Hosts &gt; Create Host</strong>. Enter the host name and IQN.</p>
-<hr />
-<h2 id="create-first-volume">Create First Volume<a class="headerlink" href="#create-first-volume" title="Permanent link">&para;</a></h2>
-<ol>
-<li>Navigate to <strong>Storage &gt; Volumes &gt; Create Volume</strong>.</li>
-<li>Enter:</li>
-<li>Volume name (e.g., <code>vol_sql01_data</code>)</li>
-<li>Size (e.g., <code>500G</code>) — volumes are thin-provisioned; actual capacity is consumed as data is written</li>
-<li>Protection group (optional — assign to an existing protection group for automated snapshots)</li>
-<li>Click <strong>Create</strong>.</li>
-</ol>
-<p><strong>Connect the volume to a host:</strong></p>
-<ol>
-<li>Select the volume, click <strong>Connect</strong>.</li>
-<li>Select the host created above (e.g., <code>linux_host01</code>).</li>
-<li>LUN assignment is automatic unless specified.</li>
-<li>Click <strong>Connect Volume</strong>.</li>
-</ol>
-<p><strong>Verify on the host:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>rescan-scsi-bus.sh
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>multipath<span class="w"> </span>-ll
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># The Pure FlashArray volume should appear with model "PURE"</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Expect 4 paths for single-fabric iSCSI (2 per controller) or 4-8 for FC</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Scanning for SCSI devices...
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>Scanning host 0 for SCSI devices
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>Scanning host 1 for SCSI devices
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>Scanning host 2 for SCSI devices
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>Scanning host 3 for SCSI devices
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>New device(s) found
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>mpatha (360a98000534d38754d6f6f2d4c000000) dm-0 PURE,FlashArray//m
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>size=1.0T features='1 queue_if_no_path' hwhandler='1 alua' wp=rw
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>|-+- policy='service-time 0' prio=50 status=active
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>| |-+- 2:0:0:0 sdb 65:0   active ready running
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>| `-+- 3:0:0:0 sdc 65:16  active ready running
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>`-+- policy='service-time 0' prio=10 status=enabled
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>  |-+- 4:0:0:0 sdd 65:32  active ready running
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>  `-+- 5:0:0:0 sde 65:48  active ready running
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>No such file or directory</code></td>
-<td>Ensure the <code>sg3_utils</code> package is installed with <code>apt-get install sg3-utils</code> or <code>yum install sg3_utils</code>.</td>
-</tr>
-<tr>
-<td><code>multipathd is not running</code></td>
-<td>Start the multipath daemon with <code>systemctl start multipathd &amp;&amp; systemctl enable multipathd</code>.</td>
-</tr>
-<tr>
-<td><code>No multipath output or device shows "faulty" status</code></td>
-<td>Verify iSCSI/FC connectivity with <code>iscsiadm -m session</code> or <code>fcinfo fcportlogin</code>, and confirm Pure array target configuration.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="set-up-protection-group">Set Up Protection Group<a class="headerlink" href="#set-up-protection-group" title="Permanent link">&para;</a></h2>
-<p>Protection groups enable consistent snapshot schedules and replication across volumes.</p>
-<ol>
-<li>Navigate to <strong>Storage &gt; Protection Groups &gt; Create Protection Group</strong>.</li>
-<li>Name the group (e.g., <code>pg_sql_prod</code>).</li>
-<li>Add volumes: click <strong>Add Volumes</strong> and select the SQL data and log volumes.</li>
-<li>Add a snapshot schedule:</li>
-<li>Click <strong>Edit Schedule</strong></li>
-<li>Frequency: every 1 hour</li>
-<li>Retention: 24 snapshots (24-hour local retention)</li>
-<li>Replicate to: select the target array (if replication is configured)</li>
-<li>Replication retention: keep replicated snapshots for 7 days</li>
-<li>Click <strong>Apply</strong>.</li>
-</ol>
-<p><strong>Test an on-demand snapshot:</strong></p>
-<ol>
-<li>Select the protection group, click <strong>Take Snapshot</strong>.</li>
-<li>Navigate to <strong>Storage &gt; Snapshots</strong> and confirm the snapshot appears.</li>
-</ol>
-<hr />
-<h2 id="register-with-pure1">Register with Pure1<a class="headerlink" href="#register-with-pure1" title="Permanent link">&para;</a></h2>
-<ol>
-<li>Navigate to <strong>System &gt; Support</strong> and enable <strong>Phone Home</strong>.</li>
-<li>Confirm outbound HTTPS access from the management network to <code>support.purestorage.com</code> on TCP 443.</li>
-<li>Log in to <code>https://pure1.purestorage.com</code> with your Pure Storage portal account.</li>
-<li>The array appears automatically after Phone Home is enabled (within 30 minutes).</li>
-<li>In Pure1:</li>
-<li>Navigate to <strong>Alerts</strong> and configure email notification recipients.</li>
-<li>Review the <strong>Capacity</strong> forecast graph to confirm usable space projections.</li>
-<li>Register any open support cases for tracked issues.</li>
-</ol>
-<hr />
-<h2 id="validate">Validate<a class="headerlink" href="#validate" title="Permanent link">&para;</a></h2>
-<ol>
-<li>From the Purity UI, navigate to <strong>Storage &gt; Array</strong> and confirm all controllers, shelves, and drives show green.</li>
-<li>Confirm the volume has correct path count from the host:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>multipath<span class="w"> </span>-ll
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="c1"># Each path should show status "active ready"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>mpatha (36001405abcd1234ef567890abcd1234) dm-0 PURE,FlashArray
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>size=1.0T features='0' hwhandler='1 alua' wp=rw
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>|-+- policy='service-time 0' prio=50 status=active ready
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>| `- 2:0:0:0 sda 8:0  active ready
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>`-+- policy='service-time 0' prio=10 status=enabled ready
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>  `- 3:0:0:0 sdb 8:16 active ready
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>mpathb (36001405zyxw9876qr543210zyxw9876) dm-1 PURE,FlashArray
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>size=2.0T features='0' hwhandler='1 alua' wp=rw
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>|-+- policy='service-time 0' prio=50 status=active ready
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>| `- 4:0:0:0 sdc 8:32 active ready
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>`-+- policy='service-time 0' prio=10 status=enabled ready
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>  `- 5:0:0:0 sdd 8:48 active ready
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>mpatha: sda: checker msg is "open error"</code></td>
-<td>Verify iSCSI/FC connectivity to the array and ensure the initiator can reach the target portal or fabric.</td>
-</tr>
-<tr>
-<td><code>mpatha: sda: path checker timed out</code></td>
-<td>Check network latency and array responsiveness; restart multipathd with <code>systemctl restart multipathd</code> if paths remain stuck.</td>
-</tr>
-<tr>
-<td><code>mpatha (dm-0) status: faulty</code></td>
-<td><strong>Don't remove the map or rebuild it.</strong> It may be in use. Match the disk's WWN, check every path and save the logs. Contact Pure Support.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<ol>
-<li>
-<p>Check the disk without writing to it:</p>
-<div class="admonition danger">
-<p class="admonition-title">Don't write to a disk to test it</p>
-<p><code>dd</code> can overwrite live data, including the partition table and file system. Don't
-use the old write test.</p>
-</div>
-<p>Match the disk's <strong>WWN and size</strong> with the array. Check that <strong>every expected path</strong>
-works, then check the host and array logs. Only test performance on an approved test
-volume <strong>with no data you need</strong>. If the old test was run, <strong>stop using that disk</strong>,
-don't repair or format it, and contact its owner and Support.</p>
-</li>
-<li>
-<p>Check no errors in <code>/var/log/messages</code> or the multipath log.</p>
-</li>
-<li>Verify the protection group snapshot schedule is running: navigate to <strong>Storage &gt; Snapshots</strong> and confirm hourly snapshots are being created.</li>
-<li>In Pure1, confirm the array shows as <strong>Connected</strong> and no critical alerts are active.</li>
-</ol>
-<hr />
+<p>Next: <a href="../security/authentication/">directory services</a>, <a href="../operations/backup-restore/">protection groups</a>
+and Pure1 connectivity.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Cluster health:</strong> all nodes show online in the management UI</li>
-<li><strong>Volume access:</strong> mount a test LUN/NFS export from a host and confirm read/write</li>
-<li><strong>Replication:</strong> confirm replication partner shows last-sync within RPO window</li>
+<li><code>purehost list</code> shows the host with its initiators, and the host sees the volume</li>
 </ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -8523,7 +8147,7 @@ don't repair or format it, and contact its owner and Support.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 12:34:59 UTC"><span class="timeago" datetime="2026-11-30T12:34:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 12:34:59 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 10, 2026 05:10:16 UTC"><span class="timeago" datetime="2026-12-10T05:10:16+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 10, 2026 05:10:16 UTC">2026-12-10</span>
   </span>
 
     
@@ -8560,7 +8184,7 @@ don't repair or format it, and contact its owner and Support.</p>
     
     <a href="../architecture/ports/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Pure FlashArray — Ports and Network Requirements</span>
+      <span class="kb-topnav__title">FlashArray — Ports</span>
     </a>
     
 
@@ -8571,7 +8195,7 @@ don't repair or format it, and contact its owner and Support.</p>
 
     
     <a href="../learning-path/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">Pure Storage FlashArray — Learning Path</span>
+      <span class="kb-topnav__title">FlashArray — Learning Path</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8580,7 +8204,7 @@ don't repair or format it, and contact its owner and Support.</p>
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../architecture/ports/" class="kb-mobile-nav__btn" title="Previous: Pure FlashArray — Ports and Network Requirements">
+    <a href="../architecture/ports/" class="kb-mobile-nav__btn" title="Previous: FlashArray — Ports">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8590,7 +8214,7 @@ don't repair or format it, and contact its owner and Support.</p>
     </a>
 
     
-    <a href="../learning-path/" class="kb-mobile-nav__btn" title="Next: Pure Storage FlashArray — Learning Path">
+    <a href="../learning-path/" class="kb-mobile-nav__btn" title="Next: FlashArray — Learning Path">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8618,7 +8242,7 @@ don't repair or format it, and contact its owner and Support.</p>
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../architecture/ports/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Pure FlashArray — Ports and Network Requirements">
+          <a href="../architecture/ports/" class="md-footer__link md-footer__link--prev" aria-label="Previous: FlashArray — Ports">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8628,20 +8252,20 @@ don't repair or format it, and contact its owner and Support.</p>
                 Previous
               </span>
               <div class="md-ellipsis">
-                Pure FlashArray — Ports and Network Requirements
+                FlashArray — Ports
               </div>
             </div>
           </a>
         
         
           
-          <a href="../learning-path/" class="md-footer__link md-footer__link--next" aria-label="Next: Pure Storage FlashArray — Learning Path">
+          <a href="../learning-path/" class="md-footer__link md-footer__link--next" aria-label="Next: FlashArray — Learning Path">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Pure Storage FlashArray — Learning Path
+                FlashArray — Learning Path
               </div>
             </div>
             <div class="md-footer__button md-icon">

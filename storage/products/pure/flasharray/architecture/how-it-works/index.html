@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Internal architecture and data-path reference: controller pair, NVRAM write path, Purity data reduction pipeline, read/write paths, Protection Groups...">
+        <meta name="description" content="FlashArray architecture: controllers, volumes and hosts, data reduction, encryption, snapshots, pods and Pure1, from Everpure's public documentation.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Pure FlashArray — How It Works - Chris KB</title>
+        <title>FlashArray — How It Works - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Pure FlashArray — How It Works", "url": "https://chrisanastasiadis.com/storage/products/pure/flasharray/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Internal architecture and data-path reference: controller pair, NVRAM write path, Purity data reduction pipeline, read/write paths, Protection Groups...", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "FlashArray — How It Works", "url": "https://chrisanastasiadis.com/storage/products/pure/flasharray/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "FlashArray architecture: controllers, volumes and hosts, data reduction, encryption, snapshots, pods and Pure1, from Everpure's public documentation.", "dateModified": "2026-12-10", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Pure FlashArray — How It Works - Chris KB" />
-<meta property="og:description" content="Internal architecture and data-path reference: controller pair, NVRAM write path, Purity data reduction pipeline, read/write paths, Protection Groups..." />
+<meta property="og:title" content="FlashArray — How It Works - Chris KB" />
+<meta property="og:description" content="FlashArray architecture: controllers, volumes and hosts, data reduction, encryption, snapshots, pods and Pure1, from Everpure's public documentation." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/pure/flasharray/architecture/how-it-works.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/pure/flasharray/architecture/how-it-works/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Pure FlashArray — How It Works - Chris KB" />
-<meta property="twitter:description" content="Internal architecture and data-path reference: controller pair, NVRAM write path, Purity data reduction pipeline, read/write paths, Protection Groups..." />
+<meta property="twitter:title" content="FlashArray — How It Works - Chris KB" />
+<meta property="twitter:description" content="FlashArray architecture: controllers, volumes and hosts, data reduction, encryption, snapshots, pods and Pure1, from Everpure's public documentation." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/pure/flasharray/architecture/how-it-works.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#pure-flasharray-how-it-works" class="md-skip">
+        <a href="#flasharray-how-it-works" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Pure FlashArray — How It Works
+              FlashArray — How It Works
             
           </span>
         </div>
@@ -2019,7 +2019,7 @@
   <span class="md-ellipsis">
     
   
-    Pure FlashArray — Release Notes
+    FlashArray — Release Notes
   
 
     
@@ -2163,7 +2163,7 @@
   <span class="md-ellipsis">
     
   
-    Pure FlashArray — How It Works
+    FlashArray — How It Works
   
 
     
@@ -2181,7 +2181,7 @@
   <span class="md-ellipsis">
     
   
-    Pure FlashArray — How It Works
+    FlashArray — How It Works
   
 
     
@@ -2207,10 +2207,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#architecture-overview" class="md-nav__link">
+  <a href="#overview" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Architecture Overview
+        Overview
       
     </span>
   </a>
@@ -2218,10 +2218,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#controller-architecture" class="md-nav__link">
+  <a href="#building-blocks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Controller Architecture
+        Building Blocks
       
     </span>
   </a>
@@ -2229,10 +2229,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#purity-operating-environment" class="md-nav__link">
+  <a href="#data-path" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Purity Operating Environment
+        Data Path
       
     </span>
   </a>
@@ -2240,98 +2240,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#data-reduction-pipeline" class="md-nav__link">
+  <a href="#verify" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Data Reduction Pipeline
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#read-path" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Read Path
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#write-path" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Write Path
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#mermaid-diagram-io-architecture" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Mermaid Diagram: I/O Architecture
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#protection-groups-and-snapshots" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Protection Groups and Snapshots
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#activedr-and-activecluster" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        ActiveDR and ActiveCluster
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#host-connectivity" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Host Connectivity
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#directflash-io-path-write-journey-with-inline-data-reduction" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        DirectFlash I/O Path — Write Journey with Inline Data Reduction
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#key-terms-glossary" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Key Terms Glossary
+        Verify
       
     </span>
   </a>
@@ -2400,7 +2312,7 @@
   <span class="md-ellipsis">
     
   
-    Pure FlashArray — Ports and Network Requirements
+    FlashArray — Ports
   
 
     
@@ -8394,365 +8306,63 @@
   
 
 
-<h1 id="pure-flasharray-how-it-works">Pure FlashArray — How It Works<a class="headerlink" href="#pure-flasharray-how-it-works" title="Permanent link">&para;</a></h1>
+<h1 id="flasharray-how-it-works">FlashArray — How It Works<a class="headerlink" href="#flasharray-how-it-works" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Internal architecture and data-path reference: controller pair, NVRAM write path, Purity data reduction pipeline, read/write paths, Protection Groups, ActiveDR, ActiveCluster, and host connectivity.
+How a FlashArray serves data: two controllers running Purity//FA present volumes to hosts over FC, iSCSI or NVMe; data is reduced and encrypted at rest; protection groups take snapshots and replicate; pods add ActiveCluster and ActiveDR replication; Pure1 receives telemetry.
 
-*Applies to: FlashArray Purity 6.x*
+*Applies to: Everpure (formerly Pure Storage) FlashArray, Purity//FA 6.x (documented through 6.12.4, REST API 2.59)*
 </div>
-<p><img alt="Pure FlashArray — How It Works" src="../../../../../../assets/storage-pure-flasharray-architecture-how-it-works.svg" /></p>
-<p><img alt="Pure FlashArray — How It Works diagram" src="kroki-generated-e1545832-5cc5-3940-b99a-8e26bfae0505.svg" /></p>
-<h2 id="architecture-overview">Architecture Overview<a class="headerlink" href="#architecture-overview" title="Permanent link">&para;</a></h2>
-<p>FlashArray is an all-NVMe (FA//X and FA//C) or all-flash (FA//m) block storage array built on a dual-controller, active-active architecture. There is no concept of a primary and secondary controller — both CT0 and CT1 serve host I/O simultaneously at all times. The array is designed so that any single hardware failure (a controller, a DirectFlash Module, an NVMe shelf, or a port) does not interrupt host I/O.</p>
-<p>The three product lines share the same Purity//FA operating environment and the same management surface:</p>
+
+<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
+<!-- b1-fa -->
+<p>Facts come from Everpure's (formerly Pure Storage) public documentation at <a href="https://support.everpuredata.com">support.everpuredata.com</a> and the official FlashArray REST API specification (<a href="https://github.com/PureStorage-OpenConnect/swagger">PureStorage-OpenConnect/swagger</a>). The full Purity//FA user guide and CLI reference need a support login, so only commands shown in public Everpure documents are used. Nothing was run on a real system.</p>
+<p><img alt="Overview diagram: Hosts: FC, iSCSI, NVMe, Two controllers, Purity//FA, Volumes, protection groups, pods, Pure1" src="kroki-generated-257d5c55-7a5b-3b66-8209-3441fa4b6d3b.svg" /></p>
+<h2 id="building-blocks">Building Blocks<a class="headerlink" href="#building-blocks" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Product Line</th>
-<th>Media</th>
-<th>Primary Use Case</th>
+<th>Object</th>
+<th>What it is</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>FA//X</td>
-<td>NVMe TLC NAND</td>
-<td>Tier-1 databases, latency-sensitive workloads, NVMe-oF</td>
+<td>Volume</td>
+<td>A block device presented to hosts (<code>purevol create --size</code>)</td>
 </tr>
 <tr>
-<td>FA//C</td>
-<td>NVMe QLC NAND</td>
-<td>Secondary storage, backup staging, dev/test</td>
+<td>Host, host group</td>
+<td>Initiators (WWNs, IQNs, NQNs) grouped for connections (<code>purehost create</code>)</td>
 </tr>
 <tr>
-<td>FA//E</td>
-<td>High-capacity QLC</td>
-<td>Large-scale consolidation at lowest $/TB</td>
+<td>Protection group</td>
+<td>Volumes or hosts with a snapshot and replication schedule (<code>purepgroup</code>)</td>
+</tr>
+<tr>
+<td>Pod</td>
+<td>A consistency group and namespace for ActiveCluster and ActiveDR (<code>purepod</code>)</td>
+</tr>
+<tr>
+<td>File system, managed directory</td>
+<td>FlashArray File Services objects (Purity//FA 6.3.0 or later)</td>
 </tr>
 </tbody>
 </table>
-<p>DirectFlash Modules (DFMs) are the distinguishing hardware element of FA//X. Unlike standard SSDs, DFMs expose raw NAND directly via PCIe/NVMe, bypassing the embedded Flash Translation Layer (FTL). Purity manages flash wear-levelling, garbage collection, and block allocation at the OS level — giving it full visibility and control over the flash media, which eliminates write amplification introduced by a conventional SSD controller.</p>
-<h2 id="controller-architecture">Controller Architecture<a class="headerlink" href="#controller-architecture" title="Permanent link">&para;</a></h2>
-<p>Each FlashArray contains exactly two controllers: CT0 and CT1. They share access to the same NVMe shelves or DirectFlash Modules through a dual-ported NVMe fabric on the backplane.</p>
-<p>Key hardware components per controller:</p>
-<table>
-<thead>
-<tr>
-<th>Component</th>
-<th>Role</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Multi-core CPU</td>
-<td>Runs Purity//FA OS; handles I/O scheduling, deduplication, compression, and management</td>
-</tr>
-<tr>
-<td>NVRAM (DRAM + capacitor)</td>
-<td>Write buffer; absorbs incoming writes before destage to flash</td>
-</tr>
-<tr>
-<td>NVRAM mirror interconnect</td>
-<td>High-speed dedicated link between CT0 and CT1; synchronises NVRAM in real time</td>
-</tr>
-<tr>
-<td>NVMe host ports</td>
-<td>FC, iSCSI, or NVMe-oF ports presented to hosts</td>
-</tr>
-<tr>
-<td>Capacitor backup</td>
-<td>Protects in-flight NVRAM data on power loss; ensures safe flush to flash</td>
-</tr>
-</tbody>
-</table>
-<p>The NVRAM mirror is the durability guarantee. A host write is acknowledged only after both CT0 and CT1 have recorded the write in their respective NVRAMs. If a controller fails mid-write, the surviving controller holds a complete copy of all pending writes and serves I/O without interruption.</p>
-<h2 id="purity-operating-environment">Purity Operating Environment<a class="headerlink" href="#purity-operating-environment" title="Permanent link">&para;</a></h2>
-<p>Purity//FA is the operating system that runs on both controllers. It is a purpose-built storage OS — not a general-purpose Linux distribution — tuned entirely for flash I/O patterns. Core responsibilities:</p>
-<ul>
-<li><strong>I/O scheduling</strong> — distributes I/O across both controllers and all DFMs; balances load dynamically</li>
-<li><strong>Inline data reduction</strong> — deduplication and compression on every write before data hits flash</li>
-<li><strong>Thin provisioning</strong> — volumes consume physical capacity only for written data; overprovisioning is expected</li>
-<li><strong>Protection Groups</strong> — defines snapshot consistency groups and async replication schedules</li>
-<li><strong>Replication</strong> — ActiveDR (async) and ActiveCluster (sync) replication to remote arrays</li>
-<li><strong>REST API</strong> — all management operations are available via versioned REST; the GUI and CLI are API consumers</li>
-<li><strong>Pure1 integration</strong> — telemetry, capacity forecasting, and AI-driven support sent to Pure's cloud analytics platform</li>
-</ul>
-<p>Non-disruptive upgrades (NDU) of Purity are performed by restarting one controller at a time. The surviving controller carries all I/O while the other upgrades, then roles reverse. The host experiences no I/O interruption if multipathing is correctly configured.</p>
-<h2 id="data-reduction-pipeline">Data Reduction Pipeline<a class="headerlink" href="#data-reduction-pipeline" title="Permanent link">&para;</a></h2>
-<p>All writes pass through the data reduction pipeline in Purity before touching flash media. The pipeline is inline — it runs synchronously on the write path, not as a background post-process.</p>
-<p>Deduplication is global across all volumes in the array — a block written to a database volume that matches a block on a backup volume is stored once. There is no per-volume scope limitation. The data reduction ratio is displayed in real time via the GUI or CLI (<code>purearray get --space</code>).</p>
-<h2 id="read-path">Read Path<a class="headerlink" href="#read-path" title="Permanent link">&para;</a></h2>
-<p>Reads follow a cache-first sequence:</p>
+<h2 id="data-path">Data Path<a class="headerlink" href="#data-path" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Host issues a read request via FC, iSCSI, or NVMe-oF</li>
-<li>The owning controller checks NVRAM — if the block was recently written and is still in the write buffer, it is served directly from NVRAM (sub-100µs)</li>
-<li>If not in NVRAM, Purity reads from the DirectFlash Modules via the NVMe fabric</li>
-<li>Purity decompresses the data on the way out (hardware-accelerated on FA//X)</li>
-<li>Deduplication is transparent on reads — the dedup hash table maps logical addresses to physical blocks; the host receives assembled data with no extra latency step</li>
-<li>Data is returned to the host — typical read latency is under 200µs end-to-end</li>
+<li>Hosts reach the array over Fibre Channel, iSCSI or NVMe-oF; both controllers serve I/O.</li>
+<li>Data at rest is encrypted with AES-256; the module holds FIPS 140-2 and 140-3 certificates.</li>
+<li>Snapshots and protection groups give fast recovery points; SafeMode makes snapshots immutable
+   for an eradication timer period.</li>
+<li>ActiveCluster replicates synchronously (RPO 0) between two arrays; ActiveDR replicates
+   continuously and asynchronously.</li>
+<li>Arrays send telemetry to Pure1 (phonehome), which also hosts the cloud mediator for ActiveCluster.</li>
 </ol>
-<p>There is no read penalty from deduplication. Reads are served by both controllers simultaneously, with ALUA used to designate preferred and non-preferred paths per volume.</p>
-<h2 id="write-path">Write Path<a class="headerlink" href="#write-path" title="Permanent link">&para;</a></h2>
-<ol>
-<li>Host issues a write via FC, iSCSI, or NVMe-oF to the volume's preferred controller</li>
-<li>The active controller receives the write and writes it to local NVRAM</li>
-<li>The NVRAM mirror interconnect replicates the write to the peer controller's NVRAM — this step completes before the host ACK is sent</li>
-<li>The ACK is returned to the host — at this point the write is durable (survives a controller failure)</li>
-<li>The background destage process drains NVRAM writes to DirectFlash Modules via the data reduction pipeline described above</li>
-<li>Destage is continuous and parallel — it does not block new incoming writes</li>
-</ol>
-<p>Peak write throughput is bounded by NVRAM size (how much write burst the array can absorb). Sustained write throughput is bounded by flash write bandwidth. On FA//X models with multiple DFMs, sustained write bandwidth is typically in the tens of GB/s range.</p>
-<h2 id="mermaid-diagram-io-architecture">Mermaid Diagram: I/O Architecture<a class="headerlink" href="#mermaid-diagram-io-architecture" title="Permanent link">&para;</a></h2>
-<p><img alt="Mermaid Diagram: I/O Architecture" src="../../../../../../assets/storage-pure-flasharray-architecture-how-it-works-mermaid-svg.svg" /></p>
-<h2 id="protection-groups-and-snapshots">Protection Groups and Snapshots<a class="headerlink" href="#protection-groups-and-snapshots" title="Permanent link">&para;</a></h2>
-<p>A Protection Group (pgroup) defines a set of volumes that must be snapped together to form a crash-consistent point-in-time copy. All volumes in a pgroup are snapped atomically — the snapshot represents the exact same moment for every member volume.</p>
-<p>Snapshot behaviour:</p>
+<p>See <a href="https://support.everpuredata.com/r/flasharray-block-services/flasharray-block-services">Everpure FlashArray Block Services</a>.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Instant creation</strong> — snapshots are pointer-based; no data is copied at creation time. A snapshot of 50 TB of volumes takes milliseconds and consumes no additional space at the moment of creation.</li>
-<li><strong>Space efficiency</strong> — only changed blocks after the snapshot consume additional physical space. Unchanged blocks are shared between the live volume and all snapshots referencing them.</li>
-<li><strong>Schedules</strong> — pgroups support automated snapshot schedules with configurable frequency and retention period (e.g., hourly for 7 days, daily for 30 days).</li>
-<li><strong>AsyncDR</strong> — pgroups can be connected to a target FlashArray and replicate snapshots asynchronously for disaster recovery.</li>
+<li>You can name each object and the command or screen that manages it</li>
 </ul>
-<p>Key parameters per pgroup schedule:</p>
-<table>
-<thead>
-<tr>
-<th>Parameter</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>snap-frequency</code></td>
-<td>How often a local snapshot is taken (in seconds)</td>
-</tr>
-<tr>
-<td><code>snap-for-days</code></td>
-<td>How long local snapshots are retained</td>
-</tr>
-<tr>
-<td><code>replicate-frequency</code></td>
-<td>How often snapshots are sent to the replication target</td>
-</tr>
-<tr>
-<td><code>replicate-for-days</code></td>
-<td>How long replicated snapshots are retained on the target</td>
-</tr>
-</tbody>
-</table>
-<h2 id="activedr-and-activecluster">ActiveDR and ActiveCluster<a class="headerlink" href="#activedr-and-activecluster" title="Permanent link">&para;</a></h2>
-<p>Pure provides two tiers of replication, suited to different RPO and RTO requirements.</p>
-<p><strong>ActiveDR (asynchronous)</strong></p>
-<ul>
-<li>Replicates snapshots asynchronously from a source FlashArray to a target FlashArray</li>
-<li>RPO is configurable — as low as 30 seconds for critical pgroups</li>
-<li>The target volumes are accessible read-only during normal operation</li>
-<li>On failover, an administrator promotes the target volumes to read-write; hosts are remapped to the target array</li>
-<li>Designed for geographic DR where the network between sites has measurable latency</li>
-</ul>
-<p><strong>ActiveCluster (synchronous)</strong></p>
-<ul>
-<li>Provides synchronous, zero-RPO replication between two FlashArrays across a campus or metropolitan distance (typically &lt;5 ms RTT)</li>
-<li>Uses the Pod construct — a pod contains volumes replicated synchronously across both sites</li>
-<li>Both copies are active simultaneously — hosts at both sites can read and write to the same volumes</li>
-<li>A mediator (hosted in Pure1 cloud or a third site) provides arbitration in the event of a network partition — it prevents split-brain by designating which site should remain active</li>
-<li>On a site failure, the surviving site's FlashArray continues serving I/O with zero data loss and transparent host failover (if the host's multipath software supports ALUA-based path selection)</li>
-</ul>
-<table>
-<thead>
-<tr>
-<th>Feature</th>
-<th>ActiveDR</th>
-<th>ActiveCluster</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>RPO</td>
-<td>~30 seconds</td>
-<td>0 (synchronous)</td>
-</tr>
-<tr>
-<td>RTO</td>
-<td>Minutes (admin action)</td>
-<td>Seconds (automatic)</td>
-</tr>
-<tr>
-<td>Distance</td>
-<td>Any (async)</td>
-<td>Typically &lt;5 ms RTT</td>
-</tr>
-<tr>
-<td>Both sites active</td>
-<td>No (target read-only)</td>
-<td>Yes (active-active pod)</td>
-</tr>
-<tr>
-<td>Mediator required</td>
-<td>No</td>
-<td>Yes</td>
-</tr>
-</tbody>
-</table>
-<h2 id="host-connectivity">Host Connectivity<a class="headerlink" href="#host-connectivity" title="Permanent link">&para;</a></h2>
-<p>FlashArray presents volumes as block devices regardless of the host protocol used. All host protocol options are fully supported on the same array hardware simultaneously.</p>
-<table>
-<thead>
-<tr>
-<th>Protocol</th>
-<th>Speed</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>FC</td>
-<td>Up to 32 Gb/s</td>
-<td>Standard for enterprise SAN; requires FC fabric</td>
-</tr>
-<tr>
-<td>iSCSI</td>
-<td>10–25 GbE</td>
-<td>IP-based; lower cost fabric; suitable for most workloads</td>
-</tr>
-<tr>
-<td>NVMe/FC</td>
-<td>Up to 32 Gb/s</td>
-<td>NVMe over Fibre Channel; lowest latency on FC fabrics</td>
-</tr>
-<tr>
-<td>NVMe/RoCE</td>
-<td>25–100 GbE</td>
-<td>NVMe over RDMA; requires RoCE-capable NICs and switches</td>
-</tr>
-<tr>
-<td>NVMe/TCP</td>
-<td>25 GbE+</td>
-<td>NVMe over TCP; no special hardware required beyond standard Ethernet</td>
-</tr>
-</tbody>
-</table>
-<p>Host configuration guidelines:</p>
-<ul>
-<li>Zone each host HBA to ports on <strong>both</strong> CT0 and CT1 to ensure paths to both controllers</li>
-<li>Configure ALUA on the host multipath driver — this allows FlashArray to designate preferred paths and allows transparent failover on controller restart or NDU</li>
-<li>Pure recommends at least two paths per host, one to each controller; four paths (two per controller) for critical workloads</li>
-</ul>
-<p><strong>Pure1</strong> is Pure Storage's cloud management portal. It ingests telemetry from all registered FlashArrays and provides centralised capacity planning, anomaly detection, AI-driven support case pre-population, and predictive replace notifications for hardware components — without requiring a separate on-premises management VM.</p>
-<h2 id="directflash-io-path-write-journey-with-inline-data-reduction">DirectFlash I/O Path — Write Journey with Inline Data Reduction<a class="headerlink" href="#directflash-io-path-write-journey-with-inline-data-reduction" title="Permanent link">&para;</a></h2>
-<p>The diagram below traces a single host write from the initiator HBA all the way to a DirectFlash Module, showing exactly where inline deduplication and compression occur, how the NVRAM mirror creates the durability guarantee before any ACK is sent, and how the destage pipeline lands data on raw NAND.</p>
-<p><img alt="DirectFlash I/O Path — Write Journey with Inline Data Reduction" src="../../../../../../assets/storage-pure-flasharray-architecture-how-it-works-mermaid-svg-1.svg" /></p>
-<p>Key points illustrated:</p>
-<ul>
-<li>The host ACK is sent only after both CT0 and CT1 NVRAMs have recorded the write — durability is guaranteed before data ever reaches flash</li>
-<li>Deduplication runs first (SHA fingerprint lookup); duplicate blocks never enter the compression or write pipeline at all</li>
-<li>Compression (LZ4/zstd) runs only on unique post-dedup chunks, avoiding wasted CPU cycles on already-known duplicates</li>
-<li>The destage to DirectFlash Modules is entirely background and non-blocking — new host writes continue landing in NVRAM while previous writes drain to flash in parallel</li>
-<li>DirectFlash Modules receive pre-coalesced sequential writes from Purity, which is what eliminates the write-amplification penalty that a conventional SSD FTL would introduce</li>
-</ul>
-<h2 id="key-terms-glossary">Key Terms Glossary<a class="headerlink" href="#key-terms-glossary" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Term</th>
-<th>Definition</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>DirectFlash Module (DFM)</td>
-<td>Pure-designed NVMe flash module that exposes raw NAND to Purity, bypassing the standard SSD Flash Translation Layer</td>
-</tr>
-<tr>
-<td>NVRAM</td>
-<td>Non-volatile RAM used as a write buffer on each controller; mirrored to the peer controller before host ACK is sent</td>
-</tr>
-<tr>
-<td>Purity</td>
-<td>The operating system running on FlashArray controllers; handles I/O, data reduction, replication, and management</td>
-</tr>
-<tr>
-<td>ActiveDR</td>
-<td>Pure's asynchronous replication feature; replicates Protection Group snapshots to a remote FlashArray with configurable RPO</td>
-</tr>
-<tr>
-<td>ActiveCluster</td>
-<td>Pure's synchronous replication feature; provides RPO=0 active-active stretched volumes across two FlashArrays</td>
-</tr>
-<tr>
-<td>Protection Group</td>
-<td>A named set of volumes that are snapped together atomically to form a crash-consistent point-in-time copy</td>
-</tr>
-<tr>
-<td>Snapshot</td>
-<td>A pointer-based, instant, space-efficient point-in-time copy of one or more volumes; no data is copied at creation</td>
-</tr>
-<tr>
-<td>Deduplication</td>
-<td>Inline global process that computes a SHA fingerprint per data chunk and stores only one copy of any duplicate chunk</td>
-</tr>
-<tr>
-<td>Compression</td>
-<td>Inline data reduction using LZ4 and zstd algorithms applied to unique (post-dedup) data before it is written to flash</td>
-</tr>
-<tr>
-<td>Mediator</td>
-<td>A third-party arbitration service (hosted in Pure1 or a third site) used by ActiveCluster to prevent split-brain on network partition</td>
-</tr>
-<tr>
-<td>Pure1</td>
-<td>Pure Storage's cloud analytics and management portal; provides fleet-wide visibility, AI-driven support, and capacity forecasting</td>
-</tr>
-<tr>
-<td>FlashArray</td>
-<td>Pure Storage's block storage platform; available in FA//X (NVMe), FA//C (QLC), and FA//E (high-density) product lines</td>
-</tr>
-<tr>
-<td>CT0 / CT1</td>
-<td>The two identical controllers in a FlashArray; both are active at all times (no primary/secondary), each holding a full NVRAM mirror of the other's pending writes</td>
-</tr>
-<tr>
-<td>ACK</td>
-<td>Acknowledgment — the confirmation a controller sends back to the host that a write has been durably recorded; on FlashArray this is sent only after both CT0 and CT1 have the write in NVRAM</td>
-</tr>
-<tr>
-<td>ALUA</td>
-<td>Asymmetric Logical Unit Access — a SCSI standard that lets an array tell the host which paths to a volume are "preferred" vs. "non-preferred," so multipathing software sends I/O down the optimal controller path</td>
-</tr>
-<tr>
-<td>DRAM</td>
-<td>Dynamic RAM — the memory technology used to build NVRAM; fast but volatile, which is why the capacitor-backed design exists to flush it to flash on power loss</td>
-</tr>
-<tr>
-<td>FC</td>
-<td>Fibre Channel — a dedicated high-speed network protocol built specifically for storage traffic, an alternative to using standard Ethernet (iSCSI/NVMe-TCP) for host connectivity</td>
-</tr>
-<tr>
-<td>HBA</td>
-<td>Host Bus Adapter — the physical card in a host server that provides Fibre Channel (or other storage protocol) ports, similar in role to a network card but for storage traffic</td>
-</tr>
-<tr>
-<td>LZ4</td>
-<td>A fast, low-CPU-overhead compression algorithm; FlashArray uses it (alongside zstd) to compress data inline on the write path without adding significant latency</td>
-</tr>
-<tr>
-<td>NAND</td>
-<td>The type of flash memory chip used inside DirectFlash Modules and standard SSDs to store data persistently without power</td>
-</tr>
-<tr>
-<td>NIC</td>
-<td>Network Interface Card — the physical adapter a host uses to connect to an Ethernet network; relevant here for NVMe/RoCE and NVMe/TCP connectivity, which run over standard network hardware instead of dedicated FC</td>
-</tr>
-<tr>
-<td>PDU</td>
-<td>Protocol Data Unit — the unit of data transfer for the iSCSI protocol, equivalent in role to an FC "frame" or an NVMe "capsule" (each storage protocol has its own name for its basic transfer unit)</td>
-</tr>
-<tr>
-<td>TCP</td>
-<td>Transmission Control Protocol — the reliable, connection-based protocol that standard Ethernet networking runs on; NVMe/TCP uses it to carry NVMe commands over ordinary IP networks instead of specialized storage fabrics</td>
-</tr>
-</tbody>
-</table>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -8782,7 +8392,7 @@ Internal architecture and data-path reference: controller pair, NVRAM write path
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 10, 2026 05:10:16 UTC"><span class="timeago" datetime="2026-12-10T05:10:16+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 10, 2026 05:10:16 UTC">2026-12-10</span>
   </span>
 
     
