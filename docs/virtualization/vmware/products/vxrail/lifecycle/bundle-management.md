@@ -1,26 +1,40 @@
 ---
+description: "VxRail upgrade bundles: connected and disconnected clusters, Update Advisor Report files and full bundles, from Dell's documentation."
 tags:
   - vxrail
 ---
 # VxRail — Bundle Management
 
-*Applies to: Dell VxRail 7.x / 8.x*
+<div class="kb-summary">
+Handling VxRail upgrade bundles: connected clusters get bundle information and prechecks automatically; disconnected clusters first upload two small files (prechecks and target metadata) for the Update Advisor Report, then the full bundle downloaded from Dell Support.
 
-```text
-                           │  upload via UI or SCP
+*Applies to: Dell VxRail 8.0.x (documentation through 8.0.390)*
+</div>
+
+## Before you begin
+
+<!-- b1-vx -->
+Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system. Earlier versions of this page were an unfinished template with empty command tables; it's been rewritten.
+
+```mermaid
+flowchart LR
+    A["Connected:<br/>automatic"] --> R["Update Advisor<br/>Report"]
+    B["Disconnected:<br/>2 small files"] --> R
+    R --> F["Full bundle"] --> U["Upgrade"]
 ```
 
-```text
-                           │  automatic
-┌────────────────────────────────────────────────── ▼ ──────────────────────────────────────────────────┐
-│  Validation                                                                                           │
-│  checksum · version matrix · node compatibility                                                       │
-│  PASS → bundle staged                                                                                 │
-│  FAIL → error detail, do not proceed                                                                  │
-└───────────────────────────────────────────────────────────────────────────────────────────────────────┘
-                           │  on LCM start
-```
+- Back up VxRail Manager first; after the upgrade, replace the recovery bundle (`recoveryBundle.zip`) on the datastore.
 
-```bash
-# Add environment-specific commands here
-```
+## Connected Clusters
+
+VxRail Manager retrieves the bundle information and runs prechecks every 24 hours against the target.
+
+## Disconnected Clusters
+
+1. From Dell Support, download the latest prechecks file and the target bundle's metadata file.
+2. Upload them in the local update workflow to generate the Update Advisor Report.
+3. When the cluster is ready, download the full upgrade bundle and upload it.
+
+## Verify
+
+- The Update Advisor Report shows the target version and readiness

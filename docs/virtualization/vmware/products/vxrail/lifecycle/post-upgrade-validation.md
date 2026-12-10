@@ -1,106 +1,37 @@
 ---
+description: "VxRail post-upgrade validation: version, health, drift, vSAN, recovery bundle and backup, from Dell's documentation."
 tags:
   - vxrail
-description: "VxRail Post-Upgrade Validation reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections."
----
-# VxRail Post-Upgrade Validation
 
+---
+# VxRail — Post-Upgrade Validation
 
 <div class="kb-summary">
-VxRail Post-Upgrade Validation reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+After a VxRail upgrade: confirm the new version in VxRail Manager, green health and no CVS drift, check vSAN health in vSphere, replace the recovery bundle and take a fresh VxRail Manager backup.
 
-*Applies to: VxRail 7.x · 8.x*
+*Applies to: Dell VxRail 8.0.x (documentation through 8.0.390)*
 </div>
-![VxRail Post-Upgrade Validation](../../../../../assets/virtualization-vmware-vxrail-lifecycle-post-upgrade-validati.svg)
 
+## Before you begin
 
-Post-Upgrade Validation Sequence
+<!-- b1-vx -->
+Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system. Earlier versions of this page were an unfinished template with empty command tables; it's been rewritten.
 
-
-```d2
-direction: right
-
-plan: "Plan" {shape: oval}
-where_it_fits: "Where It Fits" {shape: rectangle}
-daily_checks: "Daily Checks" {shape: rectangle}
-health_commands: "Health Commands" {shape: rectangle}
-common_issues: "Common Issues" {shape: rectangle}
-operational_tasks: "Operational Tasks" {shape: rectangle}
-upgrade_notes: "Upgrade Notes" {shape: rectangle}
-validate: "Validate" {shape: oval}
-
-plan -> where_it_fits
-where_it_fits -> daily_checks
-daily_checks -> health_commands
-health_commands -> common_issues
-common_issues -> operational_tasks
-operational_tasks -> upgrade_notes
-upgrade_notes -> validate
+```mermaid
+flowchart LR
+    A["New version"] --> B["Health green"] --> C["No drift"] --> D["New backup"]
 ```
 
-## Overview
+- Dell's release notes list any extra steps for the release you installed.
 
-Validation after upgrade, alert review, cluster health, and documentation.
+## Checks
 
-## Where It Fits
+1. VxRail Manager shows the target version (`GET /rest/vxm/v1/system`: `version`).
+2. VxRail health is green and all nodes are healthy.
+3. No CVS drift (`baseline_drifted` false).
+4. vSAN health in vSphere is green.
+5. Replace `recoveryBundle.zip` on the primary datastore with the new one, then back up VxRail Manager.
 
-Use this page for VxRail operations, support checks, lifecycle work, troubleshooting, and change validation.
+## Verify
 
-## Daily Checks
-
-
-| Check | Command | Notes |
-|---|---|---|
-| Review VxRail Manager health. |  |  |
-| Check vCenter and ESXi host health. |  |  |
-| Review vSAN health. |  |  |
-| Confirm no active failed tasks. |  |  |
-| Review hardware alerts. |  |  |
-| Check recent lifecycle or support events. |  |  |
-
-## Health Commands
-
-```bash
-# Add environment-specific commands here
-```
-
-## Common Issues
-
-- Lifecycle pre-check failure.
-- Host hardware warning.
-- vSAN health warning.
-- Failed update bundle.
-- VxRail Manager service issue.
-- Version compatibility issue.
-- Support bundle collection failure.
-
-## Operational Tasks
-
-
-| Task | Command |
-|---|---|
-| Review cluster health. |  |
-| Validate node status. |  |
-| Confirm support connectivity. |  |
-| Check upgrade readiness. |  |
-| Collect support evidence. |  |
-| Document changes and follow-up items. |  |
-
-## Upgrade Notes
-
-- Confirm upgrade path.
-- Review Dell compatibility guidance.
-- Confirm vCenter, ESXi, vSAN, and firmware versions.
-- Validate backups and rollback notes.
-- Run post-upgrade checks.
-
-## Best Practices
-
-
-| Recommendation | Detail |
-|---|---|
-| Do not skip pre-checks. | Do not skip pre-checks. |
-| Keep Dell and VMware versions aligned. | Keep Dell and VMware versions aligned. |
-| Validate hardware health before lifecycle work. | Validate hardware health before lifecycle work. |
-| Keep support bundle notes with the case. | Keep support bundle notes with the case. |
-| Record post-change validation. | Record post-change validation. |
+- All checks pass and a post-upgrade backup exists

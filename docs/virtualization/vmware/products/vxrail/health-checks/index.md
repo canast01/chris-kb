@@ -1,110 +1,50 @@
 ---
+description: "VxRail health check routine: vSphere Client views and VxRail API calls with what to look for, from Dell's documentation."
 tags:
   - vxrail
-description: "VxRail Health Checks reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections."
+
 ---
-# VxRail Health Checks
+# VxRail — Health Check Routine
 
 <div class="kb-summary">
-VxRail Health Checks reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+A runnable VxRail health routine from Dell's documentation: VxRail health and events in the vSphere Client, the /system and /hosts API calls, connectivity heartbeat, CVS drift, password alerts and backups.
 
-*Applies to: VxRail 7.x · 8.x*
+*Applies to: Dell VxRail 8.0.x (documentation through 8.0.390)*
 </div>
 
-```d2
-direction: right
+## Before you begin
 
-begin_checks: "Begin Checks" {shape: oval}
-run_this_routine: "Run This Routine" {shape: rectangle}
-where_it_fits: "Where It Fits" {shape: rectangle}
-daily_checks: "Daily Checks" {shape: rectangle}
-health_commands: "Health Commands" {shape: rectangle}
-common_issues: "Common Issues" {shape: rectangle}
-operational_tasks: "Operational Tasks" {shape: rectangle}
-generate_report: "Generate Report" {shape: oval}
+<!-- b1-vx -->
+Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system. Earlier versions of this page were an unfinished template with empty command tables; it's been rewritten.
 
-begin_checks -> run_this_routine
-run_this_routine -> where_it_fits
-where_it_fits -> daily_checks
-daily_checks -> health_commands
-health_commands -> common_issues
-common_issues -> operational_tasks
-operational_tasks -> generate_report
+```mermaid
+flowchart LR
+    A["vSphere Client<br/>VxRail views"] --> B["API /system,<br/>/hosts"] --> C["Heartbeat, drift"] --> D["Backup"]
 ```
 
 ## Run This Routine
 
-Run these steps in order for every daily check, pre-change validation, or post-incident review of the VxRail cluster.
-
-1. **VxRail Manager cluster status** — Log in to VxRail Manager UI → Dashboard. Confirm cluster health indicator is green. Any non-green status requires investigation before proceeding with changes.
-2. **vSAN health** — In vCenter, select the VxRail cluster → Monitor → vSAN → Health. All health checks must show green. Investigate and resolve any failing checks; common culprits are clock skew, capacity imbalance, and network connectivity failures.
-3. **Node inventory status** — In VxRail Manager → Inventory → Nodes, confirm all nodes show status `Healthy`. A node in `Degraded` or `Unknown` state needs immediate triage — check iDRAC events and ESXi host logs.
-4. **LCM compliance** — In VxRail Manager → Lifecycle Management, verify all nodes are listed as `Compliant` against the current baseline. Non-compliant nodes must be remediated before the next change window.
-5. **iDRAC connectivity** — From the management host, ping each node's iDRAC IP (`ping <idrac-ip>`). All pings must succeed. An unreachable iDRAC means out-of-band management is unavailable for that node.
-6. **NTP time synchronisation** — SSH to each ESXi host and run `esxcli system time get`. Compare timestamps across all hosts — skew must be less than 5 seconds. Time drift causes vSAN and vCenter authentication failures.
-7. **vCenter connectivity** — In VxRail Manager → Settings → vCenter Server, confirm the connection status shows `Connected`. A disconnected vCenter stops all VxRail management operations.
-8. **Open alerts review** — In VxRail Manager → Alerts, review all open alerts. Resolve or acknowledge any `Critical` or `Warning` alerts, assigning owner and due date for each unresolved item before closing the check.
-
-## Overview
-
-VxRail Health Checks notes for infrastructure operations, support, health checks, and troubleshooting.
-
-## Where It Fits
-
-Use this page for daily, pre-change, and post-change VxRail cluster validation.
-
-## Daily Checks
-
-| Check | Command | Notes |
-|---|---|---|
-| Review active alerts. |  |  |
-| Confirm management access. |  |  |
-| Check capacity, health, and recent task failures. |  |  |
-| Review backup, replication, or protection status where applicable. |  |  |
-| Confirm recent changes did not create new warnings. |  |  |
-
-## Health Commands
+1. In the vSphere Client: VxRail health, status and events; drives; nodes; power supplies; NICs.
+2. The VxRail API (curl asks for the password, so it isn't stored):
 
 ```bash
-# Add environment-specific commands here
+curl -s --cacert "$CA" --user administrator@vsphere.local https://vxm.example.local/rest/vxm/v1/system | jq '{version, health, vc_connected, network_connected, baseline_drifted}'
+curl -s --cacert "$CA" --user administrator@vsphere.local https://vxm.example.local/rest/vxm/v1/hosts | jq '.[] | {hostname, health, operational_status}'
 ```
 
-## Common Issues
+```text title="What to look for"
+/system: health not degraded or critical, vc_connected and network_connected true, baseline_drifted false.
+/hosts: every node healthy and operational. Errors or empty output mean UNKNOWN, not healthy.
+```
 
-- Certificate or authentication problems.
-- Capacity pressure.
-- Failed or stuck tasks.
-- Version mismatch after upgrades.
-- Alert noise without clear ownership.
-- Configuration drift from standards.
+3. **VxRail > Support**: recent connectivity heartbeat.
+4. No password expiry alerts, and the last VxRail Manager backup succeeded.
 
-## Operational Tasks
+## Verify
 
-| Task | Command |
-|---|---|
-| Check service health. |  |
-| Review inventory and ownership. |  |
-| Validate monitoring coverage. |  |
-| Confirm backup or recovery posture. |  |
-| Document changes after maintenance work. |  |
+- All checks pass; see [Health Checks](../operations/health-checks.md) for more detail
 
-## Upgrade Notes
-
-- Confirm compatibility before upgrade.
-- Review release notes and known issues.
-- Validate backups and rollback options.
-- Confirm maintenance window.
-- Run post-upgrade health checks.
-
-## Best Practices
-
-| Recommendation | Detail |
-|---|---|
-| Keep naming consistent. | Keep naming consistent. |
-| Document ownership and support boundaries. | Document ownership and support boundaries. |
-| Use least privilege access. | Use least privilege access. |
-| Keep versions aligned. | Keep versions aligned. |
-| Validate changes after implementation. | Validate changes after implementation. |
+---
 
 ## See also
 

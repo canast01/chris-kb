@@ -7553,4 +7553,4 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
     read-only status script, the exact port for direct VRMS access to ESXi hosts, fan-out
     limits, the full dr-test-planned-failover scenario, vxrail iptables rules, and the
     srm "Mode: Test" check (in the srm item).
-- [ ] virtualization/vmware/products/vxrail
+- [x] virtualization/vmware/products/vxrail

@@ -1,100 +1,43 @@
 ---
+description: "VxRail maintenance windows: pre-checks, backups, sequential reboot, cluster shutdown and validation, from Dell's documentation."
 tags:
   - operations
   - vxrail
-description: "VxRail Maintenance Window reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections."
+
 ---
-# VxRail Maintenance Window
+# VxRail — Maintenance Windows
 
 <div class="kb-summary">
-VxRail Maintenance Window reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+Planning VxRail maintenance: check health and capacity first, back up VxRail Manager and vCenter, use VxRail Manager for node reboots and shutdowns (sequential reboot, cluster shutdown), and validate afterwards.
 
-*Applies to: VxRail 7.x / 8.x*
+*Applies to: Dell VxRail 8.0.x (documentation through 8.0.390)*
 </div>
-![VxRail Maintenance Window](../../../../../assets/virtualization-vmware-vxrail-operations-maintenance-window.svg)
-
-Maintenance Window Flow
 
 ## Before you begin
 
-- **Access:** vCenter read-only minimum; Administrator role for remediation steps
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+<!-- b1-vx -->
+Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system. Earlier versions of this page were an unfinished template with empty command tables; it's been rewritten.
 
----
-
-## Overview
-
-Preparation, execution, validation, and communication during VxRail maintenance.
-
-## Where It Fits
-
-Use this page for VxRail operations, support checks, lifecycle work, troubleshooting, and change validation.
-
-## Daily Checks
-
-| Check | Command | Notes |
-|---|---|---|
-| Review VxRail Manager health. |  |  |
-| Check vCenter and ESXi host health. |  |  |
-| Review vSAN health. |  |  |
-| Confirm no active failed tasks. |  |  |
-| Review hardware alerts. |  |  |
-| Check recent lifecycle or support events. |  |  |
-
-## Health Commands
-
-```bash
-# Add environment-specific commands here
+```mermaid
+flowchart LR
+    A["Health,<br/>capacity"] --> B["Backups"] --> C["Change via<br/>VxRail Manager"] --> D["Validate"]
 ```
 
-## Common Issues
+- Cluster shutdown isn't available when a customer-managed vCenter runs on the cluster; shut down manually then.
 
-- Lifecycle pre-check failure.
-- Host hardware warning.
-- vSAN health warning.
-- Failed update bundle.
-- VxRail Manager service issue.
-- Version compatibility issue.
-- Support bundle collection failure.
+## Plan
 
-## Operational Tasks
-
-| Task | Command |
-|---|---|
-| Review cluster health. |  |
-| Validate node status. |  |
-| Confirm support connectivity. |  |
-| Check upgrade readiness. |  |
-| Collect support evidence. |  |
-| Document changes and follow-up items. |  |
-
-## Upgrade Notes
-
-- Confirm upgrade path.
-- Review Dell compatibility guidance.
-- Confirm vCenter, ESXi, vSAN, and firmware versions.
-- Validate backups and rollback notes.
-- Run post-upgrade checks.
-
-## Best Practices
-
-| Recommendation | Detail |
-|---|---|
-| Do not skip pre-checks. | Do not skip pre-checks. |
-| Keep Dell and VMware versions aligned. | Keep Dell and VMware versions aligned. |
-| Validate hardware health before lifecycle work. | Validate hardware health before lifecycle work. |
-| Keep support bundle notes with the case. | Keep support bundle notes with the case. |
-| Record post-change validation. | Record post-change validation. |
-
----
+1. Confirm health is green and the cluster can lose a node's capacity.
+2. Back up VxRail Manager and vCenter.
+3. Use VxRail Manager's tools: **Reboot VxRail nodes sequentially**, cluster shutdown, LCM.
+4. Generate SolVe Online procedures for hardware work.
+5. Validate health afterwards ([Post-Change Validation](post-change-validation.md)).
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- Health green and all nodes back in the cluster
+
+---
 
 ## See also
 

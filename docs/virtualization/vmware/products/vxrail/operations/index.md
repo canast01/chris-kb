@@ -1,62 +1,29 @@
 ---
+description: "VxRail 8.0.x operations: health, LCM, backups, log bundles, passwords and node changes, from Dell's documentation."
 tags:
   - operations
   - vxrail
-description: "VxRail operations notes for daily checks, maintenance windows, node work, expansion, support cases, and post-change validation."
+
 ---
-# VxRail Operations
+# VxRail — Operations
 
 <div class="kb-summary">
-VxRail operations notes for daily checks, maintenance windows, node work, expansion, support cases, and post-change validation.
+Running VxRail 8.0.x day to day from Dell's guide: monitor health in the vSphere Client, update with the LCM workflow and Update Advisor Report, back up VxRail Manager, collect log bundles, change passwords, and add or remove nodes.
 
-*Applies to: VxRail 7.x / 8.x*
+*Applies to: Dell VxRail 8.0.x (documentation through 8.0.390)*
 </div>
 
-<div class="kb-grid kb-grid-5">
+## Before you begin
 
-<a class="kb-card" href="daily-checks/">
-  <strong>Daily Checks</strong>
-  <span>Daily VxRail cluster checks across VxRail Manager, vCenter, ESXi, vSAN, and hardware.</span>
-</a>
+<!-- b1-vx -->
+Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system.
 
-<a class="kb-card" href="maintenance-window/">
-  <strong>Maintenance Window</strong>
-  <span>Preparation, execution, validation, and communication during VxRail maintenance.</span>
-</a>
+```mermaid
+flowchart LR
+    H["Health in<br/>vSphere Client"] --> U["LCM + Update<br/>Advisor Report"] --> B["VxRail Manager<br/>backup"] --> L["Log bundles"]
+```
 
-<a class="kb-card" href="node-maintenance/">
-  <strong>Node Maintenance</strong>
-  <span>Node-level maintenance planning, evacuation, validation, and return to service.</span>
-</a>
+## Pages
 
-<a class="kb-card" href="cluster-expansion/">
-  <strong>Cluster Expansion</strong>
-  <span>Node add planning, compatibility, network checks, and validation.</span>
-</a>
-
-<a class="kb-card" href="support-case-prep/">
-  <strong>Support Case Prep</strong>
-  <span>Evidence, timeline, logs, screenshots, and clear issue summary for Dell support.</span>
-</a>
-
-<a class="kb-card" href="post-change-validation/">
-  <strong>Post-Change Validation</strong>
-  <span>Validation after lifecycle, hardware, configuration, or support changes.</span>
-</a>
-
-<a class="kb-card" href="lcm-failure-triage/">
-  <strong>LCM Failure Triage</strong>
-  <span>Diagnose stuck or failed VxRail LCM upgrades — bundle validation, component errors, and remediation steps.</span>
-</a>
-
-<a class="kb-card" href="node-health-review/">
-  <strong>Node Health Review</strong>
-  <span>Per-node health review covering hardware alerts, disk groups, network state, and iDRAC status.</span>
-</a>
-
-<a class="kb-card" href="pre-upgrade-checks/">
-  <strong>Pre-Upgrade Checks</strong>
-  <span>Pre-upgrade readiness checks for VxRail — compatibility, cluster health, free capacity, and snapshot state.</span>
-</a>
-  <a class="kb-card" href="faq/"><strong>FAQ</strong><span>Frequently asked questions, common issues, and quick answers for day-to-day operations.</span></a>
-</div>
+- [Health Checks](health-checks.md), [Procedures](procedures.md), [Backup and Restore](backup-restore.md)
+- [Install and Upgrade](install-upgrade.md), [CLI Reference](cli-reference.md), [Scripts](scripts.md), [FAQ](faq.md)

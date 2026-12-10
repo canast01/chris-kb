@@ -1,99 +1,36 @@
 ---
+description: "VxRail firmware updates: included in LCM packages, CVS validation and release notes, from Dell's documentation."
 tags:
   - vxrail
-description: "VxRail Firmware reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections."
+
 ---
-# VxRail Firmware
+# VxRail — Firmware Updates
 
 <div class="kb-summary">
-VxRail Firmware reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+Firmware on VxRail nodes is part of each VxRail release's package (for example BIOS and iDRAC) and is updated by the VxRail LCM workflow with ESXi, vCenter and vSAN, so the cluster stays in its validated state.
 
-*Applies to: VxRail 7.x · 8.x*
+*Applies to: Dell VxRail 8.0.x (documentation through 8.0.390)*
 </div>
 
-VxRail Firmware Stack (bottom to top)
+## Before you begin
 
-```d2
-direction: right
+<!-- b1-vx -->
+Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system. Earlier versions of this page were an unfinished template with empty command tables; it's been rewritten.
 
-plan: "Plan" {shape: oval}
-where_it_fits: "Where It Fits" {shape: rectangle}
-daily_checks: "Daily Checks" {shape: rectangle}
-health_commands: "Health Commands" {shape: rectangle}
-common_issues: "Common Issues" {shape: rectangle}
-operational_tasks: "Operational Tasks" {shape: rectangle}
-upgrade_notes: "Upgrade Notes" {shape: rectangle}
-validate: "Validate" {shape: oval}
-
-plan -> where_it_fits
-where_it_fits -> daily_checks
-daily_checks -> health_commands
-health_commands -> common_issues
-common_issues -> operational_tasks
-operational_tasks -> upgrade_notes
-upgrade_notes -> validate
+```mermaid
+flowchart LR
+    A["Release package:<br/>BIOS, iDRAC, ESXi..."] --> B["LCM upgrade"] --> C["Validated state"]
 ```
 
-## Overview
+- Check the release notes for the firmware versions in your target release.
 
-Firmware lifecycle, hardware dependencies, version alignment, and post-update validation.
+## How It Works
 
-## Where It Fits
+1. Each VxRail release lists its package software, including node firmware such as BIOS and iDRAC.
+2. The LCM workflow updates them together ([Install and Upgrade](../operations/install-upgrade.md)).
+3. Continuously Validated State reports drift if a component no longer matches the validated set.
+4. Firmware for replaced parts follows the SolVe Online procedure for that part.
 
-Use this page for VxRail operations, support checks, lifecycle work, troubleshooting, and change validation.
+## Verify
 
-## Daily Checks
-
-| Check | Command | Notes |
-|---|---|---|
-| Review VxRail Manager health. |  |  |
-| Check vCenter and ESXi host health. |  |  |
-| Review vSAN health. |  |  |
-| Confirm no active failed tasks. |  |  |
-| Review hardware alerts. |  |  |
-| Check recent lifecycle or support events. |  |  |
-
-## Health Commands
-
-```bash
-# Add environment-specific commands here
-```
-
-## Common Issues
-
-- Lifecycle pre-check failure.
-- Host hardware warning.
-- vSAN health warning.
-- Failed update bundle.
-- VxRail Manager service issue.
-- Version compatibility issue.
-- Support bundle collection failure.
-
-## Operational Tasks
-
-| Task | Command |
-|---|---|
-| Review cluster health. |  |
-| Validate node status. |  |
-| Confirm support connectivity. |  |
-| Check upgrade readiness. |  |
-| Collect support evidence. |  |
-| Document changes and follow-up items. |  |
-
-## Upgrade Notes
-
-- Confirm upgrade path.
-- Review Dell compatibility guidance.
-- Confirm vCenter, ESXi, vSAN, and firmware versions.
-- Validate backups and rollback notes.
-- Run post-upgrade checks.
-
-## Best Practices
-
-| Recommendation | Detail |
-|---|---|
-| Do not skip pre-checks. | Do not skip pre-checks. |
-| Keep Dell and VMware versions aligned. | Keep Dell and VMware versions aligned. |
-| Validate hardware health before lifecycle work. | Validate hardware health before lifecycle work. |
-| Keep support bundle notes with the case. | Keep support bundle notes with the case. |
-| Record post-change validation. | Record post-change validation. |
+- No CVS drift, and firmware matches the release notes

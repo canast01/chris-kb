@@ -1,60 +1,52 @@
 ---
+description: "VxRail 8.0.x FAQ: cluster sizes, ESA, accounts, passwords, backups and upgrades, from Dell's documentation."
 tags:
   - vxrail
   - faq
   - operations
-description: "Common questions about Dell VxRail operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section."
----
-# Dell VxRail — Frequently Asked Questions
 
-*Applies to: Dell VxRail 7.x / 8.x*
+---
+# VxRail — FAQ
 
 <div class="kb-summary">
-Common questions about Dell VxRail operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Answers to common VxRail 8.0.x questions from Dell's documentation: cluster sizes, vSAN ESA, the mystic account, password expiry, backups and disconnected upgrades.
+
+*Applies to: Dell VxRail 8.0.x (documentation through 8.0.390)*
 </div>
-![Dell VxRail — Frequently Asked Questions](../../../../../assets/virtualization-vmware-vxrail-operations-faq.svg)
 
 ## General
 
-**Q: What VxRail software bundle version is recommended?**
-A: VxRail 8.0.2xx or the latest validated bundle for your hardware generation. Check: VxRail Manager UI → Settings → Software → Installed Version. VxRail Manager also shows available upgrade packages.
+<!-- b1-vx -->
+Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system.
 
-**Q: How do I check the current Dell VxRail version?**
-A: `VxRail Manager UI → Settings → Software → Installed Version`
+```mermaid
+flowchart LR
+    Q["Question"] --> F["This FAQ"] --> G["Dell guide"]
+```
 
-## Configuration
+### How big can a cluster be?
 
-**Q: What is the default VxRail vSAN storage policy?**
-A: Default is FTT=1 RAID-1 (2-node mirror). For VxRail clusters with 5+ nodes, consider FTT=2 RAID-6 for better space efficiency. Storage policies are managed in vCenter — VxRail Manager uses the same vSAN policy framework.
+Standard vSAN clusters run from 3 to 64 nodes; dynamic node clusters from 2 to 64.
 
-**Q: How do I enable VxRail automated HCI System Software upgrades?**
-A: VxRail Manager → LCM → Software Update. VxRail packages all component updates (vSphere, vSAN, VxRail Manager, Dell firmware) into a single validated bundle. Enable the update in VxRail Manager and it orchestrates the full rolling upgrade.
+### Does VxRail support vSAN ESA?
+
+Yes, on 8.0.x, except 8.0.010.
+
+### What is the mystic account?
+
+A basic diagnostic account on VxRail Manager; you log in as mystic and `su` to root for maintenance tasks.
 
 ## Operations
 
-**Q: How does VxRail LCM perform a rolling cluster upgrade?**
-A: VxRail LCM puts one node into maintenance mode (migrating VMs via vMotion and vSAN data), applies the firmware and software bundle, reboots, waits for vSAN resync, then proceeds to the next node. Typically 30-60 minutes per node.
+### Do default passwords expire?
 
-**Q: What is the correct procedure to add a new node to a VxRail cluster?**
-A: Rack and cable the new node. Power on. In VxRail Manager → Cluster → Add Node. VxRail Manager discovers the node, validates hardware compatibility, and joins it to the cluster. Data rebalancing begins automatically.
+Most expire after 90 days; change them after deployment. When management accounts expire, VxRail Manager mutes health
+monitoring until they're updated.
 
-## Troubleshooting
+### How do I upgrade a cluster with no internet access?
 
-**Q: VxRail Manager shows 'Node health critical'. What does it mean?**
-A: A hardware component (drive, NIC, PSU) in a node has failed or is degraded. VxRail Manager creates a SupportAssist case with Dell automatically for hardware issues. Log into iDRAC for the specific node to see the hardware error details.
+Upload the small precheck and metadata files for the Update Advisor Report, then the full bundle.
 
-**Q: VxRail VM performance is below expectations after adding workloads — where do I start?**
-A: Check vSAN performance in vCenter → Cluster → Monitor → vSAN → Performance. Review vSAN cache hit ratio. Verify VxRail nodes have adequate CPU and memory headroom. Check that new workloads are not exceeding the vSAN all-flash write buffer.
+### What does the VxRail Manager backup need first?
 
-## Backup and Recovery
-
-**Q: How often should I back up VxRail configuration?**
-A: VxRail Manager configuration is backed up as part of the vCenter backup (VxRail Manager runs as a VM). Additionally, export the VxRail appliance config from VxRail Manager → Settings → System → Export Configuration weekly.
-
-**Q: Can I recover a failed VxRail node without losing data?**
-A: If one node fails, vSAN reprotects data to remaining nodes (for FTT=1 clusters). Replace the failed node and VxRail Manager guides the replacement process (node must match hardware model). Data is rebuilt on the replacement node automatically.
-
-## See Also
-
-- [Dell VxRail Operations](index.md)
-- [Dell VxRail Troubleshooting](../troubleshooting/index.md)
+A copy of `recoveryBundle.zip` on the primary datastore.

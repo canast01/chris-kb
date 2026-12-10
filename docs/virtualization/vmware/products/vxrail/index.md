@@ -1,17 +1,23 @@
 ---
+description: "Dell VxRail 8.0.x: cluster types, VxRail Manager, lifecycle updates, backups, log bundles and the VxRail API, from Dell's documentation."
 title: VxRail
 tags:
   - vxrail
-description: "Operational reference for Dell VxRail HCI. Covers architecture, lifecycle management, operations, CLI reference, troubleshooting, integration, and vendor..."
----
 
-# VxRail
+---
+# Dell VxRail
 
 <div class="kb-summary">
-Operational reference for Dell VxRail HCI. Covers architecture, lifecycle management, operations, CLI reference, troubleshooting, integration, and vendor support for VxRail clusters running vSphere and vSAN.
+Dell VxRail is a hyperconverged system built on PowerEdge nodes running VMware vSphere and vSAN, managed by VxRail Manager (a vCenter plug-in) that automates deployment, expansion, health monitoring and full-stack lifecycle updates. These pages cover VxRail 8.0.x through 8.0.390.
 
-*Applies to: VxRail 7.x · 8.x*
+*Applies to: Dell VxRail 8.0.x (documentation through 8.0.390)*
 </div>
+
+<!-- b1-vx -->
+These pages are based on Dell's VxRail 8.0.x documentation. Earlier versions of this section used `esxcli` and
+PowerCLI commands that don't exist, an undocumented system-info tool and several `/rest/vxm` paths that aren't
+in Dell's API documents; they've been rewritten.
+VxRail 7.0.x is end of life.
 
 <div class="kb-grid kb-grid-5">
 <a class="kb-card" href="architecture/"><strong>Architecture</strong><span>How it works, integrations, and design standards.</span></a>

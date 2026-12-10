@@ -1,90 +1,37 @@
 ---
+description: "VxRail support notes: account, SolVe, key KBs, connectivity and end of life, from Dell's documentation."
 tags:
   - vxrail
-description: "VxRail Support Notes reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections."
+
 ---
-# VxRail Support Notes
+# VxRail — Support Notes
 
 <div class="kb-summary">
-VxRail Support Notes reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+Notes for working with Dell on VxRail: Dell Support account and linking, SolVe Online for procedures, KB 158231 for passwords, service connectivity, Dell's Vulnerability Response Policy, and VxRail 7.0.x end of life.
 
-*Applies to: VxRail 7.x · 8.x*
+*Applies to: Dell VxRail 8.0.x (documentation through 8.0.390)*
 </div>
 
-```d2
-direction: down
+## Before you begin
 
-where_it_fits: "Where It Fits" {shape: rectangle}
-daily_checks: "Daily Checks" {shape: rectangle}
-health_commands: "Health Commands" {shape: rectangle}
-common_issues: "Common Issues" {shape: rectangle}
-operational_tasks: "Operational Tasks" {shape: rectangle}
-upgrade_notes: "Upgrade Notes" {shape: rectangle}
+<!-- b1-vx -->
+Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system. Earlier versions of this page were an unfinished template with empty command tables; it's been rewritten.
 
-where_it_fits -> daily_checks: uses
-daily_checks -> health_commands: uses
-health_commands -> common_issues: uses
-common_issues -> operational_tasks: uses
-operational_tasks -> upgrade_notes: uses
+```mermaid
+flowchart LR
+    A["Dell Support<br/>account"] --> B["SolVe Online"] --> C["KBs"] --> D["SRs"]
 ```
 
-## Overview
+- See [Vendor Support](../vendor-support/index.md) for the full setup.
 
-VxRail Support Notes notes for infrastructure operations, support, health checks, and troubleshooting.
+## Notes
 
-## Where It Fits
+- Register a Dell Support account (KB 21768 covers access) and link it in VxRail Manager.
+- Generate SolVe Online procedures for hardware and other step-by-step tasks.
+- KB 158231: VxRail account and password best practices.
+- Report security issues under Dell's Vulnerability Response Policy.
+- VxRail 7.0.x is end of life.
 
-Use this page for support case prep, evidence gathering, and vendor handoff notes.
+## Verify
 
-## Daily Checks
-
-| Check | Command | Notes |
-|---|---|---|
-| Review active alerts. |  |  |
-| Confirm management access. |  |  |
-| Check capacity, health, and recent task failures. |  |  |
-| Review backup, replication, or protection status where applicable. |  |  |
-| Confirm recent changes did not create new warnings. |  |  |
-
-## Health Commands
-
-```bash
-# Add environment-specific commands here
-```
-
-## Common Issues
-
-- Certificate or authentication problems.
-- Capacity pressure.
-- Failed or stuck tasks.
-- Version mismatch after upgrades.
-- Alert noise without clear ownership.
-- Configuration drift from standards.
-
-## Operational Tasks
-
-| Task | Command |
-|---|---|
-| Check service health. |  |
-| Review inventory and ownership. |  |
-| Validate monitoring coverage. |  |
-| Confirm backup or recovery posture. |  |
-| Document changes after maintenance work. |  |
-
-## Upgrade Notes
-
-- Confirm compatibility before upgrade.
-- Review release notes and known issues.
-- Validate backups and rollback options.
-- Confirm maintenance window.
-- Run post-upgrade health checks.
-
-## Best Practices
-
-| Recommendation | Detail |
-|---|---|
-| Keep naming consistent. | Keep naming consistent. |
-| Document ownership and support boundaries. | Document ownership and support boundaries. |
-| Use least privilege access. | Use least privilege access. |
-| Keep versions aligned. | Keep versions aligned. |
-| Validate changes after implementation. | Validate changes after implementation. |
+- Account linked and SolVe access works

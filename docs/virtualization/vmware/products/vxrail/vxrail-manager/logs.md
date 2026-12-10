@@ -1,93 +1,39 @@
 ---
+description: "VxRail Manager logs: log bundles, CLI and API collection and PostgreSQL logging, from Dell's documentation."
 tags:
   - vxrail
-description: "VxRail Logs reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections."
+
 ---
-# VxRail Logs
+# VxRail — VxRail Manager Logs
 
 <div class="kb-summary">
-VxRail Logs reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+Logs for VxRail Manager: collect them as log bundles (VxRail Manager only, or full) from the UI, the CLI (/mystic/generateLogBundle) or the API; you can also send PostgreSQL logs to the system log.
 
-*Applies to: VxRail 7.x · 8.x*
+*Applies to: Dell VxRail 8.0.x (documentation through 8.0.390)*
 </div>
 
-```d2
-direction: down
+## Before you begin
 
-where_it_fits: "Where It Fits" {shape: rectangle}
-daily_checks: "Daily Checks" {shape: rectangle}
-health_commands: "Health Commands" {shape: rectangle}
-common_issues: "Common Issues" {shape: rectangle}
-operational_tasks: "Operational Tasks" {shape: rectangle}
-upgrade_notes: "Upgrade Notes" {shape: rectangle}
+<!-- b1-vx -->
+Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system. Earlier versions of this page were an unfinished template with empty command tables; it's been rewritten.
 
-where_it_fits -> daily_checks: uses
-daily_checks -> health_commands: uses
-health_commands -> common_issues: uses
-common_issues -> operational_tasks: uses
-operational_tasks -> upgrade_notes: uses
+```mermaid
+flowchart LR
+    A["UI, CLI or API"] --> B["VxRail Manager<br/>log bundle"] --> C["Dell SR"]
 ```
 
-## Overview
+- Dell support works from log bundles; collect one before changing anything.
 
-Useful VxRail Manager logs, collection patterns, timestamps, and case evidence.
+## Collect
 
-## Where It Fits
-
-Use this page for VxRail operations, support checks, lifecycle work, troubleshooting, and change validation.
-
-## Daily Checks
-
-| Check | Command | Notes |
-|---|---|---|
-| Review VxRail Manager health. |  |  |
-| Check vCenter and ESXi host health. |  |  |
-| Review vSAN health. |  |  |
-| Confirm no active failed tasks. |  |  |
-| Review hardware alerts. |  |  |
-| Check recent lifecycle or support events. |  |  |
-
-## Health Commands
-
-```bash
-# Add environment-specific commands here
-```
-
-## Common Issues
-
-- Lifecycle pre-check failure.
-- Host hardware warning.
-- vSAN health warning.
-- Failed update bundle.
-- VxRail Manager service issue.
-- Version compatibility issue.
-- Support bundle collection failure.
-
-## Operational Tasks
-
-| Task | Command |
+| Way | How |
 |---|---|
-| Review cluster health. |  |
-| Validate node status. |  |
-| Confirm support connectivity. |  |
-| Check upgrade readiness. |  |
-| Collect support evidence. |  |
-| Document changes and follow-up items. |  |
+| UI | VxRail Manager log bundle collection |
+| CLI | As mystic, `su root`, `/mystic/generateLogBundle` (output in `/tmp/mystic/dc/`) |
+| API | `POST /rest/vxm/v1/support/logs` |
 
-## Upgrade Notes
+Dell's guide also explains how to send PostgreSQL logs to the system log.
 
-- Confirm upgrade path.
-- Review Dell compatibility guidance.
-- Confirm vCenter, ESXi, vSAN, and firmware versions.
-- Validate backups and rollback notes.
-- Run post-upgrade checks.
+## Verify
 
-## Best Practices
-
-| Recommendation | Detail |
-|---|---|
-| Do not skip pre-checks. | Do not skip pre-checks. |
-| Keep Dell and VMware versions aligned. | Keep Dell and VMware versions aligned. |
-| Validate hardware health before lifecycle work. | Validate hardware health before lifecycle work. |
-| Keep support bundle notes with the case. | Keep support bundle notes with the case. |
-| Record post-change validation. | Record post-change validation. |
+- The bundle file exists and is attached to the service request

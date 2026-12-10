@@ -1,93 +1,36 @@
 ---
+description: "VxRail Manager service health: UI, API, logs and VM restore, from Dell's documentation."
 tags:
   - vxrail
-description: "VxRail Service Health reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections."
+
 ---
-# VxRail Service Health
+# VxRail — VxRail Manager Service Health
 
 <div class="kb-summary">
-VxRail Service Health reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+Checking VxRail Manager service health: the VxRail views load in the vSphere Client, the /system API answers with health and connection flags, and log bundles show service errors; restore the VxRail Manager VM from backup if needed.
 
-*Applies to: VxRail 7.x · 8.x*
+*Applies to: Dell VxRail 8.0.x (documentation through 8.0.390)*
 </div>
 
-```d2
-direction: down
+## Before you begin
 
-where_it_fits: "Where It Fits" {shape: rectangle}
-daily_checks: "Daily Checks" {shape: rectangle}
-health_commands: "Health Commands" {shape: rectangle}
-common_issues: "Common Issues" {shape: rectangle}
-operational_tasks: "Operational Tasks" {shape: rectangle}
-upgrade_notes: "Upgrade Notes" {shape: rectangle}
+<!-- b1-vx -->
+Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system. Earlier versions of this page were an unfinished template with empty command tables; it's been rewritten.
 
-where_it_fits -> daily_checks: uses
-daily_checks -> health_commands: uses
-health_commands -> common_issues: uses
-common_issues -> operational_tasks: uses
-operational_tasks -> upgrade_notes: uses
+```mermaid
+flowchart LR
+    A["VxRail views load"] --> B["GET /system answers"] --> C["Log bundle<br/>if not"]
 ```
 
-## Overview
+- When a management account password expires, VxRail Manager mutes health monitoring until it's updated.
 
-VxRail Manager service status, UI access, alerts, and management plane checks.
+## Check
 
-## Where It Fits
+1. The VxRail views in the vSphere Client load without errors.
+2. `GET /rest/vxm/v1/system` answers with `health`, `vc_connected` and `network_connected`.
+3. If not, collect a VxRail Manager log bundle and open a Dell service request.
+4. Dell's guide has a procedure to restore the VxRail Manager VM from its file-based backup.
 
-Use this page for VxRail operations, support checks, lifecycle work, troubleshooting, and change validation.
+## Verify
 
-## Daily Checks
-
-| Check | Command | Notes |
-|---|---|---|
-| Review VxRail Manager health. |  |  |
-| Check vCenter and ESXi host health. |  |  |
-| Review vSAN health. |  |  |
-| Confirm no active failed tasks. |  |  |
-| Review hardware alerts. |  |  |
-| Check recent lifecycle or support events. |  |  |
-
-## Health Commands
-
-```bash
-# Add environment-specific commands here
-```
-
-## Common Issues
-
-- Lifecycle pre-check failure.
-- Host hardware warning.
-- vSAN health warning.
-- Failed update bundle.
-- VxRail Manager service issue.
-- Version compatibility issue.
-- Support bundle collection failure.
-
-## Operational Tasks
-
-| Task | Command |
-|---|---|
-| Review cluster health. |  |
-| Validate node status. |  |
-| Confirm support connectivity. |  |
-| Check upgrade readiness. |  |
-| Collect support evidence. |  |
-| Document changes and follow-up items. |  |
-
-## Upgrade Notes
-
-- Confirm upgrade path.
-- Review Dell compatibility guidance.
-- Confirm vCenter, ESXi, vSAN, and firmware versions.
-- Validate backups and rollback notes.
-- Run post-upgrade checks.
-
-## Best Practices
-
-| Recommendation | Detail |
-|---|---|
-| Do not skip pre-checks. | Do not skip pre-checks. |
-| Keep Dell and VMware versions aligned. | Keep Dell and VMware versions aligned. |
-| Validate hardware health before lifecycle work. | Validate hardware health before lifecycle work. |
-| Keep support bundle notes with the case. | Keep support bundle notes with the case. |
-| Record post-change validation. | Record post-change validation. |
+- UI and API respond, and health is green

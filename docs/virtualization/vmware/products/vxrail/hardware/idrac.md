@@ -1,93 +1,41 @@
 ---
+description: "VxRail iDRAC: configuration through VxRail Manager, users, password rotation, isolation and iDRAC log bundles, from Dell's documentation."
 tags:
   - vxrail
-description: "VxRail iDRAC reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections."
+
 ---
-# VxRail iDRAC
+# VxRail — iDRAC
 
 <div class="kb-summary">
-VxRail iDRAC reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+Managing iDRAC on VxRail nodes from VxRail Manager: set IPv4/IPv6 and VLAN settings and add iDRAC users under Configure > VxRail > iDRAC Configuration, rotate the iDRAC root password from 8.0.210, and keep iDRAC on an isolated network.
 
-*Applies to: VxRail 7.x · 8.x*
+*Applies to: Dell VxRail 8.0.x (documentation through 8.0.390)*
 </div>
 
-```d2
-direction: down
+## Before you begin
 
-where_it_fits: "Where It Fits" {shape: rectangle}
-daily_checks: "Daily Checks" {shape: rectangle}
-health_commands: "Health Commands" {shape: rectangle}
-common_issues: "Common Issues" {shape: rectangle}
-operational_tasks: "Operational Tasks" {shape: rectangle}
-upgrade_notes: "Upgrade Notes" {shape: rectangle}
+<!-- b1-vx -->
+Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system. Earlier versions of this page were an unfinished template with empty command tables; it's been rewritten.
 
-where_it_fits -> daily_checks: uses
-daily_checks -> health_commands: uses
-health_commands -> common_issues: uses
-common_issues -> operational_tasks: uses
-operational_tasks -> upgrade_notes: uses
+```mermaid
+flowchart LR
+    A["Host > Configure"] --> B["VxRail > iDRAC<br/>Configuration"] --> C["IP, VLAN,<br/>users"]
 ```
 
-## Overview
+- Dell's security guide recommends isolating iDRAC interfaces and using strong passwords.
 
-iDRAC access, hardware inventory, logs, alerts, and support evidence.
+## Configure iDRAC
 
-## Where It Fits
+1. In the vSphere Client, select the host, **Configure > VxRail > iDRAC Configuration**.
+2. **Edit** IPv4 or IPv6 settings, and VLAN settings, then **Apply**.
+3. **Add** iDRAC users here. Don't create iDRAC user names with spaces: Dell's release notes record an upgrade failure
+   caused by one (VXP-88950, fixed in 8.0.330).
+4. From 8.0.210, rotate the iDRAC root password with **Edit** in the Users window.
 
-Use this page for VxRail operations, support checks, lifecycle work, troubleshooting, and change validation.
+## Logs
 
-## Daily Checks
+VxRail Manager can collect an iDRAC log bundle ([Support Bundles](../vxrail-manager/support-bundles.md)).
 
-| Check | Command | Notes |
-|---|---|---|
-| Review VxRail Manager health. |  |  |
-| Check vCenter and ESXi host health. |  |  |
-| Review vSAN health. |  |  |
-| Confirm no active failed tasks. |  |  |
-| Review hardware alerts. |  |  |
-| Check recent lifecycle or support events. |  |  |
+## Verify
 
-## Health Commands
-
-```bash
-# Add environment-specific commands here
-```
-
-## Common Issues
-
-- Lifecycle pre-check failure.
-- Host hardware warning.
-- vSAN health warning.
-- Failed update bundle.
-- VxRail Manager service issue.
-- Version compatibility issue.
-- Support bundle collection failure.
-
-## Operational Tasks
-
-| Task | Command |
-|---|---|
-| Review cluster health. |  |
-| Validate node status. |  |
-| Confirm support connectivity. |  |
-| Check upgrade readiness. |  |
-| Collect support evidence. |  |
-| Document changes and follow-up items. |  |
-
-## Upgrade Notes
-
-- Confirm upgrade path.
-- Review Dell compatibility guidance.
-- Confirm vCenter, ESXi, vSAN, and firmware versions.
-- Validate backups and rollback notes.
-- Run post-upgrade checks.
-
-## Best Practices
-
-| Recommendation | Detail |
-|---|---|
-| Do not skip pre-checks. | Do not skip pre-checks. |
-| Keep Dell and VMware versions aligned. | Keep Dell and VMware versions aligned. |
-| Validate hardware health before lifecycle work. | Validate hardware health before lifecycle work. |
-| Keep support bundle notes with the case. | Keep support bundle notes with the case. |
-| Record post-change validation. | Record post-change validation. |
+- iDRAC Configuration shows the expected IP, VLAN and users

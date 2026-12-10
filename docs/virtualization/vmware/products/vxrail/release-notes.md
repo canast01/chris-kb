@@ -1,47 +1,47 @@
 ---
+description: "VxRail 8.0.x releases: versions and dates through 8.0.390 and its components, from Dell's release notes."
 tags:
   - vxrail
-description: "Version history and release notes for Dell VxRail."
----
-# Dell VxRail — Release Notes
 
-*Applies to: Dell VxRail 7.x / 8.x*
+---
+# VxRail — Release Notes
 
 <div class="kb-summary">
-Version history and release notes for Dell VxRail.
+VxRail 8.0.x releases from Dell's release notes, through 8.0.390 (July 2026), which ships ESXi and vCenter 8.0 Update 3j; VxRail 7.0.x is end of life.
+
+*Applies to: Dell VxRail 8.0.x (documentation through 8.0.390)*
 </div>
 
-![Release Notes](../../../../assets/vxrail-release-notes.svg)
+## Releases
 
-## Version History
+<!-- b1-vx -->
+Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system. Earlier versions of this page had a release table we couldn't check; it's been replaced with Dell's revision
+history.
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+```mermaid
+flowchart LR
+    A["8.0.210<br/>Mar 2024"] --> B["8.0.300<br/>Aug 2024"] --> C["8.0.320<br/>Jan 2025"] --> D["8.0.360<br/>Aug 2025"] --> E["8.0.390<br/>Jul 2026"]
+```
 
-| Version | Released | Summary | Notes |
-|---------|----------|---------|-------|
-| 8.0.300 | 2024-Q3 | VxRail 8.0.300 — ESXi 8.0 U3 baseline | Not yet verified |
-| 8.0.200 | 2024-Q1 | VxRail 8.0.200 — vSAN 8 U2 support | Not yet verified |
-| 8.0.100 | 2023-Q2 | VxRail 8.0 — full vSphere 8 lifecycle support | Not yet verified |
-| 7.0.481 | 2022-Q4 | VxRail 7.0.481 — ESXi 7.0 U3 LTS | Not yet verified |
-| 7.0.450 | 2022-Q1 | VxRail 7.0.450 — stability and driver updates | Not yet verified |
+| Release | Release notes updated (Dell's VxRail 8.0.x Release Notes on [Dell Support](https://www.dell.com/support)) |
+|---|---|
+| 8.0.390 | July 2026 |
+| 8.0.380 | March 2026 |
+| 8.0.370 | January 2026 |
+| 8.0.360, 8.0.361 | August 2025 |
+| 8.0.330, 8.0.331 | April and June 2025 |
+| 8.0.320, 8.0.321, 8.0.322 | January to March 2025 |
+| 8.0.310, 8.0.311 | October and November 2024 |
+| 8.0.300 | August 2024 |
+| 8.0.230, 8.0.240 | July 2024 |
+| 8.0.210 to 8.0.214 | March 2024 to March 2025 |
 
-## Key Terminology
+## 8.0.390 Components
 
-**Major Version**
-: A release containing significant new features or architectural changes; may require additional planning and testing.
+| Component | Version (8.0.390 Release Notes on [Dell Support](https://www.dell.com/support)) |
+|---|---|
+| VxRail Manager | 8.0.390 build 29701530 |
+| ESXi and vSAN | 8.0 Update 3j build 25429389 |
+| vCenter Server Appliance | 8.0 Update 3j build 25413364 |
 
-**Patch Release**
-: A targeted fix release that addresses bugs or security issues within a major/minor version.
-
-**EOL (End of Life)**
-: Date after which the vendor no longer provides updates, security patches, or technical support.
-
-**Upgrade Path**
-: The supported sequence of versions a system must traverse to reach a target version (some versions cannot be skipped).
-
-## Upgrade Path
-
-Review the vendor's official upgrade documentation and compatibility matrix before beginning any version change. Validate that all dependent components (OS, drivers, integration plugins) support the target version. Perform upgrades in a staged approach: dev/test environment first, then production. Capture a snapshot or backup immediately prior to the upgrade window. After the upgrade, run post-validation health checks and confirm all services are operating normally.
+Release notes are on [Dell Support](https://www.dell.com/support) (sign-in may be needed).

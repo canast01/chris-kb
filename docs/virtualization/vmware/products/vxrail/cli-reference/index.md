@@ -1,410 +1,56 @@
 ---
+description: "VxRail 8.0.x command quick reference: /mystic tools, documented VxRail API paths and Dell PowerShell module cmdlets, from Dell's documentation."
 tags:
   - vxrail
-description: "VxRail CLI reference: vxrail-upgrade, vxrail-health-check, vxrail-lcm-status, mystic health API queries, and vc-maint-mode commands."
+
 ---
-# VxRail CLI Reference
+# VxRail — Command Quick Reference
 
 <div class="kb-summary">
-VxRail CLI reference: `vxrail-upgrade`, `vxrail-health-check`, `vxrail-lcm-status`, `mystic` health API queries, and `vc-maint-mode` commands.
+Quick reference for VxRail commands Dell documents: VxRail Manager tools under /mystic, the VxRail REST API under /rest/vxm/v1, and the cmdlets in Dell's VxRail PowerShell module (Get-SystemInfo, Get-Hosts, Get-Requests and others).
 
-*Applies to: VxRail 7.x · 8.x*
+*Applies to: Dell VxRail 8.0.x (documentation through 8.0.390)*
 </div>
-
----
-
-```d2
-direction: down
-
-vxrail_manager_rest_api: "VxRail Manager REST API" {shape: rectangle}
-vxrail_manager_ssh_cli: "VxRail Manager SSH CLI" {shape: rectangle}
-powercli_vxrail_module: "PowerCLI + VxRail Module" {shape: rectangle}
-esxcli_on_vxrail_nodes: "ESXCLI on VxRail Nodes" {shape: rectangle}
-idrac_racadm_hardware_health: "iDRAC / RACADM (Hardware Health)" {shape: rectangle}
-
-vxrail_manager_rest_api -> vxrail_manager_ssh_cli: uses
-vxrail_manager_ssh_cli -> powercli_vxrail_module: uses
-powercli_vxrail_module -> esxcli_on_vxrail_nodes: uses
-esxcli_on_vxrail_nodes -> idrac_racadm_hardware_health: uses
-```
 
 ## Overview
 
-VxRail management interfaces:
+<!-- b1-vx -->
+Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system. Earlier versions of this page used PowerShell cmdlets and API paths that aren't in Dell's documents; they've
+been replaced. The fuller page is [CLI Reference](../operations/cli-reference.md).
 
-| Interface | Access method | Use case |
-|---|---|---|
-| VxRail Manager REST API | HTTPS to VxRail Manager VM | Cluster, host, alert, LCM queries |
-| VxRail Manager SSH CLI | SSH to VxRail Manager appliance | Health checks, diagnostics |
-| PowerCLI + VxRail module | PowerShell on management host | Automation, lifecycle management |
-| ESXCLI | SSH to individual ESXi host | Node-level host diagnostics |
-| iDRAC / RACADM | SSH or HTTPS to iDRAC IP | Hardware health, BMC settings |
+```mermaid
+flowchart LR
+    A["/mystic tools"] --> D["VxRail Manager"]
+    B["REST API<br/>/rest/vxm/v1"] --> D
+    C["PowerShell module"] --> B
+```
+
+## VxRail Manager
+
+| Command | Use |
+|---|---|
+| `/mystic/generateLogBundle` | Full log bundle (as root, after logging in as mystic) |
+| `mcp_python vxm_backup_restore.py -b` | VxRail Manager backup, from `/mystic/vxm_backup_restore/` (8.0.300 and later) |
+
+## REST API
+
+| Path | Use |
+|---|---|
+| `GET /rest/vxm/v1/system` | Version, health, connectivity, drift |
+| `GET /rest/vxm/v1/cluster` | Cluster details |
+| `GET /rest/vxm/v1/hosts` | Nodes with disks, NICs and firmware |
+| `GET /rest/vxm/v1/requests/<id>` | Status of a long-running request |
+| `POST /rest/vxm/v1/support/logs` | Log bundle |
+| `POST /rest/vxm/v1/lcm/upgrade` | Upgrade |
+
+## PowerShell Module
+
+Dell's cookbook shows these cmdlets from its VxRail PowerShell module: `Get-SystemInfo`, `Get-Hosts`,
+`Get-SystemClusterHosts`, `Get-SystemAvailableHosts`, `Get-Requests`, `Get-SupportLogs`, `Start-LcmUpgrade`,
+`Start-ClusterShutdown`, `Remove-ClusterHost`. Check the module's help for parameters in your version.
 
 ---
 
-## VxRail Manager REST API
-
-Base URL: `https://<vxrail-manager-ip>/rest/vxm`  
-Authentication: HTTP Basic (local `mystic` or vCenter-joined domain user).
-
-```bash
-VXM="https://vxrail-mgr.example.com/rest/vxm"
-AUTH="-u mystic:password --insecure"
-
-# Cluster summary
-curl -s $AUTH "$VXM/v1/cluster" | python3 -m json.tool
-
-# Host list (all nodes)
-curl -s $AUTH "$VXM/v1/hosts" | python3 -c "
-import sys, json
-hosts = json.load(sys.stdin)
-for h in hosts:
-    print(f\"{h['id']:40s}  state={h['operational_status']:12s}  health={h['health']}\")
-"
-
-# Specific host detail
-HOST_SN="XXXXXXX"
-curl -s $AUTH "$VXM/v1/hosts/${HOST_SN}" | python3 -m json.tool
-
-# System alerts
-curl -s $AUTH "$VXM/v1/system/alerts" | python3 -c "
-import sys, json
-alerts = json.load(sys.stdin)
-for a in alerts:
-    print(f\"{a.get('severity','?'):8s}  {a.get('message_id','?'):20s}  {a.get('message','')}\")
-"
-
-# Active only
-curl -s $AUTH "$VXM/v1/system/alerts?status=active" | python3 -m json.tool
-
-# System version and build info
-curl -s $AUTH "$VXM/v1/system/cluster-hosts-info" | python3 -m json.tool
-
-# VxRail software version
-curl -s $AUTH "$VXM/v1/system/version" | python3 -m json.tool
-```
-
-
-```text title="Expected output"
-{
-  "cluster_name": "VXRail-Cluster-01",
-  "cluster_id": "cluster-123abc",
-  "health": "Healthy",
-  "operational_status": "Online",
-  "node_count": 4,
-  "vcenter_version": "7.0.3"
-}
-node-01.vxrail.local                      state=Online       health=Healthy
-node-02.vxrail.local                      state=Online       health=Healthy
-node-03.vxrail.local                      state=Online       health=Healthy
-node-04.vxrail.local                      state=Maintenance  health=Healthy
-{
-  "id": "XXXXXXX",
-  "hostname": "node-01.vxrail.local",
-  "operational_status": "Online",
-  "health": "Healthy",
-  "cpu_count": 32,
-  "memory_gb": 512,
-  "firmware_version": "2.11.0.1"
-}
-CRITICAL  VXRAIL_ALERT_001      Disk capacity on node-02 at 87%
-WARNING   VXRAIL_ALERT_015      vSAN resync in progress
-INFO      VXRAIL_ALERT_042      Scheduled maintenance window approaching
-[
-  {
-    "severity": "CRITICAL",
-    "message_id": "VXRAIL_ALERT_001",
-    "message": "Disk capacity on node-02 at 87%",
-    "timestamp": "2024-01-15T09:42:33Z"
-  }
-]
-{
-  "cluster_hosts": [
-    {
-      "hostname": "node-01.vxrail.local",
-      "build_number": "24.1.0.1-build.12345",
-      "status": "Online"
-    },
-    {
-      "hostname": "node-02.vxrail.local",
-      "build_number": "24.1.0.1-build.12345",
-      "status": "Online"
-    }
-  ]
-}
-{
-  "vxrail_version": "8.0.200",
-  "vxrail_build": "24.1.0.1-build.12345",
-  "release_date": "2024-01-10",
-  "api_version": "v1"
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: command not found` | Install `python3-json` or use `python3 -m json.tool` as shown in the examples (already included in the script). |
-    | `curl: (7) Failed to connect to vxrail-mgr.example.com port 443: Connection refused` | Verify the VXM hostname/IP is correct and the management interface is reachable with `ping vxrail-mgr.example.com` and `telnet vxrail-mgr.example.com 443`. |
-### LCM (Lifecycle Manager) Upgrades
-
-
-!!! danger "VxRail upgrade commands and status checks removed"
-    Dell EMC's *VxRail RESTful API Cookbook* (August 2020, for versions 4.5.3x, 4.7.x and 7.0.x) says that `POST /rest/vxm/v1/lcm/upgrade` **starts an upgrade of the whole system**. It doesn't list a status check on that path. One old block could start an upgrade while someone was only checking its status. Check upgrades in VxRail Manager and vCenter. A failed, blank or unclear result **doesn't mean** nothing is running. If an upgrade is running, or you can't tell, don't cancel it, start another or restart anything. Contact the VxRail team and Dell support. If you used a real password in an old command or script, tell your security team. If an upgrade or other change is running, ask Dell support before you change it. The safety advice is general guidance, not a Dell procedure. Other versions weren't checked.
-
----
-
-## VxRail Manager SSH CLI
-
-SSH to the VxRail Manager appliance IP as `mystic`.
-
-```bash
-ssh mystic@vxrail-mgr.example.com
-```
-
-
-```text title="Expected output"
-The authenticity of host 'vxrail-mgr.example.com (192.168.1.42)' can't be established.
-ECDSA key fingerprint is SHA256:aBcD1EfGhIjKlMnOpQrStUvWxYz2A3b4C5d6E7f8G9h.
-Are you sure you want to continue connecting (yes/no)? yes
-Warning: Permanently added 'vxrail-mgr.example.com,192.168.1.42' (ECDSA) to the known_hosts file.
-mystic@vxrail-mgr.example.com's password: 
-Last login: Wed Jan 15 14:32:18 2025 from 10.20.30.40
-VxRail Manager 7.0.510 (Build 12345)
-mystic@vxrail-mgr:~$
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ssh: Could not resolve hostname vxrail-mgr.example.com: Name or service not known` | Verify the VxRail Manager hostname or IP address is correct and resolvable from your network. |
-    | `Permission denied (publickey,password).` | Confirm the username and password are correct, and that the user account exists on the VxRail Manager. |
-    | `ssh: connect to host vxrail-mgr.example.com port 22: Connection refused` | Ensure the VxRail Manager is powered on and SSH service is enabled; check network connectivity to the management interface. |
-!!! danger "Service restart commands removed"
-    An upgrade or other change could be running, and a restart could interrupt it. **Don't restart VxRail Manager, its services or any hosts.** Check for running work in VxRail Manager and vCenter if you can. If you can't tell, assume that something is running. Keep the logs, and contact the VxRail team and Dell support. This is a general safety rule, not a Dell procedure.
-
----
-
-## PowerCLI + VxRail Module
-
-Install the VxRail PowerCLI module from VMware on the management host.
-
-```powershell
-# Install modules
-Install-Module -Name VMware.PowerCLI -Scope CurrentUser -Force
-Install-Module -Name VMware.VxRail.PowerCLI -Scope CurrentUser -Force
-
-# Connect to vCenter (VxRail is managed via vCenter)
-Connect-VIServer -Server vcenter.example.com -User administrator@vsphere.local -Password "vcPassword"
-
-# Connect to VxRail Manager
-Connect-VxRailManager -Server vxrail-mgr.example.com -Username mystic -Password "password"
-
-# Cluster info
-Get-VxRailCluster
-
-# All nodes
-Get-VxRailNode
-
-# Specific node
-Get-VxRailNode -Id "XXXXXXX"
-
-# System health
-Get-VxRailSystemHealth
-
-# Available LCM upgrade packages
-Get-VxRailAvailableUpgrade
-
-# Start upgrade
-Update-VxRail -TargetVersion "7.0.xxx" -vCenterCredential $vcCred
-
-# Check upgrade progress
-Get-VxRailUpgradeStatus
-```
-
----
-
-## ESXCLI on VxRail Nodes
-
-SSH to the individual ESXi node IP using the root or service account. Standard ESXCLI commands apply.
-
-```bash
-ssh root@vxrail-node01.example.com
-
-# ESXi version
-esxcli system version get
-
-# NIC list and link state
-esxcli network nic list
-
-# Storage adapter and device list
-esxcli storage core adapter list
-esxcli storage core device list
-
-# Check vSAN disk health (on vSAN cluster)
-esxcli vsan storage list
-
-# Active VMs on this host
-esxcli vm process list
-
-# Host memory and CPU summary
-esxcli hardware memory get
-esxcli hardware cpu global get
-
-# Running services
-esxcli system process list | head -30
-```
-
-
-```text title="Expected output"
-Connected to vxrail-node01.example.com
-   DCUI has started in FIPS mode
-
-Product: VMware ESXi
-Version: 7.0.3
-Build: 19482537
-Update: 3
-
-Name    Driver      Link State    Speed    Duplex    MAC Address
-vmnic0  bnx2x       Up            10000    Full      00:0a:95:9d:2e:f1
-vmnic1  bnx2x       Up            10000    Full      00:0a:95:9d:2e:f2
-vmnic2  bnx2x       Down          0        Half      00:0a:95:9d:2e:f3
-vmnic3  bnx2x       Up            10000    Full      00:0a:95:9d:2e:f4
-
-HBA Name    Driver      Link State    qlnq_fc
-vmhba0      lpfc        link up       FC
-vmhba1      lpfc        link up       FC
-vmhba2      megaraid_sas link up      SAS
-
-Device Name    Display Name                Size        Devfs Path
-naa.6001405a1b2c3d4e5f6g7h8i9j0k1l2m3  NETAPP LUN 01  1099511627776  /vmfs/devices/disks/naa.6001405a1b2c3d4e5f6g7h8i9j0k1l2m3
-naa.6001405a9z8y7x6w5v4u3t2s1r0q9p8o7n  NETAPP LUN 02  1099511627776  /vmfs/devices/disks/naa.6001405a9z8y7x6w5v4u3t2s1r0q9p8o7n
-
-vSAN Disk Group 1:
-  Disk: naa.5001405a1b2c3d4e (SSD, 960GB) - Healthy
-  Disk: naa.5001405a9z8y7x6w (HDD, 3.6TB) - Healthy
-  Disk: naa.5001405a5t4u3v2w (HDD, 3.6TB) - Healthy
-
-World ID  Process ID  Used CPU  Reservation  Name
-1048576   2097152     1200      0            vm-prod-web-01
-1048577   2097153     850       0            vm-prod-db-02
-1048578   2097154     420       0            vm-dev-test-03
-
-Memory Information
-  Physical Memory: 1048576 MB
-  System Memory: 1048576 MB
-  Free Memory: 524288 MB
-  Swap Memory: 2097152 MB
-
-CPU Package Count: 2
-CPU Core Count: 32
-CPU Thread Count: 64
-CPU Speed: 2600 MHz
-
-World ID  Process ID  Used CPU  Mem (MB)  Name
-1         1           0         45        init
-2         2           0         12        kslowd0
-3         3           0         8         kslowd1
-4         4           0         120       vmkernel
-5         5           0         85        hostd
-6         6           0
-```
----
-
-## iDRAC / RACADM (Hardware Health)
-
-Accessible via SSH to the iDRAC IP or in-band via `racadm` on the ESXi host.
-
-```bash
-# SSH to iDRAC
-ssh root@idrac-node01.example.com
-
-# System info (model, service tag, BIOS, OS)
-racadm getsysinfo
-
-# Hardware inventory
-racadm hwinventory
-
-# Current sensor readings (fans, PSU, temps)
-racadm getsensorinfo
-
-# All chassis components
-racadm chassisname
-racadm getled
-
-# Storage controller and disk status
-racadm storage get controllers
-racadm storage get pdisks -o
-
-# RAID virtual disk status
-racadm storage get vdisks -o
-
-# SEL (System Event Log) — last 20 entries
-racadm getsel --count 20
-
-# Firmware versions for all components
-racadm getversion -all
-
-# In-band from ESXi host (requires Dell OpenManage)
-esxcli system namespace list | grep dell
-```
-
-
-```text title="Expected output"
-The system is ready for input.
-
-System Information:
-  System Model: PowerEdge R750
-  Service Tag: ABC1234
-  BIOS Version: 2.14.2
-  OS: VMware ESXi 7.0.3
-
-Fan Sensors:
-  Fan1: 4200 RPM
-  Fan2: 4150 RPM
-  Fan3: 4180 RPM
-PSU1 Status: OK (850W)
-PSU2 Status: OK (850W)
-System Board Inlet Temp: 28°C
-System Board Exhaust Temp: 32°C
-
-Chassis Name: vxrail-node-01
-LED Status: System Health LED: Green
-
-Storage Controllers:
-  Controller 0: PERC H745P (Firmware: 50.16.01-3816)
-    Status: OK
-
-Physical Disks:
-  Disk 0.0.0: 1.92TB SSD (Status: Online)
-  Disk 0.0.1: 1.92TB SSD (Status: Online)
-  Disk 0.0.2: 1.92TB SSD (Status: Online)
-
-Virtual Disks:
-  RAID 5 Volume 0: 5.46TB (Status: Optimal)
-  RAID 5 Volume 1: 5.46TB (Status: Optimal)
-
-SEL Records (Last 20):
-  2024-01-15 14:32:15 | System Event Log | Log Area Reset | OK
-  2024-01-15 10:15:42 | Temperature | Temp Above Threshold | Warning
-  2024-01-14 08:22:18 | Power Supply | PSU 2 Recovered | OK
-
-Firmware Versions:
-  iDRAC: 5.10.20.00
-  BIOS: 2.14.2
-  PERC H745P: 50.16.01-3816
-  NIC Firmware: 20.5.17
-
-dell_asm
-dell_openmanage
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Unable to connect to iDRAC at idrac-node01.example.com` | Verify the iDRAC hostname/IP is correct and reachable via `ping idrac-node01.example.com`, and confirm SSH is enabled in iDRAC settings. |
-    | `racadm: ERROR: DRAC_E_INVALID_PARAMETER` | Ensure you are running the command with correct syntax; use `racadm help <command>` to verify the exact parameter format for your iDRAC firmware version. |
-    | `command not found: esxcli` | Run the in-band command directly from an ESXi host (SSH to the host first), not from iDRAC, and verify Dell OpenManage Agent is installed with `rpm -qa | grep dell`. |
 ## See also
 
 - [VxRail — Overview](../../../)

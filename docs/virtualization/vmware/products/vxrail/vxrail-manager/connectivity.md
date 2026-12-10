@@ -1,93 +1,36 @@
 ---
+description: "VxRail Manager connectivity: Dell service connectivity, heartbeat, support account and API connection flags, from Dell's documentation."
 tags:
   - vxrail
-description: "VxRail Connectivity reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections."
+
 ---
-# VxRail Connectivity
+# VxRail — VxRail Manager Connectivity
 
 <div class="kb-summary">
-VxRail Connectivity reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+VxRail Manager connectivity: service connectivity to Dell (direct or through secure connect gateway) with a heartbeat shown under VxRail > Support, a linked Dell Support account, and the vCenter and network connection flags in the /system API.
 
-*Applies to: VxRail 7.x · 8.x*
+*Applies to: Dell VxRail 8.0.x (documentation through 8.0.390)*
 </div>
 
-```d2
-direction: down
+## Before you begin
 
-where_it_fits: "Where It Fits" {shape: rectangle}
-daily_checks: "Daily Checks" {shape: rectangle}
-health_commands: "Health Commands" {shape: rectangle}
-common_issues: "Common Issues" {shape: rectangle}
-operational_tasks: "Operational Tasks" {shape: rectangle}
-upgrade_notes: "Upgrade Notes" {shape: rectangle}
+<!-- b1-vx -->
+Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system. Earlier versions of this page were an unfinished template with empty command tables; it's been rewritten.
 
-where_it_fits -> daily_checks: uses
-daily_checks -> health_commands: uses
-health_commands -> common_issues: uses
-common_issues -> operational_tasks: uses
-operational_tasks -> upgrade_notes: uses
+```mermaid
+flowchart LR
+    V["VxRail Manager"] -->|"direct or<br/>secure connect gateway"| D["Dell backend"]
+    V --> C["vCenter"]
 ```
 
-## Overview
+- Connected clusters get upgrade bundle information and prechecks automatically; disconnected ones need manual uploads.
 
-Connectivity to vCenter, hosts, Dell services, DNS, NTP, and support endpoints.
+## Check
 
-## Where It Fits
+1. **VxRail > Support**: the connectivity heartbeat is recent, and the Dell Support account is linked.
+2. `GET /rest/vxm/v1/system`: `vc_connected` and `network_connected` are true.
+3. You can review the configuration data sent through service connectivity.
 
-Use this page for VxRail operations, support checks, lifecycle work, troubleshooting, and change validation.
+## Verify
 
-## Daily Checks
-
-| Check | Command | Notes |
-|---|---|---|
-| Review VxRail Manager health. |  |  |
-| Check vCenter and ESXi host health. |  |  |
-| Review vSAN health. |  |  |
-| Confirm no active failed tasks. |  |  |
-| Review hardware alerts. |  |  |
-| Check recent lifecycle or support events. |  |  |
-
-## Health Commands
-
-```bash
-# Add environment-specific commands here
-```
-
-## Common Issues
-
-- Lifecycle pre-check failure.
-- Host hardware warning.
-- vSAN health warning.
-- Failed update bundle.
-- VxRail Manager service issue.
-- Version compatibility issue.
-- Support bundle collection failure.
-
-## Operational Tasks
-
-| Task | Command |
-|---|---|
-| Review cluster health. |  |
-| Validate node status. |  |
-| Confirm support connectivity. |  |
-| Check upgrade readiness. |  |
-| Collect support evidence. |  |
-| Document changes and follow-up items. |  |
-
-## Upgrade Notes
-
-- Confirm upgrade path.
-- Review Dell compatibility guidance.
-- Confirm vCenter, ESXi, vSAN, and firmware versions.
-- Validate backups and rollback notes.
-- Run post-upgrade checks.
-
-## Best Practices
-
-| Recommendation | Detail |
-|---|---|
-| Do not skip pre-checks. | Do not skip pre-checks. |
-| Keep Dell and VMware versions aligned. | Keep Dell and VMware versions aligned. |
-| Validate hardware health before lifecycle work. | Validate hardware health before lifecycle work. |
-| Keep support bundle notes with the case. | Keep support bundle notes with the case. |
-| Record post-change validation. | Record post-change validation. |
+- Recent heartbeat and both connection flags true

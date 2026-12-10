@@ -1,93 +1,36 @@
 ---
+description: "VxRail node health: VxRail Manager physical views and the hosts API, from Dell's documentation."
 tags:
   - vxrail
-description: "VxRail Node Health reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections."
+
 ---
-# VxRail Node Health
+# VxRail — Node Health
 
 <div class="kb-summary">
-VxRail Node Health reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+Checking VxRail node health: VxRail Manager's physical views (health, events, drives, nodes, power supplies, NICs), the /hosts API with health and operational status, and the Update Advisor Report before changes.
 
-*Applies to: VxRail 7.x · 8.x*
+*Applies to: Dell VxRail 8.0.x (documentation through 8.0.390)*
 </div>
 
-```d2
-direction: down
+## Before you begin
 
-where_it_fits: "Where It Fits" {shape: rectangle}
-daily_checks: "Daily Checks" {shape: rectangle}
-health_commands: "Health Commands" {shape: rectangle}
-common_issues: "Common Issues" {shape: rectangle}
-operational_tasks: "Operational Tasks" {shape: rectangle}
-upgrade_notes: "Upgrade Notes" {shape: rectangle}
+<!-- b1-vx -->
+Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system. Earlier versions of this page were an unfinished template with empty command tables; it's been rewritten.
 
-where_it_fits -> daily_checks: uses
-daily_checks -> health_commands: uses
-health_commands -> common_issues: uses
-common_issues -> operational_tasks: uses
-operational_tasks -> upgrade_notes: uses
+```mermaid
+flowchart LR
+    A["VxRail physical<br/>health views"] --> B["GET /hosts:<br/>health, status"] --> C["Events"]
 ```
 
-## Overview
+- Most default passwords expire after 90 days; an expired management account mutes health monitoring.
 
-Node hardware status, sensors, alerts, and serviceability checks.
+## Check Nodes
 
-## Where It Fits
+1. In the vSphere Client, VxRail's physical views: health, status and events; drives; nodes; power supplies; NICs.
+2. `GET /rest/vxm/v1/hosts`: `health`, `operational_status`, `power_status`, and each disk's `disk_state` and
+   `write_endurance_status`.
+3. Investigate any node that isn't healthy before maintenance or upgrades.
 
-Use this page for VxRail operations, support checks, lifecycle work, troubleshooting, and change validation.
+## Verify
 
-## Daily Checks
-
-| Check | Command | Notes |
-|---|---|---|
-| Review VxRail Manager health. |  |  |
-| Check vCenter and ESXi host health. |  |  |
-| Review vSAN health. |  |  |
-| Confirm no active failed tasks. |  |  |
-| Review hardware alerts. |  |  |
-| Check recent lifecycle or support events. |  |  |
-
-## Health Commands
-
-```bash
-# Add environment-specific commands here
-```
-
-## Common Issues
-
-- Lifecycle pre-check failure.
-- Host hardware warning.
-- vSAN health warning.
-- Failed update bundle.
-- VxRail Manager service issue.
-- Version compatibility issue.
-- Support bundle collection failure.
-
-## Operational Tasks
-
-| Task | Command |
-|---|---|
-| Review cluster health. |  |
-| Validate node status. |  |
-| Confirm support connectivity. |  |
-| Check upgrade readiness. |  |
-| Collect support evidence. |  |
-| Document changes and follow-up items. |  |
-
-## Upgrade Notes
-
-- Confirm upgrade path.
-- Review Dell compatibility guidance.
-- Confirm vCenter, ESXi, vSAN, and firmware versions.
-- Validate backups and rollback notes.
-- Run post-upgrade checks.
-
-## Best Practices
-
-| Recommendation | Detail |
-|---|---|
-| Do not skip pre-checks. | Do not skip pre-checks. |
-| Keep Dell and VMware versions aligned. | Keep Dell and VMware versions aligned. |
-| Validate hardware health before lifecycle work. | Validate hardware health before lifecycle work. |
-| Keep support bundle notes with the case. | Keep support bundle notes with the case. |
-| Record post-change validation. | Record post-change validation. |
+- Every node healthy and powered on, with no drive warnings

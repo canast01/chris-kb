@@ -81,7 +81,7 @@ Keep screenshots, task IDs, error messages, and timestamps with the change or in
 ## Verify
 
 - VxRail Manager shows all nodes in `Healthy` state with no active alerts
-- Disk health in VxRail Manager → Hardware → Disks shows all drives `Online`
+- Drive health in the VxRail views of the vSphere Client shows no drive warnings (`disk_state` in `GET /rest/vxm/v1/hosts`)
 - vSAN health check returns no errors for the reviewed node
 - iDRAC hardware summary shows no amber/red indicators on reviewed host
 

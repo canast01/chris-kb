@@ -1,93 +1,41 @@
 ---
+description: "VxRail Manager certificates: automatic renewal, importing ESXi and vSphere certificates, PostgreSQL certificate, from Dell's documentation."
 tags:
   - vxrail
-description: "VxRail Certificates reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections."
+
 ---
-# VxRail Certificates
+# VxRail — VxRail Manager Certificates
 
 <div class="kb-summary">
-VxRail Certificates reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+Certificates for VxRail Manager: it enrolls and renews its own certificate automatically (you can edit the renewal), and after replacing ESXi or vSphere certificates you import them into VxRail Manager; the PostgreSQL certificate has its own renewal procedure.
 
-*Applies to: VxRail 7.x · 8.x*
+*Applies to: Dell VxRail 8.0.x (documentation through 8.0.390)*
 </div>
 
-```d2
-direction: down
+## Before you begin
 
-where_it_fits: "Where It Fits" {shape: rectangle}
-daily_checks: "Daily Checks" {shape: rectangle}
-health_commands: "Health Commands" {shape: rectangle}
-common_issues: "Common Issues" {shape: rectangle}
-operational_tasks: "Operational Tasks" {shape: rectangle}
-upgrade_notes: "Upgrade Notes" {shape: rectangle}
+<!-- b1-vx -->
+Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system. Earlier versions of this page were an unfinished template with empty command tables; it's been rewritten.
 
-where_it_fits -> daily_checks: uses
-daily_checks -> health_commands: uses
-health_commands -> common_issues: uses
-common_issues -> operational_tasks: uses
-operational_tasks -> upgrade_notes: uses
+```mermaid
+flowchart LR
+    A["Auto-renewal"] --> V["VxRail Manager"]
+    B["New ESXi/vSphere<br/>certificates"] -->|"import"| V
 ```
 
-## Overview
+- Plan certificate changes in a maintenance window.
 
-Certificate status, expiration review, renewal planning, and service impact.
+## Tasks
 
-## Where It Fits
-
-Use this page for VxRail operations, support checks, lifecycle work, troubleshooting, and change validation.
-
-## Daily Checks
-
-| Check | Command | Notes |
-|---|---|---|
-| Review VxRail Manager health. |  |  |
-| Check vCenter and ESXi host health. |  |  |
-| Review vSAN health. |  |  |
-| Confirm no active failed tasks. |  |  |
-| Review hardware alerts. |  |  |
-| Check recent lifecycle or support events. |  |  |
-
-## Health Commands
-
-```bash
-# Add environment-specific commands here
-```
-
-## Common Issues
-
-- Lifecycle pre-check failure.
-- Host hardware warning.
-- vSAN health warning.
-- Failed update bundle.
-- VxRail Manager service issue.
-- Version compatibility issue.
-- Support bundle collection failure.
-
-## Operational Tasks
-
-| Task | Command |
+| Task | Note |
 |---|---|
-| Review cluster health. |  |
-| Validate node status. |  |
-| Confirm support connectivity. |  |
-| Check upgrade readiness. |  |
-| Collect support evidence. |  |
-| Document changes and follow-up items. |  |
+| VxRail Manager certificate | Enrolled and renewed automatically; edit the renewal settings if needed |
+| ESXi host certificates | Import into VxRail Manager (procedures differ for 8.0.240 and earlier, and 8.0.300 and later) |
+| vSphere SSL certificates | Import into VxRail Manager (8.0.201 and earlier, or 8.0.210 and later) |
+| PostgreSQL certificate | Renew with Dell's procedure |
 
-## Upgrade Notes
+See also [Encryption](../security/encryption.md).
 
-- Confirm upgrade path.
-- Review Dell compatibility guidance.
-- Confirm vCenter, ESXi, vSAN, and firmware versions.
-- Validate backups and rollback notes.
-- Run post-upgrade checks.
+## Verify
 
-## Best Practices
-
-| Recommendation | Detail |
-|---|---|
-| Do not skip pre-checks. | Do not skip pre-checks. |
-| Keep Dell and VMware versions aligned. | Keep Dell and VMware versions aligned. |
-| Validate hardware health before lifecycle work. | Validate hardware health before lifecycle work. |
-| Keep support bundle notes with the case. | Keep support bundle notes with the case. |
-| Record post-change validation. | Record post-change validation. |
+- VxRail Manager connects to vCenter and hosts without certificate errors

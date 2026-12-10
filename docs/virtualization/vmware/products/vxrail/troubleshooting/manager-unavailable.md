@@ -1,126 +1,47 @@
 ---
+description: "VxRail Manager unavailable: VM, plug-in, API, passwords and restore, from Dell's documentation."
 tags:
   - troubleshooting
   - vxrail
 search:
   boost: 1.5
-description: "VxRail Manager Unavailable reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections."
+
 ---
-# VxRail Manager Unavailable
+# VxRail — VxRail Manager Unavailable
 
 <div class="kb-summary">
-VxRail Manager Unavailable reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+First checks when VxRail Manager isn't available: the VM is powered on and reachable, the plug-in loads in the vSphere Client, the /system API answers, management passwords haven't expired, and the VM can be restored from backup.
 
-*Applies to: VxRail 7.x / 8.x*
+*Applies to: Dell VxRail 8.0.x (documentation through 8.0.390)*
 </div>
-
-```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-where_it_fits: "Where It Fits" {shape: rectangle}
-daily_checks: "Daily Checks" {shape: rectangle}
-health_commands: "Health Commands" {shape: rectangle}
-common_issues: "Common Issues" {shape: rectangle}
-operational_tasks: "Operational Tasks" {shape: rectangle}
-upgrade_notes: "Upgrade Notes" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> where_it_fits: investigate
-symptom -> daily_checks: investigate
-symptom -> health_commands: investigate
-symptom -> common_issues: investigate
-symptom -> operational_tasks: investigate
-symptom -> upgrade_notes: investigate
-where_it_fits -> resolution
-daily_checks -> resolution
-health_commands -> resolution
-common_issues -> resolution
-operational_tasks -> resolution
-upgrade_notes -> resolution
-```
 
 ## Before you begin
 
-- **Access:** SSH to vCenter Shell and ESXi hosts; vSphere Client read access
-- **Gather first:** recent error message text, event timestamps, and affected object names
-- **Scope:** confirm whether the issue affects a single object, host, cluster, or site
-- **Escalation:** open a vendor support ticket before running any destructive step
-- **Logging:** document each command and output — required if escalation is needed
+<!-- b1-vx -->
+Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system. Earlier versions of this page were an unfinished template with empty command tables; it's been rewritten.
 
----
-
-## Overview
-
-VxRail Manager UI or service availability issues.
-
-## Where It Fits
-
-Use this page for VxRail operations, support checks, lifecycle work, troubleshooting, and change validation.
-
-## Daily Checks
-
-| Check | Command | Notes |
-|---|---|---|
-| Review VxRail Manager health. |  |  |
-| Check vCenter and ESXi host health. |  |  |
-| Review vSAN health. |  |  |
-| Confirm no active failed tasks. |  |  |
-| Review hardware alerts. |  |  |
-| Check recent lifecycle or support events. |  |  |
-
-## Health Commands
-
-```bash
-# Add environment-specific commands here
+```mermaid
+flowchart LR
+    S["Alert"] --> C["First check"] --> F["Fix or<br/>Dell SR"]
 ```
 
-## Common Issues
+- Collect a log bundle before changing anything, if the issue may need Dell support.
 
-- Lifecycle pre-check failure.
-- Host hardware warning.
-- vSAN health warning.
-- Failed update bundle.
-- VxRail Manager service issue.
-- Version compatibility issue.
-- Support bundle collection failure.
+## First Checks
 
-## Operational Tasks
-
-| Task | Command |
+| Check | Detail |
 |---|---|
-| Review cluster health. |  |
-| Validate node status. |  |
-| Confirm support connectivity. |  |
-| Check upgrade readiness. |  |
-| Collect support evidence. |  |
-| Document changes and follow-up items. |  |
+| VM | VxRail Manager VM powered on; open its console from vCenter |
+| Plug-in | VxRail views load in the vSphere Client |
+| API | `GET /rest/vxm/v1/system` answers |
+| Passwords | Expired management accounts mute monitoring |
+| Restore | Dell's guide restores the VxRail Manager VM from its file-based backup |
 
-## Upgrade Notes
+## Verify
 
-- Confirm upgrade path.
-- Review Dell compatibility guidance.
-- Confirm vCenter, ESXi, vSAN, and firmware versions.
-- Validate backups and rollback notes.
-- Run post-upgrade checks.
-
-## Best Practices
-
-| Recommendation | Detail |
-|---|---|
-| Do not skip pre-checks. | Do not skip pre-checks. |
-| Keep Dell and VMware versions aligned. | Keep Dell and VMware versions aligned. |
-| Validate hardware health before lifecycle work. | Validate hardware health before lifecycle work. |
-| Keep support bundle notes with the case. | Keep support bundle notes with the case. |
-| Record post-change validation. | Record post-change validation. |
+- The alert clears and VxRail health is green
 
 ---
-
-## Verify resolution
-
-- Confirm the original symptom no longer occurs
-- Check logs for any residual errors related to the issue
-- Monitor for 10–15 minutes to confirm the fix is stable
 
 ## See also
 

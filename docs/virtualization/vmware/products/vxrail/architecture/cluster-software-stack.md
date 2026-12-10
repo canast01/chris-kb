@@ -1,44 +1,38 @@
 ---
+description: "VxRail cluster software stack: package components and versions in 8.0.390, from Dell's release notes."
 tags:
   - architecture
   - vxrail
 ---
-# VxRail — Cluster Software Stack and Data Plane
+# VxRail — Cluster Software Stack
 
 <div class="kb-summary">
-VxRail cluster software stack reference covering Overview and HCI Node Cluster.
+The VxRail software stack from Dell's release notes: VxRail Manager and the VxRail System package, ESXi and vSAN, vCenter, and node firmware such as BIOS and iDRAC, all updated together by VxRail LCM; 8.0.390 ships ESXi and vCenter 8.0 Update 3j.
 
-*Applies to: VxRail 7.x · 8.x*
+*Applies to: Dell VxRail 8.0.x (documentation through 8.0.390)*
 </div>
 
 ## Overview
 
-VxRail is a hyper-converged infrastructure (HCI) appliance built on Dell PowerEdge nodes running VMware vSphere and vSAN. Each node contributes local compute (CPU, RAM), NVMe flash cache, and capacity storage to a unified cluster. VxRail Manager orchestrates all lifecycle and configuration operations by communicating with vCenter.
+<!-- b1-vx -->
+Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system. Earlier versions of this page showed vSAN cache drives on every node; vSAN ESA doesn't use cache drives.
 
-VxRail is sold exclusively as a pre-configured appliance and managed as a system — firmware updates, vSphere upgrades, and vSAN configuration changes all go through the VxRail Manager lifecycle workflow, never independently.
-
-## HCI Node Cluster
-
-```d2
-direction: right
-
-VXM: "VxRail Manager\n(lifecycle management" {shape: rectangle}
-VCSA: "vCenter Server" {shape: rectangle}
-NODES: "VxRail Cluster\n3 – 64 nodes" {shape: rectangle}
-N1: "VxRail Node 1\nvSAN cache + capacity" {shape: rectangle}
-N2: "Node 2" {shape: rectangle}
-N3: "Node N…" {shape: rectangle}
-DS: "vSAN Datastore" {shape: rectangle}
-
-VXM -> VCSA
-VXM -> NODES
-NODES -> N1
-NODES -> N2
-NODES -> N3
-N1 -> N2
-N2 -> N3
-N3 -> DS
+```mermaid
+flowchart LR
+    F["Node firmware:<br/>BIOS, iDRAC"] --> E["ESXi + vSAN"] --> C["vCenter"] --> M["VxRail Manager"]
 ```
+
+| Layer | 8.0.390 |
+|---|---|
+| VxRail Manager | 8.0.390 build 29701530 |
+| VxRail System | 8.0.390 build 29701531 |
+| ESXi and vSAN | 8.0 Update 3j build 25429389 |
+| vCenter Server Appliance | 8.0 Update 3j build 25413364 |
+| Node firmware | BIOS, iDRAC and others, listed per release |
+
+vSAN can be OSA (cache and capacity drives) or ESA (no cache drive). Dynamic nodes have no local vSAN drives.
+
+---
 
 ## See also
 

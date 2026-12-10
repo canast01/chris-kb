@@ -1,50 +1,33 @@
 ---
+description: "VxRail 8.0.x troubleshooting overview: health, passwords, upgrade readiness, log bundles and Dell support."
 tags:
   - troubleshooting
   - vxrail
 search:
   boost: 1.5
-description: "VxRail troubleshooting notes for lifecycle failures, manager issues, host alerts, vSAN alerts, bundles, and network alerts."
+
 ---
-# VxRail Troubleshooting
+# VxRail — Troubleshooting
 
 <div class="kb-summary">
-VxRail troubleshooting notes for lifecycle failures, manager issues, host alerts, vSAN alerts, bundles, and network alerts.
+Troubleshooting VxRail 8.0.x: check VxRail health and events in the vSphere Client, expired passwords that mute monitoring, the Update Advisor Report for upgrade problems, then collect a log bundle and open a Dell service request.
 
-*Applies to: VxRail 7.x / 8.x*
+*Applies to: Dell VxRail 8.0.x (documentation through 8.0.390)*
 </div>
 
-<div class="kb-grid kb-grid-3">
+## Before you begin
 
-<a class="kb-card" href="lcm-failures/">
-  <strong>LCM Failures</strong>
-  <span>Lifecycle Manager failures, pre-check errors, upgrade stops, and recovery workflow.</span>
-</a>
+<!-- b1-vx -->
+Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system.
 
-<a class="kb-card" href="manager-unavailable/">
-  <strong>Manager Unavailable</strong>
-  <span>VxRail Manager UI or service availability issues.</span>
-</a>
+```mermaid
+flowchart LR
+    A["VxRail health,<br/>events"] --> B["Passwords,<br/>connectivity"] --> C["Log bundle"] --> D["Dell SR"]
+```
 
-<a class="kb-card" href="host-alerts/">
-  <strong>Host Alerts</strong>
-  <span>ESXi host warnings, disconnected hosts, hardware alerts, and cluster impact.</span>
-</a>
+## Pages
 
-<a class="kb-card" href="vsan-alerts/">
-  <strong>vSAN Alerts</strong>
-  <span>vSAN health issues, object health, resync, capacity, and disk group problems.</span>
-</a>
-
-<a class="kb-card" href="support-bundle-failures/">
-  <strong>Support Bundle Failures</strong>
-  <span>Failed or incomplete support bundle collection troubleshooting.</span>
-</a>
-
-<a class="kb-card" href="network-alerts/">
-  <strong>Network Alerts</strong>
-  <span>VxRail networking symptoms, uplinks, VLANs, vmkernel checks, and connectivity validation.</span>
-</a>
-
-</div>
-
+- [Common Issues](common-issues.md): symptoms and first checks
+- [Diagnostics](diagnostics.md): log bundles
+- [Escalation](escalation.md): what Dell support needs
+- [Known Issues](known-issues.md): examples from the release notes

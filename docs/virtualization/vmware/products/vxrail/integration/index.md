@@ -1,123 +1,38 @@
 ---
+description: "VxRail integration notes: vCenter plug-in, Dell connectivity, SaaS management, AIOps, external storage and backups, from Dell's documentation."
 tags:
   - vxrail
-description: "VxRail integrations: vCenter plug-in installation, VxRail Manager API registration, Dell EMC CloudIQ telemetry, and SupportAssist automatic log collection."
+
 ---
-# VxRail Integration
+# VxRail — Integration Notes
 
 <div class="kb-summary">
-VxRail integrations: vCenter plug-in installation, VxRail Manager API registration, Dell EMC CloudIQ telemetry, and SupportAssist automatic log collection.
+How VxRail fits with other systems, from Dell's guides: VxRail Manager as a vCenter plug-in, Dell service connectivity (direct or secure connect gateway), SaaS multicluster management, Dell AIOps, external storage for dynamic nodes, NFS and iSCSI datastores, and backup products through vCenter.
 
-*Applies to: VxRail 7.x · 8.x*
+*Applies to: Dell VxRail 8.0.x (documentation through 8.0.390)*
 </div>
 
----
+## Before you begin
 
-```d2
-direction: down
+<!-- b1-vx -->
+Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system. Earlier versions of this page described menu paths, bundle contents and SupportAssist steps we couldn't find in Dell's
+documents; they've been replaced.
 
-vcenter_integration: "vCenter Integration" {shape: rectangle}
-nsx_integration: "NSX Integration" {shape: rectangle}
-aria_operations_integration: "Aria Operations Integration" {shape: rectangle}
-dell_srs_supportassist: "Dell SRS / SupportAssist" {shape: rectangle}
-dell_openmanage_integration: "Dell OpenManage Integration" {shape: rectangle}
-backup_integration: "Backup Integration" {shape: rectangle}
-
-vcenter_integration -> nsx_integration: uses
-nsx_integration -> aria_operations_integration: uses
-aria_operations_integration -> dell_srs_supportassist: uses
-dell_srs_supportassist -> dell_openmanage_integration: uses
-dell_openmanage_integration -> backup_integration: uses
+```mermaid
+flowchart LR
+    V["VxRail Manager<br/>(vCenter plug-in)"] --> D["Dell connectivity"]
+    V --> S["SaaS multicluster,<br/>AIOps"]
+    V --> E["External storage"]
 ```
 
-## vCenter Integration
+## Notes
 
-VxRail Manager registers as a vCenter plugin, surfacing cluster health, node status, and lifecycle management directly within the vSphere Client.
-
-- Navigate to **VxRail** in the vSphere Client left-hand menu to access the VxRail Manager UI.
-- Hardware health for each node (PSU, fans, drives, NICs) is visible per-node under the VxRail Cluster view.
-- Upgrade workflows are initiated from within vCenter via the VxRail plugin — no separate browser access to VxRail Manager is required for most operations.
-
-**VxRail Manager local UI** (for break-glass or upgrade operations): `https://<vxrail-manager-ip>` — default credentials configured during initial deployment.
-
----
-
-## NSX Integration
-
-VxRail is fully compatible with NSX-T as the software-defined networking layer for VM traffic. NSX Manager points to the vCenter managing the VxRail cluster.
-
-**Host preparation** (installing NSX agents on ESXi nodes) is triggered from NSX Manager:
-
-- System → Fabric → Hosts → Add Host (or configure via Transport Node Profile)
-- NSX deploys VIBs to each ESXi node; this requires the host to be in non-maintenance mode
-- TEP (Tunnel Endpoint) VMkernel adapters are created automatically per the transport node profile
-
-For VxRail clusters running NSX, all overlay (east-west) VM traffic uses GENEVE encapsulation over the vSAN/vMotion VLAN or a dedicated TEP VLAN.
-
-**VxRail LCM and NSX:** VxRail Composite Bundle upgrades include NSX VIB versions tested for compatibility. Do not independently upgrade NSX host components on VxRail nodes.
-
----
-
-## Aria Operations Integration
-
-The VxRail management pack for Aria Operations (vROps) provides:
-
-- Node-level hardware metrics (CPU, memory, storage controller, NIC)
-- vSAN performance and capacity metrics per cluster
-- VxRail Manager alerts and health state
-
-**Install and configure:**
-
-1. Download the VxRail management pack from Dell or VMware solution exchange.
-2. In Aria Operations: Administration → Solutions → Import Management Pack.
-3. Add a VxRail account: provide VxRail Manager IP and credentials.
-4. Configure alerting thresholds for disk failure, capacity, and node health.
-
----
-
-## Dell SRS / SupportAssist
-
-SupportAssist (formerly SRS — Secure Remote Services) is configured during initial VxRail deployment. It monitors iDRAC hardware events and automatically opens Dell support cases for hardware faults.
-
-**Verify SupportAssist is active:**
-
-1. In VxRail Manager UI → Support → SupportAssist status.
-2. Confirm "Connected" state and last heartbeat time.
-3. Run a test event to confirm a case is opened in the Dell support portal.
-
-If SupportAssist is not connected, VxRail hardware failures will not auto-generate SRs — manual monitoring and SR creation is required.
-
----
-
-## Dell OpenManage Integration
-
-Dell OpenManage Enterprise (OME) can inventory and monitor VxRail node hardware independently of VxRail Manager.
-
-- Add VxRail nodes to OME using iDRAC IPs.
-- OME provides hardware warranty status, firmware inventory, and hardware alerts.
-- OME does not replace VxRail Manager for lifecycle operations — use OME for hardware asset management and iDRAC alerting only.
-
----
-
-## Backup Integration
-
-VxRail-hosted VMs are backed up like any vSphere VM. Common integrations:
-
-**Veeam B&R:**
-- Add the vCenter managing VxRail as a Managed Server in Veeam.
-- VxRail-hosted VMs appear in the Veeam inventory and can be added to backup jobs.
-- Veeam backup proxies should have access to the vSAN datastore via the vCenter NBD (Network Block Device) mode if no additional proxy is deployed inside the cluster.
-
-**NetBackup / Commvault:**
-- Similarly connect via vCenter; the hypervisor backup method (agentless) is used for most VMs.
-
----
-
-## Stretched Cluster Integration
-
-For VxRail stretched cluster configurations (two data sites + witness):
-
-- vSAN stretched cluster policy (FTT=1, PFTT=1) ensures data is written synchronously to both sites.
-- vCenter uses Host Groups and VM-Host Affinity rules to prefer primary site placement.
-- NSX-T supports stretched clusters by deploying edge nodes at both sites with the same logical segments.
-- VxRail Manager manages the stretched cluster as a single cluster entity — both sites are visible in one cluster view.
+| Integration | Detail |
+|---|---|
+| vCenter | VxRail Manager runs as a plug-in; VxRail views appear under the cluster and hosts |
+| Dell services | Service connectivity direct or through secure connect gateway; heartbeat under VxRail > Support |
+| SaaS multicluster management | Central monitoring, analytics and upgrades |
+| Dell AIOps | Infrastructure Observability information shown in VxRail |
+| External storage | Dynamic nodes: PowerStore, PowerMax, Unity, PowerFlex, FC, vSAN HCI Mesh; also NFS and iSCSI datastores |
+| NSX | Not part of the VxRail bundle; follow Broadcom's NSX documentation and its compatibility guide |
+| Backups | VMs are protected through vCenter like any vSphere cluster; back up VxRail Manager and vCenter separately ([Backup and Restore](../operations/backup-restore.md)) |

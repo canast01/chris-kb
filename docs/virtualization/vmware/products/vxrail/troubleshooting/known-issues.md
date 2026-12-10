@@ -1,79 +1,41 @@
 ---
+description: "VxRail 8.0.x known issues: examples from Dell's release notes and where to check for your version."
 tags:
   - troubleshooting
   - vxrail
   - dell
   - vmware
   - known-issues
-description: "Catalog of known VxRail bugs, error codes, and workarounds covering LCM upgrades, iDRAC, VxRail Manager, and vSphere integration."
+
 ---
-# Dell VxRail — Known Issues and Error Codes
+# VxRail — Known Issues
 
 <div class="kb-summary">
-Catalog of known VxRail bugs, error codes, and workarounds covering LCM upgrades, iDRAC, VxRail Manager, and vSphere integration.
+Examples of known and fixed VxRail 8.0.x issues from Dell's release notes, such as upgrade paths blocked with vLCM, iDRAC user names with spaces breaking upgrades, and node addition failures; check the release notes for your exact version.
 
-*Applies to: VxRail 7.x / 8.x*
+*Applies to: Dell VxRail 8.0.x (documentation through 8.0.390)*
 </div>
-![Dell VxRail — Known Issues and Error Codes](../../../../../assets/virtualization-vmware-vxrail-troubleshooting-known-issues.svg)
 
+## Issues
 
-```d2
-direction: down
+<!-- b1-vx -->
+Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system. Check Dell's release notes for your exact version; these are examples.
 
-symptom: Identify Symptom {shape: diamond}
-lcm_upgrade: "LCM / Upgrade" {shape: rectangle}
-vxrail_manager: "VxRail Manager" {shape: rectangle}
-hardware_idrac: "Hardware / iDRAC" {shape: rectangle}
-vsphere_integration: "vSphere Integration" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> lcm_upgrade: investigate
-symptom -> vxrail_manager: investigate
-symptom -> hardware_idrac: investigate
-symptom -> vsphere_integration: investigate
-lcm_upgrade -> resolution
-vxrail_manager -> resolution
-hardware_idrac -> resolution
-vsphere_integration -> resolution
+```mermaid
+flowchart LR
+    E["Issue ID"] --> T["Release notes"] --> F["Fixed in version"]
 ```
 
-!!! danger "Don't restart VxRail to clear an error"
-    Two fixes on this page told you to restart a VxRail Manager service or a host. They were removed. An upgrade or other change could be running, and a restart could interrupt it. If you can't tell, assume that something is running. Keep the logs, and contact the VxRail team and Dell support. This is a general safety rule, not a Dell procedure.
+| Issue | Summary | Status |
+|---|---|---|
+| VXP-89240 | LCM upgrade from 7.0.540/7.0.541 to 8.0.330 with vLCM enabled not possible | Known in 8.0.330 |
+| VXP-88950 | Upgrade to 8.0.320 fails if an extra iDRAC user has a space in its name | Fixed in 8.0.330 |
+| VXP-89144 | Third-party VIBs removed without warning after an upgrade on a vLCM cluster | Fixed in 8.0.330 |
+| VXP-89127 | VxRail Manager boots into emergency mode after 8.0.320 | Fixed in 8.0.330 |
+| VXP-89080 | Node addition fails: failed to get disk information | Fixed in 8.0.330 |
+| VXP-88972 | Node addition fails with node_nics_validation timeout | Fixed in 8.0.330 |
 
-## Before you begin
-
-- VxRail issues are tracked at `dell.com/support` and in the VxRail Release Notes for your specific appliance type.
-- LCM (Lifecycle Manager) upgrade failures are the most common issue — always check the `vsanmgmt.log` and `/var/log/vmware/vxrail/` directory on VxRail Manager.
-- Run `mystic show cluster health` on the VxRail Manager VM for cluster-level diagnostics.
-
-## LCM / Upgrade
-
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| LCM upgrade fails at `Upgrading iDRAC` | VxRail 7.x | iDRAC firmware mismatch with target bundle | **Stop.** Don't restart, retry or change anything. Keep the logs, and contact the VxRail team and Dell support | N/A |
-| LCM stuck at 40% — `Precheck failed: DRS disabled` | VxRail 7.x / 8.x | DRS set to Manual instead of Fully Automated | Set DRS to Fully Automated before LCM; revert after if needed | N/A |
-| LCM health check fails: `VxRail Manager unreachable` | VxRail 7.x | VxRail Manager VM migrated off its pinned host | Ensure VxRail Manager VM is DRS pinned to node it originally deployed on | N/A |
-| LCM reports `Signature validation failed` for bundle | VxRail 7.x | Bundle downloaded from *.dell.com with corruption | Delete bundle from LCM depot; re-download with checksum verification | N/A |
-
-## VxRail Manager
-
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| VxRail Manager UI inaccessible after reboot | VxRail 7.x | `mystic` service not started cleanly | **Stop. Don't restart VxRail Manager, its services or any hosts to clear this problem.** An upgrade or other change could be running. Check in VxRail Manager and vCenter if you can, and keep the logs. Then contact the VxRail team and Dell support. | N/A |
-| `Day-2 operation failed` for node expansion | VxRail 7.x / 8.x | New node iDRAC not reachable from VxRail Manager | Verify iDRAC network segment matches existing nodes; check VxRail Manager static route | N/A |
-
-## Hardware / iDRAC
-
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| iDRAC shows `Critical` on cache vault but vSAN healthy | VxRail 7.x | Cache vault capacitor warning threshold too low for operating temperature | Apply iDRAC firmware update; check ambient temperature | N/A |
-| NVMe device not recognized after hot-swap | VxRail 7.x | Hot-swap not supported on all NVMe backplane types | **Stop. Don't restart VxRail Manager, its services or any hosts to clear this problem.** An upgrade or other change could be running. Check in VxRail Manager and vCenter if you can, and keep the logs. Then contact the VxRail team and Dell support. | N/A |
-
-## vSphere Integration
-
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| VxRail plug-in disappears from vSphere client after VCSA upgrade | VxRail 7.x | Plug-in registration invalidated by VCSA upgrade | **Don't register the plugin again.** Keep the logs, and contact the VxRail team and Dell support | N/A |
+---
 
 ## See also
 

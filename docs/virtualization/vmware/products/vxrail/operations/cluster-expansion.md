@@ -1,116 +1,43 @@
 ---
+description: "VxRail cluster expansion: discovery, the expansion workflow, multinode expansion and known issues, from Dell's documentation."
 tags:
   - operations
   - vxrail
-description: "VxRail Cluster Expansion reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections."
+
 ---
-# VxRail Cluster Expansion
+# VxRail — Cluster Expansion
 
 <div class="kb-summary">
-VxRail Cluster Expansion reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+Expanding a VxRail cluster: power on new nodes, which VxRail Manager discovers with Loudmouth (IPv6 multicast on the management VLAN), then run Expand a cluster; up to six nodes can be added in parallel.
 
-*Applies to: VxRail 7.x / 8.x*
+*Applies to: Dell VxRail 8.0.x (documentation through 8.0.390)*
 </div>
-
-Add Node Flow
-
-```d2
-direction: right
-
-where_it_fits: "Where It Fits" {shape: rectangle}
-daily_checks: "Daily Checks" {shape: rectangle}
-health_commands: "Health Commands" {shape: rectangle}
-common_issues: "Common Issues" {shape: rectangle}
-operational_tasks: "Operational Tasks" {shape: rectangle}
-upgrade_notes: "Upgrade Notes" {shape: rectangle}
-
-where_it_fits -> daily_checks
-daily_checks -> health_commands
-health_commands -> common_issues
-common_issues -> operational_tasks
-operational_tasks -> upgrade_notes
-```
 
 ## Before you begin
 
-- **Access:** vCenter read-only minimum; Administrator role for remediation steps
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+<!-- b1-vx -->
+Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system. Earlier versions of this page were an unfinished template with empty command tables; it's been rewritten.
 
----
-
-## Overview
-
-Node add planning, compatibility, network checks, and validation.
-
-## Where It Fits
-
-Use this page for VxRail operations, support checks, lifecycle work, troubleshooting, and change validation.
-
-## Daily Checks
-
-| Check | Command | Notes |
-|---|---|---|
-| Review VxRail Manager health. |  |  |
-| Check vCenter and ESXi host health. |  |  |
-| Review vSAN health. |  |  |
-| Confirm no active failed tasks. |  |  |
-| Review hardware alerts. |  |  |
-| Check recent lifecycle or support events. |  |  |
-
-## Health Commands
-
-```bash
-# Add environment-specific commands here
+```mermaid
+flowchart LR
+    A["Rack, cable,<br/>power on"] --> B["Loudmouth<br/>discovery"] --> C["Expand a cluster"] --> D["Verify"]
 ```
 
-## Common Issues
+- New nodes must be cabled to the management VLAN with IPv6 multicast working, so Loudmouth can discover them.
+- Check the release notes for node-addition issues in your version (for example VXP-89080 and VXP-88972, fixed in 8.0.330).
 
-- Lifecycle pre-check failure.
-- Host hardware warning.
-- vSAN health warning.
-- Failed update bundle.
-- VxRail Manager service issue.
-- Version compatibility issue.
-- Support bundle collection failure.
+## Steps
 
-## Operational Tasks
-
-| Task | Command |
-|---|---|
-| Review cluster health. |  |
-| Validate node status. |  |
-| Confirm support connectivity. |  |
-| Check upgrade readiness. |  |
-| Collect support evidence. |  |
-| Document changes and follow-up items. |  |
-
-## Upgrade Notes
-
-- Confirm upgrade path.
-- Review Dell compatibility guidance.
-- Confirm vCenter, ESXi, vSAN, and firmware versions.
-- Validate backups and rollback notes.
-- Run post-upgrade checks.
-
-## Best Practices
-
-| Recommendation | Detail |
-|---|---|
-| Do not skip pre-checks. | Do not skip pre-checks. |
-| Keep Dell and VMware versions aligned. | Keep Dell and VMware versions aligned. |
-| Validate hardware health before lifecycle work. | Validate hardware health before lifecycle work. |
-| Keep support bundle notes with the case. | Keep support bundle notes with the case. |
-| Record post-change validation. | Record post-change validation. |
-
----
+1. Power on the new nodes; VxRail Manager shows them as available (`GET /rest/vxm/v1/system/available-hosts`).
+2. In VxRail Manager, **Expand a cluster** and follow the wizard.
+3. Multinode expansion adds up to six nodes in parallel.
+4. After adding or replacing nodes, Dell's guide covers remediating the CPU core count if needed.
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- New hosts are in the cluster and health is green
+
+---
 
 ## See also
 

@@ -1,93 +1,38 @@
 ---
+description: "VxRail disk replacement and addition: SolVe procedure, vSAN object health, one drive at a time, ESA limits, from Dell's documentation."
 tags:
   - vxrail
-description: "VxRail Disk Replacement reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections."
+
 ---
-# VxRail Disk Replacement
+# VxRail — Disk Replacement
 
 <div class="kb-summary">
-VxRail Disk Replacement reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+Replacing or adding VxRail drives following Dell's guide: generate the SolVe Online procedure, check vSAN object health, then use VxRail Manager's automated workflow one drive at a time; vSAN ESA has no automated disk workflow.
 
-*Applies to: VxRail 7.x · 8.x*
+*Applies to: Dell VxRail 8.0.x (documentation through 8.0.390)*
 </div>
 
-```d2
-direction: down
+## Before you begin
 
-where_it_fits: "Where It Fits" {shape: rectangle}
-daily_checks: "Daily Checks" {shape: rectangle}
-health_commands: "Health Commands" {shape: rectangle}
-common_issues: "Common Issues" {shape: rectangle}
-operational_tasks: "Operational Tasks" {shape: rectangle}
-upgrade_notes: "Upgrade Notes" {shape: rectangle}
+<!-- b1-vx -->
+Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system. Earlier versions of this page were an unfinished template with empty command tables; it's been rewritten.
 
-where_it_fits -> daily_checks: uses
-daily_checks -> health_commands: uses
-health_commands -> common_issues: uses
-common_issues -> operational_tasks: uses
-operational_tasks -> upgrade_notes: uses
+```mermaid
+flowchart LR
+    A["SolVe procedure"] --> B["vSAN object<br/>health OK"] --> C["VxRail Manager<br/>replace workflow"] --> D["Verify health"]
 ```
 
-## Overview
+- Dell says to generate a SolVe Online for VxRail procedure before replacing hardware; without it there's a risk of data loss.
+- Read Dell's KBs on confirming vSAN object health before replacing a disk, and on the SAS3 to SAS4 drive transition.
 
-Disk fault workflow, vSAN impact, replacement validation, and vendor handoff.
+## Replace or Add a Drive
 
-## Where It Fits
+1. In VxRail Manager, start the drive replace (or add) workflow and follow it. Don't use vCenter or other tools with the
+   automated workflow.
+2. Replace or add **one** hard drive or SSD at a time, with no other devices, in the exact slot VxRail Manager shows.
+3. A replacement can be larger than the drive it replaces.
+4. vSAN ESA: there's no automated replace or add workflow; contact Dell Support.
 
-Use this page for VxRail operations, support checks, lifecycle work, troubleshooting, and change validation.
+## Verify
 
-## Daily Checks
-
-| Check | Command | Notes |
-|---|---|---|
-| Review VxRail Manager health. |  |  |
-| Check vCenter and ESXi host health. |  |  |
-| Review vSAN health. |  |  |
-| Confirm no active failed tasks. |  |  |
-| Review hardware alerts. |  |  |
-| Check recent lifecycle or support events. |  |  |
-
-## Health Commands
-
-```bash
-# Add environment-specific commands here
-```
-
-## Common Issues
-
-- Lifecycle pre-check failure.
-- Host hardware warning.
-- vSAN health warning.
-- Failed update bundle.
-- VxRail Manager service issue.
-- Version compatibility issue.
-- Support bundle collection failure.
-
-## Operational Tasks
-
-| Task | Command |
-|---|---|
-| Review cluster health. |  |
-| Validate node status. |  |
-| Confirm support connectivity. |  |
-| Check upgrade readiness. |  |
-| Collect support evidence. |  |
-| Document changes and follow-up items. |  |
-
-## Upgrade Notes
-
-- Confirm upgrade path.
-- Review Dell compatibility guidance.
-- Confirm vCenter, ESXi, vSAN, and firmware versions.
-- Validate backups and rollback notes.
-- Run post-upgrade checks.
-
-## Best Practices
-
-| Recommendation | Detail |
-|---|---|
-| Do not skip pre-checks. | Do not skip pre-checks. |
-| Keep Dell and VMware versions aligned. | Keep Dell and VMware versions aligned. |
-| Validate hardware health before lifecycle work. | Validate hardware health before lifecycle work. |
-| Keep support bundle notes with the case. | Keep support bundle notes with the case. |
-| Record post-change validation. | Record post-change validation. |
+- VxRail Manager shows the drive healthy and vSAN object health is green
