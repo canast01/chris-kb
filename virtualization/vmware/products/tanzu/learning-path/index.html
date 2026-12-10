@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Recommended reading order for VMware Tanzu (Kubernetes on vSphere). Follow these stages in order to build a complete mental model before working with it...">
+        <meta name="description" content="vSphere Supervisor learning path: reading order through architecture, deployment, operations, security and troubleshooting pages.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Tanzu — Learning Path", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/tanzu/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Recommended reading order for VMware Tanzu (Kubernetes on vSphere). Follow these stages in order to build a complete mental model before working with it...", "dateModified": "2026-07-13", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Tanzu — Learning Path", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/tanzu/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "vSphere Supervisor learning path: reading order through architecture, deployment, operations, security and troubleshooting pages.", "dateModified": "2026-12-10", "datePublished": "2026-06-13"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Tanzu — Learning Path - Chris KB" />
-<meta property="og:description" content="Recommended reading order for VMware Tanzu (Kubernetes on vSphere). Follow these stages in order to build a complete mental model before working with it..." />
+<meta property="og:description" content="vSphere Supervisor learning path: reading order through architecture, deployment, operations, security and troubleshooting pages." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/tanzu/learning-path/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/tanzu/learning-path/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Tanzu — Learning Path - Chris KB" />
-<meta property="twitter:description" content="Recommended reading order for VMware Tanzu (Kubernetes on vSphere). Follow these stages in order to build a complete mental model before working with it..." />
+<meta property="twitter:description" content="vSphere Supervisor learning path: reading order through architecture, deployment, operations, security and troubleshooting pages." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/tanzu/learning-path/index.png" />
 </head>
   
@@ -1965,7 +1965,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Tanzu — Release Notes
+    Tanzu — Release Notes
   
 
     
@@ -8864,53 +8864,26 @@
 
 <h1 id="tanzu-learning-path">Tanzu — Learning Path<a class="headerlink" href="#tanzu-learning-path" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Recommended reading order for VMware Tanzu (Kubernetes on vSphere). Follow these stages in order to build a complete mental model before working with it in production.
+Recommended reading order for vSphere Supervisor and VKS: concepts and design, deployment, signing in and creating clusters, updates and backups, security and troubleshooting.
 
-*Applies to: Tanzu 2.x*
+*Applies to: VMware vSphere Supervisor 8.0 (vCenter 8.0 Update 3) with vSphere Kubernetes Service 3.3.3 and earlier; release notes to 8.0 Update 3j*
 </div>
 
-<p><img alt="Tanzu — Learning Path diagram: Architecture, Deploy, Operations, Security, Troubleshoot" src="kroki-generated-3070ed01-b8fb-39d5-add4-fc104417d747.svg" /></p>
-<h2 id="stage-1-architecture">Stage 1 — Architecture<a class="headerlink" href="#stage-1-architecture" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Understand how vSphere with Tanzu layers Kubernetes onto the vSphere control plane via the Supervisor cluster and workload namespaces.
-<strong>Read in this order</strong>:
-- <a href="../architecture/how-it-works/">How It Works</a> — Supervisor cluster (control plane VMs on vSAN), vSphere Namespaces, TKG workload cluster lifecycle, and the CSI/CNS integration for persistent storage
-- <a href="../architecture/design-standards/">Design Standards</a> — Supervisor cluster sizing, vSphere Namespace resource limits, TKG cluster topology (single vs. multi-node control plane), and Harbor registry placement
-- <a href="../architecture/integrations/">Integrations</a> — NSX-T for Supervisor cluster networking (or VDS with NSX ALB), vSAN CNS for persistent volumes, Harbor for private registry, Contour for ingress, and Velero for backup</p>
-<p><strong>Why first</strong>: Tanzu's architecture couples Kubernetes lifecycle to vSphere constructs (namespaces, storage policies, NSX segments); understanding this mapping prevents resource quota and networking misconfigurations in workload clusters.</p>
-<hr />
-<h2 id="stage-2-deployment">Stage 2 — Deployment<a class="headerlink" href="#stage-2-deployment" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Enable the Supervisor cluster on a vSphere cluster, create vSphere Namespaces, and provision a TKG workload cluster.
-<strong>Read</strong>:
-- <a href="../deploy/">Deploy</a> — Supervisor enablement prerequisites (NSX or VDS+ALB), Supervisor cluster activation wizard, vSphere Namespace creation, and TKG workload cluster deployment via Tanzu CLI
-- <a href="../operations/install-upgrade/">Install &amp; Upgrade</a> — Supervisor upgrade sequence, TKG cluster upgrade (control plane then workers), Harbor upgrade, and Velero version compatibility matrix</p>
-<p><strong>Why second</strong>: Supervisor enablement is a one-time, cluster-wide operation that requires NSX segments and vSAN storage policies to be pre-configured; retrofitting these after enablement is disruptive.</p>
-<hr />
-<h2 id="stage-3-operations">Stage 3 — Operations<a class="headerlink" href="#stage-3-operations" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Manage TKG cluster lifecycle, persistent storage, registry operations, and workload backup as routine tasks.
-<strong>Read in this order</strong>:
-- <a href="../operations/health-checks/">Health Checks</a> — run the routine first on every shift
-- <a href="../operations/cli-reference/">CLI Reference</a> — kubectl, tanzu CLI, and govc commands for Supervisor status, TKG cluster management, namespace quota queries, and CNS volume inspection
-- <a href="../operations/procedures/">Procedures</a> — TKG cluster scale-out, node machine image update, Harbor project and robot account management, Contour ingress configuration, and Velero backup schedule setup
-- <a href="../operations/backup-restore/">Backup &amp; Restore</a> — Velero backup scope (namespaces, PVs via CSI snapshots), restore workflow, and Supervisor etcd backup procedure
-- <a href="../operations/scripts/">Scripts</a> — Tanzu CLI and kubectl scripts for cluster health aggregation, PV usage reporting, and image vulnerability scan automation via Harbor API</p>
-<p><strong>Why third</strong>: TKG cluster operations depend on a healthy Supervisor and correctly configured vSphere Namespace resource limits; operating without understanding those boundaries causes unpredictable scheduling failures.</p>
-<hr />
-<h2 id="stage-4-security">Stage 4 — Security<a class="headerlink" href="#stage-4-security" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Enforce namespace-scoped RBAC, secure the Harbor registry, and protect cluster API endpoints from unauthorised access.
-<strong>Read</strong>:
-- <a href="../security/access-control/">Access Control</a> — vSphere Namespace permissions mapped to Kubernetes RBAC, Harbor project membership and robot account scoping, and Tanzu Mission Control integration for policy enforcement
-- <a href="../security/authentication/">Authentication</a> — vCenter SSO as Kubernetes identity provider, kubeconfig token lifecycle, and Harbor LDAP/OIDC integration
-- <a href="../security/encryption/">Encryption</a> — vSAN encryption for persistent volumes, TLS for Harbor and Contour ingress, and etcd encryption at rest on Supervisor
-- <a href="../security/hardening/">Hardening</a> — Pod Security Admission policies, network policy enforcement via NSX-T, Harbor content trust and image signing, and disabling direct SSH to Supervisor control plane VMs</p>
-<p><strong>Why fourth</strong>: Namespace RBAC and network policies must be validated in a non-production TKG cluster before workloads are onboarded; misconfigurations silently allow lateral movement between namespaces.</p>
-<hr />
-<h2 id="stage-5-troubleshooting">Stage 5 — Troubleshooting<a class="headerlink" href="#stage-5-troubleshooting" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Diagnose TKG cluster provisioning failures, CSI volume attach errors, and Supervisor control plane degradation.
-<strong>Read</strong>:
-- <a href="../troubleshooting/common-issues/">Common Issues</a> — TKG cluster stuck in provisioning, PV mount failures (CNS/CSI), Harbor push/pull errors, Contour 503s, and Supervisor API server unreachable
-- <a href="../troubleshooting/diagnostics/">Diagnostics</a> — Supervisor control plane VM SSH diagnostics, TKG cluster machine event inspection, CNS volume query via govc, and Harbor log bundle collection
-- <a href="../troubleshooting/escalation/">Escalation</a> — GSS data requirements for Tanzu SRs, log bundle collection procedure (vc-support, TKG diagnostics), and SR classification for control plane failures</p>
-<p><strong>Why last</strong>: Troubleshooting makes most sense once you know the normal operating state.</p>
+<h2 id="reading-order">Reading Order<a class="headerlink" href="#reading-order" title="Permanent link">&para;</a></h2>
+<!-- b1-tz -->
+<p><img alt="Reading Order diagram: Architecture, Deploy, Operations, Security, Troubleshoot" src="kroki-generated-8ded6796-83b8-354e-b092-4baab834de77.svg" /></p>
+<ol>
+<li><a href="../architecture/how-it-works/">How It Works</a>, <a href="../architecture/design-standards/">Design Standards</a> and
+   <a href="../architecture/ports/">Networking and Ports</a>.</li>
+<li><a href="../deploy/">Deploy</a>.</li>
+<li><a href="../operations/cli-reference/">CLI Reference</a>, <a href="../operations/procedures/">Procedures</a>,
+   <a href="../operations/health-checks/">Health Checks</a>, <a href="../operations/install-upgrade/">Install and Upgrade</a> and
+   <a href="../operations/backup-restore/">Backup and Restore</a>.</li>
+<li><a href="../security/">Security</a>.</li>
+<li><a href="../troubleshooting/">Troubleshooting</a>.</li>
+</ol>
+<p>Broadcom's <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere-supervisor/8-0.html">vSphere Supervisor 8.0 documentation</a>
+is free on TechDocs.</p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -8940,7 +8913,7 @@ Recommended reading order for VMware Tanzu (Kubernetes on vSphere). Follow these
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 10, 2026 01:04:57 UTC"><span class="timeago" datetime="2026-12-10T01:04:57+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 10, 2026 01:04:57 UTC">2026-12-10</span>
   </span>
 
     

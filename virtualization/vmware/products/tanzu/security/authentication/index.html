@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Authentication reference covering Supervisor Authentication (vSphere with Tanzu), TKG Workload Cluster Authentication (Pinniped + Dex), Harbor...">
+        <meta name="description" content="vSphere Supervisor authentication: vCenter SSO with kubectl vsphere login, tokens, contexts and external identity providers, from Broadcom's documentation.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Tanzu — Authentication", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/tanzu/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Authentication reference covering Supervisor Authentication (vSphere with Tanzu), TKG Workload Cluster Authentication (Pinniped + Dex), Harbor...", "dateModified": "2026-12-01", "datePublished": "2026-05-16"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Tanzu — Authentication", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/tanzu/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "vSphere Supervisor authentication: vCenter SSO with kubectl vsphere login, tokens, contexts and external identity providers, from Broadcom's documentation.", "dateModified": "2026-12-10", "datePublished": "2026-05-16"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Tanzu — Authentication - Chris KB" />
-<meta property="og:description" content="Authentication reference covering Supervisor Authentication (vSphere with Tanzu), TKG Workload Cluster Authentication (Pinniped + Dex), Harbor..." />
+<meta property="og:description" content="vSphere Supervisor authentication: vCenter SSO with kubectl vsphere login, tokens, contexts and external identity providers, from Broadcom's documentation." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/tanzu/security/authentication.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/tanzu/security/authentication/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Tanzu — Authentication - Chris KB" />
-<meta property="twitter:description" content="Authentication reference covering Supervisor Authentication (vSphere with Tanzu), TKG Workload Cluster Authentication (Pinniped + Dex), Harbor..." />
+<meta property="twitter:description" content="vSphere Supervisor authentication: vCenter SSO with kubectl vsphere login, tokens, contexts and external identity providers, from Broadcom's documentation." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/tanzu/security/authentication.png" />
 </head>
   
@@ -1965,7 +1965,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Tanzu — Release Notes
+    Tanzu — Release Notes
   
 
     
@@ -2426,10 +2426,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#supervisor-authentication-vsphere-with-tanzu" class="md-nav__link">
+  <a href="#vcenter-single-sign-on" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Supervisor Authentication (vSphere with Tanzu)
+        vCenter Single Sign-On
       
     </span>
   </a>
@@ -2437,87 +2437,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#tkg-workload-cluster-authentication-pinniped-dex" class="md-nav__link">
+  <a href="#external-identity-provider" class="md-nav__link">
     <span class="md-ellipsis">
       
-        TKG Workload Cluster Authentication (Pinniped + Dex)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#harbor-authentication" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Harbor Authentication
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#service-account-tokens-kubernetes" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Service Account Tokens (Kubernetes)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#pull-secret-management" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Pull Secret Management
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#oidc-for-harbor" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        OIDC for Harbor
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#admin-kubeconfig-security" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Admin Kubeconfig Security
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#admin-kubeconfig-tanzu-cluster-kubeconfig-get-admin-embeds-long-lived-certs-store-admin-kubeconfigs-in-secrets-manager-not-on-developer-workstations-use-non-admin-oidc-login-for-day-to-day-operations-restrict-who-can-get-admin-kubeconfig-only-cluster-admins-should-run-tanzu-cluster-kubeconfig-get-admin-others-use-oidc-login-tanzu-cluster-kubeconfig-get-no-admin-flag" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        # Admin kubeconfig (tanzu cluster kubeconfig get --admin) embeds long-lived certs # Store admin kubeconfigs in secrets manager — not on developer workstations # Use non-admin OIDC login for day-to-day operations # Restrict who can get admin kubeconfig: # Only cluster-admins should run: tanzu cluster kubeconfig get --admin # Others use OIDC login: tanzu cluster kubeconfig get (no --admin flag)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#related-reference" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Related Reference
+        External Identity Provider
       
     </span>
   </a>
@@ -9149,226 +9072,25 @@
 
 <h1 id="tanzu-authentication">Tanzu — Authentication<a class="headerlink" href="#tanzu-authentication" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Authentication reference covering Supervisor Authentication (vSphere with Tanzu), TKG Workload Cluster Authentication (Pinniped + Dex), Harbor Authentication, Service Account Tokens (Kubernetes), Pull Secret Management and 3 more sections.
+How users sign in to vSphere Supervisor: with vCenter Single Sign-On through the vSphere Plugin for kubectl (kubectl vsphere login --vsphere-username), which writes a token to the kubeconfig, or through an external identity provider registered with the Supervisor and the Tanzu CLI.
 
-*Applies to: Tanzu 3.x*
+*Applies to: VMware vSphere Supervisor 8.0 (vCenter 8.0 Update 3) with vSphere Kubernetes Service 3.3.3 and earlier; release notes to 8.0 Update 3j*
 </div>
-<p><img alt="Tanzu — Authentication" src="../../../../../../assets/virtualization-vmware-tanzu-security-authentication.svg" /></p>
-<hr />
+
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> vCenter Administrator role</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
-</ul>
+<!-- b1-tz -->
+<p>Facts come from Broadcom's <strong>vSphere Supervisor 8.0</strong> documentation (<a href="https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere-supervisor/vsphere-supervisor-8-0.pdf">PDF</a>). Nothing was run on a real system. Earlier versions of this page used <code>--username</code>; Broadcom's flag is <code>--vsphere-username</code>.</p>
+<p><img alt="Before you begin diagram: User, Method, kubectl vsphere login (token in kubeconfig), Tanzu CLI" src="kroki-generated-09bda730-2062-3a52-93e7-b60e6c7e0da1.svg" /></p>
+<h2 id="vcenter-single-sign-on">vCenter Single Sign-On<a class="headerlink" href="#vcenter-single-sign-on" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Run <code>kubectl vsphere login --server=&lt;supervisor-ip-or-fqdn&gt; --vsphere-username &lt;user&gt;</code> and enter the password when
+   prompted. For a VKS cluster, add <code>--tanzu-kubernetes-cluster-name</code> and <code>--tanzu-kubernetes-cluster-namespace</code>.</li>
+<li>The command writes a configuration file with a JSON Web Token and lists the contexts you can use.</li>
+<li>Switch with <code>kubectl config use-context &lt;context&gt;</code>.</li>
+</ol>
+<h2 id="external-identity-provider">External Identity Provider<a class="headerlink" href="#external-identity-provider" title="Permanent link">&para;</a></h2>
+<p>Register an external identity provider with the Supervisor so users can sign in to VKS clusters with the Tanzu CLI.</p>
 <hr />
-<h2 id="supervisor-authentication-vsphere-with-tanzu">Supervisor Authentication (vSphere with Tanzu)<a class="headerlink" href="#supervisor-authentication-vsphere-with-tanzu" title="Permanent link">&para;</a></h2>
-<p>Users authenticate to the Supervisor cluster using vCenter SSO credentials:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>kubectl<span class="w"> </span>vsphere<span class="w"> </span>login<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>--server<span class="w"> </span>https://supervisor.example.local<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--username<span class="w"> </span>user@corp.local<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--insecure-skip-tls-verify
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Prompts for password</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># Creates OIDC kubeconfig entry with short-lived token</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Password:
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Logged in successfully.
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>You have access to the following contexts:
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>   supervisor.example.local
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>The current context is now "supervisor.example.local".
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>To switch contexts, run: kubectl config use-context &lt;context-name&gt;
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>Current context: supervisor.example.local
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>Cluster: supervisor.example.local
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>User: user@corp.local
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>error: x509: certificate signed by unknown authority</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and add it the way this tool's guide says. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-<tr>
-<td><code>error: the server has asked for the client to provide credentials, but none were provided</code></td>
-<td>Verify your username format matches your vSphere SSO domain (typically <code>user@domain.local</code>) and that your password is correct.</td>
-</tr>
-<tr>
-<td><code>error: unable to connect to the server: dial tcp: lookup supervisor.example.local: no such host</code></td>
-<td>Confirm the supervisor cluster hostname is resolvable and correct, and verify network connectivity to the vSphere environment.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>The token expires after a configured TTL — users must re-login. Use <code>--insecure-skip-tls-verify</code> only during initial setup; trust the CA cert properly in production.</p>
-<hr />
-<h2 id="tkg-workload-cluster-authentication-pinniped-dex">TKG Workload Cluster Authentication (Pinniped + Dex)<a class="headerlink" href="#tkg-workload-cluster-authentication-pinniped-dex" title="Permanent link">&para;</a></h2>
-<p>TKG uses Pinniped as the Kubernetes authentication proxy, which federates OIDC/LDAP identity:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Login to a TKG workload cluster (triggers OIDC flow through Pinniped)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>kubectl<span class="w"> </span>vsphere<span class="w"> </span>login<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--server<span class="w"> </span>https://supervisor.example.local<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--username<span class="w"> </span>user@corp.local<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>--tanzu-kubernetes-cluster-name<span class="w"> </span>my-cluster<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span>--tanzu-kubernetes-cluster-namespace<span class="w"> </span>my-namespace
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Logging in to the vSphere Supervisor Cluster...
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>Waiting for OIDC provider to be ready...
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>Opening browser for authentication at: https://pinniped.supervisor.example.local/auth?client_id=tanzu-cli&amp;redirect_uri=http://localhost:12345/callback
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>Authentication successful. Token received.
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>Connecting to Tanzu Kubernetes cluster 'my-cluster' in namespace 'my-namespace'...
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>Updating kubeconfig at /home/user/.kube/config
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>Added context 'my-cluster' to kubeconfig
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>Current context set to 'my-cluster'
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>You have access to the cluster. Try 'kubectl get nodes' to verify connectivity.
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>error: the server has asked for the client to provide credentials</code></td>
-<td>Ensure your vSphere SSO credentials are correct and your user account has permissions to access the Supervisor Cluster.</td>
-</tr>
-<tr>
-<td><code>error: unable to reach the Supervisor Cluster at https://supervisor.example.local</code></td>
-<td>Verify the Supervisor Cluster hostname/IP is reachable and correct, and that your network allows HTTPS traffic to port 443.</td>
-</tr>
-<tr>
-<td><code>error: Tanzu Kubernetes cluster 'my-cluster' not found in namespace 'my-namespace'</code></td>
-<td>Confirm the cluster name and namespace exist by running <code>kubectl get tanzukubernetesclusters -n my-namespace</code> on the Supervisor Cluster.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Configure Pinniped's upstream identity provider (LDAP example):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># On the management cluster:</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">idp.supervisor.pinniped.dev/v1alpha1</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">LDAPIdentityProvider</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="nt">metadata</span><span class="p">:</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">corp-ldap</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pinniped-supervisor</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="nt">spec</span><span class="p">:</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">  </span><span class="nt">host</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ldaps://dc01.example.local:636</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">  </span><span class="nt">tls</span><span class="p">:</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">    </span><span class="nt">certificateAuthorityData</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;base64-encoded-CA-cert&gt;</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">  </span><span class="nt">bind</span><span class="p">:</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">    </span><span class="nt">secretName</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ldap-bind-secret</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="w">  </span><span class="nt">userSearch</span><span class="p">:</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="w">    </span><span class="nt">base</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">DC=corp,DC=local</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="w">    </span><span class="nt">filter</span><span class="p">:</span><span class="w"> </span><span class="s">'(&amp;(objectClass=user)(sAMAccountName={}))'</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="w">    </span><span class="nt">attributes</span><span class="p">:</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="w">      </span><span class="nt">username</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sAMAccountName</span>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="w">      </span><span class="nt">uid</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">objectGUID</span>
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="w">  </span><span class="nt">groupSearch</span><span class="p">:</span>
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a><span class="w">    </span><span class="nt">base</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">OU=Groups,DC=corp,DC=local</span>
-<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a><span class="w">    </span><span class="nt">filter</span><span class="p">:</span><span class="w"> </span><span class="s">'(&amp;(objectClass=group)(member:1.2.840.113556.1.4.1941:={}))'</span>
-<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a><span class="w">    </span><span class="nt">attributes</span><span class="p">:</span>
-<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a><span class="w">      </span><span class="nt">groupName</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sAMAccountName</span>
-</code></pre></div>
-<hr />
-<h2 id="harbor-authentication">Harbor Authentication<a class="headerlink" href="#harbor-authentication" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Harbor local admin</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>docker<span class="w"> </span>login<span class="w"> </span>harbor.example.local<span class="w"> </span>-u<span class="w"> </span>admin<span class="w">   </span><span class="c1"># enter the password when asked</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Harbor with LDAP: configure in Harbor UI</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># Administration → Configuration → Authentication</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="c1">#   Auth Mode: LDAP</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1">#   LDAP URL: ldap://dc01.example.local:389</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="c1">#   LDAP Search DN: CN=svc-harbor,OU=ServiceAccounts,DC=corp,DC=local</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="c1">#   LDAP Base DN: DC=corp,DC=local</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="c1">#   LDAP Filter: objectClass=person</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="c1">#   LDAP UID: sAMAccountName</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>WARNING! Using --password via the CLI is insecure. Use --password-stdin.
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>Login Succeeded
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error response from daemon: Get "https://harbor.example.local/v2/": dial tcp: lookup harbor.example.local on 127.0.0.11:53: no such host</code></td>
-<td>Verify Harbor hostname resolves in DNS or add an entry to <code>/etc/hosts</code> pointing to the Harbor registry IP.</td>
-</tr>
-<tr>
-<td><code>Error response from daemon: Get "https://harbor.example.local/v2/": x509: certificate signed by unknown authority</code></td>
-<td>Add Harbor's self-signed certificate to your Docker daemon's trusted CA store or configure insecure registries in <code>/etc/docker/daemon.json</code>.</td>
-</tr>
-<tr>
-<td><code>LDAP Error: Connection refused</code></td>
-<td>Confirm the LDAP server is reachable on port 389 from the Harbor pod and that the firewall allows outbound LDAP traffic.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="service-account-tokens-kubernetes">Service Account Tokens (Kubernetes)<a class="headerlink" href="#service-account-tokens-kubernetes" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Commands that asked for and printed a 1-year token removed</p>
-<p>The old block asked for a token that lasts <strong>1 year</strong> and <strong>printed whatever it got back</strong>. It also let the account <strong>change many resources in <code>production</code></strong>. If anyone used it, ask the security, Kubernetes and app teams to check the account, its access, its activity and how long the token lasts. If a token or secret may have been shown, saved or shared, <strong>contact the security team straight away and let them lead</strong>. Keep the logs, and don't copy or share it. <strong>Don't delete the account or its access</strong> until they know what uses it, unless they need to act straight away. <strong>Deleting your copy of a token doesn't cancel it.</strong> Follow the official guides for your Kubernetes and Tanzu versions. Give each app its own account with only the access it needs. Use short-lived tokens that renew automatically, and <strong>never print them</strong>. Check how long the token really lasts, because the cluster may change the time you ask for. This is general safety guidance. It wasn't checked against a vendor guide.</p>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Show the account only (this doesn't show a token)</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>kubectl<span class="w"> </span>get<span class="w"> </span>serviceaccount<span class="w"> </span>ci-runner<span class="w"> </span>-n<span class="w"> </span>production<span class="w"> </span>-o<span class="w"> </span>name
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-</code></pre></div>
-<hr />
-<h2 id="pull-secret-management">Pull Secret Management<a class="headerlink" href="#pull-secret-management" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Commands that shared a registry login removed</p>
-<p>The old block put a <strong>robot account's secret in a command</strong>. It then added the login to the <strong>default service account in <code>production</code></strong>, so any app using that account could use it. If anyone used it, ask the security, registry and app teams to check who can use the login and what it can access. If a token or secret may have been shown, saved or shared, <strong>contact the security team straight away and let them lead</strong>. Keep the logs, and don't copy or share it. <strong>Don't delete the account or its access</strong> until they know what uses it, unless they need to act straight away. Use a separate service account for each app. Give its login <strong>pull-only</strong> access to the images it needs, and store it securely. This is general safety guidance. It wasn't checked against a vendor guide.</p>
-</div>
-<hr />
-<h2 id="oidc-for-harbor">OIDC for Harbor<a class="headerlink" href="#oidc-for-harbor" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Harbor UI → Administration → Configuration → Authentication
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>  Auth Mode: OIDC
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>  OIDC Provider Name: Workspace ONE
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>  OIDC Endpoint: https://vidm.example.local/SAAS/auth/oauthtoken
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>  OIDC Client ID: harbor-oidc-client
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>  OIDC Client Secret: &lt;client-secret&gt;
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>  Group Claim Name: groups
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>  OIDC Scope: openid,profile,email,groups
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>  Verify Certificate: Yes
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>  Auto-onboard: Yes (create Harbor user on first OIDC login)
-</code></pre></div>
-<hr />
-<h2 id="admin-kubeconfig-security">Admin Kubeconfig Security<a class="headerlink" href="#admin-kubeconfig-security" title="Permanent link">&para;</a></h2>
-<h2 id="admin-kubeconfig-tanzu-cluster-kubeconfig-get-admin-embeds-long-lived-certs-store-admin-kubeconfigs-in-secrets-manager-not-on-developer-workstations-use-non-admin-oidc-login-for-day-to-day-operations-restrict-who-can-get-admin-kubeconfig-only-cluster-admins-should-run-tanzu-cluster-kubeconfig-get-admin-others-use-oidc-login-tanzu-cluster-kubeconfig-get-no-admin-flag"><div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Admin kubeconfig (tanzu cluster kubeconfig get --admin) embeds long-lived certs</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="c1"># Store admin kubeconfigs in secrets manager — not on developer workstations</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="c1"># Use non-admin OIDC login for day-to-day operations</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="c1"># Restrict who can get admin kubeconfig:</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="c1"># Only cluster-admins should run: tanzu cluster kubeconfig get --admin</span>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="c1"># Others use OIDC login: tanzu cluster kubeconfig get (no --admin flag)</span>
-</code></pre></div><a class="headerlink" href="#admin-kubeconfig-tanzu-cluster-kubeconfig-get-admin-embeds-long-lived-certs-store-admin-kubeconfigs-in-secrets-manager-not-on-developer-workstations-use-non-admin-oidc-login-for-day-to-day-operations-restrict-who-can-get-admin-kubeconfig-only-cluster-admins-should-run-tanzu-cluster-kubeconfig-get-admin-others-use-oidc-login-tanzu-cluster-kubeconfig-get-no-admin-flag" title="Permanent link">&para;</a></h2>
-<h2 id="related-reference">Related Reference<a class="headerlink" href="#related-reference" title="Permanent link">&para;</a></h2>
-<ul>
-<li><a href="../../../../../../security/ldap-integration/">Standard LDAP Integration</a> — field reference, service account standards, TLS requirements, and connectivity testing</li>
-<li><a href="../../../../../../security/saml-configuration/">Standard SAML Configuration</a> — SP/IdP setup, Azure AD and Okta steps, attribute mapping, and security requirements</li>
-</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../access-control/">Tanzu — Access Control</a></li>
@@ -9396,7 +9118,7 @@ Authentication reference covering Supervisor Authentication (vSphere with Tanzu)
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 20:20:46 UTC"><span class="timeago" datetime="2026-12-01T20:20:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 20:20:46 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 10, 2026 01:04:57 UTC"><span class="timeago" datetime="2026-12-10T01:04:57+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 10, 2026 01:04:57 UTC">2026-12-10</span>
   </span>
 
     

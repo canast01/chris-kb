@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Firewall port reference for VMware Tanzu (vSphere with Tanzu / TKG). Covers the Supervisor Cluster API, Tanzu Kubernetes Grid workload clusters, Tanzu...">
+        <meta name="description" content="vSphere Supervisor networking: VDS with Avi or HAProxy, NSX, management and workload networks, and where to find port tables, from Broadcom's documentation.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Tanzu — Ports and Network Requirements - Chris KB</title>
+        <title>Tanzu — Networking and Ports - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Tanzu — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/tanzu/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall port reference for VMware Tanzu (vSphere with Tanzu / TKG). Covers the Supervisor Cluster API, Tanzu Kubernetes Grid workload clusters, Tanzu...", "dateModified": "2026-12-02", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Tanzu — Networking and Ports", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/tanzu/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "vSphere Supervisor networking: VDS with Avi or HAProxy, NSX, management and workload networks, and where to find port tables, from Broadcom's documentation.", "dateModified": "2026-12-10", "datePublished": "2026-06-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Tanzu — Ports and Network Requirements - Chris KB" />
-<meta property="og:description" content="Firewall port reference for VMware Tanzu (vSphere with Tanzu / TKG). Covers the Supervisor Cluster API, Tanzu Kubernetes Grid workload clusters, Tanzu..." />
+<meta property="og:title" content="Tanzu — Networking and Ports - Chris KB" />
+<meta property="og:description" content="vSphere Supervisor networking: VDS with Avi or HAProxy, NSX, management and workload networks, and where to find port tables, from Broadcom's documentation." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/tanzu/architecture/ports.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/tanzu/architecture/ports/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Tanzu — Ports and Network Requirements - Chris KB" />
-<meta property="twitter:description" content="Firewall port reference for VMware Tanzu (vSphere with Tanzu / TKG). Covers the Supervisor Cluster API, Tanzu Kubernetes Grid workload clusters, Tanzu..." />
+<meta property="twitter:title" content="Tanzu — Networking and Ports - Chris KB" />
+<meta property="twitter:description" content="vSphere Supervisor networking: VDS with Avi or HAProxy, NSX, management and workload networks, and where to find port tables, from Broadcom's documentation." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/tanzu/architecture/ports.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#tanzu-ports-and-network-requirements" class="md-skip">
+        <a href="#tanzu-networking-and-ports" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Tanzu — Ports and Network Requirements
+              Tanzu — Networking and Ports
             
           </span>
         </div>
@@ -1965,7 +1965,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Tanzu — Release Notes
+    Tanzu — Release Notes
   
 
     
@@ -2165,7 +2165,7 @@
   <span class="md-ellipsis">
     
   
-    Tanzu — Ports and Network Requirements
+    Tanzu — Networking and Ports
   
 
     
@@ -2183,7 +2183,7 @@
   <span class="md-ellipsis">
     
   
-    Tanzu — Ports and Network Requirements
+    Tanzu — Networking and Ports
   
 
     
@@ -2209,10 +2209,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#before-you-begin" class="md-nav__link">
+  <a href="#networking-stacks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Before you begin
+        Networking Stacks
       
     </span>
   </a>
@@ -2220,10 +2220,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#inbound-admin-to-supervisor-control-plane" class="md-nav__link">
+  <a href="#networks-to-plan" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Inbound — Admin to Supervisor Control Plane
+        Networks to Plan
       
     </span>
   </a>
@@ -2231,87 +2231,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#inbound-access-to-tkg-workload-clusters" class="md-nav__link">
+  <a href="#ports" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Inbound — Access to TKG Workload Clusters
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#supervisor-to-vsphere-infrastructure" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Supervisor to vSphere Infrastructure
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#supervisor-tkg-to-container-registries" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Supervisor / TKG to Container Registries
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#tanzu-mission-control-tmc-saas" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Tanzu Mission Control (TMC — SaaS)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#tkg-cluster-internal" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        TKG Cluster Internal
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#outbound-tkg-node-to-external-services" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Outbound — TKG Node to External Services
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#firewall-zone-summary" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Firewall Zone Summary
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#verify" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Verify
+        Ports
       
     </span>
   </a>
@@ -9175,350 +9098,44 @@
   
 
 
-<h1 id="tanzu-ports-and-network-requirements">Tanzu — Ports and Network Requirements<a class="headerlink" href="#tanzu-ports-and-network-requirements" title="Permanent link">&para;</a></h1>
+<h1 id="tanzu-networking-and-ports">Tanzu — Networking and Ports<a class="headerlink" href="#tanzu-networking-and-ports" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Firewall port reference for VMware Tanzu (vSphere with Tanzu / TKG). Covers the Supervisor Cluster API, Tanzu Kubernetes Grid workload clusters, Tanzu Mission Control connectivity, and container registry access.
+Networking for vSphere Supervisor from Broadcom's guide: choose VDS networking with the Avi or HAProxy load balancer, or NSX (optionally with Avi); plan management and workload networks; check the port tables in the requirements for your topology, where HTTPS 443 connects the load balancer controller, vCenter, ESXi and NSX.
 
-*Applies to: vSphere with Tanzu (TKGs) 7.x/8.x / TKG 2.x*
+*Applies to: VMware vSphere Supervisor 8.0 (vCenter 8.0 Update 3) with vSphere Kubernetes Service 3.3.3 and earlier; release notes to 8.0 Update 3j*
 </div>
-<p><img alt="Tanzu — Ports and Network Requirements" src="../../../../../../assets/virtualization-vmware-tanzu-architecture-ports.svg" /></p>
-<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+
+<h2 id="networking-stacks">Networking Stacks<a class="headerlink" href="#networking-stacks" title="Permanent link">&para;</a></h2>
+<!-- b1-tz -->
+<p>Facts come from Broadcom's <strong>vSphere Supervisor 8.0</strong> documentation (<a href="https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere-supervisor/vsphere-supervisor-8-0.pdf">PDF</a>). Nothing was run on a real system. The port tables differ by topology; use the requirements page for yours.</p>
+<p><img alt="Networking Stacks diagram: Supervisor, VDS + Avi or HAProxy, NSX (+ optional Avi)" src="kroki-generated-a2e69d94-76e6-358d-b08f-0d7825e87940.svg" /></p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Load balancer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VDS networking</td>
+<td>Avi Load Balancer or HAProxy</td>
+</tr>
+<tr>
+<td>NSX</td>
+<td>NSX load balancer, or Avi with NSX</td>
+</tr>
+</tbody>
+</table>
+<h2 id="networks-to-plan">Networks to Plan<a class="headerlink" href="#networks-to-plan" title="Permanent link">&para;</a></h2>
 <ul>
-<li>vSphere with Tanzu uses the Supervisor Cluster as the management plane — it runs on ESXi hosts managed by vCenter</li>
-<li>Each Tanzu Kubernetes Grid (TKG) workload cluster has its own API server endpoint (FQDN or VIP); open 6443 per cluster</li>
-<li>NSX-T handles overlay traffic — see <a href="../../../nsx/architecture/ports/">NSX Ports</a> for TEP/Geneve port requirements</li>
-<li>Tanzu Mission Control (TMC) is a SaaS service — clusters must reach cloud.vmware.com or tmc.cloud.vmware.com on 443</li>
+<li>A management network with a block of 5 consecutive static IP addresses for the Supervisor control plane VMs.</li>
+<li>One or more workload networks (VDS) or NSX segments for namespaces.</li>
+<li>Pod and service CIDRs for VKS clusters that don't overlap with Supervisor networks.</li>
 </ul>
-<hr />
-<h2 id="inbound-admin-to-supervisor-control-plane">Inbound — Admin to Supervisor Control Plane<a class="headerlink" href="#inbound-admin-to-supervisor-control-plane" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>6443</td>
-<td>TCP</td>
-<td>kubectl clients, Tanzu CLI</td>
-<td>Supervisor Cluster Kubernetes API</td>
-</tr>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>Admin workstations</td>
-<td>vSphere Namespace REST API and Tanzu management</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="inbound-access-to-tkg-workload-clusters">Inbound — Access to TKG Workload Clusters<a class="headerlink" href="#inbound-access-to-tkg-workload-clusters" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>6443</td>
-<td>TCP</td>
-<td>DevOps, CI/CD, kubectl clients</td>
-<td>TKG workload cluster Kubernetes API server (per-cluster VIP)</td>
-</tr>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>End users</td>
-<td>Application Ingress (HTTPS routes via NSX ALB or HAProxy)</td>
-</tr>
-<tr>
-<td>80</td>
-<td>TCP</td>
-<td>End users</td>
-<td>Application Ingress (HTTP routes)</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="supervisor-to-vsphere-infrastructure">Supervisor to vSphere Infrastructure<a class="headerlink" href="#supervisor-to-vsphere-infrastructure" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>Supervisor control plane VMs</td>
-<td>vCenter Server</td>
-<td>Supervisor → vCenter API (VM provisioning, namespace management)</td>
-</tr>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>Supervisor control plane VMs</td>
-<td>NSX Manager</td>
-<td>NSX integration for overlay networking</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="supervisor-tkg-to-container-registries">Supervisor / TKG to Container Registries<a class="headerlink" href="#supervisor-tkg-to-container-registries" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>Supervisor / TKG nodes</td>
-<td>Harbor registry (self-hosted)</td>
-</tr>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>Supervisor / TKG nodes</td>
-<td>registry.vmware.com, projects.registry.vmware.com</td>
-</tr>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>Supervisor / TKG nodes</td>
-<td>*.pkg.dev, *.gcr.io</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="tanzu-mission-control-tmc-saas">Tanzu Mission Control (TMC — SaaS)<a class="headerlink" href="#tanzu-mission-control-tmc-saas" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>TKG cluster nodes</td>
-<td>tmc.cloud.vmware.com</td>
-<td>TMC SaaS connectivity — cluster registration agent</td>
-</tr>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>TKG cluster nodes</td>
-<td>*.gcp.svc.pivotal.io</td>
-<td>TMC-related telemetry and agent config</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="tkg-cluster-internal">TKG Cluster Internal<a class="headerlink" href="#tkg-cluster-internal" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Between</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>6443</td>
-<td>TCP</td>
-<td>Worker nodes → Control plane</td>
-<td>kubelet → API server</td>
-</tr>
-<tr>
-<td>10250</td>
-<td>TCP</td>
-<td>Control plane → Worker nodes</td>
-<td>kubelet API (exec, logs)</td>
-</tr>
-<tr>
-<td>6081</td>
-<td>UDP</td>
-<td>All nodes</td>
-<td>Antrea CNI Geneve overlay (default for TKG)</td>
-</tr>
-<tr>
-<td>2379/2380</td>
-<td>TCP</td>
-<td>etcd nodes</td>
-<td>etcd cluster (control plane internal)</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="outbound-tkg-node-to-external-services">Outbound — TKG Node to External Services<a class="headerlink" href="#outbound-tkg-node-to-external-services" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>*.vmware.com</td>
-<td>License check, TMC, plugin updates</td>
-</tr>
-<tr>
-<td>123</td>
-<td>UDP</td>
-<td>NTP server</td>
-<td>Time sync — required for certificate operations</td>
-</tr>
-<tr>
-<td>53</td>
-<td>TCP/UDP</td>
-<td>DNS server</td>
-<td>Name resolution for cluster endpoints</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="firewall-zone-summary">Firewall Zone Summary<a class="headerlink" href="#firewall-zone-summary" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>From</th>
-<th>To</th>
-<th>Ports</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>kubectl / DevOps</td>
-<td>Supervisor API VIP</td>
-<td>6443</td>
-<td>Supervisor management entry point</td>
-</tr>
-<tr>
-<td>kubectl / DevOps</td>
-<td>TKG cluster API VIP</td>
-<td>6443</td>
-<td>Per-workload-cluster API</td>
-</tr>
-<tr>
-<td>End users</td>
-<td>NSX ALB / HAProxy</td>
-<td>443, 80</td>
-<td>Application Ingress</td>
-</tr>
-<tr>
-<td>Supervisor</td>
-<td>vCenter</td>
-<td>443</td>
-<td>Namespace and VM management</td>
-</tr>
-<tr>
-<td>TKG nodes</td>
-<td>Harbor / registry</td>
-<td>443</td>
-<td>Image pull</td>
-</tr>
-<tr>
-<td>TKG nodes</td>
-<td>TMC (SaaS)</td>
-<td>443</td>
-<td>Cluster registration</td>
-</tr>
-<tr>
-<td>TKG nodes</td>
-<td>TKG nodes</td>
-<td>6081 UDP</td>
-<td>Antrea overlay (Geneve)</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert &lt;ca-file&gt;. Never skip the check with -k</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># From kubectl client — test Supervisor API</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>kubectl<span class="w"> </span>--server<span class="o">=</span>https://&lt;supervisor-vip&gt;:6443<span class="w"> </span>cluster-info
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># From TKG cluster node — test overlay</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>nc<span class="w"> </span>-zu<span class="w"> </span>&lt;peer-node-ip&gt;<span class="w"> </span><span class="m">6081</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># From TKG cluster node — test image registry</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>curl<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code}"</span><span class="w"> </span>https://&lt;harbor-host&gt;/v2/
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># From TKG node — test TMC connectivity</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>curl<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code}"</span><span class="w"> </span>https://tmc.cloud.vmware.com/
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># OCI check — workload cluster status</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>tanzu<span class="w"> </span>cluster<span class="w"> </span>list
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Kubernetes control plane is running at https://10.20.50.100:6443
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>CoreDNS is running at https://10.20.50.100:6443/api/v1/namespaces/kube-system/services/coredns/proxy
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Command 'nc' for host 10.20.51.42 port 6081 [udp/*] succeeded!
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>200
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>200
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>NAME                    NAMESPACE       STATUS   CONTROLPLANE   WORKERS   KUBERNETES        
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>tkg-prod-cluster-01     default         running  3/3            5/5       v1.27.5+vmware.2
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>tkg-dev-cluster-02      dev-ns          running  1/1            2/2       v1.27.5+vmware.2
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Unable to connect to the server: dial tcp 10.20.50.100:6443: i/o timeout</code></td>
-<td>Verify the Supervisor VIP is reachable and the API server is running with <code>kubectl get nodes -A</code> from the Supervisor cluster.</td>
-</tr>
-<tr>
-<td><code>Connection refused</code></td>
-<td>Confirm the overlay network is operational on the peer node by checking <code>ip link show</code> for the VXLAN interface and verifying vSphere Distributed Switch settings.</td>
-</tr>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<h2 id="ports">Ports<a class="headerlink" href="#ports" title="Permanent link">&para;</a></h2>
+<p>Broadcom lists ports per topology in the Supervisor requirements (for example, the Avi controller reaches vCenter,
+ESXi and NSX Manager on TCP 443, and the control plane's Avi operator reaches the controller on TCP 443).</p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -9550,7 +9167,7 @@ Firewall port reference for VMware Tanzu (vSphere with Tanzu / TKG). Covers the 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 21:53:26 UTC"><span class="timeago" datetime="2026-12-02T21:53:26+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 21:53:26 UTC">2026-12-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 10, 2026 01:04:57 UTC"><span class="timeago" datetime="2026-12-10T01:04:57+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 10, 2026 01:04:57 UTC">2026-12-10</span>
   </span>
 
     
