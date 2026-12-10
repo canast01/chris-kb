@@ -8961,48 +8961,11 @@ How It Works reference covering Overview, Architecture, Data Path, Components, H
 *Applies to: Data Domain DD OS 7.x*
 </div>
 <p><img alt="Data Domain — How It Works" src="../../../../../../assets/storage-dell-data-domain-architecture-how-it-works.svg" /></p>
-<details open=""><summary>Could not retrieve image data, got: <none> [520]</summary><p></p><pre><code linenums="1">@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
-
-participant "Backup Client\n(Veeam / NetBackup)" as CLT
-participant "DD Boost\nLibrary (client-side)" as DDB
-participant "Data Domain\nOS (DDOS)" as DD
-participant "SISL Dedup Engine" as SISL
-participant "Local Disks\n(RAID-6)" as DISK
-participant "Remote DD\n(replication target)" as REMO
-
-== 1. Backup ingest + inline dedup ==
-CLT -> DDB: Backup stream
-DDB -> DD: Segmented + fingerprinted chunks
-DD -> SISL: Deduplicate against index
-SISL --> DD: Unique chunks only
-DD -> DISK: Write unique segments
-DD --> CLT: Backup complete (dedup ratio reported)
-
-== 2. DD Replication (independent, post-ingest) ==
-DD -> REMO: DD Replication (unique chunks delta)
-REMO --> DD: Replication confirmed
-@enduml
-</code></pre></details>
-
+<p><img alt="Data Domain — How It Works diagram: Backup Client (Veeam / NetBackup), DD Boost Library (client-side), Data Domain OS (DDOS), SISL Dedup Engine" src="kroki-generated-2569658e-ad1d-38e8-a7f1-530e41e72faf.svg" /></p>
 <h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
 <p>Dell PowerProtect DD (Data Domain) is a purpose-built backup appliance built around <strong>inline global deduplication</strong>. All data is deduplicated as it is written using the SISL (Stream-Informed Segment Layout) engine — not in post-processing. Typical deduplication ratios: 20:1 or greater across mixed workloads.</p>
 <h2 id="architecture">Architecture<a class="headerlink" href="#architecture" title="Permanent link">&para;</a></h2>
-<details open=""><summary>Could not retrieve image data, got: <none> [520]</summary><p></p><pre><code linenums="1">direction: right
-
-BU: "Backup Servers\nNetBackup / Commvault / Veeam" {shape: rectangle}
-DD: "Dell Data Domain\n(dedup + compression" {shape: rectangle}
-DDDR: "Remote Data Domain\n(DR copy" {shape: rectangle}
-CLOUD: "Cloud Tier\nS3 / Azure Blob — long-term" {shape: rectangle}
-VTL: "Virtual Tape Library\n(optional — FC" {shape: rectangle}
-
-BU -> DD
-DD -> DDDR
-DD -> CLOUD
-DD -> VTL
-</code></pre></details>
-
+<p><img alt="Architecture diagram: Backup Servers NetBackup / Commvault / Veeam, Dell Data Domain (dedup + compression), Remote Data Domain (DR copy)" src="kroki-generated-cc2cd9f4-16c8-35ca-95a1-164e8ab4e252.svg" /></p>
 <p>DDBoost reduces network traffic by ~50% via source-side deduplication — only unique segments are sent to the DD appliance.</p>
 <h2 id="components">Components<a class="headerlink" href="#components" title="Permanent link">&para;</a></h2>
 <table>

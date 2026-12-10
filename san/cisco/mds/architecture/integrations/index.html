@@ -7634,27 +7634,7 @@ Cisco MDS integrations: DCNM fabric management, vCenter SAN adapter plugin, UCS 
 <hr />
 <h2 id="vmware-fc-connectivity">VMware FC Connectivity<a class="headerlink" href="#vmware-fc-connectivity" title="Permanent link">&para;</a></h2>
 <p>ESXi hosts connect to storage via FC HBAs, which log into the MDS fabric and are zoned to storage target ports.</p>
-<details open=""><summary>Could not retrieve image data, got: <none> [520]</summary><p></p><pre><code linenums="1">sequenceDiagram
-  participant ESXi as ESXi Host
-  participant MDSA as MDS Fabric A
-  participant MDSB as MDS Fabric B
-  participant FA as FlashArray
-
-  ESXi->>MDSA: HBA0 FLOGI (Fabric A, VSAN 10)
-  MDSA-->>ESXi: FCID assigned
-  ESXi->>MDSB: HBA1 FLOGI (Fabric B, VSAN 11)
-  MDSB-->>ESXi: FCID assigned
-
-  Note over MDSA,FA: Admin creates device aliases and zones
-
-  MDSA->>MDSA: device-alias commit<br/>zone create + zoneset activate (VSAN 10)
-  MDSB->>MDSB: device-alias commit<br/>zone create + zoneset activate (VSAN 11)
-
-  ESXi->>FA: PLOGI + PRLI to CT0 via Fabric A
-  ESXi->>FA: PLOGI + PRLI to CT1 via Fabric B
-  FA-->>ESXi: Volumes visible via both paths (ALUA)
-</code></pre></details>
-
+<p><img alt="VMware FC Connectivity diagram" src="kroki-generated-8a58f148-ef1f-39d6-956f-e06a9d0a88f0.svg" /></p>
 <hr />
 <h2 id="dell-powermax-integration">Dell PowerMax Integration<a class="headerlink" href="#dell-powermax-integration" title="Permanent link">&para;</a></h2>
 <p>PowerMax FA (Front-End Adapter) ports log into the MDS fabric. Each FA port is registered as a device alias.</p>

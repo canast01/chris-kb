@@ -7970,71 +7970,10 @@
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>## Session Lifecycle
 </code></pre></div>
-<details open=""><summary>Could not retrieve image data, got: <none> [520]</summary><p></p><pre><code linenums="1">direction: right
-
-A: "Discovery" {shape: rectangle}
-B: "Login" {shape: rectangle}
-C: "Session Active" {shape: rectangle}
-D: "D" {shape: rectangle}
-E: "Session Closed" {shape: rectangle}
-F: "Session Recovery" {shape: rectangle}
-
-A -> B
-B -> C
-D -> C
-D -> E
-C -> F
-F -> C
-</code></pre></details>
-
+<p><img alt="iSCSI — Sessions diagram: Discovery, Login, Session Active, Session Closed, Session Recovery" src="kroki-generated-f2f73d07-72bb-36eb-b6db-ade685dfaa48.svg" /></p>
 <h2 id="session-establishment-and-multipath-data-flow">Session Establishment and Multipath Data Flow<a class="headerlink" href="#session-establishment-and-multipath-data-flow" title="Permanent link">&para;</a></h2>
 <p>The sequence below covers the full path from initial iSCSI discovery through SendTargets negotiation, session login, and MPIO/DM-Multipath path selection for active I/O.</p>
-<details open=""><summary>Could not retrieve image data, got: <none> [520]</summary><p></p><pre><code linenums="1">sequenceDiagram
-    autonumber
-    participant INI as Initiator<br/>(Linux / Windows / ESXi)
-    participant ISW as IP Network<br/>(Storage VLAN)
-    participant TGT as iSCSI Target<br/>(Portal :3260)
-    participant MPIO as MPIO Layer<br/>(dm-multipath / NMP)
-
-    Note over INI,TGT: Phase 1 — Discovery (SendTargets)
-    INI->>ISW: TCP SYN → Target IP:3260 (discovery session)
-    ISW-->>INI: TCP SYN-ACK
-    INI->>TGT: iSCSI Login Request (discovery session type)
-    TGT-->>INI: Login Response (Auth negotiation if CHAP configured)
-    INI->>TGT: SendTargets (text request)
-    TGT-->>INI: SendTargets response (IQN list + portal group addresses)
-    INI->>TGT: Logout (discovery session closed)
-    Note over INI: Initiator now knows target IQNs and all portal IPs
-
-    Note over INI,TGT: Phase 2 — Normal Session Login (per path)
-    INI->>ISW: TCP SYN → Portal A IP:3260  (path 1 — NIC0)
-    ISW-->>INI: TCP SYN-ACK
-    INI->>TGT: Login Request (operational session, ISID, CmdSN=0)
-    TGT-->>INI: Login Response — negotiate MaxRecvDataSegmentLength, ImmediateData, HeaderDigest
-    INI->>TGT: Login Request (final — transition to Full Feature Phase)
-    TGT-->>INI: Login Response (StatSN, TSIH assigned — session handle)
-    Note over INI,TGT: Session 1 active on path 1 (NIC0 → Portal A)
-
-    INI->>ISW: TCP SYN → Portal B IP:3260  (path 2 — NIC1)
-    ISW-->>INI: TCP SYN-ACK
-    INI->>TGT: Login Request (same ISID, new connection CID)
-    TGT-->>INI: Login Response (TSIH matches — MCS connection added to session)
-    Note over INI,TGT: Session 1 now has 2 TCP connections (MCS)<br/>OR Session 2 established independently for MPIO
-
-    Note over INI,MPIO: Phase 3 — MPIO Path Registration
-    INI->>MPIO: Register block device sdb (path 1 — Portal A)
-    INI->>MPIO: Register block device sdc (path 2 — Portal B)
-    MPIO->>MPIO: ALUA query (Report Target Port Groups) → identify Active-Optimized vs Active-Non-Optimized
-    MPIO-->>INI: Expose single multipath device /dev/mapper/mpatha
-
-    Note over INI,MPIO: Phase 4 — I/O Path Selection
-    INI->>MPIO: Write 512KB to /dev/mapper/mpatha
-    MPIO->>MPIO: Path selector (Round Robin / Service-Time / Least-Queue)
-    MPIO->>TGT: iSCSI SCSI Command PDU via active path (e.g. sdb — Portal A)
-    TGT-->>MPIO: iSCSI SCSI Response PDU (status 0x00 — success)
-    Note over MPIO: On path failure: MPIO marks path down,<br/>retries on remaining active path within error recovery window
-</code></pre></details>
-
+<p><img alt="Session Establishment and Multipath Data Flow diagram" src="kroki-generated-50aa6414-9b5b-3edc-a23a-be0fce820118.svg" /></p>
 <table>
 <thead>
 <tr>

@@ -9224,16 +9224,7 @@ recovery:</p>
 </ol>
 <h2 id="create-a-virtual-volume">Create a Virtual Volume<a class="headerlink" href="#create-a-virtual-volume" title="Permanent link">&para;</a></h2>
 <p>How the objects build on each other (from Dell's CLI guide):</p>
-<details open=""><summary>Could not retrieve image data, got: <none> [525]</summary><p></p><pre><code linenums="1">flowchart LR
-    A["Back-end LUN"] -->|"storage-volume claim"| A2["Claimed storage volume"]
-    A2 -->|"extent create"| B["Extent"]
-    B -->|"local-device create"| C["Local device"]
-    C -->|"ds dd create (Metro)"| D["Distributed device"]
-    C -->|"virtual-volume create"| E["Virtual volume"]
-    D -->|"virtual-volume create"| E
-    E -->|"export storage-view addvirtualvolume"| F["Host sees the volume"]
-</code></pre></details>
-
+<p><img alt="Create a Virtual Volume diagram: Back-end LUN, Claimed storage volume, Extent, Local device, Distributed device, Virtual volume, Host sees the volume" src="kroki-generated-df1b1634-2474-3a92-a04d-3e36592a223a.svg" /></p>
 <p>Each step changes the configuration. Check names and paths with <code>ll</code> before you start.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>VPlexcli:/&gt; storage-volume claim -d &lt;storage-volume&gt; -n &lt;name&gt;
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>VPlexcli:/&gt; extent create -d &lt;storage-volume&gt;

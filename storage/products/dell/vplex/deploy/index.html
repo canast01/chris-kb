@@ -8816,16 +8816,7 @@ mapping file (<code>-m</code>). You can also claim single volumes with <code>sto
 use <code>storage-volume claimingwizard</code>.</p>
 <h2 id="create-extents-devices-and-virtual-volumes">Create Extents, Devices and Virtual Volumes<a class="headerlink" href="#create-extents-devices-and-virtual-volumes" title="Permanent link">&para;</a></h2>
 <p>How the objects build on each other (from Dell's CLI guide):</p>
-<details open=""><summary>Could not retrieve image data, got: <none> [525]</summary><p></p><pre><code linenums="1">flowchart LR
-    A["Back-end LUN"] -->|"storage-volume claim"| A2["Claimed storage volume"]
-    A2 -->|"extent create"| B["Extent"]
-    B -->|"local-device create"| C["Local device"]
-    C -->|"ds dd create (Metro)"| D["Distributed device"]
-    C -->|"virtual-volume create"| E["Virtual volume"]
-    D -->|"virtual-volume create"| E
-    E -->|"export storage-view addvirtualvolume"| F["Host sees the volume"]
-</code></pre></details>
-
+<p><img alt="Create Extents, Devices and Virtual Volumes diagram: Back-end LUN, Claimed storage volume, Extent, Local device, Distributed device, Virtual volume" src="kroki-generated-df1b1634-2474-3a92-a04d-3e36592a223a.svg" /></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>VPlexcli:/&gt; extent create -d &lt;storage-volume&gt;
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>VPlexcli:/&gt; local-device create -n &lt;device&gt; -g raid-0 -e &lt;extent&gt;
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>VPlexcli:/&gt; virtual-volume create -r &lt;device&gt;

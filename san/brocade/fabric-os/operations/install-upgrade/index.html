@@ -7691,25 +7691,7 @@ FabricOS install and upgrade: `firmwaredownload` from SCP/FTP, firmware commit p
 </ul>
 <hr />
 <h2 id="firmware-upgrade-sequence-ha-director">Firmware Upgrade Sequence (HA Director)<a class="headerlink" href="#firmware-upgrade-sequence-ha-director" title="Permanent link">&para;</a></h2>
-<details open=""><summary>Request error [url:https://kroki.io/mermaid/svg]: </summary><p></p><pre><code linenums="1">sequenceDiagram
-    participant Admin
-    participant StandbyCp as Standby CP
-    participant ActiveCp as Active CP
-    participant Fabric
-
-    Admin->>Admin: Pre-checks: configupload, porterrshow, fabricshow
-    Admin->>StandbyCp: firmwaredownload (default mode, not -s)
-    StandbyCp->>StandbyCp: Download and install firmware
-    StandbyCp-->>Admin: firmwaredownloadstatus — complete
-    Note over StandbyCp,ActiveCp: CP failover — non-disruptive to fabric I/O
-    StandbyCp->>ActiveCp: haFailover (CP switchover)
-    ActiveCp-->>StandbyCp: Old active CP becomes standby
-    StandbyCp->>StandbyCp: Install firmware on former active CP
-    StandbyCp-->>Admin: firmwaredownloadstatus — complete
-    Admin->>Admin: version — confirm both CPs on new FOS
-    Admin->>Fabric: switchshow, fabricshow — verify fabric intact
-</code></pre></details>
-
+<p><img alt="Firmware Upgrade Sequence (HA Director) diagram" src="kroki-generated-a357200f-955a-349c-882d-0bddaac42a0b.svg" /></p>
 <ol>
 <li>Connect ISL cables to the edge ports of the core switch.</li>
 <li>Verify the new switch joins the fabric:</li>

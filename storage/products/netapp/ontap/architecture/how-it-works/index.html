@@ -8488,22 +8488,7 @@ Internal architecture and data-path reference: HA pair design, WAFL filesystem, 
 </table>
 <p>ONTAP Cloud (Cloud Volumes ONTAP) runs the same OS in AWS, Azure, and GCP, enabling SnapMirror replication directly between on-premises ONTAP clusters and cloud-hosted ONTAP instances.</p>
 <h2 id="ha-pair-architecture">HA Pair Architecture<a class="headerlink" href="#ha-pair-architecture" title="Permanent link">&para;</a></h2>
-<details open=""><summary>Could not retrieve image data, got: <none> [525]</summary><p></p><pre><code linenums="1">direction: right
-
-node_a: Controller A (Active) {shape: rectangle}
-node_b: Controller B (HA Partner) {shape: rectangle}
-shelves: Disk Shelves {shape: cylinder}
-clients: Clients {shape: person}
-svms: SVMs (Data LIFs) {shape: rectangle}
-
-node_a -> node_b: HA interconnect\n(NVRAM mirror, RDMA)
-node_a -> shelves: SAS / NVMe (owns aggregates)
-node_b -> shelves: SAS / NVMe (takeover path)
-clients -> svms: NFS / CIFS / iSCSI / NVMe-oF
-svms -> node_a: served via aggregates
-node_b -> svms: serves LIFs during takeover
-</code></pre></details>
-
+<p><img alt="HA Pair Architecture diagram" src="kroki-generated-9ab7048f-c5ab-3d83-8219-15c4e5b5fd95.svg" /></p>
 <p>Two ONTAP controller nodes form an HA pair. Both nodes are active simultaneously — each serves its own set of aggregates and volumes, and each holds the partner node's NVRAM write log as a mirror. Under normal operation the workload is split across both nodes; under takeover one node serves the entire workload.</p>
 <p>Key hardware components per node:</p>
 <table>
@@ -8646,38 +8631,7 @@ node_b -> svms: serves LIFs during takeover
 <h2 id="mermaid-diagram-io-architecture">Mermaid Diagram: I/O Architecture<a class="headerlink" href="#mermaid-diagram-io-architecture" title="Permanent link">&para;</a></h2>
 <p><img alt="Mermaid Diagram: I/O Architecture" src="../../../../../../assets/storage-netapp-ontap-architecture-how-it-works-mermaid-svg.svg" /></p>
 <h2 id="snapmirror-and-snapvault">SnapMirror and SnapVault<a class="headerlink" href="#snapmirror-and-snapvault" title="Permanent link">&para;</a></h2>
-<details open=""><summary>Could not retrieve image data, got: <none> [520]</summary><p></p><pre><code linenums="1">@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
-
-participant "Source SVM\n(Primary)" as SRC
-participant "Source Volume" as SVOL
-participant "SnapMirror Engine" as SM
-participant "Destination SVM\n(Secondary)" as DST
-participant "Destination Volume\n(DP — read-only)" as DVOL
-
-== 1. Initial baseline transfer (one-time, full copy) ==
-SRC -> SM: Initialize relationship
-SM -> SVOL: Create baseline Snapshot
-SM -> DST: Transfer baseline (full copy)
-DST -> DVOL: Write baseline
-DVOL --> SM: Baseline complete
-
-== 2. Ongoing scheduled incremental updates ==
-loop Scheduled update (hourly / daily)
-  SM -> SVOL: Create new Snapshot
-  SM -> SM: Compute incremental delta from last transfer Snapshot
-  SM -> DST: Transfer delta blocks
-  DST -> DVOL: Apply delta
-  DVOL --> SM: Update complete
-  SM -> SVOL: Delete previous transfer Snapshot
-end
-
-== 3. DR failover (manual, admin-triggered) ==
-note over SM,DST: On DR activation — break relationship, promote DVOL to R/W
-@enduml
-</code></pre></details>
-
+<p><img alt="SnapMirror and SnapVault diagram: Source SVM (Primary), Source Volume, SnapMirror Engine, Destination SVM (Secondary), Destination Volume (DP — read-only)" src="kroki-generated-a74d2850-8c03-3597-b54a-b9d003558d0c.svg" /></p>
 <p>SnapMirror is ONTAP's native data replication engine. It operates at the volume level and transfers only changed WAFL blocks between snapshots — making replication incremental and network-efficient.</p>
 <p><strong>SnapMirror Asynchronous (XDP)</strong></p>
 <ul>

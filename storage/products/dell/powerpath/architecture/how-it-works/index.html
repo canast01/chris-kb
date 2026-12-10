@@ -8978,53 +8978,11 @@ How It Works reference covering Overview, Host-Side MPIO Stack, Path States, Loa
 <p><strong>Don't run <code>restore</code>, <code>load</code>, <code>config</code> or <code>save</code> from this page, or run <code>restore</code> automatically at startup.</strong> Find the cause first, and check every path and device without changing anything. Then contact the storage team and Dell support, and use Dell's guide for your version. Other versions weren't checked.</p>
 </div>
 <p><img alt="PowerPath — How It Works" src="../../../../../../assets/storage-dell-powerpath-architecture-how-it-works.svg" /></p>
-<details open=""><summary>Could not retrieve image data, got: <none> [520]</summary><p></p><pre><code linenums="1">@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
-
-participant "Application" as APP
-participant "PowerPath\n(multipath driver)" as PP
-participant "Path A\n(HBA-0 → Fabric A → SP-A)" as PA
-participant "Path B\n(HBA-0 → Fabric A → SP-B)" as PB
-participant "Path C\n(HBA-1 → Fabric B → SP-A)" as PC
-participant "Path D\n(HBA-1 → Fabric B → SP-B)" as PD
-participant "Storage Array" as ARR
-
-APP -> PP: I/O request
-PP -> PP: Select optimal path\n(Adaptive / CLARiion CLB)
-PP -> PA: Send I/O (active path)
-PA -> ARR: FC frame
-ARR --> PA: Response
-PA --> PP: I/O complete
-
-note over PP,PD: On path failure —\nauto failover to next\nactive path in <1s
-@enduml
-</code></pre></details>
-
+<p><img alt="PowerPath — How It Works diagram: Application, PowerPath (multipath driver), Path A (HBA-0 → Fabric A → SP-A), Path B (HBA-0 → Fabric A → SP-B)" src="kroki-generated-74a4d9c4-19e4-32c2-a5f0-6fb7af7a02db.svg" /></p>
 <h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
 <p>Dell PowerPath is a host-side multipath I/O driver that sits between the OS block device layer and the physical HBA/iSCSI initiator layer. It intercepts I/O destined for storage LUNs and distributes it across all available physical paths, providing automatic failover on path loss and load balancing across healthy paths. PowerPath presents a single virtual (pseudo) device per LUN to the OS regardless of how many physical paths exist.</p>
 <h2 id="host-side-mpio-stack">Host-Side MPIO Stack<a class="headerlink" href="#host-side-mpio-stack" title="Permanent link">&para;</a></h2>
-<details open=""><summary>Could not retrieve image data, got: <none> [520]</summary><p></p><pre><code linenums="1">direction: right
-
-HOST: "Host — Linux / Windows / VMware" {shape: rectangle}
-PP: "PowerPath\n(MPIO driver" {shape: rectangle}
-P1: "HBA0 → Fabric A → SP-A" {shape: rectangle}
-P2: "HBA0 → Fabric A → SP-B" {shape: rectangle}
-P3: "HBA1 → Fabric B → SP-A" {shape: rectangle}
-P4: "HBA1 → Fabric B → SP-B" {shape: rectangle}
-ARRAY: "Storage Array\nPowerMax / Unity" {shape: rectangle}
-
-HOST -> PP
-PP -> P1
-PP -> P2
-PP -> P3
-PP -> P4
-P1 -> P2
-P2 -> P3
-P3 -> P4
-P4 -> ARRAY
-</code></pre></details>
-
+<p><img alt="Host-Side MPIO Stack diagram: Host — Linux / Windows / VMware, PowerPath (MPIO driver), HBA0 → Fabric A → SP-A, HBA0 → Fabric A → SP-B, HBA1 → Fabric B → SP-A" src="kroki-generated-1ac4056b-e521-37d0-b4e8-1531db67560b.svg" /></p>
 <h2 id="path-states">Path States<a class="headerlink" href="#path-states" title="Permanent link">&para;</a></h2>
 <p>On startup, PowerPath discovers all LUNs visible across all HBA ports and groups paths to the same LUN into a single pseudo device.</p>
 <table>
