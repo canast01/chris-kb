@@ -7471,7 +7471,7 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
     "Applies to" labels.
 - [x] storage/products/netapp/superna-eyeglass
 - [ ] storage/products/pure/evergreen
-- [ ] storage/products/pure/evergreen-one
+- [x] storage/products/pure/evergreen-one
 - [x] storage/products/pure/flasharray
 - [x] storage/products/pure/flashblade
 - [x] storage/products/pure/pure1

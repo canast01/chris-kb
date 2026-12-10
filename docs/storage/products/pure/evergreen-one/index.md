@@ -8,7 +8,7 @@ description: "Evergreen//One Storage-as-a-Service — Pure-owned and managed har
 <div class="kb-summary">
 Evergreen//One Storage-as-a-Service — Pure-owned and managed hardware on-premises or in colocation, with consumption-based billing, 99.9999% availability SLA, and performance guarantees. Covers architecture, operations, security, and troubleshooting.
 
-*Applies to: Evergreen//One*
+*Applies to: Everpure (formerly Pure Storage) Evergreen//One storage-as-a-service (Product Guide and Terms of Use as published in 2026)*
 </div>
 
 <div class="kb-grid kb-grid-3">

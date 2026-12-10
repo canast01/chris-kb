@@ -1,46 +1,43 @@
 ---
+description: "Evergreen//One common misunderstandings, corrected from the Product Guide and Terms of Use."
 tags:
   - troubleshooting
   - evergreen-one
   - pure-storage
   - known-issues
-description: "Evergreen//One is Pure Storage's STaaS offering — on-premises Pure hardware managed by Pure. Operational issues are handled by Pure support directly. This..."
+
 ---
-# Pure Storage Evergreen//One — Known Issues and Error Codes
+# Evergreen//One — Known Issues
 
 <div class="kb-summary">
-Evergreen//One is Pure Storage's STaaS offering — on-premises Pure hardware managed by Pure. Operational issues are handled by Pure support directly. This page covers tenant-side issues such as capacity overages and connectivity requirements.
+Common Evergreen//One misunderstandings: thinking there's a burst tier, expecting monthly on-demand bills, giving only 30 days' notice, and counting thin-provisioned space as used capacity.
 
-*Applies to: Evergreen//One STaaS*
+*Applies to: Everpure (formerly Pure Storage) Evergreen//One storage-as-a-service (Product Guide and Terms of Use as published in 2026)*
 </div>
-![Pure Storage Evergreen//One — Known Issues and Error Codes](../../../../../assets/storage-pure-evergreen-one-troubleshooting-known-issues.svg)
 
+## Misunderstandings
 
+<!-- b1-e1 -->
+Facts come from Everpure's (formerly Pure Storage) public Evergreen//One [Product Guide](https://www.everpuredata.com/legal/evergreen-one-product-guide.html) and [Terms of Use](https://www.everpuredata.com/legal/evergreen-one-terms-of-use.html), Everpure's documentation at [support.everpuredata.com](https://support.everpuredata.com) and the Pure1 REST API 1.7 specification. Your own contract and quote take precedence; terms change, so check the current guide. Nothing was run on a real system.
 
-
-
-```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-connectivity_and_metering: "Connectivity and Metering" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> connectivity_and_metering: investigate
-connectivity_and_metering -> resolution
+```mermaid
+flowchart LR
+    M["Misunderstanding"] --> F["Fact"]
 ```
 
-## Before you begin
+- Earlier versions of this page counted thin provisioning toward billed capacity; billing uses
+  Effective Used Capacity.
 
-- For hardware faults or array operational issues, contact **Pure Storage support directly** — the array is Pure-managed under Evergreen//One.
-- Tenant responsibilities: maintain network connectivity (TCP 443 to pure1.purestorage.com), manage data access credentials, and track consumed capacity vs. committed tier.
+## Misunderstandings
 
-## Connectivity and Metering
+| Belief | Fact |
+|---|---|
+| There's a burst tier | Use above the reserve is on-demand |
+| On-demand is billed monthly | Each calendar quarter, in arrears |
+| 30 days' notice is enough | 28 or 45 days, depending on the contract |
+| Overdrive is covered by SLAs | SLA remedies don't apply during Overdrive |
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| Pure reports `Array offline` for Evergreen//One array | Any | TCP 443 to pure1.purestorage.com blocked by tenant firewall | Open TCP 443 outbound from array management IP; Evergreen//One SLA requires continuous connectivity | N/A |
-| Capacity overage notification despite low usage | Any | Thin provisioning and snapshot reserve counted toward consumed | Review effective capacity in Pure1 portal; contact Pure for tier adjustment | N/A |
+---
 
 ## See also
 

@@ -9,7 +9,7 @@ description: "Evergreen//One is Pure's Storage-as-a-Service model. Pure owns and
 <div class="kb-summary">
 Evergreen//One is Pure's Storage-as-a-Service model. Pure owns and manages the hardware on-premises or in colocation. The customer pays for consumed capacity against a committed reserve, with a 99.9999% availability SLA and guaranteed performance tiers.
 
-*Applies to: Evergreen//One*
+*Applies to: Everpure (formerly Pure Storage) Evergreen//One storage-as-a-service (Product Guide and Terms of Use as published in 2026)*
 </div>
 
 ![Evergreen//One — Architecture — Diagram](../../../../../assets/storage-pure-evergreen-one-architecture-diagram.svg)

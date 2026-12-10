@@ -1,60 +1,49 @@
 ---
+description: "Evergreen//One FAQ from the Product Guide and Terms of Use."
 tags:
   - pure-evergreen-one
   - faq
   - operations
-description: "Common questions about Pure Storage Evergreen//One operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section."
----
-# Pure Storage Evergreen//One — Frequently Asked Questions
 
-*Applies to: Pure Storage*
+---
+# Evergreen//One — FAQ
 
 <div class="kb-summary">
-Common questions about Pure Storage Evergreen//One operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Answers to common Evergreen//One questions: who owns the hardware, how billing works, what happens above the reserve, how much notice growth needs, and where to see usage.
+
+*Applies to: Everpure (formerly Pure Storage) Evergreen//One storage-as-a-service (Product Guide and Terms of Use as published in 2026)*
 </div>
-![Pure Storage Evergreen//One — Frequently Asked Questions](../../../../../assets/storage-pure-evergreen-one-operations-faq.svg)
 
-## General
+## Answers
 
-**Q: How do I check my Evergreen//One consumption and service level?**
-A: Log in to Pure1 (pure1.purestorage.com) → Evergreen//One → Subscriptions. View consumed capacity vs committed, performance tier, and burst usage.
+<!-- b1-e1 -->
+Facts come from Everpure's (formerly Pure Storage) public Evergreen//One [Product Guide](https://www.everpuredata.com/legal/evergreen-one-product-guide.html) and [Terms of Use](https://www.everpuredata.com/legal/evergreen-one-terms-of-use.html), Everpure's documentation at [support.everpuredata.com](https://support.everpuredata.com) and the Pure1 REST API 1.7 specification. Your own contract and quote take precedence; terms change, so check the current guide. Nothing was run on a real system.
 
-**Q: How do I check the current Pure Storage Evergreen//One version?**
-A: `Pure1 → Evergreen//One → Subscriptions`
+```mermaid
+flowchart LR
+    Q["Question"] --> F["This FAQ"]
+```
 
-## Configuration
+## Answers
 
-**Q: What is the default burst tolerance for Evergreen//One?**
-A: Evergreen//One includes burst capacity as part of the subscription model. The specific burst allowance depends on your contract (typically 20-30% above committed). Review your SOW for exact terms.
+### What happens when use goes above the reserve?
 
-**Q: How do I enable Pure Evergreen//One capacity reporting notifications?**
-A: In Pure1 → Evergreen//One → Alerts, configure consumption threshold alerts. Set notifications at 80% and 95% of committed capacity. Alerts are sent via email to the subscription contacts.
+It's billed as on-demand use, each calendar quarter in arrears.
 
-## Operations
+### Is there a burst tier?
 
-**Q: How does Pure manage hardware and software upgrades under Evergreen//One?**
-A: Pure handles all hardware and software upgrades proactively as part of the service. Upgrades are scheduled with the customer and performed non-disruptively. You receive Purity//FA or Purity//FB upgrades automatically.
+No. Use above the reserve is on-demand. Overdrive is performance above the target ceiling, and SLA
+remedies don't apply while it's in use.
 
-**Q: What is the correct procedure to add capacity to an Evergreen//One subscription?**
-A: Contact your Pure account team or submit a request via Pure1. Capacity additions under Evergreen//One are provisioned by Pure — no hardware procurement required. Changes take effect at the next billing period.
+### How much notice does growth need?
 
-## Troubleshooting
+Forecast growth is covered by a 25% buffer up to 1 PiB. Larger unforecast growth needs 28 or 45 days'
+notice.
 
-**Q: Pure1 shows 'Evergreen//One capacity at risk'. What does it mean?**
-A: Projected growth will exceed committed capacity before the next renewal. Contact your Pure account team immediately to adjust the subscription. Evergreen//One includes proactive capacity management from Pure.
+### Where do I see usage?
 
-**Q: Evergreen//One performance is below the contracted SLA tier — where do I start?**
-A: Open a case with Pure Support. Evergreen//One SLAs are contractually backed — Pure is responsible for delivering the contracted performance tier. Pure1 analytics will be used to investigate.
+Pure1 Manage, or `/subscription-licenses` in the Pure1 API.
 
-## Backup and Recovery
+### What availability is guaranteed?
 
-**Q: How is Evergreen//One data protected?**
-A: Evergreen//One includes the underlying FlashArray or FlashBlade platform redundancy. Application-level backup (Veeam, SnapCenter) is the customer's responsibility. SafeMode snapshots are available as an add-on.
-
-**Q: Can I restore from a snapshot under Evergreen//One?**
-A: Yes — snapshots are managed on the underlying FlashArray/FlashBlade platform. Restore via Pure1, the array CLI, or the Pure Storage vSphere plugin. Evergreen//One does not change the snapshot restore mechanism.
-
-## See Also
-
-- [Pure Storage Evergreen//One Operations](index.md)
-- [Pure Storage Evergreen//One Troubleshooting](../../../../troubleshooting/index.md)
+99.9999%, with service credits from 3% to 100% as downtime grows ([Standards](../standards/index.md)).

@@ -1,4 +1,5 @@
 ---
+description: "Evergreen//One network requirements."
 tags:
   - evergreen-one
   - pure-storage
@@ -6,45 +7,41 @@ tags:
   - firewall
   - ports
   - storage-as-a-service
-description: "Pure Storage Evergreen//One is a Storage as a Service (STaaS) consumption model — Pure-owned hardware is deployed on customer premises and managed by Pure..."
+
 ---
-# Pure Storage Evergreen//One — Ports and Network Requirements
+# Evergreen//One — Ports and Network Requirements
 
 <div class="kb-summary">
-Pure Storage Evergreen//One is a Storage as a Service (STaaS) consumption model — Pure-owned hardware is deployed on customer premises and managed by Pure Storage. No separate Evergreen//One appliance exists; port requirements are identical to the underlying FlashArray or FlashBlade deployed.
+Evergreen//One network needs: arrays must reach Everpure for telemetry and Edge Services (outbound HTTPS, direct or by proxy), and API clients reach api.pure1.purestorage.com. Get the full endpoint list from Everpure.
 
-*Applies to: Evergreen//One STaaS for FlashArray and FlashBlade*
+*Applies to: Everpure (formerly Pure Storage) Evergreen//One storage-as-a-service (Product Guide and Terms of Use as published in 2026)*
 </div>
-![Pure Storage Evergreen//One — Ports and Network Requirements](../../../../../assets/storage-pure-evergreen-one-architecture-ports.svg)
 
-## How It Works
+## Overview
 
-Evergreen//One deploys Pure hardware on-premises under a consumption billing model. Pure Storage manages the hardware lifecycle, capacity planning, and upgrades. The array runs standard Purity software — the only operational difference is that Pure personnel access the system for maintenance via the Pure1 cloud (outbound-only from the array).
+<!-- b1-e1 -->
+Facts come from Everpure's (formerly Pure Storage) public Evergreen//One [Product Guide](https://www.everpuredata.com/legal/evergreen-one-product-guide.html) and [Terms of Use](https://www.everpuredata.com/legal/evergreen-one-terms-of-use.html), Everpure's documentation at [support.everpuredata.com](https://support.everpuredata.com) and the Pure1 REST API 1.7 specification. Your own contract and quote take precedence; terms change, so check the current guide. Nothing was run on a real system.
 
-## Port Requirements — Same as Underlying Array
+```mermaid
+flowchart LR
+    A["Arrays"] -->|"HTTPS out"| E["Everpure,<br/>Edge Services"]
+```
 
-| Component | Ports Page |
+## Requirements
+
+| Flow | Requirement |
 |---|---|
-| FlashArray (block storage) | [Pure Storage FlashArray — Ports](../../../flasharray/architecture/ports/) |
-| FlashBlade (file/object) | [Pure Storage FlashBlade — Ports](../../../flashblade/architecture/ports/) |
-| Pure1 cloud management | [Pure1 — Ports](../../../pure1/architecture/ports/) |
+| Telemetry and Edge Services | Outbound HTTPS from each array, direct or by proxy |
+| Pure1 API | HTTPS to `api.pure1.purestorage.com` |
 
-## Evergreen//One Specific — Pure Cloud Connectivity (Required)
+The SLAs require Edge Services and agents to be on, so blocked telemetry can affect them. Earlier
+versions of this page listed ports we couldn't verify; ask Everpure for the current list.
 
-Pure requires uninterrupted outbound access to Pure1 for remote management, metering, and capacity tracking:
+## Verify
 
-| Port | Protocol | Source | Destination | Purpose |
-|---|---|---|---|---|
-| 443 | TCP | FlashArray/FlashBlade mgmt IP | pure1.purestorage.com | Required for STaaS billing metering, remote management, capacity enforcement |
+- Pure1 shows recent data for every array in the license
 
-> **Note:** Blocking port 443 to pure1.purestorage.com on Evergreen//One arrays may trigger a service contract breach — Pure requires continuous phone-home connectivity.
-
-## Firewall Zone Summary
-
-| From | To | Ports | Notes |
-|---|---|---|---|
-| Array mgmt IP | pure1.purestorage.com | 443 | Mandatory for Evergreen//One STaaS metering |
-| Client hosts | Array data IPs | Per protocol | Same as FlashArray or FlashBlade standard ports |
+---
 
 ## See also
 

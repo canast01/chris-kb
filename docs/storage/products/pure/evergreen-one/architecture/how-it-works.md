@@ -1,66 +1,66 @@
 ---
+description: "Evergreen//One service model: tiers, reserve commitment, on-demand, Effective Used Capacity and SLAs, from Everpure's Product Guide and Terms of Use."
 tags:
   - architecture
   - pure
-description: "How It Works reference covering STaaS Delivery Model, Components, HA Topology, Connectivity, Sizing and Capacity Model."
+
 ---
 # Evergreen//One — How It Works
 
 <div class="kb-summary">
-How It Works reference covering STaaS Delivery Model, Components, HA Topology, Connectivity, Sizing and Capacity Model.
+How Evergreen//One works: Everpure owns and runs the storage in your site; you subscribe to a service tier, commit to a reserve amount billed in advance, and pay for on-demand use above it in arrears, with guaranteed performance and SLAs measured per license.
 
-*Applies to: Evergreen//One*
+*Applies to: Everpure (formerly Pure Storage) Evergreen//One storage-as-a-service (Product Guide and Terms of Use as published in 2026)*
 </div>
-![Evergreen//One — How It Works](../../../../../assets/storage-pure-evergreen-one-architecture-how-it-works.svg)
 
-## STaaS Delivery Model
+## Overview
 
-!!! warning "Diagram removed: don't use old copies"
-    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
+<!-- b1-e1 -->
+Facts come from Everpure's (formerly Pure Storage) public Evergreen//One [Product Guide](https://www.everpuredata.com/legal/evergreen-one-product-guide.html) and [Terms of Use](https://www.everpuredata.com/legal/evergreen-one-terms-of-use.html), Everpure's documentation at [support.everpuredata.com](https://support.everpuredata.com) and the Pure1 REST API 1.7 specification. Your own contract and quote take precedence; terms change, so check the current guide. Nothing was run on a real system.
 
-## Components
+```mermaid
+flowchart LR
+    T["Service tier"] --> R["Reserve commitment<br/>(billed in advance)"] --> O["On-demand<br/>(billed in arrears)"]
+    T --> S["SLAs per license"]
+```
 
-**FlashArray and FlashBlade Hardware**
+- Earlier versions of this page described "reserved, burst and performance tiers" defined in a
+  service agreement. Evergreen//One has fixed catalog tiers, a reserve commitment and on-demand use.
 
-Pure installs and maintains FlashArray (//X, //C, //E) and/or FlashBlade systems at the agreed physical location. Hardware selection is based on the workload tier committed in the service agreement. The customer does not select or procure hardware; Pure dimensions and deploys what is required to meet the contracted performance and capacity SLAs.
+## The Model
 
-**Pure1 Management Plane**
+| Term | Meaning |
+|---|---|
+| License | A subscription service at one site; SLAs are measured per license |
+| Reserve Commitment | Capacity you commit to, billed in advance (monthly, quarterly or yearly) |
+| On-demand | Use above the reserve, billed each calendar quarter in arrears on average daily use |
+| Effective Used Capacity | The capacity measured for billing and guaranteed performance |
+| Guaranteed performance | The greater of (tier density x the higher of reserve or Effective Used Capacity) or the tier floor |
+| Target performance ceiling | Up to 25% above guaranteed performance |
+| Overdrive | Performance above the ceiling; SLA remedies don't apply while it's in use |
 
-All health monitoring, capacity tracking, SLA compliance reporting, and lifecycle management is conducted through Pure1. Phonehome telemetry is mandatory and always active — this is how Pure monitors SLA compliance and triggers proactive maintenance.
+## Tiers
 
-**Committed Reserve and Burst Tiers**
+| Service | Guaranteed performance per TiB | Floor | Latency goal |
+|---|---|---|---|
+| UBF Performance | 8 MB/s or 500 IOPS | 2 GB/s or 125,000 IOPS | under 1 ms |
+| UBF Premium | 24 MB/s or 1,500 IOPS | 4 GB/s or 250,000 IOPS | under 1 ms |
+| UBF Ultra | 48 MB/s or 3,000 IOPS | 6 GB/s or 375,000 IOPS | under 1 ms |
+| UBF Capacity | 1.6 MB/s or 100 IOPS | 1 GB/s or 62,500 IOPS | under 5 ms |
+| UBF Adaptive | Set by the throughput you provision | | under 5 ms |
+| UFFO Standard | 10 MB/s | 3 GB/s | |
+| UFFO Performance | 20 MB/s | 6 GB/s | |
+| UFFO Premium | 50 MB/s | 10 GB/s | |
+| UFFO Adaptive | Set by the throughput you provision | | |
+| UDR B&F | 0.5 MB/s | | under 15 ms |
+| UDR F&O | 1 MB/s | | |
 
-- **Reserved tier** — the minimum committed monthly capacity; billed at the reserved rate regardless of actual consumption
-- **Burst tier** — capacity consumed above the reserve; billed at a higher per-TB rate; burst usage is tracked in real time in Pure1
-- **Performance tier** — defined in the service agreement; specifies IOPS, bandwidth, and latency commitments for the workload type
+Source: [Evergreen//One Product Guide](https://www.everpuredata.com/legal/evergreen-one-product-guide.html). UBF figures assume a 70:30 read/write mix. Cloud Block
+Store and Evergreen//One for AI vary with the configuration you choose.
 
-## HA Topology
+## Verify
 
-Evergreen//One deployments use the same active-active dual-controller FlashArray or scale-out FlashBlade hardware as standard Evergreen. Pure is responsible for ensuring the HA configuration meets the 99.9999% availability SLA. The customer's responsibility is to ensure host-side multipathing is correctly configured and maintained.
-
-Pure proactively replaces components before failure where possible, using Pure1 predictive analytics. For reactive failures, Pure's SLA commits to component replacement and service restoration within the agreed response time.
-
-ActiveCluster (synchronous replication across two Evergreen//One sites) is available as an option and can be included in the service agreement to provide RPO=0 across failure domains.
-
-## Connectivity
-
-Host connectivity options are the same as standard FlashArray and FlashBlade:
-
-- FC, iSCSI, NVMe/FC, NVMe/RoCE, NVMe/TCP for block (FlashArray)
-- NFS v3/v4.1, SMB 2/3, S3 object for file and object (FlashBlade)
-
-The customer is responsible for the host-side fabric, switches, and HBAs/NICs. Pure is responsible for the array-side ports and configuration.
-
-## Sizing and Capacity Model
-
-Sizing for Evergreen//One is driven by:
-
-1. **Committed reserve** — minimum TiB consumed per month; this determines the base monthly cost
-2. **Burst headroom** — the maximum TiB above reserve that the deployment can serve before requiring a capacity increase request; defined in the service agreement
-3. **Performance tier** — IOPS, bandwidth, and latency SLAs; Pure sizes hardware to meet these targets at the reserved capacity level
-4. **Growth plan** — Pure and the customer agree on a capacity growth projection to ensure hardware can be provisioned ahead of demand; capacity increase requests require sufficient lead time (typically 30 days)
-
-Capacity consumed is measured in TiB of raw host-written data (before data reduction). Pure's data reduction guarantee may apply depending on the service agreement terms — confirm with the Pure account team at contract signing.
+- You can name your tier, reserve and current use
 
 ---
 
