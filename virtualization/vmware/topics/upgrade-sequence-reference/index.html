@@ -77,7 +77,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Upgrade Sequence Reference", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/upgrade-sequence-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Upgrade Sequence Reference reference covering Correct Upgrade Order, Why Order Matters, VCF (VMware Cloud Foundation) Sequence, Compatibility Matrix...", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Upgrade Sequence Reference", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/upgrade-sequence-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Upgrade Sequence Reference reference covering Correct Upgrade Order, Why Order Matters, VCF (VMware Cloud Foundation) Sequence, Compatibility Matrix...", "dateModified": "2026-12-10", "datePublished": "2026-05-05"}</script>
   
 
   
@@ -8154,19 +8154,16 @@ Upgrade Sequence Reference reference covering Correct Upgrade Order, Why Order M
 <p><img alt="Upgrade Sequence Reference diagram: Correct Upgrade Order, Why Order Matters, VCF (VMware Cloud Foundation) Sequence, Compatibility Matrix References" src="kroki-generated-51851e95-70f6-326a-9c0e-b7d63147c06a.svg" /></p>
 <h2 id="correct-upgrade-order">Correct Upgrade Order<a class="headerlink" href="#correct-upgrade-order" title="Permanent link">&para;</a></h2>
 <p>Upgrading VMware components in the wrong order causes compatibility failures, plugin breakage, and in worst cases requires rollback. Always follow this sequence:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>1. Aria Suite Lifecycle (LCM)        ← Always first if LCM is used
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>2. Workspace ONE Access (VIDM)       ← Must precede Aria product upgrades
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>3. vCenter Server                    ← Must precede ESXi upgrades
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>4. NSX Manager                       ← Before ESXi if NSX version requires new kernel modules
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>5. ESXi hosts                        ← One at a time, rolling through maintenance mode
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>6. vSAN (on-disk format)             ← After all ESXi hosts at target version
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>7. VM hardware / VMware Tools        ← After ESXi upgrades (non-disruptive, schedule separately)
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>8. Aria Operations                   ← After vCenter is at target version
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>9. Aria Automation                   ← After Aria Operations
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>10. Aria Log Insight                 ← After VIDM
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>11. VxRail Manager + LCM             ← Managed via VxRail LCM (separate from Aria LCM)
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>12. SRM + vSphere Replication        ← After vCenter
+<!-- b1-top -->
+<p>Upgrade order and vSAN rules here come from Broadcom's <strong>VMware Cloud Foundation 9.0</strong> documentation (<a href="https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vcf/vcf-90/vmware-cloud-foundation-9-0.pdf">PDF</a>).</p>
+<p>For a standalone vSphere and vSAN cluster, Broadcom's vSAN upgrade steps run in this order:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>1. Management components that manage vCenter (for example VCF Operations or Aria products), per their own guides
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>2. vCenter
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>3. ESX hosts, one at a time through maintenance mode
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>4. vSAN disk format and object format, after every host is upgraded
 </code></pre></div>
+<p>Check each other product (NSX, SRM, backup software) against the
+<a href="https://interopmatrix.broadcom.com/Interoperability">Product Interoperability Matrix</a> before you start.</p>
 <h2 id="why-order-matters">Why Order Matters<a class="headerlink" href="#why-order-matters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -8200,14 +8197,18 @@ Upgrade Sequence Reference reference covering Correct Upgrade Order, Why Order M
 </table>
 <h2 id="vcf-vmware-cloud-foundation-sequence">VCF (VMware Cloud Foundation) Sequence<a class="headerlink" href="#vcf-vmware-cloud-foundation-sequence" title="Permanent link">&para;</a></h2>
 <p>In a VCF environment, SDDC Manager controls the upgrade sequence — do not manually upgrade components:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>1. SDDC Manager        ← Upgrade via SDDC Manager UI
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>2. VCF bundles downloaded
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>3. vCenter (orchestrated by SDDC Manager)
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>4. NSX (orchestrated by SDDC Manager)
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>5. ESXi (orchestrated by SDDC Manager — host-by-host)
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>6. vSAN (on-disk format, if applicable)
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Before the core components: VCF Operations, the VCF Operations fleet management appliance and
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>the VCF Operations collector must be on version 9 (upgraded or deployed).
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Core components of the management domain, in order:
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>1. SDDC Manager and VMware Cloud Foundation services
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>2. NSX Manager and NSX Global Manager instances (if applicable)
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>3. vCenter instance
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>4. ESX hosts
 </code></pre></div>
-<p>Follow the VCF LCM upgrade wizard — it enforces the correct order and blocks incorrect sequences.</p>
+<p>The management domain must be at VCF 5.0 or later to upgrade to 9.0. Workload domains can be upgraded before or after
+the management domain if all their components are compatible. Afterwards, remove the snapshots you took and back up
+the new components.</p>
 <h2 id="compatibility-matrix-references">Compatibility Matrix References<a class="headerlink" href="#compatibility-matrix-references" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -8219,11 +8220,11 @@ Upgrade Sequence Reference reference covering Correct Upgrade Order, Why Order M
 <tbody>
 <tr>
 <td>vCenter + ESXi version pairing</td>
-<td><a href="https://interopmatrix.vmware.com">VMware Product Interoperability Matrix</a></td>
+<td><a href="https://interopmatrix.broadcom.com/Interoperability">Product Interoperability Matrix</a></td>
 </tr>
 <tr>
 <td>NSX + vCenter compatibility</td>
-<td><a href="https://docs.vmware.com/en/VMware-NSX">NSX-T Release Notes</a></td>
+<td>NSX release notes on <a href="https://techdocs.broadcom.com/">Broadcom TechDocs</a></td>
 </tr>
 <tr>
 <td>ESXi + hardware (HBA, NIC)</td>
@@ -8231,7 +8232,7 @@ Upgrade Sequence Reference reference covering Correct Upgrade Order, Why Order M
 </tr>
 <tr>
 <td>Aria product compatibility</td>
-<td><a href="https://interopmatrix.vmware.com">Aria Interoperability Matrix</a></td>
+<td><a href="https://interopmatrix.broadcom.com/Interoperability">Product Interoperability Matrix</a></td>
 </tr>
 <tr>
 <td>VxRail version support</td>
@@ -8241,9 +8242,9 @@ Upgrade Sequence Reference reference covering Correct Upgrade Order, Why Order M
 </table>
 <h2 id="key-version-constraints">Key Version Constraints<a class="headerlink" href="#key-version-constraints" title="Permanent link">&para;</a></h2>
 <ul>
-<li>ESXi must be within N-2 of vCenter major version (e.g., vCenter 8.0 supports ESXi 7.0 and 8.0)</li>
+<li>vCenter and ESX version pairs: check the Product Interoperability Matrix</li>
 <li>NSX-T: each NSX release certifies specific vCenter and ESXi versions — check release notes</li>
-<li>SRM must match vCenter version exactly (same major.minor)</li>
+<li>SRM and vSphere Replication: check their release notes and the interoperability matrix for supported vCenter versions</li>
 <li>VxRail LCM bundles are tested against specific VCF/vSphere versions — only upgrade via VxRail LCM</li>
 </ul>
 <h2 id="maintenance-window-planning">Maintenance Window Planning<a class="headerlink" href="#maintenance-window-planning" title="Permanent link">&para;</a></h2>
@@ -8269,12 +8270,12 @@ Upgrade Sequence Reference reference covering Correct Upgrade Order, Why Order M
 <tr>
 <td>ESXi host (each)</td>
 <td>None (VMs migrated by DRS)</td>
-<td>Allow 20–40 min per host for EVA migration + upgrade</td>
+<td>Allow 20–40 min per host for vMotion evacuation + upgrade</td>
 </tr>
 <tr>
 <td>vSAN on-disk format</td>
 <td>None</td>
-<td>Background operation; monitor with <code>esxcli vsan upgrade status</code></td>
+<td>Background operation; monitor the task in the vSphere Client</td>
 </tr>
 <tr>
 <td>Aria Operations</td>
@@ -8305,7 +8306,7 @@ Upgrade Sequence Reference reference covering Correct Upgrade Order, Why Order M
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 10, 2026 01:39:46 UTC"><span class="timeago" datetime="2026-12-10T01:39:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 10, 2026 01:39:46 UTC">2026-12-10</span>
   </span>
 
     
