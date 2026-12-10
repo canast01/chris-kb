@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="End-to-end deployment guide for Aria Operations for Networks (AON). Covers pre-flight checks, platform node OVA deployment, proxy/collector node...">
+        <meta name="description" content="Deploying Aria Operations for Networks 6.14: platform OVA, setup command, licence activation, shared secret and collector OVA, from Broadcom's documentation.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Aria Operations for Networks — Deploy", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/aria-operations-for-networks/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "End-to-end deployment guide for Aria Operations for Networks (AON). Covers pre-flight checks, platform node OVA deployment, proxy/collector node...", "dateModified": "2026-12-02", "datePublished": "2026-06-03"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Aria Operations for Networks — Deploy", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/aria-operations-for-networks/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Deploying Aria Operations for Networks 6.14: platform OVA, setup command, licence activation, shared secret and collector OVA, from Broadcom's documentation.", "dateModified": "2026-12-10", "datePublished": "2026-06-03"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Aria Operations for Networks — Deploy - Chris KB" />
-<meta property="og:description" content="End-to-end deployment guide for Aria Operations for Networks (AON). Covers pre-flight checks, platform node OVA deployment, proxy/collector node..." />
+<meta property="og:description" content="Deploying Aria Operations for Networks 6.14: platform OVA, setup command, licence activation, shared secret and collector OVA, from Broadcom's documentation." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/aria-operations-for-networks/deploy/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/aria-operations-for-networks/deploy/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Aria Operations for Networks — Deploy - Chris KB" />
-<meta property="twitter:description" content="End-to-end deployment guide for Aria Operations for Networks (AON). Covers pre-flight checks, platform node OVA deployment, proxy/collector node..." />
+<meta property="twitter:description" content="Deploying Aria Operations for Networks 6.14: platform OVA, setup command, licence activation, shared secret and collector OVA, from Broadcom's documentation." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/aria-operations-for-networks/deploy/index.png" />
 </head>
   
@@ -1447,7 +1447,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Aria Operations for Networks — Release Notes
+    Aria Operations for Networks — Release Notes
   
 
     
@@ -8812,7 +8812,7 @@
     
     <a href="../architecture/ports/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Aria Operations for Networks — Ports and Network Requirements</span>
+      <span class="kb-topnav__title">Aria Operations for Networks — Ports</span>
     </a>
     
 
@@ -8864,687 +8864,47 @@
 
 <h1 id="aria-operations-for-networks-deploy">Aria Operations for Networks — Deploy<a class="headerlink" href="#aria-operations-for-networks-deploy" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-End-to-end deployment guide for Aria Operations for Networks (AON). Covers pre-flight checks, platform node OVA deployment, proxy/collector node registration, data source configuration (vCenter, NSX, physical switches), IPFIX flow collection setup, and post-deployment validation.
+Deploying Aria Operations for Networks 6.14 following Broadcom's guide: deploy the platform OVA, run setup on its console, activate the licence and set the admin@local password in the web UI, then generate a shared secret and deploy a collector OVA with it.
 
-*Applies to: Aria Networks 6.x*
+*Applies to: VMware Aria Operations for Networks 6.14 (named VCF Operations for networks in VCF 9)*
 </div>
-<p><img alt="Aria Operations for Networks — Deploy" src="../../../../../assets/virtualization-vmware-aria-operations-for-networks-deploy-in.svg" /></p>
-<hr />
-<p><img alt="Aria Operations for Networks — Deploy diagram: Plan, Phase 1 — Pre-Flight Checks, Phase 2 — Platform Node OVA Deployment" src="kroki-generated-0e4ca2eb-619c-36b5-bc0e-af2b95b75eb2.svg" /></p>
+
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<!-- b1-aon -->
+<p>Facts come from Broadcom's <strong>VMware Aria Operations for Networks 6.14</strong> documentation (<a href="https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations-network/vmware-aria-operations-for-networks-6-14.pdf">PDF</a>). Nothing was run on a real system.</p>
 <ul>
-<li><strong>Access:</strong> vCenter Administrator role and SSH access to VCSA/ESXi hosts</li>
-<li><strong>Environment:</strong> DNS, NTP, and network connectivity verified before starting</li>
-<li><strong>Change management:</strong> change request approved; maintenance window scheduled</li>
-<li><strong>Rollback:</strong> snapshot or backup taken immediately before deployment begins</li>
-<li><strong>Time estimate:</strong> 30–90 minutes — do not start if less than 2 hours are available</li>
+<li>Pick brick sizes (<a href="../architecture/design-standards/">Design Standards</a>); reserve 100% CPU and RAM.</li>
+<li>Static IPs, DNS, NTP (or secure NTP) and, if needed, a web proxy for each VM.</li>
+<li>A licence key from the Broadcom Support portal.</li>
 </ul>
-<hr />
-<h2 id="phase-1-pre-flight-checks">Phase 1 — Pre-Flight Checks<a class="headerlink" href="#phase-1-pre-flight-checks" title="Permanent link">&para;</a></h2>
-<p><strong>Exit criterion:</strong> DNS resolves forward and reverse for all AON VMs; NTP is reachable; all service account credentials prepared.</p>
-<h3 id="dns">DNS<a class="headerlink" href="#dns" title="Permanent link">&para;</a></h3>
-<p>Create A and PTR records before deploying any OVA. AON will fail to start if PTR records are missing.</p>
-<table>
-<thead>
-<tr>
-<th>Record</th>
-<th>Example</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Platform VM A record</td>
-<td><code>aon-platform.example.local → 10.10.10.50</code></td>
-</tr>
-<tr>
-<td>Platform VM PTR record</td>
-<td><code>50.10.10.10.in-addr.arpa → aon-platform.example.local</code></td>
-</tr>
-<tr>
-<td>Collector VM A record</td>
-<td><code>aon-collector-dc1.example.local → 10.10.10.51</code></td>
-</tr>
-<tr>
-<td>Collector VM PTR record</td>
-<td><code>51.10.10.10.in-addr.arpa → aon-collector-dc1.example.local</code></td>
-</tr>
-</tbody>
-</table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Verify from a host on the same management network</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>nslookup<span class="w"> </span>aon-platform.example.local
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>nslookup<span class="w"> </span><span class="m">10</span>.10.10.50
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Server:     10.10.10.1
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Address:    10.10.10.1#53
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Name:   aon-platform.example.local
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>Address: 10.10.10.50
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>Address: 10.10.10.51
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>Server:     10.10.10.1
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>Address:    10.10.10.1#53
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>50.10.10.10.in-addr.arpa    name = aon-platform.example.local.
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>50.10.10.10.in-addr.arpa    name = aon-platform-secondary.example.local.
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>** server can't find aon-platform.example.local: NXDOMAIN</code></td>
-<td>Verify the DNS A record exists in your DNS server and the FQDN matches your deployment configuration exactly.</td>
-</tr>
-<tr>
-<td><code>** connection timed out; try again later</code></td>
-<td>Confirm the DNS server (10.10.10.1) is reachable and responsive from the management network; check firewall rules for UDP port 53.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="service-accounts">Service Accounts<a class="headerlink" href="#service-accounts" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>System</th>
-<th>Required Permission</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>vCenter</td>
-<td>Read-only at datacenter level (for topology); or Global Read</td>
-</tr>
-<tr>
-<td>NSX Manager</td>
-<td>Auditor role (read-only; AON does not need write unless pushing DFW rules)</td>
-</tr>
-<tr>
-<td>Physical switches</td>
-<td>SNMP v2 read community string or SNMPv3 credentials</td>
-</tr>
-</tbody>
-</table>
-<h3 id="resource-requirements">Resource Requirements<a class="headerlink" href="#resource-requirements" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Component</th>
-<th>vCPU</th>
-<th>RAM</th>
-<th>Disk</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Platform VM (medium)</td>
-<td>8</td>
-<td>32 GB</td>
-<td>200 GB</td>
-<td>Production; 1 per deployment</td>
-</tr>
-<tr>
-<td>Collector VM</td>
-<td>4</td>
-<td>12 GB</td>
-<td>100 GB</td>
-<td>1 per site or per NSX Manager</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="phase-2-platform-node-ova-deployment">Phase 2 — Platform Node OVA Deployment<a class="headerlink" href="#phase-2-platform-node-ova-deployment" title="Permanent link">&para;</a></h2>
-<p><strong>Exit criterion:</strong> AON platform UI accessible at <code>https://aon-platform.example.local</code>; initial setup wizard complete; platform shows Running state.</p>
-<h3 id="deploy-platform-ova">Deploy Platform OVA<a class="headerlink" href="#deploy-platform-ova" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Download OVA from Broadcom Support Portal:</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># My Downloads → Aria Operations for Networks → VMware-Aria-Operations-for-Networks-6.14.0-Platform.ova</span>
-</code></pre></div>
-<p>Deploy via vCenter UI: Actions → Deploy OVF Template, then configure OVF properties:</p>
-<table>
-<thead>
-<tr>
-<th>Property</th>
-<th>Example Value</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>IP Address</td>
-<td><code>10.10.10.50</code></td>
-</tr>
-<tr>
-<td>Subnet Mask</td>
-<td><code>255.255.255.0</code></td>
-</tr>
-<tr>
-<td>Default Gateway</td>
-<td><code>10.10.10.1</code></td>
-</tr>
-<tr>
-<td>DNS Server 1</td>
-<td><code>10.10.0.1</code></td>
-</tr>
-<tr>
-<td>DNS Server 2</td>
-<td><code>10.10.0.2</code></td>
-</tr>
-<tr>
-<td>Hostname (FQDN)</td>
-<td><code>aon-platform.example.local</code></td>
-</tr>
-<tr>
-<td>NTP Server</td>
-<td><code>ntp.example.local</code></td>
-</tr>
-<tr>
-<td>Admin Password</td>
-<td><em>(set initial password)</em></td>
-</tr>
-</tbody>
-</table>
-<p>Power on the VM. First boot initialises cassandra, kafka, elasticsearch, and nginx — allow 10–15 minutes.</p>
-<h3 id="verify-platform-is-ready">Verify Platform Is Ready<a class="headerlink" href="#verify-platform-is-ready" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert &lt;ca-file&gt;. Never skip the check with -k</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># HTTPS reachable</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>https://aon-platform.example.local<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"HTTP %{http_code}\n"</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Expected: HTTP 200</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c1"># Services running on platform VM</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>ssh<span class="w"> </span>ubuntu@aon-platform.example.local
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>status<span class="w"> </span>vrni-platform<span class="w"> </span>nginx<span class="w"> </span>cassandra<span class="w"> </span>kafka<span class="w"> </span>elasticsearch<span class="w"> </span>postgres
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>HTTP 200
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>Connected to aon-platform.example.local (192.168.1.45)
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>● vrni-platform.service - VMware Aria Operations for Networks Platform
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>     Loaded: loaded (/etc/systemd/system/vrni-platform.service; enabled; vendor preset: enabled)
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>     Active: active (running) since Thu 2024-01-18 14:32:15 UTC; 2h 15min ago
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>● nginx.service - A high performance web server and a reverse proxy server
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>     Loaded: loaded (/usr/lib/systemd/system/nginx.service; enabled; vendor preset: enabled)
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>     Active: active (running) since Thu 2024-01-18 14:31:42 UTC; 2h 15min ago
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>● cassandra.service - Apache Cassandra
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>     Loaded: loaded (/etc/systemd/system/cassandra.service; enabled; vendor preset: enabled)
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>     Active: active (running) since Thu 2024-01-18 14:30:08 UTC; 2h 17min ago
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>● kafka.service - Apache Kafka Message Broker
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>     Loaded: loaded (/etc/systemd/system/kafka.service; enabled; vendor preset: enabled)
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>     Active: active (running) since Thu 2024-01-18 14:29:55 UTC; 2h 17min ago
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>● elasticsearch.service - Elasticsearch
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>     Loaded: loaded (/etc/systemd/system/elasticsearch.service; enabled; vendor preset: enabled)
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>     Active: active (running) since Thu 2024-01-18 14:28:30 UTC; 2h 18min ago
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>● postgres.service - PostgreSQL Database Server
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a>     Loaded: loaded (/etc/systemd/system/postgres.service; enabled; vendor preset: enabled)
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a>     Active: active (running) since Thu 2024-01-18 14:27:45 UTC; 2h 19min ago
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-<tr>
-<td><code>Connection refused</code></td>
-<td>Verify the platform VM is running and HTTPS port 443 is accessible; check firewall rules with <code>sudo ufw status</code> or equivalent.</td>
-</tr>
-<tr>
-<td><code>Unit postgres.service not found</code></td>
-<td>Confirm the correct service name with <code>sudo systemctl list-units --type=service | grep -i postgres</code> as it may be named <code>postgresql</code> instead.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="initial-setup-wizard">Initial Setup Wizard<a class="headerlink" href="#initial-setup-wizard" title="Permanent link">&para;</a></h3>
+<p><img alt="Before you begin diagram: Platform OVA, setup on console, Activate licence, admin@local password, Shared secret, Collector OVA" src="kroki-generated-c225778b-d452-34a3-a5a7-164d58227388.svg" /></p>
+<h2 id="platform">Platform<a class="headerlink" href="#platform" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Browse to <code>https://aon-platform.example.local</code>.</li>
-<li>Accept EULA.</li>
-<li>Enter licence key (from Broadcom portal).</li>
-<li>Confirm platform shows <strong>Running</strong> in Admin → Infrastructure.</li>
+<li>In the vSphere Client, <strong>Deploy OVF Template</strong>, choose the deployment configuration (brick size) and thin
+   provisioning.</li>
+<li>Start the VM, open its console, log in with the credentials shown and run <code>setup</code>.</li>
+<li>Set the support user password and change the <code>consoleuser</code> password, then enter network, NTP and optional web
+   proxy settings. Setup verifies the services.</li>
+<li>Open <code>https://&lt;platform-ip&gt;</code>, enter and validate the licence key, set the <code>admin@local</code> password and click
+   <strong>Activate</strong>.</li>
 </ol>
-<hr />
-<h2 id="phase-3-proxy-collector-node-deployment">Phase 3 — Proxy / Collector Node Deployment<a class="headerlink" href="#phase-3-proxy-collector-node-deployment" title="Permanent link">&para;</a></h2>
-<p><strong>Exit criterion:</strong> All collector VMs registered to the platform and showing green health in Admin → Infrastructure.</p>
-<h3 id="deploy-collector-ova">Deploy Collector OVA<a class="headerlink" href="#deploy-collector-ova" title="Permanent link">&para;</a></h3>
-<p>Download: <code>VMware-Aria-Operations-for-Networks-6.14.0-Collector.ova</code></p>
-<p>Deploy via vCenter (same steps as Platform OVA) using the Collector OVA. During the wizard, enter:</p>
-<table>
-<thead>
-<tr>
-<th>Property</th>
-<th>Value</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>IP Address</td>
-<td><code>10.10.10.51</code></td>
-</tr>
-<tr>
-<td>Hostname (FQDN)</td>
-<td><code>aon-collector-dc1.example.local</code></td>
-</tr>
-<tr>
-<td>Platform VM FQDN</td>
-<td><code>aon-platform.example.local</code></td>
-</tr>
-<tr>
-<td>Shared Secret</td>
-<td><em>(pairing key from platform UI)</em></td>
-</tr>
-</tbody>
-</table>
-<p><strong>Retrieve the pairing key from platform UI:</strong><br />
-Admin → Infrastructure → Add Proxy → copy the shared secret.</p>
-<h3 id="register-collector-to-platform">Register Collector to Platform<a class="headerlink" href="#register-collector-to-platform" title="Permanent link">&para;</a></h3>
-<p>The Collector auto-registers on first boot using the platform FQDN and shared secret entered during OVA deploy. Monitor from the platform UI:</p>
-<p>Admin → Infrastructure → Proxies — the new collector should appear within 5 minutes.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/aon-platform-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="c1"># Verify collector service on collector VM</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>ssh<span class="w"> </span>ubuntu@aon-collector-dc1.example.local
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>status<span class="w"> </span>vrni-collector
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="c1"># Verify collector registered via API</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="nb">read</span><span class="w"> </span>-rsp<span class="w"> </span><span class="s1">'admin@local password: '</span><span class="w"> </span>PW<span class="p">;</span><span class="w"> </span><span class="nb">echo</span><span class="w">   </span><span class="c1"># typed, not saved in shell history or the command line</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="nv">TOKEN</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"https://aon-platform.example.local/api/ni/auth/token"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">  </span>--data<span class="w"> </span>@&lt;<span class="o">(</span><span class="nb">printf</span><span class="w"> </span><span class="s1">'{"username":"admin@local","password":"%s"}'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$PW</span><span class="s2">"</span><span class="k">)</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import sys,json; print(json.load(sys.stdin)['token'])"</span><span class="o">)</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="nb">unset</span><span class="w"> </span>PW
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span><span class="s2">"https://aon-platform.example.local/api/ni/collectors"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Authorization: NetworkInsight </span><span class="si">${</span><span class="nv">TOKEN</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import sys,json; [print(c.get('nickname'), c.get('status')) for c in json.load(sys.stdin).get('results',[])]"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>● vrni-collector.service - vRealize Network Insight Collector
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>     Loaded: loaded (/etc/systemd/system/vrni-collector.service; enabled; vendor preset: enabled)
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>     Active: active (running) since Wed 2024-01-17 14:32:18 UTC; 2h 45min ago
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>       Docs: https://docs.vmware.com/en/vRealize-Network-Insight/
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>    Process: 2847 ExecStart=/opt/vrni/collector/bin/collector.sh start (code=exited, status=0/SUCCESS)
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>   Main PID: 2891 (java)
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>      Tasks: 42 (limit: 4915)
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>     Memory: 1.2G
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>        CPU: 2m 34s
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>     CGroup: /system.slice/vrni-collector.service
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>aon-collector-dc1 REGISTERED
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>aon-collector-dc2 ACTIVE
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-<tr>
-<td><code>jq: command not found</code></td>
-<td>Install <code>jq</code> package (<code>apt-get install jq</code> on Ubuntu) or use the provided <code>python3 -c</code> JSON parsing instead of piping to jq.</td>
-</tr>
-<tr>
-<td><code>{"error":"Invalid credentials","code":401}</code></td>
-<td>Verify the admin@local username and PASSWORD are correct, and that the platform API is accessible at https://aon-platform.example.local.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="phase-4-data-source-configuration">Phase 4 — Data Source Configuration<a class="headerlink" href="#phase-4-data-source-configuration" title="Permanent link">&para;</a></h2>
-<p><strong>Exit criterion:</strong> vCenter, NSX Manager, and physical switch data sources all show green collection status in Infrastructure → Data Sources.</p>
-<h3 id="add-vcenter-as-data-source">Add vCenter as Data Source<a class="headerlink" href="#add-vcenter-as-data-source" title="Permanent link">&para;</a></h3>
-<p>In the AON UI: Infrastructure → Data Sources → Add Source → VMware vCenter</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>vCenter FQDN:   vcenter.example.local
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>Username:       svc-aon@vsphere.local
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>Password:       ********
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>Accept thumbprint when prompted
-</code></pre></div>
-<p>Topology sync starts immediately. VMs and host objects appear in the flow map within minutes.</p>
-<h3 id="add-nsx-manager-as-data-source">Add NSX Manager as Data Source<a class="headerlink" href="#add-nsx-manager-as-data-source" title="Permanent link">&para;</a></h3>
-<p>Infrastructure → Data Sources → Add Source → VMware NSX-T Manager</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>NSX Manager FQDN:   nsxmgr.example.local
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>Username:           svc-aon@vsphere.local
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>Password:           ********
-</code></pre></div>
-<p>NSX adds DFW rule context to flow records and enables security group visibility.</p>
-<h3 id="add-physical-switches-snmp">Add Physical Switches (SNMP)<a class="headerlink" href="#add-physical-switches-snmp" title="Permanent link">&para;</a></h3>
-<p>Infrastructure → Data Sources → Add Source → Switch (SNMP)</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Switch IP:          10.10.0.254
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>SNMP Version:       v2c
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>Community String:   public-ro
-</code></pre></div>
-<p>For SNMPv3:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>SNMP Version:      v3
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>Username:          snmpuser
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>Auth Protocol:     SHA
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>Auth Password:     ********
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>Privacy Protocol:  AES
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>Privacy Password:  ********
-</code></pre></div>
-<p>Physical topology appears in the network map after the first SNMP poll cycle (~5 minutes).</p>
-<h3 id="verify-data-source-health">Verify Data Source Health<a class="headerlink" href="#verify-data-source-health" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/aon-platform-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span><span class="s2">"https://aon-platform.example.local/api/ni/data-sources"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Authorization: NetworkInsight </span><span class="si">${</span><span class="nv">TOKEN</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import sys,json; [print(ds.get('alias'), ds.get('status')) for ds in json.load(sys.stdin).get('results',[])]"</span>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="c1"># All sources should report: ENABLED</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>vCenter-DC1 ENABLED
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>NSX-Manager-Prod ENABLED
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>vRealize-Ops ENABLED
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>Kubernetes-Cluster-01 ENABLED
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>Arista-Switch-Core ENABLED
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-<tr>
-<td><code>curl: (7) Failed to connect to aon-platform.example.local port 443: Connection refused</code></td>
-<td>Verify the AON platform hostname/IP is correct, the service is running (<code>systemctl status aria-operations-networks</code>), and network connectivity exists to port 443.</td>
-</tr>
-<tr>
-<td><code>KeyError: 'results'</code></td>
-<td>Confirm the API token in <code>${TOKEN}</code> is valid and has data-source read permissions by testing with <code>curl -s --cacert "$CA" "https://aon-platform.example.local/api/ni/data-sources" -H "Authorization: NetworkInsight ${TOKEN}"</code> directly.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="phase-5-ipfix-flow-collection">Phase 5 — IPFIX Flow Collection<a class="headerlink" href="#phase-5-ipfix-flow-collection" title="Permanent link">&para;</a></h2>
-<p><strong>Exit criterion:</strong> Flow records visible in the Flow Map for at least one VM-to-VM conversation; application discovery active.</p>
-<h3 id="enable-ipfix-on-nsx-t">Enable IPFIX on NSX-T<a class="headerlink" href="#enable-ipfix-on-nsx-t" title="Permanent link">&para;</a></h3>
-<p>In NSX Manager: Networking → Flow Monitoring → IPFIX Profiles → Add Profile</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Collector IP:    10.10.10.51   (Collector VM management IP)
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>Collector Port:  2055
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>Active Timeout:  60
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>Idle Timeout:    15
-</code></pre></div>
-<p>Assign the profile to NSX segments or transport nodes.</p>
-<h3 id="enable-ipfix-on-vds">Enable IPFIX on VDS<a class="headerlink" href="#enable-ipfix-on-vds" title="Permanent link">&para;</a></h3>
-<p>In vCenter: dvSwitch → Configure → NetFlow → Edit</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>Collector IP:   10.10.10.51
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>Collector Port: 2055
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>Active Flow Timeout:   60
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>Idle Flow Timeout:     15
-</code></pre></div>
-<p>Apply to the distributed switch. Flow export begins immediately.</p>
-<h3 id="configure-physical-switch-netflow">Configure Physical Switch NetFlow<a class="headerlink" href="#configure-physical-switch-netflow" title="Permanent link">&para;</a></h3>
-<p>On Cisco IOS switches (example):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c1"># Define flow exporter toward the Collector VM</span>
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>ip<span class="w"> </span>flow-export<span class="w"> </span>destination<span class="w"> </span><span class="m">10</span>.10.10.51<span class="w"> </span><span class="m">2055</span>
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>ip<span class="w"> </span>flow-export<span class="w"> </span>version<span class="w"> </span><span class="m">9</span>
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>ip<span class="w"> </span>flow-export<span class="w"> </span><span class="nb">source</span><span class="w"> </span>Vlan10
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a><span class="c1"># Enable on interfaces</span>
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>interface<span class="w"> </span>GigabitEthernet1/0/1
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a><span class="w"> </span>ip<span class="w"> </span>flow<span class="w"> </span>ingress
-<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a><span class="w"> </span>ip<span class="w"> </span>flow<span class="w"> </span>egress
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>% Invalid input detected at '^' marker.</code></td>
-<td>Verify the interface name matches your device model (e.g., <code>GigabitEthernet0/0/1</code> on some platforms) and check syntax with <code>show ip flow export</code>.</td>
-</tr>
-<tr>
-<td><code>% Incomplete command.</code></td>
-<td>Ensure you are in the correct configuration mode (<code>config t</code>) before entering interface commands, and that the interface exists on the device.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>On Arista EOS (example):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>flow<span class="w"> </span>tracking<span class="w"> </span>hardware
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="w">   </span>tracker<span class="w"> </span>IPFIX
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="w">      </span>record<span class="w"> </span>format<span class="w"> </span>ipfix
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="w">      </span>exporter<span class="w"> </span>VRNI-COLLECTOR
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="w">         </span>destination<span class="w"> </span><span class="m">10</span>.10.10.51
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a><span class="w">         </span><span class="nb">local</span><span class="w"> </span>interface<span class="w"> </span>Management1
-<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a><span class="w">         </span>template<span class="w"> </span>interval<span class="w"> </span><span class="m">300</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>% Invalid command</code></td>
-<td>Verify you are in the correct configuration mode (use <code>configure terminal</code> first on network devices).</td>
-</tr>
-<tr>
-<td><code>% Incomplete command</code></td>
-<td>Ensure all required parameters are present; check that the exporter destination IP is reachable and that Management1 interface exists on the device.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="verify-flows-arriving">Verify Flows Arriving<a class="headerlink" href="#verify-flows-arriving" title="Permanent link">&para;</a></h3>
-<p>In the AON UI: Network Map → select a VM entity → Flows tab — recent flow records should appear within 5 minutes of enabling export.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="c1"># Check collector is receiving UDP 2055 traffic</span>
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>ssh<span class="w"> </span>ubuntu@aon-collector-dc1.example.local
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>sudo<span class="w"> </span>tcpdump<span class="w"> </span>-i<span class="w"> </span>eth0<span class="w"> </span>udp<span class="w"> </span>port<span class="w"> </span><span class="m">2055</span><span class="w"> </span>-c<span class="w"> </span><span class="m">20</span>
-<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a><span class="c1"># Should see packets from ESXi hosts and switches</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>ubuntu@aon-collector-dc1.example.local's password: 
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>tcpdump: verbose output suppressed, use -v or -vv for full packet decode
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>listening on eth0, link-type EN10MB (Ethernet), capture size 262144 bytes
-<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>14:32:15.847291 IP 192.168.100.45.54821 &gt; 192.168.100.200.2055: UDP, length 1472
-<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a>14:32:16.102547 IP 192.168.100.46.54822 &gt; 192.168.100.200.2055: UDP, length 1468
-<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a>14:32:16.445893 IP 10.50.12.78.55234 &gt; 192.168.100.200.2055: UDP, length 1456
-<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a>14:32:17.231654 IP 192.168.100.45.54821 &gt; 192.168.100.200.2055: UDP, length 1472
-<a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a>14:32:17.889012 IP 10.50.12.79.55235 &gt; 192.168.100.200.2055: UDP, length 1464
-<a id="__codelineno-20-9" name="__codelineno-20-9" href="#__codelineno-20-9"></a>14:32:18.556234 IP 192.168.100.46.54822 &gt; 192.168.100.200.2055: UDP, length 1468
-<a id="__codelineno-20-10" name="__codelineno-20-10" href="#__codelineno-20-10"></a>14:32:19.223445 IP 192.168.100.47.54823 &gt; 192.168.100.200.2055: UDP, length 1480
-<a id="__codelineno-20-11" name="__codelineno-20-11" href="#__codelineno-20-11"></a>14:32:19.891123 IP 10.50.12.80.55236 &gt; 192.168.100.200.2055: UDP, length 1472
-<a id="__codelineno-20-12" name="__codelineno-20-12" href="#__codelineno-20-12"></a>14:32:20.558902 IP 192.168.100.45.54821 &gt; 192.168.100.200.2055: UDP, length 1468
-<a id="__codelineno-20-13" name="__codelineno-20-13" href="#__codelineno-20-13"></a>14:32:21.226734 IP 10.50.12.78.55234 &gt; 192.168.100.200.2055: UDP, length 1456
-<a id="__codelineno-20-14" name="__codelineno-20-14" href="#__codelineno-20-14"></a>14:32:21.894567 IP 192.168.100.46.54822 &gt; 192.168.100.200.2055: UDP, length 1472
-<a id="__codelineno-20-15" name="__codelineno-20-15" href="#__codelineno-20-15"></a>14:32:22.562345 IP 192.168.100.47.54823 &gt; 192.168.100.200.2055: UDP, length 1464
-<a id="__codelineno-20-16" name="__codelineno-20-16" href="#__codelineno-20-16"></a>14:32:23.230123 IP 10.50.12.79.55235 &gt; 192.168.100.200.2055: UDP, length 1480
-<a id="__codelineno-20-17" name="__codelineno-20-17" href="#__codelineno-20-17"></a>14:32:23.897891 IP 192.168.100.45.54821 &gt; 192.168.100.200.2055: UDP, length 1468
-<a id="__codelineno-20-18" name="__codelineno-20-18" href="#__codelineno-20-18"></a>14:32:24.565678 IP 10.50.12.80.55236 &gt; 192.168.100.200.2055: UDP, length 1472
-<a id="__codelineno-20-19" name="__codelineno-20-19" href="#__codelineno-20-19"></a>20 packets captured
-<a id="__codelineno-20-20" name="__codelineno-20-20" href="#__codelineno-20-20"></a>20 packets received by filter
-<a id="__codelineno-20-21" name="__codelineno-20-21" href="#__codelineno-20-21"></a>0 packets dropped by kernel
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>tcpdump: command not found</code></td>
-<td>Install tcpdump with <code>sudo apt-get install tcpdump</code> on the collector VM.</td>
-</tr>
-<tr>
-<td><code>tcpdump: eth0: No such device</code></td>
-<td>Verify the correct interface name with <code>ip link show</code> and replace eth0 with the actual interface (e.g., ens160, ens192).</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="phase-6-post-deployment-validation">Phase 6 — Post-Deployment Validation<a class="headerlink" href="#phase-6-post-deployment-validation" title="Permanent link">&para;</a></h2>
-<p><strong>Exit criterion:</strong> All service health checks green; topology visible end-to-end (VM → logical → physical); path analysis returns results.</p>
-<h3 id="service-health-check">Service Health Check<a class="headerlink" href="#service-health-check" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>ssh<span class="w"> </span>ubuntu@aon-platform.example.local
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>status<span class="w"> </span>vrni-platform<span class="w"> </span>nginx<span class="w"> </span>cassandra<span class="w"> </span>kafka<span class="w"> </span>elasticsearch<span class="w"> </span>postgres
-<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a><span class="c1"># All services: Active (running)</span>
-<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a>
-<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a><span class="c1"># Check for errors in platform log</span>
-<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a>sudo<span class="w"> </span>tail<span class="w"> </span>-50<span class="w"> </span>/var/log/vrni-platform/platform.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>error
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>ubuntu@aon-platform.example.local's password: 
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>● vrni-platform.service - Aria Operations for Networks Platform
-<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>     Loaded: loaded (/etc/systemd/system/vrni-platform.service; enabled; vendor preset: enabled)
-<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a>     Active: active (running) since Mon 2024-01-15 09:23:47 UTC; 2h 14min ago
-<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a>● nginx.service - NGINX HTTP Server
-<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a>     Loaded: loaded (/lib/systemd/system/nginx.service; enabled; vendor preset: enabled)
-<a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a>     Active: active (running) since Mon 2024-01-15 09:23:52 UTC; 2h 14min ago
-<a id="__codelineno-22-8" name="__codelineno-22-8" href="#__codelineno-22-8"></a>● cassandra.service - Apache Cassandra
-<a id="__codelineno-22-9" name="__codelineno-22-9" href="#__codelineno-22-9"></a>     Loaded: loaded (/etc/systemd/system/cassandra.service; enabled; vendor preset: enabled)
-<a id="__codelineno-22-10" name="__codelineno-22-10" href="#__codelineno-22-10"></a>     Active: active (running) since Mon 2024-01-15 09:24:15 UTC; 2h 13min ago
-<a id="__codelineno-22-11" name="__codelineno-22-11" href="#__codelineno-22-11"></a>● kafka.service - Apache Kafka
-<a id="__codelineno-22-12" name="__codelineno-22-12" href="#__codelineno-22-12"></a>     Loaded: loaded (/etc/systemd/system/kafka.service; enabled; vendor preset: enabled)
-<a id="__codelineno-22-13" name="__codelineno-22-13" href="#__codelineno-22-13"></a>     Active: active (running) since Mon 2024-01-15 09:24:31 UTC; 2h 13min ago
-<a id="__codelineno-22-14" name="__codelineno-22-14" href="#__codelineno-22-14"></a>● elasticsearch.service - Elasticsearch
-<a id="__codelineno-22-15" name="__codelineno-22-15" href="#__codelineno-22-15"></a>     Loaded: loaded (/etc/systemd/system/elasticsearch.service; enabled; vendor preset: enabled)
-<a id="__codelineno-22-16" name="__codelineno-22-16" href="#__codelineno-22-16"></a>     Active: active (running) since Mon 2024-01-15 09:24:48 UTC; 2h 12min ago
-<a id="__codelineno-22-17" name="__codelineno-22-17" href="#__codelineno-22-17"></a>● postgres.service - PostgreSQL Database Server
-<a id="__codelineno-22-18" name="__codelineno-22-18" href="#__codelineno-22-18"></a>     Loaded: loaded (/etc/systemd/system/postgres.service; enabled; vendor preset: enabled)
-<a id="__codelineno-22-19" name="__codelineno-22-19" href="#__codelineno-22-19"></a>     Active: active (running) since Mon 2024-01-15 09:25:03 UTC; 2h 12min ago
-<a id="__codelineno-22-20" name="__codelineno-22-20" href="#__codelineno-22-20"></a>2024-01-15 10:18:22 aon-platform INFO: Platform initialization complete
-<a id="__codelineno-22-21" name="__codelineno-22-21" href="#__codelineno-22-21"></a>2024-01-15 10:19:05 aon-platform INFO: All collectors registered successfully
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>sudo: no password was provided</code></td>
-<td>Use <code>ssh -i /path/to/key ubuntu@aon-platform.example.local</code> for key-based auth or ensure passwordless sudo is configured.</td>
-</tr>
-<tr>
-<td><code>Connection refused</code></td>
-<td>Verify the hostname resolves correctly with <code>nslookup aon-platform.example.local</code> and confirm SSH port 22 is accessible.</td>
-</tr>
-<tr>
-<td><code>tail: cannot open '/var/log/vrni-platform/platform.log' for reading: No such file or directory</code></td>
-<td>Check the actual log location with <code>sudo find /var/log -name "*.log" -path "*vrni*"</code> or verify the service is logging to a different directory.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="topology-and-flow-map">Topology and Flow Map<a class="headerlink" href="#topology-and-flow-map" title="Permanent link">&para;</a></h3>
+<h2 id="collector">Collector<a class="headerlink" href="#collector" title="Permanent link">&para;</a></h2>
+<ol>
+<li>In the UI, <strong>Settings &gt; Infrastructure and Support &gt; Overview and Updates &gt; Add Collector VM</strong>, and copy the
+   shared secret.</li>
+<li>Deploy the collector OVA and paste the shared secret during its setup.</li>
+<li>Add data sources and assign them to the collector.</li>
+</ol>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Network Map → browse to any VM → confirm VMs, segments, and physical switches are visible.</li>
-<li>Network Map → select two VMs → Path Analysis → confirm path traces through NSX DFW rules.</li>
+<li><code>show-service-status</code> on each VM reports services running, and the collector shows as paired</li>
 </ul>
-<h3 id="run-path-analysis">Run Path Analysis<a class="headerlink" href="#run-path-analysis" title="Permanent link">&para;</a></h3>
-<p>In the AON UI: Plan &amp; Assess → Path Analysis</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>Source:       VM or IP (e.g. web-01.example.local)
-<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>Destination:  VM or IP (e.g. db-01.example.local)
-<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>Port:         3306/TCP
-<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a>→ Analyse
-</code></pre></div>
-<p>Expected result: full hop-by-hop path including NSX DFW rule that allows or denies the flow.</p>
-<h3 id="post-deployment-checklist">Post-Deployment Checklist<a class="headerlink" href="#post-deployment-checklist" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Check</th>
-<th>Expected Result</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Platform UI accessible on HTTPS 443</td>
-<td>Login page loads; no certificate errors</td>
-</tr>
-<tr>
-<td>All collector VMs registered</td>
-<td>Admin → Infrastructure → Proxies: all green</td>
-</tr>
-<tr>
-<td>vCenter data source green</td>
-<td>VMs and hosts visible in flow map</td>
-</tr>
-<tr>
-<td>NSX data source green</td>
-<td>DFW rules visible on path analysis hops</td>
-</tr>
-<tr>
-<td>Physical switch topology visible</td>
-<td>Switch and port objects in network map</td>
-</tr>
-<tr>
-<td>IPFIX flows arriving</td>
-<td>Flows visible on VM entities within 5 min</td>
-</tr>
-<tr>
-<td>Path analysis returns results</td>
-<td>Full path from source to destination shown</td>
-</tr>
-<tr>
-<td>Application discovery active</td>
-<td>Plan &amp; Assess → Applications shows candidates</td>
-</tr>
-<tr>
-<td>No errors in platform.log</td>
-<td><code>grep -i error /var/log/vrni-platform/platform.log</code> returns nothing critical</td>
-</tr>
-<tr>
-<td>NTP synchronised on all AON VMs</td>
-<td><code>chronyc tracking</code> shows &lt; 1 s offset</td>
-</tr>
-</tbody>
-</table>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../architecture/how-it-works/">Aria Operations for Networks — How It Works</a></li>
 <li><a href="../operations/health-checks/">vRNI Health Checks</a></li>
 <li><a href="../troubleshooting/common-issues/">vRNI Common Issues</a></li>
-</ul>
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>vSphere Client:</strong> confirm the component is visible and shows a healthy status</li>
-<li><strong>Alarms:</strong> Home → Alarms — no new critical alarms after deployment</li>
-<li><strong>Logs:</strong> review vmware.log / recent events for any errors in the first 5 minutes</li>
 </ul>
 
 
@@ -9568,7 +8928,7 @@ Admin → Infrastructure → Add Proxy → copy the shared secret.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 11:12:53 UTC"><span class="timeago" datetime="2026-12-02T11:12:53+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 11:12:53 UTC">2026-12-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 10, 2026 03:24:40 UTC"><span class="timeago" datetime="2026-12-10T03:24:40+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 10, 2026 03:24:40 UTC">2026-12-10</span>
   </span>
 
     
@@ -9605,7 +8965,7 @@ Admin → Infrastructure → Add Proxy → copy the shared secret.</p>
     
     <a href="../architecture/ports/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Aria Operations for Networks — Ports and Network Requirements</span>
+      <span class="kb-topnav__title">Aria Operations for Networks — Ports</span>
     </a>
     
 
@@ -9625,7 +8985,7 @@ Admin → Infrastructure → Add Proxy → copy the shared secret.</p>
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../architecture/ports/" class="kb-mobile-nav__btn" title="Previous: Aria Operations for Networks — Ports and Network Requirements">
+    <a href="../architecture/ports/" class="kb-mobile-nav__btn" title="Previous: Aria Operations for Networks — Ports">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -9663,7 +9023,7 @@ Admin → Infrastructure → Add Proxy → copy the shared secret.</p>
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../architecture/ports/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Aria Operations for Networks — Ports and Network Requirements">
+          <a href="../architecture/ports/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Aria Operations for Networks — Ports">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -9673,7 +9033,7 @@ Admin → Infrastructure → Add Proxy → copy the shared secret.</p>
                 Previous
               </span>
               <div class="md-ellipsis">
-                Aria Operations for Networks — Ports and Network Requirements
+                Aria Operations for Networks — Ports
               </div>
             </div>
           </a>
