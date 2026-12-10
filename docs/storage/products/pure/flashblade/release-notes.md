@@ -1,47 +1,35 @@
 ---
+description: "FlashBlade releases: Purity//FB versions from Everpure's public documentation."
 tags:
   - pure
-description: "Version history and release notes for Pure FlashBlade."
----
-# Pure FlashBlade — Release Notes
 
-*Applies to: Pure Storage FlashBlade*
+---
+# FlashBlade — Release Notes
 
 <div class="kb-summary">
-Version history and release notes for Pure FlashBlade.
+FlashBlade release information from Everpure's public S3 API table: Object Store S3 REST API 2.6 arrived in Purity//FB 4.8.6 (September 2026), 2.5 in 4.5.6, 2.4 in 4.5.2 and 2.3 in 4.4.2. Release notes are on Everpure's support site.
+
+*Applies to: Everpure (formerly Pure Storage) FlashBlade, Purity//FB 4.x (documented through 4.8.6; management REST API 2.x)*
 </div>
 
-![Release Notes](../../../../assets/flashblade-release-notes.svg)
+## Releases
 
-## Version History
+<!-- b1-fb -->
+Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com) and the official FlashBlade REST API specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)). The full Purity//FB user guide and CLI reference need a support login, so only commands shown in public Everpure documents are used. Nothing was run on a real system.
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+```mermaid
+flowchart LR
+    P["Purity//FB release"] --> S["S3 API version"] --> N["Release notes"]
+```
 
-| Version | Released | Summary | Notes |
-|---------|----------|---------|-------|
-| 4.4.10 | 2024-Q3 | Purity//FB 4.4 — S3 multi-region replication | Not yet verified |
-| 4.3.7 | 2024-Q1 | Purity//FB 4.3 — rapid restore throughput | Not yet verified |
-| 4.2.10 | 2023-Q3 | Purity//FB 4.2 — NFS v4.1 GA on FlashBlade//S | Not yet verified |
-| 4.1.14 | 2023-Q1 | Purity//FB 4.1 — FlashBlade//S platform GA | Not yet verified |
-| 3.3.6 | 2022-Q3 | Purity//FB 3.3 — SMB 3.1.1 Continuous Availability | Not yet verified |
+## Releases
 
-## Key Terminology
+| Purity//FB | Version ([source](https://support.everpuredata.com/r/purityfb-rest-api/everpure-flashblade-object-store-s3-rest-api-reference-g)) |
+|---|---|
+| 4.8.6 | Introduced S3 REST API 2.6 (September 2026) |
+| 4.5.6 | Introduced S3 REST API 2.5 (March 2025) |
+| 4.5.2 | Introduced S3 REST API 2.4 |
+| 4.4.2 | Introduced S3 REST API 2.3 |
 
-**Major Version**
-: A release containing significant new features or architectural changes; may require additional planning and testing.
-
-**Patch Release**
-: A targeted fix release that addresses bugs or security issues within a major/minor version.
-
-**EOL (End of Life)**
-: Date after which the vendor no longer provides updates, security patches, or technical support.
-
-**Upgrade Path**
-: The supported sequence of versions a system must traverse to reach a target version (some versions cannot be skipped).
-
-## Upgrade Path
-
-Review the vendor's official upgrade documentation and compatibility matrix before beginning any version change. Validate that all dependent components (OS, drivers, integration plugins) support the target version. Perform upgrades in a staged approach: dev/test environment first, then production. Capture a snapshot or backup immediately prior to the upgrade window. After the upgrade, run post-validation health checks and confirm all services are operating normally.
+Earlier versions of this page had an unverified version history; it's been replaced. Check the
+release notes for your version on Everpure's support site.

@@ -1,72 +1,44 @@
 ---
+description: "FlashBlade encryption: data at rest, certificates and TLS, from Everpure's public documentation."
 tags:
   - pure
   - security
 ---
 # FlashBlade — Encryption
 
-*Applies to: Pure Storage FlashBlade*
-![FlashBlade — Encryption](../../../../../assets/storage-pure-flashblade-security-encryption.svg)
+<div class="kb-summary">
+FlashBlade encrypts data at rest; manage certificates for management and data interfaces with the certificates API and TLS policies, and check Everpure's FlashBlade documentation for key management options in your version.
 
-![FlashBlade — Encryption — Diagram](../../../../../assets/storage-pure-flashblade-security-encryption-diagram.svg)
+*Applies to: Everpure (formerly Pure Storage) FlashBlade, Purity//FB 4.x (documented through 4.8.6; management REST API 2.x)*
+</div>
 
 ## Before you begin
 
-- FlashBlade Purity//FB 3.x or later
-- Array admin or security-admin role
-- SMB shares already configured (for SMB encryption steps)
-- Syslog/SIEM target host and port ready (for audit logging steps)
-- Maintenance window if enforcing encryption on live shares (clients reconnect on change)
+<!-- b1-fb -->
+Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com) and the official FlashBlade REST API specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)). The full Purity//FB user guide and CLI reference need a support login, so only commands shown in public Everpure documents are used. Nothing was run on a real system.
 
-## SMB share encryption
-
-Enforce SMB encryption on a share:
-
-```bash
-purefb smb-share update --smb-encryption-mode required <sharename>
+```mermaid
+flowchart LR
+    D["Data"] -->|"encrypted"| F["Flash"]
+    C["Certificates,<br/>TLS policies"] --> I["Interfaces"]
 ```
 
-```text title="Expected output"
-SMB share '<sharename>' updated
-  Encryption Mode: required
-  Updated at: 2024-01-15T14:32:47Z
-```
+- Earlier versions of this page described key-management commands we couldn't find in a public Everpure
+  document; they've been removed.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: SMB share '<sharename>' not found` | Verify the share name exists with `purefb smb-share list` and use the correct name. |
-    | `Error: Command failed: Invalid encryption mode 'required'. Valid modes are: disabled, preferred, required` | Ensure the encryption mode parameter matches exactly (check for typos or unsupported values). |
-    | `Error: You do not have permission to perform this operation` | Confirm your FlashBlade user account has admin or security policy modification privileges. |
-## Audit log forwarding (syslog)
+## Facts
 
-Forward audit events over UDP or TLS to a SIEM:
+| Item | Detail |
+|---|---|
+| Data at rest | Encrypted; Everpure lists encryption among FlashBlade's security features |
+| Certificates | `/certificates`, `/certificates/certificate-signing-requests` |
+| TLS | `/network-interfaces/tls-policies` |
 
-```bash
-purearray syslog add --uri udp://siem:514
-purearray syslog add --uri tls://siem:6514
-purearray syslog list
-```
+Check Everpure's FlashBlade security documentation for FIPS status and key management in your version.
 
-
-```text title="Expected output"
-Syslog server added: udp://siem:514
-Syslog server added: tls://siem:6514
-Name                          Facility  Severity  URI
-siem-udp                      local0    info      udp://siem:514
-siem-tls                      local1    info      tls://siem:6514
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Connection refused to siem:514` | Verify the syslog server hostname/IP is reachable and the syslog service is listening on the specified port. |
-    | `Error: TLS certificate verification failed for tls://siem:6514` | Ensure the FlashBlade has the correct CA certificate installed and the syslog server's TLS certificate is valid and trusted. |
 ## Verify
 
-- Confirm the share rejects unencrypted SMB connections from a test client
-- Check `purearray syslog list` shows your targets with no error status
-- Validate SIEM is receiving FlashBlade events
+- Certificates are valid and from your CA
 
 ---
 

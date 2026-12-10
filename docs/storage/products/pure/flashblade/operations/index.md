@@ -9,7 +9,7 @@ description: "FlashBlade — Operations reference: Health Checks, Procedures, Co
 <div class="kb-summary">
 FlashBlade — Operations reference: Health Checks, Procedures, Common Issues, CLI Reference, and 3 more.
 
-*Applies to: FlashBlade Purity//FB 4.x*
+*Applies to: Everpure (formerly Pure Storage) FlashBlade, Purity//FB 4.x (documented through 4.8.6; management REST API 2.x)*
 </div>
 
 ![FlashBlade — Operations — Diagram](../../../../../assets/storage-pure-flashblade-operations-diagram.svg)

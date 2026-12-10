@@ -1,140 +1,51 @@
 ---
+description: "FlashBlade install and upgrade, from Everpure's public documentation."
 tags:
   - operations
   - pure
-description: "Install & Upgrade reference covering Purity Version Matrix, Upgrade Paths, Refresh Planning, EOL Tracking."
+
 ---
-# FlashBlade — Install & Upgrade
+# FlashBlade — Install and Upgrade
 
 <div class="kb-summary">
-Install & Upgrade reference covering Purity Version Matrix, Upgrade Paths, Refresh Planning, EOL Tracking.
+FlashBlade installation and upgrades: Everpure or a partner installs following the FlashBlade//S and //E install guides; Purity//FB upgrades are planned with Everpure (self-service through Pure1 where offered) and checked against release notes.
 
-*Applies to: FlashBlade Purity//FB 4.x*
+*Applies to: Everpure (formerly Pure Storage) FlashBlade, Purity//FB 4.x (documented through 4.8.6; management REST API 2.x)*
 </div>
-![FlashBlade — Install & Upgrade](../../../../../assets/storage-pure-flashblade-operations-install-upgrade.svg)
-
-![FlashBlade — Install & Upgrade — Diagram](../../../../../assets/storage-pure-flashblade-operations-install-upgrade-diagram.svg)
-
-> Part of the [FlashBlade Operations](index.md) reference.
-
----
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+<!-- b1-fb -->
+Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com) and the official FlashBlade REST API specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)). The full Purity//FB user guide and CLI reference need a support login, so only commands shown in public Everpure documents are used. Nothing was run on a real system.
 
----
+```mermaid
+flowchart LR
+    P["Plan, release notes"] --> U["Upgrade via Pure1<br/>or Everpure"] --> V["Verify health"]
+```
 
-## Purity Version Matrix
+- Read the release notes for the target Purity//FB version first.
+- Earlier versions of this page had a version table we couldn't verify; it's been removed.
 
-| Version | Release Date | End of Support | Notes |
-|---|---|---|---|
-| Purity//FB 4.4.x | Q4 2024 | Q4 2027 (est.) | Current major; ActiveCluster for file systems GA, pNFS enhancements |
-| Purity//FB 4.3.x | Q2 2024 | Q2 2027 (est.) | S3 lifecycle policies, object lock (WORM) support |
-| Purity//FB 4.2.x | Q4 2023 | Q4 2026 (est.) | SMB multichannel, NFS v4.1 pNFS generally available |
-| Purity//FB 4.1.x | Q2 2023 | Q2 2026 (est.) | Approaching end of active support — plan upgrade |
-| Purity//FB 4.0.x | Q4 2022 | Q4 2025 (est.) | End of support approaching — upgrade required |
-| Purity//FB 3.3.x | Q2 2022 | Reached EOS | No longer supported — upgrade required |
-| Purity//FB 3.2.x and earlier | Various | Reached EOS | No longer supported — upgrade required |
+## Steps
 
-> Verify current EOS dates at [Pure Support Portal](https://support.purestorage.com). Pure updates EOS dates per release cycle.
+1. Check health ([Health Checks](health-checks.md)) and open alerts.
+2. Plan the upgrade with Everpure, or use Pure1 self-service where it's offered for your array.
+3. After the upgrade, confirm the version (`GET /api/2.31/arrays`, field `version`) and health.
 
-## Upgrade Paths
-
-Pure Storage applies an **N-2 support policy** for Purity//FB: only the two most recent minor release trains receive full support including bug fixes and security patches.
-
-**Supported upgrade sequences:**
-
-- Patch-level upgrades within the same minor train are always supported (e.g., 4.2.0 → 4.2.5)
-- Cross-minor upgrades are supported within the N-2 window (e.g., 4.1.x → 4.3.x)
-- Upgrading from Purity//FB 3.x to 4.x may require an intermediate upgrade step — verify in Pure1 upgrade planning tool before proceeding
-- Never skip more than two minor versions without confirming the upgrade path with Pure Support
-
-**Pre-upgrade steps:**
+Install guides: [FlashBlade//S](https://support.everpuredata.com/r/flashblades/flashblades-install-and-upgrade-guides),
+[FlashBlade//E](https://support.everpuredata.com/r/flashbladee/installing-flashbladee).
 
 ```bash
-# Confirm current version
-purefb array list
-
-# Check all blades are healthy before upgrading
-purefb blade list
-
-# Check no hardware alerts are open
-purefb alert list
-
-# Verify all filesystem replica links are healthy (if ActiveDR is configured)
-purefb replication list
+curl -s --cacert fb-ca.pem -H "x-auth-token: $FB_SESSION" https://fb01.example.local/api/2.31/arrays | jq '.items[] | {name, version}'
 ```
 
-
-```text title="Expected output"
-Name          Version           Status
-flashblade-1  4.3.2             healthy
-
-Blade    Status    Model           Serial
-blade-1  healthy   FB15002         1234567890AB
-blade-2  healthy   FB15002         1234567890CD
-blade-3  healthy   FB15002         1234567890EF
-
-Severity    Code    Message                           Time
-(no alerts)
-
-Name                  Status    Direction    Target              Lag
-fs-prod-replica       synced    push         flashblade-dr-01    0s
-fs-backup-replica     synced    push         flashblade-dr-02    2s
+```text title="What to look for"
+The array name and its Purity//FB version.
 ```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `purefb: command not found` | Install the Pure FlashBlade CLI tools or ensure the PATH includes the installation directory. |
-    | `Error: Invalid credentials` | Verify PUREFB_HOST and PUREFB_API_TOKEN environment variables are set correctly. |
-    | `Error: Connection refused` | Confirm the FlashBlade management IP is reachable and the REST API service is running. |
-**Upgrade execution:**
-
-- FlashBlade upgrades are non-disruptive; Purity//FB performs a rolling blade upgrade
-- NFS, SMB, and S3 clients may experience brief session reconnects as individual blades restart
-- Download the upgrade image from Pure Support portal and stage via the GUI or CLI
-- Execute the upgrade during a maintenance window; monitor progress in the GUI or Pure1
-
-## Refresh Planning
-
-| Trigger | Action | Lead Time |
-|---|---|---|
-| Blade model approaching hardware EOL | Contact Pure account team to evaluate chassis refresh or Evergreen blade swap | 6–12 months |
-| Chassis approaching physical capacity limit (max blades installed) | Plan additional chassis deployment | 3–6 months (procurement) |
-| Capacity headroom below 20% | Procure additional blades or expand existing chassis | 4–8 weeks (blade delivery) |
-| Purity//FB version approaching N-2 boundary | Plan and execute Purity upgrade | Schedule within 90 days |
-| Protocol requirement not met by current Purity version | Upgrade Purity to enable required feature (e.g., pNFS, SMB 3.0) | Plan upgrade in next maintenance cycle |
-
-**Blade addition (non-disruptive scale-out):**
-
-1. Insert new blades into available chassis slots
-2. Run `purefb blade add` to integrate the new blade into the cluster
-3. Purity//FB automatically rebalances data across all blades — no client interruption
-4. Monitor rebalance progress in Pure1 or via `purefb blade list`
-
-## EOL Tracking
-
-| Version | Status | Recommended Action |
-|---|---|---|
-| Purity//FB 4.0.x | Approaching EOS | Upgrade to 4.2.x or 4.3.x within 90 days |
-| Purity//FB 3.3.x | End of Support | Upgrade immediately |
-| Purity//FB 3.2.x and earlier | End of Support | Upgrade immediately — contact Pure Support for upgrade path |
-| FlashBlade //S original hardware | Check with Pure account team | Some early chassis generations have hardware EOL dates approaching — verify with Pure |
-
-Maintain a quarterly review cadence against Pure's published hardware and software EOL list. Subscribe to Pure Support notifications for your array's Purity//FB version.
-
----
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- The version is the target, and health checks pass
 
 ---
 

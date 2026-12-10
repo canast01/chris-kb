@@ -9,7 +9,7 @@ description: "Architecture reference for Pure Storage FlashBlade. Covers the sca
 <div class="kb-summary">
 Architecture reference for Pure Storage FlashBlade. Covers the scale-out blade model, Purity//FB data services, NFS/SMB/S3/HDFS protocol support, HA through blade redundancy, ActiveDR and ActiveCluster replication, and design standards.
 
-*Applies to: FlashBlade Purity//FB 4.x*
+*Applies to: Everpure (formerly Pure Storage) FlashBlade, Purity//FB 4.x (documented through 4.8.6; management REST API 2.x)*
 </div>
 
 ![FlashBlade Architecture](../../../../../assets/flashblade-architecture-overview.svg)

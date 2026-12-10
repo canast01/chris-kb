@@ -1,85 +1,54 @@
 ---
+description: "FlashBlade scripting with py-pure-client and REST 2.x."
 tags:
   - operations
   - pure
-description: "Why the Pure FlashBlade scripts were removed, and how to check the system by hand."
+
 ---
 # FlashBlade — Scripts
 
 <div class="kb-summary">
-Why the Pure FlashBlade scripts were removed, and how to check the system by hand.
+Scripting FlashBlade with the REST API 2.x and Everpure's Python client: a read-only check that reads the API token from a prompt and treats failed calls as UNKNOWN.
 
-*Applies to: FlashBlade Purity//FB 4.x*
+*Applies to: Everpure (formerly Pure Storage) FlashBlade, Purity//FB 4.x (documented through 4.8.6; management REST API 2.x)*
 </div>
-![FlashBlade — Scripts](../../../../../assets/storage-pure-flashblade-operations-scripts.svg)
-
-> Part of the [FlashBlade Operations](index.md) reference.
-
----
 
 ## Before you begin
 
-- **Access:** sign in to Pure FlashBlade with your own account. View-only access is enough for most of these checks
-- **Guide:** have the vendor's guide for your exact model and software version
-- **List:** know every part, connection and replica you expect to see
-- **Stop if:** anything is blank, missing, out of date or unclear. Don't start or sign off a change
+<!-- b1-fb -->
+Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com) and the official FlashBlade REST API specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)). The full Purity//FB user guide and CLI reference need a support login, so only commands shown in public Everpure documents are used. Nothing was run on a real system.
 
----
-
-## Why the scripts were removed
-
-!!! danger "All six scripts were removed. Don't use saved or scheduled copies"
-    **At least one could say everything was fine when it had no useful data.** Check the system by hand today. Set up alerts another way and test that they arrive, **then** turn off the old copies. Check by hand until then. Recheck any change that one of these scripts helped approve or sign off.
-
-We tested one of the six scripts with **fake** commands that couldn't connect to any system. It gave the right answer for healthy and faulty test data, but could also give a false pass. The other 5 weren't tested, so they were removed too. These tests used sample data, not a real system.
-
-| Script | False result |
-|---|---|
-| Daily check | **"RESULT: PASS"** when its results were blank or error messages |
-
-**Why this happened:** the scripts only looked for signs of a problem. If they got no useful data, they found no problems and passed. The daily check did catch a failed connection. Some of the removed scripts skipped certificate or SSH host key checks, so they could have connected to the wrong system.
-
-## Check Pure FlashBlade by hand
-
-```d2
-direction: down
-
-list: "List everything you expect to see\nNodes, drives, controllers and replication" {shape: rectangle}
-data: "Did every check give a complete,\nclear and up-to-date result?" {shape: diamond}
-unknown: "Treat it as UNKNOWN\nDon't start or sign off a change" {shape: rectangle}
-fault: "Are there any faults or warnings,\nor is anything missing?" {shape: diamond}
-help: "Tell the storage team\nContact the vendor's support team" {shape: rectangle}
-person: "Someone checks the results\nusing the vendor's guide" {shape: rectangle}
-
-list -> data
-data -> unknown: "No or not sure"
-unknown -> help
-data -> fault: "Yes"
-fault -> help: "Yes or not sure"
-fault -> person: "No"
+```mermaid
+flowchart LR
+    T["Token prompt"] --> C["flashblade.Client"] --> G["get_alerts,<br/>get_file_systems"] --> R["Report"]
 ```
 
-*This is a general safety rule, not a vendor procedure.*
+- `pip3 install py-pure-client`; use a read-only admin's API token.
 
-1. Use the system's own management tools. Make sure you're on the **right system** and the data is **up to date**.
-2. **Blades and hardware:** every expected part is listed and healthy.
-3. **Space:** storage space is shown for the system and every file system.
-4. **Alerts:** every open alert has been read, not just the critical ones.
-5. **Replication:** every expected connection is listed, and its last successful copy is recent enough.
-6. **Apps:** ask the app owners to check their file and S3 access.
-7. **If anything is missing, out of date, faulty or unclear, stop.** Don't restart, reset, remove or delete anything to clear a problem. Contact the vendor's support team.
+## Read-Only Check
 
-**If a change is already running,** don't stop it suddenly. Check the system directly, and contact the vendor's support team if you aren't sure.
+```bash
+python3 - <<'EOF'
+import getpass
+from pypureclient import flashblade
+c = flashblade.Client(target='fb01.example.local', api_token=getpass.getpass('API token: '))
+alerts = c.get_alerts(filter="state='open'")
+fs = c.get_file_systems()
+if alerts.status_code != 200 or fs.status_code != 200:
+    raise SystemExit('UNKNOWN: API call failed')
+for a in alerts.items:
+    print(a.severity, a.summary)
+print('file systems:', len(list(fs.items)))
+EOF
+```
 
-## If you write your own checks
+```text title="What to look for"
+One line per open alert, then the number of file systems. UNKNOWN means a call failed.
+```
 
-- Return **UNKNOWN** and an error code for failed commands, timeouts, error messages, and blank, incomplete or unexpected results. A table with only header rows isn't a pass.
-- Check that you got **every expected item**. Only accept healthy values listed in the vendor's guide for your version.
-- **Don't treat "no faults found" as a pass.** The check must also prove that it got complete, up-to-date data.
-- Don't hide errors, for example with `2>/dev/null` or `|| true`. Save each command's result before doing anything else.
-- Never put passwords or access tokens in scripts or commands, or turn off certificate or SSH host key checks.
-- Don't write, change or delete anything during a check.
-- Test healthy, faulty, failed, blank, header-only and error results. Then test it safely on a real system. **A script can't approve a change. Someone must check the results.**
+## Verify
+
+- The script prints UNKNOWN when the array can't be reached
 
 ---
 

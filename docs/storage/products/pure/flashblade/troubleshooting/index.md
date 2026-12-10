@@ -11,7 +11,7 @@ description: "FlashBlade — Troubleshooting navigation for Common Issues, Diagn
 <div class="kb-summary">
 FlashBlade — Troubleshooting navigation for Common Issues, Diagnostics, Escalation.
 
-*Applies to: FlashBlade Purity//FB 4.x*
+*Applies to: Everpure (formerly Pure Storage) FlashBlade, Purity//FB 4.x (documented through 4.8.6; management REST API 2.x)*
 </div>
 
 ![FlashBlade — Troubleshooting — Diagram](../../../../../assets/storage-pure-flashblade-troubleshooting-diagram.svg)
