@@ -1,39 +1,32 @@
 ---
+description: "vSphere Supervisor security overview: authentication, namespace roles, certificates and hardening, from Broadcom's documentation."
 tags:
   - security
   - tanzu
   - vmware
-description: "Tanzu hardening — RBAC, network policies, pod security admission, OPA Gatekeeper, and container image scanning."
+
 ---
 # Tanzu — Security
 
 <div class="kb-summary">
-Tanzu hardening — RBAC, network policies, pod security admission, OPA Gatekeeper, and container image scanning.
+Security for vSphere Supervisor: vCenter Single Sign-On or an external identity provider for sign-in, namespace roles (Can view, Can edit, Owner), trusted certificates for secure kubectl login, and a CA-signed certificate on the Supervisor API endpoint.
 
-*Applies to: Tanzu 3.x*
+*Applies to: VMware vSphere Supervisor 8.0 (vCenter 8.0 Update 3) with vSphere Kubernetes Service 3.3.3 and earlier; release notes to 8.0 Update 3j*
 </div>
 
-<div class="kb-grid kb-grid-3">
+## Before you begin
 
-<a class="kb-card" href="authentication/">
-  <strong>Authentication</strong>
-  <span>SSO, LDAP, local accounts, and identity sources.</span>
-</a>
+<!-- b1-tz -->
+Facts come from Broadcom's **vSphere Supervisor 8.0** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere-supervisor/vsphere-supervisor-8-0.pdf)). Nothing was run on a real system.
 
-<a class="kb-card" href="access-control/">
-  <strong>Access Control</strong>
-  <span>Roles, permissions, and least privilege access.</span>
-</a>
+```mermaid
+flowchart LR
+    U["User"] --> A["vCenter SSO or<br/>external IdP"] --> R["Namespace role"] --> W["Clusters, pods, VMs"]
+```
 
-<a class="kb-card" href="encryption/">
-  <strong>Encryption</strong>
-  <span>Data encryption and certificate management.</span>
-</a>
+## Pages
 
-<a class="kb-card" href="hardening/">
-  <strong>Hardening</strong>
-  <span>Security baselines and compliance configuration.</span>
-</a>
-
-</div>
-
+- [Authentication](authentication.md): SSO, kubectl login and external identity providers
+- [Access Control](access-control.md): namespace roles
+- [Encryption](encryption.md): certificates for the Supervisor API endpoint and secure login
+- [Hardening](hardening.md): checklist

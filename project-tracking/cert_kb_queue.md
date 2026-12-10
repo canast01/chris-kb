@@ -7532,7 +7532,7 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
     failed" lines and 5 unsafe disk rows site-wide. **Nothing was run on real systems.**
     Follow-up: the rest of the srm-replication-lag scenario (curl -k, invented REST), 9.1
     menu names, and a tested read-only status script.
-- [ ] virtualization/vmware/products/tanzu
+- [x] virtualization/vmware/products/tanzu
 - [ ] virtualization/vmware/topics
 - [ ] virtualization/vmware/products/vmware-cloud-foundation
 - [x] virtualization/vmware/products/vsphere-replication

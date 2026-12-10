@@ -1,69 +1,39 @@
 ---
+description: "vSphere Supervisor known issues: Tiny control plane upgrades, vds-vsip module, builtin-generic-v3.3.0 in TMC and content library conflicts, from Broadcom's release notes."
 tags:
   - troubleshooting
   - tanzu
   - vmware
   - known-issues
-description: "Catalog of known Tanzu Kubernetes Grid (TKG) and Supervisor cluster bugs, error codes, and workarounds."
+
 ---
-# VMware Tanzu — Known Issues and Error Codes
+# Tanzu — Known Issues
 
 <div class="kb-summary">
-Catalog of known Tanzu Kubernetes Grid (TKG) and Supervisor cluster bugs, error codes, and workarounds.
+Documented vSphere Supervisor issues and workarounds from Broadcom's 8.0 release notes: Tiny control planes failing upgrades, hosts that can't load the vds-vsip module, a newer ClusterClass not supported in Tanzu Mission Control, and duplicate release images.
 
-*Applies to: Tanzu Kubernetes Grid 2.x / vSphere 7.x–8.x with Tanzu*
+*Applies to: VMware vSphere Supervisor 8.0 (vCenter 8.0 Update 3) with vSphere Kubernetes Service 3.3.3 and earlier; release notes to 8.0 Update 3j*
 </div>
-![VMware Tanzu — Known Issues and Error Codes](../../../../../assets/virtualization-vmware-tanzu-troubleshooting-known-issues.svg)
 
+## Issues
 
+<!-- b1-tz -->
+Facts come from Broadcom's **vSphere Supervisor 8.0** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere-supervisor/vsphere-supervisor-8-0.pdf)). Nothing was run on a real system. Check the release notes for your exact vCenter version.
 
-
-
-```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-supervisor_cluster: "Supervisor Cluster" {shape: rectangle}
-tkg_workload_clusters: "TKG Workload Clusters" {shape: rectangle}
-storage: "Storage" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> supervisor_cluster: investigate
-symptom -> tkg_workload_clusters: investigate
-symptom -> storage: investigate
-supervisor_cluster -> resolution
-tkg_workload_clusters -> resolution
-storage -> resolution
+```mermaid
+flowchart LR
+    E["Error"] --> T["Find in table"] --> F["Workaround"] --> V["Verify"]
 ```
 
-## Before you begin
+| Issue | Workaround |
+|---|---|
+| Upgrade from 7.0 Update 3o to 8.0 Update 3 fails with Tiny control plane VMs (pods OutOfCpu) | Scale the control plane to Small or larger before upgrading |
+| ESXi hosts can't load the `vds-vsip` module after a Supervisor change | Reboot the affected hosts |
+| ClusterClass `builtin-generic-v3.3.0` (VKS 3.3) rejected by Tanzu Mission Control | None listed; manage those clusters outside TMC |
+| Cluster create denied because of duplicate release images | Add the `resolve-os-image` content-library annotation |
+| Supervisor stuck configuring after restore (8.0 Update 3i notes) | Follow the release note's steps for the node bootstrap certificate |
 
-- Supervisor control plane logs: `kubectl logs -n vmware-system-tkg <pod>` from the Supervisor context.
-- TKG guest cluster logs: switch to workload cluster context and inspect `kube-apiserver` pods.
-- Most Tanzu issues relate to NSX networking, storage policy assignment, or Content Library sync.
-
-## Supervisor Cluster
-
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| Supervisor API server unreachable on port 6443 | TKG 2.x | NSX load balancer VIP not allocated or NSX edge unreachable | Check NSX load balancer pool for Supervisor API VIP; verify NSX Edge connectivity | N/A |
-| `Namespace quota exceeded` when creating TKG cluster | TKG 2.x | vSphere Namespace resource quota too restrictive | Increase vCPU/memory quota on vSphere Namespace in vSphere Client | N/A |
-| Supervisor control plane node CrashLoopBackOff | TKG 2.x | etcd volume full (default thin-provision fills up) | Expand etcd PV on vSAN datastore; or clean up etcd compaction backlog | N/A |
-
-## TKG Workload Clusters
-
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| `TanzuKubernetesCluster stuck in Deleting` | TKG 2.x | Finalizer not removed due to CSI PV cleanup timeout | Manually remove finalizers: `kubectl edit tkc <name>` → remove `deletionFinalizers` | N/A |
-| Worker nodes `NotReady` after cluster creation | TKG 2.x | CNI (Antrea) not initialized; Geneve UDP 6081 blocked | Verify UDP 6081 open between all worker nodes and Supervisor | N/A |
-| Image pull fails: `Content Library item not found` | TKG 2.x | TKG OVA not subscribed in Content Library | Subscribe Content Library to VMware TKG OVA catalog; sync | N/A |
-
-## Storage
-
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| PVC stuck in `Pending` — `no storageclass found` | TKG 2.x | Default StorageClass not set on TKG cluster | Annotate storage class as default: `kubectl annotate sc <name> storageclass.kubernetes.io/is-default-class=true` | N/A |
-| vSAN CSI driver not binding PVC | TKG 2.x | Storage policy assigned to Namespace doesn't match cluster host's vSAN policy | Verify vSAN storage policy assigned to Namespace exists on all hosts in cluster | N/A |
+---
 
 ## See also
 

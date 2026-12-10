@@ -1,111 +1,28 @@
 ---
+description: "vSphere Supervisor and vSphere Kubernetes Service (formerly vSphere with Tanzu and TKG Service): namespaces, clusters, networking and lifecycle, from Broadcom's documentation."
 tags:
   - tanzu
   - vmware
-description: "Tanzu knowledge base — deploy, architecture, operations, CLI references, security, and troubleshooting for VMware Tanzu Kubernetes Grid on vSphere."
+
 ---
-# Tanzu
+# vSphere Supervisor and VKS (Tanzu)
 
 <div class="kb-summary">
-Tanzu knowledge base — deploy, architecture, operations, CLI references, security, and troubleshooting for VMware Tanzu Kubernetes Grid on vSphere.
+vSphere Supervisor (formerly vSphere with Tanzu) turns vSphere clusters into a Kubernetes platform: vSphere Namespaces give teams resources, and vSphere Kubernetes Service (VKS, formerly TKG Service) provisions Kubernetes clusters with the Cluster API. From vSphere 9 it ships only as part of VCF and vSphere Foundation.
 
-*Applies to: Tanzu 2.x*
+*Applies to: VMware vSphere Supervisor 8.0 (vCenter 8.0 Update 3) with vSphere Kubernetes Service 3.3.3 and earlier; release notes to 8.0 Update 3j*
 </div>
 
-![Tanzu Capabilities Overview](../../../../assets/tanzu-capabilities-overview.svg)
-
-![Tanzu Stack Position](../../../../assets/tanzu-stack-overview.svg)
-
-```text
-┌─────────────────────────── VMware Tanzu Kubernetes — Installation Sequence ───────────────────────────┐
-│                                                                                                       │
-│  Step 1 · Pre-Requisites                                                                              │
-│  ─────────────────────────────────────────────────────────────────────────────────────────            │
-│  vSphere 7.0 U2+ or vSphere 8  ·  Enterprise Plus licence (Workload Management)                       │
-│  NSX-T deployed OR vSphere Distributed Switch 7.0+ for VDS networking mode                            │
-│  Shared storage: vSAN or NFS/iSCSI datastore for supervisor control plane VMs                         │
-│  DNS: A-records for Supervisor API server VIP + worker node VMs                                       │
-│  NTP: all ESXi hosts and vCenter time-synced  ·  Registry (Harbor) planned                            │
-│                                                                                                       │
-│                                        │  enable Workload Management (Supervisor)                     │
-│                                        ▼                                                              │
-│  Step 2 · Enable Workload Management                                                                  │
-│  ─────────────────────────────────────────────────────────────────────────────────────────            │
-│  vCenter → Workload Management → Enable  ·  Select cluster                                            │
-│  Choose networking: NSX-T (recommended) or VDS with HAProxy                                           │
-│  Control Plane VMs: size (tiny/small/medium/large)  ·  3 VMs deployed automatically                   │
-│  Ingress/Egress CIDR, Pod CIDRs, Service CIDR: enter non-overlapping ranges                           │
-│  Wait for Supervisor Ready state  ·  Control plane VMs healthy in vCenter                             │
-│                                                                                                       │
-│                                        │  configure namespaces                                        │
-│                                        ▼                                                              │
-│  Step 3 · vSphere Namespace Configuration                                                             │
-│  ─────────────────────────────────────────────────────────────────────────────────────────            │
-│  Create vSphere namespace per team or environment                                                     │
-│  Resource limits: CPU, memory, storage quotas per namespace                                           │
-│  Storage policy: assign vSAN or NFS storage policy for PVC provisioning                               │
-│  Network: assign NSX segment or VDS network to namespace                                              │
-│  Permissions: assign AD users/groups to namespace with edit/view roles                                │
-│                                                                                                       │
-│                                        │  deploy Tanzu Kubernetes Grid clusters                       │
-│                                        ▼                                                              │
-│  Step 4 · TKG Cluster Deployment                                                                      │
-│  ─────────────────────────────────────────────────────────────────────────────────────────            │
-│  kubectl vsphere login --server <supervisor-VIP>  ·  Authenticate via AD/SSO                          │
-│  Switch context to vSphere namespace  ·  Apply TanzuKubernetesCluster YAML                            │
-│  Define control plane + worker node pools  ·  Choose TKR (Kubernetes release)                         │
-│  Storage class and CNI (Antrea) applied automatically  ·  Cluster provisions                          │
-│  Get kubeconfig  ·  kubectl get nodes  ·  All nodes Ready state confirmed                             │
-│                                                                                                       │
-│                                        │  deploy Harbor container registry                            │
-│                                        ▼                                                              │
-│  Step 5 · Harbor Container Registry                                                                   │
-│  ─────────────────────────────────────────────────────────────────────────────────────────            │
-│  Deploy Harbor via Aria Automation, Helm, or as embedded in Supervisor                                │
-│  Set admin password  ·  Configure internal CA or upload CA-signed cert                                │
-│  Create projects: one per team/namespace  ·  Assign project roles to AD groups                        │
-│  Robot accounts: create per CI/CD pipeline  ·  Assign pull/push rights                                │
-│  Configure replication: mirror images from Docker Hub / external registry                             │
-│                                                                                                       │
-│                                        │  developer onboarding                                        │
-│                                        ▼                                                              │
-│  Step 6 · Developer Onboarding                                                                        │
-│  ─────────────────────────────────────────────────────────────────────────────────────────            │
-│  Provide kubectl vsphere login command + Supervisor VIP to teams                                      │
-│  Namespace RBAC: AD groups mapped to Kubernetes RBAC roles via namespace                              │
-│  CI/CD integration: pipeline authenticates to Harbor  ·  Build → push → deploy                        │
-│  Resource quotas enforced: pods over quota blocked  ·  Teams manage own limits                        │
-│  Monitoring: Aria Operations with Kubernetes MP  ·  Alerts on pod failures                            │
-│                                                                                                       │
-└───────────────────────────────────────────────────────────────────────────────────────────────────────┘
-```
-
+<!-- b1-tz -->
+These pages are based on Broadcom's **vSphere Supervisor 8.0** documentation. Earlier versions of this section mixed
+three different products (Supervisor, standalone TKG and Tanzu Application Platform), used the TanzuKubernetesCluster
+v1alpha3 API that newer VKS versions no longer support, and had an invented release table; they've been rewritten.
 
 <div class="kb-grid kb-grid-3">
-
-<a class="kb-card" href="architecture/">
-  <strong>Architecture</strong>
-  <span>How it works, integrations, and design standards.</span>
-</a>
-
-<a class="kb-card" href="deploy/">
-  <strong>Deploy</strong>
-  <span>Workload Management enablement, Supervisor init, namespace config, and TKG cluster provisioning.</span>
-</a>
-
-<a class="kb-card" href="operations/">
-  <strong>Operations</strong>
-  <span>CLI reference, health checks, procedures, lifecycle, backup, and scripts.</span>
-</a>
-
-<a class="kb-card" href="security/">
-  <strong>Security</strong>
-  <span>Authentication, access control, encryption, and hardening.</span>
-</a>
-
-<a class="kb-card" href="troubleshooting/">
-  <strong>Troubleshooting</strong>
-  <span>Common issues, diagnostics, and escalation.</span>
-</a>
-
+<a class="kb-card" href="architecture/"><strong>Architecture</strong><span>Supervisor, namespaces, networking and storage.</span></a>
+<a class="kb-card" href="deploy/"><strong>Deploy</strong><span>Prerequisites and enabling a Supervisor.</span></a>
+<a class="kb-card" href="operations/"><strong>Operations</strong><span>Clusters, updates, backups and kubectl.</span></a>
+<a class="kb-card" href="security/"><strong>Security</strong><span>SSO, namespace roles and certificates.</span></a>
+<a class="kb-card" href="troubleshooting/"><strong>Troubleshooting</strong><span>Logs, support bundles and known issues.</span></a>
+<a class="kb-card" href="learning-path/"><strong>Learning Path</strong><span>Reading order for these pages.</span></a>
 </div>

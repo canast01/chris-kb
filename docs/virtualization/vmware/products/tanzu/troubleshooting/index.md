@@ -1,36 +1,34 @@
 ---
+description: "vSphere Supervisor troubleshooting overview: status, logs, support bundles and escalation, from Broadcom's documentation."
 tags:
   - tanzu
   - troubleshooting
   - vmware
 search:
   boost: 1.5
-description: "Diagnosing Tanzu cluster failures, pod scheduling issues, ingress errors, and control plane health problems."
+
 ---
 # Tanzu — Troubleshooting
 
 <div class="kb-summary">
-Diagnosing Tanzu cluster failures, pod scheduling issues, ingress errors, and control plane health problems.
+Troubleshooting vSphere Supervisor: check status in Workload Management, follow wcpsvc.log on vCenter, check the Cluster API controllers on the Supervisor, export a support bundle, and open a case with Broadcom.
 
-*Applies to: Tanzu 3.x*
+*Applies to: VMware vSphere Supervisor 8.0 (vCenter 8.0 Update 3) with vSphere Kubernetes Service 3.3.3 and earlier; release notes to 8.0 Update 3j*
 </div>
 
-<div class="kb-grid kb-grid-3">
+## Before you begin
 
-<a class="kb-card" href="common-issues/">
-  <strong>Common Issues</strong>
-  <span>Frequently seen problems and resolution steps.</span>
-</a>
+<!-- b1-tz -->
+Facts come from Broadcom's **vSphere Supervisor 8.0** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere-supervisor/vsphere-supervisor-8-0.pdf)). Nothing was run on a real system.
 
-<a class="kb-card" href="diagnostics/">
-  <strong>Diagnostics</strong>
-  <span>Log locations, diagnostic commands, and data collection.</span>
-</a>
+```mermaid
+flowchart LR
+    A["Workload Management<br/>status"] --> B["wcpsvc.log"] --> C["Cluster API logs"] --> D["Export Logs"]
+```
 
-<a class="kb-card" href="escalation/">
-  <strong>Escalation</strong>
-  <span>When and how to escalate to VMware support.</span>
-</a>
+## Pages
 
-</div>
-
+- [Common Issues](common-issues.md): symptoms and first checks
+- [Diagnostics](diagnostics.md): logs and support bundles
+- [Escalation](escalation.md): what to gather for Broadcom support
+- [Known Issues](known-issues.md): documented problems and workarounds

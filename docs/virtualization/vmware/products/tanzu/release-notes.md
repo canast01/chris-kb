@@ -1,48 +1,37 @@
 ---
+description: "vSphere Supervisor 8.0 releases: vCenter 8.0 Update 3 versions, supported Kubernetes versions, VKS versions and the move to VCF 9, from Broadcom's release notes."
 tags:
   - tanzu
   - vmware
-description: "Version history and release notes for VMware Tanzu."
----
-# VMware Tanzu — Release Notes
 
-*Applies to: VMware Tanzu*
+---
+# Tanzu — Release Notes
 
 <div class="kb-summary">
-Version history and release notes for VMware Tanzu.
+vSphere Supervisor 8.0 releases follow vCenter 8.0 updates (latest in Broadcom's guide: 8.0 Update 3j, May 2026, with Supervisor Kubernetes 1.31 to 1.33 and VKS 3.5.1 embedded). From vSphere 9.0 the Supervisor is part of VCF and vSphere Foundation only.
+
+*Applies to: VMware vSphere Supervisor 8.0 (vCenter 8.0 Update 3) with vSphere Kubernetes Service 3.3.3 and earlier; release notes to 8.0 Update 3j*
 </div>
 
-![Release Notes](../../../../assets/tanzu-release-notes.svg)
+## Releases
 
-## Version History
+<!-- b1-tz -->
+Facts come from Broadcom's **vSphere Supervisor 8.0** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere-supervisor/vsphere-supervisor-8-0.pdf)). Nothing was run on a real system.
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+```mermaid
+flowchart LR
+    A["8.0 U3<br/>Jun 2024"] --> B["8.0 U3e<br/>Apr 2025"] --> C["8.0 U3h<br/>Dec 2025"] --> D["8.0 U3j<br/>May 2026"] --> E["9.0: part<br/>of VCF"]
+```
 
-| Version | Released | Summary | Notes |
-|---------|----------|---------|-------|
-| 2.4 | 2024-Q3 | Tanzu 2.4 — Kubernetes 1.30 support | Not yet verified |
-| 2.3 | 2024-Q1 | Tanzu 2.3 — Tanzu Kubernetes Grid 2.3 | Not yet verified |
-| 2.2 | 2023-Q3 | Tanzu 2.2 — ClusterClass GA, Carvel tools update | Not yet verified |
-| 2.1 | 2023-Q1 | Tanzu 2.1 — vSphere Namespace policy enhancements | Not yet verified |
-| 2.0 | 2022-Q4 | Tanzu 2.0 — TKG rebrand, unified lifecycle | Not yet verified |
+| vCenter release | Date | Notes from Broadcom's release notes |
+|---|---|---|
+| 8.0 Update 3j | 27 May 2026 | Supervisor Kubernetes 1.33.9, 1.32.9, 1.31.11; VKS 3.5.1 embedded; configurable FCD snapshot limit (up to 32) |
+| 8.0 Update 3i | 24 Feb 2026 | Known issue: Supervisor stuck configuring after restore |
+| 8.0 Update 3h | 15 Dec 2025 | Supervisor and VKS updates |
+| 8.0 Update 3g | 29 Jul 2025 | Upgrade path from vCenter 7.0 Update 3v |
+| 8.0 Update 3e | 10 Apr 2025 | TKG Service updates |
+| 8.0 Update 3 | 25 Jun 2024 | TKG Service becomes a separate Supervisor Service; vSphere Namespaces 0.1.9 |
 
-## Key Terminology
-
-**Major Version**
-: A release containing significant new features or architectural changes; may require additional planning and testing.
-
-**Patch Release**
-: A targeted fix release that addresses bugs or security issues within a major/minor version.
-
-**EOL (End of Life)**
-: Date after which the vendor no longer provides updates, security patches, or technical support.
-
-**Upgrade Path**
-: The supported sequence of versions a system must traverse to reach a target version (some versions cannot be skipped).
-
-## Upgrade Path
-
-Review the vendor's official upgrade documentation and compatibility matrix before beginning any version change. Validate that all dependent components (OS, drivers, integration plugins) support the target version. Perform upgrades in a staged approach: dev/test environment first, then production. Capture a snapshot or backup immediately prior to the upgrade window. After the upgrade, run post-validation health checks and confirm all services are operating normally.
+Source: [vSphere Supervisor 8.0 documentation (PDF)](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere-supervisor/vsphere-supervisor-8-0.pdf).
+VKS 3.4.0 and later have their own release notes in Broadcom's vSphere Supervisor Services and Standalone Components
+documentation.
