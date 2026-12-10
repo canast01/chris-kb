@@ -109,7 +109,7 @@ vcf@sddc-manager-01:~$ sudo tail -200 /var/log/vmware/vcf/lcm/lcm-debug.log | gr
 2025-01-15T14:30:01.789Z ERROR [LCM-Scheduler] com.vmware.vcf.lcm.health.HealthCheck - Precheck validation FAILED: Insufficient disk space on /var/log (required: 50GB, available: 12GB)
 
 vcf@sddc-manager-01:~$ sudo tail -100 /var/log/vmware/vcf/sddc-manager.log | grep -iE "ERROR|FAIL"
-2025-01-15T14:27:33.012Z ERROR [http-nio-8443-exec-5] com.vmware.vcf.sddc.api.controller.UpgradeController - Upgrade bundle validation FAILED: Checksum mismatch for bundle vcf-5.5.0-build.12345678
+2025-01-15T14:27:33.012Z ERROR [http-nio-8443-exec-5] com.vmware.vcf.sddc.api.controller.UpgradeController - Upgrade bundle validation FAILED: Checksum mismatch for bundle <bundle-name>
 2025-01-15T14:28:15.345Z ERROR [http-nio-8443-exec-8] com.vmware.vcf.sddc.api.service.LcmService - Unable to reach vCenter Server 192.168.1.40:443
 
 vcf@sddc-manager-01:~$ sudo find /var/log/vmware/vcf -name "sos-health*" -newer /var/log/vmware/vcf/lcm/lcm-debug.log -exec tail -50 {} \;
@@ -291,7 +291,7 @@ Health check completed successfully. No critical issues detected.
 
 SOS Version Check Report
 ========================
-SDDC Manager: 5.4.1.0-21432156
+SDDC Manager: <version>-<build>
 vCenter Server: 7.0.3.00100
 NSX Manager: 3.2.2.1-20145896
 vSAN: 7.0 U3

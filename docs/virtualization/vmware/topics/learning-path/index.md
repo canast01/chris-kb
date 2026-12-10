@@ -74,7 +74,7 @@ vSAN is distributed storage built into ESXi — no external storage array requir
 - OSA vs ESA: Original Storage Architecture (disk groups with cache + capacity tiers) vs Express Storage Architecture (single-tier NVMe, vSAN 8+)
 - Disk groups: how OSA organises cache and capacity devices per host
 - SPBM (Storage Policy-Based Management): policies define FTT, RAID level, and I/O reservation per VM
-- FTT (Failures to Tolerate): FTT=1 with RAID-1 requires 3 hosts; FTT=1 with RAID-5 requires 4 hosts
+- FTT (Failures to Tolerate): FTT=1 with RAID-1 requires 3 hosts; FTT=1 with RAID-5 needs 4 fault domains on OSA, while ESA can use RAID-5 with 3 fault domains (Broadcom VCF 9.0 vSAN documentation)
 - RAID-5 vs RAID-6: erasure coding; less overhead than mirroring at the cost of rebuild time
 - vSAN health checks: the built-in service that validates disk, network, and data integrity
 - Rebuild operations: what happens when a disk or host fails and how long rebuilds take
@@ -109,6 +109,7 @@ Aria Suite is the observability and automation layer. Once you understand the in
 
 **What to learn:**
 
+- In VCF 9 these are named VCF Operations, VCF Operations for logs and VCF Operations for networks
 - Aria Operations (formerly vROps): collects metrics from vCenter, ESXi, vSAN, and NSX; generates capacity and alert analysis
 - Alerts and symptoms: how Aria Ops builds alert chains from raw metrics through symptom definitions
 - Capacity analytics: headroom reports, time-to-exhaustion projections, what-if modelling

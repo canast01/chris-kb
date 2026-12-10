@@ -32,20 +32,20 @@ key_version_constraints -> maintenance_window_planning: uses
 
 Upgrading VMware components in the wrong order causes compatibility failures, plugin breakage, and in worst cases requires rollback. Always follow this sequence:
 
+<!-- b1-top -->
+Upgrade order and vSAN rules here come from Broadcom's **VMware Cloud Foundation 9.0** documentation ([PDF](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vcf/vcf-90/vmware-cloud-foundation-9-0.pdf)).
+
+For a standalone vSphere and vSAN cluster, Broadcom's vSAN upgrade steps run in this order:
+
 ```text
-1. Aria Suite Lifecycle (LCM)        ← Always first if LCM is used
-2. Workspace ONE Access (VIDM)       ← Must precede Aria product upgrades
-3. vCenter Server                    ← Must precede ESXi upgrades
-4. NSX Manager                       ← Before ESXi if NSX version requires new kernel modules
-5. ESXi hosts                        ← One at a time, rolling through maintenance mode
-6. vSAN (on-disk format)             ← After all ESXi hosts at target version
-7. VM hardware / VMware Tools        ← After ESXi upgrades (non-disruptive, schedule separately)
-8. Aria Operations                   ← After vCenter is at target version
-9. Aria Automation                   ← After Aria Operations
-10. Aria Log Insight                 ← After VIDM
-11. VxRail Manager + LCM             ← Managed via VxRail LCM (separate from Aria LCM)
-12. SRM + vSphere Replication        ← After vCenter
+1. Management components that manage vCenter (for example VCF Operations or Aria products), per their own guides
+2. vCenter
+3. ESX hosts, one at a time through maintenance mode
+4. vSAN disk format and object format, after every host is upgraded
 ```
+
+Check each other product (NSX, SRM, backup software) against the
+[Product Interoperability Matrix](https://interopmatrix.broadcom.com/Interoperability) before you start.
 
 ## Why Order Matters
 
@@ -62,31 +62,36 @@ Upgrading VMware components in the wrong order causes compatibility failures, pl
 In a VCF environment, SDDC Manager controls the upgrade sequence — do not manually upgrade components:
 
 ```text
-1. SDDC Manager        ← Upgrade via SDDC Manager UI
-2. VCF bundles downloaded
-3. vCenter (orchestrated by SDDC Manager)
-4. NSX (orchestrated by SDDC Manager)
-5. ESXi (orchestrated by SDDC Manager — host-by-host)
-6. vSAN (on-disk format, if applicable)
+Before the core components: VCF Operations, the VCF Operations fleet management appliance and
+the VCF Operations collector must be on version 9 (upgraded or deployed).
+
+Core components of the management domain, in order:
+1. SDDC Manager and VMware Cloud Foundation services
+2. NSX Manager and NSX Global Manager instances (if applicable)
+3. vCenter instance
+4. ESX hosts
 ```
 
-Follow the VCF LCM upgrade wizard — it enforces the correct order and blocks incorrect sequences.
+The management domain must be at VCF 5.0 or later to upgrade to 9.0. Workload domains can be upgraded before or after
+the management domain if all their components are compatible. Afterwards, remove the snapshots you took and back up
+the new components.
+
 
 ## Compatibility Matrix References
 
 | Scenario | Matrix to Check |
 |---|---|
-| vCenter + ESXi version pairing | [VMware Product Interoperability Matrix](https://interopmatrix.vmware.com) |
-| NSX + vCenter compatibility | [NSX-T Release Notes](https://docs.vmware.com/en/VMware-NSX) |
+| vCenter + ESXi version pairing | [Product Interoperability Matrix](https://interopmatrix.broadcom.com/Interoperability) |
+| NSX + vCenter compatibility | NSX release notes on [Broadcom TechDocs](https://techdocs.broadcom.com/) |
 | ESXi + hardware (HBA, NIC) | [Broadcom Compatibility Guide](https://compatibilityguide.broadcom.com/) |
-| Aria product compatibility | [Aria Interoperability Matrix](https://interopmatrix.vmware.com) |
+| Aria product compatibility | [Product Interoperability Matrix](https://interopmatrix.broadcom.com/Interoperability) |
 | VxRail version support | [VxRail Support Docs](https://www.dell.com/support/home/en-us/product-support/product/vxrail-d-series/docs) |
 
 ## Key Version Constraints
 
-- ESXi must be within N-2 of vCenter major version (e.g., vCenter 8.0 supports ESXi 7.0 and 8.0)
+- vCenter and ESX version pairs: check the Product Interoperability Matrix
 - NSX-T: each NSX release certifies specific vCenter and ESXi versions — check release notes
-- SRM must match vCenter version exactly (same major.minor)
+- SRM and vSphere Replication: check their release notes and the interoperability matrix for supported vCenter versions
 - VxRail LCM bundles are tested against specific VCF/vSphere versions — only upgrade via VxRail LCM
 
 ## Maintenance Window Planning
@@ -95,6 +100,6 @@ Follow the VCF LCM upgrade wizard — it enforces the correct order and blocks i
 |---|---|---|
 | vCenter | None (management plane only) | vCenter HA: < 5 minutes |
 | NSX Manager | None (data plane survives) | Management plane unavailable during upgrade |
-| ESXi host (each) | None (VMs migrated by DRS) | Allow 20–40 min per host for EVA migration + upgrade |
-| vSAN on-disk format | None | Background operation; monitor with `esxcli vsan upgrade status` |
+| ESXi host (each) | None (VMs migrated by DRS) | Allow 20–40 min per host for vMotion evacuation + upgrade |
+| vSAN on-disk format | None | Background operation; monitor the task in the vSphere Client |
 | Aria Operations | None (monitoring gap) | ~30 min collection gap per node |

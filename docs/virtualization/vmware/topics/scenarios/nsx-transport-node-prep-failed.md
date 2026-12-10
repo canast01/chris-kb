@@ -307,7 +307,7 @@ Monitor the preparation task in NSX Manager — it typically completes within 5�
 If the error indicates a version mismatch between the VIB bundle and NSX Manager:
 
 1. Confirm NSX Manager version: **System → Appliances → `<manager>` → Version**
-2. Check the [VMware NSX Compatibility Matrix](https://interopmatrix.vmware.com) for the correct ESXi
+2. Check the [Product Interoperability Matrix](https://interopmatrix.broadcom.com/Interoperability) for the correct ESXi
    host version.
 3. Either upgrade NSX Manager to a version compatible with the host ESXi version, or patch the host to
    match the NSX compatibility requirement before retrying.

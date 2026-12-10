@@ -216,7 +216,7 @@ Alternatively, generate from vCenter: right-click the host → **Export System L
 
 ## 6. Match Module Name to VMware KB
 
-The backtrace module name almost always maps to a known VMware KB article — search `kb.vmware.com` using the module name and ESXi version.
+The backtrace module name almost always maps to a known VMware KB article — search the Broadcom Knowledge Base (knowledge.broadcom.com) using the module name and ESXi version.
 
 ```text
 <module-name> PSOD <esxi-version>

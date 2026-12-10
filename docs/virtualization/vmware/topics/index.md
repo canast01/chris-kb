@@ -6,7 +6,7 @@ description: "Deep-dive reference articles on specific VMware behaviors, edge ca
 # Topics
 
 <div class="kb-summary">
-Deep-dive reference articles on specific VMware behaviors, edge cases, and troubleshooting scenarios — plus a structured learning path, cross-product scenarios, and 25 reactive and planned workflows.
+Deep-dive reference articles on specific VMware behaviors, edge cases, and troubleshooting scenarios — plus a structured learning path, cross-product scenarios, and 37 reactive and planned workflows.
 
 *Applies to: vSphere 7.x / 8.x*
 </div>
@@ -20,7 +20,7 @@ Deep-dive reference articles on specific VMware behaviors, edge cases, and troub
 
 <a class="kb-card" href="scenarios/">
   <strong>Scenarios</strong>
-  <span>25 cross-product scenarios: reactive troubleshooting and planned operational workflows.</span>
+  <span>37 cross-product scenarios: reactive troubleshooting and planned operational workflows.</span>
 </a>
 
 <a class="kb-card" href="cluster-failure-domains/">

@@ -7533,7 +7533,7 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
     Follow-up: the rest of the srm-replication-lag scenario (curl -k, invented REST), 9.1
     menu names, and a tested read-only status script.
 - [x] virtualization/vmware/products/tanzu
-- [ ] virtualization/vmware/topics
+- [x] virtualization/vmware/topics
 - [ ] virtualization/vmware/products/vmware-cloud-foundation
 - [x] virtualization/vmware/products/vsphere-replication
   - B1 (2026-11-29): read all 27 pages (the remaining text blocks on replaced pages were
