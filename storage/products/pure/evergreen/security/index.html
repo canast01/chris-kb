@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Pure Storage Evergreen Security reference covering Hardening Checklist, RBAC, Encryption, Audit Logging, Subscription Security.">
+        <meta name="description" content="Evergreen security pointers.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Pure Storage Evergreen Security - Chris KB</title>
+        <title>Evergreen — Security - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Pure Storage Evergreen Security", "url": "https://chrisanastasiadis.com/storage/products/pure/evergreen/security/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Pure Storage Evergreen Security reference covering Hardening Checklist, RBAC, Encryption, Audit Logging, Subscription Security.", "dateModified": "2026-11-30", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Evergreen — Security", "url": "https://chrisanastasiadis.com/storage/products/pure/evergreen/security/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Evergreen security pointers.", "dateModified": "2026-12-10", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Pure Storage Evergreen Security - Chris KB" />
-<meta property="og:description" content="Pure Storage Evergreen Security reference covering Hardening Checklist, RBAC, Encryption, Audit Logging, Subscription Security." />
+<meta property="og:title" content="Evergreen — Security - Chris KB" />
+<meta property="og:description" content="Evergreen security pointers." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/pure/evergreen/security/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/pure/evergreen/security/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Pure Storage Evergreen Security - Chris KB" />
-<meta property="twitter:description" content="Pure Storage Evergreen Security reference covering Hardening Checklist, RBAC, Encryption, Audit Logging, Subscription Security." />
+<meta property="twitter:title" content="Evergreen — Security - Chris KB" />
+<meta property="twitter:description" content="Evergreen security pointers." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/pure/evergreen/security/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#pure-storage-evergreen-security" class="md-skip">
+        <a href="#evergreen-security" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Pure Storage Evergreen Security
+              Evergreen — Security
             
           </span>
         </div>
@@ -1861,7 +1861,7 @@
   <span class="md-ellipsis">
     
   
-    Pure Evergreen — Release Notes
+    Evergreen — Release Notes
   
 
     
@@ -8461,7 +8461,7 @@
 
     
     <a href="../standards/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">Pure Storage Evergreen Standards</span>
+      <span class="kb-topnav__title">Evergreen — Guarantees</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8493,192 +8493,41 @@
   
 
 
-<h1 id="pure-storage-evergreen-security">Pure Storage Evergreen Security<a class="headerlink" href="#pure-storage-evergreen-security" title="Permanent link">&para;</a></h1>
+<h1 id="evergreen-security">Evergreen — Security<a class="headerlink" href="#evergreen-security" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Pure Storage Evergreen Security reference covering Hardening Checklist, RBAC, Encryption, Audit Logging, Subscription Security.
+Evergreen and security: the subscription doesn't change array security; it keeps Purity current and includes support. Access to contract data is through Pure1 roles and API applications.
 
-*Applies to: Evergreen*
+*Applies to: Everpure (formerly Pure Storage) Evergreen//Forever, Evergreen//Foundation and Evergreen//Flex subscriptions (program terms as published in 2026)*
 </div>
 
-<p>Evergreen Security Controls</p>
-<p><img alt="Pure Storage Evergreen Security diagram: Hardening Checklist, RBAC, Encryption, Audit Logging, Subscription Security, Evergreen Core" src="kroki-generated-dc53a3f4-9f24-342d-b07e-4e0d054aa98f.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
-</ul>
-<hr />
-<h2 id="hardening-checklist">Hardening Checklist<a class="headerlink" href="#hardening-checklist" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Enforce TLS 1.2 or higher for all management access (GUI, REST API); confirm HTTP redirect is disabled</li>
-<li>Disable unused host protocols — if the array serves only iSCSI hosts, disable FC initiator support in the Purity configuration</li>
-<li>Rotate API tokens for all service accounts on a defined schedule (90 days recommended); revoke immediately on staff departure</li>
-<li>Disable or remove unused local accounts; all operational access should use named accounts or SAML/SSO integration where supported</li>
-<li>Restrict management network access to a dedicated out-of-band management VLAN; do not expose the management interface on the data network</li>
-<li>Enable SafeMode for protection groups on all Tier-1 production arrays — SafeMode requires a second-factor confirmation from Pure Support before snapshots can be destroyed, protecting against ransomware</li>
-<li>Confirm Pure1 phonehome is active — phonehome enables proactive monitoring and is required for the security patch delivery model under Evergreen</li>
-<li>Review local user accounts quarterly and remove any accounts no longer associated with active staff or service accounts</li>
-</ul>
-<h2 id="rbac">RBAC<a class="headerlink" href="#rbac" title="Permanent link">&para;</a></h2>
-<p>Purity//FA uses built-in role-based access control. All user access should be assigned the minimum role required for the task.</p>
+<!-- b1-eg -->
+<p>Facts come from Everpure's (formerly Pure Storage) public Evergreen pages: the <a href="https://www.everpuredata.com/legal/evergreen-program-description.html">Evergreen Program Description</a>, the <a href="https://www.everpuredata.com/products/evergreen-staas/forever/subscriptions.html">Evergreen//Forever subscription page</a>, Everpure's Evergreen//Flex FAQ, and the Pure1 REST API 1.7 specification. Your own contract and quote take precedence. Nothing was run on a real system.</p>
+<p><img alt="Before you begin diagram: Evergreen, Array security pages" src="kroki-generated-2cd46243-1b53-3051-96ba-c60832fff53d.svg" /></p>
+<h2 id="points">Points<a class="headerlink" href="#points" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Role</th>
-<th>Permissions</th>
-<th>Use Case</th>
+<th>Area</th>
+<th>Page</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>array_admin</code></td>
-<td>Full access: system configuration, user management, protocol, and hardware settings</td>
-<td>Array administrators; restrict to named individuals only</td>
+<td>FlashArray security</td>
+<td><a href="../../flasharray/security/">FlashArray Security</a></td>
 </tr>
 <tr>
-<td><code>storage_admin</code></td>
-<td>Manage volumes, hosts, protection groups, and snapshots; cannot modify system or user configuration</td>
-<td>Storage operations team; backup and automation service accounts</td>
+<td>FlashBlade security</td>
+<td><a href="../../flashblade/security/">FlashBlade Security</a></td>
 </tr>
 <tr>
-<td><code>ops_admin</code></td>
-<td>Read access plus alert acknowledgement; cannot modify configuration</td>
-<td>Operations centre staff; monitoring tools</td>
-</tr>
-<tr>
-<td><code>readonly</code></td>
-<td>Read-only view of all configuration and status</td>
-<td>Auditors, capacity planners, CMDB integrations</td>
+<td>Pure1 access</td>
+<td><a href="../../pure1/security/">Pure1 Security</a></td>
 </tr>
 </tbody>
 </table>
-<p>Configure SSO/SAML integration to map IdP groups to Purity roles. This enforces MFA through the IdP, enables central access revocation, and provides a consolidated audit trail.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># List all local user accounts and assigned roles</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>pureuser<span class="w"> </span>list
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># List API tokens</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>pureuser<span class="w"> </span>apitoken<span class="w"> </span>list
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Name                          Role
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>admin                         Administrator
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>pureuser_backup               Storage Administrator
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>monitoring_svc                Operator
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>readonly_audit                Read-Only
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>service_account_01            Storage Administrator
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>Name                          User                          Created
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>token_prod_backup_001         pureuser_backup               2024-01-15T09:23:47Z
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>token_monitoring_02           monitoring_svc                2024-01-10T14:56:12Z
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>token_audit_readonly_001      readonly_audit                2024-01-08T11:32:45Z
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>token_api_integration_03      service_account_01            2024-01-12T16:18:33Z
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: You do not have permission to run this command</code></td>
-<td>Verify your user account has Administrator or Operator role by checking <code>pureuser list</code> output.</td>
-</tr>
-<tr>
-<td><code>Error: Connection refused to management interface</code></td>
-<td>Ensure the Pure Storage array management IP is reachable and the CLI session is properly authenticated with <code>pureadmin login</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h2 id="encryption">Encryption<a class="headerlink" href="#encryption" title="Permanent link">&para;</a></h2>
-<p><strong>Data at Rest</strong></p>
-<p>All data written to FlashArray DirectFlash Modules is encrypted using XTS-AES-256. Encryption is always on and cannot be disabled. Drive retirement and replacement trigger cryptographic erasure by destroying the per-drive encryption key — no physical destruction is required for data sanitisation.</p>
-<p><strong>Data in Flight</strong></p>
-<p>All management plane traffic (GUI, REST API) uses TLS 1.2 or higher. Host data plane encryption depends on protocol:</p>
-<ul>
-<li><strong>NVMe/TCP</strong> — IPsec can be applied at the network layer for in-flight encryption</li>
-<li><strong>iSCSI</strong> — CHAP authentication is configurable; transport-layer encryption is handled at the network level (IPsec/MACsec)</li>
-<li><strong>FC / NVMe-FC</strong> — encryption at the SAN fabric layer (MACsec on FC switches) if required</li>
-</ul>
-<p><strong>Key Management Options</strong></p>
-<table>
-<thead>
-<tr>
-<th>Option</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Internal key management</td>
-<td>Default; encryption keys managed within the array; no external dependency</td>
-</tr>
-<tr>
-<td>External KMIP</td>
-<td>Integrate with an external Key Management Interoperability Protocol (KMIP) server (e.g., Thales, HashiCorp Vault) for centralised key management and separation of duties</td>
-</tr>
-</tbody>
-</table>
-<p>Configure KMIP integration via <strong>Settings &gt; Security &gt; Key Management</strong> in the Purity GUI.</p>
-<h2 id="audit-logging">Audit Logging<a class="headerlink" href="#audit-logging" title="Permanent link">&para;</a></h2>
-<p>Purity//FA records an audit log entry for every administrative action — GUI, CLI, or REST API — including username, source IP, timestamp, and the specific operation performed.</p>
-<p>Forward audit logs to a SIEM or centralised syslog server:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Add a syslog destination (UDP)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>purearray<span class="w"> </span>syslog<span class="w"> </span>add<span class="w"> </span>--uri<span class="w"> </span>udp://siem:514
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Add a syslog destination (TLS-encrypted)</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>purearray<span class="w"> </span>syslog<span class="w"> </span>add<span class="w"> </span>--uri<span class="w"> </span>tls://siem:6514
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># List configured syslog destinations</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>purearray<span class="w"> </span>syslog<span class="w"> </span>list
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Syslog destination added: udp://siem:514
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>Syslog destination added: tls://siem:6514
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>Name                    URI                     Status      Last Event
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>udp-siem-514            udp://siem:514          Connected   2024-01-15T09:42:31Z
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>tls-siem-6514           tls://siem:6514         Connected   2024-01-15T09:42:28Z
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Syslog destination already exists</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change.</td>
-</tr>
-<tr>
-<td><code>Error: Connection failed to siem:514 - Name or service not known</code></td>
-<td>Verify the SIEM hostname resolves and is reachable from the array with <code>nslookup siem</code> and <code>ping siem</code>.</td>
-</tr>
-<tr>
-<td><code>Error: TLS certificate validation failed for tls://siem:6514</code></td>
-<td>Import the SIEM's CA certificate to the array using <code>purearray certificate import --file ca.pem --type syslog-ca</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Ensure logs are forwarded off-array. An attacker with array admin access could not modify forwarded syslog entries, but could clear the local audit log. Off-array log retention is essential for forensic integrity.</p>
-<h2 id="subscription-security">Subscription Security<a class="headerlink" href="#subscription-security" title="Permanent link">&para;</a></h2>
-<p>Under the Evergreen subscription model, Pure manages several security functions that would otherwise fall to the customer:</p>
-<ul>
-<li><strong>Hardware firmware</strong> — Pure manages and applies drive and controller firmware updates as part of Purity software upgrades; customers do not need to track or apply firmware independently</li>
-<li><strong>Security patches</strong> — Purity OS security patches are delivered through standard Purity software upgrades; the Evergreen subscription includes all software upgrades, so staying on a current Purity version is the primary security posture control</li>
-<li><strong>Controller refresh</strong> — the Ever Modern refresh replaces controller hardware before it reaches end of vendor support, eliminating the security risk of running unsupported hardware</li>
-<li><strong>Phonehome monitoring</strong> — Pure1 continuously monitors array health and can detect anomalous behaviour (unexpected snapshot deletion, alert spikes) that may indicate a security incident</li>
-</ul>
-<hr />
-<p>Review the Pure Security Advisories page (https://support.purestorage.com/) regularly and apply Purity upgrades promptly when a security advisory is issued.</p>
+<p>Earlier versions of this page described controls we couldn't verify; they've been removed.</p>
 
 
 
@@ -8701,7 +8550,7 @@ Pure Storage Evergreen Security reference covering Hardening Checklist, RBAC, En
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 10:54:18 UTC"><span class="timeago" datetime="2026-11-30T10:54:18+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 10:54:18 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 10, 2026 09:07:23 UTC"><span class="timeago" datetime="2026-12-10T09:07:23+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 10, 2026 09:07:23 UTC">2026-12-10</span>
   </span>
 
     
@@ -8749,7 +8598,7 @@ Pure Storage Evergreen Security reference covering Hardening Checklist, RBAC, En
 
     
     <a href="../standards/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">Pure Storage Evergreen Standards</span>
+      <span class="kb-topnav__title">Evergreen — Guarantees</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8768,7 +8617,7 @@ Pure Storage Evergreen Security reference covering Hardening Checklist, RBAC, En
     </a>
 
     
-    <a href="../standards/" class="kb-mobile-nav__btn" title="Next: Pure Storage Evergreen Standards">
+    <a href="../standards/" class="kb-mobile-nav__btn" title="Next: Evergreen — Guarantees">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8813,13 +8662,13 @@ Pure Storage Evergreen Security reference covering Hardening Checklist, RBAC, En
         
         
           
-          <a href="../standards/" class="md-footer__link md-footer__link--next" aria-label="Next: Pure Storage Evergreen Standards">
+          <a href="../standards/" class="md-footer__link md-footer__link--next" aria-label="Next: Evergreen — Guarantees">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Pure Storage Evergreen Standards
+                Evergreen — Guarantees
               </div>
             </div>
             <div class="md-footer__button md-icon">

@@ -9070,7 +9070,28 @@
 <p><em>Applies to: VMware NSX 9.x (VCF 9); NSX 4.2.x is the VCF 5.x line</em>
 <img alt="NSX — Authentication" src="../../../../../../assets/virtualization-vmware-nsx-security-authentication.svg" /></p>
 <h2 id="api-authentication-flow">API Authentication Flow<a class="headerlink" href="#api-authentication-flow" title="Permanent link">&para;</a></h2>
-<p><img alt="API Authentication Flow diagram: API Client, NSX Manager, VIDM / LDAP (external IdP)" src="kroki-generated-2606909b-aafb-380f-b8bf-444c153bfd0a.svg" /></p>
+<details open=""><summary>Request error [url:https://kroki.io/plantuml/svg]: </summary><p></p><pre><code linenums="1">@startuml
+skinparam sequenceMessageAlign center
+
+participant "API Client" as Client
+participant "NSX Manager" as NSX
+participant "VIDM / LDAP\n(external IdP)" as IdP
+
+Client -> NSX: POST /api/session/create\n(Basic Auth: admin:password)
+NSX -> IdP: Validate credentials + roles
+IdP --> NSX: Auth OK + role assignments
+NSX --> Client: 200 OK\nSet-Cookie: JSESSIONID\nX-XSRF-TOKEN: <token>
+
+note over Client: Subsequent API calls must include\nboth Cookie and X-XSRF-TOKEN header
+
+Client -> NSX: GET /api/v1/transport-nodes\n(Cookie + X-XSRF-TOKEN)
+NSX --> Client: 200 OK + node list
+
+Client -> NSX: POST /api/session/destroy\n(Cookie + X-XSRF-TOKEN)
+NSX --> Client: 200 OK — session invalidated
+@enduml
+</code></pre></details>
+
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/nsx-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># curl asks for the password (-u with a user name only), so it stays out of the command and history</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
