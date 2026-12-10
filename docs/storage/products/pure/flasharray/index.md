@@ -8,7 +8,7 @@ description: "All-flash block storage running Purity//FA — ActiveDR, ActiveClu
 <div class="kb-summary">
 All-flash block storage running Purity//FA — ActiveDR, ActiveCluster, NVMe/FC, NVMe/RoCE, snapshots, protection groups, and Pure1 cloud management for tier-1 and mission-critical block workloads.
 
-*Applies to: FlashArray Purity 6.x*
+*Applies to: Everpure (formerly Pure Storage) FlashArray, Purity//FA 6.x (documented through 6.12.4, REST API 2.59)*
 </div>
 
 <div class="kb-grid kb-grid-3">

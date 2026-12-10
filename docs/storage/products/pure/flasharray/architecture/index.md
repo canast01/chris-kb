@@ -9,7 +9,7 @@ description: "Architecture reference for Pure Storage FlashArray. Covers the dua
 <div class="kb-summary">
 Architecture reference for Pure Storage FlashArray. Covers the dual-controller HA model, product lines (//X/C/E), host connectivity protocols (FC, iSCSI, NVMe-oF), Purity data services, ActiveCluster synchronous replication, and design standards.
 
-*Applies to: FlashArray Purity 6.x*
+*Applies to: Everpure (formerly Pure Storage) FlashArray, Purity//FA 6.x (documented through 6.12.4, REST API 2.59)*
 </div>
 
 ![FlashArray — Architecture — Diagram](../../../../../assets/storage-pure-flasharray-architecture-diagram.svg)

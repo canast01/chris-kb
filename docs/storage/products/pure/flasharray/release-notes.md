@@ -1,47 +1,36 @@
 ---
+description: "FlashArray releases: Purity//FA versions and REST API versions, from Everpure's public documentation."
 tags:
   - pure
-description: "Version history and release notes for Pure FlashArray."
----
-# Pure FlashArray — Release Notes
 
-*Applies to: Pure Storage FlashArray*
+---
+# FlashArray — Release Notes
 
 <div class="kb-summary">
-Version history and release notes for Pure FlashArray.
+FlashArray release information from Everpure's public REST API table: Purity//FA 6.12.4 ships REST API 2.59 (6.12.0 with 2.56); the 6.10 line ships up to 2.54. Release notes are on Everpure's support site.
+
+*Applies to: Everpure (formerly Pure Storage) FlashArray, Purity//FA 6.x (documented through 6.12.4, REST API 2.59)*
 </div>
 
-![Release Notes](../../../../assets/flasharray-release-notes.svg)
+## Releases
 
-## Version History
+<!-- b1-fa -->
+Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com) and the official FlashArray REST API specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)). The full Purity//FA user guide and CLI reference need a support login, so only commands shown in public Everpure documents are used. Nothing was run on a real system.
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+```mermaid
+flowchart LR
+    P["Purity//FA release"] --> R["REST API version"] --> N["Release notes"]
+```
 
-| Version | Released | Summary | Notes |
-|---------|----------|---------|-------|
-| 6.6.10 | 2024-Q3 | Purity//FA 6.6 — NVMe/TCP enhancements | Not yet verified |
-| 6.5.7 | 2024-Q1 | Purity//FA 6.5 — SafeMode ransomware protection | Not yet verified |
-| 6.4.10 | 2023-Q3 | Purity//FA 6.4 — ActiveCluster improvements | Not yet verified |
-| 6.3.14 | 2023-Q1 | Purity//FA 6.3 — pod replication scale | Not yet verified |
-| 6.2.6 | 2022-Q3 | Purity//FA 6.2 — DirectFlash fabric support | Not yet verified |
+## Releases
 
-## Key Terminology
+| Version | REST API ([source](https://support.everpuredata.com/r/purityfa-rest-api/flasharray-rest-api-reference-guides)) |
+|---|---|
+| Purity//FA 6.12.4 | 2.59 |
+| Purity//FA 6.12.3 | 2.58 |
+| Purity//FA 6.12.2 | 2.57 |
+| Purity//FA 6.12.0 | 2.56 |
+| Purity//FA 6.10.x | up to 2.54 |
 
-**Major Version**
-: A release containing significant new features or architectural changes; may require additional planning and testing.
-
-**Patch Release**
-: A targeted fix release that addresses bugs or security issues within a major/minor version.
-
-**EOL (End of Life)**
-: Date after which the vendor no longer provides updates, security patches, or technical support.
-
-**Upgrade Path**
-: The supported sequence of versions a system must traverse to reach a target version (some versions cannot be skipped).
-
-## Upgrade Path
-
-Review the vendor's official upgrade documentation and compatibility matrix before beginning any version change. Validate that all dependent components (OS, drivers, integration plugins) support the target version. Perform upgrades in a staged approach: dev/test environment first, then production. Capture a snapshot or backup immediately prior to the upgrade window. After the upgrade, run post-validation health checks and confirm all services are operating normally.
+Earlier versions of this page had a lifecycle table with estimated dates; it's been replaced.
+Release notes for each version are linked from the same Everpure page.

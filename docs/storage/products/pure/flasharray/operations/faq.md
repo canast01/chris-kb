@@ -1,60 +1,61 @@
 ---
+description: "FlashArray FAQ from Everpure's public documentation."
 tags:
   - pure-flasharray
   - faq
   - operations
-description: "Common questions about Pure Storage FlashArray operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section."
----
-# Pure Storage FlashArray — Frequently Asked Questions
 
-*Applies to: Pure Storage FlashArray*
+---
+# FlashArray — FAQ
 
 <div class="kb-summary">
-Common questions about Pure Storage FlashArray operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Answers to common FlashArray questions from Everpure's public documents: current Purity//FA and REST versions, upgrades, File Services, ActiveCluster limits, SafeMode, encryption and the FASP exam.
+
+*Applies to: Everpure (formerly Pure Storage) FlashArray, Purity//FA 6.x (documented through 6.12.4, REST API 2.59)*
 </div>
-![Pure Storage FlashArray — Frequently Asked Questions](../../../../../assets/storage-pure-flasharray-operations-faq.svg)
 
-## General
+## Answers
 
-**Q: What Purity//FA version is recommended?**
-A: Purity//FA 6.5.x is the current recommendation. Check via Pure1 or `purearray list --version` on the CLI. Pure1 will also recommend the latest qualified upgrade path for your array model.
+<!-- b1-fa -->
+Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com) and the official FlashArray REST API specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)). The full Purity//FA user guide and CLI reference need a support login, so only commands shown in public Everpure documents are used. Nothing was run on a real system.
 
-**Q: How do I check the current Pure Storage FlashArray version?**
-A: `purearray list --version`
+```mermaid
+flowchart LR
+    Q["Question"] --> F["This FAQ"] --> G["Everpure guide"]
+```
 
-## Configuration
+## Answers
 
-**Q: What is the default data reduction setting and when should it change?**
-A: Inline deduplication and compression are enabled by default on all FlashArray models. Never disable these — they are always beneficial and do not impact latency on flash media. DRR typically ranges 3:1 to 5:1.
+### What's the newest Purity//FA in Everpure's public table?
 
-**Q: How do I enable SafeMode for ransomware protection?**
-A: Contact Pure Support to enable SafeMode. Once enabled, snapshots cannot be deleted for the configured retention period (minimum 24 hours, configurable up to years). Eradication requires a 24-hour hold plus dual admin approval.
+6.12.4, with REST API 2.59.
 
-## Operations
+### How should I upgrade?
 
-**Q: How do I upgrade Purity//FA without downtime?**
-A: Pure upgrades are non-disruptive: Pure1 → select array → Update Software. Purity updates each controller sequentially with automatic HA failover. Typically completes in 30-90 minutes. Monitor via Pure1 during upgrade.
+From Pure1 (self-service), or on the array with `puresw`
+([Install and Upgrade](install-upgrade.md)).
 
-**Q: What is the correct procedure to add a new host and provision a volume?**
-A: Create host: `purehost create <hostname> --iqn <iqn>` (iSCSI) or `--wwn <wwn>` (FC). Create volume: `purevol create <vol> --size 1T`. Connect: `purehost connect <hostname> --vol <vol> --lun 1`. Rescan on host.
+### Do I need to turn on File Services?
 
-## Troubleshooting
+Not on Purity//FA 6.8.2 or later on compatible arrays.
 
-**Q: FlashArray shows 'SafeMode eradication pending'. What does it mean?**
-A: A volume or snapshot is scheduled for SafeMode eradication after the mandatory hold period. This cannot be cancelled by standard admins once initiated under SafeMode. Contact Pure Support if this was triggered accidentally.
+### How far apart can ActiveCluster arrays be?
 
-**Q: FlashArray latency spiked above 1ms — where do I start?**
-A: Check Pure1 → Performance → per-volume latency. Review host QoS policies. Look for queue depth storms from a single host (`purearray list --qos`). Check for garbage collection activity. Pure1 AI analytics will flag if this is anomalous.
+Up to 11 ms round-trip time; beyond that, use async.
 
-## Backup and Recovery
+### Is data encrypted?
 
-**Q: How often should I back up FlashArray configuration?**
-A: Pure1 automatically backs up array configuration. Additionally: `puresupport bundle --transfer` weekly for an offline backup bundle. Back up before any Purity upgrade.
+Yes, AES-256 at rest, FIPS 140-2 and 140-3 validated.
 
-**Q: Can I restore a single volume from a FlashArray snapshot?**
-A: Yes — copy from snapshot: `purevol copy <snapshot>.<vol> <new-vol>`. Use a **new** volume name, and have the data owner check the copy. **Don't overwrite the live volume**, because that can lose newer data. If it must be replaced, read [the warning](backup-restore.md#restore-a-volume-from-a-protection-group-snapshot) first.
+### What does SafeMode do?
 
-## See Also
+Makes snapshots immutable until the eradication timer passes.
 
-- [Pure Storage FlashArray Operations](index.md)
-- [Pure Storage FlashArray Troubleshooting](../../../../troubleshooting/index.md)
+### Is Pure Storage now Everpure?
+
+Yes; documentation moved to support.everpuredata.com.
+
+### Which exam?
+
+Everpure Certified FlashArray Storage Professional (FASP), written to Purity//FA 6.7
+([Learning Path](../learning-path/index.md)).

@@ -1,69 +1,57 @@
 ---
+description: "FlashArray known issues: release notes, security bulletins and field bulletins, from Everpure's public documentation."
 tags:
   - troubleshooting
   - flasharray
   - pure-storage
   - known-issues
-description: "Catalog of known FlashArray bugs, error codes, and workarounds covering host connectivity, replication, and array health."
+
 ---
-# Pure Storage FlashArray — Known Issues and Error Codes
+# FlashArray — Known Issues
 
 <div class="kb-summary">
-Catalog of known FlashArray bugs, error codes, and workarounds covering host connectivity, replication, and array health.
+Where to find FlashArray known issues: the release notes for each Purity//FA version, Everpure security bulletins (for example SafeMode and privilege escalation fixes) and field bulletins, all on support.everpuredata.com.
 
-*Applies to: Purity//FA 6.x*
+*Applies to: Everpure (formerly Pure Storage) FlashArray, Purity//FA 6.x (documented through 6.12.4, REST API 2.59)*
 </div>
-![Pure Storage FlashArray — Known Issues and Error Codes](../../../../../assets/storage-pure-flasharray-troubleshooting-known-issues.svg)
-
-
-
-
-
-```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-host_connectivity: "Host Connectivity" {shape: rectangle}
-replication_activedr_activecluster: "Replication (ActiveDR / ActiveCluster)" {shape: rectangle}
-array_health: "Array Health" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> host_connectivity: investigate
-symptom -> replication_activedr_activecluster: investigate
-symptom -> array_health: investigate
-host_connectivity -> resolution
-replication_activedr_activecluster -> resolution
-array_health -> resolution
-```
 
 ## Before you begin
 
-- FlashArray alerts appear in the web UI under `Health → Alerts` and via email if configured.
-- Logs: Pure1 captures all diagnostic data automatically via phone-home; for on-demand: `pure support upload` via `purearray` CLI.
-- Most host connectivity issues are iSCSI/FC multipath configuration on the host side.
+<!-- b1-fa -->
+Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com) and the official FlashArray REST API specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)). The full Purity//FA user guide and CLI reference need a support login, so only commands shown in public Everpure documents are used. Nothing was run on a real system.
 
-## Host Connectivity
+```mermaid
+flowchart LR
+    V["Your Purity//FA version"] --> R["Release notes"]
+    V --> S["Security bulletins"]
+    V --> F["Field bulletins"]
+```
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| Host shows single path to FlashArray (iSCSI) | Purity 6.x | Multipath daemon not configured or iSCSI session to only one port | Configure host multipath: install `multipath-tools`; add both array iSCSI IPs to initiator discovery | N/A |
-| `Host not connected` in FlashArray web UI | Purity 6.x | Host WWN/IQN not registered as FlashArray host object | Add host IQN/WWN in FlashArray → Storage → Hosts → Create Host | N/A |
-| Volume not visible to host after connection | Purity 6.x | Volume not in host's connected volumes or host group | Connect volume to host: `purehost addvol --host <name> <volume-name>` | N/A |
+- Earlier versions of this page listed issues we couldn't match to an Everpure document; they've been
+  replaced with where to look.
 
-## Replication (ActiveDR / ActiveCluster)
+## Where to Look
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| ActiveCluster pod shows `Degraded` | Purity 6.x | One side of stretched pod has lost quorum with mediator | Check mediator connectivity (TCP 443 to pure-mediator); verify both arrays can reach mediator | N/A |
-| Async replication lag increasing | Purity 6.x | WAN bandwidth insufficient for change rate | Reduce replication frequency or increase WAN bandwidth; check `purevol list --pgrouplist` for lag | N/A |
+| Source | What it covers |
+|---|---|
+| [Release notes](https://support.everpuredata.com/r/purityfa-rest-api/flasharray-rest-api-reference-guides) | Fixed and known issues per Purity//FA version |
+| Security bulletins | Vulnerabilities and fixed versions, for example SafeMode retention lock and privilege escalation bulletins |
+| Field bulletins | Issues Everpure tells all customers about |
+| Alerts | Many alerts link to a KB article (`knowledge_base_url`) |
 
-## Array Health
+```bash
+purearray list
+```
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| `Drive failed` alert — array still healthy | Purity 6.x | Single NVMe/SSD failure; array rebuilding parity | No action needed; array continues operating; replace drive per Pure support RMA process | N/A |
-| `Controller failover` occurred | Purity 6.x | Active controller fault; passive controller took over | Array continues serving I/O; replace failed controller via Pure support | N/A |
-| Pure1 showing `Array offline` | Purity 6.x | Phone-home blocked: TCP 443 to pure1.purestorage.com blocked | Verify outbound 443 from array management IP to pure1.purestorage.com | N/A |
+```text title="What to look for"
+The Purity//FA version, to compare with the release notes and bulletins.
+```
+
+## Verify
+
+- Your version isn't affected by any open bulletin
+
+---
 
 ## See also
 

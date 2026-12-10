@@ -9,7 +9,7 @@ description: "FlashArray — Security reference: Authentication, Access Control,
 <div class="kb-summary">
 FlashArray — Security reference: Authentication, Access Control, Encryption, Hardening.
 
-*Applies to: FlashArray Purity 6.x*
+*Applies to: Everpure (formerly Pure Storage) FlashArray, Purity//FA 6.x (documented through 6.12.4, REST API 2.59)*
 </div>
 
 FlashArray Security Layers

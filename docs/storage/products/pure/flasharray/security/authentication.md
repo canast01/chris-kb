@@ -1,496 +1,66 @@
 ---
+description: "FlashArray authentication: pureds directory services, roles, API tokens and REST 2.x login, from Everpure's public documentation and REST spec."
 tags:
   - pure
   - security
-description: "Authentication reference covering Authentication Architecture, Local Accounts, Active Directory (AD), LDAP (Non-AD), SAML SSO and 4 more sections."
+
 ---
 # FlashArray — Authentication
 
 <div class="kb-summary">
-Authentication reference covering Authentication Architecture, Local Accounts, Active Directory (AD), LDAP (Non-AD), SAML SSO and 4 more sections.
+FlashArray authentication from Everpure's public documents: local users and API tokens, directory services with pureds (LDAPS, bind user, roles mapped to groups), and REST 2.x sessions that exchange an api-token for an x-auth-token; OAuth 2.0 token exchange for API clients.
 
-*Applies to: FlashArray Purity 6.x*
+*Applies to: Everpure (formerly Pure Storage) FlashArray, Purity//FA 6.x (documented through 6.12.4, REST API 2.59)*
 </div>
-![FlashArray — Authentication](../../../../../assets/storage-pure-flasharray-security-authentication.svg)
-
-![FlashArray — Authentication — Diagram](../../../../../assets/storage-pure-flasharray-security-authentication-diagram.svg)
-
-FlashArray supports multiple identity sources for admin authentication: local accounts, Active Directory (AD), LDAP, and SAML SSO. All authentication is role-based — every admin account is bound to one of the four built-in Purity roles. API tokens are the recommended credential type for automation and monitoring integrations.
-
----
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+<!-- b1-fa -->
+Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com) and the official FlashArray REST API specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)). The full Purity//FA user guide and CLI reference need a support login, so only commands shown in public Everpure documents are used. Nothing was run on a real system.
 
----
+```mermaid
+flowchart LR
+    U["User or script"] --> D["Directory (pureds)<br/>or local user"] --> T["API token"] --> S["REST session<br/>x-auth-token"]
+```
 
-## Authentication Architecture
+- Use LDAPS and verify the server certificate. Use a dedicated bind account with read-only rights.
+- Earlier versions of this page used a directory-service command that doesn't exist, and sent the raw
+  API token as `x-auth-token`. They've been replaced.
 
-![Authentication Architecture](../../../../../assets/storage-pure-flasharray-security-authentication-mermaid-svg.svg)
-
-## Local Accounts
-
-Local accounts are stored on the array itself and are independent of any directory service. Use them for break-glass access and initial setup. Minimise the number of local accounts in production — prefer AD or LDAP for human admin access.
-
-
-!!! danger "Commands that changed or deleted an administrator account removed"
-    The old block created `jsmith`, showed the accounts, then included commands described as locking and unlocking the account. It also changed the account's role and **deleted** it. If anyone used it, find out what used the account, and check that another approved administrator can sign in. **Don't recreate the account to undo it.** Keep the logs, and contact Pure support. These commands weren't checked against a Pure guide. Use Pure's guide for your version, and make one approved change at a time. This is general safety guidance, not a vendor procedure.
+## Directory Services (pureds)
 
 ```bash
-# Show administrator accounts
-pureadmin list
+pureds setattr management --uri ldaps://ad01.example.local --base-dn DC=example,DC=local --bind-user ldapreader --bind-password --ca-certificate
+pureds role setattr array_admin --group pureadmin --group-base OU=PureGroups
+pureds role setattr readonly --group purereadonly --group-base OU=PureGroups
+pureds enable --checkpeer
+pureds test
 ```
 
-```text title="Expected output"
-Output varies by system. If it is blank, incomplete or shows an error, the check failed.
+```text title="What to look for"
+--bind-password and --ca-certificate prompt for their values, so the password isn't in the command.
+pureds test should report the directory reachable and the bind successful. Roles: readonly, ops_admin,
+storage_admin, array_admin. The older --array-admin-group style options are deprecated.
 ```
 
-**Default `pureuser` account:**
-
-The factory default local admin account is `pureuser` with a default password printed on the array's label. It has `array_admin` privileges. After configuring AD/LDAP authentication and validating that at least two AD accounts can log in successfully:
-
-1. Change the `pureuser` password to a strong randomly-generated credential
-2. Store it in the organisation's PAM vault (CyberArk, HashiCorp Vault, etc.) as break-glass access
-3. Restrict who knows the password — it should be emergency-only
-
-Do not delete `pureuser` — it is the only guaranteed fallback if directory service integration fails.
-
----
-
-## Active Directory (AD)
-
-AD integration allows domain accounts to log into the array using their existing AD credentials, with role assignment driven by AD group membership.
-
-### Configuration
+## REST API 2.x Session
 
 ```bash
-# Join the array to Active Directory
-puredirectoryservice setattr \
-    --base-dn "DC=example,DC=com" \
-    --bind-user "svc-pure-bind" \
-    --bind-password "<bind_password>" \
-    --domain "example.com" \
-    --uri "ldaps://dc01.example.com"
-
-# Verify the directory service configuration
-pureds list
-
-# Test AD connectivity and bind credentials
-pureds check
+read -rs PURE_API_TOKEN
+curl -s -D - -o /dev/null --cacert array-ca.pem -X POST -H "api-token: $PURE_API_TOKEN" https://fa01.example.local/api/2.59/login | grep -i x-auth-token
 ```
 
-
-```text title="Expected output"
-Directory service configuration updated successfully.
-Base DN: DC=example,DC=com
-Domain: example.com
-URI: ldaps://dc01.example.com
-Bind user: svc-pure-bind
-
-Name                  Enabled  Type      URI                        Base DN
-directory-service     true     LDAP      ldaps://dc01.example.com   DC=example,DC=com
-
-Checking directory service connectivity...
-✓ LDAP server reachable at ldaps://dc01.example.com:636
-✓ Bind credentials validated
-✓ Base DN accessible
-Directory service check passed
+```text title="What to look for"
+The response header x-auth-token holds the session token. Send it as x-auth-token on later calls, and
+end the session with POST /api/2.59/logout. API clients can use OAuth 2.0 token exchange at /oauth2/1.0/token.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Unable to connect to ldaps://dc01.example.com:636` | Verify the DC hostname is resolvable and the LDAP port is open in the firewall. |
-    | `Error: Invalid bind credentials for user svc-pure-bind` | Confirm the bind user exists in Active Directory and the password is correct and not expired. |
-    | `Error: Base DN "DC=example,DC=com" not found` | Ensure the Base DN matches your Active Directory forest structure (check with `dsquery` or ADSI Edit on a domain controller). |
-### Group-to-Role Mapping
+Sources: [Directory Services on FlashArray](https://support.everpuredata.com/r/directory-services-on-flasharray/flasharrayside-configuration-using-the-cli),
+FlashArray REST API 2.59/2.60 specification.
 
-Create AD security groups that correspond to Purity roles, then map them:
+## Verify
 
-| AD Group (example) | Purity Role | Who |
-|---|---|---|
-| `CN=pure-array-admins,OU=Groups,DC=example,DC=com` | `array_admin` | Storage team leads; break-glass admins |
-| `CN=pure-storage-admins,OU=Groups,DC=example,DC=com` | `storage_admin` | Day-to-day provisioning engineers |
-| `CN=pure-ops-admins,OU=Groups,DC=example,DC=com` | `ops_admin` | Operations and on-call engineers |
-| `CN=pure-readonly,OU=Groups,DC=example,DC=com` | `readonly` | Monitoring; application teams; audit accounts |
-
-```bash
-# Map an AD group to a Purity role
-pureadmin setattr --role array_admin \
-    --group "CN=pure-array-admins,OU=Groups,DC=example,DC=com"
-
-pureadmin setattr --role storage_admin \
-    --group "CN=pure-storage-admins,OU=Groups,DC=example,DC=com"
-
-pureadmin setattr --role ops_admin \
-    --group "CN=pure-ops-admins,OU=Groups,DC=example,DC=com"
-
-pureadmin setattr --role readonly \
-    --group "CN=pure-readonly,OU=Groups,DC=example,DC=com"
-
-# Verify the group mappings are active
-pureadmin list
-```
-
-
-```text title="Expected output"
-Setting role array_admin for group CN=pure-array-admins,OU=Groups,DC=example,DC=com
-Setting role storage_admin for group CN=pure-storage-admins,OU=Groups,DC=example,DC=com
-Setting role ops_admin for group CN=pure-ops-admins,OU=Groups,DC=example,DC=com
-Setting role readonly for group CN=pure-readonly,OU=Groups,DC=example,DC=com
-
-Name                                              Role              Type
-CN=pure-array-admins,OU=Groups,DC=example,DC=com array_admin       group
-CN=pure-storage-admins,OU=Groups,DC=example,DC=com storage_admin    group
-CN=pure-ops-admins,OU=Groups,DC=example,DC=com   ops_admin         group
-CN=pure-readonly,OU=Groups,DC=example,DC=com     readonly          group
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: LDAP group not found` | Verify the AD group DN is correct and LDAP/AD is configured and reachable on the array. |
-    | `Error: Invalid role name` | Use only valid Purity roles (array_admin, storage_admin, ops_admin, readonly) in the --role parameter. |
-    | `Error: User does not have permission to set admin attributes` | Run the command as a user with array_admin privileges or via SSH key authentication with sufficient permissions. |
-### Validation Steps
-
-Before removing or disabling local accounts after AD integration:
-
-1. Log out of the current session
-2. Log in with a domain account that is a member of a mapped group
-3. Verify the role is correctly applied: `pureadmin list` should show the domain account and its role
-4. Test login from a second domain account in a different role group
-5. Confirm break-glass `pureuser` credentials are vaulted, then proceed to restrict shared local accounts
-
----
-
-## LDAP (Non-AD)
-
-For environments using OpenLDAP, Red Hat Directory Server, or similar LDAP providers:
-
-```bash
-# Configure LDAP directory service
-puredirectoryservice setattr \
-    --base-dn "dc=example,dc=com" \
-    --bind-user "cn=svc-pure,ou=service-accounts,dc=example,dc=com" \
-    --bind-password "<password>" \
-    --uri "ldap://ldap01.example.com:389"
-
-# For LDAP over TLS (recommended)
-puredirectoryservice setattr \
-    --uri "ldaps://ldap01.example.com:636"
-
-# Verify
-pureds list
-pureds check
-```
-
-
-```text title="Expected output"
-Setting directory service attributes...
-Directory service configured successfully.
-
-Setting directory service attributes...
-Directory service configured successfully.
-
-Name: example.com
-URI: ldaps://ldap01.example.com:636
-Base DN: dc=example,dc=com
-Bind User: cn=svc-pure,ou=service-accounts,dc=example,dc=com
-Status: configured
-
-Checking directory service connectivity...
-Connection Status: OK
-Bind Status: OK
-Search Base Status: OK
-Response Time: 42ms
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Connection refused (111)` | Verify the LDAP server is running and accessible on the specified hostname and port, and check firewall rules between the array and LDAP server. |
-    | `Error: Invalid bind credentials` | Confirm the bind-user DN and password are correct and that the service account has not been locked or expired in the directory. |
-    | `Error: TLS certificate verification failed` | Import the LDAP server's CA certificate to the array's trust store or disable certificate verification if using self-signed certificates in a test environment. |
-**LDAP attribute mapping considerations:**
-
-Purity uses the `memberOf` attribute (or equivalent) to determine group membership for role assignment. Verify that your LDAP directory populates `memberOf` on user objects, or configure the appropriate group attribute mapping. Consult the Purity//FA Administration Guide for the specific attribute names if your LDAP schema differs from the default.
-
----
-
-## SAML SSO
-
-SAML 2.0 SSO allows admin logins to be federated through an enterprise Identity Provider (IdP) such as Okta, Azure AD (Entra ID), or ADFS. SAML support requires Purity//FA 6.0 or later.
-
-### Overview
-
-In SAML terminology, FlashArray acts as the **Service Provider (SP)** — it redirects authentication requests to the IdP and accepts SAML assertions in return. The IdP authenticates the user (including enforcing MFA if configured) and returns a signed assertion specifying the user's identity and group memberships. Purity maps those group memberships to roles using the same AD group-to-role mapping as described above.
-
-### Configuration Steps
-
-1. **Export the FlashArray SP metadata** from the Purity GUI:
-   - Navigate to `Settings > Access > Single Sign-On`
-   - Download the SP metadata XML file
-
-2. **Register FlashArray as an application in your IdP:**
-   - In Okta: create a new SAML 2.0 application; upload or paste the SP metadata
-   - In Azure AD: create an enterprise application; configure SAML SSO with the FlashArray metadata
-   - In ADFS: add a Relying Party Trust using the SP metadata
-
-3. **Configure the IdP to pass group membership claims** in the SAML assertion — this is what drives role assignment in Purity
-
-4. **Import IdP metadata into Purity:**
-   ```bash
-   # Configure SAML with IdP metadata URL
-   puredirectoryservice saml setattr \
-       --idp-metadata-url "https://idp.example.com/metadata"
-   
-   # Or import from a local file
-   puredirectoryservice saml setattr \
-       --idp-metadata-file /tmp/idp_metadata.xml
-   ```
-
-   The command to turn on single sign-on was removed. **Stop here until you have a tested backup way to sign in.** Use Pure's guide for your version, and get approval from the storage, identity and security teams. Keep an open admin session open. From a **separate** session, test a local emergency account **before** you turn on single sign-on. **Don't assume that local sign-in will still work if it fails.** Agree with Pure support how you'd recover. Afterwards, test each admin role and the emergency account before you close the first session. This is general safety guidance, not a Pure procedure.
-
-5. **Validate SSO login** before disabling local accounts — log out and log back in using the IdP-authenticated path from the Purity GUI
-
-### SAML Fallback
-
-**Don't assume that local sign-in will still work if SAML or the identity provider fails.** We haven't confirmed this with a Pure guide. Keep an approved emergency account's password in a secure vault. **Test that account** before and after any sign-in change, and agree with Pure support how you'd recover.
-
----
-
-## API Token Authentication
-
-API tokens are the recommended authentication method for automation, monitoring integrations, scripts, and service accounts. Tokens are long-lived credentials tied to a specific admin account; they bypass the interactive login flow and do not require a username/password exchange.
-
-
-!!! danger "Commands that created, showed or deleted API tokens removed"
-    The old block created service accounts and tokens, used `--expose` to **show existing tokens**, then **deleted `svc-monitoring`'s token**. If anyone used it, ask the security team whether tokens appeared on screen, in logs or in saved files. If they might have, **treat them as unsafe**, and don't copy or share them. Find out what uses each token before you plan a replacement, so you don't break backups or other systems. If a token was deleted, check the systems that relied on it. These commands weren't checked against a Pure guide. Use Pure's guide for your version, and make one approved change at a time. This is general safety guidance, not a vendor procedure.
-
-```bash
-# Show administrator accounts. Don't add --expose
-pureadmin list
-```
-
-```text title="Expected output"
-Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-```
-
-**Using a token for REST API access:**
-
-```bash
-CA=/path/to/array-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# Authenticate using an API token header (no session cookie required)
-curl -s --cacert "$CA" \
-    -H "x-auth-token: <api_token>" \
-    "https://<array_ip>/api/2.x/arrays" | jq .
-
-# Or obtain a session token via login endpoint
-curl -s --cacert "$CA" -X POST \
-    -H "api-token: <api_token>" \
-    "https://<array_ip>/api/2.x/login" \
-    -c /tmp/fa_session.txt
-
-curl -s --cacert "$CA" \
-    -b /tmp/fa_session.txt \
-    "https://<array_ip>/api/2.x/volumes" | jq .
-```
-
-
-```text title="Expected output"
-{
-  "items": [
-    {
-      "id": "0b6c1234-5678-90ab-cdef-1234567890ab",
-      "name": "flasharray-prod-01",
-      "version": "6.4.2",
-      "revision": "202401.1",
-      "status": "healthy",
-      "capacity": 107374182400,
-      "space": {
-        "total_physical": 53687091200,
-        "total_provisioned": 32212254720
-      }
-    }
-  ],
-  "continuation_token": null
-}
-# Session login successful
-# Set-Cookie: session=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
-{
-  "items": [
-    {
-      "id": "vol-8f2a9c1d",
-      "name": "prod-db-vol-01",
-      "size": 1099511627776,
-      "provisioned": 1099511627776,
-      "serial": "ABC123DEF456"
-    },
-    {
-      "id": "vol-7e1b8d2c",
-      "name": "prod-db-vol-02",
-      "size": 2199023255552,
-      "provisioned": 2199023255552,
-      "serial": "ABC123DEF457"
-    }
-  ],
-  "continuation_token": null
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"error_code":"401000","message":"Invalid API token"}` | Verify the API token is correct and has not expired; regenerate it in the Pure1 management interface if needed. |
-    | `curl: (6) Could not resolve host` | Confirm the array IP address is correct and reachable from your network; check DNS resolution or use the FQDN instead. |
-**Token security guidelines:**
-
-- Store all API tokens in a secrets manager (HashiCorp Vault, AWS Secrets Manager, CyberArk) — never in plaintext config files or environment variables in CI systems
-- Create one token per integration/tool — do not share tokens between multiple automation systems
-- Rotate tokens at least annually; rotate immediately if a system is decommissioned or a credentials leak is suspected
-- Assign the minimum necessary role — use `readonly` for monitoring, `storage_admin` for provisioning, and `array_admin` only if account management is required
-- Audit active API tokens quarterly: `pureadmin list --api-token`
-
----
-
-## Session and Password Policies
-
-Global login policies apply to all local and directory-service accounts.
-
-```bash
-# Show global admin settings
-pureadmin global list
-
-# Show lockout policy
-pureadmin global list --lockout
-
-# Set maximum failed login attempts before lockout
-pureadmin global setattr --max-login-attempts 5
-
-# Set lockout duration (e.g., 30 minutes)
-pureadmin global setattr --lockout-duration 30m
-
-# Set minimum password length for local accounts
-pureadmin global setattr --min-password-length 16
-
-# Set CLI/GUI session idle timeout (minutes)
-purearray setattr --idle-timeout 15
-```
-
-
-```text title="Expected output"
-Global Admin Settings:
-  max_login_attempts: 3
-  lockout_duration: 15m
-  min_password_length: 12
-  session_idle_timeout: 20
-  password_expiration_days: 90
-
-Lockout Policy:
-  enabled: true
-  max_attempts: 3
-  lockout_duration: 15m
-  attempt_reset_interval: 1h
-
-(no output — command completes silently)
-(no output — command completes silently)
-(no output — command completes silently)
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Invalid command 'purearray setattr'. Did you mean 'pureadmin global setattr'?` | Replace `purearray setattr` with `pureadmin global setattr --idle-timeout 15` to use the correct command syntax. |
-    | `Error: lockout-duration must be in format: <number>[s|m|h|d]. Got: 30m` | Ensure the duration format is valid; use lowercase units like `30m` for 30 minutes or `1h` for 1 hour. |
-    | `Error: max-login-attempts must be between 1 and 10. Got: 5` | Verify the value is within the supported range; common values are 3–5 attempts before lockout. |
-**Recommended policy settings:**
-
-| Setting | Recommended Value | Rationale |
-|---|---|---|
-| Max login attempts | 5 | Prevents brute-force without locking out accidental mistypers |
-| Lockout duration | 30 minutes | Sufficient deterrent; short enough to avoid support burden |
-| Minimum password length | 16 characters | Aligns with NIST SP 800-63B guidance |
-| Session idle timeout | 15 minutes | Limits exposure from unattended sessions |
-
----
-
-## Audit Logging
-
-Purity logs all authentication events and administrative actions. Logs are stored locally and should be forwarded to an external syslog/SIEM immediately — locally stored logs can potentially be altered by a compromised `array_admin` account.
-
-**What is logged:**
-
-- All successful and failed login attempts (CLI, GUI, REST API)
-- All configuration changes with the account name, timestamp, and command
-- All data operations: volume create/delete/connect, snapshot create/delete, replication changes
-- API token creation and deletion events
-- SafeMode-related operations
-
-```bash
-# View the audit log on the array
-pureaudit list
-
-# Filter by user
-pureaudit list --filter 'user = "jsmith"'
-
-# Filter by command
-pureaudit list --filter 'command="purevol"'
-
-# Filter for volume deletion events
-pureaudit list --filter 'command="purevol" and subcommand="destroy"'
-
-# Show last 20 entries
-pureaudit list --limit 20 --sort time-
-
-# Configure syslog forwarding (UDP — not recommended for production)
-puresyslog create --uri udp://<syslog_ip>:514 siem-syslog
-
-# Configure syslog forwarding with TLS (recommended)
-puresyslog create --uri tls://<syslog_ip>:6514 siem-syslog-tls
-
-# List syslog destinations
-puresyslog list
-```
-
-
-```text title="Expected output"
-ID                                   USER     COMMAND  SUBCOMMAND  TIMESTAMP                 DETAILS
-550e8400-e29b-41d4-a716-446655440000 admin    system   login       2024-01-15T09:23:47Z      SSH login from 192.168.1.50
-550e8400-e29b-41d4-a716-446655440001 jsmith   purevol  create      2024-01-15T10:15:22Z      Volume 'prod-db-01' created
-550e8400-e29b-41d4-a716-446655440002 jsmith   purevol  modify      2024-01-15T10:18:45Z      Volume size increased to 500GB
-550e8400-e29b-41d4-a716-446655440003 jsmith   purevol  destroy     2024-01-15T11:02:33Z      Volume 'test-vol-backup' deleted
-550e8400-e29b-41d4-a716-446655440004 mchen    purehost add         2024-01-15T11:45:12Z      Host 'web-server-03' added
-
-ID                                   USER     COMMAND  SUBCOMMAND  TIMESTAMP                 DETAILS
-550e8400-e29b-41d4-a716-446655440001 jsmith   purevol  create      2024-01-15T10:15:22Z      Volume 'prod-db-01' created
-550e8400-e29b-41d4-a716-446655440002 jsmith   purevol  modify      2024-01-15T10:18:45Z      Volume size increased to 500GB
-550e8400-e29b-41d4-a716-446655440003 jsmith   purevol  destroy     2024-01-15T11:02:33Z      Volume 'test-vol-backup' deleted
-
-ID                                   USER     COMMAND  SUBCOMMAND  TIMESTAMP                 DETAILS
-550e8400-e29b-41d4-a716-446655440001 jsmith   purevol  create      2024-01-15T10:15:22Z      Volume 'prod-db-01' created
-550e8400-e29b-41d4-a716-446655440002 jsmith   purevol  modify      2024-01-15T10:18:45Z      Volume size increased to 500GB
-550e8400-e29b-41d4-a716-446655440003 jsmith   purevol  destroy     2024-01-15T11:02:33Z      Volume 'test-vol-backup' deleted
-
-ID                                   USER     COMMAND  SUBCOMMAND  TIMESTAMP                 DETAILS
-550e8400-e29b-41d4-a716-446655440003 jsmith   purevol  destroy     2024-01-15T11:02:33Z      Volume 'test-vol-backup' deleted
-
-ID                                   USER     COMMAND  SUBCOMMAND  TIMESTAMP                 DETAILS
-550e8400-e29b-41d4-a716-446655440004 mchen    purehost add         2024-01-15T11:45:12Z
-```
-**SIEM integration note:** When forwarding to a SIEM, use TLS syslog (`tls://`) to protect log integrity in transit. Configure the SIEM to alert on repeated failed login attempts, API token creation by non-standard accounts, and SafeMode-related audit events.
----
-
-## Related Reference
-
-- [Standard LDAP Integration](../../../../../security/ldap-integration/index.md) — field reference, service account standards, TLS requirements, and connectivity testing
-- [Standard SAML Configuration](../../../../../security/saml-configuration/index.md) — SP/IdP setup, Azure AD and Okta steps, attribute mapping, and security requirements
+- A directory user logs in with the expected role, and the REST session returns data
 
 ---
 

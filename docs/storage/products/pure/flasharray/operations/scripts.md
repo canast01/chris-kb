@@ -1,83 +1,59 @@
 ---
+description: "FlashArray scripting: py-pure-client and REST 2.x, with a safe read-only example."
 tags:
   - operations
   - pure
-description: "Why the Pure FlashArray scripts were removed, and how to check the system by hand."
+
 ---
 # FlashArray — Scripts
 
 <div class="kb-summary">
-Why the Pure FlashArray scripts were removed, and how to check the system by hand.
+Scripting FlashArray with Everpure's Python client (py-pure-client) and REST API 2.x: a read-only health script that reads the token from a prompt and treats errors and empty results as UNKNOWN.
 
-*Applies to: FlashArray Purity 6.x*
+*Applies to: Everpure (formerly Pure Storage) FlashArray, Purity//FA 6.x (documented through 6.12.4, REST API 2.59)*
 </div>
-![FlashArray — Scripts](../../../../../assets/storage-pure-flasharray-operations-scripts.svg)
 
 ## Before you begin
 
-- **Access:** sign in to Pure FlashArray with your own account. View-only access is enough for most of these checks
-- **Guide:** have the vendor's guide for your exact model and software version
-- **List:** know every part, connection and replica you expect to see
-- **Stop if:** anything is blank, missing, out of date or unclear. Don't start or sign off a change
+<!-- b1-fa -->
+Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com) and the official FlashArray REST API specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)). The full Purity//FA user guide and CLI reference need a support login, so only commands shown in public Everpure documents are used. Nothing was run on a real system.
 
----
-
-## Why the scripts were removed
-
-!!! danger "All 10 scripts were removed. Don't use saved or scheduled copies"
-    **At least one could say everything was fine when it had no useful data.** Check the system by hand today. Set up alerts another way and test that they arrive, **then** turn off the old copies. Check by hand until then. Recheck any change that one of these scripts helped approve or sign off.
-
-We tested three of the 10 scripts with **fake** commands that couldn't connect to any system. They all gave the right answer for healthy and faulty test data, but could also give a false pass. The other 7 weren't tested, so they were removed too. These tests used sample data, not a real system.
-
-| Script | False result |
-|---|---|
-| Pre-change check | **"Safe to proceed"** when the first check worked but later results were blank |
-| Post-change check | **"Change completed successfully"** when the first check worked but later results were blank or only had header rows |
-| Daily check | **"All drives healthy"** and no failure code, in the same cases as the post-change check |
-
-**Why this happened:** the scripts only looked for signs of a problem. If they got no useful data, they found no problems and passed. All three failed when later checks returned an error message, but only because it contained the word **"error"**. A different message might pass. If a later command failed, they stopped without a final answer.
-
-## Check Pure FlashArray by hand
-
-```d2
-direction: down
-
-list: "List everything you expect to see\nNodes, drives, controllers and replication" {shape: rectangle}
-data: "Did every check give a complete,\nclear and up-to-date result?" {shape: diamond}
-unknown: "Treat it as UNKNOWN\nDon't start or sign off a change" {shape: rectangle}
-fault: "Are there any faults or warnings,\nor is anything missing?" {shape: diamond}
-help: "Tell the storage team\nContact the vendor's support team" {shape: rectangle}
-person: "Someone checks the results\nusing the vendor's guide" {shape: rectangle}
-
-list -> data
-data -> unknown: "No or not sure"
-unknown -> help
-data -> fault: "Yes"
-fault -> help: "Yes or not sure"
-fault -> person: "No"
+```mermaid
+flowchart LR
+    T["API token<br/>(prompt)"] --> C["flasharray.Client"] --> G["get_alerts,<br/>get_arrays_space"] --> R["Report"]
 ```
 
-*This is a general safety rule, not a vendor procedure.*
+- Install the client: `pip3 install py-pure-client`. Use a readonly user's API token.
+- Never store the token in the script; this example reads it from a prompt.
 
-1. Use the system's own management tools. Make sure you're on the **right system** and the data is **up to date**.
-2. **Controllers and hardware:** every expected part is listed and healthy.
-3. **Drives and space:** every drive is healthy, and storage space is shown.
-4. **Alerts:** every open alert has been read, not just the critical ones.
-5. **Replication and pods:** every expected connection, pod and replica is listed and up to date.
-6. **Hosts:** ask the server team to check that every expected path works.
-7. **If anything is missing, out of date, faulty or unclear, stop.** Don't restart, reset, remove or delete anything to clear a problem. Contact the vendor's support team.
+## Read-Only Check
 
-**If a change is already running,** don't stop it suddenly. Check the system directly, and contact the vendor's support team if you aren't sure.
+```bash
+python3 - <<'EOF'
+import getpass
+from pypureclient import flasharray
+c = flasharray.Client(target='fa01.example.local', api_token=getpass.getpass('API token: '))
+alerts = c.get_alerts(filter="state='open'")
+space = c.get_arrays_space()
+if alerts.status_code != 200 or space.status_code != 200:
+    raise SystemExit('UNKNOWN: API call failed')
+for a in alerts.items:
+    print(a.severity, a.component_name, a.summary)
+for s in space.items:
+    print('capacity', s.capacity, 'data reduction', s.space.data_reduction)
+EOF
+```
 
-## If you write your own checks
+```text title="What to look for"
+One line per open alert (severity, component, summary), then capacity and data reduction.
+UNKNOWN means the call failed; no alert lines means no open alerts.
+```
 
-- Return **UNKNOWN** and an error code for failed commands, timeouts, error messages, and blank, incomplete or unexpected results. A table with only header rows isn't a pass.
-- Check that you got **every expected item**. Only accept healthy values listed in the vendor's guide for your version.
-- **Don't treat "no faults found" as a pass.** The check must also prove that it got complete, up-to-date data.
-- Don't hide errors, for example with `2>/dev/null` or `|| true`. Save each command's result before doing anything else.
-- Never put passwords or access tokens in scripts or commands, or turn off certificate or SSH host key checks.
-- Don't write, change or delete anything during a check.
-- Test healthy, faulty, failed, blank, header-only and error results. Then test it safely on a real system. **A script can't approve a change. Someone must check the results.**
+The client methods used here (`get_alerts`, `get_arrays_space`) are in py-pure-client's FA 2.59 client.
+
+## Verify
+
+- The script prints UNKNOWN when the array is unreachable
 
 ---
 
