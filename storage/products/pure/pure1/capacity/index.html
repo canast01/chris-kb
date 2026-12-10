@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Capacity reference covering Capacity via Pure1 API, Capacity Alerts, Capacity Planning, Snapshot Space Management, Common Capacity Issues.">
+        <meta name="description" content="Pure1 capacity monitoring and forecasting.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Pure1 — Capacity", "url": "https://chrisanastasiadis.com/storage/products/pure/pure1/capacity/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Capacity reference covering Capacity via Pure1 API, Capacity Alerts, Capacity Planning, Snapshot Space Management, Common Capacity Issues.", "dateModified": "2026-11-30", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Pure1 — Capacity", "url": "https://chrisanastasiadis.com/storage/products/pure/pure1/capacity/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Pure1 capacity monitoring and forecasting.", "dateModified": "2026-12-10", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Pure1 — Capacity - Chris KB" />
-<meta property="og:description" content="Capacity reference covering Capacity via Pure1 API, Capacity Alerts, Capacity Planning, Snapshot Space Management, Common Capacity Issues." />
+<meta property="og:description" content="Pure1 capacity monitoring and forecasting." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/pure/pure1/capacity/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/pure/pure1/capacity/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Pure1 — Capacity - Chris KB" />
-<meta property="twitter:description" content="Capacity reference covering Capacity via Pure1 API, Capacity Alerts, Capacity Planning, Snapshot Space Management, Common Capacity Issues." />
+<meta property="twitter:description" content="Pure1 capacity monitoring and forecasting." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/pure/pure1/capacity/index.png" />
 </head>
   
@@ -8714,97 +8714,57 @@
 
 <h1 id="pure1-capacity">Pure1 — Capacity<a class="headerlink" href="#pure1-capacity" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Capacity reference covering Capacity via Pure1 API, Capacity Alerts, Capacity Planning, Snapshot Space Management, Common Capacity Issues.
+Pure1 capacity: the Capacity page and Planning page show usage, trends and forecasts; through the API, capacity comes from metrics and metrics history (times in milliseconds), not from the arrays endpoint.
 
-*Applies to: Pure1*
+*Applies to: Everpure (formerly Pure Storage) Pure1 Manage, SaaS (public REST API 1.x, documented through 1.7)*
 </div>
 
-<p><img alt="Pure1 — Capacity diagram: Threshold boundary" src="kroki-generated-0d1542b9-958c-3ec8-9ab9-94146158df07.svg" /></p>
-<h2 id="capacity-alerts">Capacity Alerts<a class="headerlink" href="#capacity-alerts" title="Permanent link">&para;</a></h2>
-<p>Pure1 raises automatic capacity alerts at these thresholds:</p>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<!-- b1-p1 -->
+<p>Facts come from Everpure's (formerly Pure Storage) public documentation at <a href="https://support.everpuredata.com">support.everpuredata.com</a>, the Everpure Certified Pure1 Professional exam objectives, the official Pure1 REST API 1.7 specification (<a href="https://github.com/PureStorage-OpenConnect/swagger">PureStorage-OpenConnect/swagger</a>) and Everpure's Python client (<a href="https://github.com/PureStorage-OpenConnect/py-pure-client">py-pure-client</a>). Pure1 Manage screens change often; check the in-product help for your view. Nothing was run on a real system.</p>
+<p><img alt="Before you begin diagram: Metrics, Metrics history, Planning, forecast" src="kroki-generated-2d7ce79f-49b9-34a9-abf0-ba59048a1beb.svg" /></p>
+<ul>
+<li>Earlier versions of this page used a <code>fields=</code> parameter and array capacity fields that don't exist
+  in the Pure1 API.</li>
+</ul>
+<h2 id="capacity-in-the-api">Capacity in the API<a class="headerlink" href="#capacity-in-the-api" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Alert</th>
-<th>Default threshold</th>
-<th>Severity</th>
+<th>Need</th>
+<th>Call</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Array space warning</td>
-<td>70% usable used</td>
-<td>Warning</td>
+<td>Which metrics exist</td>
+<td><code>get_metrics()</code> (<code>GET /api/1.7/metrics</code>)</td>
 </tr>
 <tr>
-<td>Array space critical</td>
-<td>80% usable used</td>
-<td>Error</td>
-</tr>
-<tr>
-<td>Volume nearly full</td>
-<td>90% of volume size</td>
-<td>Warning</td>
-</tr>
-<tr>
-<td>Snapshot excessive</td>
-<td>&gt; 50% of usable used by snapshots</td>
-<td>Warning</td>
+<td>Values over time</td>
+<td><code>get_metrics_history(...)</code> with <code>aggregation</code> (<code>avg</code> or <code>max</code>), <code>start_time</code>, <code>end_time</code>, <code>resolution</code> in milliseconds</td>
 </tr>
 </tbody>
 </table>
-<p>Thresholds can be adjusted under <strong>Pure1 → Settings → Alert Policies</strong>.</p>
-<h2 id="capacity-planning">Capacity Planning<a class="headerlink" href="#capacity-planning" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Pure1 UI: Arrays → Capacity → Forecast</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># Shows projected days to full at current growth rate</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Recommended actions when forecast &lt; 90 days:</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># 1. Review and delete aged snapshots</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># 2. Identify top space consumers (purevol list --space)</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># 3. Check volumes without thin provisioning savings (large unique)</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># 4. Open Evergreen sizing request if expansion needed</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">read</span><span class="w"> </span>-rs<span class="w"> </span>PURE1_PRIVATE_KEY_PASSWORD
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">export</span><span class="w"> </span>PURE1_PRIVATE_KEY_PASSWORD<span class="w"> </span><span class="nv">PURE1_APP_ID</span><span class="o">=</span>YOUR_APPLICATION_ID<span class="w"> </span><span class="nv">PURE1_PRIVATE_KEY_FILE</span><span class="o">=</span>pure1-private.pem
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>python3<span class="w"> </span>-<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="s">from pypureclient import pure1</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="s">c = pure1.Client()  # reads PURE1_APP_ID, PURE1_PRIVATE_KEY_FILE, PURE1_PRIVATE_KEY_PASSWORD</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="s">r = c.get_metrics()</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="s">if r.status_code != 200:</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="s">    raise SystemExit('UNKNOWN: API call failed')</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="s">for m in r.items:</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="s">    if 'arrays' in (m.resource_types or []):</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="s">        print(m.name, m.unit)</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="s">EOF</span>
 </code></pre></div>
-<h2 id="snapshot-space-management">Snapshot Space Management<a class="headerlink" href="#snapshot-space-management" title="Permanent link">&para;</a></h2>
-<p>Stale snapshots are the most common cause of unexpected capacity growth:</p>
-<div class="admonition danger">
-<p class="admonition-title">Permanent deletion command removed</p>
-<p><strong>Eradicated Pure data can't be recovered from the array.</strong> Don't do this to prepare for
-an upgrade or free space. Check the exact item, its owner, legal holds, replicas and
-SafeMode. Make sure there's a tested backup, and get approval. If you need space, contact
-Pure Support before you delete anything.</p>
-</div>
-<h2 id="common-capacity-issues">Common Capacity Issues<a class="headerlink" href="#common-capacity-issues" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Symptom</th>
-<th>Cause</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Used growing faster than expected</td>
-<td>Snapshot accumulation</td>
-<td>Review snapshot policies; delete stale snapshots</td>
-</tr>
-<tr>
-<td>Data reduction ratio dropped</td>
-<td>New data type (already-compressed data like video)</td>
-<td>Normal — not actionable; pure capacity has grown</td>
-</tr>
-<tr>
-<td>Volume space used ≠ array space used</td>
-<td>Thin provisioning — volumes report provisioned, array reports actual</td>
-<td>Expected behaviour</td>
-</tr>
-<tr>
-<td>Forecast shows &lt; 30 days to full</td>
-<td>Rapid data growth or snapshot accumulation</td>
-<td>Escalate to storage team; open Evergreen expansion request</td>
-</tr>
-</tbody>
-</table>
+<div class="highlight"><span class="filename">What to look for</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>The names of array metrics you can ask for with get_metrics_history.
+</code></pre></div>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Capacity trend and forecast are reviewed each month</li>
+</ul>
 
 
 
@@ -8827,7 +8787,7 @@ Pure Support before you delete anything.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 10:28:18 UTC"><span class="timeago" datetime="2026-11-30T10:28:18+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 10:28:18 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 10, 2026 06:45:36 UTC"><span class="timeago" datetime="2026-12-10T06:45:36+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 10, 2026 06:45:36 UTC">2026-12-10</span>
   </span>
 
     

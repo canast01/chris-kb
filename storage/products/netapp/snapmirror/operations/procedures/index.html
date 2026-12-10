@@ -8718,7 +8718,22 @@ supported interval is <strong>5 minutes</strong> for FlexVol and <strong>30 minu
 <hr />
 <h2 id="failover-procedure">Failover Procedure<a class="headerlink" href="#failover-procedure" title="Permanent link">&para;</a></h2>
 <h3 id="planned-failover-the-source-still-works">Planned failover (the source still works)<a class="headerlink" href="#planned-failover-the-source-still-works" title="Permanent link">&para;</a></h3>
-<p><img alt="Planned failover (the source still works) diagram: Stop apps and source writes, Update the relationship, Confirm the update succeeded" src="kroki-generated-5ba43a6f-9ec6-3a48-885d-104446a73998.svg" /></p>
+<details open=""><summary>Could not retrieve image data, got: <none> [520]</summary><p></p><pre><code linenums="1">direction: down
+
+stop_apps_and_source_writes: "Stop apps and source writes" {shape: rectangle}
+update_the_relationship: "Update the relationship" {shape: rectangle}
+confirm_the_update_succeeded: "Confirm the update succeeded" {shape: rectangle}
+quiesce_and_wait_for_quiesced: "Quiesce and wait for Quiesced" {shape: rectangle}
+break_the_mirror: "Break the mirror" {shape: rectangle}
+open_client_access_on_the_dr_copy: "Open client access on the DR copy" {shape: rectangle}
+
+stop_apps_and_source_writes -> update_the_relationship
+update_the_relationship -> confirm_the_update_succeeded
+confirm_the_update_succeeded -> quiesce_and_wait_for_quiesced
+quiesce_and_wait_for_quiesced -> break_the_mirror
+break_the_mirror -> open_client_access_on_the_dr_copy
+</code></pre></details>
+
 <ol>
 <li>Stop the applications and block client writes to the source. Keep them stopped.</li>
 <li>Update the relationship, then <strong>wait until it finishes</strong>. Check that it succeeded and
@@ -8727,7 +8742,22 @@ supported interval is <strong>5 minutes</strong> for FlexVol and <strong>30 minu
 <li>Give clients access to the destination, then start the applications there.</li>
 </ol>
 <h3 id="unplanned-failover-the-source-is-down">Unplanned failover (the source is down)<a class="headerlink" href="#unplanned-failover-the-source-is-down" title="Permanent link">&para;</a></h3>
-<p><img alt="Unplanned failover (the source is down) diagram: Block writes to the old source, Save state, snapshots and lag, Quiesce the relationship" src="kroki-generated-550feaff-a6fa-3c66-bb36-d30c5c284e5d.svg" /></p>
+<details open=""><summary>Could not retrieve image data, got: <none> [520]</summary><p></p><pre><code linenums="1">direction: down
+
+block_writes_to_the_old_source: "Block writes to the old source" {shape: rectangle}
+save_state_snapshots_and_lag: "Save state, snapshots and lag" {shape: rectangle}
+quiesce_the_relationship: "Quiesce the relationship" {shape: rectangle}
+abort_only_if_a_transfer_is_stuck: "Abort only if a transfer is stuck" {shape: rectangle}
+wait_for_quiesced_then_break: "Wait for Quiesced, then break" {shape: rectangle}
+open_client_access_on_the_dr_copy: "Open client access on the DR copy" {shape: rectangle}
+
+block_writes_to_the_old_source -> save_state_snapshots_and_lag
+save_state_snapshots_and_lag -> quiesce_the_relationship
+quiesce_the_relationship -> abort_only_if_a_transfer_is_stuck
+abort_only_if_a_transfer_is_stuck -> wait_for_quiesced_then_break
+wait_for_quiesced_then_break -> open_client_access_on_the_dr_copy
+</code></pre></details>
+
 <ol>
 <li>Make sure nothing can write to the old source, even if it comes back.</li>
 <li>Save the state, snapshot names and lag <strong>before</strong> you break the relationship. Changes
@@ -8759,7 +8789,18 @@ supported interval is <strong>5 minutes</strong> for FlexVol and <strong>30 minu
 <hr />
 <h2 id="resync-procedure">Resync Procedure<a class="headerlink" href="#resync-procedure" title="Permanent link">&para;</a></h2>
 <h3 id="protect-the-original-source-again-after-a-failover">Protect the original source again after a failover<a class="headerlink" href="#protect-the-original-source-again-after-a-failover" title="Permanent link">&para;</a></h3>
-<p><img alt="Protect the original source again after a failover diagram: Confirm DR has the correct data, Save any changes from the old source" src="kroki-generated-ed58357b-6a61-3816-bef6-0f062eb4b272.svg" /></p>
+<details open=""><summary>Could not retrieve image data, got: <none> [520]</summary><p></p><pre><code linenums="1">direction: down
+
+confirm_dr_has_the_correct_data: "Confirm DR has the correct data" {shape: rectangle}
+save_any_changes_from_the_old_source: "Save any changes from the old source" {shape: rectangle}
+resync_from_dr_to_the_old_source: "Resync from DR to the old source" {shape: rectangle}
+check_the_state_health_and_lag: "Check the state, health and lag" {shape: rectangle}
+
+confirm_dr_has_the_correct_data -> save_any_changes_from_the_old_source
+save_any_changes_from_the_old_source -> resync_from_dr_to_the_old_source
+resync_from_dr_to_the_old_source -> check_the_state_health_and_lag
+</code></pre></details>
+
 <p>Use this when <code>svm2:vol1_dr</code> is serving clients and <code>svm1:vol1</code> has been repaired.
 <strong>This replaces newer data on <code>svm1:vol1</code>.</strong> Save any changes you need from it first.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># On the ORIGINAL SOURCE cluster: copy from svm2 back to svm1</span>
@@ -8769,7 +8810,26 @@ supported interval is <strong>5 minutes</strong> for FlexVol and <strong>30 minu
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap/data-protection/reactivate-original-source-volume-task.html
 </code></pre></div>
 <h3 id="failback">Failback<a class="headerlink" href="#failback" title="Permanent link">&para;</a></h3>
-<p><img alt="Failback diagram: Stop all client access to DR, Run the final update, Confirm the update succeeded, Quiesce and wait for Quiesced" src="kroki-generated-040c2852-1177-364a-8966-4363e5ab4e41.svg" /></p>
+<details open=""><summary>Could not retrieve image data, got: <none> [520]</summary><p></p><pre><code linenums="1">direction: down
+
+stop_all_client_access_to_dr: "Stop all client access to DR" {shape: rectangle}
+run_the_final_update: "Run the final update" {shape: rectangle}
+confirm_the_update_succeeded: "Confirm the update succeeded" {shape: rectangle}
+quiesce_and_wait_for_quiesced: "Quiesce and wait for Quiesced" {shape: rectangle}
+break_and_delete_the_reversed_copy: "Break and delete the reversed copy" {shape: rectangle}
+release_the_reversed_copy: "Release the reversed copy" {shape: rectangle}
+check_the_data_on_the_source: "Check the data on the source" {shape: rectangle}
+resync_to_dr_then_open_source_access: "Resync to DR, then open source access" {shape: rectangle}
+
+stop_all_client_access_to_dr -> run_the_final_update
+run_the_final_update -> confirm_the_update_succeeded
+confirm_the_update_succeeded -> quiesce_and_wait_for_quiesced
+quiesce_and_wait_for_quiesced -> break_and_delete_the_reversed_copy
+break_and_delete_the_reversed_copy -> release_the_reversed_copy
+release_the_reversed_copy -> check_the_data_on_the_source
+check_the_data_on_the_source -> resync_to_dr_then_open_source_access
+</code></pre></details>
+
 <p>Start only when the reversed relationship is healthy and its first resync has finished.</p>
 <ol>
 <li><strong>Stop the applications and all client access to <code>svm2:vol1_dr</code>.</strong> Keep them stopped

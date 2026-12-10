@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Firewall port reference for Pure1 (Pure Storage cloud management and analytics SaaS). Pure1 requires only outbound HTTPS from each managed array to...">
+        <meta name="description" content="Pure1 network requirements: phone home and API access.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Pure1 — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/storage/products/pure/pure1/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall port reference for Pure1 (Pure Storage cloud management and analytics SaaS). Pure1 requires only outbound HTTPS from each managed array to...", "dateModified": "2026-12-02", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Pure1 — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/storage/products/pure/pure1/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Pure1 network requirements: phone home and API access.", "dateModified": "2026-12-10", "datePublished": "2026-06-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Pure1 — Ports and Network Requirements - Chris KB" />
-<meta property="og:description" content="Firewall port reference for Pure1 (Pure Storage cloud management and analytics SaaS). Pure1 requires only outbound HTTPS from each managed array to..." />
+<meta property="og:description" content="Pure1 network requirements: phone home and API access." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/pure/pure1/architecture/ports.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/pure/pure1/architecture/ports/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Pure1 — Ports and Network Requirements - Chris KB" />
-<meta property="twitter:description" content="Firewall port reference for Pure1 (Pure Storage cloud management and analytics SaaS). Pure1 requires only outbound HTTPS from each managed array to..." />
+<meta property="twitter:description" content="Pure1 network requirements: phone home and API access." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/pure/pure1/architecture/ports.png" />
 </head>
   
@@ -2561,10 +2561,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#how-it-works" class="md-nav__link">
+  <a href="#overview" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How It Works
+        Overview
       
     </span>
   </a>
@@ -2572,32 +2572,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#outbound-arrays-to-pure1-cloud-required" class="md-nav__link">
+  <a href="#requirements" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Outbound — Arrays to Pure1 Cloud (Required)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#admin-access-saas" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Admin Access (SaaS)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#firewall-zone-summary" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Firewall Zone Summary
+        Requirements
       
     </span>
   </a>
@@ -8979,135 +8957,45 @@
 
 <h1 id="pure1-ports-and-network-requirements">Pure1 — Ports and Network Requirements<a class="headerlink" href="#pure1-ports-and-network-requirements" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Firewall port reference for Pure1 (Pure Storage cloud management and analytics SaaS). Pure1 requires only outbound HTTPS from each managed array to pure1.purestorage.com. No inbound connection from Pure to on-premises infrastructure is required.
+Pure1 needs outbound HTTPS from arrays (phone home) and from API clients to api.pure1.purestorage.com; the VM Analytics collector also needs access to vCenter and to Pure1. Get the full endpoint list from Everpure.
 
-*Applies to: Pure1 (cloud portal — no on-premises install)*
+*Applies to: Everpure (formerly Pure Storage) Pure1 Manage, SaaS (public REST API 1.x, documented through 1.7)*
 </div>
-<p><img alt="Pure1 — Ports and Network Requirements" src="../../../../../../assets/storage-pure-pure1-architecture-ports.svg" /></p>
-<h2 id="how-it-works">How It Works<a class="headerlink" href="#how-it-works" title="Permanent link">&para;</a></h2>
-<p>Pure1 is a fully SaaS-based cloud management platform. Each FlashArray and FlashBlade array ships with a built-in phone-home agent that establishes an <strong>outbound-only</strong> TLS connection to Pure's cloud. Administrators access Pure1 via browser at <code>pure1.purestorage.com</code> — no on-premises software is needed.</p>
-<h2 id="outbound-arrays-to-pure1-cloud-required">Outbound — Arrays to Pure1 Cloud (Required)<a class="headerlink" href="#outbound-arrays-to-pure1-cloud-required" title="Permanent link">&para;</a></h2>
+
+<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
+<!-- b1-p1 -->
+<p>Facts come from Everpure's (formerly Pure Storage) public documentation at <a href="https://support.everpuredata.com">support.everpuredata.com</a>, the Everpure Certified Pure1 Professional exam objectives, the official Pure1 REST API 1.7 specification (<a href="https://github.com/PureStorage-OpenConnect/swagger">PureStorage-OpenConnect/swagger</a>) and Everpure's Python client (<a href="https://github.com/PureStorage-OpenConnect/py-pure-client">py-pure-client</a>). Pure1 Manage screens change often; check the in-product help for your view. Nothing was run on a real system.</p>
+<p><img alt="Overview diagram: Arrays, Pure1, Scripts, api.pure1.purestorage.com" src="kroki-generated-82f53748-ff21-3ca6-a4ff-ff17a9e20791.svg" /></p>
+<h2 id="requirements">Requirements<a class="headerlink" href="#requirements" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Destination</th>
-<th>Purpose</th>
+<th>Flow</th>
+<th>Requirement</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>443</td>
-<td>TCP</td>
-<td>FlashArray management IP</td>
-<td>pure1.purestorage.com</td>
-<td>Telemetry, health data, proactive support, capacity forecasting</td>
+<td>Phone home</td>
+<td>Outbound HTTPS from each array to Everpure (direct or through a proxy)</td>
 </tr>
 <tr>
-<td>443</td>
-<td>TCP</td>
-<td>FlashBlade management IP</td>
-<td>pure1.purestorage.com</td>
-<td>Same as FlashArray</td>
+<td>REST API</td>
+<td>HTTPS to <code>api.pure1.purestorage.com</code></td>
+</tr>
+<tr>
+<td>VM Analytics</td>
+<td>Collector reaches vCenter Servers and Pure1</td>
 </tr>
 </tbody>
 </table>
-<h2 id="admin-access-saas">Admin Access (SaaS)<a class="headerlink" href="#admin-access-saas" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>pure1.purestorage.com</td>
-<td>Admin browser — Pure1 dashboard, AI-driven analytics, support cases</td>
-</tr>
-</tbody>
-</table>
-<h2 id="firewall-zone-summary">Firewall Zone Summary<a class="headerlink" href="#firewall-zone-summary" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>From</th>
-<th>To</th>
-<th>Ports</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>FlashArray mgmt IP</td>
-<td>pure1.purestorage.com</td>
-<td>443</td>
-<td>Outbound only — no inbound from Pure cloud</td>
-</tr>
-<tr>
-<td>FlashBlade mgmt IP</td>
-<td>pure1.purestorage.com</td>
-<td>443</td>
-<td>Outbound only</td>
-</tr>
-<tr>
-<td>Admin browsers</td>
-<td>pure1.purestorage.com</td>
-<td>443</td>
-<td>SaaS portal</td>
-</tr>
-</tbody>
-</table>
+<p>Earlier versions of this page listed endpoints we couldn't confirm in a public Everpure document;
+they've been removed. Ask Everpure for the current list for your firewall.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert &lt;ca-file&gt;. Never skip the check with -k</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># From FlashArray or FlashBlade management IP — test Pure1 connectivity</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code}"</span><span class="w"> </span>https://pure1.purestorage.com/
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># From FlashArray CLI — verify phone-home status</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>puremessage<span class="w"> </span><span class="nb">test</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># From FlashBlade CLI — verify Pure1 telemetry</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>purealertalert<span class="w"> </span><span class="nb">test</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># Check outbound 443 from array management network to pure1.purestorage.com</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>nc<span class="w"> </span>-zv<span class="w"> </span>pure1.purestorage.com<span class="w"> </span><span class="m">443</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>200
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Phone home test message sent successfully. Message ID: msg-a1b2c3d4e5f6
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Alert test message sent successfully to Pure1. Timestamp: 2024-01-15T14:32:18Z
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Connection to pure1.purestorage.com 443 port [tcp/https] succeeded!
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-<tr>
-<td><code>Connection refused</code></td>
-<td>Verify outbound HTTPS (port 443) is not blocked by firewall rules between the array management network and pure1.purestorage.com; check security group or ACL policies.</td>
-</tr>
-<tr>
-<td><code>puremessage: command not found</code></td>
-<td>Ensure you are logged into the FlashArray CLI with administrative credentials and the Pure1 phone-home feature is enabled in array settings.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<ul>
+<li>Arrays show recent data, and API calls connect</li>
+</ul>
+<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../how-it-works/">Pure1 — Architecture</a></li>
@@ -9134,7 +9022,7 @@ Firewall port reference for Pure1 (Pure Storage cloud management and analytics S
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 21:53:26 UTC"><span class="timeago" datetime="2026-12-02T21:53:26+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 21:53:26 UTC">2026-12-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 10, 2026 06:45:36 UTC"><span class="timeago" datetime="2026-12-10T06:45:36+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 10, 2026 06:45:36 UTC">2026-12-10</span>
   </span>
 
     

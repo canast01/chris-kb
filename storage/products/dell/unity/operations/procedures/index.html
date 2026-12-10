@@ -9326,7 +9326,12 @@ is degraded.</p>
 </code></pre></div>
 <h2 id="create-a-lun">Create a LUN<a class="headerlink" href="#create-a-lun" title="Permanent link">&para;</a></h2>
 <p>How a LUN reaches a host (from Dell's Unisphere CLI guide):</p>
-<p><img alt="Create a LUN diagram: Pool, LUN, Host access, Host sees the LUN" src="kroki-generated-35137a29-9091-3c5e-8b6b-c5f18d026a10.svg" /></p>
+<details open=""><summary>Could not retrieve image data, got: <none> [520]</summary><p></p><pre><code linenums="1">flowchart LR
+    A["Pool"] -->|"/stor/prov/luns/lun create"| B["LUN"]
+    B -->|"-lunHosts at create, or -addHosts later"| C["Host access"]
+    C -->|"rescan on the host"| D["Host sees the LUN"]
+</code></pre></details>
+
 <p>Example from Dell's guide (shape only; use your own names and values):</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>uemcli &lt;switches&gt; /stor/prov/luns/lun create -name "&lt;lun_name&gt;" -descr "&lt;description&gt;" \
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    -pool &lt;pool_id&gt; -size &lt;size&gt; -thin yes

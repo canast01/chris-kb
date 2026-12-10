@@ -9383,7 +9383,24 @@ output easier to check in a script.</p>
 </table>
 <h2 id="daily-health-check-sequence">Daily Health Check Sequence<a class="headerlink" href="#daily-health-check-sequence" title="Permanent link">&para;</a></h2>
 <p><img alt="Daily Health Check Sequence" src="../../../../../../assets/storage-dell-unity-hc-daily-health-check-sequence.svg" /></p>
-<p><img alt="Daily Health Check Sequence diagram: Did every check load, with no errors?, Is there enough free space in every pool?, Record the results" src="kroki-generated-7164582e-4075-3442-a400-224d4eba69ee.svg" /></p>
+<details open=""><summary>Could not retrieve image data, got: <none> [520]</summary><p></p><pre><code linenums="1">direction: down
+
+start: "In Unisphere, check system health, storage processors,\npools, disks and replication" {shape: rectangle}
+sure: "Did every check load, with no errors?" {shape: diamond}
+space: "Is there enough free space in every pool?" {shape: diamond}
+record: "Record the results" {shape: rectangle}
+keep: "Record the problem\nDon't delete data or snapshots\nDon't change replication" {shape: rectangle}
+help: "Find the cause with the storage team\nContact Dell support if you aren't sure\nIf space is low, say it's urgent" {shape: rectangle}
+again: "After an approved fix, check again" {shape: rectangle}
+
+start -> sure
+sure -> keep: "No or not sure"
+sure -> space: "Yes"
+space -> keep: "No or not sure"
+space -> record: "Yes"
+keep -> help -> again -> start
+</code></pre></details>
+
 <p><em>This is a general safety rule, not a Dell procedure.</em></p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>

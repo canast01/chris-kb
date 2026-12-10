@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Pure1 integration guide: API registration, clients, VM Analytics and OpenTelemetry.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Pure1 — Integration Guide", "url": "https://chrisanastasiadis.com/storage/products/pure/pure1/integration/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-06-28", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Pure1 — Integration Guide", "url": "https://chrisanastasiadis.com/storage/products/pure/pure1/integration/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Pure1 integration guide: API registration, clients, VM Analytics and OpenTelemetry.", "dateModified": "2026-12-10", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Pure1 — Integration Guide - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Pure1 integration guide: API registration, clients, VM Analytics and OpenTelemetry." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/pure/pure1/integration/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/pure/pure1/integration/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Pure1 — Integration Guide - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Pure1 integration guide: API registration, clients, VM Analytics and OpenTelemetry." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/pure/pure1/integration/index.png" />
 </head>
   
@@ -8713,41 +8713,41 @@
 
 
 <h1 id="pure1-integration-guide">Pure1 — Integration Guide<a class="headerlink" href="#pure1-integration-guide" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Verify array connectivity from Purity CLI</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>purearray<span class="w"> </span>list<span class="w"> </span>--connection
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Expected: pure1.purestorage.com connected</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Check array network configuration</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>purearray<span class="w"> </span>list<span class="w"> </span>--network
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># Set proxy if needed</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>purearray<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--proxy<span class="w"> </span>https://&lt;proxy-host&gt;:&lt;port&gt;
-</code></pre></div>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Aria Operations &gt; Admin &gt; Solutions &gt; Pure Storage Management Pack
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>- Pure1 API endpoint: https://api.pure1.purestorage.com
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>- API key / private key: (service account key from Pure1)
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>- Collection interval: 5 minutes
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Example: scheduled Pure1 API pull for Splunk index</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># Runs every 15 minutes via Splunk scripted input or cron</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="kn">import</span><span class="w"> </span><span class="nn">requests</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span><span class="o">,</span><span class="w"> </span><span class="nn">time</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># Auth using Pure1 RSA private key (see scripts/pure1/authentication.py)</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">headers</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"Authorization"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"Bearer </span><span class="si">{</span><span class="n">get_pure1_token</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">}</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">resp</span>    <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"https://api.pure1.purestorage.com/api/1.latest/arrays"</span><span class="p">,</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>                       <span class="n">headers</span><span class="o">=</span><span class="n">headers</span><span class="p">)</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="k">for</span> <span class="n">array</span> <span class="ow">in</span> <span class="n">resp</span><span class="o">.</span><span class="n">json</span><span class="p">()[</span><span class="s2">"items"</span><span class="p">]:</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>    <span class="n">event</span> <span class="o">=</span> <span class="p">{</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>        <span class="s2">"source"</span><span class="p">:</span> <span class="s2">"pure1"</span><span class="p">,</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>        <span class="s2">"name"</span><span class="p">:</span> <span class="n">array</span><span class="p">[</span><span class="s2">"name"</span><span class="p">],</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>        <span class="s2">"os"</span><span class="p">:</span> <span class="n">array</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"os"</span><span class="p">),</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>        <span class="s2">"version"</span><span class="p">:</span> <span class="n">array</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"version"</span><span class="p">),</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>        <span class="s2">"time"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">())</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>    <span class="p">}</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">event</span><span class="p">))</span>  <span class="c1"># Splunk scripted input reads stdout</span>
-</code></pre></div></p>
-<p><img alt="Pure1 — Integration Guide diagram: Component A, Component B, Component C" src="kroki-generated-7c3d3c22-3fbf-3d83-9263-85adc0371f1a.svg" /></p>
+<div class="kb-summary">
+Connecting tools to Pure1: register an application and key pair for the REST API, use Everpure's Python client or Postman collection, add the VM Analytics collector for vCenter, and use OpenTelemetry or Workflow Orchestration for monitoring and automation.
+
+*Applies to: Everpure (formerly Pure Storage) Pure1 Manage, SaaS (public REST API 1.x, documented through 1.7)*
+</div>
+
+<h2 id="steps">Steps<a class="headerlink" href="#steps" title="Permanent link">&para;</a></h2>
+<!-- b1-p1 -->
+<p>Facts come from Everpure's (formerly Pure Storage) public documentation at <a href="https://support.everpuredata.com">support.everpuredata.com</a>, the Everpure Certified Pure1 Professional exam objectives, the official Pure1 REST API 1.7 specification (<a href="https://github.com/PureStorage-OpenConnect/swagger">PureStorage-OpenConnect/swagger</a>) and Everpure's Python client (<a href="https://github.com/PureStorage-OpenConnect/py-pure-client">py-pure-client</a>). Pure1 Manage screens change often; check the in-product help for your view. Nothing was run on a real system.</p>
+<p><img alt="Steps diagram: Key pair, API Registration, Python client, Postman" src="kroki-generated-06d5f9a2-fdd2-35cf-ac41-3861f4ea49bd.svg" /></p>
+<h2 id="steps_1">Steps<a class="headerlink" href="#steps_1" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Create a key pair and register the public key in Pure1 Manage (API Registration) (<a href="../deploy/">Initial Setup</a>).</li>
+<li>Install the client: <code>pip3 install py-pure-client</code>.</li>
+<li>Test with a read call (<a href="../scripts/">Scripts</a>).</li>
+</ol>
+<h2 id="vm-analytics-collector">VM Analytics Collector<a class="headerlink" href="#vm-analytics-collector" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Requirement (<a href="https://support.everpuredata.com/r/release-notes-for-vmware-solutions/pure1-vm-analytics-collector-version-300">Everpure</a>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Runs on the Everpure VMware appliance; phone home enabled</td>
+</tr>
+<tr>
+<td>vCenter address and a read-only account</td>
+</tr>
+<tr>
+<td>VMFS, vVols, vSAN and NFS datastores; VMware Tools in VMs for VM capacity</td>
+</tr>
+</tbody>
+</table>
 
 
 
@@ -8770,7 +8770,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="June 28, 2026 23:38:21 UTC"><span class="timeago" datetime="2026-06-28T23:38:21+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="June 28, 2026 23:38:21 UTC">2026-06-28</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 10, 2026 06:45:36 UTC"><span class="timeago" datetime="2026-12-10T06:45:36+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 10, 2026 06:45:36 UTC">2026-12-10</span>
   </span>
 
     

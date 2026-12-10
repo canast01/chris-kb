@@ -7405,7 +7405,23 @@ Access Control reference covering Emergency Revocation Sequence, Audit Logging, 
 </ul>
 <hr />
 <h2 id="emergency-revocation-sequence">Emergency Revocation Sequence<a class="headerlink" href="#emergency-revocation-sequence" title="Permanent link">&para;</a></h2>
-<p><img alt="Emergency Revocation Sequence diagram" src="kroki-generated-e5191429-4103-36f5-9a4a-c71dc036474c.svg" /></p>
+<details open=""><summary>Request error [url:https://kroki.io/mermaid/svg]: </summary><p></p><pre><code linenums="1">sequenceDiagram
+    participant secTeam as Security Team
+    participant adcs as ADCS Issuing CA
+    participant venafi as Venafi TPP
+    participant siem as SIEM
+
+    secTeam->>adcs: certutil -revoke <serial> 1 (Key Compromise)
+    adcs-->>secTeam: Certificate revoked
+    secTeam->>adcs: certutil -CRL (publish updated CRL)
+    adcs-->>siem: Event 4870 — certificate revoked
+    secTeam->>venafi: POST /vedsdk/certificates/revoke
+    venafi-->>secTeam: Venafi inventory updated
+    secTeam->>secTeam: Notify service owner to replace cert
+    secTeam->>secTeam: Audit which services used revoked cert
+    secTeam->>adcs: Issue replacement cert on clean host
+</code></pre></details>
+
 <hr />
 <h2 id="audit-logging">Audit Logging<a class="headerlink" href="#audit-logging" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Enable ADCS audit logging (on Issuing CA)</span>

@@ -8997,7 +8997,31 @@ Standards reference covering Naming Conventions, Build Baseline, Configuration C
 *Applies to: PowerMax 2500 / 8500*
 </div>
 <p><img alt="PowerMax — Standards" src="../../../../../../assets/storage-dell-powermax-architecture-design-standards.svg" /></p>
-<p><img alt="PowerMax — Standards diagram" src="kroki-generated-f24bcb63-f24e-3526-8ab8-1b672b1e198c.svg" /></p>
+<details open=""><summary>Could not retrieve image data, got: <none> [525]</summary><p></p><pre><code linenums="1">direction: right
+
+hosts: Production Hosts {
+  h1: Open Systems\n(FC / iSCSI / NVMe) {shape: rectangle}
+  h2: Mainframe\n(FICON) {shape: rectangle}
+}
+
+array: PowerMax 2500 / 8500 {
+  fa: FA Directors\n(Masking Views) {shape: rectangle}
+  slo: Service Level Objectives\nDiamond · Platinum · Gold {shape: rectangle}
+  sg: Storage Groups\n(app containers + SLO) {shape: rectangle}
+  srp: SRP — NVMe capacity pool {shape: cylinder}
+  srdf: RDF Directors\nSRDF/S · SRDF/A {shape: rectangle}
+  fa -> slo: SLO enforced
+  slo -> sg
+  sg -> srp: thin allocation
+}
+
+remote: Remote PowerMax\n(DR site) {shape: rectangle}
+
+hosts.h1 -> array.fa: FC / iSCSI
+hosts.h2 -> array.fa: FICON
+array.srdf -> remote: SRDF replication
+</code></pre></details>
+
 <h2 id="naming-conventions">Naming Conventions<a class="headerlink" href="#naming-conventions" title="Permanent link">&para;</a></h2>
 <table>
 <thead>

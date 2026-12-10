@@ -7818,7 +7818,27 @@ CLI Reference reference covering Backup Job Lifecycle, Backup Operations, Restor
 <hr />
 <h2 id="backup-job-lifecycle">Backup Job Lifecycle<a class="headerlink" href="#backup-job-lifecycle" title="Permanent link">&para;</a></h2>
 <p>From schedule trigger to media write, every CommVault backup job moves through a defined sequence of states.</p>
-<p><img alt="Backup Job Lifecycle diagram" src="kroki-generated-b0f4253d-b116-39c8-a9b6-6b291b733efd.svg" /></p>
+<details open=""><summary>Request error [url:https://kroki.io/mermaid/svg]: </summary><p></p><pre><code linenums="1">sequenceDiagram
+    participant Sched as Scheduler (CommServe)
+    participant JM as Job Manager
+    participant Client as Client Agent
+    participant MA as MediaAgent
+    participant DDB as DDB (dedup store)
+    participant Storage as Storage Library
+
+    Sched->>JM: Trigger job per schedule policy
+    JM->>Client: Initiate backup — send job token
+    Client->>Client: Quiesce filesystem / app (VSS)
+    Client->>MA: Stream data (CVD 8400 or tunnel 8403)
+    MA->>DDB: Deduplicate data blocks
+    DDB-->>MA: Unique blocks only
+    MA->>Storage: Write to primary copy (disk library)
+    Storage-->>MA: Write confirmed
+    MA-->>JM: Job complete — update catalog
+    JM-->>Sched: Job status: Completed
+    note over MA,Storage: Auxiliary copy job (separate schedule)\ncopies from primary to secondary (offsite/tape/cloud)
+</code></pre></details>
+
 <hr />
 <h2 id="restore-operations">Restore Operations<a class="headerlink" href="#restore-operations" title="Permanent link">&para;</a></h2>
 <h3 id="restore-workflow-decision-tree">Restore Workflow Decision Tree<a class="headerlink" href="#restore-workflow-decision-tree" title="Permanent link">&para;</a></h3>

@@ -9072,7 +9072,16 @@ Other facts on this page come from the <strong>VPLEX GeoSynchrony 6.2 SP2 CLI Re
 </table>
 <h2 id="storage-object-hierarchy">Storage Object Hierarchy<a class="headerlink" href="#storage-object-hierarchy" title="Permanent link">&para;</a></h2>
 <p>How the objects build on each other (from Dell's CLI guide):</p>
-<p><img alt="Storage Object Hierarchy diagram: Back-end LUN, Storage volume, Extent, Local device, Distributed device, Virtual volume, Host" src="kroki-generated-d784a3e5-9b1f-337b-9be0-a1ad04a70414.svg" /></p>
+<details open=""><summary>Request error [url:https://kroki.io/mermaid/svg]: </summary><p></p><pre><code linenums="1">flowchart LR
+    A["Back-end LUN"] -->|"claim"| B["Storage volume"]
+    B -->|"extent create"| C["Extent"]
+    C -->|"local-device create"| D["Local device"]
+    D -->|"ds dd create (Metro)"| E["Distributed device"]
+    D -->|"virtual-volume create"| F["Virtual volume"]
+    E -->|"virtual-volume create"| F
+    F -->|"storage view"| G["Host"]
+</code></pre></details>
+
 <table>
 <thead>
 <tr>

@@ -9019,7 +9019,38 @@ Integrations reference covering VMware Integration, Backup Integration, CloudIQ 
 *Applies to: PowerMax 2500 / 8500*
 </div>
 <p><img alt="PowerMax — Integrations" src="../../../../../../assets/storage-dell-powermax-architecture-integrations.svg" /></p>
-<p><img alt="PowerMax — Integrations diagram" src="kroki-generated-12efc581-a931-3ce7-bfbe-0fc948430031.svg" /></p>
+<details open=""><summary>Could not retrieve image data, got: <none> [525]</summary><p></p><pre><code linenums="1">direction: right
+
+powermax: PowerMax {
+  uni: Unisphere :8443\nREST API {shape: rectangle}
+  array: Array {shape: cylinder}
+  uni -> array
+}
+
+vmware: VMware {
+  vc: vCenter\nSPBM / SRM {shape: rectangle}
+  esx: ESXi Hosts\nVMFS / vVols {shape: rectangle}
+}
+
+backup: Backup {
+  vbr: Veeam / NetBackup\nCommVault {shape: rectangle}
+}
+
+monitor: Monitoring {
+  ciq: CloudIQ\n(SaaS) {shape: rectangle}
+}
+
+directory: Directory {
+  ad: Active Directory\n/ LDAP {shape: rectangle}
+}
+
+vmware.vc -> powermax.uni: VASA / SRA
+vmware.esx -> powermax.array: FC / NVMe-oF
+backup.vbr -> powermax.uni: REST API
+monitor.ciq -> powermax.uni: telemetry
+directory.ad -> powermax.uni: LDAPS :636
+</code></pre></details>
+
 <h2 id="vmware-integration">VMware Integration<a class="headerlink" href="#vmware-integration" title="Permanent link">&para;</a></h2>
 <p>PowerMax integrates with VMware vSphere via several paths:</p>
 <ul>
@@ -9056,7 +9087,48 @@ Integrations reference covering VMware Integration, Backup Integration, CloudIQ 
 <li>Retain at least one local admin account as a break-glass credential in the password vault.</li>
 </ul>
 <h2 id="integration-topology">Integration Topology<a class="headerlink" href="#integration-topology" title="Permanent link">&para;</a></h2>
-<p><img alt="Integration Topology diagram" src="kroki-generated-684ed279-6ff8-3d55-97f6-062d751f9074.svg" /></p>
+<details open=""><summary>Could not retrieve image data, got: <none> [520]</summary><p></p><pre><code linenums="1">direction: right
+
+vmware: VMware Layer {
+  vc: vCenter\n(SPBM / SRM) {shape: rectangle}
+  esx: ESXi Hosts\n(VMFS / vVols) {shape: rectangle}
+  vasa: VASA Provider\n(Dell) {shape: rectangle}
+  sra: SRA Adapter\n(SRM failover) {shape: rectangle}
+}
+
+backup: Backup Layer {
+  vbr: Veeam / NetBackup\n/ CommVault {shape: rectangle}
+  proxy: Backup Proxy\n(linked clone) {shape: rectangle}
+}
+
+monitor: Monitoring Layer {
+  ciq: CloudIQ\n(SaaS — dell.com) {shape: rectangle}
+  sa: SupportAssist\n(auto SR creation) {shape: rectangle}
+}
+
+directory: Directory Layer {
+  ad: Active Directory\n/ LDAP {shape: rectangle}
+}
+
+powermax: PowerMax Array {
+  uni: Unisphere\nREST API :8443 {shape: rectangle}
+  array: PowerMax Array {shape: cylinder}
+  snapvx: SnapVX Engine {shape: rectangle}
+  uni -> array
+  array -> snapvx
+}
+
+vmware.vc -> vmware.vasa: VASA capabilities
+vmware.vasa -> powermax.uni
+vmware.esx -> powermax.array: FC / NVMe-oF
+vmware.sra -> powermax.uni: REST API
+backup.vbr -> powermax.uni: REST API\nsnap establish/link
+backup.proxy -> powermax.array: FC / iSCSI\nlinked clone
+powermax.uni -> monitor.ciq: HTTPS telemetry
+powermax.uni -> monitor.sa: call-home
+directory.ad -> powermax.uni: LDAPS :636
+</code></pre></details>
+
 <h2 id="rest-api">REST API<a class="headerlink" href="#rest-api" title="Permanent link">&para;</a></h2>
 <p>Unisphere for PowerMax has a REST API; Dell's Unisphere 10.1 release notes list REST API fixes and enhancements. The guides we have don't document its endpoints, so earlier examples here were removed. Use Dell's Unisphere for PowerMax REST API documentation for your version, and a dedicated account with the smallest role that works (see <a href="../../security/access-control/">Access Control</a>).</p>
 <hr />

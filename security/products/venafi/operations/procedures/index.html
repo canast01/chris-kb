@@ -7681,7 +7681,31 @@ Operational procedures for certificate renewal, automation, and reporting.
 </ul>
 <hr />
 <h2 id="renewal-and-reporting-workflow">Renewal and Reporting Workflow<a class="headerlink" href="#renewal-and-reporting-workflow" title="Permanent link">&para;</a></h2>
-<p><img alt="Renewal and Reporting Workflow diagram: Expiry alert triggered (30 / 14 / 7 days), Automated renewal configured?, Venafi auto-renews and deploys to target" src="kroki-generated-e0fc8a1e-066a-34ae-9652-5d2f544a754e.svg" /></p>
+<details open=""><summary>Could not retrieve image data, got: <none> [520]</summary><p></p><pre><code linenums="1">direction: right
+
+expiryAlert: "Expiry alert triggered\n(30 / 14 / 7 days" {shape: rectangle}
+checkAuto: "Automated renewal\nconfigured?" {shape: rectangle}
+autoRenew: "Venafi auto-renews\nand deploys to target" {shape: rectangle}
+manualRenew: "Certificate owner notified\nManual renewal required" {shape: rectangle}
+genCSR: "Generate new CSR\non target host" {shape: rectangle}
+submitVenafi: "Submit via vcert / UI / API\nto Venafi policy folder" {shape: rectangle}
+policyCheck: "Policy validation" {shape: rectangle}
+caIssue: "CA issues new cert" {shape: rectangle}
+install: "Install on target service\n+ validate TLS" {shape: rectangle}
+closeAlert: "Close alert — update\ncert inventory" {shape: rectangle}
+
+expiryAlert -> checkAuto
+checkAuto -> autoRenew
+checkAuto -> manualRenew
+manualRenew -> genCSR
+genCSR -> submitVenafi
+submitVenafi -> policyCheck
+policyCheck -> caIssue
+caIssue -> install
+install -> closeAlert
+autoRenew -> closeAlert
+</code></pre></details>
+
 <hr />
 <h2 id="renewal">Renewal<a class="headerlink" href="#renewal" title="Permanent link">&para;</a></h2>
 <p>Use this section for certificate renewal procedures and field references.</p>

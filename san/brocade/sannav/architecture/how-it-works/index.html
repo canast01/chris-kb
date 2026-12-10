@@ -7591,7 +7591,30 @@ How It Works reference covering Overview, Deployment Topology, Supported Hardwar
 *Applies to: Brocade FOS 9.x*
 </div>
 <p><img alt="SANnav — How It Works" src="../../../../../assets/san-brocade-sannav-architecture-how-it-works.svg" /></p>
-<p><img alt="SANnav — How It Works diagram: Brocade Fabric Switch, SANnav Management Portal, Analytics Engine, Alert Service, SAN Admin" src="kroki-generated-a87d19b5-69ee-350f-8c3d-92410a8bee9e.svg" /></p>
+<details open=""><summary>Could not retrieve image data, got: <none> [520]</summary><p></p><pre><code linenums="1">@startuml
+skinparam sequenceArrowThickness 1.5
+skinparam roundcorner 5
+
+participant "Brocade\nFabric Switch" as SW
+participant "SANnav\nManagement Portal" as SNV
+participant "Analytics\nEngine" as ANA
+participant "Alert\nService" as ALT
+actor "SAN Admin" as ADM
+
+== 1. Continuous monitoring & alerting ==
+SW -> SNV: SNMP traps + REST telemetry
+SNV -> ANA: Ingest metrics (IOPS / latency / errors)
+ANA -> ANA: Baseline + anomaly detection
+ANA -> ALT: Threshold breach
+ALT -> ADM: Email / SNMP alert
+
+== 2. Admin-initiated config change ==
+ADM -> SNV: View topology map
+SNV -> SW: REST config push (zoning / QoS)
+SW --> SNV: Config applied
+@enduml
+</code></pre></details>
+
 <h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
 <p>Brocade SANnav is a SAN management platform delivered in two variants:</p>
 <ul>

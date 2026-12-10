@@ -7665,7 +7665,31 @@ How It Works reference covering Overview, Deployment Models, Management Flow, Ne
 *Applies to: Cisco MDS · Nexus*
 </div>
 <p><img alt="Cisco DCNM — How It Works" src="../../../../../assets/san-cisco-cisco-dcnm-architecture-how-it-works.svg" /></p>
-<p><img alt="Cisco DCNM — How It Works diagram: SAN Admin, DCNM (Data Center Network Manager), MDS Switch (NX-OS), Nexus Switch (Ethernet fabric), Endpoint (host / storage)" src="kroki-generated-59074c57-3df3-317b-b974-1f146966824f.svg" /></p>
+<details open=""><summary>Could not retrieve image data, got: <none> [520]</summary><p></p><pre><code linenums="1">@startuml
+skinparam sequenceArrowThickness 1.5
+skinparam roundcorner 5
+
+actor "SAN Admin" as ADM
+participant "DCNM\n(Data Center Network Manager)" as DCNM
+participant "MDS Switch\n(NX-OS)" as MDS
+participant "Nexus Switch\n(Ethernet fabric)" as NEX
+participant "Endpoint\n(host / storage)" as EP
+
+== 1. Admin pushes zoning/LAN config ==
+ADM -> DCNM: Define zoning policy / VSAN
+DCNM -> MDS: Push NX-OS config (SSH / SNMP)
+MDS --> DCNM: Config applied
+ADM -> DCNM: Deploy LAN template
+DCNM -> NEX: Push VLANs / vPC config
+NEX --> DCNM: Applied
+
+== 2. Endpoint login (independent, triggered by the endpoint itself) ==
+EP -> MDS: FC login (FLOGI)
+MDS -> DCNM: SNMP notification
+DCNM -> ADM: Zone membership update
+@enduml
+</code></pre></details>
+
 <h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
 <p>Cisco Data Center Network Manager (DCNM) is Cisco's SAN and LAN management platform for Cisco MDS 9000 Fibre Channel switches. DCNM 11.x is the last standalone appliance release. Starting with version 12 (2021), DCNM was renamed <strong>Nexus Dashboard Fabric Controller (NDFC)</strong> and runs as an application on the Cisco Nexus Dashboard platform.</p>
 <h2 id="deployment-models">Deployment Models<a class="headerlink" href="#deployment-models" title="Permanent link">&para;</a></h2>

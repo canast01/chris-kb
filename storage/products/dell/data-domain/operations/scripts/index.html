@@ -9099,7 +9099,26 @@ Why the Data Domain scripts were removed, and how to check the system and its ba
 <p><strong>Why this happened:</strong> the scripts only looked for signs of a problem. If they got no useful data, they found no problems and passed. The DD Boost check failed on healthy test data because this test computer had an older version of Bash, so its results don't count. The other three weren't tested.</p>
 <p>Some of the removed scripts accepted any SSH host key, so they could have connected to the wrong system. One kept the API password in the script. <strong>If you saved a real password there, tell your security team.</strong> Find out what else uses that account. Then plan the password change so it doesn't stop backups or monitoring.</p>
 <h2 id="check-data-domain-by-hand">Check Data Domain by hand<a class="headerlink" href="#check-data-domain-by-hand" title="Permanent link">&para;</a></h2>
-<p><img alt="Check Data Domain by hand diagram: List every Data Domain, backup and copy you expect to see, Treat it as UNKNOWN Don&#x27;t start or sign off a change" src="kroki-generated-08d10526-819a-3bea-8616-1645b8f4f2a4.svg" /></p>
+<details open=""><summary>Could not retrieve image data, got: <none> [520]</summary><p></p><pre><code linenums="1">direction: down
+
+list: "List every Data Domain, backup\nand copy you expect to see" {shape: rectangle}
+data: "Did every check give a complete,\nclear and up-to-date result?" {shape: diamond}
+unknown: "Treat it as UNKNOWN\nDon't start or sign off a change" {shape: rectangle}
+fault: "Are there any faults or warnings,\nor is anything missing?" {shape: diamond}
+help: "Don't delete backups or start cleaning\nTell the backup team and Dell support" {shape: rectangle}
+restore: "Did a test restore work\nin a safe, separate place?" {shape: diamond}
+person: "Someone checks the results\nusing Dell's guide" {shape: rectangle}
+
+list -> data
+data -> unknown: "No or not sure"
+unknown -> help
+data -> fault: "Yes"
+fault -> help: "Yes or not sure"
+fault -> restore: "No"
+restore -> help: "No or not sure"
+restore -> person: "Yes"
+</code></pre></details>
+
 <p><em>This is a general safety rule, not a Dell procedure.</em></p>
 <ol>
 <li>Use the Data Domain's own management tools. Make sure you're on the <strong>right system</strong> and the data is <strong>up to date</strong>.</li>

@@ -8808,7 +8808,31 @@ Common Issues reference covering Incident Triage Decision Tree, Quick Reference,
 *Applies to: ONTAP 9.18.1–9.20.1*
 </div>
 <p><img alt="ONTAP — Common Issues" src="../../../../../../assets/storage-netapp-ontap-troubleshooting-common-issues.svg" /></p>
-<p><img alt="ONTAP — Common Issues diagram: Diagnostic Flow, Incident Triage Decision Tree, Quick Reference, Volume Full / Write Errors, Aggregate Capacity Critical" src="kroki-generated-846ef92c-f8fb-3b75-ada8-a18f9ce5ad08.svg" /></p>
+<details open=""><summary>Could not retrieve image data, got: <none> [525]</summary><p></p><pre><code linenums="1">direction: down
+
+symptom: Identify Symptom {shape: diamond}
+diagnostic_flow: "Diagnostic Flow" {shape: rectangle}
+incident_triage_decision_tree: "Incident Triage Decision Tree" {shape: rectangle}
+quick_reference: "Quick Reference" {shape: rectangle}
+volume_full_write_errors: "Volume Full / Write Errors" {shape: rectangle}
+aggregate_capacity_critical: "Aggregate Capacity Critical" {shape: rectangle}
+snapmirror_lag_unhealthy_relationshi: "SnapMirror Lag / Unhealthy Relationship" {shape: rectangle}
+resolution: Resolve or Escalate {shape: oval}
+
+symptom -> diagnostic_flow: investigate
+symptom -> incident_triage_decision_tree: investigate
+symptom -> quick_reference: investigate
+symptom -> volume_full_write_errors: investigate
+symptom -> aggregate_capacity_critical: investigate
+symptom -> snapmirror_lag_unhealthy_relationshi: investigate
+diagnostic_flow -> resolution
+incident_triage_decision_tree -> resolution
+quick_reference -> resolution
+volume_full_write_errors -> resolution
+aggregate_capacity_critical -> resolution
+snapmirror_lag_unhealthy_relationshi -> resolution
+</code></pre></details>
+
 <h2 id="diagnostic-flow">Diagnostic Flow<a class="headerlink" href="#diagnostic-flow" title="Permanent link">&para;</a></h2>
 <div class="admonition danger">
 <p class="admonition-title">Flowchart removed: don't use old copies</p>
@@ -8825,7 +8849,38 @@ Common Issues reference covering Incident Triage Decision Tree, Quick Reference,
 </ul>
 <hr />
 <h2 id="incident-triage-decision-tree">Incident Triage Decision Tree<a class="headerlink" href="#incident-triage-decision-tree" title="Permanent link">&para;</a></h2>
-<p><img alt="Incident Triage Decision Tree diagram: Incident Reported, cluster show All nodes healthy?, storage failover show HA takeover active?" src="kroki-generated-b6144c58-6836-3d38-a8fb-23c4a64ec09b.svg" /></p>
+<details open=""><summary>Could not retrieve image data, got: <none> [525]</summary><p></p><pre><code linenums="1">direction: right
+
+incident: "Incident Reported" {shape: rectangle}
+clusterOk: "cluster show\nAll nodes healthy?" {shape: rectangle}
+haCheck: "storage failover show\nHA takeover active?" {shape: rectangle}
+waitGiveback: "Wait for auto-giveback\nor run manual giveback" {shape: rectangle}
+nodeDown: "Node down — check\ncluster ping-cluster\nhardware / power" {shape: rectangle}
+diskOk: "storage disk show -broken\nAny broken disks?" {shape: rectangle}
+diskIssue: "Check RAID state\nstorage aggregate show-status\nCheck spares available" {shape: rectangle}
+volOk: "volume show -state !online\nAny offline volumes?" {shape: rectangle}
+volIssue: "Bring volume online\ncheck aggregate state" {shape: rectangle}
+protocol: "Which protocol is failing?" {shape: rectangle}
+nfsCheck: "network interface show\nvserver nfs connected-clients show\ncheck export policy" {shape: rectangle}
+smbCheck: "vserver cifs show\nvserver cifs domain discovered-servers show\ncheck AD connectivity" {shape: rectangle}
+iscsCheck: "vserver iscsi session show\nlun mapping show\nmultipath on host" {shape: rectangle}
+smCheck: "snapmirror show -healthy false\ncheck intercluster LIF\ncheck throttle" {shape: rectangle}
+
+incident -> clusterOk
+clusterOk -> haCheck
+haCheck -> waitGiveback
+haCheck -> nodeDown
+clusterOk -> diskOk
+diskOk -> diskIssue
+diskOk -> volOk
+volOk -> volIssue
+volOk -> protocol
+protocol -> nfsCheck
+protocol -> smbCheck
+protocol -> iscsCheck
+protocol -> smCheck
+</code></pre></details>
+
 <h2 id="quick-reference">Quick Reference<a class="headerlink" href="#quick-reference" title="Permanent link">&para;</a></h2>
 <table>
 <thead>

@@ -9048,11 +9048,55 @@ September 2026). The rest of this page, including sample output, version numbers
 hasn't been checked yet. Check those details in Dell's documentation for your version.</p>
 </div>
 <p><img alt="Unity — How It Works" src="../../../../../../assets/storage-dell-unity-architecture-how-it-works.svg" /></p>
-<p><img alt="Unity — How It Works diagram: Host (FC / iSCSI / NFS / SMB), Storage Processor A (active), Storage Processor B (standby / HA), Cache (DRAM + SSD)" src="kroki-generated-ca72fbe2-3663-3d51-8981-a66d36ff6959.svg" /></p>
+<details open=""><summary>Could not retrieve image data, got: <none> [520]</summary><p></p><pre><code linenums="1">@startuml
+skinparam sequenceArrowThickness 1.5
+skinparam roundcorner 5
+
+participant "Host\n(FC / iSCSI / NFS / SMB)" as HOST
+participant "Storage Processor A\n(active)" as SPA
+participant "Storage Processor B\n(standby / HA)" as SPB
+participant "Cache\n(DRAM + SSD)" as CACHE
+participant "Drive Enclosures\n(SAS / NL-SAS / NVMe)" as DISK
+participant "Unisphere\n(management)" as UI
+
+== 1. Host I/O path ==
+HOST -> SPA: Block or file I/O
+SPA -> CACHE: Check read cache / stage write
+CACHE -> DISK: Destage or read from disk
+DISK --> CACHE: Data
+CACHE --> SPA: Serve data
+SPA --> HOST: Response
+
+== 2. HA sync + admin operations (independent of host I/O) ==
+SPA -> SPB: Mirror cache + sync state
+UI -> SPA: Provision LUN / NAS server
+UI -> SPB: Monitor standby health
+@enduml
+</code></pre></details>
+
 <h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
 <p>Dell Unity XT is a mid-range unified storage platform delivering block (FC, iSCSI) and file (NFS, SMB) from a single system. It uses a dual storage processor (SP A / SP B) active-active architecture with write-cache mirroring. Administration is via Unisphere for Unity (GUI) or <code>uemcli</code> (CLI).</p>
 <h2 id="architecture">Architecture<a class="headerlink" href="#architecture" title="Permanent link">&para;</a></h2>
-<p><img alt="Architecture diagram: Storage Processor A (active for owned LUNs/NAS), Storage Processor B, Drive Pool RAID-5 / RAID-10 / NL-SAS, NFS · SMB · FTP Data Mover" src="kroki-generated-c8ff02d1-0322-3333-9de7-8f77881693a9.svg" /></p>
+<details open=""><summary>Could not retrieve image data, got: <none> [520]</summary><p></p><pre><code linenums="1">direction: right
+
+SPA: "Storage Processor A\n(active for owned LUNs/NAS" {shape: rectangle}
+SPB: "Storage Processor B" {shape: rectangle}
+POOL: "Drive Pool\nRAID-5 / RAID-10 / NL-SAS" {shape: rectangle}
+NAS: "NFS · SMB · FTP\nData Mover" {shape: rectangle}
+SAN: "iSCSI · FC\nBlock LUNs" {shape: rectangle}
+NH: "NAS Clients" {shape: rectangle}
+SH: "SAN Hosts" {shape: rectangle}
+
+SPA -> SPB
+SPB -> POOL
+SPA -> NAS
+SPA -> SAN
+SPB -> NAS
+NAS -> SAN
+NAS -> NH
+SAN -> SH
+</code></pre></details>
+
 <h2 id="ha-and-write-cache-mirroring">HA and Write Cache Mirroring<a class="headerlink" href="#ha-and-write-cache-mirroring" title="Permanent link">&para;</a></h2>
 <p>Unity XT uses an active-active dual-SP model:</p>
 <ul>

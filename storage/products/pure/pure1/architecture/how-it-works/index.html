@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How It Works reference covering Architecture, High Availability.">
+        <meta name="description" content="Pure1 architecture: telemetry, Pure1 Manage views, assessments and the REST API, from Everpure's public documentation.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Pure1 — How It Works", "url": "https://chrisanastasiadis.com/storage/products/pure/pure1/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How It Works reference covering Architecture, High Availability.", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Pure1 — How It Works", "url": "https://chrisanastasiadis.com/storage/products/pure/pure1/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Pure1 architecture: telemetry, Pure1 Manage views, assessments and the REST API, from Everpure's public documentation.", "dateModified": "2026-12-10", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Pure1 — How It Works - Chris KB" />
-<meta property="og:description" content="How It Works reference covering Architecture, High Availability." />
+<meta property="og:description" content="Pure1 architecture: telemetry, Pure1 Manage views, assessments and the REST API, from Everpure's public documentation." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/pure/pure1/architecture/how-it-works.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/pure/pure1/architecture/how-it-works/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Pure1 — How It Works - Chris KB" />
-<meta property="twitter:description" content="How It Works reference covering Architecture, High Availability." />
+<meta property="twitter:description" content="Pure1 architecture: telemetry, Pure1 Manage views, assessments and the REST API, from Everpure's public documentation." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/pure/pure1/architecture/how-it-works.png" />
 </head>
   
@@ -2505,10 +2505,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#architecture" class="md-nav__link">
+  <a href="#overview" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Architecture
+        Overview
       
     </span>
   </a>
@@ -2516,10 +2516,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#high-availability" class="md-nav__link">
+  <a href="#how-it-fits-together" class="md-nav__link">
     <span class="md-ellipsis">
       
-        High Availability
+        How It Fits Together
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -8918,19 +8929,51 @@
 
 <h1 id="pure1-how-it-works">Pure1 — How It Works<a class="headerlink" href="#pure1-how-it-works" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-How It Works reference covering Architecture, High Availability.
+How Pure1 works: arrays and Everpure appliances phone home telemetry to Everpure's cloud, where Pure1 Manage shows fleet health, capacity, performance, protection, security assessments and subscriptions, and exposes a read-mostly REST API 1.x.
 
-*Applies to: Pure1*
+*Applies to: Everpure (formerly Pure Storage) Pure1 Manage, SaaS (public REST API 1.x, documented through 1.7)*
 </div>
-<p><img alt="Pure1 — How It Works" src="../../../../../../assets/storage-pure-pure1-architecture-how-it-works.svg" /></p>
-<p>Pure1 is Pure Storage's cloud-based management and analytics platform for FlashArray and FlashBlade systems. It requires no on-premises management infrastructure — each array connects to Pure1 directly via outbound HTTPS. Pure1 provides AI-driven analytics (Pure1 Meta), capacity forecasting, health scoring, and a REST API for programmatic fleet management.</p>
-<hr />
-<p><img alt="Pure1 — How It Works diagram: FlashArray / FlashBlade, Pure1 Cloud Gateway (array-side), Pure1 SaaS (cloud.purestorage.com), AI Engine (Pure1 Meta), Admin" src="kroki-generated-36bd0a22-1940-33fc-b839-d44478e7c768.svg" /></p>
-<h2 id="architecture">Architecture<a class="headerlink" href="#architecture" title="Permanent link">&para;</a></h2>
-<p><img alt="Architecture diagram" src="kroki-generated-5ea871a8-6a88-3010-983b-8ae210641817.svg" /></p>
-<hr />
-<h2 id="high-availability">High Availability<a class="headerlink" href="#high-availability" title="Permanent link">&para;</a></h2>
-<p>Pure1 is managed entirely by Pure Storage as a SaaS platform. Availability SLA and disaster recovery are Pure Storage's responsibility. Customer action is not required for Pure1 infrastructure HA.</p>
+
+<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
+<!-- b1-p1 -->
+<p>Facts come from Everpure's (formerly Pure Storage) public documentation at <a href="https://support.everpuredata.com">support.everpuredata.com</a>, the Everpure Certified Pure1 Professional exam objectives, the official Pure1 REST API 1.7 specification (<a href="https://github.com/PureStorage-OpenConnect/swagger">PureStorage-OpenConnect/swagger</a>) and Everpure's Python client (<a href="https://github.com/PureStorage-OpenConnect/py-pure-client">py-pure-client</a>). Pure1 Manage screens change often; check the in-product help for your view. Nothing was run on a real system.</p>
+<p><img alt="Overview diagram: Arrays, appliances, Pure1 cloud, Pure1 Manage, mobile app, REST API 1.x" src="kroki-generated-917025f4-b730-3a6f-9d3c-c912fbf25224.svg" /></p>
+<h2 id="how-it-fits-together">How It Fits Together<a class="headerlink" href="#how-it-fits-together" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Telemetry</td>
+<td>Arrays send logs and metrics to Everpure (phone home); Pure1 has no on-premises install</td>
+</tr>
+<tr>
+<td>Pure1 Manage</td>
+<td>Web views for fleet, alerts, capacity, performance, protection, assessments, subscriptions, planning</td>
+</tr>
+<tr>
+<td>Mobile app</td>
+<td>Pure1 Manage on a phone</td>
+</tr>
+<tr>
+<td>REST API 1.x</td>
+<td>Read access to the same data, plus array tags and planning simulations (<a href="https://github.com/PureStorage-OpenConnect/swagger">spec</a>)</td>
+</tr>
+<tr>
+<td>VM Analytics</td>
+<td>A collector on the Everpure VMware appliance sends vCenter data to Pure1</td>
+</tr>
+</tbody>
+</table>
+<p>Earlier versions of this page described a v2 Pure1 API; the public spec is a single 1.x line (1.0 to 1.7).</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Your arrays appear in Pure1 Manage with recent data</li>
+</ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -8960,7 +9003,7 @@ How It Works reference covering Architecture, High Availability.
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 10, 2026 06:45:36 UTC"><span class="timeago" datetime="2026-12-10T06:45:36+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 10, 2026 06:45:36 UTC">2026-12-10</span>
   </span>
 
     

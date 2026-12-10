@@ -7673,7 +7673,26 @@ Venafi TPP manages the full certificate lifecycle — discovery, policy enforcem
 </div>
 
 <hr />
-<p><img alt="Venafi Lifecycle diagram: Plan, Machine Identity Discovery Topology, Certificate Discovery, Policy Enforcement, Automated Renewal Sequence, Renewal Automation" src="kroki-generated-190c7695-5cc0-348b-a888-f4e3785761cf.svg" /></p>
+<details open=""><summary>Could not retrieve image data, got: <none> [520]</summary><p></p><pre><code linenums="1">direction: right
+
+plan: "Plan" {shape: oval}
+machine_identity_discovery_topology: "Machine Identity Discovery Topology" {shape: rectangle}
+certificate_discovery: "Certificate Discovery" {shape: rectangle}
+policy_enforcement: "Policy Enforcement" {shape: rectangle}
+automated_renewal_sequence: "Automated Renewal Sequence" {shape: rectangle}
+renewal_automation: "Renewal Automation" {shape: rectangle}
+expiry_alerting: "Expiry Alerting" {shape: rectangle}
+validate: "Validate" {shape: oval}
+
+plan -> machine_identity_discovery_topology
+machine_identity_discovery_topology -> certificate_discovery
+certificate_discovery -> policy_enforcement
+policy_enforcement -> automated_renewal_sequence
+automated_renewal_sequence -> renewal_automation
+renewal_automation -> expiry_alerting
+expiry_alerting -> validate
+</code></pre></details>
+
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Access:</strong> Admin credentials on all affected systems</li>
@@ -7750,7 +7769,24 @@ Venafi TPP manages the full certificate lifecycle — discovery, policy enforcem
 <p>Policy violations are surfaced in the Venafi UI and via API. Non-compliant certificates generate alerts and block automated renewal until the violation is resolved.</p>
 <hr />
 <h2 id="automated-renewal-sequence">Automated Renewal Sequence<a class="headerlink" href="#automated-renewal-sequence" title="Permanent link">&para;</a></h2>
-<p><img alt="Automated Renewal Sequence diagram" src="kroki-generated-6cbef31f-7bee-34a2-aa8d-0690cb3edbbb.svg" /></p>
+<details open=""><summary>Could not retrieve image data, got: <none> [520]</summary><p></p><pre><code linenums="1">sequenceDiagram
+    participant monitor as Venafi Monitor
+    participant tpp as TPP Policy Server
+    participant ca as CA Connector
+    participant caServer as CA Backend
+    participant target as Target System
+
+    monitor->>tpp: Detect cert within renewal window (30 days)
+    tpp->>tpp: Generate new CSR using stored key policy
+    tpp->>ca: Submit CSR to configured CA connector
+    ca->>caServer: Forward CSR (ADCS / DigiCert / Entrust)
+    caServer-->>ca: Issue new certificate
+    ca-->>tpp: Return issued certificate
+    tpp->>tpp: Store new certificate in inventory
+    tpp->>target: Push certificate to target (if driver configured)
+    tpp-->>monitor: Notify certificate owner (email / SNMP)
+</code></pre></details>
+
 <hr />
 <h2 id="renewal-automation">Renewal Automation<a class="headerlink" href="#renewal-automation" title="Permanent link">&para;</a></h2>
 <p>Venafi TPP monitors certificate validity and triggers renewal at the configured renewal window (typically 30 days before expiry). Renewal can be fully automated or require approval.</p>

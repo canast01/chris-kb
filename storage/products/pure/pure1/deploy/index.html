@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Step-by-step guide to enabling Phone Home on Pure Storage FlashArray and FlashBlade, verifying array registration in the Pure1 cloud portal, and...">
+        <meta name="description" content="Pure1 initial setup: telemetry, access, notifications, VM Analytics and API registration, from Everpure's public documentation.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Pure1 — Initial Setup", "url": "https://chrisanastasiadis.com/storage/products/pure/pure1/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Step-by-step guide to enabling Phone Home on Pure Storage FlashArray and FlashBlade, verifying array registration in the Pure1 cloud portal, and...", "dateModified": "2026-07-13", "datePublished": "2026-06-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Pure1 — Initial Setup", "url": "https://chrisanastasiadis.com/storage/products/pure/pure1/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Pure1 initial setup: telemetry, access, notifications, VM Analytics and API registration, from Everpure's public documentation.", "dateModified": "2026-12-10", "datePublished": "2026-06-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Pure1 — Initial Setup - Chris KB" />
-<meta property="og:description" content="Step-by-step guide to enabling Phone Home on Pure Storage FlashArray and FlashBlade, verifying array registration in the Pure1 cloud portal, and..." />
+<meta property="og:description" content="Pure1 initial setup: telemetry, access, notifications, VM Analytics and API registration, from Everpure's public documentation." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/pure/pure1/deploy/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/pure/pure1/deploy/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Pure1 — Initial Setup - Chris KB" />
-<meta property="twitter:description" content="Step-by-step guide to enabling Phone Home on Pure Storage FlashArray and FlashBlade, verifying array registration in the Pure1 cloud portal, and..." />
+<meta property="twitter:description" content="Pure1 initial setup: telemetry, access, notifications, VM Analytics and API registration, from Everpure's public documentation." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/pure/pure1/deploy/index.png" />
 </head>
   
@@ -8687,7 +8687,7 @@
 
     
     <a href="../design-standards/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">Pure1 Standards</span>
+      <span class="kb-topnav__title">Pure1 — Configuration Standards</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8721,339 +8721,35 @@
 
 <h1 id="pure1-initial-setup">Pure1 — Initial Setup<a class="headerlink" href="#pure1-initial-setup" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Step-by-step guide to enabling Phone Home on Pure Storage FlashArray and FlashBlade, verifying array registration in the Pure1 cloud portal, and configuring access and alerting.
+Setting up Pure1: arrays appear once phone home is on; give people access through Everpure IAM, set alert notifications, add VM Analytics if needed, and register an application with a public key for API access.
 
-*Applies to: Pure1*
+*Applies to: Everpure (formerly Pure Storage) Pure1 Manage, SaaS (public REST API 1.x, documented through 1.7)*
 </div>
 
-<p><img alt="Pure1 — Initial Setup diagram: Plan, Prerequisites, Enable Phone Home on FlashArray, Enable Phone Home on FlashBlade, Verify Array Appears in Pure1" src="kroki-generated-1adc3d36-0a84-3787-879c-9a3edb74a07a.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<!-- b1-p1 -->
+<p>Facts come from Everpure's (formerly Pure Storage) public documentation at <a href="https://support.everpuredata.com">support.everpuredata.com</a>, the Everpure Certified Pure1 Professional exam objectives, the official Pure1 REST API 1.7 specification (<a href="https://github.com/PureStorage-OpenConnect/swagger">PureStorage-OpenConnect/swagger</a>) and Everpure's Python client (<a href="https://github.com/PureStorage-OpenConnect/py-pure-client">py-pure-client</a>). Pure1 Manage screens change often; check the in-product help for your view. Nothing was run on a real system.</p>
+<p><img alt="Before you begin diagram: Phone home, IAM access, Notifications, API registration" src="kroki-generated-47187ac1-04e7-3f54-a915-253e548e7b0e.svg" /></p>
 <ul>
-<li><strong>Access:</strong> admin credentials for the target system and any upstream dependencies (DNS, NTP, vCenter, directory services)</li>
-<li><strong>Timing:</strong> safe to run during a scheduled maintenance window; allow 1-2 hours for initial deployment</li>
-<li><strong>Dependencies:</strong> network connectivity verified; DNS resolvable; NTP configured; any licence keys available</li>
-<li><strong>Logging:</strong> record every IP address, hostname, and credential set assigned during this deployment</li>
+<li>Pure1 is a cloud service; there's nothing to install for the portal itself.</li>
 </ul>
-<hr />
-<h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
-<p>Before starting Pure1 setup, confirm the following.</p>
-<p><strong>Internet-connected FlashArray/FlashBlade:</strong></p>
-<ul>
-<li>FlashArray running Purity//FA 5.3.0 or later (Purity 6.x recommended)</li>
-<li>FlashBlade running Purity//FB 3.2.0 or later</li>
-<li>Array management IP must have outbound HTTPS (443/TCP) access to <code>pure1.purestorage.com</code></li>
-<li>DNS resolution must work from the array management interface</li>
-<li>If an outbound proxy is in use, the proxy hostname, port, and credentials are required</li>
-</ul>
-<p><strong>Pure Storage support account:</strong></p>
-<ul>
-<li>Active Pure Storage support account at <code>support.purestorage.com</code></li>
-<li>The account must be linked to the organisation that owns the arrays</li>
-<li>Arrays must have an active support contract</li>
-</ul>
-<p><strong>NTP:</strong></p>
-<ul>
-<li>Array NTP must be synchronised — time skew causes Phone Home authentication failures</li>
-</ul>
-<p><strong>Network checklist:</strong></p>
-<table>
-<thead>
-<tr>
-<th>Destination</th>
-<th>Port</th>
-<th>Protocol</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>pure1.purestorage.com</code></td>
-<td>443</td>
-<td>HTTPS</td>
-<td>Phone Home and API</td>
-</tr>
-<tr>
-<td><code>support.purestorage.com</code></td>
-<td>443</td>
-<td>HTTPS</td>
-<td>Support case integration</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="enable-phone-home-on-flasharray">Enable Phone Home on FlashArray<a class="headerlink" href="#enable-phone-home-on-flasharray" title="Permanent link">&para;</a></h2>
-<p>Phone Home is the mechanism by which FlashArray sends telemetry and configuration data to Pure1.</p>
-<p><strong>Via the FlashArray UI:</strong></p>
+<h2 id="steps">Steps<a class="headerlink" href="#steps" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Open a browser to <code>https://&lt;flasharray-management-ip&gt;</code> and log in as <code>pureuser</code> or an array admin account.</li>
-<li>Navigate to <strong>Settings → Support → Phone Home</strong>.</li>
-<li>Toggle <strong>Phone Home</strong> to <strong>On</strong>.</li>
-<li>If a proxy is required, click <strong>Proxy</strong> and enter the proxy server address and port.</li>
-<li>Click <strong>Test Phone Home</strong> — the test must return <strong>Success</strong> before proceeding.</li>
-<li>Confirm the <strong>Last Phone Home</strong> timestamp updates to the current time.</li>
+<li>Make sure each array has phone home enabled; it then appears in Pure1 Manage.</li>
+<li>Give users access with Everpure IAM roles.</li>
+<li>Set alert notification recipients.</li>
+<li>For VMware visibility, deploy the VM Analytics collector on the Everpure VMware appliance.</li>
+<li>For the API, create a key pair and register the public key in Pure1 Manage (API Registration) to get an Application ID.</li>
 </ol>
-<p><strong>Via the FlashArray CLI:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># SSH to the array</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ssh<span class="w"> </span>pureuser@&lt;flasharray-ip&gt;
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Enable Phone Home</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>puresupport<span class="w"> </span>phonehome<span class="w"> </span>--enable
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Set proxy if required</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>puresupport<span class="w"> </span>phonehome<span class="w"> </span>--proxy<span class="w"> </span>https://proxy.company.local:3128
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Test Phone Home</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>puresupport<span class="w"> </span>phonehome<span class="w"> </span>--test
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># Confirm status</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>puresupport<span class="w"> </span>phonehome
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>openssl<span class="w"> </span>genrsa<span class="w"> </span>-aes256<span class="w"> </span>-out<span class="w"> </span>pure1-private.pem<span class="w"> </span><span class="m">2048</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>openssl<span class="w"> </span>rsa<span class="w"> </span>-in<span class="w"> </span>pure1-private.pem<span class="w"> </span>-outform<span class="w"> </span>PEM<span class="w"> </span>-pubout<span class="w"> </span>-out<span class="w"> </span>pure1-public.pem
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>pureuser@flasharray-ip's password: 
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Pure Storage FlashArray//X20 (10.0.0.1)
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>purity&gt; puresupport phonehome --enable
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Phone Home: enabled
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>purity&gt; puresupport phonehome --proxy https://proxy.company.local:3128
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>Proxy: https://proxy.company.local:3128
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>purity&gt; puresupport phonehome --test
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>Phone Home test initiated
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>Contacting support.purestorage.com... OK
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>Connection successful
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>purity&gt; puresupport phonehome
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>Phone Home: enabled
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>Proxy: https://proxy.company.local:3128
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>Last successful contact: 2024-01-15 14:32:18 UTC
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>Next scheduled contact: 2024-01-16 02:32:18 UTC
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>purity&gt;
+<div class="highlight"><span class="filename">What to look for</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Two files: the encrypted private key (keep it secret) and the public key you paste into Pure1 Manage.
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Commands from Everpure's [key pair guide](https://support.everpuredata.com/r/pure1-manage-rest-api/generate-a-privatepublic-rsa-key-pair).
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Phone Home: disabled</code></td>
-<td>Run <code>puresupport phonehome --enable</code> before testing to activate the feature.</td>
-</tr>
-<tr>
-<td><code>Connection failed: Unable to reach proxy</code></td>
-<td>Verify the proxy URL and port are correct with your network team, then re-run <code>puresupport phonehome --proxy &lt;url&gt;</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Expected output from <code>puresupport phonehome</code> after enabling:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Enabled:   True
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>Status:    Connected
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>Proxy:     -
-</code></pre></div>
-<hr />
-<h2 id="enable-phone-home-on-flashblade">Enable Phone Home on FlashBlade<a class="headerlink" href="#enable-phone-home-on-flashblade" title="Permanent link">&para;</a></h2>
-<p><strong>Via the FlashBlade UI:</strong></p>
-<ol>
-<li>Open a browser to <code>https://&lt;flashblade-management-ip&gt;</code> and log in as an admin account.</li>
-<li>Navigate to <strong>Settings → Support → Phone Home</strong>.</li>
-<li>Toggle <strong>Phone Home</strong> to <strong>On</strong>.</li>
-<li>Click <strong>Send Now</strong> to initiate an immediate Phone Home and confirm the status shows <strong>Sent</strong>.</li>
-</ol>
-<p><strong>Via the FlashBlade CLI:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># SSH to the FlashBlade</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>ssh<span class="w"> </span>pureuser@&lt;flashblade-ip&gt;
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Check Phone Home status</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>purefb<span class="w"> </span>support
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Enable Phone Home</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>purefb<span class="w"> </span>support<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--phonehome-enabled<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c1"># Test Phone Home</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>purefb<span class="w"> </span>support<span class="w"> </span><span class="nb">test</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="c1"># Confirm last send time</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>purefb<span class="w"> </span>support
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>pureuser@flashblade-ip's password: 
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>Connected to FlashBlade (192.168.1.50)
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>Phone Home Status:
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>  Enabled: false
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>  Last Send: 2024-01-15 09:32:14 UTC
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>  Next Send: 2024-01-22 09:32:14 UTC
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>Phone Home enabled successfully.
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>Test message sent successfully.
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>  Message ID: msg-7f3a9c2e-b1d4-4a2f-91e3-5c8d2a1b9f6e
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>  Timestamp: 2024-01-18 14:22:47 UTC
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>  Status: Delivered
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>Phone Home Status:
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>  Enabled: true
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>  Last Send: 2024-01-18 14:22:47 UTC
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a>  Next Send: 2024-01-25 14:22:47 UTC
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Permission denied (publickey,password).</code></td>
-<td>Verify the FlashBlade IP address is correct and the pureuser credentials are valid in your environment.</td>
-</tr>
-<tr>
-<td><code>purefb: command not found</code></td>
-<td>SSH directly to the FlashBlade management interface (not a jump host) where the purefb CLI is available.</td>
-</tr>
-<tr>
-<td><code>Phone Home test failed: No network connectivity</code></td>
-<td>Ensure the FlashBlade has outbound HTTPS access to Pure Storage's support servers (typically port 443).</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Proxy configuration for FlashBlade:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>purefb<span class="w"> </span>support<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--proxy<span class="w"> </span>https://proxy.company.local:3128
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Invalid proxy URL format</code></td>
-<td>Ensure the proxy URL follows the format <code>scheme://host:port</code> and use a valid port number between 1-65535.</td>
-</tr>
-<tr>
-<td><code>Error: Unable to reach proxy server at https://proxy.company.local:3128</code></td>
-<td>Verify the proxy server is reachable from the FlashBlade management network and that firewall rules allow outbound connections on port 3128.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="verify-array-appears-in-pure1">Verify Array Appears in Pure1<a class="headerlink" href="#verify-array-appears-in-pure1" title="Permanent link">&para;</a></h2>
-<ol>
-<li>Open a browser to <code>https://pure1.purestorage.com</code> and sign in with your Pure Storage support account.</li>
-<li>Navigate to <strong>Fleet → Arrays</strong>.</li>
-<li>Arrays that have successfully completed Phone Home appear in the list within 15–30 minutes of enabling Phone Home.</li>
-<li>If an array does not appear after 30 minutes:</li>
-<li>Confirm Phone Home is enabled and the last send timestamp is recent.</li>
-<li>Check that outbound HTTPS to <code>pure1.purestorage.com</code> is not blocked by firewall.</li>
-<li>Review the array syslog for Phone Home errors.</li>
-</ol>
-<p><strong>What to verify per array:</strong></p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Status:</strong> shows <strong>Normal</strong>, <strong>Warning</strong>, or <strong>Critical</strong></li>
-<li><strong>Capacity:</strong> used and free capacity values match the array UI</li>
-<li><strong>Performance:</strong> IOPS and throughput graphs are populating</li>
-<li><strong>Health:</strong> no critical alerts that were not already known</li>
-</ul>
-<hr />
-<h2 id="configure-user-access">Configure User Access<a class="headerlink" href="#configure-user-access" title="Permanent link">&para;</a></h2>
-<ol>
-<li>In the Pure1 portal, navigate to <strong>Settings → Users</strong>.</li>
-<li>Click <strong>Invite User</strong>.</li>
-<li>Enter the user's email address.</li>
-<li>Assign the appropriate role:</li>
-<li><strong>Administrator:</strong> full access including billing and account management</li>
-<li><strong>Array Admin:</strong> can manage arrays and alerts but not account settings</li>
-<li><strong>Viewer:</strong> read-only access to all dashboards and data</li>
-<li>Click <strong>Send Invitation</strong>.</li>
-<li>The invited user receives an email to create or link their Pure Storage account.</li>
-</ol>
-<p><strong>SAML SSO (if configured at the organisation level):</strong></p>
-<ol>
-<li>Navigate to <strong>Settings → Security → SSO</strong>.</li>
-<li>Click <strong>Configure SSO</strong> and enter the IdP metadata URL or upload the IdP metadata XML.</li>
-<li>Map the IdP attribute for email to the Pure1 user identity field.</li>
-<li>Test SSO login with a non-admin account before enabling for all users.</li>
-</ol>
-<hr />
-<h2 id="configure-alert-notifications">Configure Alert Notifications<a class="headerlink" href="#configure-alert-notifications" title="Permanent link">&para;</a></h2>
-<ol>
-<li>In the Pure1 portal, navigate to <strong>Settings → Notifications</strong>.</li>
-<li>Click <strong>Add Notification Rule</strong>.</li>
-<li>Configure the rule:</li>
-<li><strong>Name:</strong> descriptive label (e.g. <code>Critical Alerts - Storage Team</code>)</li>
-<li><strong>Severity:</strong> Critical, Warning, or both</li>
-<li><strong>Arrays:</strong> all arrays, or select specific arrays</li>
-<li><strong>Channel:</strong> Email (enter comma-separated addresses) or Webhook (enter endpoint URL)</li>
-<li>Click <strong>Save</strong>.</li>
-<li>Click <strong>Send Test</strong> to confirm the notification channel is working.</li>
-</ol>
-<p><strong>Recommended notification rules:</strong></p>
-<table>
-<thead>
-<tr>
-<th>Rule name</th>
-<th>Severity</th>
-<th>Channel</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Critical storage alerts</td>
-<td>Critical</td>
-<td>On-call distribution list</td>
-</tr>
-<tr>
-<td>Warning alerts</td>
-<td>Warning</td>
-<td>Storage team distribution list</td>
-</tr>
-<tr>
-<td>Capacity forecast</td>
-<td>Informational (capacity)</td>
-<td>Capacity planning team</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Webhook (PagerDuty / Slack example):</strong></p>
-<ul>
-<li>PagerDuty: use the PagerDuty Events API v2 URL as the webhook endpoint</li>
-<li>Slack: create an incoming webhook in Slack and paste the webhook URL into the notification rule</li>
-</ul>
-<hr />
-<h2 id="validate-telemetry">Validate Telemetry<a class="headerlink" href="#validate-telemetry" title="Permanent link">&para;</a></h2>
-<p>Run through the following checks to confirm the setup is complete and data is flowing correctly.</p>
-<p><strong>Phone Home status:</strong></p>
-<ul>
-<li>FlashArray: <code>puresupport phonehome</code> shows <code>Enabled: True</code> and a recent <strong>Last Phone Home</strong> time</li>
-<li>FlashBlade: <code>purefb support</code> shows Phone Home enabled and a recent <strong>Last Sent</strong> time</li>
-</ul>
-<p><strong>Pure1 portal:</strong></p>
-<ul>
-<li>All arrays appear under <strong>Fleet → Arrays</strong> with a valid health status</li>
-<li>Performance charts show data for at least the last hour</li>
-<li>Capacity values match the array management UI (within 1%)</li>
-<li>No arrays show <strong>Data Collection Error</strong> or <strong>Disconnected</strong> status</li>
-</ul>
-<p><strong>Notifications:</strong></p>
-<ul>
-<li>At least one test notification has been sent and received for each notification rule</li>
-<li>Review <strong>Pure1 → Alerts</strong> to confirm active alerts are visible and match the array state</li>
-</ul>
-<p><strong>Access:</strong></p>
-<ul>
-<li>Invite at least one non-admin user and confirm they can sign in and view the assigned arrays</li>
-<li>If SSO is configured, confirm SSO login completes successfully for a test user account</li>
+<li>Arrays appear, users can sign in, and the API returns data</li>
 </ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -9082,7 +8778,7 @@ Step-by-step guide to enabling Phone Home on Pure Storage FlashArray and FlashBl
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 10, 2026 06:45:36 UTC"><span class="timeago" datetime="2026-12-10T06:45:36+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 10, 2026 06:45:36 UTC">2026-12-10</span>
   </span>
 
     
@@ -9130,7 +8826,7 @@ Step-by-step guide to enabling Phone Home on Pure Storage FlashArray and FlashBl
 
     
     <a href="../design-standards/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">Pure1 Standards</span>
+      <span class="kb-topnav__title">Pure1 — Configuration Standards</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -9149,7 +8845,7 @@ Step-by-step guide to enabling Phone Home on Pure Storage FlashArray and FlashBl
     </a>
 
     
-    <a href="../design-standards/" class="kb-mobile-nav__btn" title="Next: Pure1 Standards">
+    <a href="../design-standards/" class="kb-mobile-nav__btn" title="Next: Pure1 — Configuration Standards">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -9194,13 +8890,13 @@ Step-by-step guide to enabling Phone Home on Pure Storage FlashArray and FlashBl
         
         
           
-          <a href="../design-standards/" class="md-footer__link md-footer__link--next" aria-label="Next: Pure1 Standards">
+          <a href="../design-standards/" class="md-footer__link md-footer__link--next" aria-label="Next: Pure1 — Configuration Standards">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Pure1 Standards
+                Pure1 — Configuration Standards
               </div>
             </div>
             <div class="md-footer__button md-icon">

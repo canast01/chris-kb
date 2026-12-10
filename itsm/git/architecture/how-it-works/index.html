@@ -7447,7 +7447,26 @@ Git is a distributed version control system where every working copy is a full r
 </table>
 <hr />
 <h2 id="data-flow-git-push">Data Flow — git push<a class="headerlink" href="#data-flow-git-push" title="Permanent link">&para;</a></h2>
-<p><img alt="Data Flow — git push diagram" src="kroki-generated-184ca287-28bb-35f9-a2a3-58793db60e29.svg" /></p>
+<details open=""><summary>Could not retrieve image data, got: <none> [520]</summary><p></p><pre><code linenums="1">sequenceDiagram
+    participant Dev as Developer
+    participant Git as Git client
+    participant WH as Workhorse
+    participant Gitaly as Gitaly
+    participant Rails as Rails App
+    participant PG as PostgreSQL
+
+    Dev->>Git: git push origin main
+    Git->>WH: pack-objects stream
+    WH->>Gitaly: SmartHTTP / SSHUploadPack RPC
+    Gitaly->>Gitaly: receive-pack, update refs
+    Gitaly-->>WH: success
+    WH->>Rails: POST /internal/allowed (auth check)
+    Rails->>PG: validate permissions, record push event
+    Rails-->>WH: 200 OK
+    WH-->>Git: remote refs updated
+    Rails->>Rails: trigger webhooks / CI pipelines (async)
+</code></pre></details>
+
 <hr />
 <h2 id="storage-layout">Storage Layout<a class="headerlink" href="#storage-layout" title="Permanent link">&para;</a></h2>
 <p><img alt="Git — How It Works — Diagram" src="../../../../assets/itsm-git-architecture-how-it-works-d2.svg" /></p>

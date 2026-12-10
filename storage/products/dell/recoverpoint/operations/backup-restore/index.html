@@ -9067,7 +9067,24 @@
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># List bookmarks for a CG</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>get_images<span class="w"> </span><span class="nv">group</span><span class="o">=</span>CG_PROD_SQL
 </code></pre></div>
-<p><img alt="RecoverPoint — Backup &amp; Restore diagram" src="kroki-generated-34d03759-a1b4-353a-acc2-746ef6fe4855.svg" /></p>
+<details open=""><summary>Request error [url:https://kroki.io/mermaid/svg]: </summary><p></p><pre><code linenums="1">sequenceDiagram
+    participant Admin
+    participant RP as RecoverPoint
+    participant Journal as Journal Store
+    participant AccessHost as Access Host
+
+    Admin->>RP: Enable Image Access (Logged Access, read-only)
+    RP->>Journal: Identify requested journal point
+    Journal->>RP: Acknowledge — image ready
+    RP->>AccessHost: Present volume at selected point in time
+    AccessHost->>AccessHost: Volume visible as disk
+    Admin->>AccessHost: Mount volume / browse data / validate
+    Admin->>RP: Disable Image Access
+    RP->>AccessHost: Remove volume
+    RP->>Journal: Resume normal journal write processing
+    Note over RP: Replication was not interrupted
+</code></pre></details>
+
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>

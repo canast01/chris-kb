@@ -9070,7 +9070,48 @@ overwrite the newest data. Follow the <a href="../../../srdf-a/operations/proced
 your version.</p>
 </div>
 <p><img alt="Dell PowerMax — How It Works" src="../../../../../../assets/storage-dell-powermax-architecture-how-it-works.svg" /></p>
-<p><img alt="Dell PowerMax — How It Works diagram" src="kroki-generated-a0f0a24d-357f-38d1-8f3a-2e6b950728dd.svg" /></p>
+<details open=""><summary>Could not retrieve image data, got: <none> [520]</summary><p></p><pre><code linenums="1">direction: right
+
+hosts: Hosts {
+  h1: Host A {shape: rectangle}
+  h2: Host B {shape: rectangle}
+}
+
+pm1: PowerMax (Site A) {
+  fe_a: Front-End Directors\n(FC / iSCSI / NVMe) {shape: rectangle}
+  gc_a: Global Cache\n(DRAM · RAID-1 mirrored) {shape: rectangle}
+  be_a: Back-End Directors {shape: rectangle}
+  rdf_a: RDF Directors {shape: rectangle}
+  flash_a: NVMe Flash Bays {shape: cylinder}
+  fe_a -> gc_a: write to cache
+  gc_a -> be_a: async destage
+  gc_a -> rdf_a: SRDF path
+  be_a -> flash_a
+}
+
+pm2: PowerMax (Site B) {
+  fe_b: Front-End Directors {shape: rectangle}
+  gc_b: Global Cache\n(DRAM · RAID-1 mirrored) {shape: rectangle}
+  be_b: Back-End Directors {shape: rectangle}
+  rdf_b: RDF Directors {shape: rectangle}
+  flash_b: NVMe Flash Bays {shape: cylinder}
+  fe_b -> gc_b: write to cache
+  gc_b -> be_b: async destage
+  gc_b -> rdf_b: SRDF path
+  be_b -> flash_b
+}
+
+unisphere: Unisphere\n(management) {shape: rectangle}
+
+hosts.h1 -> pm1.fe_a: FC / NVMe-oF
+hosts.h2 -> pm2.fe_b: FC / NVMe-oF
+
+pm1.rdf_a -> pm2.rdf_b: SRDF replication\n(sync / async / STAR)
+
+unisphere -> pm1: manage
+unisphere -> pm2: manage
+</code></pre></details>
+
 <h2 id="architecture-overview">Architecture Overview<a class="headerlink" href="#architecture-overview" title="Permanent link">&para;</a></h2>
 <p>PowerMax is Dell's flagship enterprise all-NVMe storage array, purpose-built for mission-critical tier-1 workloads including mainframe, OLTP databases, ERP platforms, and financial transaction systems. It uses a massively parallel director-based architecture: multiple independent processing boards (Directors) share access to a large global DRAM cache and back-end NVMe flash drives.</p>
 <p>Two models are available:</p>
@@ -9135,7 +9176,51 @@ your version.</p>
 </ul>
 <p><strong>Vault protection:</strong> In the event of a power failure, PowerMax uses battery-backed NVRAM to safely flush the contents of global cache to a dedicated vault area on the NVMe drives. On power restoration, the array replays the vault log and restores the cache to its pre-failure state before accepting new host I/O.</p>
 <h2 id="io-architecture">I/O Architecture<a class="headerlink" href="#io-architecture" title="Permanent link">&para;</a></h2>
-<p><img alt="I/O Architecture diagram" src="kroki-generated-ed9879e8-0267-34e3-9160-2ead82beca7b.svg" /></p>
+<details open=""><summary>Could not retrieve image data, got: <none> [525]</summary><p></p><pre><code linenums="1">direction: right
+
+hosts: Host Layer {
+  h1: Production Hosts\nOracle · SQL · SAP\nFC / iSCSI / FICON {shape: rectangle}
+}
+
+fe: Front-End Directors {
+  fa1: FA Director A\nFC / iSCSI ports\nMasking Views {shape: rectangle}
+  fa2: FA Director B\nFC / iSCSI ports\nMasking Views {shape: rectangle}
+}
+
+cache: Global Cache {
+  gc: DRAM Cache\nHundreds of GB\nRAID-1 · Vault-safe {shape: rectangle}
+}
+
+be: Back-End Directors {
+  da1: DA Director A\nNVMe drive control\nRAID-5/6 protection {shape: rectangle}
+  da2: DA Director B\nNVMe drive control\nRAID-5/6 protection {shape: rectangle}
+}
+
+nvme: NVMe Flash {
+  drv: NVMe Drive Bays\neTLC / SCM\nRAID protected {shape: cylinder}
+}
+
+srdf: SRDF Replication {
+  ra1: RA Director A\nRDF Group links {shape: rectangle}
+  ra2: RA Director B\nRDF Group links {shape: rectangle}
+}
+
+remote: Remote PowerMax\nSRDF/S or SRDF/A target {shape: rectangle}
+
+hosts.h1 -> fe.fa1: FC / iSCSI host I/O
+hosts.h1 -> fe.fa2: FC / iSCSI host I/O
+fe.fa1 -> cache.gc
+fe.fa2 -> cache.gc
+cache.gc -> be.da1
+cache.gc -> be.da2
+be.da1 -> nvme.drv
+be.da2 -> nvme.drv
+cache.gc -> srdf.ra1
+cache.gc -> srdf.ra2
+srdf.ra1 -> remote: SRDF/S or SRDF/A\nRDF protocol over FC or IP
+srdf.ra2 -> remote: SRDF/S or SRDF/A
+</code></pre></details>
+
 <h2 id="srdf-replication">SRDF Replication<a class="headerlink" href="#srdf-replication" title="Permanent link">&para;</a></h2>
 <p>SRDF (Symmetrix Remote Data Facility) is PowerMax's native replication protocol, used for disaster recovery and metro high availability. SRDF operates at the volume (device) level — individual devices or groups of devices are paired between a source (R1) and a target (R2) PowerMax.</p>
 <p><strong>SRDF/S — Synchronous</strong></p>
@@ -9279,9 +9364,70 @@ your version.</p>
 </table>
 <h2 id="srdf-replication-topology-r1r2-groups-director-ports-and-modes">SRDF Replication Topology — R1/R2 Groups, Director Ports, and Modes<a class="headerlink" href="#srdf-replication-topology-r1r2-groups-director-ports-and-modes" title="Permanent link">&para;</a></h2>
 <p><strong>Part 1 — R1 site internal write path:</strong> host I/O enters through FA directors, stages in Global Cache, and splits to either back-end NVMe (normal destage) or the RA directors (replication path).</p>
-<p><img alt="SRDF Replication Topology — R1/R2 Groups, Director Ports, and Modes diagram" src="kroki-generated-b2258b1e-d442-3987-9617-2d360e24b79c.svg" /></p>
+<details open=""><summary>Could not retrieve image data, got: <none> [520]</summary><p></p><pre><code linenums="1">direction: right
+
+hosts: Production Hosts {
+  h: Oracle RAC · SAP HANA\nFC 32 Gb/s dual-fabric {shape: rectangle}
+}
+
+fa: FA Directors A/B\nFC · iSCSI · NVMe/FC\nMasking Views {shape: rectangle}
+
+gc: Global Cache — Site A\nDRAM · RAID-1 mirrored\nAll writes land here first {shape: rectangle}
+
+ra: RDF Directors — Site A {
+  ra_s: RA Director S — RDFg1\nSRDF/S Synchronous\nHolds write until R2 ACKs {shape: rectangle}
+  ra_a: RA Director A — RDFg2\nSRDF/A Asynchronous\nACKs host · buffers deltas {shape: rectangle}
+}
+
+da: DA Directors A/B\nNVMe-oF · RAID-5/6 {shape: rectangle}
+
+flash: NVMe Flash Bays\neTLC / SCM media {shape: cylinder}
+
+hosts.h -> fa: FC host write
+fa -> gc: write to cache
+gc -> da: async destage
+gc -> ra.ra_s: SRDF/S path
+gc -> ra.ra_a: SRDF/A path
+da -> flash
+</code></pre></details>
+
 <p><strong>Part 2 — Inter-site SRDF topology:</strong> the two RA director pairs connect over dedicated links; SRDF/S holds the host ACK until Site B confirms, SRDF/A releases the host immediately and transmits delta sets periodically.</p>
-<p><img alt="SRDF Replication Topology — R1/R2 Groups, Director Ports, and Modes diagram" src="kroki-generated-7978aa9d-eddf-330a-a499-fb1537dc3a2d.svg" /></p>
+<details open=""><summary>Could not retrieve image data, got: <none> [525]</summary><p></p><pre><code linenums="1">direction: right
+
+ra1: Site A — RDF Directors {
+  s1: RA-S · RDFg1\nSRDF/S Synchronous\nRPO = 0 {shape: rectangle}
+  a1: RA-A · RDFg2\nSRDF/A Asynchronous\nRPO ~30 s {shape: rectangle}
+}
+
+links: Inter-Site Links {
+  ls: Sync Link\nFC / DWDM · Max 10 ms RTT {shape: rectangle}
+  la: Async Link\nFC or IP · Any distance {shape: rectangle}
+}
+
+ra2: Site B — RDF Directors {
+  s2: RA-S · RDFg1\nReceives SRDF/S write\nACKs back to R1 {shape: rectangle}
+  a2: RA-A · RDFg2\nReceives SRDF/A deltas\nApplies in order {shape: rectangle}
+}
+
+gc2: Global Cache — Site B\nDRAM · RAID-1 mirrored\nR2 staging area {shape: rectangle}
+
+da2: DA Directors A/B\nNVMe-oF · RAID-5/6 {shape: rectangle}
+
+flash2: NVMe Flash Bays — Site B\neTLC / SCM media {shape: cylinder}
+
+dev: R2 Devices (TDEVs)\nRead-only normally\nRead-write on failover {shape: rectangle}
+
+ra1.s1 -> links.ls: SRDF/S frames
+ra1.a1 -> links.la: delta sets every 15–30 s
+links.ls -> ra2.s2
+links.la -> ra2.a2
+ra2.s2 -> gc2: confirm to R1 first
+ra2.a2 -> gc2: apply delta in order
+gc2 -> da2: destage
+da2 -> flash2
+flash2 -> dev
+</code></pre></details>
+
 <p>Key points illustrated:</p>
 <ul>
 <li><strong>SRDF/S (synchronous):</strong> The R1 Global Cache holds the host write and does not issue the ACK until the remote RA director at Site B has confirmed the write is in the R2 cache. Every millisecond of RTT on the inter-site link adds directly to host write latency — this is why SRDF/S is limited to metro distances of less than 10 ms RTT.</li>

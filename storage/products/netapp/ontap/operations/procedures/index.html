@@ -8909,7 +8909,39 @@ ONTAP day-2 procedures — change readiness, rolling node upgrades, volume and L
 </ul>
 <hr />
 <h2 id="svm-volume-lun-hierarchy">SVM / Volume / LUN Hierarchy<a class="headerlink" href="#svm-volume-lun-hierarchy" title="Permanent link">&para;</a></h2>
-<p><img alt="SVM / Volume / LUN Hierarchy diagram: Cluster, Node A, Node B, Aggregate (aggr1), Aggregate (aggr2), SVM: svm-nas, SVM: svm-san" src="kroki-generated-c3d9e2d1-e38f-306d-b029-8862cc153bf5.svg" /></p>
+<details open=""><summary>Could not retrieve image data, got: <none> [525]</summary><p></p><pre><code linenums="1">direction: right
+
+cluster: "Cluster" {shape: rectangle}
+nodeA: "Node A" {shape: rectangle}
+nodeB: "Node B" {shape: rectangle}
+aggrA: "Aggregate (aggr1" {shape: rectangle}
+aggrB: "Aggregate (aggr2" {shape: rectangle}
+svm1: "SVM: svm-nas" {shape: rectangle}
+svm2: "SVM: svm-san" {shape: rectangle}
+volNFS: "Volume: vol_nfs\njunction-path /nfs" {shape: rectangle}
+volSMB: "Volume: vol_smb\njunction-path /smb" {shape: rectangle}
+volSAN: "Volume: vol_iscsi" {shape: rectangle}
+lun1: "LUN: /vol/vol_iscsi/lun0\nigroup: esxi-cluster" {shape: rectangle}
+snap1: "Snapshots\n(hourly · daily · weekly" {shape: rectangle}
+nfsExport: "NFS Export\n/etc/exports equiv" {shape: rectangle}
+smbShare: "SMB Share\n\\\\server\\share" {shape: rectangle}
+
+cluster -> nodeA
+cluster -> nodeB
+nodeA -> aggrA
+nodeB -> aggrB
+aggrA -> svm1
+aggrA -> svm2
+aggrB -> svm1
+svm1 -> volNFS
+svm1 -> volSMB
+svm2 -> volSAN
+volSAN -> lun1
+volNFS -> snap1
+volNFS -> nfsExport
+volSMB -> smbShare
+</code></pre></details>
+
 <h2 id="change-readiness">Change Readiness<a class="headerlink" href="#change-readiness" title="Permanent link">&para;</a></h2>
 <ul>
 <li>[ ] All aggregates have at least 15% free capacity to absorb workload shifts during the change</li>
@@ -8957,7 +8989,29 @@ ONTAP day-2 procedures — change readiness, rolling node upgrades, volume and L
 </tbody>
 </table>
 <h2 id="rolling-node-upgrade-sequence">Rolling Node Upgrade Sequence<a class="headerlink" href="#rolling-node-upgrade-sequence" title="Permanent link">&para;</a></h2>
-<p><img alt="Rolling Node Upgrade Sequence diagram" src="kroki-generated-4821ef22-3ad4-31cc-9ee8-f7cc9ae95b6d.svg" /></p>
+<details open=""><summary>Could not retrieve image data, got: <none> [525]</summary><p></p><pre><code linenums="1">sequenceDiagram
+    participant Admin
+    participant Node1 as Node 1 (non-epsilon)
+    participant Node2 as Node 2 (HA partner)
+
+    Admin->>Admin: system node autosupport invoke — start maintenance
+    Admin->>Admin: snapmirror quiesce all relationships
+    Admin->>Node2: storage failover takeover -ofnode node1
+    Node2-->>Admin: takeover complete — node1 aggregates on node2
+    Admin->>Node1: apply firmware / ONTAP upgrade
+    Node1-->>Admin: node1 back online
+    Admin->>Node2: storage failover giveback -ofnode node1
+    Node2-->>Admin: giveback complete
+    Admin->>Admin: cluster show — validate node1 healthy
+    Admin->>Node1: storage failover takeover -ofnode node2
+    Node1-->>Admin: takeover complete
+    Admin->>Node2: apply firmware / ONTAP upgrade
+    Node2-->>Admin: node2 back online
+    Admin->>Node1: storage failover giveback -ofnode node2
+    Admin->>Admin: snapmirror resume all relationships
+    Admin->>Admin: system node autosupport invoke — end maintenance
+</code></pre></details>
+
 <h2 id="maintenance-window">Maintenance Window<a class="headerlink" href="#maintenance-window" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Send AutoSupport start-of-maintenance: <code>system node autosupport invoke -node * -type all -message "Maintenance window starting"</code></li>

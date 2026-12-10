@@ -7404,7 +7404,31 @@
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>3. Remove or reduce their permissions to View only.
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>4. Add explicit group entries for editors.
 </code></pre></div>
-<p><img alt="Confluence — Access Control diagram: Access Control Authentication, Audit space permissions via REST API" src="kroki-generated-4d2091e4-ef96-32de-89d3-a49b3d14a7c6.svg" /></p>
+<details open=""><summary>Could not retrieve image data, got: <none> [520]</summary><p></p><pre><code linenums="1">direction: down
+
+auth: "Access Control\nAuthentication" {shape: rectangle}
+audit_space_permissions_via_rest_api: "Audit space permissions via REST API" {shape: rectangle}
+check_if_any_spaces_allow_anonymous_: "Check if any spaces allow anonymous access via REST API" {shape: rectangle}
+then_for_each_space_key_check_for_an: "Then for each space key, check for anonymous\npermissions:" {shape: rectangle}
+trigger_manual_ldap_sync_confluence_: "Trigger manual LDAP sync (Confluence admin)" {shape: rectangle}
+administration_user_directories_sync: "Administration > User Directories > Synchronise" {shape: rectangle}
+or_via_api: "Or via API" {shape: rectangle}
+resources: Protected Resources {shape: cylinder}
+
+auth -> audit_space_permissions_via_rest_api: grants
+audit_space_permissions_via_rest_api -> resources: access
+auth -> check_if_any_spaces_allow_anonymous_: grants
+check_if_any_spaces_allow_anonymous_ -> resources: access
+auth -> then_for_each_space_key_check_for_an: grants
+then_for_each_space_key_check_for_an -> resources: access
+auth -> trigger_manual_ldap_sync_confluence_: grants
+trigger_manual_ldap_sync_confluence_ -> resources: access
+auth -> administration_user_directories_sync: grants
+administration_user_directories_sync -> resources: access
+auth -> or_via_api: grants
+or_via_api -> resources: access
+</code></pre></details>
+
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>(no output — command completes silently)
 </code></pre></div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>

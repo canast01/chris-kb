@@ -7735,7 +7735,35 @@ FabricOS backup and restore: `configupload` to FTP/SCP, `firmwaredownload` stagi
 </ul>
 <hr />
 <h2 id="backup-and-restore-flow">Backup and Restore Flow<a class="headerlink" href="#backup-and-restore-flow" title="Permanent link">&para;</a></h2>
-<p><img alt="Backup and Restore Flow diagram: Pre-Change / Scheduled, cfgsave (flush zone DB to flash), configupload -all -scp (full switch config to backup server)" src="kroki-generated-87e3ba0f-614b-3db8-8624-d95c3954963b.svg" /></p>
+<details open=""><summary>Could not retrieve image data, got: <none> [520]</summary><p></p><pre><code linenums="1">direction: right
+
+change: "Pre-Change / Scheduled" {shape: rectangle}
+cfgsave: "cfgsave\n(flush zone DB to flash" {shape: rectangle}
+upload: "configupload -all -scp\n(full switch config to backup server" {shape: rectangle}
+record: "Record filename + timestamp\nin change ticket" {shape: rectangle}
+failure: "Switch Failure / Rollback" {shape: rectangle}
+newSwitch: "Boot replacement switch\nin isolation" {shape: rectangle}
+domainId: "Set static domain ID\n(match original" {shape: rectangle}
+download: "configdownload -all -scp\n(restore from backup" {shape: rectangle}
+reboot: "Reboot\n(always)" {shape: rectangle}
+connectISL: "Connect ISL cables\nto core switch" {shape: rectangle}
+verify: "Verify: fabricshow\nnsshow · cfgshow" {shape: rectangle}
+activate: "cfgenable zoneset-name\ncfgsave" {shape: rectangle}
+done: "Restore Complete" {shape: rectangle}
+
+change -> cfgsave
+cfgsave -> upload
+upload -> record
+failure -> newSwitch
+newSwitch -> domainId
+domainId -> download
+download -> reboot
+reboot -> connectISL
+connectISL -> verify
+verify -> activate
+activate -> done
+</code></pre></details>
+
 <h3 id="restore-notes">Restore Notes<a class="headerlink" href="#restore-notes" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong>Disable the switch first.</strong> This is needed for everything except SNMP and MAPS settings, and it stops traffic. See <a href="https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/configDownload_922.html">configDownload</a>.</li>

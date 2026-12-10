@@ -9026,7 +9026,27 @@ Backup and restore in ONTAP is built around native snapshot technology. Snapshot
 <p>SnapMirror replicates volumes asynchronously to a destination cluster or SVM. The destination volume is read-only under normal operation. Failover (breaking the relationship) makes it writable for disaster recovery.</p>
 <h3 id="dr-failover-sequence">DR Failover Sequence<a class="headerlink" href="#dr-failover-sequence" title="Permanent link">&para;</a></h3>
 <p>This shows an <strong>unplanned</strong> failover, when the source is down.</p>
-<p><img alt="DR Failover Sequence diagram" src="kroki-generated-5fe60da1-8483-3ea9-87f2-8981671504b1.svg" /></p>
+<details open=""><summary>Could not retrieve image data, got: <none> [520]</summary><p></p><pre><code linenums="1">sequenceDiagram
+    participant Admin
+    participant SrcCluster as Source Cluster
+    participant DstCluster as Destination Cluster
+    participant DRHosts as DR Hosts
+
+    Note over Admin,SrcCluster: Confirm the source is stopped, or cut off from users and storage.<br/>Get approval for any data that will be lost. If unsure, stop.
+    Admin->>DstCluster: snapmirror show (check lag)
+    DstCluster-->>Admin: lag-time, last-transfer-end
+    Admin->>DstCluster: snapmirror quiesce
+    DstCluster-->>Admin: quiesced
+    Admin->>DstCluster: snapmirror break
+    DstCluster-->>Admin: destination now writable
+    Admin->>DstCluster: volume mount / create shares
+    Admin->>DRHosts: mount NFS / present iSCSI LUNs
+    DRHosts-->>Admin: I/O active on DR site
+
+    Note over SrcCluster,DstCluster: Primary site recovered
+    Note over Admin,DstCluster: Stop. Confirm which copy is correct,<br/>then follow the SnapMirror failback steps
+</code></pre></details>
+
 <h3 id="standard-failover-procedure">Standard Failover Procedure<a class="headerlink" href="#standard-failover-procedure" title="Permanent link">&para;</a></h3>
 <div class="admonition danger">
 <p class="admonition-title">For a planned failover, use the SnapMirror steps</p>

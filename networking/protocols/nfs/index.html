@@ -7940,7 +7940,39 @@ Network File System (NFS) allows hosts to mount remote directories over TCP. Cov
 
 <h2 id="nfsv41-session-and-pnfs-data-path">NFSv4.1 Session and pNFS Data Path<a class="headerlink" href="#nfsv41-session-and-pnfs-data-path" title="Permanent link">&para;</a></h2>
 <p>NFSv4.1 introduces explicit sessions (slot tables replacing per-RPC XIDs) and pNFS, which allows clients to perform I/O directly to data servers without routing data through the metadata server.</p>
-<p><img alt="NFSv4.1 Session and pNFS Data Path diagram: path/file" src="kroki-generated-a522b99d-5b8b-3129-a801-95474a9a5141.svg" /></p>
+<details open=""><summary>Could not retrieve image data, got: <none> [520]</summary><p></p><pre><code linenums="1">sequenceDiagram
+    autonumber
+    participant C as NFS Client
+    participant MS as Metadata Server<br/>(MDS, port 2049)
+    participant DS1 as Data Server 1<br/>(pNFS DS)
+    participant DS2 as Data Server 2<br/>(pNFS DS)
+
+    Note over C,MS: NFSv4.1 — Session Establishment
+    C->>MS: EXCHANGE_ID (client_owner verifier)
+    MS-->>C: clientid (64-bit), server_owner, server_scope
+    C->>MS: CREATE_SESSION (clientid, fore/back channel attrs, slot table size)
+    MS-->>C: sessionid (128-bit), negotiated slot table depth
+
+    Note over C,MS: File Open — Compound Procedure (single RTT)
+    C->>MS: COMPOUND [SEQUENCE + PUTROOTFH + LOOKUP("path/file") + OPEN(RW) + GETFH]
+    MS-->>C: filehandle, open_stateid, change_info, caching delegation
+
+    Note over C,MS: pNFS — Layout Acquisition
+    C->>MS: LAYOUTGET (filehandle, iomode=RW, offset=0, length=EOF, layout_type=files)
+    MS-->>C: layout (stripe_unit=1 MiB, DS1 → stripes 0,2,4…  DS2 → stripes 1,3,5…)
+
+    Note over C,DS2: pNFS — Parallel Direct I/O to Data Servers (MDS not in data path)
+    C->>DS1: WRITE stripe 0 direct to DS1
+    C->>DS2: WRITE stripe 1 direct to DS2 (parallel)
+    DS1-->>C: Write response
+    DS2-->>C: Write response
+
+    Note over C,MS: Close — Layout Return
+    C->>MS: LAYOUTRETURN (filehandle, range, layout stateid)
+    C->>MS: CLOSE (open_stateid)
+    MS-->>C: new_stateid, layout committed to stable storage
+</code></pre></details>
+
 <table>
 <thead>
 <tr>

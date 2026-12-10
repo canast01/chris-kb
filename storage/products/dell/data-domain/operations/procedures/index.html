@@ -9334,7 +9334,30 @@ Procedures reference covering Change Readiness, Maintenance Window, Filesystem C
 </tbody>
 </table>
 <h2 id="maintenance-window">Maintenance Window<a class="headerlink" href="#maintenance-window" title="Permanent link">&para;</a></h2>
-<p><img alt="Maintenance Window diagram: Don&#x27;t start the change Contact Dell support, Make the approved change, Stop making changes Contact Dell support" src="kroki-generated-f81cf854-3056-38b2-8cda-9ce57868399b.svg" /></p>
+<details open=""><summary>Could not retrieve image data, got: <none> [520]</summary><p></p><pre><code linenums="1">direction: down
+
+plan: "Plan the change with the backup team\nUse an approved change window" {shape: rectangle}
+busy: "Are any backups, restores, replication\nor cleaning still running?" {shape: diamond}
+wait: "Don't start the change\nWait, or get help from the backup team" {shape: rectangle}
+ready: "Are there no unexplained errors, and is the\nconfiguration backed up with a way to go back?" {shape: diamond}
+help: "Don't start the change\nContact Dell support" {shape: rectangle}
+change: "Make the approved change" {shape: rectangle}
+healthy: "Are all the checks healthy,\nand did a test backup and restore work?" {shape: diamond}
+stop: "Stop making changes\nContact Dell support" {shape: rectangle}
+done: "Record the results and close the window" {shape: rectangle}
+
+plan -> busy
+busy -> wait: "Yes or not sure"
+wait -> busy: "Check again"
+busy -> ready: "No"
+ready -> help: "No or not sure"
+help -> ready: "Check again with their help"
+ready -> change: "Yes"
+change -> healthy
+healthy -> stop: "No or not sure"
+healthy -> done: "Yes"
+</code></pre></details>
+
 <p><em>This is a general safety rule, not a Dell procedure.</em></p>
 <h3 id="replication-state">Replication State<a class="headerlink" href="#replication-state" title="Permanent link">&para;</a></h3>
 <p><img alt="Replication State" src="../../../../../../assets/data-domain-proc-replication-state.svg" /></p>
