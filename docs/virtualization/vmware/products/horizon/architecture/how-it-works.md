@@ -1,177 +1,43 @@
 ---
+description: "How Horizon 8 works: components, authentication, brokering, display protocols and configuration storage in Horizon LDAP, from Omnissa's documentation."
 tags:
   - architecture
   - horizon
   - vmware
-description: "How It Works reference covering Component Overview, Connection Flow, Blast Extreme vs PCoIP, Session Broker Role, Security Server Deprecation and 1 more..."
+
 ---
 # Horizon — How It Works
 
 <div class="kb-summary">
-How It Works reference covering Component Overview, Connection Flow, Blast Extreme vs PCoIP, Session Broker Role, Security Server Deprecation and 1 more sections.
+How Omnissa Horizon 8 works: the Connection Server authenticates users through Active Directory and sends them to an entitled machine running Horizon Agent; the client then opens a display protocol session (Blast or PCoIP), directly or through a gateway.
 
-*Applies to: Horizon 8.x*
+*Applies to: Omnissa Horizon 8 (documentation as of November 2026; administration guide 2603)*
 </div>
-![Horizon — How It Works](../../../../../assets/virtualization-vmware-horizon-architecture-how-it-works.svg)
 
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
+## Components
 
-actor "End User" as USR
-participant "Horizon Client" as CLT
-participant "Unified Access\nGateway (UAG)" as UAG
-participant "Connection Server" as CS
-participant "AD / IdP" as AD
-participant "VDI Pool\n(Instant Clones)" as VDI
+<!-- b1-hz -->
+Facts come from Omnissa's **Horizon 8** documentation ([Installation and Upgrade](https://docs.omnissa.com/Horizon8InstallUpgrade/Horizon8InstallationandUpgrade/), [Administration 2603](https://docs.omnissa.com/Horizon-Administration-V2603/BackingUpHorizonConnectionServerData) and the [Horizon 8 architecture](https://techzone.omnissa.com/resource/horizon-8-architecture) guide). Nothing was run on a real system.
 
-USR -> CLT: Launch Horizon Client
-CLT -> UAG: HTTPS / Blast Extreme
-UAG -> CS: Forward authentication
-CS -> AD: LDAP credential check
-AD --> CS: Groups + entitlements
-CS --> CLT: Desktop list
-USR -> CLT: Select desktop
-CLT -> UAG: Tunnel session
-UAG -> VDI: Blast / PCoIP protocol
-VDI --> USR: Desktop stream
-@enduml
+```mermaid
+flowchart LR
+    U["User signs in"] --> CS["Connection Server:<br/>AD auth, entitlements"] --> M["Pick entitled<br/>machine"] --> S["Blast or PCoIP<br/>session to agent"]
 ```
 
-## Component Overview
+| Component | Role |
+|---|---|
+| Connection Server | Authenticates users through Active Directory and brokers them to entitled desktops and applications |
+| Horizon Agent | Installed in desktops, RDS hosts or physical PCs so Connection Servers can manage them and clients can connect |
+| Horizon Client | Installed on the user's device; a web browser can be used instead |
+| Unified Access Gateway | Appliance for secure external access, usually in the DMZ |
+| Enrollment Server | Provides True SSO, so users launched from Omnissa Access or UAG get single sign-on |
 
-VMware Horizon is a broker-based VDI and published application delivery platform. The core components and their relationships:
+## Configuration Storage
 
-| Component | Role | Location |
-|---|---|---|
-| Connection Server | Session broker, authenticates users, assigns desktops | Windows Server, domain-joined |
-| Unified Access Gateway (UAG) | Reverse proxy for external access, terminates Blast/PCoIP | DMZ, Linux appliance |
-| vCenter Server | VM lifecycle management (provision, power, snapshot) | Management network |
-| Active Directory | User authentication, group policy, entitlement groups | Existing infrastructure |
-| Horizon Agent | In-guest component enabling remoting protocols and redirection | Each desktop VM or RDS host |
-| Horizon Client | End-user client connecting to desktops | Endpoint (Windows, macOS, Linux, mobile, HTML5) |
-| App Volumes Manager | Application layering — attaches AppStacks (VMDKs) at login | Windows Server + SQL DB |
-| DEM (Dynamic Environment Manager) | User environment management — policies, profile migration, drive maps | Windows Server, GPO-driven |
-| Composer (deprecated) | Linked-clone pool management | Replaced by Instant Clone Engine |
-
-### Component Interaction Diagram (text)
-
-### External Client via UAG
-
-```text
-1. User opens Horizon Client → enters UAG external FQDN
-2. Horizon Client → HTTPS (443) → UAG (DMZ)
-3. UAG forwards authentication request → Connection Server (internal, 443)
-4. Authentication + entitlement check on Connection Server
-5. Connection Server returns session ticket to UAG
-6. UAG returns connection details to client
-7. Client establishes Blast Extreme (TCP 8443 / UDP 8443) → UAG
-8. UAG proxies display protocol traffic → Horizon Agent in VM
-   (UAG acts as a Blast/PCoIP proxy — client never directly reaches internal VM)
-```
-
-!!! warning "Diagram removed: don't use old copies"
-    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
-
-**Ports summary:**
-
-| Port | Protocol | Purpose |
-|---|---|---|
-| 443 | TCP | HTTPS — client to Connection Server or UAG |
-| 8443 | TCP/UDP | Blast Extreme (primary) |
-| 4172 | TCP/UDP | PCoIP |
-| 22443 | TCP/UDP | Blast Extreme (alternative, used via UAG) |
-| 32111 | TCP | USB redirection (client to agent) |
-| 9427 | TCP | MMR (Multimedia Redirection) and CDR (Client Drive Redirection) |
+Connection Servers keep their configuration in the **Horizon LDAP** repository (the `OmnissaHzeDS` AD LDS instance).
+Replicated Connection Servers share it, which is why backing up one instance backs up the pod's configuration.
 
 ---
-
-## Blast Extreme vs PCoIP
-
-| Feature | Blast Extreme | PCoIP |
-|---|---|---|
-| Protocol basis | H.264 / H.265 / VP9 video codec over WebRTC-like transport | Proprietary VMware/Teradici codec |
-| Transport | TCP 8443 or UDP 8443 (adaptive) | TCP 4172 + UDP 4172 |
-| HTML5 browser client support | Yes (Horizon HTML Access) | No |
-| Codec hardware acceleration | Yes (server-side and client-side GPU acceleration) | Limited |
-| Bandwidth adaptability | Excellent — adapts to available bandwidth | Good |
-| Latency sensitivity | Lower latency on UDP path | Higher latency than Blast UDP |
-| 3D/OpenGL workloads | Supported with vGPU | Supported with vGPU |
-| Recommended for | All new deployments | Legacy or where Teradici zero clients are in use |
-| Encryption | AES-128 or AES-256 (configurable via GPO) | AES-128 via TLS |
-
-**Blast Extreme adaptive transport:** When UDP 8443 is available, Blast uses UDP for lower latency. When UDP is blocked (e.g., strict firewalls), it falls back to TCP 8443 automatically. Configure via GPO: `VMware Blast > Enable H264 Encoding`, `Enable UDP`.
-
----
-
-## Session Broker Role
-
-The Connection Server is a stateful session broker. It maintains:
-
-- **Session database** (stored in ADAM/AD LDS — a local LDAP instance on each Connection Server)
-- **Pool and entitlement configuration**
-- **vCenter connection state** — Connection Server polls vCenter for VM state
-- **Persistent disk assignments** (for Full Clone and linked-clone pools with persistent disks)
-
-Multiple Connection Servers in a pod **replicate** their ADAM database to each other automatically (AD LDS replication). A load balancer (hardware LB or DNS round-robin) distributes client connections across Connection Servers.
-
-**Pod size limits:**
-- Maximum 7 Connection Servers per pod
-- Maximum 2,000 concurrent sessions per Connection Server (sizing guideline — actual depends on hardware)
-- Maximum ~10,000 desktops per pod (recommended)
-
----
-
-## Security Server Deprecation
-
-The **Security Server** (an older reverse proxy component that ran on Windows, paired with a Connection Server) is deprecated as of Horizon 7.x and removed in later releases. **UAG (Unified Access Gateway)** is the supported replacement for all external access scenarios.
-
-Differences:
-
-| | Security Server (deprecated) | UAG |
-|---|---|---|
-| OS | Windows Server | Linux appliance (OVA) |
-| Pairing | 1:1 with a Connection Server | Many:many (any UAG can reach any Connection Server) |
-| Authentication | Forwarded to Connection Server | Can terminate RADIUS/SAML locally |
-| Updates | Windows patching | OVA re-deploy or in-place upgrade |
-| Scalability | Limited | Scale-out via load balancer |
-| Smart card/cert auth | Limited | Full support |
-
----
-
-## Instant Clone Technology Detail
-
-### Parent VM Lifecycle
-
-The parent VM is kept running at all times (idle, logged off). When a new desktop is requested:
-
-1. `vmFork` API call to ESXi forks the parent VM at the memory and disk level
-2. Child VM gets a unique UUID and MAC address
-3. Post-customization script runs (hostname, domain join via pre-staged machine account)
-4. VM appears as available in pool within ~30 seconds
-
-### Customization Specifications
-
-Instant Clone pools do **not** use traditional vCenter customization specs (sysprep). Instead, they use a **ClonePrep** process:
-
-- A **domain-join account** is configured in the pool settings (must have rights to create/reset computer accounts in the OU)
-- Computer accounts are pre-staged or created at clone time
-- ClonePrep runs a PowerShell script in the guest post-fork
-
-**ClonePrep log location (in guest):** `C:\Windows\Temp\vmware-viewcomposer-ga-new-*.log`
-
-### Replica and Parent VM Naming
-
-Horizon names these automatically:
-
-```yaml
-Replica:  <pool-name>-replica-<timestamp>
-Parent:   <pool-name>-parent-<timestamp>
-Desktop:  <naming-pattern>-{n}   (e.g., WIN10-{n} → WIN10-001, WIN10-002)
-```
-
-The replica and parent VMs consume resources on the ESXi host and datastore — size golden image appropriately and plan for replica storage overhead (one replica per datastore per pool).
 
 ## See also
 

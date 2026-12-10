@@ -1,48 +1,33 @@
 ---
+description: "Horizon 8 releases: year-month naming, recent versions and where Omnissa publishes release notes."
 tags:
   - horizon
   - vmware
-description: "Version history and release notes for VMware Horizon."
----
-# VMware Horizon — Release Notes
 
-*Applies to: VMware Horizon 8.x*
+---
+# Horizon — Release Notes
 
 <div class="kb-summary">
-Version history and release notes for VMware Horizon.
+Omnissa Horizon 8 release naming and where to find release notes: releases are named by year and month (for example 2412, 2503, 2512, 2603); Omnissa publishes notes and the administration guide per release.
+
+*Applies to: Omnissa Horizon 8 (documentation as of November 2026; administration guide 2603)*
 </div>
 
-![Release Notes](../../../../assets/horizon-release-notes.svg)
+## Releases
 
-## Version History
+<!-- b1-hz -->
+Facts come from Omnissa's **Horizon 8** documentation ([Installation and Upgrade](https://docs.omnissa.com/Horizon8InstallUpgrade/Horizon8InstallationandUpgrade/), [Administration 2603](https://docs.omnissa.com/Horizon-Administration-V2603/BackingUpHorizonConnectionServerData) and the [Horizon 8 architecture](https://techzone.omnissa.com/resource/horizon-8-architecture) guide). Nothing was run on a real system.
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+```mermaid
+flowchart LR
+    A["2412"] --> B["2503"] --> C["2512"] --> D["2603"]
+```
 
-| Version | Released | Summary | Notes |
-|---------|----------|---------|-------|
-| 8 2312 | 2024-Q1 | Horizon 2312 — Windows 11 23H2 gold image support | Not yet verified |
-| 8 2309 | 2023-Q4 | Horizon 2309 — App Volumes 4.10 integration | Not yet verified |
-| 8 2306 | 2023-Q2 | Horizon 2306 — Teams media optimisation improvements | Not yet verified |
-| 8 2303 | 2023-Q1 | Horizon 2303 — RDSH scaling enhancements | Not yet verified |
-| 8 2212 | 2022-Q4 | Horizon 2212 — Blast Extreme protocol update | Not yet verified |
+| Release | Notes from Omnissa's documents | Source |
+|---|---|---|
+| 2603 | Administration guide version these pages use | [Administration guide 2603](https://docs.omnissa.com/Horizon-Administration-V2603/BackingUpHorizonConnectionServerData) |
+| 2512 | Extra-large Unified Access Gateway size (up to 4,000 sessions) | [Horizon 8 architecture](https://techzone.omnissa.com/resource/horizon-8-architecture) |
+| 2503 | Connection Server health page under Monitor > Infrastructure; directory partition renamed to Omnissa naming | [Installation and Upgrade](https://docs.omnissa.com/Horizon8InstallUpgrade/Horizon8InstallationandUpgrade/) |
+| 2412 | Has its own upgrade topic ("Upgrading to Horizon 2412 and later") | Same guide |
 
-## Key Terminology
-
-**Major Version**
-: A release containing significant new features or architectural changes; may require additional planning and testing.
-
-**Patch Release**
-: A targeted fix release that addresses bugs or security issues within a major/minor version.
-
-**EOL (End of Life)**
-: Date after which the vendor no longer provides updates, security patches, or technical support.
-
-**Upgrade Path**
-: The supported sequence of versions a system must traverse to reach a target version (some versions cannot be skipped).
-
-## Upgrade Path
-
-Review the vendor's official upgrade documentation and compatibility matrix before beginning any version change. Validate that all dependent components (OS, drivers, integration plugins) support the target version. Perform upgrades in a staged approach: dev/test environment first, then production. Capture a snapshot or backup immediately prior to the upgrade window. After the upgrade, run post-validation health checks and confirm all services are operating normally.
+Check the Product Interoperability Matrix for supported upgrade paths before upgrading.

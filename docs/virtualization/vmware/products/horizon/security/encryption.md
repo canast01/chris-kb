@@ -1,64 +1,46 @@
 ---
+description: "Horizon 8 encryption: Connection Server certificates, vdm friendly name, Blast and PCoIP gateways, vCenter certificates and cipher suites, from Omnissa's documentation."
 tags:
   - horizon
   - security
   - vmware
 ---
-# VMware Horizon — Encryption
+# Horizon — Encryption
 
-*Applies to: VMware Horizon 8.x*
-![VMware Horizon — Encryption](../../../../../assets/virtualization-vmware-horizon-security-encryption.svg)
+<div class="kb-summary">
+TLS certificates and ciphers in Omnissa Horizon 8: replace each Connection Server's self-signed certificate with a CA-signed one (Friendly name vdm, with private key) on every server in the pod, use CA-signed vCenter certificates, and restrict cipher suites with Group Policy.
 
-```bash
-CA=/path/to/uag-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+*Applies to: Omnissa Horizon 8 (documentation as of November 2026; administration guide 2603)*
+</div>
 
 ## Before you begin
 
-- **Access:** vCenter Administrator role
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+<!-- b1-hz -->
+Facts come from Omnissa's **Horizon 8** documentation ([Installation and Upgrade](https://docs.omnissa.com/Horizon8InstallUpgrade/Horizon8InstallationandUpgrade/), [Administration 2603](https://docs.omnissa.com/Horizon-Administration-V2603/BackingUpHorizonConnectionServerData) and the [Horizon 8 architecture](https://techzone.omnissa.com/resource/horizon-8-architecture) guide). Nothing was run on a real system. Certificate changes affect client connections; plan a window.
+
+```mermaid
+flowchart LR
+    A["CA-signed cert<br/>with private key"] --> B["Import to Windows<br/>computer store"] --> C["Friendly name<br/>vdm"] --> D["Repeat on every<br/>Connection Server"]
+```
+
+## Connection Server Certificates
+
+- The installer creates a self-signed certificate. Replace it with a CA-signed certificate in production.
+- Import it into the Windows local computer store with its private key, set the **Friendly name** to `vdm`, and import
+  the root and intermediate certificates if the server doesn't already trust them. Do this on every Connection Server
+  in the pod.
+- The Blast Secure Gateway uses the Connection Server's certificate; the PCoIP Secure Gateway has its own, which can be
+  replaced.
+- Newer versions can also import `.pem` or `.pfx` certificates through Certificate Management in Horizon Console.
+- Use CA-signed certificates on vCenter before adding it in production.
+
+## Cipher Suites
+
+Omnissa documents setting **SSL Cipher Suite Order** by Group Policy (Computer Configuration > Policies >
+Administrative Templates > Network > SSL Configuration Settings) to a list of ECDHE and DHE AES suites; in FIPS mode,
+list GCM suites only.
 
 ---
-
-## Option 1: Via UAG Admin UI (port 9443) → SSL Server Certificate → Upload
-## Upload PKCS12 (.pfx) or PEM (cert + key)
-
-## Option 2: Via UAG REST API
-curl -s --cacert "$CA" -X PUT "https://uag.example.local:9443/rest/v1/config/certs/ssl" \
-  -u admin \
-  -F "file=@/path/to/uag.pfx" \
-  -F "password=pfxpassword"
-```
-```yaml
-Group Policy → Computer Configuration → Policies → VMware Blast
-  Clipboard Redirection:
-    - Disabled: no clipboard between client and desktop
-    - Client to Agent only: paste from client → desktop, not reverse
-    - Agent to Client only: paste from desktop → client, not reverse
-    - Enabled (bidirectional): default — not recommended for sensitive data
-```
-```text
-Group Policy → User Configuration → VMware Horizon Client Configuration → USB
-  Allow USB Redirection: Enabled
-  Exclude Device Family: Storage (block USB mass storage to prevent data exfiltration)
-  Allow specific VID/PID: <CAC reader VID:PID> (allow smart card readers only)
-```
-```powershell
-## Restrict TLS on Connection Server to 1.2 and 1.3 only
-## Edit locked.properties file:
-$lockedProps = "C:\Program Files\VMware\VMware View\Server\sslgateway\conf\locked.properties"
-
-Add-Content $lockedProps "`nsslprotocols=TLSv1.2,TLSv1.3"
-Add-Content $lockedProps "enabledCipherSuites=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256"
-
-## Restart Connection Server service
-Restart-Service "VMware Horizon View Connection Server"
-```
-```text
-Group Policy → Computer Configuration → VMware Horizon Agent
-  Drive Redirection: Disabled
-```
 
 ## See also
 

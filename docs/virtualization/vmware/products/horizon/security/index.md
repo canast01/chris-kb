@@ -1,39 +1,33 @@
 ---
+description: "Horizon 8 security overview: authentication, roles, certificates, ciphers, FIPS and backups, from Omnissa's documentation."
 tags:
   - horizon
   - security
   - vmware
-description: "Horizon security controls — AD authentication, RSA SecurID and SAML MFA, Connection Server and UAG certificate management, RBAC entitlements, Blast..."
+
 ---
-# Horizon (VDI) — Security
+# Horizon — Security
 
 <div class="kb-summary">
-Horizon security controls — AD authentication, RSA SecurID and SAML MFA, Connection Server and UAG certificate management, RBAC entitlements, Blast Extreme and PCoIP TLS encryption, smart card authentication, App Volumes and DEM file encryption, and USB device restriction policies.
+Security for Omnissa Horizon 8: Active Directory authentication with optional smart cards, two-factor and True SSO, role-based delegated administration, CA-signed TLS certificates, weak cipher removal, FIPS mode and protecting backups.
 
-*Applies to: Horizon 8.x*
+*Applies to: Omnissa Horizon 8 (documentation as of November 2026; administration guide 2603)*
 </div>
 
-<div class="kb-grid kb-grid-3">
+## Before you begin
 
-<a class="kb-card" href="authentication/">
-  <strong>Authentication</strong>
-  <span>SSO, LDAP, local accounts, and identity sources.</span>
-</a>
+<!-- b1-hz -->
+Facts come from Omnissa's **Horizon 8** documentation ([Installation and Upgrade](https://docs.omnissa.com/Horizon8InstallUpgrade/Horizon8InstallationandUpgrade/), [Administration 2603](https://docs.omnissa.com/Horizon-Administration-V2603/BackingUpHorizonConnectionServerData) and the [Horizon 8 architecture](https://techzone.omnissa.com/resource/horizon-8-architecture) guide). Nothing was run on a real system.
 
-<a class="kb-card" href="access-control/">
-  <strong>Access Control</strong>
-  <span>Roles, permissions, and least privilege access.</span>
-</a>
+```mermaid
+flowchart LR
+    U["Users"] --> A["AD, smart card,<br/>2FA, True SSO"] --> CS["Connection Server<br/>(CA-signed cert)"]
+    AD["Administrators"] --> R["Roles and<br/>access groups"] --> CS
+```
 
-<a class="kb-card" href="encryption/">
-  <strong>Encryption</strong>
-  <span>Data encryption and certificate management.</span>
-</a>
+## Pages
 
-<a class="kb-card" href="hardening/">
-  <strong>Hardening</strong>
-  <span>Security baselines and compliance configuration.</span>
-</a>
-
-</div>
-
+- [Authentication](authentication.md): Active Directory, smart cards, two-factor and True SSO
+- [Access Control](access-control.md): administrator roles and scopes
+- [Encryption](encryption.md): TLS certificates and ciphers
+- [Hardening](hardening.md): FIPS, firewall, backups and syslog

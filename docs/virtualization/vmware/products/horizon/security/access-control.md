@@ -1,106 +1,46 @@
 ---
+description: "Horizon 8 access control: predefined roles, custom roles, access groups, privilege scopes and super users, from Omnissa's documentation."
 tags:
   - horizon
   - security
   - vmware
-description: "Access Control reference covering Pool-Level Admin Delegation, Desktop Pool Entitlements, App Volumes Permission Model, UAG Access Control, Service..."
+
 ---
 # Horizon — Access Control
 
 <div class="kb-summary">
-Access Control reference covering Pool-Level Admin Delegation, Desktop Pool Entitlements, App Volumes Permission Model, UAG Access Control, Service Account for vCenter and 1 more sections.
+Access control in Omnissa Horizon 8: role-based delegated administration with predefined and custom roles, applied to the root access group or narrower access groups, and federation access groups in Cloud Pod Architecture.
 
-*Applies to: Horizon 8.x*
+*Applies to: Omnissa Horizon 8 (documentation as of November 2026; administration guide 2603)*
 </div>
-![Horizon — Access Control](../../../../../assets/virtualization-vmware-horizon-security-access-control.svg)
-
-  RBAC: AD Groups → Entitlements → Pools
-
-This limits the admin to only the pools in the assigned Access Group.
-
----
 
 ## Before you begin
 
-- **Access:** vCenter Administrator role
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+<!-- b1-hz -->
+Facts come from Omnissa's **Horizon 8** documentation ([Installation and Upgrade](https://docs.omnissa.com/Horizon8InstallUpgrade/Horizon8InstallationandUpgrade/), [Administration 2603](https://docs.omnissa.com/Horizon-Administration-V2603/BackingUpHorizonConnectionServerData) and the [Horizon 8 architecture](https://techzone.omnissa.com/resource/horizon-8-architecture) guide). Nothing was run on a real system.
 
----
-
-## Desktop Pool Entitlements
-
-Control which users can access which pool:
-
-```text
-Horizon Console → Inventory → Desktops → [pool] → Entitlements
-  Add: CORP\Horizon-Pool-Win10 (AD security group)
-  Remove users or groups who should no longer have access
+```mermaid
+flowchart LR
+    G["AD user or group"] --> R["Role"] --> AG["Access group<br/>(root or narrower)"]
 ```
 
----
+## Predefined Roles
 
-## App Volumes Permission Model
+Predefined roles can't be changed. They include **Administrators**, **Administrators (Read only)**, **Local
+Administrators**, **Inventory Administrators**, **Global Configuration and Policy Administrators**, **Help Desk
+Administrators** (and read-only versions), **Agent Registration Administrators** and **Forensic Administrator**.
 
-App Volumes AppStacks are assigned to:
-- AD Users
-- AD Groups (preferred)
-- OUs
-- Computers
+- Administrators on the root access group are super users with full access; keep this role to very few people.
+- `vdmadmin`, `vdmimport` and `lmvutil` need Administrators on the root access group. Administrators (Read only) can
+  run `vdmexport` but not those.
+- Custom roles can be built from individual privileges (**Settings > Administrators > Role Privileges**).
 
-```yaml
-App Volumes Manager → AppStacks → [AppStack] → Assignments
-  Add Assignment
-    Type: Group
-    Name: CORP\AppStack-AdobeReader
-    Delivery: On Login
-```
+## Scopes
 
-Writable volumes (user data disks) are assigned per-user or per-group with storage quotas.
+Privileges are scoped as global, access group, federation group (Cloud Pod Architecture) or combinations. Combining
+roles can grant more than either role alone, so review assignments.
 
 ---
-
-## UAG Access Control
-
-Restrict external UAG access by source IP (if applicable):
-
-```text
-UAG Admin UI (port 9443) → Advanced Settings → Source IP Rules
-  Allow: <corporate VPN IP range>
-  Deny: All other
-```
-
-DMZ firewall rules:
-- Internet → UAG: TCP 443, TCP 8443 (Blast), TCP/UDP 4172 (PCoIP)
-- UAG → Connection Server: TCP 443 only
-- UAG → desktop VMs: TCP/UDP required for tunneled traffic (if tunnel is configured)
-
----
-
-## Service Account for vCenter
-
-Horizon Connection Server connects to vCenter with a dedicated service account:
-
-```yaml
-vCenter → Administration → Global Permissions → Add
-  User: svc-horizon-vc@corp.local
-  Role: Horizon Administrator (custom role with required privileges)
-  Propagate: Yes
-```
-
-Required vCenter privileges for Horizon service account: documented in VMware Horizon documentation — covers virtual machine operations, datastore access, and folder management for the pools.
-
----
-
-## Audit Log Access
-
-```text
-Horizon Console → Monitor → Events
-  Filter by: Administrator, type: Configuration Change
-```
-
-For long-term audit storage, configure an Events database (SQL Server) during Connection Server setup. The embedded H2 database retains only limited history.
 
 ## See also
 

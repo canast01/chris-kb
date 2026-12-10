@@ -1,41 +1,54 @@
 ---
+description: "Horizon 8 backup and restore: scheduled backups, vdmexport options, decrypting with vdmimport -d and importing with vdmimport -f, from Omnissa's documentation."
 tags:
   - horizon
   - operations
   - vmware
-description: "Backup and Restore reference covering Verify the Backup, App Volumes Manager Database Backup, DEM Config Share Backup, AppStack VMDK Backup, Golden Image..."
+
 ---
 # Horizon — Backup and Restore
 
 <div class="kb-summary">
-Backup and Restore reference covering Verify the Backup, App Volumes Manager Database Backup, DEM Config Share Backup, AppStack VMDK Backup, Golden Image Snapshot Management and 2 more sections.
+Backing up and restoring Omnissa Horizon 8 configuration: scheduled or Backup Now backups in Horizon Console, vdmexport for manual exports, and vdmimport to restore after decrypting the encrypted backup with the data recovery password.
 
-*Applies to: Horizon 8.x*
+*Applies to: Omnissa Horizon 8 (documentation as of November 2026; administration guide 2603)*
 </div>
-![Horizon — Backup and Restore](../../../../../assets/virtualization-vmware-horizon-operations-backup-restore.svg)
-
-  Backup Sources                        Backup Methods
-
-**What is included in the LDIF export:**
-- Desktop pool definitions
-- Farm definitions
-- Entitlements (pool-to-AD-group mappings)
-- Persistent disk assignments (Full Clone)
-- Global settings (LDAP-stored)
-- vCenter server registrations
-- App Volumes Manager registrations
-
-**What is NOT included:**
-- SSL certificates (backed up separately as .pfx files)
-- Event database (SQL — backed up separately)
-- Connection Server service account passwords (re-entered at restore time)
 
 ## Before you begin
 
-- **Access:** vCenter read-only minimum; Administrator role for remediation steps
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+<!-- b1-hz -->
+Facts come from Omnissa's **Horizon 8** documentation ([Installation and Upgrade](https://docs.omnissa.com/Horizon8InstallUpgrade/Horizon8InstallationandUpgrade/), [Administration 2603](https://docs.omnissa.com/Horizon-Administration-V2603/BackingUpHorizonConnectionServerData) and the [Horizon 8 architecture](https://techzone.omnissa.com/resource/horizon-8-architecture) guide). Nothing was run on a real system. Earlier versions of this page restored backups without decrypting them and used `vdmimport` options that
+don't exist; they've been corrected.
+
+- Keep the **data recovery password** safe; encrypted backups can't be restored without it.
+- Backups cover the Horizon LDAP configuration only, not the event database.
+- Replicated Connection Servers aren't a backup: a loss in one can spread to all.
+
+```mermaid
+flowchart LR
+    A["Scheduled backup<br/>or vdmexport"] --> B["Encrypted LDIF"] --> C["vdmimport -d<br/>(decrypt)"] --> D["vdmimport -f<br/>(import)"]
+```
+
+## Back Up
+
+- **Settings > Servers**, select a Connection Server, **Backup** tab: set the frequency (hourly to every 2 weeks), the
+  maximum number of backups and the folder. **Backup Now** runs one immediately.
+- Or run `vdmexport -f mylocalexport.LDF` in `C:\Program Files\Omnissa\Horizon\Server\tools\bin`. Options: `-v` plain
+  text, `-c` plain text without sensitive values (not usable for restore), `-g` the Cloud Pod Architecture global LDAP.
+- One Connection Server is enough; all replicas hold the same data.
+
+## Restore
+
+1. Decrypt the backup; `-p ""` prompts for the data recovery password:
+   `vdmimport -d -p "" -f MyEncryptedexport.LDF > MyDecryptedexport.LDF`
+2. Import it as a user with the Administrators role: `vdmimport -f MyDecryptedexport.LDF`
+3. To rebuild a single failed Connection Server, follow Omnissa's "Reinstall Horizon Connection Server with a Backup
+   Configuration": install new, import, uninstall Connection Server keeping the `OmnissaHzeDS` instance, then reinstall
+   and accept the existing LDAP.
+
+## Verify
+
+- Backups appear in the backup folder on schedule, and a test restore has been practised
 
 ---
 
@@ -44,204 +57,3 @@ Backup and Restore reference covering Verify the Backup, App Volumes Manager Dat
 - [Horizon — Procedures](../procedures/)
 - [VMware Horizon — Common Issues](../../troubleshooting/common-issues/)
 - [VMware Horizon — Health Checks](../health-checks/)
-
-## Verify the Backup
-
-```powershell
-# Check file was created and is non-zero
-$backup = "C:\Backups\horizon-config-latest.ldif"
-if ((Get-Item $backup).Length -gt 1MB) {
-    Write-Host "Backup OK: $((Get-Item $backup).Length / 1MB) MB"
-} else {
-    Write-Warning "Backup file is suspiciously small — check vdmexport output"
-}
-
-# Quick content check — should contain Connection Server entries
-Select-String -Path $backup -Pattern "cn=vdi" | Select-Object -First 5
-```
-
----
-
-## App Volumes Manager Database Backup
-
-App Volumes Manager uses a SQL Server database (`cloudvolumes` by default).
-
-### SQL Server Backup (T-SQL)
-
-```sql
--- Full backup
-BACKUP DATABASE [cloudvolumes]
-  TO DISK = N'D:\SQLBackups\cloudvolumes_full.bak'
-  WITH COMPRESSION, STATS = 10;
-
--- Verify backup
-RESTORE VERIFYONLY FROM DISK = N'D:\SQLBackups\cloudvolumes_full.bak';
-```
-
-### SQL Agent Job (PowerShell setup)
-
-```powershell
-# Using dbatools module
-Install-Module dbatools -Scope CurrentUser
-
-# Backup
-Backup-DbaDatabase -SqlInstance sql01.corp.example.com `
-  -Database cloudvolumes `
-  -BackupDirectory "\\backupserver\SQLBackups\AppVolumes" `
-  -CompressBackup `
-  -Checksum
-
-# Restore test (to alternate instance)
-Restore-DbaDatabase -SqlInstance sql01-test.corp.example.com `
-  -Path "\\backupserver\SQLBackups\AppVolumes\cloudvolumes_*.bak" `
-  -DatabaseName cloudvolumes_restore_test `
-  -WithReplace
-```
-
----
-
-## DEM Config Share Backup
-
-The DEM config share is a standard SMB file share — back it up with whatever agent-based or share-snapshot method you use for file servers.
-
-### Robocopy Backup
-
-```cmd
-:: Mirror DEM config share to backup location
-robocopy \\fileserver\DEMConfig D:\Backups\DEMConfig /MIR /LOG:D:\Logs\dem-backup.log /NP /R:3 /W:10
-```
-
-### PowerShell with Date Stamp
-
-```powershell
-$src = "\\fileserver\DEMConfig"
-$dst = "D:\Backups\DEMConfig\$(Get-Date -Format 'yyyyMMdd')"
-New-Item -ItemType Directory -Path $dst -Force
-robocopy $src $dst /MIR /R:3 /W:5 /LOG:"D:\Logs\dem-backup-$(Get-Date -Format 'yyyyMMdd').log"
-```
-
-**What is in the DEM Config Share:**
-
-```text
-DEMConfig\
-  General\          — Global DEM settings
-  FlexEngine\       — FlexEngine policies (app settings capture, drive maps, etc.)
-  DirectFlex\       — DirectFlex triggers
-  Exports\          — Exported settings bundles
-  PolicyTemplates\  — Custom policy templates
-  Logging\          — DEM agent logs (read/write by all desktops)
-```
-
-Note: The `Logging\` subfolder can grow large. Exclude from backup or set a retention policy.
-
----
-
-## AppStack VMDK Backup
-
-AppStacks are stored as VMDKs on a datastore. Back them up via:
-
-1. **Datastore-level backup** (preferred if using a backup product with VADP support, e.g., Veeam, Commvault) — back up the `cloudvolumes/apps/` folder as VM-agnostic VMDK files
-2. **File copy to NFS/CIFS backup share** — AppStacks are read-only so file copy is safe while desktops are running
-
-```powershell
-# PowerCLI — copy AppStack VMDKs to backup datastore
-Connect-VIServer vcenter.corp.example.com
-
-$srcDS = Get-Datastore "SAN-Datastore01"
-$dstDS = Get-Datastore "Backup-Datastore"
-
-# Use Copy-DatastoreItem (requires datastore provider)
-New-PSDrive -Name srcDS -PSProvider VimDatastore -Root "\" -Datastore $srcDS
-New-PSDrive -Name dstDS -PSProvider VimDatastore -Root "\" -Datastore $dstDS
-
-Copy-DatastoreItem -Item "srcDS:\cloudvolumes\apps\*" `
-  -Destination "dstDS:\cloudvolumes-backup\$(Get-Date -Format 'yyyyMMdd')\" `
-  -Recurse
-```
-
----
-
-## Golden Image Snapshot Management
-
-Golden image snapshots are the recovery point for Instant Clone pool image quality.
-
-```powershell
-# List snapshots on golden image VM
-Get-VM "GoldenImage-Win11" | Get-Snapshot | Select-Object Name, Created, Description | Format-Table
-
-# Verify snapshot is in "PUBLISHED" state (by naming convention)
-Get-VM "GoldenImage-Win11" | Get-Snapshot | Where-Object { $_.Name -like "*PUBLISHED*" }
-
-# Command removed. Read the warning below.
-```
-
-!!! danger "Bulk delete removed: first check that no desktop pool uses the snapshot"
-    Don't delete snapshots in bulk, or just because of their age or name. Check each one with the app and backup teams, make sure no backup or other job needs it, and check free space. Combining a snapshot needs free space, so deleting one on a full datastore can make things worse. If space is low, get help from the storage and VMware teams first. Then use [the safe steps for one snapshot](../../powercli/operations/procedures.md#remove-one-snapshot). This is a general safety rule, not a vendor procedure.
-
-
----
-
-## Connection Server Restore Procedure
-
-### Scenario: Single CS Failure (Others Still Running)
-
-No restore needed — ADAM replicates automatically. Install a new Connection Server, add it to the pod:
-
-```cmd
-:: During Connection Server install, choose "Add a Replica Server"
-:: Point to existing Connection Server FQDN
-:: ADAM config replicates automatically within minutes
-```
-
-### Scenario: All Connection Servers Lost (Full Pod Recovery)
-
-1. Install Windows Server, join domain, install Horizon Connection Server (choose **Standard** install)
-2. Import the LDIF backup:
-
-```cmd
-cd "C:\Program Files\VMware\VMware View\Server\tools\bin"
-
-:: Import backed-up configuration
-vdmimport.exe -f C:\Backups\horizon-config-backup.ldif
-```
-
-3. Re-enter credentials for:
-   - vCenter service account password
-   - AD bind account password (Instant Clone domain join)
-   - App Volumes Manager credentials
-
-4. Re-upload SSL certificate (import .pfx to Windows certificate store, bind to Horizon)
-
-5. Verify pools, entitlements, and vCenter registration in Admin Console
-
-6. Install additional Connection Servers as replicas (ADAM replicates from the restored primary)
-
-### Scenario: LDIF Import Fails
-
-```cmd
-:: Import with verbose logging
-vdmimport.exe -f C:\Backups\horizon-config-backup.ldif -v
-
-:: Common error: duplicate entries — use -u flag to update instead of add
-vdmimport.exe -f C:\Backups\horizon-config-backup.ldif -u
-```
-
----
-
-## Writable Volume (App Volumes) Backup
-
-Writable volumes contain user-installed apps and data. They require consistent backup (VM-aware or quiesced).
-
-```powershell
-# Using Veeam PowerShell snap-in (example)
-Add-PSSnapin VeeamPSSnapIn
-
-# Protect the App Volumes writable volume datastore
-# In practice, use VADP-aware backup that quiesces VMDKs
-# OR — only back up writables for users who require it (not all deployments need this)
-
-# File copy approach (offline volumes only — only safe when user is logged off)
-# Check if writable is attached (in-use) before copying
-```
-
-**Recommendation for most environments:** Writable volumes are for user-installed apps, not primary data. Rely on the App Volumes Manager DB backup (which records the assignment) and re-provision the writable volume VMDK if lost. User-installed apps can be re-installed or recaptured as AppStacks.

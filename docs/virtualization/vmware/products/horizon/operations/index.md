@@ -1,49 +1,30 @@
 ---
+description: "Horizon 8 operations: health, backups, events, upgrades and vdmadmin, from Omnissa's documentation."
 tags:
   - horizon
   - operations
   - vmware
-description: "Horizon day-2 operations — Connection Server health monitoring, active session management, desktop pool recompose and instant clone image push, App..."
+
 ---
-# Horizon (VDI) — Operations
+# Horizon — Operations
 
 <div class="kb-summary">
-Horizon day-2 operations — Connection Server health monitoring, active session management, desktop pool recompose and instant clone image push, App Volumes and DEM assignment, event database review, lifecycle upgrade sequencing (Connection Server first, then UAG, then agent via recompose), and PowerCLI Horizon module and REST API automation.
+Running Omnissa Horizon 8 day to day: Connection Server health, scheduled configuration backups, event logging, upgrades in the right order and vdmadmin tasks.
 
-*Applies to: Horizon 8.x*
+*Applies to: Omnissa Horizon 8 (documentation as of November 2026; administration guide 2603)*
 </div>
 
-<div class="kb-grid kb-grid-3">
+## Before you begin
 
-<a class="kb-card" href="cli-reference/">
-  <strong>CLI Reference</strong>
-  <span>Commands, syntax, and quick reference.</span>
-</a>
+<!-- b1-hz -->
+Facts come from Omnissa's **Horizon 8** documentation ([Installation and Upgrade](https://docs.omnissa.com/Horizon8InstallUpgrade/Horizon8InstallationandUpgrade/), [Administration 2603](https://docs.omnissa.com/Horizon-Administration-V2603/BackingUpHorizonConnectionServerData) and the [Horizon 8 architecture](https://techzone.omnissa.com/resource/horizon-8-architecture) guide). Nothing was run on a real system. Most tasks are in Horizon Console at `https://<connection-server>/admin`.
 
-<a class="kb-card" href="health-checks/">
-  <strong>Health Checks</strong>
-  <span>Routine checks, service validation, and status verification.</span>
-</a>
+```mermaid
+flowchart LR
+    A["Monitor ><br/>Infrastructure"] --> B["Backups<br/>scheduled"] --> C["Events to DB<br/>or syslog"] --> D["Upgrades in<br/>order"]
+```
 
-<a class="kb-card" href="procedures/">
-  <strong>Procedures</strong>
-  <span>Day-to-day operational tasks and how-to guides.</span>
-</a>
+## Pages
 
-<a class="kb-card" href="install-upgrade/">
-  <strong>Install & Upgrade</strong>
-  <span>Installation, upgrade, patching, and decommission.</span>
-</a>
-
-<a class="kb-card" href="backup-restore/">
-  <strong>Backup & Restore</strong>
-  <span>Backup configuration, restore procedures, and validation.</span>
-</a>
-
-<a class="kb-card" href="scripts/">
-  <strong>Scripts</strong>
-  <span>Automation scripts and reusable code.</span>
-</a>
-
-  <a class="kb-card" href="faq/"><strong>FAQ</strong><span>Frequently asked questions, common issues, and quick answers for day-to-day operations.</span></a>
-</div>
+- [Health Checks](health-checks.md), [Procedures](procedures.md), [Backup and Restore](backup-restore.md)
+- [Install and Upgrade](install-upgrade.md), [CLI Reference](cli-reference.md), [Scripts](scripts.md), [FAQ](faq.md)

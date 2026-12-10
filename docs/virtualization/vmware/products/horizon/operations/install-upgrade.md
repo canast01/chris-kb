@@ -1,139 +1,51 @@
 ---
+description: "Horizon 8 upgrades: order of components, Connection Server preparation, in-place upgrades in a replicated group, no downgrade, from Omnissa's documentation."
 tags:
   - horizon
   - operations
   - vmware
-description: "Install and Upgrade reference covering Horizon Agent Installation in Golden Image, UAG Deployment, App Volumes Manager Installation, Upgrade Order..."
+
 ---
 # Horizon — Install and Upgrade
 
 <div class="kb-summary">
-Install and Upgrade reference covering Horizon Agent Installation in Golden Image, UAG Deployment, App Volumes Manager Installation, Upgrade Order, Upgrade a Connection Server (Rolling) and 2 more sections.
+Upgrading Omnissa Horizon 8 in Omnissa's order: clients, then prepare and upgrade Connection Servers one at a time (snapshot, vdmexport, disable in the load balancer), then Edge appliances, group policies, vSphere and finally Horizon Agents.
 
-*Applies to: Horizon 8.x*
+*Applies to: Omnissa Horizon 8 (documentation as of November 2026; administration guide 2603)*
 </div>
-![Horizon — Install and Upgrade](../../../../../assets/virtualization-vmware-horizon-operations-install-upgrade.svg)
-
-Key components:
-- `Core` — required
-- `BlastAgent` — Blast Extreme display protocol
-- `PCoIP` — PCoIP display protocol (optional if Blast-only)
-- `SVIAgent` — Instant Clone support (required for IC pools)
-- `USB` — USB redirection
-- `RTAV` — Real-Time Audio-Video
-
-Shut down the VM and take a snapshot before creating a pool.
-
----
 
 ## Before you begin
 
-- **Access:** vCenter read-only minimum; Administrator role for remediation steps
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+<!-- b1-hz -->
+Facts come from Omnissa's **Horizon 8** documentation ([Installation and Upgrade](https://docs.omnissa.com/Horizon8InstallUpgrade/Horizon8InstallationandUpgrade/), [Administration 2603](https://docs.omnissa.com/Horizon-Administration-V2603/BackingUpHorizonConnectionServerData) and the [Horizon 8 architecture](https://techzone.omnissa.com/resource/horizon-8-architecture) guide). Nothing was run on a real system. Check upgrade paths in the Product Interoperability Matrix. After upgrading a Connection Server you can't
+downgrade it.
 
----
-
-!!! warning "Host enters maintenance mode"
-    ESXi remediation puts hosts into maintenance mode, triggering DRS evacuation. Confirm DRS is Fully Automated and HA admission control is satisfied before starting.
-
-## UAG Deployment
-
-UAG is deployed from OVA. Use PowerShell for repeatable deployment:
-
-```powershell
-# Download UAG OVA and deploy-ova-uag.ps1 from VMware
-# Edit uag.ini config file:
-[General]
-source=VMware-Unified-Access-Gateway-<version>.ova
-target=vi://administrator@vsphere.local:password@vcenter.example.local/...
-deploymentOption=onenic  # or twonic, threenic for DMZ placement
-netInternet=VM Network
-netManagementNetwork=VM Network
-netBackendNetwork=VM Network
-
-[Horizon]
-proxyDestinationUrl=https://horizon-cs01.example.local:443
-proxyDestinationUrlThumbprints=sha1:<cs01-thumbprint>
-
-# Deploy
-pwsh deploy-ova-uag.ps1 uag.ini
+```mermaid
+flowchart LR
+    A["Clients"] --> B["Connection Servers<br/>(one at a time)"] --> C["Edge appliances"] --> D["GPO templates"] --> E["vCenter, ESXi"] --> F["Horizon Agents"]
 ```
 
-Post-deployment, configure Edge Service settings via UAG Admin UI (port 9443) or REST API.
+## Install
 
----
+See [Deploy](../deploy/index.md).
 
-## App Volumes Manager Installation
+## Prepare (once per replicated group)
 
-```powershell
-# Deploy App Volumes Manager on Windows Server
-App-Volumes-Manager-<version>.exe /silent /norestart
+- Snapshot the Connection Server VM and back up the Horizon LDAP with `vdmexport`.
+- Record each server's IP address, name and settings in Horizon Console.
+- Check the vCenter certificate is CA-signed and the licence covers the new version.
 
-# Configure SQL database connection during wizard
-# Default port: HTTPS 443
+## Upgrade Each Connection Server
 
-# After install, register Connection Servers:
-# App Volumes Manager → Configuration → Managers → Register new
-```
+1. Disable it in Horizon Console (**Settings > Servers > Connection Servers > Disable**), which takes it out of the load
+   balancer.
+2. Run the new installer (`Omnissa-Horizon-Connection-Server-x86_64-<version>-<build>.exe`); it detects the old version
+   and upgrades in place, including the Horizon LDAP. No reboot is needed.
+3. Enable it again and move to the next. Budget 15 to 30 minutes per server.
 
----
+## Verify
 
-## Upgrade Order
-
-Upgrade components in this strict order:
-
-1. **vCenter** (if upgrading vSphere simultaneously)
-2. **Connection Servers** — one at a time, verify health before proceeding to next
-3. **UAG** — redeploy from new OVA (stateless appliance — redeploy is the upgrade path)
-4. **Horizon Agent in golden image** — update snapshot, push to pools
-5. **App Volumes Manager**
-6. **App Volumes Agent** (in App Volumes VHD/AppStacks — update via App Volumes Manager)
-
-> Never upgrade Connection Servers simultaneously — always rolling, one at a time.
-
----
-
-## Upgrade a Connection Server (Rolling)
-
-```powershell
-# 1. Put the CS being upgraded into Quiesce mode (drains sessions)
-#    Horizon Console → Settings → Servers → [CS] → Set Maintenance Mode: Quiesce
-
-# 2. Wait for sessions to drain or force-migrate
-
-# 3. Run the new installer (upgrade in-place)
-VMware-Horizon-Connection-Server-x86_64-<new-version>.exe /silent
-
-# 4. Verify service is running
-Get-Service -Name "VMware Horizon View Connection Server"
-
-# 5. Disable maintenance mode
-#    Horizon Console → Settings → Servers → [CS] → Disable Maintenance Mode
-
-# 6. Proceed to next Connection Server
-```
-
----
-
-## Version Compatibility Reference
-
-Check the VMware Product Interoperability Matrix before upgrade:
-- https://interopmatrix.vmware.com
-- Key dependencies: Horizon ↔ vSphere ↔ App Volumes ↔ DEM ↔ vSAN
-
----
-
-## Post-Install Verification
-
-```powershell
-# Verify all Connection Servers are healthy after upgrade
-Get-HVLocalSession  # should return sessions from all CS nodes
-# Horizon Console → Dashboard → all servers green
-
-# Test desktop provisioning — create a test pool, provision 1 desktop, confirm it connects
-```
+- All Connection Servers show the new version and healthy status, then upgrade the remaining components in order
 
 ---
 
@@ -142,9 +54,3 @@ Get-HVLocalSession  # should return sessions from all CS nodes
 - [VMware Horizon — Health Checks](../health-checks/)
 - [VMware Horizon — Common Issues](../../troubleshooting/common-issues/)
 - [Horizon — Procedures](../procedures/)
-
-## Verify
-
-- **Alarms:** vSphere Client → Home → Alarms — no new critical alarms after the operation
-- **Events:** monitor the vCenter Events view for the affected object for 5 minutes
-- **Health check:** run the morning health-check sequence for the affected product tier

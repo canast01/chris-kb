@@ -1,36 +1,34 @@
 ---
+description: "Horizon 8 troubleshooting overview: health first, log collection, services and support requests, from Omnissa's documentation."
 tags:
   - horizon
   - troubleshooting
   - vmware
 search:
   boost: 1.5
-description: "Horizon troubleshooting — Connection Server failures, desktop provisioning errors and stuck instant clones, Blast and PCoIP session disconnects and..."
+
 ---
-# Horizon (VDI) — Troubleshooting
+# Horizon — Troubleshooting
 
 <div class="kb-summary">
-Horizon troubleshooting — Connection Server failures, desktop provisioning errors and stuck instant clones, Blast and PCoIP session disconnects and latency, vGPU driver problems, UAG certificate errors, and App Volumes mount failures. Diagnostic paths: Horizon events database, /opt/vmware/hzn logs, UAG admin UI, and the Desktop Connectivity Tool.
+Troubleshooting Omnissa Horizon 8: start with Connection Server health in Horizon Console, then collect logs from the console or the support tool, check the Connection Server services, and open a support request with the log bundle.
 
-*Applies to: Horizon 8.x*
+*Applies to: Omnissa Horizon 8 (documentation as of November 2026; administration guide 2603)*
 </div>
 
-<div class="kb-grid kb-grid-3">
+## Before you begin
 
-<a class="kb-card" href="common-issues/">
-  <strong>Common Issues</strong>
-  <span>Frequently seen problems and resolution steps.</span>
-</a>
+<!-- b1-hz -->
+Facts come from Omnissa's **Horizon 8** documentation ([Installation and Upgrade](https://docs.omnissa.com/Horizon8InstallUpgrade/Horizon8InstallationandUpgrade/), [Administration 2603](https://docs.omnissa.com/Horizon-Administration-V2603/BackingUpHorizonConnectionServerData) and the [Horizon 8 architecture](https://techzone.omnissa.com/resource/horizon-8-architecture) guide). Nothing was run on a real system.
 
-<a class="kb-card" href="diagnostics/">
-  <strong>Diagnostics</strong>
-  <span>Log locations, diagnostic commands, and data collection.</span>
-</a>
+```mermaid
+flowchart LR
+    A["Monitor ><br/>Infrastructure"] --> B["Collect logs"] --> C["Check services"] --> D["Support request<br/>with bundle"]
+```
 
-<a class="kb-card" href="escalation/">
-  <strong>Escalation</strong>
-  <span>When and how to escalate to VMware support.</span>
-</a>
+## Pages
 
-</div>
-
+- [Common Issues](common-issues.md): symptoms and first checks
+- [Diagnostics](diagnostics.md): log levels, log bundles and log locations
+- [Escalation](escalation.md): what to gather before calling Omnissa support
+- [Known Issues](known-issues.md): documented problems and their fixes
