@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="VMware Cloud Foundation diagnostic commands: check SDDC Manager services and health API, grep LCM upgrade logs for failures, diagnose NSX Manager cluster...">
+        <meta name="description" content="VCF 9.0 diagnostics: sos log collection options, health checks and log file paths, from Broadcom's documentation.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VCF — Diagnostics", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vmware-cloud-foundation/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "VMware Cloud Foundation diagnostic commands: check SDDC Manager services and health API, grep LCM upgrade logs for failures, diagnose NSX Manager cluster...", "dateModified": "2026-12-02", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VCF — Diagnostics", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vmware-cloud-foundation/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "VCF 9.0 diagnostics: sos log collection options, health checks and log file paths, from Broadcom's documentation.", "dateModified": "2026-12-10", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="VCF — Diagnostics - Chris KB" />
-<meta property="og:description" content="VMware Cloud Foundation diagnostic commands: check SDDC Manager services and health API, grep LCM upgrade logs for failures, diagnose NSX Manager cluster..." />
+<meta property="og:description" content="VCF 9.0 diagnostics: sos log collection options, health checks and log file paths, from Broadcom's documentation." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vmware-cloud-foundation/troubleshooting/diagnostics.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/vmware-cloud-foundation/troubleshooting/diagnostics/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="VCF — Diagnostics - Chris KB" />
-<meta property="twitter:description" content="VMware Cloud Foundation diagnostic commands: check SDDC Manager services and health API, grep LCM upgrade logs for failures, diagnose NSX Manager cluster..." />
+<meta property="twitter:description" content="VCF 9.0 diagnostics: sos log collection options, health checks and log file paths, from Broadcom's documentation." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vmware-cloud-foundation/troubleshooting/diagnostics.png" />
 </head>
   
@@ -2113,7 +2113,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Cloud Foundation — Release Notes
+    VCF — Release Notes
   
 
     
@@ -2550,7 +2550,7 @@
   <span class="md-ellipsis">
     
   
-    VCF Troubleshooting — Common Issues
+    VCF — Common Issues
   
 
     
@@ -2642,10 +2642,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-1-check-sddc-manager-services-and-health" class="md-nav__link">
+  <a href="#collect-logs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 1 — Check SDDC Manager services and health
+        Collect Logs
       
     </span>
   </a>
@@ -2653,76 +2653,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-2-analyze-lcm-lifecycle-and-upgrade-logs" class="md-nav__link">
+  <a href="#log-files" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 2 — Analyze LCM lifecycle and upgrade logs
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#step-3-diagnose-nsx-manager-cluster-and-transport-nodes" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Step 3 — Diagnose NSX Manager cluster and transport nodes
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#step-4-check-vcenter-appliance" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Step 4 — Check vCenter appliance
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#step-5-query-sddc-manager-health-api" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Step 5 — Query SDDC Manager health API
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#step-6-collect-sos-diagnostic-bundle" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Step 6 — Collect SOS diagnostic bundle
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#step-7-vcf-error-code-reference" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Step 7 — VCF error code reference
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#log-locations" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Log locations
+        Log Files
       
     </span>
   </a>
@@ -2734,17 +2668,6 @@
     <span class="md-ellipsis">
       
         See also
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#verify-resolution" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Verify resolution
       
     </span>
   </a>
@@ -2774,7 +2697,7 @@
   <span class="md-ellipsis">
     
   
-    VCF Troubleshooting — Escalation
+    VCF — Escalation
   
 
     
@@ -2802,7 +2725,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Cloud Foundation — Known Issues and Error Codes
+    VCF — Known Issues
   
 
     
@@ -9097,7 +9020,7 @@
     
     <a href="../common-issues/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">VCF Troubleshooting — Common Issues</span>
+      <span class="kb-topnav__title">VCF — Common Issues</span>
     </a>
     
 
@@ -9108,7 +9031,7 @@
 
     
     <a href="../escalation/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">VCF Troubleshooting — Escalation</span>
+      <span class="kb-topnav__title">VCF — Escalation</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -9149,636 +9072,63 @@
 
 <h1 id="vcf-diagnostics">VCF — Diagnostics<a class="headerlink" href="#vcf-diagnostics" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-VMware Cloud Foundation diagnostic commands: check SDDC Manager services and health API, grep LCM upgrade logs for failures, diagnose NSX Manager cluster and transport nodes, collect the vc-support vCenter bundle, run the SOS utility for a full cross-component log bundle, and query the VCF health summary REST API.
+Collecting diagnostics for VCF 9.0 from Broadcom's guide: sos on SDDC Manager (or the VCF Installer during deployment) for health checks and log bundles, plus the domain manager and fleet management log files.
 
-*Applies to: VCF 4.x / 5.x*
+*Applies to: VMware Cloud Foundation 9.0 (9.0.x documentation, through 9.0.2.0)*
 </div>
-<p><img alt="VCF — Diagnostics" src="../../../../../../assets/virtualization-vmware-vmware-cloud-foundation-troubleshootin.svg" /></p>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
-</div>
-<p><img alt="VCF — Diagnostics diagram: Step 1 — Check SDDC Manager services and health, Step 2 — Analyze LCM lifecycle and upgrade logs" src="kroki-generated-cd75703c-7b3e-343c-8e9c-ab1bcfc00c58.svg" /></p>
+
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> SSH to SDDC Manager (vcf user, then sudo for SOS); SSH to VCSA, NSX Manager, and ESXi hosts as needed; SDDC Manager admin credentials for the REST API</li>
-<li><strong>Gather first:</strong> the specific symptom (LCM task failed, SDDC Manager unreachable, NSX transport node disconnected, vSAN health alarm), the affected domain name and task ID if visible, and when the issue started</li>
-<li><strong>Scope:</strong> confirm whether the issue is in the management domain or a workload domain, and which component (SDDC Manager, LCM, NSX, vCenter, vSAN) shows the first error</li>
-</ul>
-<hr />
-<h2 id="step-1-check-sddc-manager-services-and-health">Step 1 — Check SDDC Manager services and health<a class="headerlink" href="#step-1-check-sddc-manager-services-and-health" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># SSH to SDDC Manager</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ssh<span class="w"> </span>vcf@sddc-manager.corp.example.com
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># All VCF service statuses</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>systemctl<span class="w"> </span>list-units<span class="w"> </span><span class="s1">'vmware-vcf-*'</span><span class="w"> </span>--no-pager
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># Expected: all services active (running)</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># Key services</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>systemctl<span class="w"> </span>status<span class="w"> </span>vmware-vcf-operationsmanager<span class="w">   </span><span class="c1"># Core SDDC Manager</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>systemctl<span class="w"> </span>status<span class="w"> </span>vmware-vcf-lcm<span class="w">                 </span><span class="c1"># Lifecycle Manager</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>systemctl<span class="w"> </span>status<span class="w"> </span>vmware-vcf-domainmanager<span class="w">       </span><span class="c1"># Domain Manager</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>systemctl<span class="w"> </span>status<span class="w"> </span>vmware-vcf-commonsvcs<span class="w">          </span><span class="c1"># Common Services (auth)</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># Tail the main SDDC Manager log</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>sudo<span class="w"> </span>tail<span class="w"> </span>-100<span class="w"> </span>/var/log/vmware/vcf/operationsmanager/operationsmanager.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"error\|fail\|exception"</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="c1"># Restart a specific service if stopped</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>restart<span class="w"> </span>vmware-vcf-lcm
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>● vmware-vcf-operationsmanager.service        loaded active running   VMware VCF Operations Manager
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>● vmware-vcf-lcm.service                      loaded active running   VMware VCF Lifecycle Manager
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>● vmware-vcf-domainmanager.service            loaded active running   VMware VCF Domain Manager
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>● vmware-vcf-commonsvcs.service               loaded active running   VMware VCF Common Services
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>● vmware-vcf-restapi.service                  loaded active running   VMware VCF REST API
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>● vmware-vcf-inventory.service                loaded active running   VMware VCF Inventory Service
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>● vmware-vcf-operationsmanager.service - VMware VCF Operations Manager
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>     Loaded: loaded (/etc/systemd/system/vmware-vcf-operationsmanager.service; enabled; vendor preset: disabled)
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>     Active: active (running) since Wed 2024-01-17 14:32:18 UTC; 2 days ago
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>   Main PID: 8472 (java)
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>      Tasks: 47
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>     Memory: 2.1G
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>     CGroup: /systemd/system.slice/vmware-vcf-operationsmanager.service
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>2024-01-19 09:15:42 sddc-manager systemd[1]: Started VMware VCF Lifecycle Manager.
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>2024-01-19 09:15:43 sddc-manager systemd[1]: Started VMware VCF Domain Manager.
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>2024-01-19 09:15:44 sddc-manager systemd[1]: Started VMware VCF Common Services.
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>(no output — tail command returns silently when no errors found)
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>(no output — restart command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<!-- b1-vcf -->
+<p>Facts come from Broadcom's <strong>VMware Cloud Foundation 9.0</strong> documentation (<a href="https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vcf/vcf-90/vmware-cloud-foundation-9-0.pdf">PDF</a>). Nothing was run on a real system. Earlier versions of this page used an invented sos path; Broadcom's path is <code>/opt/vmware/sddc-support</code>.</p>
+<p><img alt="Before you begin diagram: SSH, su to root, cd /opt/vmware/ sddc-support, ./sos --collect-all-logs --zip" src="kroki-generated-8090a1f5-17ed-38f8-b2cd-dfe820a8777e.svg" /></p>
+<h2 id="collect-logs">Collect Logs<a class="headerlink" href="#collect-logs" title="Permanent link">&para;</a></h2>
+<p>From <code>/opt/vmware/sddc-support</code> as root:</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Need</th>
+<th>Command</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Unit vmware-vcf-lcm.service not found.</code></td>
-<td>Verify the VCF version is installed correctly and the service name matches your deployment with <code>systemctl list-units 'vmware-vcf-*'</code>.</td>
+<td>Everything, zipped</td>
+<td><code>./sos --collect-all-logs --zip</code></td>
 </tr>
 <tr>
-<td><code>Failed to restart vmware-vcf-lcm.service: Access denied</code></td>
-<td>Ensure you are running the command with <code>sudo</code> or as root user.</td>
+<td>One component</td>
+<td><code>./sos --sddc-manager-logs</code>, <code>--vc-logs</code>, <code>--nsx-logs</code>, <code>--esx-logs</code></td>
 </tr>
 <tr>
-<td><code>Connection refused</code> (when SSH'ing to sddc-manager)</td>
-<td>Verify the SDDC Manager hostname resolves correctly and SSH is enabled; check network connectivity with <code>ping sddc-manager.corp.example.com</code>.</td>
+<td>VCF Operations or fleet management</td>
+<td><code>./sos --operations-logs</code>, <code>./sos --operations-fleet-logs</code></td>
+</tr>
+<tr>
+<td>Custom location</td>
+<td>add <code>--log-dir &lt;dir&gt;</code></td>
+</tr>
+<tr>
+<td>Skip the health check during collection</td>
+<td>add <code>--no-health-check</code></td>
 </tr>
 </tbody>
 </table>
-</div>
-<hr />
-<h2 id="step-2-analyze-lcm-lifecycle-and-upgrade-logs">Step 2 — Analyze LCM lifecycle and upgrade logs<a class="headerlink" href="#step-2-analyze-lcm-lifecycle-and-upgrade-logs" title="Permanent link">&para;</a></h2>
-<p><code>lcm-debug.log</code> is the primary log for all upgrade, patch, and bundle operations.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Find precheck failures (most common first stop)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>grep<span class="w"> </span>-i<span class="w"> </span><span class="s1">'precheck.*FAIL\|compliance.*FAIL'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>/var/log/vmware/vcf/lcm/lcm-debug.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-50
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># Find bundle download failures</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>grep<span class="w"> </span>-i<span class="w"> </span><span class="s1">'download.*fail\|bundle.*error\|depot.*unreachable'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span>/var/log/vmware/vcf/lcm/lcm-debug.log
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># Find upgrade stage progression (see which stage is stuck)</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>grep<span class="w"> </span>-i<span class="w"> </span><span class="s1">'UPGRADE_STAGE\|stage.*complete\|stage.*failed'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">  </span>/var/log/vmware/vcf/lcm/lcm-debug.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-50
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c1"># Find a specific task by its UUID</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>grep<span class="w"> </span><span class="s2">"taskId=&lt;task-uuid&gt;"</span><span class="w"> </span>/var/log/vmware/vcf/lcm/lcm-debug.log
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="c1"># Count errors per hour (useful for rate-of-failure analysis)</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>grep<span class="w"> </span><span class="s1">'ERROR'</span><span class="w"> </span>/var/log/vmware/vcf/lcm/lcm-debug.log<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="w">  </span>awk<span class="w"> </span><span class="s1">'{print $1, $2}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-c1-13<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span><span class="p">|</span><span class="w"> </span>uniq<span class="w"> </span>-c
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="c1"># Test depot connectivity (for bundle download failures)</span>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>curl<span class="w"> </span>-v<span class="w"> </span>--max-time<span class="w"> </span><span class="m">30</span><span class="w"> </span>https://depot.vmware.com/PROD2/evo/vmw/<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'HTTP|Connected|SSL'</span>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a><span class="c1"># Check proxy settings if depot is unreachable</span>
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>cat<span class="w"> </span>/etc/vmware/vcf/domainmanager/domain-manager.properties<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>proxy
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>2024-01-15T09:23:45.123Z [PRECHECK] vSAN Cluster Precheck FAILED: Insufficient free space on host esx-01.lab.local
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>2024-01-15T09:24:12.456Z [PRECHECK] Network Connectivity Precheck FAILED: Cannot reach vCenter at 192.168.1.50
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>2024-01-15T09:25:33.789Z [COMPLIANCE] Compliance Check FAILED: ESXi build 20.1.0-18313628 does not meet minimum 20.1.0-18500000
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>2024-01-15T09:26:01.234Z [PRECHECK] Storage Precheck FAILED: vSAN object resync in progress (87% complete)
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>2024-01-15T10:15:44.567Z [BUNDLE] Download FAILED: depot.vmware.com connection timeout after 120s
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>2024-01-15T10:16:22.890Z [DEPOT] Bundle vmw-vcf-2024.01-bundle-12345.tar.gz unreachable: HTTP 503 Service Unavailable
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>2024-01-15T11:02:15.123Z [UPGRADE_STAGE] UPGRADE_STAGE=PRECHECK_VALIDATION stage complete
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>2024-01-15T11:03:44.456Z [UPGRADE_STAGE] UPGRADE_STAGE=BUNDLE_DOWNLOAD stage failed at 45% (taskId=a7f2c8d1-9e3b-4c2a-b1f5-6d8e9a0c1b2f)
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>2024-01-15T11:04:12.789Z [UPGRADE_STAGE] UPGRADE_STAGE=VCENTER_UPGRADE stage complete
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>2024-01-15T11:05:33.012Z [UPGRADE_STAGE] UPGRADE_STAGE=ESXI_UPGRADE stage in progress (3 of 8 hosts complete)
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>* Connected to depot.vmware.com (203.0.113.45) port 443 (#0)
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>* SSL connection using TLSv1.3 / ECDHE-RSA-AES256-GCM-SHA384
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>&lt; HTTP/1.1 200 OK
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>&lt; Content-Type: application/json
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>proxy.host=proxy.lab.local
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>proxy.port=8080
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>proxy.username=vcf_svc
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>proxy.protocol=http
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<h2 id="log-files">Log Files<a class="headerlink" href="#log-files" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Log</th>
+<th>Path</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>grep: /var/log/vmware/vcf/lcm/lcm-debug.log: No such file or directory</code></td>
-<td>Verify the LCM service is running with <code>systemctl status vmware-vcf-lcm</code> and check the correct log path with <code>find /var/log -name "*lcm*" -type f</code>.</td>
+<td>VCF Installer domain manager</td>
+<td><code>/var/log/vmware/vcf/domainmanager/domainmanager.log</code></td>
 </tr>
 <tr>
-<td><code>curl: (7) Failed to connect to depot.vmware.com port 443: Connection timed out</code></td>
-<td>Verify network connectivity and proxy settings with <code>curl -v --proxy [proxy:port] https://depot.vmware.com</code> or check firewall rules blocking outbound HTTPS.</td>
-</tr>
-<tr>
-<td><code>taskId=&lt;task-uuid&gt;: No such file or directory</code></td>
-<td>Replace the literal <code>&lt;task-uuid&gt;</code> placeholder with an actual task ID taken from the output of a previous grep before running the command.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="step-3-diagnose-nsx-manager-cluster-and-transport-nodes">Step 3 — Diagnose NSX Manager cluster and transport nodes<a class="headerlink" href="#step-3-diagnose-nsx-manager-cluster-and-transport-nodes" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># SSH to NSX Manager</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>ssh<span class="w"> </span>admin@nsx-manager.corp.example.com
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Overall cluster health</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>get<span class="w"> </span>cluster<span class="w"> </span>status
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1"># Expected: all 3 nodes STABLE</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># Transport node summary</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>get<span class="w"> </span>transport-nodes<span class="w"> </span>status
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># Expected: all nodes CONNECTED</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="c1"># Logical router overview</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>get<span class="w"> </span>logical-routers
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="c1"># BGP peer status on a gateway node</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>get<span class="w"> </span>logical-router<span class="w"> </span>&lt;uuid&gt;<span class="w"> </span>bgp<span class="w"> </span>neighbor<span class="w"> </span>summary
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="c1"># Via REST API — degraded transport nodes</span>
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="nv">NSX</span><span class="o">=</span><span class="s2">"nsx-manager.corp.example.com"</span>
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a><span class="nv">CA</span><span class="o">=</span>/path/to/nsx-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a><span class="nb">read</span><span class="w"> </span>-rsp<span class="w"> </span><span class="s1">'admin password: '</span><span class="w"> </span>PW<span class="p">;</span><span class="w"> </span><span class="nb">echo</span><span class="w">   </span><span class="c1"># typed, not saved in shell history</span>
-<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a><span class="c1"># api = curl with the password sent through a curl config, not the command line</span>
-<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a>api<span class="o">()</span><span class="w"> </span><span class="o">{</span><span class="w"> </span>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-K<span class="w"> </span>&lt;<span class="o">(</span><span class="nb">printf</span><span class="w"> </span><span class="s1">'user = "admin:%s"\n'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$PW</span><span class="s2">"</span><span class="o">)</span><span class="w"> </span><span class="s2">"</span><span class="nv">$@</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
-<a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a>
-<a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a>api<span class="w"> </span><span class="s2">"https://</span><span class="nv">$NSX</span><span class="s2">/api/v1/transport-nodes/status-summary"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-26" name="__codelineno-4-26" href="#__codelineno-4-26"></a><span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import json,sys; d=json.load(sys.stdin); print(f\"Up={d.get('up_count','?')} Degraded={d.get('degraded_count','?')} Down={d.get('down_count','?')}\")"</span>
-<a id="__codelineno-4-27" name="__codelineno-4-27" href="#__codelineno-4-27"></a>
-<a id="__codelineno-4-28" name="__codelineno-4-28" href="#__codelineno-4-28"></a><span class="c1"># Find any transport node NOT in success state</span>
-<a id="__codelineno-4-29" name="__codelineno-4-29" href="#__codelineno-4-29"></a>api<span class="w"> </span><span class="s2">"https://</span><span class="nv">$NSX</span><span class="s2">/api/v1/transport-nodes/status"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-30" name="__codelineno-4-30" href="#__codelineno-4-30"></a><span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
-<a id="__codelineno-4-31" name="__codelineno-4-31" href="#__codelineno-4-31"></a><span class="s2">import json,sys</span>
-<a id="__codelineno-4-32" name="__codelineno-4-32" href="#__codelineno-4-32"></a><span class="s2">for tn in json.load(sys.stdin).get('results',[]):</span>
-<a id="__codelineno-4-33" name="__codelineno-4-33" href="#__codelineno-4-33"></a><span class="s2">    if tn.get('node_deployment_state',{}).get('state','') != 'success':</span>
-<a id="__codelineno-4-34" name="__codelineno-4-34" href="#__codelineno-4-34"></a><span class="s2">        print(f\"{tn.get('display_name','?')}: {tn.get('node_deployment_state',{}).get('state','?')}\")</span>
-<a id="__codelineno-4-35" name="__codelineno-4-35" href="#__codelineno-4-35"></a><span class="s2">"</span>
-<a id="__codelineno-4-36" name="__codelineno-4-36" href="#__codelineno-4-36"></a>
-<a id="__codelineno-4-37" name="__codelineno-4-37" href="#__codelineno-4-37"></a><span class="c1"># TEP MTU verification (from ESXi host)</span>
-<a id="__codelineno-4-38" name="__codelineno-4-38" href="#__codelineno-4-38"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk10<span class="w"> </span>-d<span class="w"> </span>-s<span class="w"> </span><span class="m">1572</span><span class="w"> </span>&lt;remote-tep-ip&gt;
-<a id="__codelineno-4-39" name="__codelineno-4-39" href="#__codelineno-4-39"></a><span class="c1"># -d = DF bit; -s 1572 payload + 28 bytes header = 1600 total; must not fragment</span>
-<a id="__codelineno-4-40" name="__codelineno-4-40" href="#__codelineno-4-40"></a><span class="nb">unset</span><span class="w"> </span>PW
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>admin@nsx-manager.corp.example.com's password: 
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>cluster status: STABLE (3/3 nodes online)
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>  Node: nsx-mgr-01.corp.example.com — STABLE
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>  Node: nsx-mgr-02.corp.example.com — STABLE
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>  Node: nsx-mgr-03.corp.example.com — STABLE
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>transport-nodes status:
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>  tn-esx01.corp.example.com — CONNECTED
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>  tn-esx02.corp.example.com — CONNECTED
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>  tn-esx03.corp.example.com — CONNECTED
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>logical-routers:
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>  UUID: 7a4c2e91-b3f8-4d6a-9e1c-5f8a2b3d4e5f — Name: tier0-gateway-01 — Type: TIER0
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>  UUID: 8b5d3f92-c4g9-5e7b-af2d-6g9b3c4e5f6g — Name: tier1-tenant-prod — Type: TIER1
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>Up=3 Degraded=0 Down=0
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>tn-esx01.corp.example.com: success
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>tn-esx02.corp.example.com: success
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>tn-esx03.corp.example.com: success
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>
-<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a>PING 192.168.100.45 (192.168.100.45): 1572 data bytes
-<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a>1580 bytes from 192.168.100.45: icmp_seq=0 time=2.341 ms
-<a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a>1580 bytes from 192.168.100.45: icmp_seq=1 time=2.156 ms
-<a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a>1580 bytes from 192.168.100.45: icmp_seq=2 time=2.289 ms
-<a id="__codelineno-5-26" name="__codelineno-5-26" href="#__codelineno-5-26"></a>--- 192.168.100.45 statistics ---
-<a id="__codelineno-5-27" name="__codelineno-5-27" href="#__codelineno-5-27"></a>3 packets transmitted, 3 packets received, 0% packet loss
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-<tr>
-<td><code>node_deployment_state: FAILED</code></td>
-<td>SSH to the affected transport node and check <code>/var/log/nsx-agent.log</code> for deployment errors, then re-run the NSX controller deployment task.</td>
-</tr>
-<tr>
-<td><code>PING: sendto: No route to host</code></td>
-<td>Verify the TEP (Tunnel Endpoint) IP is reachable and that vmk10 is bound to the correct VLAN/segment on the ESXi host using <code>esxcli network ip interface list</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="step-4-check-vcenter-appliance">Step 4 — Check vCenter appliance<a class="headerlink" href="#step-4-check-vcenter-appliance" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/vcsa-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1"># curl asks for the password (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># SSH to vCenter Appliance as root</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>ssh<span class="w"> </span>root@vcenter.corp.example.com
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="c1"># Check all vCenter services</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>service-control<span class="w"> </span>--status<span class="w"> </span>--all<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span>RUNNING
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="c1"># Expected: no output (all services running)</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1"># Tail vpxd log for task and API errors</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>tail<span class="w"> </span>-100<span class="w"> </span>/var/log/vmware/vpxd/vpxd.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"error\|fatal"</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="c1"># Disk space (full /storage/db causes cascading failures)</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>df<span class="w"> </span>-h<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>storage
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="c1"># Generate vCenter support bundle</span>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>/usr/lib/vmware-vpx/scripts/vc-support.sh<span class="w"> </span>-p
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>ls<span class="w"> </span>-lh<span class="w"> </span>/var/tmp/vc-*.tgz
-<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a>scp<span class="w"> </span>root@vcenter.corp.example.com:/var/tmp/vc-&lt;date&gt;-&lt;id&gt;.tgz<span class="w"> </span>/local/path/
-<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a>
-<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a><span class="c1"># vCenter API health check</span>
-<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a><span class="nv">VCSA</span><span class="o">=</span><span class="s2">"vcenter.corp.example.com"</span>
-<a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a><span class="nv">SESSION</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>administrator@vsphere.local<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-24" name="__codelineno-6-24" href="#__codelineno-6-24"></a><span class="w">  </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"https://</span><span class="nv">$VCSA</span><span class="s2">/rest/com/vmware/cis/session"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tr<span class="w"> </span>-d<span class="w"> </span><span class="s1">'"'</span><span class="k">)</span>
-<a id="__codelineno-6-25" name="__codelineno-6-25" href="#__codelineno-6-25"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">"vmware-api-session-id: </span><span class="nv">$SESSION</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-26" name="__codelineno-6-26" href="#__codelineno-6-26"></a><span class="w">  </span><span class="s2">"https://</span><span class="nv">$VCSA</span><span class="s2">/rest/appliance/health/system"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Connected to vcenter.corp.example.com.
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>root@vcenter [ ~ ]# service-control --status --all | grep -v RUNNING
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>root@vcenter [ ~ ]# tail -100 /var/log/vmware/vpxd/vpxd.log | grep -i "error\|fatal"
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>2024-01-15T09:42:18.123Z [7F2A4C1E] [error] [vpxd] Task failed: vm-1234 snapshot consolidation timeout
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>2024-01-15T09:51:03.456Z [7F2A4C2F] [warn] [vpxd] API session limit approaching (487/500)
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>root@vcenter [ ~ ]# df -h | grep storage
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>/dev/mapper/storage_vg-storage_lv  500G  412G   88G  83% /storage
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>root@vcenter [ ~ ]# /usr/lib/vmware-vpx/scripts/vc-support.sh -p
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>Generating support bundle...
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>Support bundle generated: /var/tmp/vc-20240115-a7f3e9c2.tgz (2.3G)
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>root@vcenter [ ~ ]# ls -lh /var/tmp/vc-*.tgz
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>-rw-r--r-- 1 root root 2.3G Jan 15 09:55 /var/tmp/vc-20240115-a7f3e9c2.tgz
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>root@vcenter [ ~ ]# scp root@vcenter.corp.example.com:/var/tmp/vc-20240115-a7f3e9c2.tgz /local/path/
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>vc-20240115-a7f3e9c2.tgz                                    100% 2.3GB   45.2MB/s   00:51
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>root@vcenter [ ~ ]# SESSION=$(curl -s --cacert "$CA" -u administrator@vsphere.local \
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>  -X POST "https://vcenter.corp.example.com/rest/com/vmware/cis/session" | tr -d '"')
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>root@vcenter [ ~ ]# curl -s --cacert "$CA" -H "vmware-api-session-id: $SESSION" \
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>  "https://vcenter.corp.example.com/rest/appliance/health/system" | python3 -m json.tool
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>{
-<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>  "value": "green",
-<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a>  "messages": []
-<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a>}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (7) Failed to connect to vcenter.corp.example.com port 443: Connection refused</code></td>
-<td>Verify vCenter API service is running with <code>service-control --status --all | grep -i api</code> and restart if needed with <code>service-control --start --all</code>.</td>
-</tr>
-<tr>
-<td><code>Authentication failed for user 'administrator@vsphere.local'</code></td>
-<td>Confirm the password is correct and the SSO service is operational; check <code>/var/log/vmware/sso/sso-event.log</code> for lockouts.</td>
-</tr>
-<tr>
-<td><code>/storage filesystem is 95% full</code></td>
-<td>Immediately increase <code>/storage</code> LVM volume or delete old logs/snapshots; full <code>/storage/db</code> will cause vCenter to become unresponsive.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="step-5-query-sddc-manager-health-api">Step 5 — Query SDDC Manager health API<a class="headerlink" href="#step-5-query-sddc-manager-health-api" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/sddc-manager-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="c1"># Authenticate to SDDC Manager REST API</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="nb">read</span><span class="w"> </span>-rsp<span class="w"> </span><span class="s1">'admin password: '</span><span class="w"> </span>PW<span class="p">;</span><span class="w"> </span><span class="nb">echo</span><span class="w">   </span><span class="c1"># typed, not saved in shell history or the command line</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="nv">TOKEN</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>https://sddc-manager.corp.example.com/v1/tokens<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">  </span>--data<span class="w"> </span>@&lt;<span class="o">(</span><span class="nb">printf</span><span class="w"> </span><span class="s1">'{"username":"admin","password":"%s"}'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$PW</span><span class="s2">"</span><span class="k">)</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import json,sys; print(json.load(sys.stdin)['accessToken'])"</span><span class="o">)</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="nb">unset</span><span class="w"> </span>PW
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="nv">SDDC</span><span class="o">=</span><span class="s2">"sddc-manager.corp.example.com"</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="c1"># Overall health summary (all components in one call)</span>
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="w">  </span><span class="s2">"https://</span><span class="nv">$SDDC</span><span class="s2">/v1/system/health-summary"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a><span class="c1"># Domain health (all workload domains)</span>
-<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a><span class="w">  </span><span class="s2">"https://</span><span class="nv">$SDDC</span><span class="s2">/v1/domains"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a><span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
-<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a><span class="s2">import json,sys</span>
-<a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a><span class="s2">for d in json.load(sys.stdin).get('elements',[]):</span>
-<a id="__codelineno-8-22" name="__codelineno-8-22" href="#__codelineno-8-22"></a><span class="s2">    print(f\"{d['name']}: {d['status']} ({d['type']})\")</span>
-<a id="__codelineno-8-23" name="__codelineno-8-23" href="#__codelineno-8-23"></a><span class="s2">"</span>
-<a id="__codelineno-8-24" name="__codelineno-8-24" href="#__codelineno-8-24"></a>
-<a id="__codelineno-8-25" name="__codelineno-8-25" href="#__codelineno-8-25"></a><span class="c1"># Host health (all managed hosts)</span>
-<a id="__codelineno-8-26" name="__codelineno-8-26" href="#__codelineno-8-26"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-27" name="__codelineno-8-27" href="#__codelineno-8-27"></a><span class="w">  </span><span class="s2">"https://</span><span class="nv">$SDDC</span><span class="s2">/v1/hosts"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-28" name="__codelineno-8-28" href="#__codelineno-8-28"></a><span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
-<a id="__codelineno-8-29" name="__codelineno-8-29" href="#__codelineno-8-29"></a><span class="s2">import json,sys</span>
-<a id="__codelineno-8-30" name="__codelineno-8-30" href="#__codelineno-8-30"></a><span class="s2">for h in json.load(sys.stdin).get('elements',[]):</span>
-<a id="__codelineno-8-31" name="__codelineno-8-31" href="#__codelineno-8-31"></a><span class="s2">    if h.get('status') != 'ASSIGNED':</span>
-<a id="__codelineno-8-32" name="__codelineno-8-32" href="#__codelineno-8-32"></a><span class="s2">        print(f\"PROBLEM: {h['fqdn']}: {h.get('status','?')}\")</span>
-<a id="__codelineno-8-33" name="__codelineno-8-33" href="#__codelineno-8-33"></a><span class="s2">"</span>
-<a id="__codelineno-8-34" name="__codelineno-8-34" href="#__codelineno-8-34"></a>
-<a id="__codelineno-8-35" name="__codelineno-8-35" href="#__codelineno-8-35"></a><span class="c1"># Active tasks (for stuck tasks)</span>
-<a id="__codelineno-8-36" name="__codelineno-8-36" href="#__codelineno-8-36"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-37" name="__codelineno-8-37" href="#__codelineno-8-37"></a><span class="w">  </span><span class="s2">"https://</span><span class="nv">$SDDC</span><span class="s2">/v1/tasks?status=IN_PROGRESS"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-38" name="__codelineno-8-38" href="#__codelineno-8-38"></a><span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
-<a id="__codelineno-8-39" name="__codelineno-8-39" href="#__codelineno-8-39"></a><span class="s2">import json,sys</span>
-<a id="__codelineno-8-40" name="__codelineno-8-40" href="#__codelineno-8-40"></a><span class="s2">for t in json.load(sys.stdin).get('elements',[]):</span>
-<a id="__codelineno-8-41" name="__codelineno-8-41" href="#__codelineno-8-41"></a><span class="s2">    print(f\"{t['id']}: {t['name']} ({t['status']}) created={t.get('creationTimestamp','?')}\")</span>
-<a id="__codelineno-8-42" name="__codelineno-8-42" href="#__codelineno-8-42"></a><span class="s2">"</span>
-<a id="__codelineno-8-43" name="__codelineno-8-43" href="#__codelineno-8-43"></a>
-<a id="__codelineno-8-44" name="__codelineno-8-44" href="#__codelineno-8-44"></a><span class="c1"># Check password status in SDDC Manager. The old API command was removed</span>
-<a id="__codelineno-8-45" name="__codelineno-8-45" href="#__codelineno-8-45"></a><span class="c1"># because its full response might include passwords.</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>{
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>  "status": "HEALTHY",
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>  "timestamp": "2024-01-15T09:42:33.521Z",
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>  "componentHealthSummary": {
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>    "SDDC_MANAGER": "HEALTHY",
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>    "VCENTER": "HEALTHY",
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>    "NSX_MANAGER": "HEALTHY",
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>    "VSAN": "HEALTHY",
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>    "HOSTS": "HEALTHY"
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>  }
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>}
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>management: HEALTHY (MANAGEMENT)
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>workload-domain-1: HEALTHY (WORKLOAD)
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>workload-domain-2: HEALTHY (WORKLOAD)
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>PROBLEM: esx-host-07.corp.example.com: UNASSIGNED
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a>PROBLEM: esx-host-12.corp.example.com: MAINTENANCE_MODE
-<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a>6f8a2c1d-9e4b-11ee-a8c3-005056a1b2c3: Configure NSX Cluster (IN_PROGRESS) created=2024-01-15T09:15:22.000Z
-<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a>8b3f4e2a-9e4b-11ee-a8c3-005056a1b2c4: vSAN Rebalance (IN_PROGRESS) created=2024-01-15T08:47:11.000Z
-<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a>SDDC_MANAGER sso-admin: EXPIRED
-<a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a>VCENTER vcenter-admin: ROTATION_FAILED
-<a id="__codelineno-9-21" name="__codelineno-9-21" href="#__codelineno-9-21"></a>NSX_MANAGER nsx-admin: ACTIVE
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-<tr>
-<td><code>jq: command not found</code> or <code>python3: command not found</code></td>
-<td>Install python3 package on SDDC Manager or use <code>jq</code> instead of python3 for JSON parsing.</td>
-</tr>
-<tr>
-<td><code>{"error":"Invalid token","status":401}</code></td>
-<td>Verify admin credentials are correct and account is not locked; re-run token generation command.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="step-6-collect-sos-diagnostic-bundle">Step 6 — Collect SOS diagnostic bundle<a class="headerlink" href="#step-6-collect-sos-diagnostic-bundle" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># SSH to SDDC Manager and collect comprehensive log bundle</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>ssh<span class="w"> </span>vcf@sddc-manager.corp.example.com
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>sudo<span class="w"> </span>su<span class="w"> </span>-
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="c1"># Full log collection (takes 20-40 minutes depending on cluster size)</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>/usr/lib/vmware-sddc-support/sos<span class="w"> </span>--collect-all-logs
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="c1"># Output: /var/log/vmware/vcf/sddc-support/</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="c1"># Health check only (faster — 5-10 minutes)</span>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>/usr/lib/vmware-sddc-support/sos<span class="w"> </span>--health-check
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="c1"># Connectivity check only</span>
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>/usr/lib/vmware-sddc-support/sos<span class="w"> </span>--connectivity-check
-<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a>
-<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a><span class="c1"># List generated bundles</span>
-<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a>ls<span class="w"> </span>-lh<span class="w"> </span>/var/log/vmware/vcf/sddc-support/
-<a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a>
-<a id="__codelineno-10-18" name="__codelineno-10-18" href="#__codelineno-10-18"></a><span class="c1"># SCP the bundle to a transfer host</span>
-<a id="__codelineno-10-19" name="__codelineno-10-19" href="#__codelineno-10-19"></a>scp<span class="w"> </span>vcf@sddc-manager.corp.example.com:/var/log/vmware/vcf/sddc-support/&lt;bundle&gt;.zip<span class="w"> </span>./
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>sddc-manager.corp.example.com
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>Last login: Wed Jan 15 14:32:18 2025 from 10.45.120.88
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>root@sddc-manager:~# /usr/lib/vmware-sddc-support/sos --collect-all-logs
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>Starting comprehensive log collection...
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>Collecting SDDC Manager logs...
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>Collecting vCenter logs...
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>Collecting NSX Manager logs...
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>Collecting vSAN logs...
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>Collecting ESXi host logs...
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>Log collection completed successfully.
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>Bundle saved to: /var/log/vmware/vcf/sddc-support/sddc-support-2025-01-15-143245.zip
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>Total size: 2.3 GB
-<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>
-<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>root@sddc-manager:~# /usr/lib/vmware-sddc-support/sos --health-check
-<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a>Running health check...
-<a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a>SDDC Manager: HEALTHY
-<a id="__codelineno-11-17" name="__codelineno-11-17" href="#__codelineno-11-17"></a>vCenter: HEALTHY
-<a id="__codelineno-11-18" name="__codelineno-11-18" href="#__codelineno-11-18"></a>NSX Manager: HEALTHY
-<a id="__codelineno-11-19" name="__codelineno-11-19" href="#__codelineno-11-19"></a>vSAN: HEALTHY
-<a id="__codelineno-11-20" name="__codelineno-11-20" href="#__codelineno-11-20"></a>All components operational.
-<a id="__codelineno-11-21" name="__codelineno-11-21" href="#__codelineno-11-21"></a>
-<a id="__codelineno-11-22" name="__codelineno-11-22" href="#__codelineno-11-22"></a>root@sddc-manager:~# /usr/lib/vmware-sddc-support/sos --connectivity-check
-<a id="__codelineno-11-23" name="__codelineno-11-23" href="#__codelineno-11-23"></a>Checking connectivity...
-<a id="__codelineno-11-24" name="__codelineno-11-24" href="#__codelineno-11-24"></a>SDDC Manager ↔ vCenter: OK
-<a id="__codelineno-11-25" name="__codelineno-11-25" href="#__codelineno-11-25"></a>SDDC Manager ↔ NSX Manager: OK
-<a id="__codelineno-11-26" name="__codelineno-11-26" href="#__codelineno-11-26"></a>SDDC Manager ↔ ESXi hosts: OK (8/8 reachable)
-<a id="__codelineno-11-27" name="__codelineno-11-27" href="#__codelineno-11-27"></a>All connectivity checks passed.
-<a id="__codelineno-11-28" name="__codelineno-11-28" href="#__codelineno-11-28"></a>
-<a id="__codelineno-11-29" name="__codelineno-11-29" href="#__codelineno-11-29"></a>root@sddc-manager:~# ls -lh /var/log/vmware/vcf/sddc-support/
-<a id="__codelineno-11-30" name="__codelineno-11-30" href="#__codelineno-11-30"></a>total 4.8G
-<a id="__codelineno-11-31" name="__codelineno-11-31" href="#__codelineno-11-31"></a>-rw-r--r-- 1 root root 2.3G Jan 15 14:52 sddc-support-2025-01-15-143245.zip
-<a id="__codelineno-11-32" name="__codelineno-11-32" href="#__codelineno-11-32"></a>-rw-r--r-- 1 root root 1.2G Jan 14 09:18 sddc-support-2025-01-14-091832.zip
-<a id="__codelineno-11-33" name="__codelineno-11-33" href="#__codelineno-11-33"></a>-rw-r--r-- 1 root root 1.3G Jan 13 16:45 sddc-support-2025-01-13-164512.zip
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Permission denied (publickey,password).</code></td>
-<td>Verify SSH key is loaded or use password authentication; confirm vcf user exists on SDDC Manager with <code>id vcf</code>.</td>
-</tr>
-<tr>
-<td><code>/usr/lib/vmware-sddc-support/sos: command not found</code></td>
-<td>Ensure you are running as root with <code>sudo su -</code> and that VMware Cloud Foundation support tools are installed with <code>rpm -qa | grep vmware-sddc-support</code>.</td>
-</tr>
-<tr>
-<td><code>No space left on device</code></td>
-<td>Free up disk space on SDDC Manager with <code>df -h</code> to identify full partitions, or move existing bundles to external storage before re-running collection.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="step-7-vcf-error-code-reference">Step 7 — VCF error code reference<a class="headerlink" href="#step-7-vcf-error-code-reference" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Error Code</th>
-<th>Component</th>
-<th>Meaning</th>
-<th>Resolution</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>LCM-3004</code></td>
-<td>LCM</td>
-<td>Bundle download failed</td>
-<td>Verify depot connectivity; check proxy settings</td>
-</tr>
-<tr>
-<td><code>LCM-3011</code></td>
-<td>LCM</td>
-<td>Precheck failed — compliance</td>
-<td>Run compliance check; remediate flagged items</td>
-</tr>
-<tr>
-<td><code>LCM-3015</code></td>
-<td>LCM</td>
-<td>Upgrade vCenter — VAMI unreachable</td>
-<td>Check VCSA VAMI service; restart if needed</td>
-</tr>
-<tr>
-<td><code>LCM-3020</code></td>
-<td>LCM</td>
-<td>Host not in maintenance mode</td>
-<td>Put host in maintenance or retry</td>
-</tr>
-<tr>
-<td><code>LCM-6003</code></td>
-<td>LCM</td>
-<td>vSAN disk decommission timeout</td>
-<td>Check vSAN resync progress; extend timeout</td>
-</tr>
-<tr>
-<td><code>NSX-2001</code></td>
-<td>NSX</td>
-<td>Transport node config push failed</td>
-<td>Check NSX agent on ESXi: <code>esxcli software vib list | grep nsx</code></td>
-</tr>
-<tr>
-<td><code>NSX-4001</code></td>
-<td>NSX</td>
-<td>BGP session down</td>
-<td>Verify BGP config and upstream router reachability</td>
-</tr>
-<tr>
-<td><code>VSAN-0x00140029</code></td>
-<td>vSAN</td>
-<td>Object degraded or absent</td>
-<td>Check disk group health; look for disk failures</td>
-</tr>
-<tr>
-<td><code>VPXD-3016</code></td>
-<td>vCenter</td>
-<td>HA configuration failed</td>
-<td>Check HA cluster settings; verify storage connectivity</td>
-</tr>
-<tr>
-<td><code>CRED-1010</code></td>
-<td>SDDC Mgr</td>
-<td>Credential rotation failed</td>
-<td>Check account lockout; verify credential in SDDC Mgr vault</td>
-</tr>
-<tr>
-<td><code>DEPOT-001</code></td>
-<td>SDDC Mgr</td>
-<td>Cannot reach online depot</td>
-<td>Check DNS, proxy, firewall for depot.vmware.com</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="log-locations">Log locations<a class="headerlink" href="#log-locations" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Component</th>
-<th>Path / Command</th>
-<th>What to look for</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>SDDC Manager</td>
-<td><code>/var/log/vmware/vcf/operationsmanager/operationsmanager.log</code></td>
-<td>Task and API errors</td>
-</tr>
-<tr>
-<td>LCM</td>
-<td><code>/var/log/vmware/vcf/lcm/lcm-debug.log</code></td>
-<td>Precheck FAIL, upgrade stage errors</td>
-</tr>
-<tr>
-<td>Domain Manager</td>
-<td><code>/var/log/vmware/vcf/domainmanager/domain-manager.log</code></td>
-<td>Domain expansion and host operations</td>
-</tr>
-<tr>
-<td>vCenter</td>
-<td><code>/var/log/vmware/vpxd/vpxd.log</code> (on VCSA)</td>
-<td>Task, event, and API errors</td>
-</tr>
-<tr>
-<td>NSX Manager</td>
-<td><code>get log-file nsx-manager</code> (NSX CLI)</td>
-<td>Control plane and cluster errors</td>
-</tr>
-<tr>
-<td>Full bundle</td>
-<td><code>sudo sos --collect-all-logs</code></td>
-<td>All-in-one — required for VMware SR</td>
+<td>Fleet management</td>
+<td><code>/var/log/vrlcm/vmware_vrlcm.log</code></td>
 </tr>
 </tbody>
 </table>
@@ -9787,14 +9137,6 @@ VMware Cloud Foundation diagnostic commands: check SDDC Manager services and hea
 <ul>
 <li><a href="../common-issues/">VCF Troubleshooting — Common Issues</a></li>
 <li><a href="../escalation/">VCF Troubleshooting — Escalation</a></li>
-</ul>
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
-<ul>
-<li><code>systemctl list-units vmware-vcf-*</code> shows all services active (running) on SDDC Manager</li>
-<li><code>GET /v1/system/health-summary</code> returns all components in GREEN or HEALTHY state</li>
-<li><code>GET /v1/tasks?status=IN_PROGRESS</code> returns an empty task list (no stuck tasks)</li>
-<li>LCM lifecycle operation completes: check <code>GET /v1/tasks/&lt;task-id&gt;</code> returns <code>status=SUCCESSFUL</code></li>
-<li>NSX: <code>get cluster status</code> returns all Manager nodes STABLE; <code>get transport-nodes status</code> shows all CONNECTED</li>
 </ul>
 
 
@@ -9818,7 +9160,7 @@ VMware Cloud Foundation diagnostic commands: check SDDC Manager services and hea
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 11:12:53 UTC"><span class="timeago" datetime="2026-12-02T11:12:53+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 11:12:53 UTC">2026-12-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 10, 2026 02:34:10 UTC"><span class="timeago" datetime="2026-12-10T02:34:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 10, 2026 02:34:10 UTC">2026-12-10</span>
   </span>
 
     
@@ -9855,7 +9197,7 @@ VMware Cloud Foundation diagnostic commands: check SDDC Manager services and hea
     
     <a href="../common-issues/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">VCF Troubleshooting — Common Issues</span>
+      <span class="kb-topnav__title">VCF — Common Issues</span>
     </a>
     
 
@@ -9866,7 +9208,7 @@ VMware Cloud Foundation diagnostic commands: check SDDC Manager services and hea
 
     
     <a href="../escalation/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">VCF Troubleshooting — Escalation</span>
+      <span class="kb-topnav__title">VCF — Escalation</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -9875,7 +9217,7 @@ VMware Cloud Foundation diagnostic commands: check SDDC Manager services and hea
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../common-issues/" class="kb-mobile-nav__btn" title="Previous: VCF Troubleshooting — Common Issues">
+    <a href="../common-issues/" class="kb-mobile-nav__btn" title="Previous: VCF — Common Issues">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -9885,7 +9227,7 @@ VMware Cloud Foundation diagnostic commands: check SDDC Manager services and hea
     </a>
 
     
-    <a href="../escalation/" class="kb-mobile-nav__btn" title="Next: VCF Troubleshooting — Escalation">
+    <a href="../escalation/" class="kb-mobile-nav__btn" title="Next: VCF — Escalation">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -9913,7 +9255,7 @@ VMware Cloud Foundation diagnostic commands: check SDDC Manager services and hea
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../common-issues/" class="md-footer__link md-footer__link--prev" aria-label="Previous: VCF Troubleshooting — Common Issues">
+          <a href="../common-issues/" class="md-footer__link md-footer__link--prev" aria-label="Previous: VCF — Common Issues">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -9923,20 +9265,20 @@ VMware Cloud Foundation diagnostic commands: check SDDC Manager services and hea
                 Previous
               </span>
               <div class="md-ellipsis">
-                VCF Troubleshooting — Common Issues
+                VCF — Common Issues
               </div>
             </div>
           </a>
         
         
           
-          <a href="../escalation/" class="md-footer__link md-footer__link--next" aria-label="Next: VCF Troubleshooting — Escalation">
+          <a href="../escalation/" class="md-footer__link md-footer__link--next" aria-label="Next: VCF — Escalation">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                VCF Troubleshooting — Escalation
+                VCF — Escalation
               </div>
             </div>
             <div class="md-footer__button md-icon">

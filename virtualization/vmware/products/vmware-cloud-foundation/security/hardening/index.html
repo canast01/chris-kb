@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Hardening reference covering Hardening Checklist, Network Access Controls.">
+        <meta name="description" content="VCF 9.0 hardening: certificates, passwords, backups, SSO and health checks, from Broadcom's documentation.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VCF — Hardening", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vmware-cloud-foundation/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Hardening reference covering Hardening Checklist, Network Access Controls.", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VCF — Hardening", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vmware-cloud-foundation/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "VCF 9.0 hardening: certificates, passwords, backups, SSO and health checks, from Broadcom's documentation.", "dateModified": "2026-12-10", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="VCF — Hardening - Chris KB" />
-<meta property="og:description" content="Hardening reference covering Hardening Checklist, Network Access Controls." />
+<meta property="og:description" content="VCF 9.0 hardening: certificates, passwords, backups, SSO and health checks, from Broadcom's documentation." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vmware-cloud-foundation/security/hardening.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/vmware-cloud-foundation/security/hardening/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="VCF — Hardening - Chris KB" />
-<meta property="twitter:description" content="Hardening reference covering Hardening Checklist, Network Access Controls." />
+<meta property="twitter:description" content="VCF 9.0 hardening: certificates, passwords, backups, SSO and health checks, from Broadcom's documentation." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vmware-cloud-foundation/security/hardening.png" />
 </head>
   
@@ -2113,7 +2113,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Cloud Foundation — Release Notes
+    VCF — Release Notes
   
 
     
@@ -2482,7 +2482,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Cloud Foundation — Access Control
+    VCF — Access Control
   
 
     
@@ -2510,7 +2510,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Cloud Foundation — Authentication
+    VCF — Authentication
   
 
     
@@ -2538,7 +2538,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Cloud Foundation — Encryption
+    VCF — Encryption
   
 
     
@@ -2630,21 +2630,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#hardening-checklist" class="md-nav__link">
+  <a href="#checklist" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Hardening Checklist
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#network-access-controls" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Network Access Controls
+        Checklist
       
     </span>
   </a>
@@ -9020,7 +9009,7 @@
     
     <a href="../encryption/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">VMware Cloud Foundation — Encryption</span>
+      <span class="kb-topnav__title">VCF — Encryption</span>
     </a>
     
 
@@ -9072,75 +9061,25 @@
 
 <h1 id="vcf-hardening">VCF — Hardening<a class="headerlink" href="#vcf-hardening" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Hardening reference covering Hardening Checklist, Network Access Controls.
+Hardening VCF 9.0 based on Broadcom's guide: CA-signed certificates with automatic renewal, a common password policy with regular updates, an external SFTP backup target with strong SSH algorithms, single sign-on through Identity Broker, and regular sos certificate and NTP checks.
 
-*Applies to: VCF 4.x / 5.x*
+*Applies to: VMware Cloud Foundation 9.0 (9.0.x documentation, through 9.0.2.0)*
 </div>
-<p><img alt="VCF — Hardening" src="../../../../../../assets/virtualization-vmware-vmware-cloud-foundation-security-harde.svg" /></p>
+
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> vCenter Administrator role</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
-</ul>
+<!-- b1-vcf -->
+<p>Facts come from Broadcom's <strong>VMware Cloud Foundation 9.0</strong> documentation (<a href="https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vcf/vcf-90/vmware-cloud-foundation-9-0.pdf">PDF</a>). Nothing was run on a real system. Earlier versions of this page had settings we couldn't find in Broadcom's documents; they've been removed.</p>
+<p><img alt="Before you begin diagram: CA-signed certs, Password policy, External SFTP backups, sos checks" src="kroki-generated-26517955-ed41-3cb3-917d-9cc43d92368d.svg" /></p>
+<h2 id="checklist">Checklist<a class="headerlink" href="#checklist" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Configure a CA and replace self-signed certificates; turn on automatic renewal.</li>
+<li>Apply one password policy across accounts and update passwords through VCF Operations, not on the components.</li>
+<li>Use an external SFTP backup target with SHA-2 SSH algorithms (FIPS mode has a stricter list).</li>
+<li>Use VCF Identity Broker for single sign-on.</li>
+<li>Run <code>./sos --certificate-health</code> and <code>./sos --ntp-health</code> regularly (<a href="../../operations/health-checks/">Health Checks</a>).</li>
+<li>Track password expiry: SDDC Manager's local accounts expire after 365 days by default.</li>
+</ol>
 <hr />
-<h2 id="hardening-checklist">Hardening Checklist<a class="headerlink" href="#hardening-checklist" title="Permanent link">&para;</a></h2>
-<ul>
-<li>[ ] All default passwords rotated via SDDC Manager Password Management at first use</li>
-<li>[ ] Password rotation schedule configured to 90 days (or per policy)</li>
-<li>[ ] SDDC Manager RBAC roles mapped to AD groups — no shared local accounts for day-to-day operations</li>
-<li>[ ] Local <code>admin</code> and <code>vcf</code> accounts locked after initial deployment; passwords stored in vault</li>
-<li>[ ] TLS 1.2 minimum enforced on all VCF component endpoints</li>
-<li>[ ] Certificates for all components replaced with CA-signed certificates via SDDC Manager Certificate Management</li>
-<li>[ ] Syslog forwarding to SIEM configured under Administration → Syslog</li>
-<li>[ ] Network access to SDDC Manager UI (TCP 443) restricted to management jump-host CIDR via firewall</li>
-<li>[ ] vSAN data-at-rest encryption enabled for workload domains handling sensitive data</li>
-<li>[ ] SDDC Manager audit logs reviewed monthly</li>
-</ul>
-<h2 id="network-access-controls">Network Access Controls<a class="headerlink" href="#network-access-controls" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Source</th>
-<th>Destination</th>
-<th>Port</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Management jump-host</td>
-<td>SDDC Manager IP</td>
-<td>TCP 443</td>
-<td>SDDC Manager UI/API</td>
-</tr>
-<tr>
-<td>SDDC Manager</td>
-<td>vCenter IPs</td>
-<td>TCP 443</td>
-<td>Component management</td>
-</tr>
-<tr>
-<td>SDDC Manager</td>
-<td>NSX Manager IPs</td>
-<td>TCP 443</td>
-<td>NSX API</td>
-</tr>
-<tr>
-<td>SDDC Manager</td>
-<td>ESXi management IPs</td>
-<td>TCP 443, 902</td>
-<td>Host management</td>
-</tr>
-<tr>
-<td>SDDC Manager</td>
-<td>SIEM IP</td>
-<td>UDP/TCP 514 or TLS 6514</td>
-<td>Syslog</td>
-</tr>
-</tbody>
-</table>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../access-control/">VMware Cloud Foundation — Access Control</a></li>
@@ -9169,7 +9108,7 @@ Hardening reference covering Hardening Checklist, Network Access Controls.
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 10, 2026 02:34:10 UTC"><span class="timeago" datetime="2026-12-10T02:34:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 10, 2026 02:34:10 UTC">2026-12-10</span>
   </span>
 
     
@@ -9206,7 +9145,7 @@ Hardening reference covering Hardening Checklist, Network Access Controls.
     
     <a href="../encryption/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">VMware Cloud Foundation — Encryption</span>
+      <span class="kb-topnav__title">VCF — Encryption</span>
     </a>
     
 
@@ -9226,7 +9165,7 @@ Hardening reference covering Hardening Checklist, Network Access Controls.
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../encryption/" class="kb-mobile-nav__btn" title="Previous: VMware Cloud Foundation — Encryption">
+    <a href="../encryption/" class="kb-mobile-nav__btn" title="Previous: VCF — Encryption">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -9264,7 +9203,7 @@ Hardening reference covering Hardening Checklist, Network Access Controls.
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../encryption/" class="md-footer__link md-footer__link--prev" aria-label="Previous: VMware Cloud Foundation — Encryption">
+          <a href="../encryption/" class="md-footer__link md-footer__link--prev" aria-label="Previous: VCF — Encryption">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -9274,7 +9213,7 @@ Hardening reference covering Hardening Checklist, Network Access Controls.
                 Previous
               </span>
               <div class="md-ellipsis">
-                VMware Cloud Foundation — Encryption
+                VCF — Encryption
               </div>
             </div>
           </a>

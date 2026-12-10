@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="VMware Cloud Foundation backup protects the management plane components: SDDC Manager, NSX Manager, and vCenter Server. Each component has its own backup...">
+        <meta name="description" content="VCF 9.0 backup and restore: methods per component, SFTP requirements, SDDC Manager backup schedule and restore order, from Broadcom's documentation.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>VCF Operations — Backup & Restore - Chris KB</title>
+        <title>VCF — Backup and Restore - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VCF Operations — Backup &amp; Restore", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vmware-cloud-foundation/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "VMware Cloud Foundation backup protects the management plane components: SDDC Manager, NSX Manager, and vCenter Server. Each component has its own backup...", "dateModified": "2026-12-02", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VCF — Backup and Restore", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vmware-cloud-foundation/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "VCF 9.0 backup and restore: methods per component, SFTP requirements, SDDC Manager backup schedule and restore order, from Broadcom's documentation.", "dateModified": "2026-12-10", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="VCF Operations — Backup &amp; Restore - Chris KB" />
-<meta property="og:description" content="VMware Cloud Foundation backup protects the management plane components: SDDC Manager, NSX Manager, and vCenter Server. Each component has its own backup..." />
+<meta property="og:title" content="VCF — Backup and Restore - Chris KB" />
+<meta property="og:description" content="VCF 9.0 backup and restore: methods per component, SFTP requirements, SDDC Manager backup schedule and restore order, from Broadcom's documentation." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vmware-cloud-foundation/operations/backup-restore.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/vmware-cloud-foundation/operations/backup-restore/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="VCF Operations — Backup &amp; Restore - Chris KB" />
-<meta property="twitter:description" content="VMware Cloud Foundation backup protects the management plane components: SDDC Manager, NSX Manager, and vCenter Server. Each component has its own backup..." />
+<meta property="twitter:title" content="VCF — Backup and Restore - Chris KB" />
+<meta property="twitter:description" content="VCF 9.0 backup and restore: methods per component, SFTP requirements, SDDC Manager backup schedule and restore order, from Broadcom's documentation." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vmware-cloud-foundation/operations/backup-restore.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#vcf-operations-backup-restore" class="md-skip">
+        <a href="#vcf-backup-and-restore" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              VCF Operations — Backup &amp; Restore
+              VCF — Backup and Restore
             
           </span>
         </div>
@@ -2113,7 +2113,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Cloud Foundation — Release Notes
+    VCF — Release Notes
   
 
     
@@ -2423,7 +2423,7 @@
   <span class="md-ellipsis">
     
   
-    VCF Operations — Backup &amp; Restore
+    VCF — Backup and Restore
   
 
     
@@ -2441,7 +2441,7 @@
   <span class="md-ellipsis">
     
   
-    VCF Operations — Backup &amp; Restore
+    VCF — Backup and Restore
   
 
     
@@ -2478,10 +2478,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#management-plane-backup-overview" class="md-nav__link">
+  <a href="#methods" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Management Plane Backup Overview
+        Methods
       
     </span>
   </a>
@@ -2489,10 +2489,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#backup-architecture" class="md-nav__link">
+  <a href="#sddc-manager-schedule" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Backup Architecture
+        SDDC Manager Schedule
       
     </span>
   </a>
@@ -2500,115 +2500,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#nsx-manager-backup" class="md-nav__link">
+  <a href="#restore" class="md-nav__link">
     <span class="md-ellipsis">
       
-        NSX Manager Backup
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#vcenter-server-file-based-backup-fbb" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        vCenter Server File-Based Backup (FBB)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#vsan-configuration-backup" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        vSAN Configuration Backup
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#restore-procedure" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Restore Procedure
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Restore Procedure">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#restore-sequence" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Restore Sequence
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#step-1-restore-sddc-manager" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Step 1 — Restore SDDC Manager
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#step-2-restore-nsx-manager" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Step 2 — Restore NSX Manager
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#step-3-restore-vcenter-server" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Step 3 — Restore vCenter Server
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#validation-steps" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Validation Steps
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#backup-schedule-reference" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Backup Schedule Reference
+        Restore
       
     </span>
   </a>
@@ -2660,7 +2555,7 @@
   <span class="md-ellipsis">
     
   
-    VCF Operations — CLI Reference
+    VCF — CLI Reference
   
 
     
@@ -2688,7 +2583,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Cloud Foundation — Frequently Asked Questions
+    VCF — FAQ
   
 
     
@@ -2744,7 +2639,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Cloud Foundation — Install &amp; Upgrade
+    VCF — Install and Upgrade
   
 
     
@@ -2800,7 +2695,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Cloud Foundation — Operational Scripts
+    VCF — Scripts
   
 
     
@@ -9242,7 +9137,7 @@
 
     
     <a href="../cli-reference/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">VCF Operations — CLI Reference</span>
+      <span class="kb-topnav__title">VCF — CLI Reference</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -9281,450 +9176,70 @@
   
 
 
-<h1 id="vcf-operations-backup-restore">VCF Operations — Backup &amp; Restore<a class="headerlink" href="#vcf-operations-backup-restore" title="Permanent link">&para;</a></h1>
+<h1 id="vcf-backup-and-restore">VCF — Backup and Restore<a class="headerlink" href="#vcf-backup-and-restore" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-VMware Cloud Foundation backup protects the management plane components: SDDC Manager, NSX Manager, and vCenter Server. Each component has its own backup mechanism and must be restored in the correct sequence.
+Backing up VCF 9.0 following Broadcom's guide: file-based backups to an external SFTP server for SDDC Manager, NSX Manager and vCenter, image-based backups for VCF Operations and its logs and networks add-ons, file-based for VCF Identity Broker and VCF Automation, on schedules set in VCF Operations.
 
-*Applies to: VCF 4.x / 5.x*
+*Applies to: VMware Cloud Foundation 9.0 (9.0.x documentation, through 9.0.2.0)*
 </div>
-<p><img alt="VCF Operations — Backup &amp; Restore" src="../../../../../../assets/virtualization-vmware-vmware-cloud-foundation-operations-bac.svg" /></p>
-<p>This page covers configuration, scheduling, restore procedures, and validation.</p>
-<hr />
+
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<!-- b1-vcf -->
+<p>Facts come from Broadcom's <strong>VMware Cloud Foundation 9.0</strong> documentation (<a href="https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vcf/vcf-90/vmware-cloud-foundation-9-0.pdf">PDF</a>). Nothing was run on a real system. Earlier versions of this page used a backup API call that doesn't exist; it's been removed.</p>
 <ul>
-<li><strong>Access:</strong> vCenter read-only minimum; Administrator role for remediation steps</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li>An external SFTP server is required to restore SDDC Manager file-based backups. It must support the SSH key types
+  Broadcom lists (256-bit ECDSA, 2048-bit RSA, SHA-2 host key algorithms); SHA-1 isn't supported.</li>
+<li>Take extra backups before upgrades, after recoveries and after fixing failed workflows.</li>
 </ul>
-<hr />
-<h2 id="management-plane-backup-overview">Management Plane Backup Overview<a class="headerlink" href="#management-plane-backup-overview" title="Permanent link">&para;</a></h2>
+<p><img alt="Before you begin diagram: SFTP target, SDDC Manager, NSX, vCenter, Image-based, VCF Operations, logs, networks" src="kroki-generated-68331b91-aa59-3429-967f-42d349b7dd6f.svg" /></p>
+<h2 id="methods">Methods<a class="headerlink" href="#methods" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Component</th>
-<th>Backup Mechanism</th>
-<th>Backup Target</th>
+<th>Method</th>
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>vCenter</td>
+<td>File-based or image-based</td>
+</tr>
+<tr>
+<td>NSX Manager (includes Edge configuration)</td>
+<td>File-based</td>
+</tr>
 <tr>
 <td>SDDC Manager</td>
-<td>Built-in backup (sftp / nfs)</td>
-<td>SFTP or NFS share</td>
+<td>File-based or image-based</td>
 </tr>
 <tr>
-<td>NSX Manager</td>
-<td>Built-in file-based backup</td>
-<td>SFTP server</td>
+<td>VCF Operations, for logs, for networks</td>
+<td>Image-based</td>
 </tr>
 <tr>
-<td>vCenter Server</td>
-<td>File-Based Backup (FBB)</td>
-<td>SFTP, FTP, NFS, HTTP, SCP</td>
+<td>VCF Operations fleet management</td>
+<td>File-based (kept on the appliance; copy it elsewhere) or image-based</td>
 </tr>
 <tr>
-<td>vSAN</td>
-<td>No standalone backup — configuration embedded in vCenter + cluster</td>
-<td>VCSA backup sufficient</td>
+<td>VCF Identity Broker, VCF Automation</td>
+<td>File-based</td>
 </tr>
 <tr>
-<td>ESXi host profiles</td>
-<td>Host Profile export</td>
-<td>File system / SDDC Manager</td>
+<td>ESX</td>
+<td>Not backed up</td>
 </tr>
 </tbody>
 </table>
-<blockquote>
-<p><strong>Restore sequence (critical):</strong> SDDC Manager → NSX Manager → vCenter Server. Restoring out of order will cause component relationship failures.</p>
-</blockquote>
-<hr />
-<h2 id="backup-architecture">Backup Architecture<a class="headerlink" href="#backup-architecture" title="Permanent link">&para;</a></h2>
-<p><img alt="Backup Architecture" src="../../../../../../assets/virtualization-vmware-vmware-cloud-foundation-operations-backup-restore-mermaid-svg.svg" /></p>
-<hr />
-<h2 id="nsx-manager-backup">NSX Manager Backup<a class="headerlink" href="#nsx-manager-backup" title="Permanent link">&para;</a></h2>
-<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">NSX UI</label><label for="__tabbed_1_2">NSX API</label></div>
-<div class="tabbed-content">
-<div class="tabbed-block">
-<ol>
-<li>Log in to <strong>NSX Manager</strong> (<code>https://&lt;nsx-manager-vip&gt;</code>).</li>
-<li>Navigate to <strong>System → Backup &amp; Restore</strong>.</li>
-<li>Click <strong>Edit</strong> next to <strong>SFTP Server</strong>.</li>
-</ol>
-<table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Value</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Protocol</td>
-<td>SFTP</td>
-</tr>
-<tr>
-<td>IP / FQDN</td>
-<td><code>backup-srv.corp.example.com</code></td>
-</tr>
-<tr>
-<td>Port</td>
-<td>22</td>
-</tr>
-<tr>
-<td>Username</td>
-<td><code>nsx-backup</code></td>
-</tr>
-<tr>
-<td>Directory</td>
-<td><code>/vcf/nsx/</code></td>
-</tr>
-<tr>
-<td>Passphrase</td>
-<td>(encryption passphrase)</td>
-</tr>
-<tr>
-<td>Backup Frequency</td>
-<td>Hourly</td>
-</tr>
-</tbody>
-</table>
-<ol>
-<li><strong>Saving may replace the current settings, so stop here.</strong> First, check every setting and older backup with the backup team, and get approval. After saving, use <strong>Backup Now</strong> only if it's also approved and no backup is running. <strong>A backup that finishes can still fail to restore.</strong></li>
-</ol>
-</div>
-<div class="tabbed-block">
-<div class="admonition danger">
-<p class="admonition-title">NSX backup commands removed</p>
-<p>The old block could replace the NSX backup settings, then <strong>start a backup straight away</strong>. Its passphrase was <strong>fixed text on a public page</strong>. It also put passwords in the command and skipped the certificate check. <strong>If someone changed the backup settings, don't run the command again or change them back.</strong> Get the backup and system teams, plus Broadcom support, to check the location, schedule, passphrase, number of backups kept and every older backup. If a backup may be running, don't stop it, restart anything or start another. If backups may be missing, <strong>protect what's left and get help straight away</strong>. <strong>If someone may have used the old passphrase or password, contact the security, backup and system teams straight away. Don't include it in a message, command, log or case.</strong> Let the security team lead. <strong>Don't change, delete or lose any old passphrase or backup.</strong> An older backup may need its original passphrase. This is general safety guidance. It wasn't checked against a Broadcom guide.</p>
-</div>
-<p>Use the <strong>NSX UI</strong> tab, then the safety steps below.</p>
-</div>
-</div>
-</div>
-<p><strong>To set up backups safely:</strong></p>
-<ol>
-<li>Record the current settings without any secrets. Check the approved location, schedule, number of backups to keep, legal holds and recovery needs. <strong>Lowering the number kept could remove older backups.</strong></li>
-<li>Use a unique passphrase, and keep it in approved secure storage with <strong>every older passphrase you still need</strong>. Never put one in a command, file, ticket or chat.</li>
-<li>Check who can access the backup server, how much space it has, and its certificate or SSH identity. Use an encrypted connection.</li>
-<li>Get approval, and use the product's menus and Broadcom's guide for your exact version. <strong>Saving may replace the current settings.</strong></li>
-<li>Check that a new backup finishes, has the right date and location, and that older backups are still there. Then have the backup team <strong>test a restore in a safe, separate place</strong>. A backup that finishes can still fail to restore.</li>
-</ol>
-<hr />
-<h2 id="vcenter-server-file-based-backup-fbb">vCenter Server File-Based Backup (FBB)<a class="headerlink" href="#vcenter-server-file-based-backup-fbb" title="Permanent link">&para;</a></h2>
-<div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">VAMI (UI)</label><label for="__tabbed_2_2">REST API</label></div>
-<div class="tabbed-content">
-<div class="tabbed-block">
-<ol>
-<li>Access vCenter VAMI: <code>https://&lt;vcsa-fqdn&gt;:5480</code></li>
-<li>Navigate to <strong>Backup</strong>.</li>
-<li>Click <strong>Configure</strong>.</li>
-</ol>
-<table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Value</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Backup Protocol</td>
-<td>SFTP</td>
-</tr>
-<tr>
-<td>Server</td>
-<td><code>backup-srv.corp.example.com</code></td>
-</tr>
-<tr>
-<td>Port</td>
-<td>22</td>
-</tr>
-<tr>
-<td>Username</td>
-<td><code>vcsa-backup</code></td>
-</tr>
-<tr>
-<td>Password</td>
-<td>(store in vault)</td>
-</tr>
-<tr>
-<td>Backup Directory</td>
-<td><code>/vcf/vcenter/</code></td>
-</tr>
-<tr>
-<td>Encrypt backup</td>
-<td>Yes</td>
-</tr>
-<tr>
-<td>Backup Password</td>
-<td>(encryption passphrase)</td>
-</tr>
-<tr>
-<td>Schedule</td>
-<td>Daily at 02:00</td>
-</tr>
-<tr>
-<td>Retention</td>
-<td>Use the approved number. <strong>Don't lower it without checking recovery needs and legal holds</strong></td>
-</tr>
-</tbody>
-</table>
-<ol>
-<li><strong>Saving may replace the current settings, so stop here.</strong> First, check every setting and older backup with the backup team, and get approval. After saving, use <strong>Backup Now</strong> only if it's also approved and no backup is running. <strong>A backup that finishes can still fail to restore.</strong></li>
-</ol>
-</div>
-<div class="tabbed-block">
-<div class="admonition danger">
-<p class="admonition-title">Command that started a vCenter backup removed</p>
-<p>The old block signed in and <strong>started a vCenter backup</strong>. Its passphrase was <strong>fixed text on a public page</strong>. It also put passwords in the command and skipped the certificate check. <strong>If someone changed the backup settings, don't run the command again or change them back.</strong> Get the backup and system teams, plus Broadcom support, to check the location, schedule, passphrase, number of backups kept and every older backup. If a backup may be running, don't stop it, restart anything or start another. If backups may be missing, <strong>protect what's left and get help straight away</strong>. <strong>If someone may have used the old passphrase or password, contact the security, backup and system teams straight away. Don't include it in a message, command, log or case.</strong> Let the security team lead. <strong>Don't change, delete or lose any old passphrase or backup.</strong> An older backup may need its original passphrase. This is general safety guidance. It wasn't checked against a Broadcom guide.</p>
-</div>
-<p>Use the <strong>VAMI (UI)</strong> tab, then the safety steps below.</p>
-</div>
-</div>
-</div>
-<p><strong>To set up backups safely:</strong></p>
-<ol>
-<li>Record the current settings without any secrets. Check the approved location, schedule, number of backups to keep, legal holds and recovery needs. <strong>Lowering the number kept could remove older backups.</strong></li>
-<li>Use a unique passphrase, and keep it in approved secure storage with <strong>every older passphrase you still need</strong>. Never put one in a command, file, ticket or chat.</li>
-<li>Check who can access the backup server, how much space it has, and its certificate or SSH identity. Use an encrypted connection.</li>
-<li>Get approval, and use the product's menus and Broadcom's guide for your exact version. <strong>Saving may replace the current settings.</strong></li>
-<li>Check that a new backup finishes, has the right date and location, and that older backups are still there. Then have the backup team <strong>test a restore in a safe, separate place</strong>. A backup that finishes can still fail to restore.</li>
-</ol>
-<hr />
-<h2 id="vsan-configuration-backup">vSAN Configuration Backup<a class="headerlink" href="#vsan-configuration-backup" title="Permanent link">&para;</a></h2>
-<p>vSAN configuration is captured as part of the vCenter backup (all cluster settings are stored in the vCenter database). No separate backup is required for vSAN data — only for configuration.</p>
-<p>To extract vSAN configuration details for documentation or recovery reference:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Connect to vCenter</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Connect-VIServer</span> <span class="n">-Server</span> <span class="n">vcenter</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span> <span class="n">-User</span> <span class="n">administrator</span><span class="nv">@vsphere</span><span class="p">.</span><span class="n">local</span> <span class="n">-Password</span> <span class="s2">"vSpherePassword"</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># Export vSAN cluster configuration</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nv">$Cluster</span> <span class="p">=</span> <span class="nb">Get-Cluster</span> <span class="s2">"VCF-Cluster-01"</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nv">$vsanView</span> <span class="p">=</span> <span class="nb">Get-VsanView</span> <span class="n">-Id</span> <span class="s2">"VsanVcClusterConfigSystem-vsan-cluster-config-system"</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="nv">$Config</span>   <span class="p">=</span> <span class="nv">$vsanView</span><span class="p">.</span><span class="n">VsanClusterGetConfig</span><span class="p">(</span><span class="nv">$Cluster</span><span class="p">.</span><span class="n">Id</span><span class="p">)</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nv">$Config</span> <span class="p">|</span> <span class="nb">ConvertTo-Json</span> <span class="n">-Depth</span> <span class="n">10</span> <span class="p">|</span> <span class="nb">Out-File</span> <span class="s2">"vsan-config-</span><span class="p">$(</span><span class="nb">Get-Date</span> <span class="n">-Format</span> <span class="n">yyyyMMdd</span><span class="p">)</span><span class="s2">.json"</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c"># Also capture disk group layout</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="nb">Get-VsanDiskGroup</span> <span class="n">-Cluster</span> <span class="nv">$Cluster</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">VMHost</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'CacheDisks'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">CacheDisk</span><span class="p">.</span><span class="n">CanonicalName</span><span class="p">}},</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'CapacityDisks'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">DataDisk</span><span class="p">.</span><span class="n">CanonicalName</span> <span class="n">-join</span> <span class="s1">','</span><span class="p">}}</span> <span class="p">|</span> <span class="nb">Export-Csv</span> <span class="s2">"vsan-diskgroups-</span><span class="p">$(</span><span class="nb">Get-Date</span> <span class="n">-Format</span> <span class="n">yyyyMMdd</span><span class="p">)</span><span class="s2">.csv"</span>
-</code></pre></div>
-<hr />
-<h2 id="restore-procedure">Restore Procedure<a class="headerlink" href="#restore-procedure" title="Permanent link">&para;</a></h2>
-<h3 id="restore-sequence">Restore Sequence<a class="headerlink" href="#restore-sequence" title="Permanent link">&para;</a></h3>
-<p><strong>Don't run these restores one after another.</strong> Each one needs its own checks and approval:</p>
-<p><img alt="Restore Sequence diagram: Does Broadcom support agree that a restore is needed?, Stop and get help Keep every copy and backup" src="kroki-generated-b78798c6-44be-3226-93f8-3152e716161e.svg" /></p>
-<p><em>This is a general safety rule, not a Broadcom procedure. Support must choose the order for your version.</em></p>
-<h3 id="step-1-restore-sddc-manager">Step 1 — Restore SDDC Manager<a class="headerlink" href="#step-1-restore-sddc-manager" title="Permanent link">&para;</a></h3>
-<div class="admonition danger">
-<p class="admonition-title">SDDC Manager restore steps removed</p>
-<p>The old steps used the same address and name as the original. They didn't check that it was off the network, or protect newer data. <strong>If a restore may be running, don't stop it or start another.</strong> Contact the NSX, VCF, network and backup teams, plus Broadcom support, straight away. Say which system and backup were used, what was run and when. Don't restart, turn on, turn off, delete or replace any old or new copy. <strong>Don't change networks, firewall rules, routing or DNS until support agrees.</strong> Protect newer settings, every backup and the logs. Keep anything needed to open the backups. <strong>If a password or backup passphrase may have been exposed, let the security team lead.</strong> Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.</p>
-</div>
-<p><strong>Stop here until this step has its own approval.</strong> Get the VCF, network and backup teams, plus Broadcom support, to confirm that it's still the right plan. They should check the exact version, backup and addresses, newer data and every old copy. <strong>Don't connect two systems with the same address.</strong> Don't turn off, replace or delete an old copy unless support agrees. Follow Broadcom's guide for your version. <strong>Don't start the next restore until support confirms that this one is working and matches the other systems.</strong></p>
-<h3 id="step-2-restore-nsx-manager">Step 2 — Restore NSX Manager<a class="headerlink" href="#step-2-restore-nsx-manager" title="Permanent link">&para;</a></h3>
-<div class="admonition danger">
-<p class="admonition-title">NSX restore command removed</p>
-<p>The comment only talked about choosing a backup location, but <strong>the command also started a restore</strong>. It put an admin password, a backup server password and the backup passphrase in the command. It also skipped the certificate check. <strong>If a restore may be running, don't stop it or start another.</strong> Contact the NSX, VCF, network and backup teams, plus Broadcom support, straight away. Say which system and backup were used, what was run and when. Don't restart, turn on, turn off, delete or replace any old or new copy. <strong>Don't change networks, firewall rules, routing or DNS until support agrees.</strong> Protect newer settings, every backup and the logs. Keep anything needed to open the backups. <strong>If a password or backup passphrase may have been exposed, let the security team lead.</strong> Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.</p>
-</div>
-<p><strong>Stop here until this step has its own approval.</strong> Get the VCF, network and backup teams, plus Broadcom support, to confirm that it's still the right plan. They should check the exact version, backup and addresses, newer data and every old copy. <strong>Don't connect two systems with the same address.</strong> Don't turn off, replace or delete an old copy unless support agrees. Follow Broadcom's guide for your version. <strong>Don't start the next restore until support confirms that this one is working and matches the other systems.</strong></p>
-<p><strong>Before any NSX restore:</strong></p>
-<ol>
-<li>Get Broadcom support to confirm that NSX can't be safely recovered another way. <strong>A restore replaces the current NSX settings.</strong></li>
-<li>List every old and new manager. Keep the original copies. <strong>Two systems with the same address can interfere with each other.</strong> Agree with support and the network team which ones may be turned on or connected, and when. Don't turn one off or delete it just to free up an address.</li>
-<li>Choose the exact backup with support. <strong>The newest one may not be the right one.</strong> Check its version, date, storage location and passphrase, and what's changed since it was made. Protect newer settings.</li>
-<li>Check how this affects networks, firewall rules, VPNs, load balancers, vCenter, hosts and edge nodes. Test the plan in a safe, separate place if you can. Plan how to recover, and when to stop.</li>
-<li>Get approval, then follow Broadcom's guide for your exact version. Never put passwords or a passphrase in a command, file, ticket or chat.</li>
-<li>Afterwards, check <strong>every</strong> manager, host, edge node, network and firewall rule with support. Test access that should work <strong>and</strong> access that should be blocked, then make a new backup. <strong>A SUCCESS message doesn't prove that apps are working.</strong></li>
-</ol>
-<h3 id="step-3-restore-vcenter-server">Step 3 — Restore vCenter Server<a class="headerlink" href="#step-3-restore-vcenter-server" title="Permanent link">&para;</a></h3>
-<div class="admonition danger">
-<p class="admonition-title">vCenter restore steps removed</p>
-<p>The old steps used the same address and name as the original. They didn't check that it was off the network, protect newer data, or confirm that the earlier restores worked. <strong>If a restore may be running, don't stop it or start another.</strong> Contact the NSX, VCF, network and backup teams, plus Broadcom support, straight away. Say which system and backup were used, what was run and when. Don't restart, turn on, turn off, delete or replace any old or new copy. <strong>Don't change networks, firewall rules, routing or DNS until support agrees.</strong> Protect newer settings, every backup and the logs. Keep anything needed to open the backups. <strong>If a password or backup passphrase may have been exposed, let the security team lead.</strong> Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.</p>
-</div>
-<p><strong>Stop here until this step has its own approval.</strong> Get the VCF, network and backup teams, plus Broadcom support, to confirm that it's still the right plan. They should check the exact version, backup and addresses, newer data and every old copy. <strong>Don't connect two systems with the same address.</strong> Don't turn off, replace or delete an old copy unless support agrees. Follow Broadcom's guide for your version. <strong>Don't start the next restore until support confirms that this one is working and matches the other systems.</strong></p>
-<hr />
-<h2 id="validation-steps">Validation Steps<a class="headerlink" href="#validation-steps" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Connect to restored vCenter</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Connect-VIServer</span> <span class="n">-Server</span> <span class="n">vcenter</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span> <span class="n">-User</span> <span class="n">administrator</span><span class="nv">@vsphere</span><span class="p">.</span><span class="n">local</span> <span class="n">-Password</span> <span class="s2">"vSpherePassword"</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c"># Verify cluster and host inventory</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nb">Get-Cluster</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'Hosts'</span><span class="p">;</span><span class="n">E</span><span class="p">={(</span><span class="nv">$_</span> <span class="p">|</span> <span class="nb">Get-VMHost</span><span class="p">).</span><span class="n">Count</span><span class="p">}}</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="nb">Get-VMHost</span>  <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">ConnectionState</span><span class="p">,</span> <span class="n">PowerState</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c"># Verify vSAN health</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="nb">Get-VsanView</span> <span class="n">-Id</span> <span class="s2">"VsanVcClusterHealthSystem-vsan-cluster-health-system"</span> <span class="p">|</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>  <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">VsanQueryVcClusterHealthSummary</span><span class="p">(</span><span class="nv">$cluster</span><span class="p">.</span><span class="n">Id</span><span class="p">,</span><span class="nv">$null</span><span class="p">,</span><span class="nv">$null</span><span class="p">,</span><span class="nv">$true</span><span class="p">,</span><span class="nv">$null</span><span class="p">,</span><span class="nv">$null</span><span class="p">,</span><span class="s1">'defaultView'</span><span class="p">)</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>  <span class="nb">Select-Object</span> <span class="n">overallHealth</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="c"># Check all management VMs are running</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">Name</span> <span class="o">-match</span> <span class="s2">"vcenter|nsx|sddc|vrops|vrli|vra"</span><span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>  <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">PowerState</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/nsx-manager-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># curl asks for the password (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Validate NSX data plane after restore</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span><span class="s2">"https://nsx-manager.corp.example.com/api/v1/transport-nodes/status-summary"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'{up_count, degraded_count, down_count}'</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># Check NSX Manager cluster status</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">  </span><span class="s2">"https://nsx-manager.corp.example.com/api/v1/cluster/status"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'{control_cluster_status, mgmt_cluster_status}'</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>{
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>  "up_count": 47,
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>  "degraded_count": 2,
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>  "down_count": 1
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>}
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>{
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>  "control_cluster_status": "STABLE",
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>  "mgmt_cluster_status": "STABLE"
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-<tr>
-<td><code>jq: parse error: Cannot index number with string "up_count"</code></td>
-<td>Verify the API endpoint is returning valid JSON and the NSX Manager service is fully initialized; check <code>curl -s --cacert "$CA" -u admin "https://nsx-manager.corp.example.com/api/v1/transport-nodes/status-summary"</code> without piping to jq first.</td>
-</tr>
-<tr>
-<td><code>curl: (7) Failed to connect to nsx-manager.corp.example.com port 443: Connection refused</code></td>
-<td>Confirm NSX Manager is running and accessible on the network; verify DNS resolution and firewall rules allow connectivity to the management IP on port 443.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/sddc-manager-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># SDDC Manager — validate domain health</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span><span class="s2">"https://&lt;sddc-manager&gt;/v1/domains"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.elements[] | {id, name, status}'</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1"># Check all workload domains</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">  </span><span class="s2">"https://&lt;sddc-manager&gt;/v1/hosts"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.elements[] | {hostName, status}'</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>{
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>  "id": "domain-c8",
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>  "name": "Management Domain",
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>  "status": "HEALTHY"
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>}
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>{
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>  "id": "domain-c12",
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>  "name": "Workload Domain 1",
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>  "status": "HEALTHY"
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>}
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>{
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>  "id": "domain-c15",
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>  "name": "Workload Domain 2",
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>  "status": "DEGRADED"
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>}
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>{
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>  "hostName": "esx-mgmt-01.lab.local",
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>  "status": "ONLINE"
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>}
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>{
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>  "hostName": "esx-mgmt-02.lab.local",
-<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a>  "status": "ONLINE"
-<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a>}
-<a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a>{
-<a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a>  "hostName": "esx-wld-01.lab.local",
-<a id="__codelineno-5-26" name="__codelineno-5-26" href="#__codelineno-5-26"></a>  "status": "ONLINE"
-<a id="__codelineno-5-27" name="__codelineno-5-27" href="#__codelineno-5-27"></a>}
-<a id="__codelineno-5-28" name="__codelineno-5-28" href="#__codelineno-5-28"></a>{
-<a id="__codelineno-5-29" name="__codelineno-5-29" href="#__codelineno-5-29"></a>  "hostName": "esx-wld-02.lab.local",
-<a id="__codelineno-5-30" name="__codelineno-5-30" href="#__codelineno-5-30"></a>  "status": "OFFLINE"
-<a id="__codelineno-5-31" name="__codelineno-5-31" href="#__codelineno-5-31"></a>}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-<tr>
-<td><code>jq: parse error: Invalid JSON</code></td>
-<td>Verify the API endpoint is correct and the Bearer token is valid; check <code>echo $TOKEN</code> to confirm it's set.</td>
-</tr>
-<tr>
-<td><code>curl: (401) Unauthorized</code></td>
-<td>Regenerate or refresh the API token using SDDC Manager's authentication endpoint and re-export it as <code>$TOKEN</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="backup-schedule-reference">Backup Schedule Reference<a class="headerlink" href="#backup-schedule-reference" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Component</th>
-<th>Frequency</th>
-<th>Retention</th>
-<th>Target</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>SDDC Manager</td>
-<td>Hourly</td>
-<td>14 days</td>
-<td>SFTP</td>
-</tr>
-<tr>
-<td>NSX Manager</td>
-<td>Hourly</td>
-<td>14 days</td>
-<td>SFTP</td>
-</tr>
-<tr>
-<td>vCenter Server</td>
-<td>Daily at 02:00</td>
-<td>7 copies</td>
-<td>SFTP</td>
-</tr>
-<tr>
-<td>vSAN config export</td>
-<td>Weekly</td>
-<td>90 days</td>
-<td>File archive</td>
-</tr>
-<tr>
-<td>Host profiles</td>
-<td>After any change</td>
-<td>Versioned</td>
-<td>SDDC Manager</td>
-</tr>
-</tbody>
-</table>
-<blockquote>
-<p><strong>Test restores:</strong> Run a full restore simulation quarterly in an isolated environment. An untested backup is not a backup.</p>
-</blockquote>
-<hr />
+<h2 id="sddc-manager-schedule">SDDC Manager Schedule<a class="headerlink" href="#sddc-manager-schedule" title="Permanent link">&para;</a></h2>
+<p><strong>Administration &gt; SDDC Manager</strong>, the VCF Instance, <strong>Backup Settings &gt; SDDC Manager Configurations &gt; Backup
+Schedule &gt; Edit</strong>. Broadcom's example: weekly on all days at 04:02, backup on state change, keep the last 7. <strong>Backup
+Now</strong> tests it.</p>
+<h2 id="restore">Restore<a class="headerlink" href="#restore" title="Permanent link">&para;</a></h2>
+<p>Restore in dependency order with the most recent backups, following Broadcom's restore procedure for each component.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>SDDC Manager: Operations → Backups shows last backup timestamp within the backup window</li>
-<li>SDDC Manager backup bundle is stored at the configured external location and is retrievable</li>
-<li>After a restore test: SDDC Manager UI is accessible and inventory reflects the expected state</li>
-<li>NSX and vCenter configurations match the backup point-in-time snapshot</li>
+<li>Backups land on the SFTP server, and fleet management backups are copied off the appliance</li>
 </ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -9755,7 +9270,7 @@ VMware Cloud Foundation backup protects the management plane components: SDDC Ma
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 11:12:53 UTC"><span class="timeago" datetime="2026-12-02T11:12:53+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 11:12:53 UTC">2026-12-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 10, 2026 02:34:10 UTC"><span class="timeago" datetime="2026-12-10T02:34:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 10, 2026 02:34:10 UTC">2026-12-10</span>
   </span>
 
     
@@ -9803,7 +9318,7 @@ VMware Cloud Foundation backup protects the management plane components: SDDC Ma
 
     
     <a href="../cli-reference/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">VCF Operations — CLI Reference</span>
+      <span class="kb-topnav__title">VCF — CLI Reference</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -9822,7 +9337,7 @@ VMware Cloud Foundation backup protects the management plane components: SDDC Ma
     </a>
 
     
-    <a href="../cli-reference/" class="kb-mobile-nav__btn" title="Next: VCF Operations — CLI Reference">
+    <a href="../cli-reference/" class="kb-mobile-nav__btn" title="Next: VCF — CLI Reference">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -9867,13 +9382,13 @@ VMware Cloud Foundation backup protects the management plane components: SDDC Ma
         
         
           
-          <a href="../cli-reference/" class="md-footer__link md-footer__link--next" aria-label="Next: VCF Operations — CLI Reference">
+          <a href="../cli-reference/" class="md-footer__link md-footer__link--next" aria-label="Next: VCF — CLI Reference">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                VCF Operations — CLI Reference
+                VCF — CLI Reference
               </div>
             </div>
             <div class="md-footer__button md-icon">
