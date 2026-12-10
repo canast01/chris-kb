@@ -1,60 +1,44 @@
 ---
+description: "Everpure storage FAQ."
 tags:
   - pure
   - faq
   - operations
-description: "Common questions about Pure Storage operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section."
----
-# Pure Storage — Frequently Asked Questions
 
-*Applies to: Pure Storage*
+---
+# Everpure Storage — FAQ
 
 <div class="kb-summary">
-Common questions about Pure Storage operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Common questions across Everpure storage: the new company name, which product does what, where versions and alerts are shown, and where each topic lives in this knowledge base.
+
+*Applies to: Everpure (formerly Pure Storage) FlashArray, FlashBlade and Pure1*
 </div>
-![Pure Storage — Frequently Asked Questions](../../../../assets/storage-pure-operations-faq.svg)
 
-## General
+## Answers
 
-**Q: How do I get a consolidated view of software versions across all Pure arrays?**
-A: Pure1 → Arrays → view the Software Version column. Use Pure1 API to export version data for all arrays: `GET /api/1.latest/arrays?fields=name,version`. Pure1 also shows upgrade recommendations per array.
+<!-- b1-ps -->
+These shared pages point to the product sections, which were rewritten from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com) and the official REST API specifications. Nothing was run on a real system.
 
-**Q: How do I check the current Pure Storage version?**
-A: `Pure1 → Arrays → Software Version column`
+```mermaid
+flowchart LR
+    Q["Question"] --> F["This FAQ"] --> S["Product section"]
+```
 
-## Configuration
+## Answers
 
-**Q: What is the default Pure1 alert notification configuration?**
-A: By default, alerts go to the array admin email set during installation. Add team email aliases via Pure1 → Administration → Notification Settings. Configure PagerDuty or Slack webhooks for critical alert routing.
+### Is Pure Storage now Everpure?
 
-**Q: How do I enable Pure1 AI-driven forecasting?**
-A: Pure1 predictive analytics are enabled by default for all enrolled arrays. View under Pure1 → Arrays → select array → Forecasting. Forecasting models capacity and performance trends using fleet-wide ML models.
+Yes. Documentation is at [support.everpuredata.com](https://support.everpuredata.com); product names
+such as FlashArray, FlashBlade and Pure1 stay the same.
 
-## Operations
+### Where do I see every array's version?
 
-**Q: How do I coordinate Purity upgrades across a mixed FlashArray and FlashBlade environment?**
-A: Upgrade FlashArray first (more workloads depend on it). Then FlashBlade. Use Pure1's upgrade scheduler to stagger upgrades. Ensure no critical backup windows overlap with the upgrade schedule.
+Pure1 Manage, or the Pure1 API (`get_arrays`, field `version`) ([Pure1 Scripts](../pure1/scripts/index.md)).
 
-**Q: What is the correct procedure to add a new Pure array to Pure1 monitoring?**
-A: Arrays enrol automatically via phone-home (HTTPS 443 to pure1.purestorage.com). Verify in Pure1 → Arrays — the new array should appear within 1 hour of first contact. If not, check firewall rules.
+### Where are block, file and object covered?
 
-## Troubleshooting
+Block and file on [FlashArray](../flasharray/index.md); file and object on [FlashBlade](../flashblade/index.md).
 
-**Q: Pure1 shows 'Array at Risk' for a system. What does it mean?**
-A: Pure AI has detected a hardware degradation, software bug, or configuration risk. Click through for details and recommended action. Pure Support may reach out proactively for Critical risks under Evergreen support.
+### Where are subscriptions covered?
 
-**Q: Pure1 shows a performance anomaly for an array — where do I start?**
-A: Pure1 → Arrays → select array → Performance. Review the anomaly timeline. Pure1 AI contextualises the anomaly against historical baseline and fleet averages. If anomalous, open a Pure Support case with the Pure1 link.
-
-## Backup and Recovery
-
-**Q: How often should I review Pure1 health summaries?**
-A: Daily quick check of Pure1 dashboard for any new Critical/Warning alerts. Weekly review of capacity forecasting and upgrade recommendations. Monthly review of performance trends against workload growth.
-
-**Q: Can I use Pure1 to initiate a restore from a snapshot?**
-A: Pure1 provides visibility but not direct restore initiation. Initiate restores via the array CLI, FlashArray UI, or vSphere/PowerShell plugins. Pure1 shows snapshot inventory and protection policy compliance.
-
-## See Also
-
-- [Pure Storage Operations](index.md)
-- [Pure Storage Troubleshooting](../../../troubleshooting/index.md)
+[Evergreen](../evergreen/index.md) and [Evergreen//One](../evergreen-one/index.md).
