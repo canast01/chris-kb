@@ -1,50 +1,31 @@
 ---
+description: "Everpure vendor support for Pure1."
 tags:
   - pure
-description: "Pure1 vendor support: opening cases via the Pure1 portal, diagnostic bundle collection with purediag, phone escalation numbers, and remote session..."
+
 ---
-# Pure1 Vendor Support
+# Pure1 — Vendor Support
 
 <div class="kb-summary">
-Pure1 vendor support: opening cases via the Pure1 portal, diagnostic bundle collection with `purediag`, phone escalation numbers, and remote session authorisation.
+Everpure support for Pure1: open cases through Pure1 Manage, use the support portal and knowledge base at support.everpuredata.com, and contact Everpure security for security questions.
 
-*Applies to: Pure1*
+*Applies to: Everpure (formerly Pure Storage) Pure1 Manage, SaaS (public REST API 1.x, documented through 1.7)*
 </div>
 
-Pure Storage support is accessed via the support portal at support.purestorage.com. Support cases (SRs) can be created directly from Pure1 for array issues, and Pure support engineers can pull remote support bundles (log collections) directly from the array via the Pure1 connection without requiring on-site access.
+## Contacts
 
-**Information to collect before opening a case:**
+<!-- b1-p1 -->
+Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com), the Everpure Certified Pure1 Professional exam objectives, the official Pure1 REST API 1.7 specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)) and Everpure's Python client ([py-pure-client](https://github.com/PureStorage-OpenConnect/py-pure-client)). Pure1 Manage screens change often; check the in-product help for your view. Nothing was run on a real system.
 
-- Array serial number (from Pure1 > Arrays)
-- Purity version
-- Pure1 alert ID (if alert-related)
-- Last-seen timestamp (if telemetry issue)
-- Description of symptoms and timeline
-
-| Resource | Detail |
-|---|---|
-| Support portal | support.purestorage.com |
-| SR creation | Via Pure1 dashboard or support portal |
-| Remote log pull | Pure support can pull bundles via Pure1 (no on-site needed) |
-| SLA tiers | Evergreen//One, Evergreen//Forever (check contract) |
-
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
-
-actor "On-Call Engineer" as ENG
-participant "Pure1\nSystem" as SYS
-participant "Vendor Support" as SUP
-
-ENG -> SYS: Identify Severity
-SYS --> ENG: Output
-ENG -> SYS: Collect Diagnostics
-SYS --> ENG: Output
-ENG -> SYS: Open Support Case
-SYS --> ENG: Output
-ENG -> SUP: Escalate with diagnostic bundle
-SUP --> ENG: Case / resolution path
-
-@enduml
+```mermaid
+flowchart LR
+    U["You"] --> P["Pure1 Support Center"] --> E["Everpure TS"]
 ```
+
+## Contacts
+
+| Need | Where |
+|---|---|
+| Cases | Pure1 Manage Support Center |
+| Documentation | [support.everpuredata.com](https://support.everpuredata.com) |
+| Security | [Pure1 Security Reference](https://support.everpuredata.com/r/pure1-security/pure1-security-reference-item2) |

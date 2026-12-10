@@ -1,70 +1,41 @@
 ---
+description: "Pure1 design standards: telemetry, access, API keys, notifications and VM Analytics."
 tags:
   - architecture
   - pure
-description: "Array naming standards, team access model, alert threshold configuration, and operational baselines for Pure1."
+
 ---
 # Pure1 — Design Standards
 
 <div class="kb-summary">
-Array naming standards, team access model, alert threshold configuration, and operational baselines for Pure1.
+Pure1 design points: phone home enabled on every array, one Everpure IAM role per job, API access through registered applications with their own key pairs, alert notifications routed to a team, and VM Analytics where vCenter visibility is needed.
 
-*Applies to: Pure1*
+*Applies to: Everpure (formerly Pure Storage) Pure1 Manage, SaaS (public REST API 1.x, documented through 1.7)*
 </div>
-![Pure1 — Design Standards](../../../../../assets/storage-pure-pure1-architecture-design-standards.svg)
 
-## Array Naming Standards
+## Overview
 
-Array names in Pure1 are inherited from the array's configured hostname. Enforce the hostname standard at array deployment — it cannot be changed without array rename.
+<!-- b1-p1 -->
+Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com), the Everpure Certified Pure1 Professional exam objectives, the official Pure1 REST API 1.7 specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)) and Everpure's Python client ([py-pure-client](https://github.com/PureStorage-OpenConnect/py-pure-client)). Pure1 Manage screens change often; check the in-product help for your view. Nothing was run on a real system.
 
-| Array Type | Convention | Example |
-|---|---|---|
-| FlashArray | `fa-{site}-{seq}` | `fa-dc1-01` |
-| FlashBlade | `fb-{site}-{seq}` | `fb-dc1-01` |
+```mermaid
+flowchart LR
+    T["Phone home on"] --> I["IAM roles"] --> K["API keys"] --> N["Notifications"]
+```
 
-- Use lowercase only; no underscores (Pure1 URL-encodes them inconsistently)
-- Site code should match the site codes used in vCenter, CMDB, and monitoring
+## Design Points
 
-## Access Model
+| Area | Standard |
+|---|---|
+| Telemetry | Phone home enabled on every array; without it Pure1 shows stale or no data |
+| Access | Everpure IAM roles, least privilege per person |
+| API | One registered application (key pair) per tool; private key kept encrypted |
+| Alerts | Notification recipients set to a team mailbox, not one person |
+| VMware | VM Analytics collector on the Everpure VMware appliance where VM views are needed |
 
-| Role | Pure1 Permission | Scope |
-|---|---|---|
-| Storage Admin | Array Admin | Full access to all arrays + Pure1 |
-| Storage Operator | Read-only | View performance, capacity, alerts |
-| On-call Engineer | Read-only + alert subscription | Alert emails + Pure1 dashboard |
-| Vendor Support | Pure Support access (via SupportAssist) | Pure-managed access, logged |
+## Verify
 
-- Use AD group-based SSO for Pure1 access (SAML via Entra ID or Okta)
-- Do not create individual accounts — group membership controls access
-- Review access quarterly; remove leavers within 24 hours
-
-## Alert Threshold Baselines
-
-Pure1 applies AI-driven thresholds by default. Override only when the default produces excessive noise:
-
-| Alert Type | Override Threshold | Rationale |
-|---|---|---|
-| Capacity utilisation | 70% warning / 80% critical | Earlier lead time than default 80/90 |
-| Drive failure | No override — alert immediately | Hardware fault = always critical |
-| Replication lag | > 2× RPO target | Alert before SLA breach |
-| Array health score | < 90 | Proactive; default is < 80 |
-
-## Operational Standards
-
-- Review Pure1 capacity forecasting monthly — act on any "full within 90 days" projection
-- Subscribe storage team DL to all Critical alerts; on-call engineer to all alerts
-- Tag arrays with `site`, `team`, and `tier` tags in Pure1 for dashboard filtering
-- Enable **Pure1 Support** (remote support channel) on all production arrays
-
-## Configuration Checklist
-
-- [ ] All FlashArrays and FlashBlades visible in Pure1 (connected via Purity OS outbound HTTPS)
-- [ ] SSO configured (SAML with Entra ID / Okta)
-- [ ] AD groups mapped to Pure1 roles
-- [ ] Alert notification rules configured (email to team DL for Critical)
-- [ ] Array tags applied: `site`, `tier`, `team`
-- [ ] Pure1 Support (remote support) enabled on all production arrays
-- [ ] Capacity forecast reviewed and any < 90-day projections actioned
+- Each array shows recent data, and API keys have an owner
 
 ---
 

@@ -1,58 +1,42 @@
 ---
+description: "Pure1 known issues: where to look."
 tags:
   - troubleshooting
   - pure1
   - pure-storage
   - known-issues
-description: "Catalog of known Pure1 issues covering array connectivity, portal access, and data display problems. Pure1 is a SaaS platform — most issues are phone-home..."
+
 ---
-# Pure1 — Known Issues and Error Codes
+# Pure1 — Known Issues
 
 <div class="kb-summary">
-Catalog of known Pure1 issues covering array connectivity, portal access, and data display problems. Pure1 is a SaaS platform — most issues are phone-home connectivity from arrays.
+Where to find current Pure1 issues: Pure1 Manage release notes, Everpure security bulletins and support articles; the VM Analytics collector has its own release notes.
 
-*Applies to: Pure1 cloud portal*
+*Applies to: Everpure (formerly Pure Storage) Pure1 Manage, SaaS (public REST API 1.x, documented through 1.7)*
 </div>
-![Pure1 — Known Issues and Error Codes](../../../../../assets/storage-pure-pure1-troubleshooting-known-issues.svg)
 
+## Where to Look
 
+<!-- b1-p1 -->
+Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com), the Everpure Certified Pure1 Professional exam objectives, the official Pure1 REST API 1.7 specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)) and Everpure's Python client ([py-pure-client](https://github.com/PureStorage-OpenConnect/py-pure-client)). Pure1 Manage screens change often; check the in-product help for your view. Nothing was run on a real system.
 
-
-
-```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-array_connectivity: "Array Connectivity" {shape: rectangle}
-portal_access: "Portal Access" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> array_connectivity: investigate
-symptom -> portal_access: investigate
-array_connectivity -> resolution
-portal_access -> resolution
+```mermaid
+flowchart LR
+    P["Pure1"] --> R["Release notes"]
+    P --> B["Bulletins"]
 ```
 
-## Before you begin
+- Earlier versions of this page listed error codes we couldn't verify; they've been removed.
 
-- Pure1 issues are either phone-home connectivity (array side) or portal access (browser side).
-- Array connectivity: verify outbound TCP 443 from array management IP to `pure1.purestorage.com`.
-- Portal issues: log in at `pure1.purestorage.com`; contact Pure Storage support if portal is unavailable.
+## Where to Look
 
-## Array Connectivity
+| Source | Covers |
+|---|---|
+| Pure1 Manage release notes | Changes and fixes |
+| [VM Analytics collector release notes](https://support.everpuredata.com/r/release-notes-for-vmware-solutions/pure1-vm-analytics-collector-version-300) | Collector requirements and changes |
+| Everpure security bulletins | Security issues |
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| Array shows `Offline` in Pure1 | All | TCP 443 blocked from array management IP to pure1.purestorage.com | Open firewall; test: `curl -s https://pure1.purestorage.com` from array management network | N/A |
-| Array connected but data stale >24 hours | All | Intermittent network drops interrupting telemetry upload | Check network stability from array management IP; review firewall session table for timeouts | N/A |
-| `puremessage test` returns `Connection failed` | Purity 6.x | Proxy required but not configured | Configure HTTP proxy on array: `purearray setattr --proxy http://<proxy>:<port>` | N/A |
-
-## Portal Access
-
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| Cannot log in to Pure1 portal | N/A | SSO federation issue or Pure1 outage | Try direct login at `pure1.purestorage.com`; check `status.purestorage.com` for outage | N/A |
-| Array visible in Pure1 but showing no performance data | All | Array model not yet configured for full telemetry | Contact Pure support — some older models have limited telemetry | N/A |
+---
 
 ## See also
 

@@ -1,4 +1,5 @@
 ---
+description: "Pure1 troubleshooting."
 tags:
   - pure
   - troubleshooting
@@ -7,83 +8,49 @@ search:
 ---
 # Pure1 — Troubleshooting
 
-```bash
-# Step 1: Check array connectivity from Purity CLI
-purearray list --connection
-# If pure1.purestorage.com shows "disconnected":
+<div class="kb-summary">
+Troubleshooting Pure1: an array with stale data (phone home, proxy), API token errors (Application ID, key, clock), missing VM Analytics data (collector, vCenter access) and users without access (IAM roles).
 
-# Step 2: Verify network configuration
-purearray list --network
-# Confirm management IP, gateway, DNS are correct
-
-# Step 3: Test outbound HTTPS connectivity
-# From the array support shell (requires Pure support):
-curl -v https://pure1.purestorage.com
-
-# Step 4: Check if a proxy is required and configured
-purearray list | grep proxy
-# If proxy is needed but not set:
-purearray set --proxy https://<proxy-host>:<port>
-
-# Step 5: Check firewall rules
-# Array management IP must have outbound TCP 443 to pure1.purestorage.com
-# Verify with network team if connectivity test fails
-```
-
-```text
-1. Pure1 > Administration > Notifications > [Rule]
-   - Verify the rule is enabled
-   - Confirm the webhook URL / email address is current
-   - Check rule scope: does it cover the affected array's tags?
-
-2. Test the notification rule manually:
-   Actions > Test Notification
-
-3. For PagerDuty: verify the integration routing key has not been rotated/changed
-
-4. For email: check spam/junk folders; verify the relay server is operational
-
-5. Check Pure1 notification delivery log:
-   Administration > Notifications > Delivery Log
-```
-```text
-1. Confirm the API token has not been rotated without updating the secrets manager
-2. Verify the service account is not disabled:
-   Pure1 > Administration > API Registration > [Account] > Status
-3. Confirm the private key file is correct and not corrupted
-4. Re-generate a new API token if needed:
-   Administration > API Registration > [Account] > Rotate Key
-5. Update the secrets manager with the new key
-```
-
-```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-verify_resolution: "Verify resolution" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> verify_resolution: investigate
-verify_resolution -> resolution
-```
+*Applies to: Everpure (formerly Pure Storage) Pure1 Manage, SaaS (public REST API 1.x, documented through 1.7)*
+</div>
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Gather first:** recent error message text, event timestamps, and affected object names
-- **Scope:** confirm whether the issue affects a single object, host, cluster, or site
-- **Escalation:** open a vendor support ticket before running any destructive step
-- **Logging:** document each command and output — required if escalation is needed
+<!-- b1-p1 -->
+Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com), the Everpure Certified Pure1 Professional exam objectives, the official Pure1 REST API 1.7 specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)) and Everpure's Python client ([py-pure-client](https://github.com/PureStorage-OpenConnect/py-pure-client)). Pure1 Manage screens change often; check the in-product help for your view. Nothing was run on a real system.
+
+```mermaid
+flowchart LR
+    S["Symptom"] --> C["Check"] --> F["Fix"]
+```
+
+## Common Problems
+
+| Symptom | Check |
+|---|---|
+| Array data is stale | Phone home and proxy on the array |
+| Token request fails | Application ID, matching private key, system clock |
+| No VM data | Collector running, vCenter account, phone home |
+| User can't see arrays | Everpure IAM role |
+
+```bash
+read -rs PURE1_PRIVATE_KEY_PASSWORD
+export PURE1_PRIVATE_KEY_PASSWORD PURE1_APP_ID=YOUR_APPLICATION_ID PURE1_PRIVATE_KEY_FILE=pure1-private.pem
+python3 - <<'EOF'
+from pypureclient import pure1
+c = pure1.Client()  # reads PURE1_APP_ID, PURE1_PRIVATE_KEY_FILE, PURE1_PRIVATE_KEY_PASSWORD
+r = c.get_arrays()
+if r.status_code != 200:
+    raise SystemExit('UNKNOWN: API call failed')
+print(len(list(r.items)), 'arrays visible')
+EOF
+```
+
+```text title="What to look for"
+The number of arrays this API application can see. UNKNOWN means authentication or the call failed.
+```
 
 ---
-
----
-
-## Verify resolution
-
-- Confirm the original symptom no longer occurs
-- Check logs for any residual errors related to the issue
-- Monitor for 10–15 minutes to confirm the fix is stable
 
 ## See also
 

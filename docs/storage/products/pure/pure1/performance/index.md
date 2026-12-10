@@ -1,103 +1,54 @@
 ---
+description: "Pure1 performance monitoring."
 tags:
   - pure
-description: "Performance reference covering Performance via Pure1 API, Latency Investigation, Performance Benchmarking (fio), Common Performance Issues."
+
 ---
 # Pure1 — Performance
 
 <div class="kb-summary">
-Performance reference covering Performance via Pure1 API, Latency Investigation, Performance Benchmarking (fio), Common Performance Issues.
+Pure1 performance views and metrics: the Performance page, analytics pages and VM Analytics; through the API, list metrics and read history with avg or max aggregation over a millisecond time window.
 
-*Applies to: Pure1*
+*Applies to: Everpure (formerly Pure Storage) Pure1 Manage, SaaS (public REST API 1.x, documented through 1.7)*
 </div>
 
-```d2
-direction: down
+## Before you begin
 
-latency_investigation: "Latency Investigation" {shape: rectangle}
-performance_benchmarking_fio: "Performance Benchmarking (fio)" {shape: rectangle}
-common_performance_issues: "Common Performance Issues" {shape: rectangle}
+<!-- b1-p1 -->
+Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com), the Everpure Certified Pure1 Professional exam objectives, the official Pure1 REST API 1.7 specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)) and Everpure's Python client ([py-pure-client](https://github.com/PureStorage-OpenConnect/py-pure-client)). Pure1 Manage screens change often; check the in-product help for your view. Nothing was run on a real system.
 
-latency_investigation -> performance_benchmarking_fio: uses
-performance_benchmarking_fio -> common_performance_issues: uses
+```mermaid
+flowchart LR
+    M["/metrics"] --> H["/metrics/history"] --> A["Analysis"]
 ```
 
-## Latency Investigation
+## Metrics History
 
-High latency on a Pure FlashArray usually originates from the host side, not the array. Investigate in this order:
-
-```text
-1. Check array latency: purearray list --performance
-   → If array latency OK (< 1ms) → problem is host-side or network
-
-2. Check volume-level latency: purevol list --performance
-   → Identify which volumes are slow
-
-3. Check host queue depth: purehost list --performance
-   → High queue depth on a specific host → host HBA or multipath issue
-
-4. Check network path (iSCSI/FC port errors):
-   pureport list --performance
-   purehw list | grep -i "FC\|eth"
-
-5. Check for snapshot overhead:
-   puresnapshot list --space | sort -k5 -rh | head -5
-   → Large snapshot trees add read amplification
-```
-
-## Performance Benchmarking (fio)
-
-Run from the host after verifying the issue is host-observable:
+`get_metrics_history` needs `aggregation` (`avg` or `max`; latency averages are weighted by IOPS),
+`start_time`, `end_time` and `resolution` (all in milliseconds), a metric name and the resources.
 
 ```bash
-# Sequential read (throughput baseline)
-fio --name=seqread --ioengine=libaio --iodepth=32 --rw=read \
-  --bs=1m --direct=1 --numjobs=4 --size=10g \
-  --filename=/dev/sdX --runtime=60 --time_based
-
-# Random read latency (latency baseline)
-fio --name=randread_lat --ioengine=libaio --iodepth=1 --rw=randread \
-  --bs=4k --direct=1 --numjobs=1 --size=10g \
-  --filename=/dev/sdX --runtime=60 --time_based --lat_percentiles=1 \
-  --percentile_list=50,90,99,99.9
+read -rs PURE1_PRIVATE_KEY_PASSWORD
+export PURE1_PRIVATE_KEY_PASSWORD PURE1_APP_ID=YOUR_APPLICATION_ID PURE1_PRIVATE_KEY_FILE=pure1-private.pem
+python3 - <<'EOF'
+from pypureclient import pure1
+c = pure1.Client()  # reads PURE1_APP_ID, PURE1_PRIVATE_KEY_FILE, PURE1_PRIVATE_KEY_PASSWORD
+import time
+end = int(time.time() * 1000); start = end - 24 * 3600 * 1000
+m = input('Metric name (from get_metrics): ')
+r = c.get_metrics_history(aggregation='avg', start_time=start, end_time=end, resolution=3600000,
+                          names=[m], resource_names=[input('Array name: ')])
+if r.status_code != 200:
+    raise SystemExit('UNKNOWN: API call failed')
+for s in r.items:
+    print(s.name, len(s.data or []), 'points')
+EOF
 ```
 
-
-```text title="Expected output"
-seqread: (g=0): rw=read, bs=(R) 1024KiB-1024KiB, (W) 1024KiB-1024KiB, bs=1024KiB-1024KiB, bs_is_seq=on, ioengine=libaio, iodepth=32
-...
-seqread: Laying out IO file (1 file / 10240MiB)
-seqread: Starting 4 processes
-seqread: Jobs: 4 (f=4): [R(4)][100.0%][1247MiB/s][1247 IOPS][eta 00m:00s]
-seqread: (groupid=0, jobs=4): io=40960MiB, aggrb=1247.3MiB/s, minb=311.8MiB/s, maxb=311.9MiB/s, mint=32827ms, maxt=32827ms
-  read: IOPS=1247, BW=1247MiB/s (1308MB/s), aggrb=1247.3MiB/s
-  lat (msec): min=25.4, max=156.2, avg=102.3, stdev=18.7
-  percentiles (msec):
-     |  1.00th=[  28.3],  5.00th=[  45.2], 10.00th=[  62.1], 20.00th=[  78.4],
-     | 50.00th=[ 102.1], 90.00th=[ 128.6], 99.00th=[ 148.9], 99.90th=[ 155.3]
-
-randread_lat: (g=0): rw=randread, bs=(R) 4096B-4096B, (W) 4096B-4096B, bs=4096B-4096B, ioengine=libaio, iodepth=1
-...
-randread_lat: Starting 1 process
-randread_lat: Jobs: 1 (f=1): [r(1)][100.0%][2847 IOPS][11.4MiB/s][eta 00m:00s]
-randread_lat: (groupid=0, jobs=1): io=10240MiB, aggrb=170.7MiB/s, minb=170.7MiB/s, maxb=170.7MiB/s, mint=59968ms, maxt=59968ms
-  read: IOPS=43700, BW=170.7MiB/s (179MB/s), aggrb=170.7MiB/s
-  lat (usec): min=18, max=8942, avg=22.8, stdev=156.3
-  percentiles (usec):
-     | 50.00th=[   21], 90.00th=[   24], 99.00th=[   31], 99.90th=[  187]
+```text title="What to look for"
+About 24 hourly points for the last day. Fewer points can mean the array isn't phoning home.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `fio: filename=/dev/sdX: No such file or directory` | Replace `/dev/sdX` with the actual device path (e.g., `/dev/sda`, `/dev/nvme0n1`, or `/dev/mapper/<mpath-name>`); list devices with `lsblk`. |
-## Common Performance Issues
+## Verify
 
-| Symptom | Probable cause | Investigation |
-|---|---|---|
-| High write latency only | Snapshot tree overhead, or full array cache | Check snapshot usage; check array load |
-| Latency spikes at regular intervals | Host-side I/O scheduling (e.g., backup jobs) | Correlate spike times with backup schedule |
-| Low throughput on iSCSI | MTU mismatch (jumbo frames) | Verify MTU 9000 end-to-end |
-| Low throughput on FC | Single path only (multipath not configured) | `pureport list --performance` — check per-port balance |
-| High queue depth | HBA driver issue or host CPU saturation | Check host `iostat -x` and HBA error counters |
-| Array load > 80% sustained | Over-provisioned workload or snapshot amplification | Review workload profile; consider adding shelves |
+- Trends match what users report

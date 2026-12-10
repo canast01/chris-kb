@@ -1,66 +1,44 @@
 ---
+description: "Pure1 architecture: telemetry, Pure1 Manage views, assessments and the REST API, from Everpure's public documentation."
 tags:
   - architecture
   - pure
-description: "How It Works reference covering Architecture, High Availability."
+
 ---
 # Pure1 — How It Works
 
 <div class="kb-summary">
-How It Works reference covering Architecture, High Availability.
+How Pure1 works: arrays and Everpure appliances phone home telemetry to Everpure's cloud, where Pure1 Manage shows fleet health, capacity, performance, protection, security assessments and subscriptions, and exposes a read-mostly REST API 1.x.
 
-*Applies to: Pure1*
+*Applies to: Everpure (formerly Pure Storage) Pure1 Manage, SaaS (public REST API 1.x, documented through 1.7)*
 </div>
-![Pure1 — How It Works](../../../../../assets/storage-pure-pure1-architecture-how-it-works.svg)
 
-Pure1 is Pure Storage's cloud-based management and analytics platform for FlashArray and FlashBlade systems. It requires no on-premises management infrastructure — each array connects to Pure1 directly via outbound HTTPS. Pure1 provides AI-driven analytics (Pure1 Meta), capacity forecasting, health scoring, and a REST API for programmatic fleet management.
+## Overview
 
----
+<!-- b1-p1 -->
+Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com), the Everpure Certified Pure1 Professional exam objectives, the official Pure1 REST API 1.7 specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)) and Everpure's Python client ([py-pure-client](https://github.com/PureStorage-OpenConnect/py-pure-client)). Pure1 Manage screens change often; check the in-product help for your view. Nothing was run on a real system.
 
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
-
-participant "FlashArray /\nFlashBlade" as ARR
-participant "Pure1 Cloud\nGateway (array-side)" as GW
-participant "Pure1 SaaS\n(cloud.purestorage.com)" as P1
-participant "AI Engine\n(Pure1 Meta)" as AI
-actor "Admin" as ADM
-
-ARR -> GW: Telemetry (metrics / logs / config)
-GW -> P1: Encrypted upload (REST HTTPS)
-P1 -> AI: Capacity + workload analysis
-AI --> P1: Forecast + anomaly
-P1 --> ADM: Dashboard + proactive alert
-ADM -> P1: Open support case
-P1 -> ARR: Remote assist session (Pure1 Connect)
-@enduml
+```mermaid
+flowchart LR
+    A["Arrays,<br/>appliances"] -->|"phone home"| P["Pure1 cloud"] --> M["Pure1 Manage,<br/>mobile app"]
+    P --> API["REST API 1.x"]
 ```
 
-## Architecture
+## How It Fits Together
 
-```d2
-direction: right
+| Part | What it does |
+|---|---|
+| Telemetry | Arrays send logs and metrics to Everpure (phone home); Pure1 has no on-premises install |
+| Pure1 Manage | Web views for fleet, alerts, capacity, performance, protection, assessments, subscriptions, planning |
+| Mobile app | Pure1 Manage on a phone |
+| REST API 1.x | Read access to the same data, plus array tags and planning simulations ([spec](https://github.com/PureStorage-OpenConnect/swagger)) |
+| VM Analytics | A collector on the Everpure VMware appliance sends vCenter data to Pure1 |
 
-Arrays: "FlashArray / FlashBlade · Purity OS phonehome ·\nevery 30 seconds · HTTPS outbound" {shape: rectangle}
-Pure1Cloud: "Pure1 Cloud Platform · SaaS · Pure-managed · time-\nseries DB · full resolution storage" {shape: rectangle}
-Meta: "Pure1 Meta (AI) · ML health scoring · workload\nclassification · capacity forecasting" {shape: rectangle}
-Dashboard: "Pure1 Dashboard · fleet management · health scores\n· alerts · capacity trends" {shape: rectangle}
-TAC: "Pure Storage TAC · auto case creation · proactive\nswap · zero-touch resolution" {shape: rectangle}
+Earlier versions of this page described a v2 Pure1 API; the public spec is a single 1.x line (1.0 to 1.7).
 
-Arrays -> Pure1Cloud
-Pure1Cloud -> Meta
-Meta -> Dashboard
-Meta -> TAC
-TAC -> Dashboard
-```
+## Verify
 
----
-
-## High Availability
-
-Pure1 is managed entirely by Pure Storage as a SaaS platform. Availability SLA and disaster recovery are Pure Storage's responsibility. Customer action is not required for Pure1 infrastructure HA.
+- Your arrays appear in Pure1 Manage with recent data
 
 ---
 

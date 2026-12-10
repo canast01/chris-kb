@@ -8,7 +8,7 @@ description: "Pure Storage Pure1 cloud-based management and analytics — SaaS a
 <div class="kb-summary">
 Pure Storage Pure1 cloud-based management and analytics — SaaS architecture, AI-driven health scoring, capacity forecasting, and fleet management via REST API.
 
-*Applies to: Pure1*
+*Applies to: Everpure (formerly Pure Storage) Pure1 Manage, SaaS (public REST API 1.x, documented through 1.7)*
 </div>
 
 <div class="kb-grid kb-grid-5">

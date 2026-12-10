@@ -1,78 +1,50 @@
 ---
+description: "Pure1 array health checks."
 tags:
   - pure
-description: "Array Health reference covering FlashBlade Health, Health via Pure1 REST API, Connectivity Health — Phone Home, Health Monitoring Integration, Common..."
+
 ---
 # Pure1 — Array Health
 
 <div class="kb-summary">
-Array Health reference covering FlashBlade Health, Health via Pure1 REST API, Connectivity Health — Phone Home, Health Monitoring Integration, Common Health Issues.
+Checking array health in Pure1: open alerts, hardware and drives, protection status and assessments, in Pure1 Manage or through the REST API.
 
-*Applies to: Pure1*
+*Applies to: Everpure (formerly Pure Storage) Pure1 Manage, SaaS (public REST API 1.x, documented through 1.7)*
 </div>
 
-```d2
-direction: down
+## Before you begin
 
-connectivity_health_phone_home: "Connectivity Health — Phone Home" {shape: rectangle}
-health_monitoring_integration: "Health Monitoring Integration" {shape: rectangle}
-common_health_issues: "Common Health Issues" {shape: rectangle}
+<!-- b1-p1 -->
+Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com), the Everpure Certified Pure1 Professional exam objectives, the official Pure1 REST API 1.7 specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)) and Everpure's Python client ([py-pure-client](https://github.com/PureStorage-OpenConnect/py-pure-client)). Pure1 Manage screens change often; check the in-product help for your view. Nothing was run on a real system.
 
-connectivity_health_phone_home -> health_monitoring_integration: uses
-health_monitoring_integration -> common_health_issues: uses
+```mermaid
+flowchart LR
+    A["Alerts"] --> H["Hardware,<br/>drives"] --> P["Protection"] --> S["Assessments"]
 ```
 
-## Connectivity Health — Phone Home
-
-Pure1 requires outbound HTTPS connectivity (TCP 443) from the array to Pure Storage cloud. If Phone Home is failing:
+## Run This Routine
 
 ```bash
-# Test outbound connectivity from array
-purentp list           # NTP also tests DNS/network
-
-# Check Phone Home status
-purearray list --csv   # includes phone_home_enabled, phone_home_last_contact
-
-# Proxy configuration (if internet access is via proxy)
-puresupport proxy list
-puresupport proxy set --host <proxy-ip> --port 8080
+read -rs PURE1_PRIVATE_KEY_PASSWORD
+export PURE1_PRIVATE_KEY_PASSWORD PURE1_APP_ID=YOUR_APPLICATION_ID PURE1_PRIVATE_KEY_FILE=pure1-private.pem
+python3 - <<'EOF'
+from pypureclient import pure1
+c = pure1.Client()  # reads PURE1_APP_ID, PURE1_PRIVATE_KEY_FILE, PURE1_PRIVATE_KEY_PASSWORD
+r = c.get_alerts(filter="state='open'")
+if r.status_code != 200:
+    raise SystemExit('UNKNOWN: API call failed')
+for a in r.items:
+    print(a.severity, a.code, a.summary)
+d = c.get_drives()
+if d.status_code == 200:
+    print('drives not healthy:', [x.name for x in d.items if x.status not in ('healthy', 'empty')])
+EOF
 ```
 
-
-```text title="Expected output"
-Name                          NtpServer1                NtpServer2                NtpServer3
-Enabled                       True                      True                      True
-Status                        synced                    synced                    synced
-Stratum                       2                         2                         2
-
-Name,Model,Version,Phone_Home_Enabled,Phone_Home_Last_Contact
-pure1-array-01,FlashArray//X,6.4.2,true,2024-01-15T09:47:32Z
-pure1-array-02,FlashArray//X,6.4.2,true,2024-01-15T09:48:15Z
-
-Name          Host              Port    Enabled
-support-proxy 192.168.100.50    8080    true
+```text title="What to look for"
+Open alerts by severity, then any drive that isn't healthy (empty slots are skipped). UNKNOWN means the call failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: NTP server unreachable` | Verify NTP server IP is correct and firewall allows UDP port 123 outbound from the array. |
-    | `Error: Phone home disabled or no contact in 30+ days` | Enable phone home with `purearray set --phone-home=true` and verify outbound HTTPS (port 443) connectivity to Pure's cloud. |
-    | `Error: proxy set: invalid host address` | Ensure the proxy IP is valid and reachable; use `ping <proxy-ip>` to test connectivity first. |
-## Health Monitoring Integration
+## Verify
 
-Pure1 can send health events to external systems:
-
-- **SNMP:** Configure under Settings → Notification → SNMP. Use the Pure Storage MIB.
-- **Syslog:** Settings → Notification → Syslog → add syslog server IP
-- **Webhooks:** Settings → Notification → Webhooks (FlashArray 6.3+)
-- **Email:** Settings → Notification → Email → add recipients
-
-## Common Health Issues
-
-| Symptom | Cause | Action |
-|---|---|---|
-| Drive shows Failed | Drive hardware fault | Open Pure support case — drive replacement covered by Evergreen |
-| Controller Offline | Controller fault | Open Priority support case immediately |
-| Phone Home last contact > 24h | Firewall blocking TCP 443 to pure1.purestorage.com | Check proxy/firewall; test with `curl https://pure1.purestorage.com` from array |
-| Array not visible in Pure1 | Array not registered or API key expired | Re-register array under Pure1 → Settings → Arrays |
+- Every open alert has an owner, and no drive is unhealthy

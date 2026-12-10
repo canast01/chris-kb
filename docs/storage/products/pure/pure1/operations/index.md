@@ -1,48 +1,43 @@
 ---
+description: "Pure1 operations overview."
 tags:
   - operations
   - pure
-description: "Pure1 operations: fleet health dashboard review, predictive analytics alert configuration, capacity and performance trending, and support case creation..."
+
 ---
-# Pure1 Operations
+# Pure1 — Operations
 
 <div class="kb-summary">
-Pure1 operations: fleet health dashboard review, predictive analytics alert configuration, capacity and performance trending, and support case creation from Pure1.
+Day-to-day Pure1 work: review alerts and health, watch capacity and performance, check protection and security assessments, keep subscriptions and recommendations current, and answer common questions in the FAQ.
 
-*Applies to: Pure1*
-  <a class="kb-card" href="faq/"><strong>FAQ</strong><span>Frequently asked questions, common issues, and quick answers for day-to-day operations.</span></a>
+*Applies to: Everpure (formerly Pure Storage) Pure1 Manage, SaaS (public REST API 1.x, documented through 1.7)*
 </div>
-
-Daily operations begin with logging into the Pure1 dashboard and checking all arrays for health status (green/yellow/red), reviewing active alerts by severity, and checking the capacity trend line for any array approaching 80% used. Stale or missing array data should be investigated immediately by checking the last-seen timestamp and array outbound connectivity. Weekly tasks include exporting the capacity forecast report and distributing it to the storage and capacity planning teams.
-
-**Daily checklist:**
-
-- Log into Pure1 dashboard — confirm all arrays show green health status
-- Review active alerts by severity (CRITICAL first, then WARNING)
-- Check capacity trend for any array approaching or above 80% used
-- Verify last-seen timestamp for all arrays (stale = connectivity issue)
-
-**Weekly tasks:**
-
-- Export capacity forecast report from Pure1 and distribute to team
-- Review Pure1 Meta anomaly and workload recommendations
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+<!-- b1-p1 -->
+Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com), the Everpure Certified Pure1 Professional exam objectives, the official Pure1 REST API 1.7 specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)) and Everpure's Python client ([py-pure-client](https://github.com/PureStorage-OpenConnect/py-pure-client)). Pure1 Manage screens change often; check the in-product help for your view. Nothing was run on a real system.
 
----
+```mermaid
+flowchart LR
+    D["Daily: alerts"] --> W["Weekly: capacity,<br/>protection"] --> M["Monthly: security,<br/>lifecycle"]
+```
 
----
+## Routine
+
+| When | Task | Page |
+|---|---|---|
+| Daily | Alerts and health | [Alerts](../alerts/index.md), [Array Health](../health/index.md) |
+| Weekly | Capacity, performance, protection | [Capacity](../capacity/index.md), [Performance](../performance/index.md) |
+| Monthly | Security assessment, anomalies, subscriptions | [Security](../security/index.md), [Lifecycle](../lifecycle/index.md) |
+
+Questions: [FAQ](faq.md).
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- Each routine has an owner
+
+---
 
 ## See also
 

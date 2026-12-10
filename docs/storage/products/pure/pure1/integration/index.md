@@ -1,55 +1,36 @@
 ---
+description: "Pure1 integration guide: API registration, clients, VM Analytics and OpenTelemetry."
 tags:
   - pure
 ---
 # Pure1 — Integration Guide
 
-```bash
-# Verify array connectivity from Purity CLI
-purearray list --connection
-# Expected: pure1.purestorage.com connected
+<div class="kb-summary">
+Connecting tools to Pure1: register an application and key pair for the REST API, use Everpure's Python client or Postman collection, add the VM Analytics collector for vCenter, and use OpenTelemetry or Workflow Orchestration for monitoring and automation.
 
-# Check array network configuration
-purearray list --network
+*Applies to: Everpure (formerly Pure Storage) Pure1 Manage, SaaS (public REST API 1.x, documented through 1.7)*
+</div>
 
-# Set proxy if needed
-purearray set --proxy https://<proxy-host>:<port>
+## Steps
+
+<!-- b1-p1 -->
+Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com), the Everpure Certified Pure1 Professional exam objectives, the official Pure1 REST API 1.7 specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)) and Everpure's Python client ([py-pure-client](https://github.com/PureStorage-OpenConnect/py-pure-client)). Pure1 Manage screens change often; check the in-product help for your view. Nothing was run on a real system.
+
+```mermaid
+flowchart LR
+    K["Key pair"] --> R["API Registration"] --> C["Python client,<br/>Postman"]
 ```
 
-```text
-Aria Operations > Admin > Solutions > Pure Storage Management Pack
-- Pure1 API endpoint: https://api.pure1.purestorage.com
-- API key / private key: (service account key from Pure1)
-- Collection interval: 5 minutes
-```
-```python
-# Example: scheduled Pure1 API pull for Splunk index
-# Runs every 15 minutes via Splunk scripted input or cron
+## Steps
 
-import requests, json, time
+1. Create a key pair and register the public key in Pure1 Manage (API Registration) ([Initial Setup](../deploy/index.md)).
+2. Install the client: `pip3 install py-pure-client`.
+3. Test with a read call ([Scripts](../scripts/index.md)).
 
-# Auth using Pure1 RSA private key (see scripts/pure1/authentication.py)
-headers = {"Authorization": f"Bearer {get_pure1_token()}"}
-resp    = requests.get("https://api.pure1.purestorage.com/api/1.latest/arrays",
-                       headers=headers)
-for array in resp.json()["items"]:
-    event = {
-        "source": "pure1",
-        "name": array["name"],
-        "os": array.get("os"),
-        "version": array.get("version"),
-        "time": int(time.time())
-    }
-    print(json.dumps(event))  # Splunk scripted input reads stdout
-```
+## VM Analytics Collector
 
-```d2
-direction: down
-
-component_a: "Component A" {shape: rectangle}
-component_b: "Component B" {shape: rectangle}
-component_c: "Component C" {shape: rectangle}
-
-component_a -> component_b: uses
-component_b -> component_c: uses
-```
+| Requirement ([Everpure](https://support.everpuredata.com/r/release-notes-for-vmware-solutions/pure1-vm-analytics-collector-version-300)) |
+|---|
+| Runs on the Everpure VMware appliance; phone home enabled |
+| vCenter address and a read-only account |
+| VMFS, vVols, vSAN and NFS datastores; VMware Tools in VMs for VM capacity |

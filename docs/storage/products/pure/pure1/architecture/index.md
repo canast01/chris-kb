@@ -9,7 +9,7 @@ description: "Pure1 is a SaaS monitoring and analytics platform. FlashArray and 
 <div class="kb-summary">
 Pure1 is a SaaS monitoring and analytics platform. FlashArray and FlashBlade systems connect directly to Pure1 via outbound HTTPS — no on-premises collector required. Pure1 Meta provides AI-driven capacity forecasting and anomaly detection.
 
-*Applies to: Pure1*
+*Applies to: Everpure (formerly Pure Storage) Pure1 Manage, SaaS (public REST API 1.x, documented through 1.7)*
 </div>
 
 ![Pure1 — Architecture — Diagram](../../../../../assets/storage-pure-pure1-architecture-diagram.svg)

@@ -1,47 +1,33 @@
 ---
+description: "Pure1 release information from Everpure's public documentation."
 tags:
   - pure
-description: "Version history and release notes for Pure1."
+
 ---
 # Pure1 — Release Notes
 
-*Applies to: Pure Storage*
-
 <div class="kb-summary">
-Version history and release notes for Pure1.
+Pure1 is a cloud service that Everpure updates continuously; read Everpure's Pure1 Manage release notes for what changed. The public REST API is version 1.x, through 1.7.
+
+*Applies to: Everpure (formerly Pure Storage) Pure1 Manage, SaaS (public REST API 1.x, documented through 1.7)*
 </div>
 
-![Release Notes](../../../../assets/pure1-release-notes.svg)
+## Versions
 
-## Version History
+<!-- b1-p1 -->
+Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com), the Everpure Certified Pure1 Professional exam objectives, the official Pure1 REST API 1.7 specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)) and Everpure's Python client ([py-pure-client](https://github.com/PureStorage-OpenConnect/py-pure-client)). Pure1 Manage screens change often; check the in-product help for your view. Nothing was run on a real system.
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+```mermaid
+flowchart LR
+    P["Pure1 Manage"] --> R["Release notes"]
+    A["REST API"] --> V["1.0 to 1.7"]
+```
 
-| Version | Released | Summary | Notes |
-|---------|----------|---------|-------|
-| 2024.3 | 2024-Q3 | Pure1 platform update — AI-driven anomaly detection | Not yet verified |
-| 2024.1 | 2024-Q1 | Pure1 — enhanced sustainability dashboard | Not yet verified |
-| 2023.3 | 2023-Q3 | Pure1 — unified fleet capacity planning | Not yet verified |
-| 2023.1 | 2023-Q1 | Pure1 — cross-array workload analytics | Not yet verified |
-| 2022.3 | 2022-Q3 | Pure1 — ransomware assessment module GA | Not yet verified |
+## Versions
 
-## Key Terminology
+| Item | Version ([source](https://github.com/PureStorage-OpenConnect/swagger)) |
+|---|---|
+| Pure1 REST API | 1.7 (versions 1.0 to 1.7; `1.latest` points to the newest) |
+| Pure1 Manage | Continuous delivery; see Everpure's Pure1 Manage release notes |
 
-**Major Version**
-: A release containing significant new features or architectural changes; may require additional planning and testing.
-
-**Patch Release**
-: A targeted fix release that addresses bugs or security issues within a major/minor version.
-
-**EOL (End of Life)**
-: Date after which the vendor no longer provides updates, security patches, or technical support.
-
-**Upgrade Path**
-: The supported sequence of versions a system must traverse to reach a target version (some versions cannot be skipped).
-
-## Upgrade Path
-
-Review the vendor's official upgrade documentation and compatibility matrix before beginning any version change. Validate that all dependent components (OS, drivers, integration plugins) support the target version. Perform upgrades in a staged approach: dev/test environment first, then production. Capture a snapshot or backup immediately prior to the upgrade window. After the upgrade, run post-validation health checks and confirm all services are operating normally.
+Earlier versions of this page listed feature releases we couldn't verify; they've been removed.

@@ -7474,7 +7474,7 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
 - [ ] storage/products/pure/evergreen-one
 - [x] storage/products/pure/flasharray
 - [x] storage/products/pure/flashblade
-- [ ] storage/products/pure/pure1
+- [x] storage/products/pure/pure1
 - [x] virtualization/openshift
   - B1 (2026-11-29): read all 27 pages and rewrote or corrected them against Red Hat's
     4.22 guides (66 chapters downloaded; the sections used were read, not every chapter in

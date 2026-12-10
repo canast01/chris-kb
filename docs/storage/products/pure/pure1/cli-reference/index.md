@@ -1,70 +1,70 @@
 ---
+description: "Pure1 API quick reference: token exchange and the main REST 1.7 paths."
 tags:
   - pure
 ---
 # Pure1 — CLI and API Reference
 
+<div class="kb-summary">
+Pure1 has no CLI. Automation uses the REST API 1.x: exchange a signed JWT for an access token at /oauth2/1.0/token, then call /api/1.7 paths; Everpure's Python client does the token exchange for you.
+
+*Applies to: Everpure (formerly Pure Storage) Pure1 Manage, SaaS (public REST API 1.x, documented through 1.7)*
+</div>
+
+## Before you begin
+
+<!-- b1-p1 -->
+Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com), the Everpure Certified Pure1 Professional exam objectives, the official Pure1 REST API 1.7 specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)) and Everpure's Python client ([py-pure-client](https://github.com/PureStorage-OpenConnect/py-pure-client)). Pure1 Manage screens change often; check the in-product help for your view. Nothing was run on a real system.
+
+```mermaid
+flowchart LR
+    J["Signed JWT"] --> T["/oauth2/1.0/token"] --> A["/api/1.7/..."]
+```
+
+- Earlier versions of this page used a `fields=` parameter and array capacity fields that don't
+  exist, and a wrong subject token type.
+
+## Token Exchange
+
+| Field | Value ([spec](https://github.com/PureStorage-OpenConnect/swagger)) |
+|---|---|
+| `grant_type` | `urn:ietf:params:oauth:grant-type:token-exchange` |
+| `subject_token_type` | `urn:ietf:params:oauth:token-type:jwt` |
+| `subject_token` | JWT signed (RS256) with your private key; claims `iss` (Application ID), `iat`, `exp` |
+
+The spec describes `iat` and `exp` in milliseconds, but Everpure's own Python client sends seconds.
+Use the client rather than building the JWT by hand.
+
+## Main Paths (`/api/1.7`)
+
+| Area | Paths |
+|---|---|
+| Inventory | `/arrays`, `/arrays/tags`, `/arrays/support-contracts`, `/fleets`, `/topology-groups` |
+| Health | `/alerts`, `/audits`, `/hardware`, `/drives` |
+| Metrics | `/metrics`, `/metrics/history` |
+| Security | `/assessment/security/anomalies`, `/assessment/security/cves`, `/assessment/security/insights/arrays` |
+| Lifecycle | `/subscriptions`, `/subscription-licenses`, `/subscription-assets`, `/recommendations`, `/invoices` |
+| Planning | `POST /arrays/simulations` |
+
 ```bash
-# Generate RSA key pair for Pure1 API auth
-openssl genrsa -out pure1-private.pem 2048
-openssl rsa -in pure1-private.pem -pubout -out pure1-public.pem
-
-# Create a JWT assertion (Python example)
-python3 -c "
-import jwt, time
-payload = {'iss': '<application_id>', 'iat': int(time.time()), 'exp': int(time.time()) + 86400}
-token = jwt.encode(payload, open('pure1-private.pem').read(), algorithm='RS256')
-print(token)
-"
-
-# Exchange JWT for access token
-curl -X POST https://api.pure1.purestorage.com/oauth2/1.0/token   -d "grant_type=urn:ietf:params:oauth:grant-type:token-exchange&subject_token=<jwt>&subject_token_type=urn:ietf:params:oauth:token-type:jwt"
+read -rs PURE1_PRIVATE_KEY_PASSWORD
+export PURE1_PRIVATE_KEY_PASSWORD PURE1_APP_ID=YOUR_APPLICATION_ID PURE1_PRIVATE_KEY_FILE=pure1-private.pem
+python3 - <<'EOF'
+from pypureclient import pure1
+c = pure1.Client()  # reads PURE1_APP_ID, PURE1_PRIVATE_KEY_FILE, PURE1_PRIVATE_KEY_PASSWORD
+r = c.get_arrays()
+if r.status_code != 200:
+    raise SystemExit('UNKNOWN: API call failed')
+for a in r.items:
+    print(a.name, a.model, a.version)
+EOF
 ```
 
-
-```text title="Expected output"
-Generating RSA private key, 2048 bit long modulus (2 primes)
-.......................................................................+++
-...................+++
-e is 65537 (0x010001)
-writing RSA key
-eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhcHBfMTIzNDU2Nzg5MCIsImlhdCI6MTcwMjQwMTIzNCwiZXhwIjoxNzAyNDg3NjM0fQ.KxL9vF2mN8pQrStUwXyZ1aB3cD4eF5gH6iJ7kL0mN1oPqRsT2uV3wX4yZ5aB6cD7eF8gH9iJ0kL1mN2oPqRsT3uV4wX5yZ6aB7cD8eF9gH0iJ1kL2mN3oPqRsT4uV5wX6yZ7aB8cD9eF0gH1iJ2kL3mN4oPqRsT5uV6wX7yZ8aB9cD0eF1gH2iJ3kL4mN5oPqRsT6uV7wX8yZ9aB0cD1eF2gH3iJ4kL5mN6oPqRsT7uV8wX9yZ0aB1cD2eF3gH4iJ5kL6mN7oPqRsT8uV9wX0yZ1aB2cD3eF4gH5iJ6kL7mN8oPqRsT9uV0wX1yZ2aB3cD4eF5gH6iJ7kL8mN9oPqRsT0uV1wX2yZ3aB4cD5eF6gH7iJ8kL9mN0oPqRsT1uV2wX3yZ4aB5cD6eF7gH8iJ9kL0mN1oPqRsT2uV3wX4yZ5aB6cD7eF8gH9iJ0kL1mN2oPqRsT3uV4wX5yZ6aB7cD8eF9gH0iJ1kL2mN3oPqRsT4uV5wX6yZ7aB8cD9eF0gH1iJ2kL3mN4oPqRsT5uV6wX7yZ8aB9cD0eF1gH2iJ3kL4mN5oPqRsT6uV7wX8yZ9aB0cD1eF2gH3iJ4kL5mN6oPqRsT7uV8wX9yZ0aB1cD2eF3gH4iJ5kL6mN7oPqRsT8uV9wX0
-```
-```bash
-# Get capacity metrics for all arrays
-curl -X GET "https://api.pure1.purestorage.com/api/1.latest/arrays?fields=name,capacity,space"   -H "Authorization: Bearer <token>"
-
-# Get capacity for a specific array
-curl -X GET "https://api.pure1.purestorage.com/api/1.latest/arrays?filter=name%3D%27<array_name>%27&fields=name,capacity,space"   -H "Authorization: Bearer <token>"
-```
-```python
-from py_pure_client import PureOneClient
-
-client = PureOneClient(private_key_file="pure1-private.pem",
-                       private_key_password=None,
-                       app_id="<application_id>")
-
-# List all arrays
-arrays = client.get_arrays()
-for a in arrays.items:
-    print(a.name, a.model)
-
-# Get active alerts
-alerts = client.get_alerts(filter="state='open'")
-for alert in alerts.items:
-    print(alert.summary, alert.severity)
+```text title="What to look for"
+Each array with its model and Purity version.
 ```
 
-```d2
-direction: down
-
-component_a: "Component A" {shape: rectangle}
-component_b: "Component B" {shape: rectangle}
-component_c: "Component C" {shape: rectangle}
-
-component_a -> component_b: uses
-component_b -> component_c: uses
-```
+---
 
 ## See also
 

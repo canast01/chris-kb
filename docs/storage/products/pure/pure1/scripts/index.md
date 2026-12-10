@@ -1,91 +1,53 @@
 ---
+description: "Pure1 scripting with py-pure-client."
 tags:
   - pure
 ---
 # Pure1 — Scripts Reference
 
-```python
-import jwt, time, uuid, requests
-from cryptography.hazmat.primitives import serialization
+<div class="kb-summary">
+Pure1 scripts with Everpure's Python client: the client signs the JWT and exchanges it for a token; examples list arrays, open alerts and security anomalies, and stop with UNKNOWN when a call fails.
 
-PURE1_API = "https://api.pure1.purestorage.com/api/1.latest"
+*Applies to: Everpure (formerly Pure Storage) Pure1 Manage, SaaS (public REST API 1.x, documented through 1.7)*
+</div>
 
-def get_pure1_token(client_id: str, key_id: str, private_key_pem: str) -> str:
-    """Obtain a Pure1 API access token using RSA private key."""
-    private_key = serialization.load_pem_private_key(
-        private_key_pem.encode(), password=None
-    )
-    payload = {
-        "iss": client_id, "sub": client_id,
-        "aud": "pure1:auth:mfa",
-        "iat": int(time.time()),
-        "exp": int(time.time()) + 3600,
-        "jti": str(uuid.uuid4())
-    }
-    id_token = jwt.encode(payload, private_key, algorithm="RS256",
-                          headers={"kid": key_id})
-    resp = requests.post(
-        "https://api.pure1.purestorage.com/oauth2/1.0/token",
-        data={
-            "grant_type": "urn:ietf:params:oauth:grant-type:token-exchange",
-            "subject_token": id_token,
-            "subject_token_type": "urn:ietf:params:oauth:token-type:json_web_token"
-        }
-    )
-    resp.raise_for_status()
-    return resp.json()["access_token"]
+## Before you begin
 
-def pure1_get(path: str, token: str, params: dict = None) -> dict:
-    headers = {"Authorization": f"Bearer {token}", "Accept": "application/json"}
-    resp = requests.get(f"{PURE1_API}{path}", headers=headers, params=params)
-    resp.raise_for_status()
-    return resp.json()
+<!-- b1-p1 -->
+Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com), the Everpure Certified Pure1 Professional exam objectives, the official Pure1 REST API 1.7 specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)) and Everpure's Python client ([py-pure-client](https://github.com/PureStorage-OpenConnect/py-pure-client)). Pure1 Manage screens change often; check the in-product help for your view. Nothing was run on a real system.
+
+```mermaid
+flowchart LR
+    K["Private key"] --> C["pure1.Client"] --> G["get_arrays,<br/>get_alerts"] --> R["Report"]
 ```
 
-```python
-def query_anomalies(token: str) -> list:
-    """Return active workload anomalies from Pure1 Meta."""
-    data = pure1_get("/workloads", token,
-                     params={"filter": "anomaly_state='active'"})
-    return [
-        {
-            "workload_id": w["id"],
-            "array": w.get("array_name"),
-            "anomaly_type": w.get("anomaly_type"),
-            "detected": w.get("anomaly_detected_at")
-        }
-        for w in data.get("items", [])
-    ]
-```
-```python
-import time, random
+- Earlier versions of this page called a `/workloads` endpoint and anomaly fields that don't exist;
+  anomalies are at `/assessment/security/anomalies`. They also built the JWT with claims Pure1
+  doesn't use (`aud`, `sub`) and the wrong token type.
+- `pip3 install py-pure-client`; the private key password is read from a hidden prompt into an
+  environment variable the client reads.
 
-def pure1_get_with_retry(path: str, token: str, max_retries: int = 5) -> dict:
-    for attempt in range(max_retries):
-        resp = requests.get(
-            f"{PURE1_API}{path}",
-            headers={"Authorization": f"Bearer {token}"}
-        )
-        if resp.status_code == 429:
-            wait = (2 ** attempt) + random.uniform(0, 1)
-            print(f"Rate limited — waiting {wait:.1f}s (attempt {attempt + 1})")
-            time.sleep(wait)
-            continue
-        resp.raise_for_status()
-        return resp.json()
-    raise RuntimeError(f"Max retries exceeded for {path}")
+## Security Anomalies
+
+```bash
+read -rs PURE1_PRIVATE_KEY_PASSWORD
+export PURE1_PRIVATE_KEY_PASSWORD PURE1_APP_ID=YOUR_APPLICATION_ID PURE1_PRIVATE_KEY_FILE=pure1-private.pem
+python3 - <<'EOF'
+from pypureclient import pure1
+c = pure1.Client()  # reads PURE1_APP_ID, PURE1_PRIVATE_KEY_FILE, PURE1_PRIVATE_KEY_PASSWORD
+r = c.get_assessment_security_anomalies()
+if r.status_code != 200:
+    raise SystemExit('UNKNOWN: API call failed')
+for x in r.items:
+    print(x)
+EOF
 ```
 
-```d2
-direction: down
-
-component_a: "Component A" {shape: rectangle}
-component_b: "Component B" {shape: rectangle}
-component_c: "Component C" {shape: rectangle}
-
-component_a -> component_b: uses
-component_b -> component_c: uses
+```text title="What to look for"
+Each anomaly Pure1 has detected. Treat a new one as a possible incident.
 ```
+
+---
 
 ## See also
 
