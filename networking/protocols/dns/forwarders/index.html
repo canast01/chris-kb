@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="DNS Forwarders reference covering Overview, Configuring Global Forwarders, Conditional Forwarders, Root Hints vs Forwarders, Split-Brain DNS and 2 more...">
+        <meta name="description" content="DNS forwarders on Windows and BIND: global and conditional forwarders, root hints, split DNS, forwarding loops, and the mistakes that cause slow answers.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "DNS Forwarders", "url": "https://chrisanastasiadis.com/networking/protocols/dns/forwarders/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "DNS Forwarders reference covering Overview, Configuring Global Forwarders, Conditional Forwarders, Root Hints vs Forwarders, Split-Brain DNS and 2 more...", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "DNS Forwarders", "url": "https://chrisanastasiadis.com/networking/protocols/dns/forwarders/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "DNS forwarders on Windows and BIND: global and conditional forwarders, root hints, split DNS, forwarding loops, and the mistakes that cause slow answers.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="DNS Forwarders - Chris KB" />
-<meta property="og:description" content="DNS Forwarders reference covering Overview, Configuring Global Forwarders, Conditional Forwarders, Root Hints vs Forwarders, Split-Brain DNS and 2 more..." />
+<meta property="og:description" content="DNS forwarders on Windows and BIND: global and conditional forwarders, root hints, split DNS, forwarding loops, and the mistakes that cause slow answers." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/dns/forwarders/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/protocols/dns/forwarders/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="DNS Forwarders - Chris KB" />
-<meta property="twitter:description" content="DNS Forwarders reference covering Overview, Configuring Global Forwarders, Conditional Forwarders, Root Hints vs Forwarders, Split-Brain DNS and 2 more..." />
+<meta property="twitter:description" content="DNS forwarders on Windows and BIND: global and conditional forwarders, root hints, split DNS, forwarding loops, and the mistakes that cause slow answers." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/dns/forwarders/index.png" />
 </head>
   
@@ -7967,100 +7967,118 @@
 
 <h1 id="dns-forwarders">DNS Forwarders<a class="headerlink" href="#dns-forwarders" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-DNS Forwarders reference covering Overview, Configuring Global Forwarders, Conditional Forwarders, Root Hints vs Forwarders, Split-Brain DNS and 2 more sections.
+A forwarder is the server that your DNS server asks for names it doesn't know. A conditional forwarder does this for one domain only.
+
+*Applies to: Windows Server 2019 to 2025 with the DNS Server role · BIND 9*
 </div>
 
-<p><img alt="DNS Forwarders diagram: Configuring Global Forwarders, Conditional Forwarders, Root Hints vs Forwarders, Split-Brain DNS, Loop Prevention, Known Issues" src="kroki-generated-5039c608-450a-33ae-b479-05bc2145d2cc.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>DNS forwarders direct queries for names a server cannot resolve locally to another DNS server. Conditional forwarders send queries for a specific domain to a designated server — essential for split-brain DNS and cross-forest resolution. Root hints are the fallback when no forwarder is configured.</p>
-<h2 id="configuring-global-forwarders">Configuring Global Forwarders<a class="headerlink" href="#configuring-global-forwarders" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Set global forwarders on a Windows DNS server</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Set-DnsServerForwarder</span> <span class="n">-IPAddress</span> <span class="n">8</span><span class="p">.</span><span class="n">8</span><span class="p">.</span><span class="n">8</span><span class="p">.</span><span class="n">8</span><span class="p">,</span> <span class="n">8</span><span class="p">.</span><span class="n">8</span><span class="p">.</span><span class="n">4</span><span class="p">.</span><span class="n">4</span> <span class="n">-UseRootHint</span> <span class="nv">$false</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># View current forwarders</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">Get-DnsServerForwarder</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c"># Remove all forwarders (reverts to root hints)</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nb">Remove-DnsServerForwarder</span> <span class="n">-IPAddress</span> <span class="n">8</span><span class="p">.</span><span class="n">8</span><span class="p">.</span><span class="n">8</span><span class="p">.</span><span class="n">8</span><span class="p">,</span> <span class="n">8</span><span class="p">.</span><span class="n">8</span><span class="p">.</span><span class="n">4</span><span class="p">.</span><span class="n">4</span>
+<hr />
+<h2 id="who-gets-asked">Who gets asked?<a class="headerlink" href="#who-gets-asked" title="Permanent link">&para;</a></h2>
+<p><img alt="Who gets asked? diagram: Query from a client, Do I have the zone, or is it in the cache?, Answer it, Is there a conditional forwarder for the domain?" src="kroki-generated-1170679b-8e73-3e16-a5c9-9fae9b8e95ec.svg" /></p>
+<hr />
+<h2 id="global-forwarders">Global forwarders<a class="headerlink" href="#global-forwarders" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Get-DnsServerForwarder</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c"># This REPLACES the whole list. Use at least two servers</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nb">Set-DnsServerForwarder</span> <span class="n">-IPAddress</span> <span class="n">192</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">2</span><span class="p">.</span><span class="n">1</span><span class="p">,</span> <span class="n">192</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">2</span><span class="p">.</span><span class="n">2</span> <span class="n">-UseRootHint</span> <span class="nv">$true</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c"># Test each one before you add it</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="nb">Resolve-DnsName</span> <span class="n">www</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span> <span class="n">-Server</span> <span class="n">192</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">2</span><span class="p">.</span><span class="n">1</span> <span class="n">-DnsOnly</span>
 </code></pre></div>
-<h2 id="conditional-forwarders">Conditional Forwarders<a class="headerlink" href="#conditional-forwarders" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Add a conditional forwarder for corp.local -&gt; internal DC</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Add-DnsServerConditionalForwarderZone</span> <span class="p">`</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>  <span class="n">-Name</span> <span class="s2">"corp.local"</span> <span class="p">`</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>  <span class="n">-MasterServers</span> <span class="n">10</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">53</span><span class="p">,</span> <span class="n">10</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">54</span> <span class="p">`</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>  <span class="n">-ReplicationScope</span> <span class="s2">"Forest"</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c"># Add forwarder for a partner domain</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="nb">Add-DnsServerConditionalForwarderZone</span> <span class="p">`</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>  <span class="n">-Name</span> <span class="s2">"partner.example.com"</span> <span class="p">`</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>  <span class="n">-MasterServers</span> <span class="n">172</span><span class="p">.</span><span class="n">16</span><span class="p">.</span><span class="n">1</span><span class="p">.</span><span class="n">10</span> <span class="p">`</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>  <span class="n">-ReplicationScope</span> <span class="s2">"None"</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="c"># View all conditional forwarders</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="nb">Get-DnsServerZone</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">ZoneType</span> <span class="o">-eq</span> <span class="s2">"Forwarder"</span> <span class="p">}</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="c"># Remove a conditional forwarder</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="nb">Remove-DnsServerZone</span> <span class="n">-Name</span> <span class="s2">"partner.example.com"</span>
-</code></pre></div>
-<h2 id="root-hints-vs-forwarders">Root Hints vs Forwarders<a class="headerlink" href="#root-hints-vs-forwarders" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Mode</th>
-<th>Use Case</th>
-<th>Notes</th>
+<th>Setting</th>
+<th>Good for</th>
+<th>Think about</th>
 </tr>
 </thead>
 <tbody>
 <tr>
+<td>Forwarders, with root hints as reserve</td>
+<td>Most networks</td>
+<td>The server must reach the internet on port 53</td>
+</tr>
+<tr>
+<td>Forwarders only (<code>-UseRootHint $false</code>)</td>
+<td>Networks where all DNS must go through a filter</td>
+<td>If all forwarders fail, no outside names work</td>
+</tr>
+<tr>
 <td>Root hints only</td>
-<td>Air-gapped or root hint preferred</td>
-<td>Slower, iterative resolution</td>
-</tr>
-<tr>
-<td>Forwarders only</td>
-<td>Corporate with proxy DNS</td>
-<td>Fast, but single point of failure if forwarder is down</td>
-</tr>
-<tr>
-<td>Forwarders + root hints fallback</td>
-<td>Typical production</td>
-<td>Forwarders tried first; root hints if forwarder fails</td>
-</tr>
-<tr>
-<td>Conditional forwarder</td>
-<td>Split-brain or cross-domain</td>
-<td>Specific domain sent to known server</td>
+<td>A resolver that shouldn't depend on others</td>
+<td>Same firewall rule, and slower at first</td>
 </tr>
 </tbody>
 </table>
-<h2 id="split-brain-dns">Split-Brain DNS<a class="headerlink" href="#split-brain-dns" title="Permanent link">&para;</a></h2>
-<p>Split-brain (split-horizon) uses the same domain name internally and externally with different answer sets. Internal clients resolve to RFC 1918 addresses; external clients get public IPs.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Internal zone for corp.example.com (AD-integrated)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c"># Already exists as primary zone on internal DCs</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c"># Confirm external queries are NOT forwarded internally</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c"># The internal zone answers first; no conditional forwarder needed for this domain</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="nb">Get-DnsServerZone</span> <span class="n">-Name</span> <span class="s2">"example.com"</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c"># Verify the zone is authoritative (not a forwarder)</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="p">(</span><span class="nb">Get-DnsServerZone</span> <span class="n">-Name</span> <span class="s2">"example.com"</span><span class="p">).</span><span class="n">ZoneType</span>   <span class="c"># Should return "Primary"</span>
+<p>If your forwarder blocks malicious sites, root hints are a way around it. Then turn them off, and use enough forwarders.</p>
+<hr />
+<h2 id="conditional-forwarders">Conditional forwarders<a class="headerlink" href="#conditional-forwarders" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Stored on this server only</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Add-DnsServerConditionalForwarderZone</span> <span class="n">-Name</span> <span class="s2">"partner.example.net"</span> <span class="n">-MasterServers</span> <span class="n">198</span><span class="p">.</span><span class="n">51</span><span class="p">.</span><span class="n">100</span><span class="p">.</span><span class="n">53</span><span class="p">,</span> <span class="n">198</span><span class="p">.</span><span class="n">51</span><span class="p">.</span><span class="n">100</span><span class="p">.</span><span class="n">54</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c"># Stored in Active Directory, so all DNS servers in the forest get it</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nb">Add-DnsServerConditionalForwarderZone</span> <span class="n">-Name</span> <span class="s2">"cloud.example.net"</span> <span class="n">-MasterServers</span> <span class="n">10</span><span class="p">.</span><span class="n">20</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">4</span> <span class="n">-ReplicationScope</span> <span class="n">Forest</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="nb">Get-DnsServerZone</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">ZoneType</span> <span class="o">-eq</span> <span class="s2">"Forwarder"</span>
 </code></pre></div>
-<h2 id="loop-prevention">Loop Prevention<a class="headerlink" href="#loop-prevention" title="Permanent link">&para;</a></h2>
-<p>A forwarding loop occurs when Server A forwards to Server B and B forwards back to A.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Check each server's forwarder list</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Get-DnsServerForwarder</span>   <span class="c"># run on both servers</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c"># On Windows, DNS will detect simple loops and log event ID 4016</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c"># Check DNS event log</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="nb">Get-WinEvent</span> <span class="n">-LogName</span> <span class="s2">"DNS Server"</span> <span class="n">-MaxEvents</span> <span class="n">50</span> <span class="p">|</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>  <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Id</span> <span class="o">-eq</span> <span class="n">4016</span> <span class="p">}</span>
+<p>For a forwarder on this server only, <strong>leave out</strong> <code>-ReplicationScope</code>. The value <code>None</code> doesn't exist.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a># BIND 9, in named.conf
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>zone "partner.example.net" {
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    type forward;
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    forward only;
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    forwarders { 198.51.100.53; 198.51.100.54; };
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>};
 </code></pre></div>
-<h2 id="known-issues">Known Issues<a class="headerlink" href="#known-issues" title="Permanent link">&para;</a></h2>
+<p><strong>Azure:</strong> <code>168.63.129.16</code> only answers from inside Azure. From your own network, forward to an Azure DNS Private Resolver or a DNS server in Azure. Forward the <strong>public</strong> name of the service, such as <code>blob.core.windows.net</code>, not the <code>privatelink</code> name.</p>
+<hr />
+<h2 id="split-dns">Split DNS<a class="headerlink" href="#split-dns" title="Permanent link">&para;</a></h2>
+<p>The same domain has other addresses inside than outside. Your internal server then owns the zone, so it <strong>never asks the outside</strong> for names in it.</p>
+<p>The usual problem: someone adds a new public name, and it works everywhere except in your own network. Add it to the internal zone too, or give only single names an internal zone, such as <code>app.example.com</code>.</p>
+<hr />
+<h2 id="loops-and-slow-answers">Loops and slow answers<a class="headerlink" href="#loops-and-slow-answers" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SERVFAIL</code> or long waits for unknown names</td>
+<td>Server A forwards to B, and B back to A</td>
+<td>Draw the way on paper. All must lead out in one direction</td>
+</tr>
+<tr>
+<td>First lookup slow, then fast</td>
+<td>The first forwarder doesn't answer, so the server waits for the next</td>
+<td>Test each one, and remove dead ones</td>
+</tr>
+<tr>
+<td>Works on one DNS server only</td>
+<td>The conditional forwarder is stored on that server only</td>
+<td>Store it in Active Directory, or add it everywhere</td>
+</tr>
+<tr>
+<td>Only some domains fail</td>
+<td>DNSSEC, or a firewall that blocks TCP 53 or large UDP answers</td>
+<td><code>dig +tcp</code>, then <code>dig +cd</code>. If the second works, DNSSEC is the reason</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
 <ul>
-<li>If a conditional forwarder is configured with <code>ReplicationScope "Forest"</code> but the DNS server is not a DC, the zone will fail to replicate. Use <code>"None"</code> for standalone servers.</li>
-<li>Forwarders with <code>UseRootHint $false</code> will fail all resolution if the forwarder is unreachable. Set <code>UseRootHint $true</code> as a safety net in production.</li>
-<li>Avoid forwarding <code>.local</code> to external resolvers — multicast DNS clients use <code>.local</code> and leaking those queries causes delays and NXDOMAIN noise.</li>
+<li>Microsoft: <a href="https://learn.microsoft.com/powershell/module/dnsserver/set-dnsserverforwarder">Set-DnsServerForwarder</a> and <a href="https://learn.microsoft.com/powershell/module/dnsserver/add-dnsserverconditionalforwarderzone">Add-DnsServerConditionalForwarderZone</a></li>
+<li>Microsoft: <a href="https://learn.microsoft.com/azure/private-link/private-endpoint-dns-integration">private endpoint DNS</a></li>
+<li><a href="https://bind9.readthedocs.io/en/stable/">BIND 9 manual</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../zones/">Zones</a></li>
+<li><a href="../troubleshooting/">Troubleshooting</a></li>
 </ul>
 
 
@@ -8084,7 +8102,7 @@ DNS Forwarders reference covering Overview, Configuring Global Forwarders, Condi
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 16:17:07 UTC"><span class="timeago" datetime="2026-12-22T16:17:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 16:17:07 UTC">2026-12-22</span>
   </span>
 
     

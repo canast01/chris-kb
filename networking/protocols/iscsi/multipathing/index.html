@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="iSCSI multipathing uses multiple network paths between initiator and target for redundancy and load distribution.">
+        <meta name="description" content="iSCSI multipathing on Linux, Windows Server and VMware ESXi: network layout, setup, policies, and a failover test before you go live.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "iSCSI Multipathing", "url": "https://chrisanastasiadis.com/networking/protocols/iscsi/multipathing/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "iSCSI multipathing uses multiple network paths between initiator and target for redundancy and load distribution.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "iSCSI Multipathing", "url": "https://chrisanastasiadis.com/networking/protocols/iscsi/multipathing/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "iSCSI multipathing on Linux, Windows Server and VMware ESXi: network layout, setup, policies, and a failover test before you go live.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="iSCSI Multipathing - Chris KB" />
-<meta property="og:description" content="iSCSI multipathing uses multiple network paths between initiator and target for redundancy and load distribution." />
+<meta property="og:description" content="iSCSI multipathing on Linux, Windows Server and VMware ESXi: network layout, setup, policies, and a failover test before you go live." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/iscsi/multipathing/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/protocols/iscsi/multipathing/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="iSCSI Multipathing - Chris KB" />
-<meta property="twitter:description" content="iSCSI multipathing uses multiple network paths between initiator and target for redundancy and load distribution." />
+<meta property="twitter:description" content="iSCSI multipathing on Linux, Windows Server and VMware ESXi: network layout, setup, policies, and a failover test before you go live." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/iscsi/multipathing/index.png" />
 </head>
   
@@ -7967,154 +7967,146 @@
 
 <h1 id="iscsi-multipathing">iSCSI Multipathing<a class="headerlink" href="#iscsi-multipathing" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-iSCSI multipathing uses multiple network paths between initiator and target for redundancy and load distribution.
+Multipathing joins several connections to one disk. If a cable, switch or controller fails, the server goes on without a break.
+
+*Applies to: Linux with multipath-tools · Windows Server 2019 to 2025 · VMware ESXi 8*
 </div>
 
-<div class="highlight"><pre><span></span><code>    iSCSI MULTIPATH TOPOLOGY
+<p><img alt="iSCSI Multipathing diagram: Server, Network card 1 10.10.1.21, Network card 2 10.10.2.21, Switch 1, Switch 2, Storage, Controller 1 10.10.1.10" src="kroki-generated-85a14943-286e-343c-b837-97b4750630ad.svg" /></p>
+<hr />
+<h2 id="linux">Linux<a class="headerlink" href="#linux" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>sudo<span class="w"> </span>dnf<span class="w"> </span>install<span class="w"> </span>device-mapper-multipath<span class="w">     </span><span class="c1"># Ubuntu: apt install multipath-tools</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>sudo<span class="w"> </span>mpathconf<span class="w"> </span>--enable<span class="w"> </span>--with_multipathd<span class="w"> </span>y<span class="w">  </span><span class="c1"># RHEL: creates /etc/multipath.conf</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>multipathd
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Each disk should show all its paths</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>sudo<span class="w"> </span>multipath<span class="w"> </span>-ll
 </code></pre></div>
-<p>On Linux, DM-Multipath handles this; on Windows, MPIO; on ESXi, NMP with PSP.</p>
-<p><img alt="iSCSI Multipathing diagram: Recommended Network Layout, Linux — DM-Multipath, Windows — MPIO, VMware ESXi — NMP, Load Balance Policies, Common Issues" src="kroki-generated-96afdf92-15b4-384f-9f6e-5005d5c6f2b6.svg" /></p>
-<h2 id="recommended-network-layout">Recommended Network Layout<a class="headerlink" href="#recommended-network-layout" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Server NIC0 → Storage VLAN A (10.10.1.x) → Array Port A
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>Server NIC1 → Storage VLAN B (10.10.2.x) → Array Port B
+<ul>
+<li>Most storage systems are already known. Add settings only if the <strong>vendor</strong> asks for them. <code>multipath -t</code> shows what's active.</li>
+<li>Leave out local disks by their <strong>WWID</strong>, not by a name like <code>sda</code>. Names can change at each start.</li>
+<li>Always use <code>/dev/mapper/&lt;name&gt;</code>, never <code>/dev/sdb</code>.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># /etc/multipath.conf</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="na">blacklist {</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span><span class="na">wwid "&lt;wwid of the local disk&gt;"</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="na">}</span>
 </code></pre></div>
-<p>Use separate NICs and separate switches (or VLANs at minimum) for each path. Never share iSCSI with management traffic.</p>
-<h2 id="linux-dm-multipath">Linux — DM-Multipath<a class="headerlink" href="#linux-dm-multipath" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Install</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>dnf<span class="w"> </span>install<span class="w"> </span>device-mapper-multipath
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Enable and start</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>multipathd
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># View all multipath devices and path state</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>multipath<span class="w"> </span>-ll
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># Sample output interpretation:</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="c1"># mpatha (360000000000000) dm-0 PURE,FlashArray</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="c1"># size=100G features='0' hwhandler='1 alua' wp=rw</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="c1"># |-+- policy='service-time 0' prio=50 status=active</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="c1"># | |- 33:0:0:1  sdb 8:16 active ready running</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="c1"># | |- 34:0:0:1  sdd 8:48 active ready running</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="c1"># +-+- policy='service-time 0' prio=10 status=enabled</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="c1">#   |- 33:0:1:1  sdc 8:32 active ready running</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="c1">#   |- 34:0:1:1  sde 8:64 active ready running</span>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="c1"># Reload path config after changes</span>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>multipath<span class="w"> </span>-r
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a><span class="c1"># Show multipath topology</span>
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>multipath<span class="w"> </span>-t
+<p>After a change: <code>sudo systemctl reload multipathd</code>.</p>
+<hr />
+<h2 id="windows-server">Windows Server<a class="headerlink" href="#windows-server" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># 1. Install it. A restart is needed</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Install-WindowsFeature</span> <span class="n">-Name</span> <span class="n">Multipath-IO</span> <span class="n">-Restart</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c"># 2. Take over iSCSI disks</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nb">Enable-MSDSMAutomaticClaim</span> <span class="n">-BusType</span> <span class="n">iSCSI</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c"># 3. Policy, if the vendor doesn't have its own module</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="nb">Set-MSDSMGlobalDefaultLoadBalancePolicy</span> <span class="n">-Policy</span> <span class="n">RR</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c"># 4. After the logins: all disks, then the paths of disk 0</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="n">mpclaim</span> <span class="n">-s</span> <span class="n">-d</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="n">mpclaim</span> <span class="n">-s</span> <span class="n">-d</span> <span class="n">0</span>
 </code></pre></div>
-<h3 id="etcmultipathconf-key-settings">/etc/multipath.conf — Key Settings<a class="headerlink" href="#etcmultipathconf-key-settings" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>defaults {
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    find_multipaths  yes
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    user_friendly_names yes
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>}
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>blacklist {
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    devnode "^(ram|raw|loop|fd|md|dm-|sr|scd|st)[0-9]*"
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    devnode "^hd[a-z]"
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>    devnode "^sda$"   # local OS disk — always blacklist
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>}
+<hr />
+<h2 id="vmware-esxi">VMware ESXi<a class="headerlink" href="#vmware-esxi" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Policy and paths</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>nmp<span class="w"> </span>device<span class="w"> </span>list
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>path<span class="w"> </span>list<span class="w"> </span>-d<span class="w"> </span>&lt;naa-id&gt;
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># Round robin for one disk, if the vendor recommends it</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>nmp<span class="w"> </span>device<span class="w"> </span><span class="nb">set</span><span class="w"> </span>-d<span class="w"> </span>&lt;naa-id&gt;<span class="w"> </span>--psp<span class="w"> </span>VMW_PSP_RR
 </code></pre></div>
-<p>Most major arrays (Pure, NetApp, Dell) have well-known hardware handlers — use vendor-recommended multipath.conf from their support portal.</p>
-<h2 id="windows-mpio">Windows — MPIO<a class="headerlink" href="#windows-mpio" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Install MPIO feature</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Install-WindowsFeature</span> <span class="n">-Name</span> <span class="n">Multipath-IO</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c"># Add iSCSI device support to MPIO</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="nb">New-MSDSMSupportedHW</span> <span class="n">-VendorId</span> <span class="n">PURE</span> <span class="n">-ProductId</span> <span class="n">FlashArray</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c"># View MPIO paths</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="nb">Get-MpioDisk</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="nb">Get-MpioAvailableDriveLetters</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="c"># Set load balance policy</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="nb">Set-MSDSMGlobalDefaultLoadBalancePolicy</span> <span class="n">-Policy</span> <span class="n">RR</span>   <span class="c"># Round Robin</span>
-</code></pre></div>
-<h2 id="vmware-esxi-nmp">VMware ESXi — NMP<a class="headerlink" href="#vmware-esxi-nmp" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Show PSP (path selection policy) per datastore</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>nmp<span class="w"> </span>device<span class="w"> </span>list
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Change PSP for a device</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>nmp<span class="w"> </span>device<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span>-d<span class="w"> </span>naa.&lt;id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">  </span>--psp<span class="w"> </span>VMW_PSP_RR
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="c1"># View active paths</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>path<span class="w"> </span>list<span class="w"> </span>-d<span class="w"> </span>naa.&lt;id&gt;
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="c1"># Set Round Robin I/O operations limit (default 1000)</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>nmp<span class="w"> </span>psp<span class="w"> </span>roundrobin<span class="w"> </span>deviceconfig<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="w">  </span>-d<span class="w"> </span>naa.&lt;id&gt;<span class="w"> </span>--type<span class="w"> </span>iops<span class="w"> </span>--iops<span class="w"> </span><span class="m">1</span>
-</code></pre></div>
-<h2 id="load-balance-policies">Load Balance Policies<a class="headerlink" href="#load-balance-policies" title="Permanent link">&para;</a></h2>
+<p>For new disks, a claim rule is better than changing each one. Storage vendors publish the right rule. Many recommend changing paths after every request instead of every 1,000.</p>
+<p>For the network, see <a href="../initiators/#vmware-esxi">port binding</a>.</p>
+<hr />
+<h2 id="policies">Policies<a class="headerlink" href="#policies" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Policy</th>
+<th></th>
 <th>Linux</th>
 <th>Windows</th>
 <th>ESXi</th>
-<th>Best for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Round Robin</td>
+<td>All paths in turn</td>
 <td><code>round-robin 0</code></td>
 <td><code>RR</code></td>
 <td><code>VMW_PSP_RR</code></td>
-<td>Active-active arrays</td>
 </tr>
 <tr>
-<td>Least Queue</td>
+<td>The one with the least waiting</td>
 <td><code>queue-length 0</code></td>
 <td><code>LQD</code></td>
-<td>—</td>
-<td>Mixed latency</td>
+<td>Round robin with type <code>latency</code></td>
 </tr>
 <tr>
-<td>Fixed / MRU</td>
-<td><code>failover</code></td>
-<td><code>FO</code></td>
+<td>The one with the shortest time</td>
+<td><code>service-time 0</code> (default)</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>One path, others as reserve</td>
+<td><code>path_grouping_policy failover</code></td>
+<td><code>FOO</code></td>
 <td><code>VMW_PSP_MRU</code></td>
-<td>Active-passive arrays</td>
 </tr>
 </tbody>
 </table>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
+<hr />
+<h2 id="test-the-failover">Test the failover<a class="headerlink" href="#test-the-failover" title="Permanent link">&para;</a></h2>
+<p>Before you go live, with a test file being copied:</p>
+<ol>
+<li>Count the paths.</li>
+<li>Disable <strong>one switch port</strong>. The copy may stop for a few seconds, then it must go on.</li>
+<li>Check that the paths are marked as failed, then enable the port again.</li>
+<li>Wait until all paths are back. Then test the <strong>other</strong> network.</li>
+</ol>
+<p>If the copy stops for minutes, look at the <a href="../sessions/#timeouts-with-multipathing">timeouts</a>.</p>
+<hr />
+<h2 id="common-problems">Common problems<a class="headerlink" href="#common-problems" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Symptom</th>
+<th>Problem</th>
 <th>Cause</th>
-<th>Check</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Single path only</td>
-<td>Second NIC not bound to iSCSI</td>
-<td>Verify both NICs have iSCSI sessions established</td>
+<td>Only one path</td>
+<td>Only one login, or both cards are in the same subnet without port binding</td>
 </tr>
 <tr>
-<td>All paths failed</td>
-<td>Network outage or array port down</td>
-<td><code>multipath -ll</code> — check path states</td>
+<td>The same disk twice</td>
+<td>Multipathing is off. <strong>Don't write to it</strong></td>
 </tr>
 <tr>
-<td>I/O pinned to one path</td>
-<td>Round robin not configured</td>
-<td>Set PSP to RR on ESXi; <code>multipath -ll</code> policy on Linux</td>
+<td>Both paths fail together</td>
+<td>They share a switch, a card, or a controller</td>
 </tr>
 <tr>
-<td>Device shows as <code>dm-N</code> but no multipath</td>
-<td>OS disk accidentally included</td>
-<td>Add to <code>blacklist</code> in multipath.conf</td>
+<td>Many paths, and slow failover</td>
+<td>Too many addresses. Four paths for each disk are enough</td>
 </tr>
 </tbody>
 </table>
+<hr />
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Red Hat: <a href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/configuring_device_mapper_multipath/index">configuring device mapper multipath</a></li>
+<li>Microsoft: <a href="https://learn.microsoft.com/powershell/module/mpio/enable-msdsmautomaticclaim">Enable-MSDSMAutomaticClaim</a></li>
+<li>Broadcom: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-storage/configuring-iscsi-and-iser-adapters-and-storage-with-esxi/setting-up-network-for-iscsi-and-iser-with-esxi/best-practices-for-configuring-networking-with-software-iscsi.html">best practices for software iSCSI networks</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../sessions/">Sessions</a></li>
+<li><a href="../../fibre-channel/paths/">FC Paths</a></li>
+</ul>
 
 
 
@@ -8137,7 +8129,7 @@ iSCSI multipathing uses multiple network paths between initiator and target for 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 16:17:07 UTC"><span class="timeago" datetime="2026-12-22T16:17:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 16:17:07 UTC">2026-12-22</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Fibre Channel login step by step: FLOGI, name server, PLOGI and PRLI, how to check each step on Brocade and Cisco, and what it means when one fails.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Fibre Channel — Fabric Login", "url": "https://chrisanastasiadis.com/networking/protocols/fibre-channel/fabric-login/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Fibre Channel — Fabric Login", "url": "https://chrisanastasiadis.com/networking/protocols/fibre-channel/fabric-login/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Fibre Channel login step by step: FLOGI, name server, PLOGI and PRLI, how to check each step on Brocade and Cisco, and what it means when one fails.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Fibre Channel — Fabric Login - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Fibre Channel login step by step: FLOGI, name server, PLOGI and PRLI, how to check each step on Brocade and Cisco, and what it means when one fails." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/fibre-channel/fabric-login/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/protocols/fibre-channel/fabric-login/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Fibre Channel — Fabric Login - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Fibre Channel login step by step: FLOGI, name server, PLOGI and PRLI, how to check each step on Brocade and Cisco, and what it means when one fails." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/fibre-channel/fabric-login/index.png" />
 </head>
   
@@ -7966,47 +7966,84 @@
 
 
 <h1 id="fibre-channel-fabric-login">Fibre Channel — Fabric Login<a class="headerlink" href="#fibre-channel-fabric-login" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">Login</span><span class="w"> </span><span class="n">failures</span><span class="w"> </span><span class="n">prevent</span><span class="w"> </span><span class="n">hosts</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">seeing</span><span class="w"> </span><span class="k">storage</span><span class="p">.</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="o">##</span><span class="w"> </span><span class="n">Login</span><span class="w"> </span><span class="n">Sequence</span>
+<div class="kb-summary">
+Before a server sees storage, its port logs in to the switch, then to the storage port. If you know which step fails, you know where to look.
+
+*Applies to: Brocade Fabric OS · Cisco MDS NX-OS*
+</div>
+
+<hr />
+<h2 id="the-steps">The steps<a class="headerlink" href="#the-steps" title="Permanent link">&para;</a></h2>
+<p><img alt="The steps diagram: Server port, Switch, Name server, Storage port, FLOGI: let me in, Accepted, your address (FCID) is ..., PLOGI, then: this is me" src="kroki-generated-abeb8272-ea35-3269-92b5-9d4ab7159567.svg" /></p>
+<p><strong>Zones matter only after the first login.</strong> A port without a zone still shows up on the switch. If it doesn't, the reason is the cable, the optic, the speed or the port settings.</p>
+<hr />
+<h2 id="which-step-fails">Which step fails?<a class="headerlink" href="#which-step-fails" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Check</th>
+<th>If it fails</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. Link</strong></td>
+<td>Brocade <code>switchshow</code>, Cisco <code>show interface brief</code></td>
+<td>Cable, optic, speed, or the port is switched off</td>
+</tr>
+<tr>
+<td><strong>2. FLOGI</strong></td>
+<td>Brocade <code>nodefind &lt;wwpn&gt;</code>, Cisco <code>show flogi database</code></td>
+<td>Wrong VSAN or port type, or port security</td>
+</tr>
+<tr>
+<td><strong>3. Name server</strong></td>
+<td>Brocade <code>nsshow</code> or <code>nscamshow</code> for other switches, Cisco <code>show fcns database</code></td>
+<td>The switches aren't joined</td>
+</tr>
+<tr>
+<td><strong>4. Zone</strong></td>
+<td>Brocade <code>cfgactvshow</code>, Cisco <code>show zoneset active</code></td>
+<td><a href="../zoning/">Zoning</a></td>
+</tr>
+<tr>
+<td><strong>5. Login to storage</strong></td>
+<td>The storage system shows the port as connected</td>
+<td>The storage doesn't know the WWPN</td>
+</tr>
+<tr>
+<td><strong>6. LUNs</strong></td>
+<td>Rescan the server</td>
+<td>No volume is assigned to this server</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="commands">Commands<a class="headerlink" href="#commands" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a># Brocade
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>switchshow                 all ports. "F-Port" with a WWPN means logged in
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>portshow &lt;port&gt;            state and WWPNs of one port
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>fcping &lt;wwpn-1&gt; &lt;wwpn-2&gt;   can these two talk, and is there a zone?
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>! Cisco MDS
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>show flogi database interface fc1/1
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>show fcns database detail vsan 10
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>show interface fc1/1
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>fcping pwwn &lt;wwpn&gt; vsan 10
 </code></pre></div>
-<p><img alt="Fibre Channel — Fabric Login diagram" src="kroki-generated-d7b28186-342a-3f9d-bd7b-1871145e296d.svg" />
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1">## Show fabric logins on this switch</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>nsshow
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1">## Show logins across all switches</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>nsallshow
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1">## Show FLOGI database (ports logged into this switch's F_ports)</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>switchshow<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>Online
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1">## Per-port FLOGI details</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>portlogshow<span class="w"> </span>&lt;slot/port&gt;
-</code></pre></div></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1">## FLOGI database — who is logged in to the fabric</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>show<span class="w"> </span>flogi<span class="w"> </span>database<span class="w"> </span>vsan<span class="w"> </span><span class="m">10</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1">## Name server — all registered ports</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>show<span class="w"> </span>fcns<span class="w"> </span>database<span class="w"> </span>vsan<span class="w"> </span><span class="m">10</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1">## PLOGI state between two ports</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>show<span class="w"> </span>topology
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1">## Detailed port login info</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>show<span class="w"> </span>interface<span class="w"> </span>fc1/1
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Linux: which remote ports does the server see?</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>grep<span class="w"> </span>.<span class="w"> </span>/sys/class/fc_remote_ports/rport-*/port_name<span class="w"> </span>/sys/class/fc_remote_ports/rport-*/port_state
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1">## Brocade — port error counters (CRC, loss-of-sync)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>porterrshow
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1">## Brocade — port statistics</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>portstatshow<span class="w"> </span>&lt;port&gt;
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1">## Cisco MDS — interface counters</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>show<span class="w"> </span>interface<span class="w"> </span>fc1/1<span class="w"> </span>counters
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c1">## Verify FCID assigned to a WWPN</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>nsshow<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>&lt;wwpn-last-4-chars&gt;
-</code></pre></div>
+<hr />
+<h2 id="repeated-logins">Repeated logins<a class="headerlink" href="#repeated-logins" title="Permanent link">&para;</a></h2>
+<p>If the log shows the same port logging in and out again and again, don't reset it at once. First look at the <a href="../troubleshooting/#read-the-counters">error counters</a> on both ends. Usually, it's a dirty connector, a bad optic, or a server that keeps restarting.</p>
+<hr />
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../troubleshooting/">Troubleshooting</a></li>
+<li><a href="../wwns/">WWNs</a></li>
+</ul>
 
 
 
@@ -8029,7 +8066,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 16:17:07 UTC"><span class="timeago" datetime="2026-12-22T16:17:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 16:17:07 UTC">2026-12-22</span>
   </span>
 
     

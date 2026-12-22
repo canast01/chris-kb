@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="LDAP Binds reference covering Overview, Simple Bind, SASL / Kerberos Bind, Service Account Bind Configuration, Anonymous Bind Risks and 1 more sections.">
+        <meta name="description" content="LDAP binds explained: simple bind, Kerberos and anonymous, which one is safe, how to set up a service account, and how to find old clients.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "LDAP Binds", "url": "https://chrisanastasiadis.com/networking/protocols/ldap/binds/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "LDAP Binds reference covering Overview, Simple Bind, SASL / Kerberos Bind, Service Account Bind Configuration, Anonymous Bind Risks and 1 more sections.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "LDAP Binds", "url": "https://chrisanastasiadis.com/networking/protocols/ldap/binds/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "LDAP binds explained: simple bind, Kerberos and anonymous, which one is safe, how to set up a service account, and how to find old clients.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="LDAP Binds - Chris KB" />
-<meta property="og:description" content="LDAP Binds reference covering Overview, Simple Bind, SASL / Kerberos Bind, Service Account Bind Configuration, Anonymous Bind Risks and 1 more sections." />
+<meta property="og:description" content="LDAP binds explained: simple bind, Kerberos and anonymous, which one is safe, how to set up a service account, and how to find old clients." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/ldap/binds/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/protocols/ldap/binds/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="LDAP Binds - Chris KB" />
-<meta property="twitter:description" content="LDAP Binds reference covering Overview, Simple Bind, SASL / Kerberos Bind, Service Account Bind Configuration, Anonymous Bind Risks and 1 more sections." />
+<meta property="twitter:description" content="LDAP binds explained: simple bind, Kerberos and anonymous, which one is safe, how to set up a service account, and how to find old clients." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/ldap/binds/index.png" />
 </head>
   
@@ -7967,121 +7967,114 @@
 
 <h1 id="ldap-binds">LDAP Binds<a class="headerlink" href="#ldap-binds" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-LDAP Binds reference covering Overview, Simple Bind, SASL / Kerberos Bind, Service Account Bind Configuration, Anonymous Bind Risks and 1 more sections.
+A bind is the sign-in to the directory. Use Kerberos where you can, and a simple bind only inside TLS.
+
+*Applies to: Active Directory (Windows Server 2019 to 2025) · OpenLDAP clients*
 </div>
 
-<p><img alt="LDAP Binds diagram: Simple Bind, SASL / Kerberos Bind, Service Account Bind Configuration, Anonymous Bind Risks, Bind Test Checklist" src="kroki-generated-1a949b73-e021-311f-b99e-375a8ee6c4f0.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>A bind is how an LDAP client authenticates to a directory server. The bind operation establishes the identity used for subsequent queries. Choosing the wrong bind method exposes credentials or fails entirely in hardened environments.</p>
+<p><img alt="LDAP Binds diagram: Simple bind name + password, Kerberos bind ticket, no password sent, Anonymous no sign-in, Inside TLS?, Safe to use" src="kroki-generated-2402af41-d987-3db0-a345-d0d861a7f844.svg" /></p>
+<h2 id="types">Types<a class="headerlink" href="#types" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Bind Type</th>
-<th>Auth Method</th>
-<th>Use Case</th>
+<th>Type</th>
+<th>How it signs in</th>
+<th>Use it for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Anonymous</td>
-<td>None</td>
-<td>Public directory queries (if permitted)</td>
-</tr>
-<tr>
 <td>Simple</td>
-<td>DN + password (cleartext)</td>
-<td>Service accounts over LDAPS only</td>
+<td>Name and password as readable text</td>
+<td>Applications without Kerberos, <strong>only</strong> inside TLS</td>
 </tr>
 <tr>
-<td>SASL GSSAPI</td>
-<td>Kerberos ticket</td>
-<td>Preferred for AD environments</td>
+<td>SASL with Kerberos (GSSAPI)</td>
+<td>A Kerberos ticket</td>
+<td>Servers that belong to the domain</td>
 </tr>
 <tr>
-<td>SASL DIGEST-MD5</td>
-<td>Hashed password</td>
-<td>Legacy; avoid in new deployments</td>
+<td>SASL with NTLM</td>
+<td>Challenge and response</td>
+<td>Nothing new. It's outdated</td>
 </tr>
 <tr>
-<td>NTLM (SASL GSS-SPNEGO)</td>
-<td>NTLM token</td>
-<td>Windows clients without Kerberos</td>
+<td>SASL with DIGEST-MD5</td>
+<td>A hash of the password</td>
+<td>Nothing new. It's outdated</td>
+</tr>
+<tr>
+<td>Anonymous</td>
+<td>Nothing</td>
+<td>Reading the root DSE</td>
 </tr>
 </tbody>
 </table>
-<h2 id="simple-bind">Simple Bind<a class="headerlink" href="#simple-bind" title="Permanent link">&para;</a></h2>
-<p>Simple bind sends the Distinguished Name (DN) and password in plaintext (base64 encoded, not encrypted). Always use LDAPS (port 636) or StartTLS with simple bind.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Test simple bind with ldapsearch</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ldapsearch<span class="w"> </span>-H<span class="w"> </span>ldap://dc01.corp.example.com<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">           </span>-D<span class="w"> </span><span class="s2">"CN=svc-ldap,OU=Service Accounts,DC=corp,DC=example,DC=com"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">           </span>-w<span class="w"> </span><span class="s2">"P@ssw0rd!"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">           </span>-b<span class="w"> </span><span class="s2">"DC=corp,DC=example,DC=com"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">           </span><span class="s2">"(objectClass=user)"</span><span class="w"> </span>cn
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># Bind using LDAPS (encrypted)</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>ldapsearch<span class="w"> </span>-H<span class="w"> </span>ldaps://dc01.corp.example.com:636<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">           </span>-D<span class="w"> </span><span class="s2">"CN=svc-ldap,OU=Service Accounts,DC=corp,DC=example,DC=com"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">           </span>-w<span class="w"> </span><span class="s2">"P@ssw0rd!"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">           </span>-b<span class="w"> </span><span class="s2">"DC=corp,DC=example,DC=com"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">           </span><span class="s2">"(sAMAccountName=jsmith)"</span><span class="w"> </span>cn<span class="w"> </span>mail
+<p>Active Directory accepts three forms of the name in a simple bind: the DN, <code>user@domain</code>, and <code>DOMAIN\user</code>. <code>user@domain</code> keeps working when somebody moves the account to another OU.</p>
+<h2 id="simple-bind">Simple bind<a class="headerlink" href="#simple-bind" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ldapsearch<span class="w"> </span>-x<span class="w"> </span>-H<span class="w"> </span>ldaps://dc01.corp.example.com<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>-D<span class="w"> </span><span class="s2">"svc-ldap@corp.example.com"</span><span class="w"> </span>-W<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>-b<span class="w"> </span><span class="s2">"DC=corp,DC=example,DC=com"</span><span class="w"> </span><span class="s2">"(sAMAccountName=jsmith)"</span><span class="w"> </span>cn<span class="w"> </span>mail
 </code></pre></div>
-<h2 id="sasl-kerberos-bind">SASL / Kerberos Bind<a class="headerlink" href="#sasl-kerberos-bind" title="Permanent link">&para;</a></h2>
-<p>SASL with GSSAPI uses a Kerberos ticket, avoiding password exposure. This is the preferred method for Active Directory.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Obtain Kerberos ticket first</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>kinit<span class="w"> </span>svc-ldap@CORP.EXAMPLE.COM
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Bind using existing Kerberos ticket (GSSAPI / SASL)</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>ldapsearch<span class="w"> </span>-H<span class="w"> </span>ldap://dc01.corp.example.com<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">           </span>-Y<span class="w"> </span>GSSAPI<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">           </span>-b<span class="w"> </span><span class="s2">"DC=corp,DC=example,DC=com"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">           </span><span class="s2">"(objectClass=organizationalUnit)"</span><span class="w"> </span>ou
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># Check current Kerberos tickets</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>klist
+<div class="admonition danger">
+<p class="admonition-title">Don't write the password on the command line</p>
+<p>With <code>-w &lt;password&gt;</code>, it lands in the shell history and other users can see it in the process list. Use <code>-W</code> to be asked for it. In a script, use <code>-y &lt;file&gt;</code>, with a file that only the script's user can read. The file must not end with a line break, because it would count as part of the password.</p>
+</div>
+<h2 id="kerberos-bind">Kerberos bind<a class="headerlink" href="#kerberos-bind" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>kinit<span class="w"> </span>jsmith@CORP.EXAMPLE.COM
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>klist
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>ldapsearch<span class="w"> </span>-Y<span class="w"> </span>GSSAPI<span class="w"> </span>-H<span class="w"> </span>ldap://dc01.corp.example.com<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>-b<span class="w"> </span><span class="s2">"DC=corp,DC=example,DC=com"</span><span class="w"> </span><span class="s2">"(sAMAccountName=jsmith)"</span><span class="w"> </span>cn
 </code></pre></div>
-<h2 id="service-account-bind-configuration">Service Account Bind Configuration<a class="headerlink" href="#service-account-bind-configuration" title="Permanent link">&para;</a></h2>
-<p>Service accounts used for LDAP bind should be dedicated, low-privilege accounts.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Create a dedicated service account in AD</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">New-ADUser</span> <span class="n">-Name</span> <span class="s2">"svc-ldap"</span> <span class="p">`</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>           <span class="n">-SamAccountName</span> <span class="s2">"svc-ldap"</span> <span class="p">`</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>           <span class="n">-UserPrincipalName</span> <span class="s2">"svc-ldap@corp.example.com"</span> <span class="p">`</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>           <span class="n">-AccountPassword</span> <span class="p">(</span><span class="nb">ConvertTo-SecureString</span> <span class="s2">"P@ssw0rd!"</span> <span class="n">-AsPlainText</span> <span class="n">-Force</span><span class="p">)</span> <span class="p">`</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>           <span class="n">-PasswordNeverExpires</span> <span class="nv">$true</span> <span class="p">`</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>           <span class="n">-Enabled</span> <span class="nv">$true</span> <span class="p">`</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>           <span class="n">-Path</span> <span class="s2">"OU=Service Accounts,DC=corp,DC=example,DC=com"</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c"># Grant only read access to the directory (deny write by default via AD defaults)</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c"># Set delegation: right-click OU &gt; Delegate Control &gt; Read all user info</span>
+<p>Use the full server name, not the IP address, or Kerberos finds no ticket for it. The clocks may differ by at most 5 minutes by default.</p>
+<h2 id="service-account">Service account<a class="headerlink" href="#service-account" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Create one account for each application. Then you can change or block one without touching the others.</li>
+<li>Give it no extra rights. Every domain account can already read most of the directory.</li>
+<li>Use a long random password from your password store, and plan how to change it.</li>
+<li>Deny interactive sign-in for it.</li>
+<li>If the application runs on Windows and supports it, use a <strong>group managed service account</strong>. Windows changes its password by itself.</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">New-ADUser</span> <span class="n">-Name</span> <span class="s2">"svc-ldap"</span> <span class="n">-SamAccountName</span> <span class="s2">"svc-ldap"</span> <span class="p">`</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  <span class="n">-UserPrincipalName</span> <span class="s2">"svc-ldap@corp.example.com"</span> <span class="p">`</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  <span class="n">-Path</span> <span class="s2">"OU=Service Accounts,DC=corp,DC=example,DC=com"</span> <span class="p">`</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>  <span class="n">-AccountPassword</span> <span class="p">(</span><span class="nb">Read-Host</span> <span class="n">-AsSecureString</span> <span class="s2">"Password"</span><span class="p">)</span> <span class="p">`</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>  <span class="n">-Description</span> <span class="s2">"LDAP lookups for &lt;application&gt;"</span> <span class="n">-Enabled</span> <span class="nv">$true</span>
 </code></pre></div>
-<h2 id="anonymous-bind-risks">Anonymous Bind Risks<a class="headerlink" href="#anonymous-bind-risks" title="Permanent link">&para;</a></h2>
-<p>Anonymous bind allows queries without authentication. In Active Directory, anonymous bind is disabled by default since Windows Server 2003.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Test whether anonymous bind is permitted</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>ldapsearch<span class="w"> </span>-H<span class="w"> </span>ldap://dc01.corp.example.com<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">           </span>-x<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">           </span>-b<span class="w"> </span><span class="s2">"DC=corp,DC=example,DC=com"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">           </span><span class="s2">"(objectClass=*)"</span><span class="w"> </span>dn<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># If anonymous access returns results, enforce restriction on the DC:</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1"># HKLM\SYSTEM\CurrentControlSet\Services\NTDS\Parameters</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c1"># "DSHeuristics" value — see KB 326690</span>
+<p>If the password expires, the application stops working on that day. So either put the date in your calendar, or use a managed account.</p>
+<h2 id="anonymous-access">Anonymous access<a class="headerlink" href="#anonymous-access" title="Permanent link">&para;</a></h2>
+<p>By default, Active Directory answers anonymous clients only with the root DSE. Everything else needs a sign-in. Test it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>ldapsearch<span class="w"> </span>-x<span class="w"> </span>-H<span class="w"> </span>ldaps://dc01.corp.example.com<span class="w"> </span>-b<span class="w"> </span><span class="s2">"DC=corp,DC=example,DC=com"</span><span class="w"> </span><span class="s2">"(objectClass=user)"</span><span class="w"> </span>dn
 </code></pre></div>
-<h2 id="bind-test-checklist">Bind Test Checklist<a class="headerlink" href="#bind-test-checklist" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># 1. Resolve the DC name</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>nslookup<span class="w"> </span>dc01.corp.example.com
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># 2. Test port reachability</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>nc<span class="w"> </span>-zv<span class="w"> </span>dc01.corp.example.com<span class="w"> </span><span class="m">389</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>nc<span class="w"> </span>-zv<span class="w"> </span>dc01.corp.example.com<span class="w"> </span><span class="m">636</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># 3. Test simple bind</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>ldapsearch<span class="w"> </span>-H<span class="w"> </span>ldap://dc01.corp.example.com<span class="w"> </span>-x<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">           </span>-D<span class="w"> </span><span class="s2">"svc-ldap@corp.example.com"</span><span class="w"> </span>-w<span class="w"> </span><span class="s2">"P@ssw0rd!"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">           </span>-b<span class="w"> </span><span class="s2">""</span><span class="w"> </span>-s<span class="w"> </span>base<span class="w"> </span><span class="s2">"(objectClass=*)"</span><span class="w"> </span>supportedSASLMechanisms
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="c1"># 4. Check supported SASL mechanisms</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>ldapsearch<span class="w"> </span>-H<span class="w"> </span>ldap://dc01.corp.example.com<span class="w"> </span>-x<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="w">           </span>-b<span class="w"> </span><span class="s2">""</span><span class="w"> </span>-s<span class="w"> </span>base<span class="w"> </span><span class="s2">"(objectClass=*)"</span><span class="w"> </span>supportedSASLMechanisms
+<p>You should get an "Operations error" with the note that a successful bind must be completed first. If you see users, somebody has opened the directory. This is controlled by the seventh character of the <strong>attribute</strong> <code>dSHeuristics</code> in the configuration partition. It isn't a registry value.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nv">$cfg</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-ADRootDSE</span><span class="p">).</span><span class="n">configurationNamingContext</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Get-ADObject</span> <span class="s2">"CN=Directory Service,CN=Windows NT,CN=Services,$cfg"</span> <span class="n">-Properties</span> <span class="n">dSHeuristics</span>
 </code></pre></div>
+<p>A <code>2</code> in the seventh position allows anonymous access.</p>
+<h2 id="find-clients-with-unsafe-binds">Find clients with unsafe binds<a class="headerlink" href="#find-clients-with-unsafe-binds" title="Permanent link">&para;</a></h2>
+<p>Do this before you <a href="../tls/#signing">require signing</a>. Event <strong>2887</strong> in the log "Directory Service" counts them once a day. For the name and address of each client, turn on more detail for a short time:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nv">$key</span> <span class="p">=</span> <span class="s2">"HKLM:\SYSTEM\CurrentControlSet\Services\NTDS\Diagnostics"</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nb">Set-ItemProperty</span> <span class="nv">$key</span> <span class="n">-Name</span> <span class="s2">"16 LDAP Interface Events"</span> <span class="n">-Value</span> <span class="n">2</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c"># Some hours later: one event for each unsafe bind</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="p">@{</span><span class="n">LogName</span><span class="p">=</span><span class="s2">"Directory Service"</span><span class="p">;</span> <span class="n">Id</span><span class="p">=</span><span class="n">2889</span><span class="p">}</span> <span class="n">-MaxEvents</span> <span class="n">50</span> <span class="p">|</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>  <span class="nb">Select-Object</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">Message</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="c"># Turn it off again</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="nb">Set-ItemProperty</span> <span class="nv">$key</span> <span class="n">-Name</span> <span class="s2">"16 LDAP Interface Events"</span> <span class="n">-Value</span> <span class="n">0</span>
+</code></pre></div>
+<p>Repeat this on <strong>every</strong> domain controller, because each one only logs its own clients.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/ldap-signing">Microsoft: LDAP signing overview</a></li>
+<li><a href="https://learn.microsoft.com/en-us/windows-server/identity/manage-ldap-signing-group-policy">Microsoft: Configure LDAP signing</a></li>
+<li><a href="https://www.openldap.org/software/man.cgi?query=ldapsearch">OpenLDAP: ldapsearch</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../tls/">LDAP over TLS</a></li>
+<li><a href="../troubleshooting/">LDAP Troubleshooting</a></li>
+</ul>
 
 
 
@@ -8104,7 +8097,7 @@ LDAP Binds reference covering Overview, Simple Bind, SASL / Kerberos Bind, Servi
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 16:17:07 UTC"><span class="timeago" datetime="2026-12-22T16:17:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 16:17:07 UTC">2026-12-22</span>
   </span>
 
     

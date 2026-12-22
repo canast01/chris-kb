@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="NTFS Permissions reference covering Overview, NTFS Permission Types, icacls Reference, Inheritance, Effective Permissions and 1 more sections.">
+        <meta name="description" content="NTFS permissions explained: levels, inheritance, icacls with backup and restore, effective access, ownership and auditing.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NTFS Permissions", "url": "https://chrisanastasiadis.com/networking/protocols/smb/ntfs/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "NTFS Permissions reference covering Overview, NTFS Permission Types, icacls Reference, Inheritance, Effective Permissions and 1 more sections.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NTFS Permissions", "url": "https://chrisanastasiadis.com/networking/protocols/smb/ntfs/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "NTFS permissions explained: levels, inheritance, icacls with backup and restore, effective access, ownership and auditing.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="NTFS Permissions - Chris KB" />
-<meta property="og:description" content="NTFS Permissions reference covering Overview, NTFS Permission Types, icacls Reference, Inheritance, Effective Permissions and 1 more sections." />
+<meta property="og:description" content="NTFS permissions explained: levels, inheritance, icacls with backup and restore, effective access, ownership and auditing." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/smb/ntfs/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/protocols/smb/ntfs/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="NTFS Permissions - Chris KB" />
-<meta property="twitter:description" content="NTFS Permissions reference covering Overview, NTFS Permission Types, icacls Reference, Inheritance, Effective Permissions and 1 more sections." />
+<meta property="twitter:description" content="NTFS permissions explained: levels, inheritance, icacls with backup and restore, effective access, ownership and auditing." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/smb/ntfs/index.png" />
 </head>
   
@@ -7967,114 +7967,145 @@
 
 <h1 id="ntfs-permissions">NTFS Permissions<a class="headerlink" href="#ntfs-permissions" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-NTFS Permissions reference covering Overview, NTFS Permission Types, icacls Reference, Inheritance, Effective Permissions and 1 more sections.
+NTFS rights protect files on the server and over the network. Save the current rights before every larger change, because there's no undo.
+
+*Applies to: Windows Server 2019 to 2025*
 </div>
 
-<p><img alt="NTFS Permissions diagram: NTFS Permission Types, icacls Reference, Inheritance, Effective Permissions, Ownership and Auditing" src="kroki-generated-10ddbeb0-a388-39be-b283-a468255582d8.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>NTFS permissions control access to files and folders at the filesystem level on Windows volumes. They are distinct from share permissions and apply whether access comes over the network or locally. Effective access is determined by combining both layers: the most restrictive result of NTFS and share permissions wins.</p>
+<p><img alt="NTFS Permissions diagram: Shares Administrators: Full, Finance + Finance group: Modify, Invoices inherits both" src="kroki-generated-bc18c40e-5a75-309d-a6eb-df07234e9189.svg" /></p>
+<h2 id="levels">Levels<a class="headerlink" href="#levels" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Layer</th>
-<th>Scope</th>
-<th>Tool</th>
+<th>Level</th>
+<th>icacls</th>
+<th>Allows</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Share permissions</td>
-<td>Network access only</td>
-<td><code>net share</code>, Server Manager</td>
+<td>Read &amp; Execute</td>
+<td><code>RX</code></td>
+<td>View folders, open files, start programs</td>
 </tr>
 <tr>
-<td>NTFS permissions</td>
-<td>Local and network</td>
-<td><code>icacls</code>, <code>Get-Acl</code></td>
+<td>Read</td>
+<td><code>R</code></td>
+<td>Open files</td>
 </tr>
 <tr>
-<td>Effective permissions</td>
-<td>Combined result</td>
-<td>Security tab → Advanced</td>
+<td>Write</td>
+<td><code>W</code></td>
+<td>Create and change, but not delete</td>
+</tr>
+<tr>
+<td>Modify</td>
+<td><code>M</code></td>
+<td>Read, write and delete. Right for most users</td>
+</tr>
+<tr>
+<td>Full Control</td>
+<td><code>F</code></td>
+<td>Also change rights and the owner</td>
 </tr>
 </tbody>
 </table>
-<h2 id="ntfs-permission-types">NTFS Permission Types<a class="headerlink" href="#ntfs-permission-types" title="Permanent link">&para;</a></h2>
-<p>Standard NTFS permissions are composed from these basic rights:</p>
-<ul>
-<li><strong>Full Control</strong> — read, write, execute, delete, change permissions, take ownership</li>
-<li><strong>Modify</strong> — read, write, execute, delete; cannot change permissions</li>
-<li><strong>Read &amp; Execute</strong> — list folder contents, open files, run executables</li>
-<li><strong>List Folder Contents</strong> — folder-level only; list directory entries</li>
-<li><strong>Read</strong> — view file content and attributes</li>
-<li><strong>Write</strong> — create files and folders, write data, modify attributes</li>
-</ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># View NTFS permissions on a folder</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-Acl</span> <span class="n">-Path</span> <span class="s2">"C:\Shares\Finance"</span> <span class="p">|</span> <span class="nb">Format-List</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># View ACL entries individually</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="p">(</span><span class="nb">Get-Acl</span> <span class="n">-Path</span> <span class="s2">"C:\Shares\Finance"</span><span class="p">).</span><span class="n">Access</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">IdentityReference</span><span class="p">,</span> <span class="n">FileSystemRights</span><span class="p">,</span> <span class="n">AccessControlType</span><span class="p">,</span> <span class="n">IsInherited</span>
+<p>Users normally need <strong>Modify</strong>, not Full Control. With Full Control, they can lock out the administrators.</p>
+<h2 id="view">View<a class="headerlink" href="#view" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">icacls</span> <span class="n">D</span><span class="p">:\</span><span class="n">Shares</span><span class="p">\</span><span class="n">Finance</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="p">(</span><span class="nb">Get-Acl</span> <span class="n">D</span><span class="p">:\</span><span class="n">Shares</span><span class="p">\</span><span class="n">Finance</span><span class="p">).</span><span class="n">Access</span> <span class="p">|</span> <span class="nb">Format-Table</span> <span class="n">IdentityReference</span><span class="p">,</span> <span class="n">FileSystemRights</span><span class="p">,</span> <span class="n">AccessControlType</span><span class="p">,</span> <span class="n">IsInherited</span>
 </code></pre></div>
-<h2 id="icacls-reference">icacls Reference<a class="headerlink" href="#icacls-reference" title="Permanent link">&para;</a></h2>
-<p><code>icacls</code> is the primary command-line tool for viewing and modifying NTFS ACLs.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Display permissions for a folder and its contents</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>icacls<span class="w"> </span><span class="s2">"C:\Shares\Finance"</span>
+<table>
+<thead>
+<tr>
+<th>Mark in icacls</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>(I)</code></td>
+<td>Inherited from above</td>
+</tr>
+<tr>
+<td><code>(OI)(CI)</code></td>
+<td>Goes down to files and folders</td>
+</tr>
+<tr>
+<td><code>(IO)</code></td>
+<td>Only for things below, not for this folder</td>
+</tr>
+<tr>
+<td><code>(DENY)</code></td>
+<td>Denied</td>
+</tr>
+</tbody>
+</table>
+<h2 id="save-change-restore">Save, change, restore<a class="headerlink" href="#save-change-restore" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># 1. Save the rights of the folder and everything below</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">icacls</span> <span class="n">D</span><span class="p">:\</span><span class="n">Shares</span><span class="p">\</span><span class="n">Finance</span> <span class="p">/</span><span class="n">save</span> <span class="n">D</span><span class="p">:\</span><span class="n">acl-backup</span><span class="p">\</span><span class="n">finance</span><span class="p">.</span><span class="n">txt</span> <span class="p">/</span><span class="n">T</span> <span class="p">/</span><span class="n">C</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Grant a user Modify rights (not inherited)</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>icacls<span class="w"> </span><span class="s2">"C:\Shares\Finance"</span><span class="w"> </span>/grant<span class="w"> </span><span class="s2">"DOMAIN\jsmith:(OI)(CI)M"</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Remove all explicit permissions for a user</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>icacls<span class="w"> </span><span class="s2">"C:\Shares\Finance"</span><span class="w"> </span>/remove<span class="w"> </span><span class="s2">"DOMAIN\jsmith"</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># Reset permissions to inherited only (removes all explicit entries)</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>icacls<span class="w"> </span><span class="s2">"C:\Shares\Finance"</span><span class="w"> </span>/reset<span class="w"> </span>/T<span class="w"> </span>/C
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="c1"># Copy permissions from one path to another</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>icacls<span class="w"> </span><span class="s2">"C:\Shares\Finance"</span><span class="w"> </span>/save<span class="w"> </span>ntfs_acl.txt
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>icacls<span class="w"> </span><span class="s2">"C:\Shares\NewFinance"</span><span class="w"> </span>/restore<span class="w"> </span>ntfs_acl.txt
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c"># 2. Change</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">icacls</span> <span class="n">D</span><span class="p">:\</span><span class="n">Shares</span><span class="p">\</span><span class="n">Finance</span> <span class="p">/</span><span class="n">grant</span> <span class="s2">"CORP\FS_Finance_RW:(OI)(CI)M"</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">icacls</span> <span class="n">D</span><span class="p">:\</span><span class="n">Shares</span><span class="p">\</span><span class="n">Finance</span> <span class="p">/</span><span class="n">remove</span><span class="p">:</span><span class="n">g</span> <span class="s2">"CORP\OldGroup"</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c"># 3. If something went wrong: restore into the PARENT folder</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="n">icacls</span> <span class="n">D</span><span class="p">:\</span><span class="n">Shares</span> <span class="p">/</span><span class="n">restore</span> <span class="n">D</span><span class="p">:\</span><span class="n">acl-backup</span><span class="p">\</span><span class="n">finance</span><span class="p">.</span><span class="n">txt</span>
 </code></pre></div>
-<p>Inheritance flags: <code>(OI)</code> = object inherit, <code>(CI)</code> = container inherit, <code>(NP)</code> = no propagate, <code>(IO)</code> = inherit only.</p>
+<p>The saved file has paths that start with <code>Finance\</code>. That's why <code>/restore</code> gets the folder <strong>above</strong>.</p>
+<div class="admonition danger">
+<p class="admonition-title">Commands that change everything below</p>
+<ul>
+<li><code>icacls &lt;folder&gt; /reset /T</code> removes all special rights below and leaves only the inherited ones. Protected subfolders become visible to everyone who may see the parent.</li>
+<li>The check box "Replace all child object permission entries" in Explorer does the same.</li>
+</ul>
+<p>Save first, and never run them on a whole drive.</p>
+</div>
 <h2 id="inheritance">Inheritance<a class="headerlink" href="#inheritance" title="Permanent link">&para;</a></h2>
-<p>By default, child objects inherit permissions from their parent. Inheritance can be blocked at any level.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Disable inheritance and copy existing inherited entries as explicit</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nv">$acl</span> <span class="p">=</span> <span class="nb">Get-Acl</span> <span class="s2">"C:\Shares\Finance\Confidential"</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nv">$acl</span><span class="p">.</span><span class="n">SetAccessRuleProtection</span><span class="p">(</span><span class="nv">$true</span><span class="p">,</span> <span class="nv">$true</span><span class="p">)</span>   <span class="c"># block inheritance, copy existing</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="nb">Set-Acl</span> <span class="n">-Path</span> <span class="s2">"C:\Shares\Finance\Confidential"</span> <span class="n">-AclObject</span> <span class="nv">$acl</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c"># Re-enable inheritance (removes explicit entries that duplicated inherited ones)</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="nv">$acl</span><span class="p">.</span><span class="n">SetAccessRuleProtection</span><span class="p">(</span><span class="nv">$false</span><span class="p">,</span> <span class="nv">$false</span><span class="p">)</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="nb">Set-Acl</span> <span class="n">-Path</span> <span class="s2">"C:\Shares\Finance\Confidential"</span> <span class="n">-AclObject</span> <span class="nv">$acl</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Stop inheritance, but keep the present rights as own entries</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">icacls</span> <span class="n">D</span><span class="p">:\</span><span class="n">Shares</span><span class="p">\</span><span class="n">Finance</span><span class="p">\</span><span class="n">Confidential</span> <span class="p">/</span><span class="n">inheritance</span><span class="p">:</span><span class="n">d</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c"># Then remove those that shouldn't be there</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">icacls</span> <span class="n">D</span><span class="p">:\</span><span class="n">Shares</span><span class="p">\</span><span class="n">Finance</span><span class="p">\</span><span class="n">Confidential</span> <span class="p">/</span><span class="n">remove</span><span class="p">:</span><span class="n">g</span> <span class="s2">"CORP\FS_Finance_RW"</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c"># Turn it on again</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">icacls</span> <span class="n">D</span><span class="p">:\</span><span class="n">Shares</span><span class="p">\</span><span class="n">Finance</span><span class="p">\</span><span class="n">Confidential</span> <span class="p">/</span><span class="n">inheritance</span><span class="p">:</span><span class="n">e</span>
 </code></pre></div>
-<p>Check inheritance state in the output of <code>icacls</code>: entries marked <code>(I)</code> are inherited; entries without <code>(I)</code> are explicit.</p>
-<h2 id="effective-permissions">Effective Permissions<a class="headerlink" href="#effective-permissions" title="Permanent link">&para;</a></h2>
-<p>Effective permissions are the union of all allow rules minus any deny rules across all group memberships. Use the Security tab or PowerShell to evaluate.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Get effective access for a specific user (Windows Server 2012+)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nv">$path</span> <span class="p">=</span> <span class="s2">"C:\Shares\Finance"</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nv">$user</span> <span class="p">=</span> <span class="s2">"DOMAIN\jsmith"</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="nv">$acl</span>  <span class="p">=</span> <span class="nb">Get-Acl</span> <span class="n">-Path</span> <span class="nv">$path</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="nv">$acl</span><span class="p">.</span><span class="n">Access</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">IdentityReference</span> <span class="o">-like</span> <span class="s2">"*jsmith*"</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    <span class="nb">Select-Object</span> <span class="n">FileSystemRights</span><span class="p">,</span> <span class="n">AccessControlType</span><span class="p">,</span> <span class="n">IsInherited</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c"># Use .NET to compute effective rights (requires group membership resolution)</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="no">[System.Security.AccessControl.FileSecurity]</span>
+<p>Interrupt inheritance as rarely as possible, and near the top. Better make a separate share than rights that change five levels down.</p>
+<h2 id="moved-files-keep-their-old-rights">Moved files keep their old rights<a class="headerlink" href="#moved-files-keep-their-old-rights" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Copy</strong>, or move to another drive: the file gets the rights of the new folder.</li>
+<li><strong>Move on the same drive:</strong> it keeps its own entries, and the inherited ones are often only updated at the next change of rights.</li>
+</ul>
+<p>So after moving something within a drive, look at its rights.</p>
+<h2 id="what-can-this-user-really-do">What can this user really do?<a class="headerlink" href="#what-can-this-user-really-do" title="Permanent link">&para;</a></h2>
+<p>In Explorer: <strong>Properties &gt; Security &gt; Advanced &gt; Effective Access &gt; Select a user</strong>. This includes groups. To include the share, select the share in <strong>Computer Management</strong> or run it on the server through the network path.</p>
+<p>Entries in <code>Get-Acl</code> with the name of a user aren't enough, because most rights come through groups.</p>
+<h2 id="owner">Owner<a class="headerlink" href="#owner" title="Permanent link">&para;</a></h2>
+<p>The owner can always change the rights. Set it to the administrators for shared folders:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">icacls</span> <span class="n">D</span><span class="p">:\</span><span class="n">Shares</span><span class="p">\</span><span class="n">Finance</span> <span class="p">/</span><span class="n">setowner</span> <span class="s2">"BUILTIN\Administrators"</span> <span class="p">/</span><span class="n">T</span> <span class="p">/</span><span class="n">C</span>
 </code></pre></div>
-<p>In Server Manager or File Explorer: Properties → Security → Advanced → Effective Access → select user.</p>
-<h2 id="ownership-and-auditing">Ownership and Auditing<a class="headerlink" href="#ownership-and-auditing" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Check current owner</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="p">(</span><span class="nb">Get-Acl</span> <span class="s2">"C:\Shares\Finance"</span><span class="p">).</span><span class="n">Owner</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c"># Take ownership (requires SeRestorePrivilege or local admin)</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">icacls</span> <span class="s2">"C:\Shares\Finance"</span> <span class="p">/</span><span class="n">setowner</span> <span class="s2">"DOMAIN\admin"</span> <span class="p">/</span><span class="n">T</span> <span class="p">/</span><span class="n">C</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c"># Enable auditing on a folder (Success + Failure for all users)</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="nv">$audit</span> <span class="p">=</span> <span class="nb">New-Object</span> <span class="n">System</span><span class="p">.</span><span class="n">Security</span><span class="p">.</span><span class="n">AccessControl</span><span class="p">.</span><span class="n">FileSystemAuditRule</span><span class="p">(</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>    <span class="s2">"Everyone"</span><span class="p">,</span> <span class="s2">"FullControl"</span><span class="p">,</span> <span class="s2">"ContainerInherit,ObjectInherit"</span><span class="p">,</span> <span class="s2">"None"</span><span class="p">,</span> <span class="s2">"Success,Failure"</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="p">)</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="nv">$acl</span> <span class="p">=</span> <span class="nb">Get-Acl</span> <span class="s2">"C:\Shares\Finance"</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="nv">$acl</span><span class="p">.</span><span class="n">AddAuditRule</span><span class="p">(</span><span class="nv">$audit</span><span class="p">)</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="nb">Set-Acl</span> <span class="n">-Path</span> <span class="s2">"C:\Shares\Finance"</span> <span class="n">-AclObject</span> <span class="nv">$acl</span>
+<p><code>takeown</code> is for folders that you can't open as an administrator any more. Afterwards, grant rights again, and write down that you did it.</p>
+<h2 id="record-access">Record access<a class="headerlink" href="#record-access" title="Permanent link">&para;</a></h2>
+<p>Two things are necessary: the audit policy, and an entry on the folder.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">auditpol</span> <span class="p">/</span><span class="nb">set </span><span class="p">/</span><span class="n">subcategory</span><span class="p">:</span><span class="s2">"File System"</span> <span class="p">/</span><span class="n">success</span><span class="p">:</span><span class="n">enable</span> <span class="p">/</span><span class="n">failure</span><span class="p">:</span><span class="n">enable</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nv">$acl</span>  <span class="p">=</span> <span class="nb">Get-Acl</span> <span class="n">D</span><span class="p">:\</span><span class="n">Shares</span><span class="p">\</span><span class="n">Finance</span> <span class="n">-Audit</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="nv">$rule</span> <span class="p">=</span> <span class="no">[System.Security.AccessControl.FileSystemAuditRule]</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="s2">"Everyone"</span><span class="p">,</span> <span class="s2">"Delete,DeleteSubdirectoriesAndFiles"</span><span class="p">,</span> <span class="s2">"ContainerInherit,ObjectInherit"</span><span class="p">,</span> <span class="s2">"None"</span><span class="p">,</span> <span class="s2">"Success"</span><span class="p">)</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="nv">$acl</span><span class="p">.</span><span class="n">AddAuditRule</span><span class="p">(</span><span class="nv">$rule</span><span class="p">)</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="nb">Set-Acl</span> <span class="n">D</span><span class="p">:\</span><span class="n">Shares</span><span class="p">\</span><span class="n">Finance</span> <span class="nv">$acl</span>
 </code></pre></div>
-<p>Audit events appear in the Security event log under Event ID 4663 (object access).</p>
+<p>Deleted files then appear as events 4663 and 4660 in the Security log. Only record what you'll look at. Recording every read fills the log within hours.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/icacls">Microsoft: icacls</a></li>
+<li><a href="https://learn.microsoft.com/en-us/troubleshoot/windows-client/windows-security/permissions-on-copying-moving-files">Microsoft: Permissions when copying and moving files</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../permissions/">Share permissions</a></li>
+<li><a href="../shares/">Shares</a></li>
+</ul>
 
 
 
@@ -8097,7 +8128,7 @@ NTFS Permissions reference covering Overview, NTFS Permission Types, icacls Refe
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 16:17:07 UTC"><span class="timeago" datetime="2026-12-22T16:17:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 16:17:07 UTC">2026-12-22</span>
   </span>
 
     

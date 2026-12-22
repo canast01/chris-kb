@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="SNMP polling is the process of an NMS periodically querying devices to collect metrics.">
+        <meta name="description" content="SNMP polling: read values with snmpget and snmpwalk, useful OIDs for ports, CPU and memory, 64-bit counters, and sensible intervals.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SNMP Polling", "url": "https://chrisanastasiadis.com/networking/protocols/snmp/polling/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SNMP polling is the process of an NMS periodically querying devices to collect metrics.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SNMP Polling", "url": "https://chrisanastasiadis.com/networking/protocols/snmp/polling/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SNMP polling: read values with snmpget and snmpwalk, useful OIDs for ports, CPU and memory, 64-bit counters, and sensible intervals.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SNMP Polling - Chris KB" />
-<meta property="og:description" content="SNMP polling is the process of an NMS periodically querying devices to collect metrics." />
+<meta property="og:description" content="SNMP polling: read values with snmpget and snmpwalk, useful OIDs for ports, CPU and memory, 64-bit counters, and sensible intervals." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/snmp/polling/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/protocols/snmp/polling/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SNMP Polling - Chris KB" />
-<meta property="twitter:description" content="SNMP polling is the process of an NMS periodically querying devices to collect metrics." />
+<meta property="twitter:description" content="SNMP polling: read values with snmpget and snmpwalk, useful OIDs for ports, CPU and memory, 64-bit counters, and sensible intervals." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/snmp/polling/index.png" />
 </head>
   
@@ -7965,224 +7965,172 @@
 
 <h1 id="snmp-polling">SNMP Polling<a class="headerlink" href="#snmp-polling" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-SNMP polling is the process of an NMS periodically querying devices to collect metrics.
+The monitoring system asks each device at a fixed interval. Use 64-bit counters for network ports, because the old 32-bit ones overflow within seconds on fast ports.
+
+*Applies to: SNMP v2c and v3 · Net-SNMP tools*
 </div>
 
-<p>Unlike traps, polling is initiated by the manager on a schedule.</p>
-<p><img alt="SNMP Polling diagram: Poll Operations, Common CLI Polling Commands, Common OIDs for Polling, Polling Intervals, Zabbix SNMP Polling Config" src="kroki-generated-c863f3e9-4075-3eb1-813b-da84970a5843.svg" /></p>
-<h2 id="poll-operations">Poll Operations<a class="headerlink" href="#poll-operations" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Operation</th>
-<th>Version</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>GET</code></td>
-<td>v1, v2c, v3</td>
-<td>Retrieve a single OID value</td>
-</tr>
-<tr>
-<td><code>GETNEXT</code></td>
-<td>v1, v2c, v3</td>
-<td>Retrieve next OID in MIB tree</td>
-</tr>
-<tr>
-<td><code>GETBULK</code></td>
-<td>v2c, v3</td>
-<td>Retrieve multiple OIDs in one request (efficient for tables)</td>
-</tr>
-<tr>
-<td><code>SET</code></td>
-<td>v1, v2c, v3</td>
-<td>Write a value to a device (requires RW community)</td>
-</tr>
-</tbody>
-</table>
-<h2 id="common-cli-polling-commands">Common CLI Polling Commands<a class="headerlink" href="#common-cli-polling-commands" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Single OID — system description</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>snmpget<span class="w"> </span>-v2c<span class="w"> </span>-c<span class="w"> </span>&lt;community&gt;<span class="w"> </span>&lt;device-ip&gt;<span class="w"> </span>sysDescr.0
+<p><img alt="SNMP Polling diagram: Monitoring system, Switch, 10:00 Bytes on port 1?, 10:01 Bytes on port 1?, 750 MB in 60 s = 100 Mbit/s" src="kroki-generated-3a72dc4d-2669-32a7-9903-be8714f77fe6.svg" /></p>
+<h2 id="commands">Commands<a class="headerlink" href="#commands" title="Permanent link">&para;</a></h2>
+<p>The examples use the settings from <a href="../snmpv3/#test"><code>~/.snmp/snmp.conf</code></a>. For version 2c, add <code>-v2c -c "$COMMUNITY"</code>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># One value</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>snmpget<span class="w"> </span><span class="m">10</span>.0.0.1<span class="w"> </span><span class="m">1</span>.3.6.1.2.1.1.3.0
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Walk a MIB subtree</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>snmpwalk<span class="w"> </span>-v2c<span class="w"> </span>-c<span class="w"> </span>&lt;community&gt;<span class="w"> </span>&lt;device-ip&gt;<span class="w"> </span>system
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>snmpwalk<span class="w"> </span>-v2c<span class="w"> </span>-c<span class="w"> </span>&lt;community&gt;<span class="w"> </span>&lt;device-ip&gt;<span class="w"> </span>interfaces
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>snmpwalk<span class="w"> </span>-v2c<span class="w"> </span>-c<span class="w"> </span>&lt;community&gt;<span class="w"> </span>&lt;device-ip&gt;<span class="w"> </span>ifTable
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Bulk walk (faster for large MIBs)</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>snmpbulkwalk<span class="w"> </span>-v2c<span class="w"> </span>-c<span class="w"> </span>&lt;community&gt;<span class="w"> </span>-Cn0<span class="w"> </span>-Cr25<span class="w"> </span>&lt;device-ip&gt;<span class="w"> </span>ifTable
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># Translate OID to human-readable name</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>snmptranslate<span class="w"> </span>-On<span class="w"> </span>.1.3.6.1.2.1.1.1.0<span class="w">        </span><span class="c1"># numeric → name</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>snmptranslate<span class="w"> </span>.1.3.6.1.2.1.1.1.0<span class="w">            </span><span class="c1"># OID info</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>snmptranslate<span class="w"> </span>-Td<span class="w"> </span>sysDescr<span class="w">                  </span><span class="c1"># detailed MIB info</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Everything below a number</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>snmpwalk<span class="w"> </span><span class="m">10</span>.0.0.1<span class="w"> </span><span class="m">1</span>.3.6.1.2.1.1
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Large tables, faster</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>snmpbulkwalk<span class="w"> </span><span class="m">10</span>.0.0.1<span class="w"> </span><span class="m">1</span>.3.6.1.2.1.31.1.1
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Name from number, number from name (needs the MIB files)</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>snmptranslate<span class="w"> </span><span class="m">1</span>.3.6.1.2.1.1.3.0
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>snmptranslate<span class="w"> </span>-On<span class="w"> </span>SNMPv2-MIB::sysUpTime.0
 </code></pre></div>
-<h2 id="common-oids-for-polling">Common OIDs for Polling<a class="headerlink" href="#common-oids-for-polling" title="Permanent link">&para;</a></h2>
+<div class="admonition warning">
+<p class="admonition-title">Don't walk the whole device</p>
+<p><code>snmpwalk</code> without a number reads thousands of values. On a small switch or a busy router, that can use the CPU for minutes. Always give the part that you need.</p>
+</div>
+<h2 id="useful-values">Useful values<a class="headerlink" href="#useful-values" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>OID</th>
 <th>Name</th>
-<th>Metric</th>
+<th>Value</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>1.3.6.1.2.1.1.1.0</code></td>
 <td>sysDescr</td>
-<td>Device description</td>
+<td>Model and version</td>
 </tr>
 <tr>
 <td><code>1.3.6.1.2.1.1.3.0</code></td>
 <td>sysUpTime</td>
-<td>Uptime (hundredths of a second)</td>
+<td>Time since the SNMP service started, in 1/100 seconds</td>
 </tr>
 <tr>
 <td><code>1.3.6.1.2.1.1.5.0</code></td>
 <td>sysName</td>
-<td>Device hostname</td>
+<td>Name</td>
 </tr>
 <tr>
-<td><code>1.3.6.1.2.1.2.1.0</code></td>
-<td>ifNumber</td>
-<td>Number of interfaces</td>
-</tr>
-<tr>
-<td><code>1.3.6.1.2.1.2.2.1.10</code></td>
-<td>ifInOctets</td>
-<td>Interface inbound bytes (counter)</td>
-</tr>
-<tr>
-<td><code>1.3.6.1.2.1.2.2.1.16</code></td>
-<td>ifOutOctets</td>
-<td>Interface outbound bytes (counter)</td>
+<td><code>1.3.6.1.2.1.2.2.1.7</code></td>
+<td>ifAdminStatus</td>
+<td>Port is turned on: 1 yes, 2 no</td>
 </tr>
 <tr>
 <td><code>1.3.6.1.2.1.2.2.1.8</code></td>
 <td>ifOperStatus</td>
-<td>Interface operational status (1=up, 2=down)</td>
+<td>Port has a link: 1 yes, 2 no</td>
 </tr>
 <tr>
-<td><code>1.3.6.1.4.1.9.9.109.1.1.1.1.3</code></td>
-<td>Cisco CPU utilisation</td>
-<td>CPU % (Cisco)</td>
+<td><code>1.3.6.1.2.1.2.2.1.14</code></td>
+<td>ifInErrors</td>
+<td>Damaged packets received</td>
 </tr>
 <tr>
-<td><code>1.3.6.1.4.1.2021.10.1.3.1</code></td>
-<td>UCD-SNMP 1-min load</td>
-<td>CPU load (Linux)</td>
+<td><code>1.3.6.1.2.1.31.1.1.1.1</code></td>
+<td>ifName</td>
+<td>Port name</td>
 </tr>
 <tr>
-<td><code>1.3.6.1.4.1.2021.4.6.0</code></td>
-<td>memAvailReal</td>
-<td>Available memory (Linux)</td>
+<td><code>1.3.6.1.2.1.31.1.1.1.6</code></td>
+<td>ifHCInOctets</td>
+<td>Bytes received, 64 bits</td>
+</tr>
+<tr>
+<td><code>1.3.6.1.2.1.31.1.1.1.10</code></td>
+<td>ifHCOutOctets</td>
+<td>Bytes sent, 64 bits</td>
+</tr>
+<tr>
+<td><code>1.3.6.1.2.1.31.1.1.1.15</code></td>
+<td>ifHighSpeed</td>
+<td>Speed in Mbit/s</td>
+</tr>
+<tr>
+<td><code>1.3.6.1.2.1.25.3.3.1.2</code></td>
+<td>hrProcessorLoad</td>
+<td>CPU load per core in percent (servers)</td>
+</tr>
+<tr>
+<td><code>1.3.6.1.4.1.9.9.109.1.1.1.1.7</code></td>
+<td>cpmCPUTotal1minRev</td>
+<td>CPU load over 1 minute (Cisco)</td>
 </tr>
 </tbody>
 </table>
-<h2 id="polling-intervals">Polling Intervals<a class="headerlink" href="#polling-intervals" title="Permanent link">&para;</a></h2>
+<p>An alarm for a port should need both: turned <strong>on</strong> (<code>ifAdminStatus</code> 1) and <strong>no</strong> link (<code>ifOperStatus</code> 2). Otherwise, every unused port gives an alarm.</p>
+<h2 id="why-64-bits">Why 64 bits?<a class="headerlink" href="#why-64-bits" title="Permanent link">&para;</a></h2>
+<p>A 32-bit counter starts again at 0 after about 4.3 billion bytes.</p>
 <table>
 <thead>
 <tr>
-<th>Data type</th>
-<th>Recommended interval</th>
-<th>Why</th>
+<th>Port at full load</th>
+<th>32 bits overflow after</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Interface counters</td>
-<td>60–300s</td>
-<td>Counters roll fast on 10/100G links</td>
+<td>100 Mbit/s</td>
+<td>5.7 minutes</td>
 </tr>
 <tr>
-<td>CPU/memory</td>
-<td>60–120s</td>
-<td>Trend useful; sub-minute polling creates load</td>
+<td>1 Gbit/s</td>
+<td>34 seconds</td>
 </tr>
 <tr>
-<td>Interface status (up/down)</td>
-<td>30–60s</td>
-<td>Quick detection of link events</td>
-</tr>
-<tr>
-<td>Environmental (temp, PSU)</td>
-<td>300s</td>
-<td>Changes slowly</td>
-</tr>
-<tr>
-<td>Uptime</td>
-<td>300–600s</td>
-<td>Only for reboot detection</td>
+<td>10 Gbit/s</td>
+<td>3.4 seconds</td>
 </tr>
 </tbody>
 </table>
-<h2 id="zabbix-snmp-polling-config">Zabbix SNMP Polling Config<a class="headerlink" href="#zabbix-snmp-polling-config" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Zabbix item config (SNMP interface)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SNMP agent</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nt">Key</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ifOperStatus[{#SNMPINDEX}]</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nt">SNMP OID</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">.1.3.6.1.2.1.2.2.1.8.{#SNMPINDEX}</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nt">Update interval</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">60s</span>
-</code></pre></div>
-<h2 id="prometheus-snmp-exporter">Prometheus + SNMP Exporter<a class="headerlink" href="#prometheus-snmp-exporter" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># snmp_exporter/snmp.yml — generator config snippet</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nt">modules</span><span class="p">:</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="nt">cisco_ios</span><span class="p">:</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span><span class="nt">walk</span><span class="p">:</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1.3.6.1.2.1.2.2</span><span class="w">          </span><span class="c1"># interfaces</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1.3.6.1.2.1.31.1.1</span><span class="w">       </span><span class="c1"># ifXTable</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">    </span><span class="nt">metrics</span><span class="p">:</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ifOperStatus</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">        </span><span class="nt">oid</span><span class="p">:</span><span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">1.3.6.1.2.1.2.2.1.8</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">        </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gauge</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="c1"># prometheus.yml scrape config</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="nt">scrape_configs</span><span class="p">:</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">job_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">snmp</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">    </span><span class="nt">static_configs</span><span class="p">:</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">targets</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">&lt;device-ip&gt;</span><span class="p p-Indicator">]</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">    </span><span class="nt">metrics_path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/snmp</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="w">    </span><span class="nt">params</span><span class="p">:</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="w">      </span><span class="nt">module</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">cisco_ios</span><span class="p p-Indicator">]</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="w">    </span><span class="nt">relabel_configs</span><span class="p">:</span>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">source_labels</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">__address__</span><span class="p p-Indicator">]</span>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="w">        </span><span class="nt">target_label</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">__param_target</span>
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">target_label</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">__address__</span>
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a><span class="w">        </span><span class="nt">replacement</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;snmp-exporter-host&gt;:9116</span>
-</code></pre></div>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
+<p>If it overflows more than once between two questions, the result is wrong and nobody notices. So don't use <code>ifInOctets</code> and <code>ifOutOctets</code>.</p>
+<h2 id="how-often">How often?<a class="headerlink" href="#how-often" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Symptom</th>
-<th>Cause</th>
-<th>Check</th>
+<th>Values</th>
+<th>Interval</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Timeout: No Response</code></td>
-<td>Community wrong or UDP 161 blocked</td>
-<td><code>snmpget</code> manually; <code>tcpdump</code> on device</td>
+<td>Port state and counters</td>
+<td>1 minute, or 5 minutes for many devices</td>
 </tr>
 <tr>
-<td>Counter resets</td>
-<td>Interface or device reboot</td>
-<td>Normal — NMS should handle counter wraps</td>
+<td>CPU and memory</td>
+<td>1 minute</td>
 </tr>
 <tr>
-<td>Slow poll / timeouts</td>
-<td>Device CPU overloaded by SNMP</td>
-<td>Increase poll interval; use GETBULK</td>
+<td>Temperature, power supplies, fans</td>
+<td>5 minutes</td>
 </tr>
 <tr>
-<td>OID not found</td>
-<td>MIB not supported by device</td>
-<td>Check with <code>snmpwalk</code>; use vendor MIB file</td>
+<td>Model, serial number, port names</td>
+<td>Once a day</td>
 </tr>
 </tbody>
 </table>
+<p>If answers are missing, first ask for less: only the ports and values that you use. Then make the interval longer.</p>
+<h2 id="port-numbers-can-change">Port numbers can change<a class="headerlink" href="#port-numbers-can-change" title="Permanent link">&para;</a></h2>
+<p>The last part of the number is the index of the port (<code>ifIndex</code>). After a restart or a new module, the same port can have another index on some devices. Let your monitoring use the port <strong>name</strong> (<code>ifName</code>), or keep the index fixed:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>! Cisco IOS XE
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>snmp-server ifindex persist
+</code></pre></div>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc2863">RFC 2863: The Interfaces Group MIB</a></li>
+<li><a href="http://www.net-snmp.org/docs/man/snmpwalk.html">Net-SNMP: snmpwalk</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../snmpv3/">SNMPv3</a></li>
+<li><a href="../monitoring/">Monitoring</a></li>
+</ul>
 
 
 
@@ -8205,7 +8153,7 @@ SNMP polling is the process of an NMS periodically querying devices to collect m
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 16:17:07 UTC"><span class="timeago" datetime="2026-12-22T16:17:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 16:17:07 UTC">2026-12-22</span>
   </span>
 
     

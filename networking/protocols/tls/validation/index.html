@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Use these commands to verify TLS configuration on servers, check certificate validity, diagnose handshake failures, and confirm correct chain presentation.">
+        <meta name="description" content="Check TLS after a change: name, date, chain, versions and key with OpenSSL, compare key and certificate, revocation, and a short checklist.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "TLS Validation", "url": "https://chrisanastasiadis.com/networking/protocols/tls/validation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Use these commands to verify TLS configuration on servers, check certificate validity, diagnose handshake failures, and confirm correct chain presentation.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "TLS Validation", "url": "https://chrisanastasiadis.com/networking/protocols/tls/validation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Check TLS after a change: name, date, chain, versions and key with OpenSSL, compare key and certificate, revocation, and a short checklist.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="TLS Validation - Chris KB" />
-<meta property="og:description" content="Use these commands to verify TLS configuration on servers, check certificate validity, diagnose handshake failures, and confirm correct chain presentation." />
+<meta property="og:description" content="Check TLS after a change: name, date, chain, versions and key with OpenSSL, compare key and certificate, revocation, and a short checklist." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/tls/validation/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/protocols/tls/validation/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="TLS Validation - Chris KB" />
-<meta property="twitter:description" content="Use these commands to verify TLS configuration on servers, check certificate validity, diagnose handshake failures, and confirm correct chain presentation." />
+<meta property="twitter:description" content="Check TLS after a change: name, date, chain, versions and key with OpenSSL, compare key and certificate, revocation, and a short checklist." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/tls/validation/index.png" />
 </head>
   
@@ -7989,7 +7989,7 @@
     
     <a href="../troubleshooting/known-issues/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">TLS / SSL — Known Issues and Error Codes</span>
+      <span class="kb-topnav__title">TLS / SSL — Known Issues</span>
     </a>
     
 
@@ -8027,216 +8027,88 @@
 
 <h1 id="tls-validation">TLS Validation<a class="headerlink" href="#tls-validation" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Use these commands to verify TLS configuration on servers, check certificate validity, diagnose handshake failures, and confirm correct chain presentation.
+Check from a client, not on the server itself, and check the name too. OpenSSL doesn't compare the name unless you ask it to.
+
+*Applies to: OpenSSL 3 · curl · any TLS server*
 </div>
 
-<p><img alt="TLS Validation diagram: Quick Validation — Live Endpoint, Certificate Validity Checks, Chain Validation, Protocol and Cipher Checks, curl Validation" src="kroki-generated-e7b6f1f0-4ec3-389f-800c-cba5f71eb922.svg" /></p>
-<h2 id="quick-validation-live-endpoint">Quick Validation — Live Endpoint<a class="headerlink" href="#quick-validation-live-endpoint" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Full TLS handshake details</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;hostname&gt;:443<span class="w"> </span>-servername<span class="w"> </span>&lt;hostname&gt;
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Key fields to check in output:</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Verify return code: 0 (ok)     ← chain verified</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># Protocol: TLSv1.3              ← protocol version</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Cipher: TLS_AES_256_GCM_SHA384 ← cipher negotiated</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># depth=2 CN=Root CA             ← chain depth (0=server, 1=intermediate, 2=root)</span>
+<p><img alt="TLS Validation diagram: Name in the SAN?, Date valid?, Chain complete?, Only TLS 1.2 and 1.3?, Done" src="kroki-generated-6c261b27-9998-36e3-874b-46aa562215d5.svg" /></p>
+<h2 id="the-quick-check">The quick check<a class="headerlink" href="#the-quick-check" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">H</span><span class="o">=</span>www.example.com
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span><span class="s2">"</span><span class="nv">$H</span><span class="s2">:443"</span><span class="w"> </span>-servername<span class="w"> </span><span class="s2">"</span><span class="nv">$H</span><span class="s2">"</span><span class="w"> </span>-verify_hostname<span class="w"> </span><span class="s2">"</span><span class="nv">$H</span><span class="s2">"</span><span class="w"> </span>-verify_return_error<span class="w"> </span>-brief<span class="w"> </span>&lt;/dev/null
 </code></pre></div>
-<h2 id="certificate-validity-checks">Certificate Validity Checks<a class="headerlink" href="#certificate-validity-checks" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Expiry date</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;hostname&gt;:443<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-dates
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># Subject and SANs (verify hostname coverage)</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;hostname&gt;:443<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-subject<span class="w"> </span>-ext<span class="w"> </span>subjectAltName
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># Issuer (confirm correct CA)</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;hostname&gt;:443<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-issuer
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="c1"># Full certificate text</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;hostname&gt;:443<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-text
+<p><code>Verification: OK</code> means that the date, the chain and the name are right. With <code>-verify_return_error</code>, the connection stops at the first mistake.</p>
+<p>For an internal CA, add <code>-CAfile internal-root.crt</code>.</p>
+<p><code>curl</code> checks the name by itself:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>curl<span class="w"> </span>-sS<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s1">'%{http_code} verify=%{ssl_verify_result}\n'</span><span class="w"> </span><span class="s2">"https://</span><span class="nv">$H</span><span class="s2">/"</span>
 </code></pre></div>
-<h2 id="chain-validation">Chain Validation<a class="headerlink" href="#chain-validation" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Show the full chain presented</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;hostname&gt;:443<span class="w"> </span>-showcerts<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-text<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Subject:|Issuer:"</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># Verify chain against a specific CA bundle</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;hostname&gt;:443<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span>-CAfile<span class="w"> </span>/etc/ssl/certs/ca-certificates.crt<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span>-verify_return_error
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># Expected: Verify return code: 0 (ok)</span>
+<p>To test a new server before DNS points to it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>curl<span class="w"> </span>-sS<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s1">'%{http_code}\n'</span><span class="w"> </span>--resolve<span class="w"> </span><span class="s2">"</span><span class="nv">$H</span><span class="s2">:443:10.0.0.50"</span><span class="w"> </span><span class="s2">"https://</span><span class="nv">$H</span><span class="s2">/"</span>
 </code></pre></div>
-<h2 id="protocol-and-cipher-checks">Protocol and Cipher Checks<a class="headerlink" href="#protocol-and-cipher-checks" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Force specific TLS version (test what the server accepts)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;hostname&gt;:443<span class="w"> </span>-tls1_2
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;hostname&gt;:443<span class="w"> </span>-tls1_3
+<h2 id="all-details">All details<a class="headerlink" href="#all-details" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Names, issuer and dates</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span><span class="s2">"</span><span class="nv">$H</span><span class="s2">:443"</span><span class="w"> </span>-servername<span class="w"> </span><span class="s2">"</span><span class="nv">$H</span><span class="s2">"</span><span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-subject<span class="w"> </span>-issuer<span class="w"> </span>-dates<span class="w"> </span>-ext<span class="w"> </span>subjectAltName
 <a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># Confirm TLS 1.0/1.1 is rejected (should fail)</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;hostname&gt;:443<span class="w"> </span>-tls1_1
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Expected: alert handshake failure</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c1"># Enumerate all ciphers (nmap)</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>nmap<span class="w"> </span>--script<span class="w"> </span>ssl-enum-ciphers<span class="w"> </span>-p<span class="w"> </span><span class="m">443</span><span class="w"> </span>&lt;hostname&gt;
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># The whole chain</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span><span class="s2">"</span><span class="nv">$H</span><span class="s2">:443"</span><span class="w"> </span>-servername<span class="w"> </span><span class="s2">"</span><span class="nv">$H</span><span class="s2">"</span><span class="w"> </span>-showcerts<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'^ *[0-9]+ s:|^ +i:'</span>
 </code></pre></div>
-<h2 id="curl-validation">curl Validation<a class="headerlink" href="#curl-validation" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Standard HTTPS request (uses system CA trust)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>curl<span class="w"> </span>-sv<span class="w"> </span>https://&lt;hostname&gt;/
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Specify CA bundle (useful for internal CA)</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>curl<span class="w"> </span>--cacert<span class="w"> </span>/path/to/internal-ca.pem<span class="w"> </span>https://&lt;hostname&gt;/
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Show only TLS details</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>curl<span class="w"> </span>-sv<span class="w"> </span>https://&lt;hostname&gt;/<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"SSL|TLS|certificate|expire|issuer"</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># Ignore certificate errors (testing only — never production)</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>curl<span class="w"> </span>-k<span class="w"> </span>https://&lt;hostname&gt;/
+<p>If you send the output to <code>openssl x509</code>, you only see the <strong>first</strong> certificate. Use the second command for the chain.</p>
+<p>Other protocols start without encryption and switch over: <code>-starttls smtp</code>, <code>-starttls ldap</code>, <code>-starttls imap</code> or <code>-starttls postgres</code>.</p>
+<h2 id="do-the-key-and-certificate-belong-together">Do the key and certificate belong together?<a class="headerlink" href="#do-the-key-and-certificate-belong-together" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nv">A</span><span class="o">=</span><span class="k">$(</span>openssl<span class="w"> </span>x509<span class="w"> </span>-in<span class="w"> </span>www.crt<span class="w"> </span>-noout<span class="w"> </span>-pubkey<span class="k">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nv">B</span><span class="o">=</span><span class="k">$(</span>openssl<span class="w"> </span>pkey<span class="w"> </span>-in<span class="w"> </span>www.key<span class="w"> </span>-pubout<span class="k">)</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">[</span><span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="nv">$A</span><span class="s2">"</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">[</span><span class="w"> </span><span class="s2">"</span><span class="nv">$A</span><span class="s2">"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"</span><span class="nv">$B</span><span class="s2">"</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"MATCH"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"NO MATCH, or a file can't be read"</span>
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p>This works for RSA and ECDSA. Older instructions with <code>-modulus</code> and <code>md5sum</code> only work for RSA.</p>
+<h2 id="versions-and-ciphers">Versions and ciphers<a class="headerlink" href="#versions-and-ciphers" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>nmap<span class="w"> </span>--script<span class="w"> </span>ssl-enum-ciphers<span class="w"> </span>-p<span class="w"> </span><span class="m">443</span><span class="w"> </span><span class="s2">"</span><span class="nv">$H</span><span class="s2">"</span>
+</code></pre></div>
+<p>For a complete report, use <a href="https://testssl.sh/">testssl.sh</a>, or <a href="https://www.ssllabs.com/ssltest/">SSL Labs</a> for public servers. There, select "Do not show the results on the boards". Only scan servers that belong to you.</p>
+<h2 id="has-it-been-revoked">Has it been revoked?<a class="headerlink" href="#has-it-been-revoked" title="Permanent link">&para;</a></h2>
+<p>A CA can declare a certificate invalid before its date. There are two ways to find out:</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Way</th>
+<th>State</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>curl: (51) Unable to communicate securely with peer: requested domain name does not match the server's certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check, even for testing.</strong> You may have reached the wrong server. Check the address, DNS and certificate with the server's owner and the security team. If the name or certificate is wrong, have its owner fix it.</td>
+<td>CRL: a list to download</td>
+<td>The usual way now</td>
+</tr>
+<tr>
+<td>OCSP: a question to the CA</td>
+<td>Optional for public CAs. Let's Encrypt turned it off in August 2025</td>
 </tr>
 </tbody>
 </table>
-</div>
-<h2 id="validating-a-certificate-file">Validating a Certificate File<a class="headerlink" href="#validating-a-certificate-file" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Check cert file is valid PEM</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>openssl<span class="w"> </span>x509<span class="w"> </span>-in<span class="w"> </span>cert.pem<span class="w"> </span>-noout<span class="w"> </span>-text
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Check private key matches certificate</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="nv">A</span><span class="o">=</span><span class="k">$(</span>openssl<span class="w"> </span>x509<span class="w"> </span>-in<span class="w"> </span>cert.pem<span class="w"> </span>-noout<span class="w"> </span>-pubkey<span class="k">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nv">B</span><span class="o">=</span><span class="k">$(</span>openssl<span class="w"> </span>pkey<span class="w"> </span>-in<span class="w"> </span>key.pem<span class="w"> </span>-pubout<span class="k">)</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">  </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">[</span><span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="nv">$A</span><span class="s2">"</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">[</span><span class="w"> </span><span class="s2">"</span><span class="nv">$A</span><span class="s2">"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"</span><span class="nv">$B</span><span class="s2">"</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"MATCH"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">  </span><span class="o">||</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"NOT CONFIRMED: the key and certificate don't match, or a file can't be read"</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="c1"># Check CSR matches certificate</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="nv">A</span><span class="o">=</span><span class="k">$(</span>openssl<span class="w"> </span>req<span class="w"> </span>-in<span class="w"> </span>request.csr<span class="w"> </span>-noout<span class="w"> </span>-pubkey<span class="k">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nv">B</span><span class="o">=</span><span class="k">$(</span>openssl<span class="w"> </span>x509<span class="w"> </span>-in<span class="w"> </span>cert.pem<span class="w"> </span>-noout<span class="w"> </span>-pubkey<span class="k">)</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="w">  </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">[</span><span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="nv">$A</span><span class="s2">"</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">[</span><span class="w"> </span><span class="s2">"</span><span class="nv">$A</span><span class="s2">"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"</span><span class="nv">$B</span><span class="s2">"</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"MATCH"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="w">  </span><span class="o">||</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"NOT CONFIRMED: the CSR and certificate don't match, or a file can't be read"</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="c1"># Verify cert against CA</span>
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>openssl<span class="w"> </span>verify<span class="w"> </span>-CAfile<span class="w"> </span>ca.crt<span class="w"> </span>-untrusted<span class="w"> </span>intermediate.crt<span class="w"> </span>cert.pem
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>openssl<span class="w"> </span>x509<span class="w"> </span>-in<span class="w"> </span>www.crt<span class="w"> </span>-noout<span class="w"> </span>-ext<span class="w"> </span>crlDistributionPoints
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>openssl<span class="w"> </span>x509<span class="w"> </span>-in<span class="w"> </span>www.crt<span class="w"> </span>-noout<span class="w"> </span>-ocsp_uri<span class="w">         </span><span class="c1"># empty: no OCSP</span>
 </code></pre></div>
-<h2 id="ocsp-revocation-check">OCSP / Revocation Check<a class="headerlink" href="#ocsp-revocation-check" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Get OCSP URL from certificate</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>openssl<span class="w"> </span>x509<span class="w"> </span>-in<span class="w"> </span>cert.pem<span class="w"> </span>-noout<span class="w"> </span>-ocsp_uri
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Query OCSP responder</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>openssl<span class="w"> </span>ocsp<span class="w"> </span>-issuer<span class="w"> </span>intermediate.crt<span class="w"> </span>-cert<span class="w"> </span>cert.pem<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">  </span>-url<span class="w"> </span>&lt;ocsp-url&gt;<span class="w"> </span>-resp_text
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="c1"># Expected: "cert.pem: good"</span>
-</code></pre></div>
-<h2 id="comprehensive-scan-testsslsh">Comprehensive Scan — testssl.sh<a class="headerlink" href="#comprehensive-scan-testsslsh" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Install</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/drwetter/testssl.sh
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="nb">cd</span><span class="w"> </span>testssl.sh
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="c1"># Full scan</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>./testssl.sh<span class="w"> </span>&lt;hostname&gt;:443
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="c1"># Key output sections:</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="c1"># - Protocol support (TLS versions)</span>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="c1"># - Cipher categories (forward secrecy, AEAD, weak ciphers)</span>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="c1"># - Certificate (expiry, chain, SAN)</span>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="c1"># - Vulnerabilities (POODLE, BEAST, ROBOT, SWEET32, etc.)</span>
-</code></pre></div>
-<h2 id="validation-checklist">Validation Checklist<a class="headerlink" href="#validation-checklist" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Check</th>
-<th>Command</th>
-<th>Pass</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Verify return code 0</td>
-<td><code>openssl s_client</code></td>
-<td><code>Verify return code: 0 (ok)</code></td>
-</tr>
-<tr>
-<td>Protocol TLS 1.2+</td>
-<td><code>openssl s_client</code></td>
-<td><code>Protocol: TLSv1.2</code> or <code>TLSv1.3</code></td>
-</tr>
-<tr>
-<td>Hostname in SAN</td>
-<td><code>openssl x509 -ext subjectAltName</code></td>
-<td>Hostname listed</td>
-</tr>
-<tr>
-<td>Cert not expired</td>
-<td><code>openssl x509 -dates</code></td>
-<td><code>notAfter</code> in the future</td>
-</tr>
-<tr>
-<td>Chain complete</td>
-<td>depth 0, 1, 2 in s_client</td>
-<td><code>depth=2</code> shows root</td>
-</tr>
-<tr>
-<td>Key matches cert</td>
-<td><code>md5sum</code> comparison</td>
-<td>Both hashes identical</td>
-</tr>
-<tr>
-<td>TLS 1.0/1.1 rejected</td>
-<td><code>openssl s_client -tls1_1</code></td>
-<td>Connection fails</td>
-</tr>
-</tbody>
-</table>
-<h2 id="common-errors">Common Errors<a class="headerlink" href="#common-errors" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Meaning</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>certificate has expired</code></td>
-<td>Past <code>notAfter</code></td>
-<td>Renew and deploy certificate</td>
-</tr>
-<tr>
-<td><code>certificate verify failed</code></td>
-<td>Chain untrusted</td>
-<td>Install CA cert; check chain bundle</td>
-</tr>
-<tr>
-<td><code>hostname mismatch</code></td>
-<td>CN/SAN doesn't match</td>
-<td>Reissue cert with correct SAN</td>
-</tr>
-<tr>
-<td><code>handshake failure</code></td>
-<td>No common cipher/protocol</td>
-<td>Adjust cipher list or TLS version config</td>
-</tr>
-<tr>
-<td><code>key values mismatch</code></td>
-<td>Key and cert don't match</td>
-<td>Use the key that was generated with this cert's CSR</td>
-</tr>
-</tbody>
-</table>
+<p>If the certificate has no OCSP address, remove <code>ssl_stapling</code> from nginx. It has no effect there and only writes warnings.</p>
+<h2 id="checklist-after-a-change">Checklist after a change<a class="headerlink" href="#checklist-after-a-change" title="Permanent link">&para;</a></h2>
+<ul>
+<li>[ ] The quick check says <code>Verification: OK</code></li>
+<li>[ ] All names that users enter are in the SAN</li>
+<li>[ ] The new date is visible from <strong>outside</strong></li>
+<li>[ ] The intermediate is sent</li>
+<li>[ ] Every server behind the load balancer has been checked, each with <code>--resolve</code></li>
+<li>[ ] Not only browsers: also one program without its own list, such as <code>curl</code></li>
+<li>[ ] TLS 1.0 and 1.1 are refused</li>
+<li>[ ] The alarm for the date knows this server</li>
+</ul>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://docs.openssl.org/3.0/man1/openssl-s_client/">openssl-s_client</a></li>
+<li><a href="https://letsencrypt.org/2025/08/06/ocsp-service-has-reached-end-of-life/">Let's Encrypt: End of OCSP</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../chains/">Chains</a></li>
+<li><a href="../troubleshooting/">TLS Troubleshooting</a></li>
+</ul>
 
 
 
@@ -8259,7 +8131,7 @@ Use these commands to verify TLS configuration on servers, check certificate val
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 16:17:07 UTC"><span class="timeago" datetime="2026-12-22T16:17:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 16:17:07 UTC">2026-12-22</span>
   </span>
 
     
@@ -8296,7 +8168,7 @@ Use these commands to verify TLS configuration on servers, check certificate val
     
     <a href="../troubleshooting/known-issues/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">TLS / SSL — Known Issues and Error Codes</span>
+      <span class="kb-topnav__title">TLS / SSL — Known Issues</span>
     </a>
     
 
@@ -8316,7 +8188,7 @@ Use these commands to verify TLS configuration on servers, check certificate val
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../troubleshooting/known-issues/" class="kb-mobile-nav__btn" title="Previous: TLS / SSL — Known Issues and Error Codes">
+    <a href="../troubleshooting/known-issues/" class="kb-mobile-nav__btn" title="Previous: TLS / SSL — Known Issues">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8354,7 +8226,7 @@ Use these commands to verify TLS configuration on servers, check certificate val
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../troubleshooting/known-issues/" class="md-footer__link md-footer__link--prev" aria-label="Previous: TLS / SSL — Known Issues and Error Codes">
+          <a href="../troubleshooting/known-issues/" class="md-footer__link md-footer__link--prev" aria-label="Previous: TLS / SSL — Known Issues">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8364,7 +8236,7 @@ Use these commands to verify TLS configuration on servers, check certificate val
                 Previous
               </span>
               <div class="md-ellipsis">
-                TLS / SSL — Known Issues and Error Codes
+                TLS / SSL — Known Issues
               </div>
             </div>
           </a>

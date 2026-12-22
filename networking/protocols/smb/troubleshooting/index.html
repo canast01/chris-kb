@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="SMB Troubleshooting reference covering Overview, Access Denied Diagnostics, SMB1 Disabled Issues, Kerberos vs NTLM Authentication, Signing Mismatch and 1...">
+        <meta name="description" content="Find SMB problems step by step: name, port, sign-in, signing, share and NTFS rights, and slow copies, with the logs that help.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SMB Troubleshooting", "url": "https://chrisanastasiadis.com/networking/protocols/smb/troubleshooting/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SMB Troubleshooting reference covering Overview, Access Denied Diagnostics, SMB1 Disabled Issues, Kerberos vs NTLM Authentication, Signing Mismatch and 1...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SMB Troubleshooting", "url": "https://chrisanastasiadis.com/networking/protocols/smb/troubleshooting/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Find SMB problems step by step: name, port, sign-in, signing, share and NTFS rights, and slow copies, with the logs that help.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SMB Troubleshooting - Chris KB" />
-<meta property="og:description" content="SMB Troubleshooting reference covering Overview, Access Denied Diagnostics, SMB1 Disabled Issues, Kerberos vs NTLM Authentication, Signing Mismatch and 1..." />
+<meta property="og:description" content="Find SMB problems step by step: name, port, sign-in, signing, share and NTFS rights, and slow copies, with the logs that help." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/smb/troubleshooting/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/protocols/smb/troubleshooting/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SMB Troubleshooting - Chris KB" />
-<meta property="twitter:description" content="SMB Troubleshooting reference covering Overview, Access Denied Diagnostics, SMB1 Disabled Issues, Kerberos vs NTLM Authentication, Signing Mismatch and 1..." />
+<meta property="twitter:description" content="Find SMB problems step by step: name, port, sign-in, signing, share and NTFS rights, and slow copies, with the logs that help." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/smb/troubleshooting/index.png" />
 </head>
   
@@ -3429,7 +3429,7 @@
   <span class="md-ellipsis">
     
   
-    SMB / CIFS — Known Issues and Error Codes
+    SMB — Known Issues
   
 
     
@@ -7973,7 +7973,7 @@
 
     
     <a href="known-issues/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">SMB / CIFS — Known Issues and Error Codes</span>
+      <span class="kb-topnav__title">SMB — Known Issues</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8007,145 +8007,179 @@
 
 <h1 id="smb-troubleshooting">SMB Troubleshooting<a class="headerlink" href="#smb-troubleshooting" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-SMB Troubleshooting reference covering Overview, Access Denied Diagnostics, SMB1 Disabled Issues, Kerberos vs NTLM Authentication, Signing Mismatch and 1 more sections.
+The error text tells you the step: "path not found" is the network, "wrong password" is the sign-in, and "access is denied" is the rights.
+
+*Applies to: Windows Server 2019 to 2025 · Windows 10 and 11 · Linux clients*
 </div>
 
-<p><img alt="SMB Troubleshooting diagram: Access Denied Diagnostics, SMB1 Disabled Issues, Kerberos vs NTLM Authentication, Signing Mismatch" src="kroki-generated-b6badc9b-ce0f-3771-b90a-9ef838b06244.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Network admin credentials; console or SSH to devices</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
+<li><strong>One user, one computer, or everybody?</strong> One user means rights or password. One computer means settings or network. Everybody means the server.</li>
+<li><strong>Collect:</strong> the exact error with its number, the full path, the user name, and the time.</li>
+<li><strong>Don't change rights to test something.</strong> First look at what is set.</li>
 </ul>
 <hr />
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>SMB access problems fall into a small set of categories: permission denials, authentication failures (Kerberos vs NTLM), performance issues, version mismatches, and signing conflicts. Start by narrowing which layer is failing before diving into logs.</p>
+<h2 id="find-the-step">Find the step<a class="headerlink" href="#find-the-step" title="Permanent link">&para;</a></h2>
+<p><img alt="Find the step diagram: Does the name resolve, and is port 445 open?, DNS, network or firewall, Does the sign-in work?" src="kroki-generated-2119c597-d930-39c7-98c8-27fae2612edc.svg" /></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Resolve-DnsName</span> <span class="n">fs01</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Test-NetConnection</span> <span class="n">fs01</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span> <span class="n">-Port</span> <span class="n">445</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">Get-SmbConnection</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">cmdkey</span> <span class="p">/</span><span class="n">list</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">klist</span>
+</code></pre></div>
+<h2 id="error-numbers">Error numbers<a class="headerlink" href="#error-numbers" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Symptom</th>
-<th>Likely Cause</th>
-<th>First Check</th>
+<th>Error</th>
+<th>Meaning</th>
+<th>First step</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Access denied</td>
-<td>NTFS or share permission</td>
-<td><code>icacls</code>, <code>Get-SmbShareAccess</code></td>
+<td>53, <code>0x80070035</code></td>
+<td>Path not found</td>
+<td>Name and port 445. On Windows 11 24H2 and Server 2025: <a href="#signing-and-guest-access">signing or guest access</a></td>
 </tr>
 <tr>
-<td>Slow file transfers</td>
-<td>SMB1 negotiated, offload disabled</td>
-<td><code>Get-SmbSession</code> dialect</td>
+<td>67</td>
+<td>Share name not found</td>
+<td><code>Get-SmbShare</code> on the server</td>
 </tr>
 <tr>
-<td>Cannot connect at all</td>
-<td>SMB disabled, firewall</td>
-<td><code>Test-NetConnection -Port 445</code></td>
+<td>5</td>
+<td>Access is denied</td>
+<td><a href="#access-is-denied">Rights</a></td>
 </tr>
 <tr>
-<td>Signing mismatch</td>
-<td>Require vs Enable conflict</td>
-<td><code>Get-SmbServerConfiguration</code></td>
+<td>86, 1326</td>
+<td>Wrong password</td>
+<td>Stored password: <code>cmdkey /list</code></td>
 </tr>
 <tr>
-<td>Kerberos fallback to NTLM</td>
-<td>DNS resolution, SPN missing</td>
-<td><code>klist</code>, <code>setspn</code></td>
+<td>1219</td>
+<td>Already connected as another user</td>
+<td><code>net use</code>, then disconnect that one</td>
+</tr>
+<tr>
+<td>1396</td>
+<td>Wrong target name</td>
+<td>Name points to another server, or SPN is wrong</td>
+</tr>
+<tr>
+<td>1909</td>
+<td>Account is locked</td>
+<td>Find the source first</td>
+</tr>
+<tr>
+<td>64, 59</td>
+<td>Connection was cut</td>
+<td>Network, or restart of the server</td>
 </tr>
 </tbody>
 </table>
-<h2 id="access-denied-diagnostics">Access Denied Diagnostics<a class="headerlink" href="#access-denied-diagnostics" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Verify share permissions</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-SmbShareAccess</span> <span class="n">-Name</span> <span class="s2">"Finance"</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># Verify NTFS permissions on the path</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">icacls</span> <span class="s2">"C:\Shares\Finance"</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c"># Check effective NTFS rights for a specific user</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="p">(</span><span class="nb">Get-Acl</span> <span class="s2">"C:\Shares\Finance"</span><span class="p">).</span><span class="n">Access</span> <span class="p">|</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">IdentityReference</span> <span class="o">-match</span> <span class="s2">"jsmith"</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="nb">Select-Object</span> <span class="n">FileSystemRights</span><span class="p">,</span> <span class="n">AccessControlType</span><span class="p">,</span> <span class="n">IsInherited</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c"># Check Event ID 5145 (share access check) in Security log</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="p">@{</span><span class="n">LogName</span><span class="p">=</span><span class="s1">'Security'</span><span class="p">;</span> <span class="n">Id</span><span class="p">=</span><span class="n">5145</span><span class="p">}</span> <span class="n">-MaxEvents</span> <span class="n">20</span> <span class="p">|</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="nb">Select-Object</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">Message</span>
+<h2 id="access-is-denied">Access is denied<a class="headerlink" href="#access-is-denied" title="Permanent link">&para;</a></h2>
+<p>On the server:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Get-SmbShareAccess</span> <span class="n">-Name</span> <span class="n">Finance</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">icacls</span> <span class="n">D</span><span class="p">:\</span><span class="n">Shares</span><span class="p">\</span><span class="n">Finance</span>
 </code></pre></div>
-<h2 id="smb1-disabled-issues">SMB1 Disabled Issues<a class="headerlink" href="#smb1-disabled-issues" title="Permanent link">&para;</a></h2>
-<p>SMB1 is disabled by default on Windows Server 2016+ and Windows 10 1709+. Legacy devices (NAS, printers, old workstations) may still require it.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Check SMB1 status</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-SmbServerConfiguration</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">EnableSMB1Protocol</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c"># Check if SMB1 feature is installed</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nb">Get-WindowsOptionalFeature</span> <span class="n">-Online</span> <span class="n">-FeatureName</span> <span class="n">SMB1Protocol</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c"># Enable SMB1 temporarily for legacy device (then disable after migration)</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="nb">Enable-WindowsOptionalFeature</span> <span class="n">-Online</span> <span class="n">-FeatureName</span> <span class="n">SMB1Protocol</span> <span class="n">-NoRestart</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c"># Disable SMB1</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="nb">Disable-WindowsOptionalFeature</span> <span class="n">-Online</span> <span class="n">-FeatureName</span> <span class="n">SMB1Protocol</span> <span class="n">-NoRestart</span>
+<ol>
+<li>Which groups does the user have? On the client: <code>whoami /groups</code>. A new group only appears after a new sign-in.</li>
+<li>Is one of them in <strong>both</strong> lists?</li>
+<li>Is there a Deny entry?</li>
+<li>Use <strong>Effective Access</strong> in the advanced security settings. See <a href="../ntfs/#what-can-this-user-really-do">NTFS</a>.</li>
+</ol>
+<h2 id="signing-and-guest-access">Signing and guest access<a class="headerlink" href="#signing-and-guest-access" title="Permanent link">&para;</a></h2>
+<p>Since Windows 11 24H2 and Windows Server 2025, connections to devices without signing fail. Windows doesn't allow shares without a password either.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">Get-WinEvent</span> <span class="n">-LogName</span> <span class="n">Microsoft-Windows-SMBClient</span><span class="p">/</span><span class="n">Security</span> <span class="n">-MaxEvents</span> <span class="n">20</span> <span class="p">|</span> <span class="nb">Format-List</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">Id</span><span class="p">,</span> <span class="n">Message</span>
 </code></pre></div>
-<h2 id="kerberos-vs-ntlm-authentication">Kerberos vs NTLM Authentication<a class="headerlink" href="#kerberos-vs-ntlm-authentication" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Check Kerberos tickets on the client</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>klist
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Purge Kerberos cache and force re-authentication</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>klist<span class="w"> </span>purge
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Check SPN for file server (required for Kerberos to work)</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>setspn<span class="w"> </span>-Q<span class="w"> </span>host/fileserver01
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>setspn<span class="w"> </span>-Q<span class="w"> </span>host/fileserver01.corp.example.com
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1"># Register missing SPN</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>setspn<span class="w"> </span>-A<span class="w"> </span>cifs/fileserver01<span class="w"> </span>DOMAIN<span class="se">\f</span>ileserver01$
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>setspn<span class="w"> </span>-A<span class="w"> </span>cifs/fileserver01.corp.example.com<span class="w"> </span>DOMAIN<span class="se">\f</span>ileserver01$
+<p><strong>Solution:</strong> turn on signing on the storage device, and create an account with a password there. Update its firmware if the option is missing. Only if a device can't be replaced yet, make an exception on <strong>one</strong> computer and set an end date for it.</p>
+<h2 id="kerberos-or-ntlm">Kerberos or NTLM?<a class="headerlink" href="#kerberos-or-ntlm" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">klist</span> <span class="n">get</span> <span class="n">cifs</span><span class="p">/</span><span class="n">fs01</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span>
 </code></pre></div>
-<h2 id="signing-mismatch">Signing Mismatch<a class="headerlink" href="#signing-mismatch" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Server requires signing; client does not support it — or vice versa</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c"># Check server</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nb">Get-SmbServerConfiguration</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">RequireSecuritySignature</span><span class="p">,</span> <span class="n">EnableSecuritySignature</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c"># Check client</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="nb">Get-SmbClientConfiguration</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">RequireSecuritySignature</span><span class="p">,</span> <span class="n">EnableSecuritySignature</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c"># Fix: align both sides (either both require, or server enables/does not require)</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="nb">Set-SmbServerConfiguration</span> <span class="n">-EnableSecuritySignature</span> <span class="nv">$true</span> <span class="n">-RequireSecuritySignature</span> <span class="nv">$false</span> <span class="n">-Force</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="nb">Set-SmbClientConfiguration</span> <span class="n">-EnableSecuritySignature</span> <span class="nv">$true</span> <span class="n">-RequireSecuritySignature</span> <span class="nv">$false</span> <span class="n">-Force</span>
+<p>If that fails, Windows falls back to NTLM, or the sign-in fails. Common reasons:</p>
+<ul>
+<li>You use the <strong>IP address</strong> or an alias. Use the real name.</li>
+<li>The clocks differ by more than 5 minutes.</li>
+<li>The alias isn't registered. Add it on the server, so that the SPN and the settings are right:</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">netdom</span> <span class="n">computername</span> <span class="n">fs01</span> <span class="p">/</span><span class="n">add</span><span class="p">:</span><span class="n">files</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">setspn</span> <span class="n">-Q</span> <span class="n">cifs</span><span class="p">/</span><span class="n">files</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">setspn</span> <span class="n">-X</span>          <span class="c"># looks for duplicates</span>
 </code></pre></div>
-<h2 id="performance-and-connectivity-tests">Performance and Connectivity Tests<a class="headerlink" href="#performance-and-connectivity-tests" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Test SMB port connectivity from client to server</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="n">fileserver01</span> <span class="n">-Port</span> <span class="n">445</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c"># Check negotiated SMB dialect on active sessions</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="nb">Get-SmbSession</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">ClientComputerName</span><span class="p">,</span> <span class="n">Dialect</span><span class="p">,</span> <span class="n">NumOpens</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c"># Run SMB bandwidth test (requires SmbBandwidthLimit module or robocopy timing)</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="nb">Measure-Command</span> <span class="p">{</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>    <span class="nb">Copy-Item</span> <span class="n">-Path</span> <span class="s2">"\\fileserver01\Finance\testfile.dat"</span> <span class="n">-Destination</span> <span class="s2">"C:\Temp\"</span> <span class="n">-Force</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="p">}</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="c"># Enable SMB tracing for deep diagnostics</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="n">netsh</span> <span class="n">trace</span> <span class="nb">start </span><span class="n">capture</span><span class="p">=</span><span class="n">yes</span> <span class="n">provider</span><span class="p">=</span><span class="s2">"Microsoft-Windows-SMBClient"</span> <span class="n">level</span><span class="p">=</span><span class="n">4</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="c"># Reproduce the issue, then stop:</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="n">netsh</span> <span class="n">trace</span> <span class="n">stop</span>
-</code></pre></div>
+<p>Don't add SPNs by hand for the server's normal name. Windows covers <code>cifs/</code> with the existing <code>HOST/</code> entry.</p>
+<h2 id="slow">Slow<a class="headerlink" href="#slow" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Which version and path?</td>
+<td><code>Get-SmbConnection</code>, <code>Get-SmbMultichannelConnection</code></td>
+</tr>
+<tr>
+<td>Network or disk?</td>
+<td>Copy one large file, then look at the server's disks in Performance Monitor</td>
+</tr>
+<tr>
+<td>Many small files?</td>
+<td>Normal. <code>robocopy &lt;source&gt; &lt;target&gt; /E /MT:16</code> works on several at once</td>
+</tr>
+<tr>
+<td>Virus scanner?</td>
+<td>Look at its load on the server and the client</td>
+</tr>
+</tbody>
+</table>
+<p>Signing isn't the usual reason on current processors. Don't turn it off for speed.</p>
+<h2 id="logs">Logs<a class="headerlink" href="#logs" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Log</th>
+<th>Contains</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Microsoft-Windows-SMBClient/Connectivity</code></td>
+<td>Failed connections</td>
+</tr>
+<tr>
+<td><code>Microsoft-Windows-SMBClient/Security</code></td>
+<td>Signing, guest access</td>
+</tr>
+<tr>
+<td><code>Microsoft-Windows-SMBServer/Security</code></td>
+<td>Refused sign-ins</td>
+</tr>
+<tr>
+<td><code>Microsoft-Windows-SMBServer/Operational</code></td>
+<td>Problems of the server</td>
+</tr>
+</tbody>
+</table>
 <hr />
 <h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the original symptom no longer occurs</li>
-<li>Check logs for any residual errors related to the issue</li>
-<li>Monitor for 10–15 minutes to confirm the fix is stable</li>
+<li>Test with the account of the user who had the problem, not as an administrator.</li>
+<li>Create, change and delete a test file.</li>
+<li><code>Get-SmbConnection</code> shows version 3 and <code>Signed</code> or <code>Encrypted</code> as <code>True</code>.</li>
+</ul>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-signing">Microsoft: Control SMB signing</a></li>
+<li><a href="https://learn.microsoft.com/en-us/windows-server/storage/file-server/troubleshoot/slow-file-transfer">Microsoft: Slow SMB file transfer</a></li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../ntfs/">Ntfs</a></li>
-<li><a href="../permissions/">Permissions</a></li>
-<li><a href="../sessions/">Sessions</a></li>
-<li><a href="../shares/">Shares</a></li>
-<li><a href="../">SMB — Overview</a></li>
+<li><a href="known-issues/">SMB — Known Issues</a></li>
+<li><a href="../permissions/">Share permissions</a></li>
 </ul>
 
 
@@ -8169,7 +8203,7 @@ SMB Troubleshooting reference covering Overview, Access Denied Diagnostics, SMB1
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 16:17:07 UTC"><span class="timeago" datetime="2026-12-22T16:17:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 16:17:07 UTC">2026-12-22</span>
   </span>
 
     
@@ -8217,7 +8251,7 @@ SMB Troubleshooting reference covering Overview, Access Denied Diagnostics, SMB1
 
     
     <a href="known-issues/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">SMB / CIFS — Known Issues and Error Codes</span>
+      <span class="kb-topnav__title">SMB — Known Issues</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8236,7 +8270,7 @@ SMB Troubleshooting reference covering Overview, Access Denied Diagnostics, SMB1
     </a>
 
     
-    <a href="known-issues/" class="kb-mobile-nav__btn" title="Next: SMB / CIFS — Known Issues and Error Codes">
+    <a href="known-issues/" class="kb-mobile-nav__btn" title="Next: SMB — Known Issues">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8281,13 +8315,13 @@ SMB Troubleshooting reference covering Overview, Access Denied Diagnostics, SMB1
         
         
           
-          <a href="known-issues/" class="md-footer__link md-footer__link--next" aria-label="Next: SMB / CIFS — Known Issues and Error Codes">
+          <a href="known-issues/" class="md-footer__link md-footer__link--next" aria-label="Next: SMB — Known Issues">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                SMB / CIFS — Known Issues and Error Codes
+                SMB — Known Issues
               </div>
             </div>
             <div class="md-footer__button md-icon">

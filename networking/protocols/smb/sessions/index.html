@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="SMB sessions on Windows: who is connected, open files, closing them safely, signing, encryption, version 1, and several network paths.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>SMB — Sessions - Chris KB</title>
+        <title>SMB Sessions - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SMB — Sessions", "url": "https://chrisanastasiadis.com/networking/protocols/smb/sessions/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-07-03", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SMB Sessions", "url": "https://chrisanastasiadis.com/networking/protocols/smb/sessions/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SMB sessions on Windows: who is connected, open files, closing them safely, signing, encryption, version 1, and several network paths.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="SMB — Sessions - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:title" content="SMB Sessions - Chris KB" />
+<meta property="og:description" content="SMB sessions on Windows: who is connected, open files, closing them safely, signing, encryption, version 1, and several network paths." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/smb/sessions/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/protocols/smb/sessions/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="SMB — Sessions - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:title" content="SMB Sessions - Chris KB" />
+<meta property="twitter:description" content="SMB sessions on Windows: who is connected, open files, closing them safely, signing, encryption, version 1, and several network paths." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/smb/sessions/index.png" />
 </head>
   
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              SMB — Sessions
+              SMB Sessions
             
           </span>
         </div>
@@ -7965,104 +7965,83 @@
   
 
 
-<h1 id="smb-sessions">SMB — Sessions<a class="headerlink" href="#smb-sessions" title="Permanent link">&para;</a></h1>
-<p><img alt="SMB — Sessions diagram: Listing and Managing Sessions, List all active SMB sessions, Show session details including client IP and username" src="kroki-generated-0d15539b-f890-30fd-952b-bf7aa8ce94a8.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>An SMB session is established after a client authenticates to a server. Sessions can be inspected, disconnected, and constrained via PowerShell and legacy tools. Understanding active sessions is essential for access audits, capacity planning, and incident response.</p>
-<table>
-<thead>
-<tr>
-<th>Command</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Get-SmbSession</code></td>
-<td>List active SMB sessions (PowerShell)</td>
-</tr>
-<tr>
-<td><code>net session</code></td>
-<td>List or disconnect sessions (legacy)</td>
-</tr>
-<tr>
-<td><code>Get-SmbConnection</code></td>
-<td>List outbound SMB connections from this host</td>
-</tr>
-<tr>
-<td><code>Get-SmbServerConfiguration</code></td>
-<td>View SMB signing and version settings</td>
-</tr>
-</tbody>
-</table>
-<h2 id="listing-and-managing-sessions">Listing and Managing Sessions<a class="headerlink" href="#listing-and-managing-sessions" title="Permanent link">&para;</a></h2>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c">## List all active SMB sessions</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-SmbSession</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c">## Show session details including client IP and username</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">Get-SmbSession</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">SessionId</span><span class="p">,</span> <span class="n">ClientComputerName</span><span class="p">,</span> <span class="n">ClientUserName</span><span class="p">,</span> <span class="n">NumOpens</span><span class="p">,</span> <span class="n">SecondsExists</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c">## Close a specific session by ID</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nb">Close-SmbSession</span> <span class="n">-SessionId</span> <span class="n">17179869218</span> <span class="n">-Force</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c">## Close all sessions from a specific client</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="nb">Get-SmbSession</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">ClientComputerName</span> <span class="o">-eq</span> <span class="s2">"192.168.1.55"</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="nb">Close-SmbSession</span> <span class="n">-Force</span>
+<h1 id="smb-sessions">SMB Sessions<a class="headerlink" href="#smb-sessions" title="Permanent link">&para;</a></h1>
+<div class="kb-summary">
+See who is connected, with which version, and which files are open. Only close a file or a session after you've asked the user, because unsaved work is lost.
+
+*Applies to: Windows Server 2019 to 2025 · Windows 10 and 11*
+</div>
+
+<p><img alt="SMB Sessions diagram: Connection client and server, version, Session one signed-in user, Share opened in the session, Open files and locks" src="kroki-generated-97d2ff26-9c8d-3f03-a67c-dedae2f070c6.svg" /></p>
+<h2 id="who-is-connected">Who is connected?<a class="headerlink" href="#who-is-connected" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># On the server</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-SmbSession</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">ClientComputerName</span><span class="p">,</span> <span class="n">ClientUserName</span><span class="p">,</span> <span class="n">Dialect</span><span class="p">,</span> <span class="n">NumOpens</span><span class="p">,</span> <span class="n">SecondsIdle</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">Get-SmbOpenFile</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">FileId</span><span class="p">,</span> <span class="n">ClientUserName</span><span class="p">,</span> <span class="n">ClientComputerName</span><span class="p">,</span> <span class="n">Path</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c"># On the client</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nb">Get-SmbConnection</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">ServerName</span><span class="p">,</span> <span class="n">ShareName</span><span class="p">,</span> <span class="n">Dialect</span><span class="p">,</span> <span class="n">Signed</span><span class="p">,</span> <span class="n">Encrypted</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1">## List all active sessions (legacy)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>net<span class="w"> </span>session
+<p>On Linux with Samba, use <code>sudo smbstatus</code>.</p>
+<h2 id="a-file-is-locked">A file is locked<a class="headerlink" href="#a-file-is-locked" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># 1. Who has it open?</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-SmbOpenFile</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">Path</span> <span class="o">-like</span> <span class="s2">"*budget.xlsx"</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">FileId</span><span class="p">,</span> <span class="n">ClientUserName</span><span class="p">,</span> <span class="n">ClientComputerName</span><span class="p">,</span> <span class="n">Path</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1">## Disconnect a specific session</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>net<span class="w"> </span>session<span class="w"> </span><span class="se">\\</span><span class="m">192</span>.168.1.55<span class="w"> </span>/DELETE
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1">## Disconnect all sessions</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>net<span class="w"> </span>session<span class="w"> </span>/DELETE
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c"># 2. Ask the user to close it. Only if that isn't possible:</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nb">Close-SmbOpenFile</span> <span class="n">-FileId</span> <span class="p">&lt;</span><span class="n">id</span><span class="p">&gt;</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c">## Check current server signing settings</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Get-SmbServerConfiguration</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">RequireSecuritySignature</span><span class="p">,</span> <span class="n">EnableSecuritySignature</span>
+<div class="admonition danger">
+<p class="admonition-title">Closing loses unsaved work</p>
+<p>The program on the client doesn't notice that the file is closed. Unsaved changes are lost, and database files can be damaged. Never run <code>net session /delete</code> without a computer name: it disconnects <strong>everybody</strong>.</p>
+</div>
+<p>An idle session is closed by itself after 15 minutes without open files. That isn't an error, and Windows connects again as soon as the user needs it.</p>
+<h2 id="signing">Signing<a class="headerlink" href="#signing" title="Permanent link">&para;</a></h2>
+<p>Signing makes sure that nobody changes the data on the way or passes on a sign-in.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">Get-SmbServerConfiguration</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">RequireSecuritySignature</span><span class="p">,</span> <span class="n">EncryptData</span><span class="p">,</span> <span class="n">RejectUnencryptedAccess</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Get-SmbClientConfiguration</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">RequireSecuritySignature</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c">## Require signing on the server (clients without signing cannot connect)</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nb">Set-SmbServerConfiguration</span> <span class="n">-RequireSecuritySignature</span> <span class="nv">$true</span> <span class="n">-Force</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c">## Check client signing settings</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="nb">Get-SmbClientConfiguration</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">RequireSecuritySignature</span><span class="p">,</span> <span class="n">EnableSecuritySignature</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c">## Require signing on the client side</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="nb">Set-SmbClientConfiguration</span> <span class="n">-RequireSecuritySignature</span> <span class="nv">$true</span> <span class="n">-Force</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c"># Require it</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nb">Set-SmbServerConfiguration</span> <span class="n">-RequireSecuritySignature</span> <span class="nv">$true</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="nb">Set-SmbClientConfiguration</span> <span class="n">-RequireSecuritySignature</span> <span class="nv">$true</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c">## Check which SMB versions are enabled on the server</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Get-SmbServerConfiguration</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">EnableSMB1Protocol</span><span class="p">,</span> <span class="n">EnableSMB2Protocol</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c">## Disable SMB1 (do not re-enable unless required for legacy devices)</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="nb">Set-SmbServerConfiguration</span> <span class="n">-EnableSMB1Protocol</span> <span class="nv">$false</span> <span class="n">-Force</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c">## Enable SMB2/3</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="nb">Set-SmbServerConfiguration</span> <span class="n">-EnableSMB2Protocol</span> <span class="nv">$true</span> <span class="n">-Force</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c">## Check active dialect of an established session</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="nb">Get-SmbSession</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">ClientComputerName</span><span class="p">,</span> <span class="n">Dialect</span>
+<p>For many computers, use the Group Policy <strong>Microsoft network server</strong> and <strong>client: Digitally sign communications (always)</strong>. From version 2 on, only "always" matters. The setting <code>EnableSecuritySignature</code> has no effect there.</p>
+<p>If a device can't sign, update it or turn on signing there. Turning the requirement off opens your Windows systems to attacks for all connections.</p>
+<h2 id="encryption">Encryption<a class="headerlink" href="#encryption" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">Set-SmbShare</span> <span class="n">-Name</span> <span class="n">Finance</span> <span class="n">-EncryptData</span> <span class="nv">$true</span>             <span class="c"># one share</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Set-SmbServerConfiguration</span> <span class="n">-EncryptData</span> <span class="nv">$true</span>             <span class="c"># the whole server</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c">## View current idle timeout settings (AutoDisconnectTimeout in minutes, 0 = never)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Get-SmbServerConfiguration</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">AutoDisconnectTimeout</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c">## Set idle session timeout to 15 minutes</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="nb">Set-SmbServerConfiguration</span> <span class="n">-AutoDisconnectTimeout</span> <span class="n">15</span> <span class="n">-Force</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c">## View maximum connections (0 = unlimited for domain editions)</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="nb">Get-SmbShare</span> <span class="n">-Name</span> <span class="s2">"Finance"</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">ConcurrentUserLimit</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c">## Set per-share connection limit</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="nb">Set-SmbShare</span> <span class="n">-Name</span> <span class="s2">"Finance"</span> <span class="n">-ConcurrentUserLimit</span> <span class="n">100</span> <span class="n">-Force</span>
+<p>Clients that only know version 2 can't connect then. An encrypted connection doesn't need signing as well.</p>
+<h2 id="version-1">Version 1<a class="headerlink" href="#version-1" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Is it still there?</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Get-WindowsFeature</span> <span class="n">FS-SMB1</span>                                  <span class="c"># server</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nb">Get-WindowsOptionalFeature</span> <span class="n">-Online</span> <span class="n">-FeatureName</span> <span class="n">SMB1Protocol</span>  <span class="c"># client</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c"># Who still uses it? Record this for some weeks</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="nb">Set-SmbServerConfiguration</span> <span class="n">-AuditSmb1Access</span> <span class="nv">$true</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="nb">Get-WinEvent</span> <span class="n">-LogName</span> <span class="n">Microsoft-Windows-SMBServer</span><span class="p">/</span><span class="n">Audit</span> <span class="n">-MaxEvents</span> <span class="n">50</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">Message</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="c"># Then remove it (needs a restart)</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="nb">Uninstall-WindowsFeature</span> <span class="n">FS-SMB1</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c">## List all open files across all shares</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nb">Get-SmbOpenFile</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">FileId</span><span class="p">,</span> <span class="n">SessionId</span><span class="p">,</span> <span class="n">ShareRelativePath</span><span class="p">,</span> <span class="n">ClientComputerName</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c">## Close a specific open file (use when a locked file blocks access)</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="nb">Close-SmbOpenFile</span> <span class="n">-FileId</span> <span class="n">4503599627432131</span> <span class="n">-Force</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c">## Find open files by share path</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="nb">Get-SmbOpenFile</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">ShareRelativePath</span> <span class="o">-like</span> <span class="s2">"*Finance*"</span> <span class="p">}</span>
-</code></pre></div></p>
+<p>If an old scanner or device needs version 1, don't bring it back on the file server. Let the device send by e-mail or SFTP, or replace it.</p>
+<h2 id="several-network-paths">Several network paths<a class="headerlink" href="#several-network-paths" title="Permanent link">&para;</a></h2>
+<p>With <strong>multichannel</strong>, SMB uses several network cards by itself. You don't have to set anything up.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nb">Get-SmbMultichannelConnection</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nb">Get-NetAdapterRss</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Enabled</span>
+</code></pre></div>
+<p>If the client uses a slow network too, allow only the right cards:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nb">New-SmbMultichannelConstraint</span> <span class="n">-ServerName</span> <span class="n">fs01</span> <span class="n">-InterfaceAlias</span> <span class="s2">"Storage1"</span><span class="p">,</span><span class="s2">"Storage2"</span>
+</code></pre></div>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-signing">Microsoft: Control SMB signing</a></li>
+<li><a href="https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-security">Microsoft: SMB security and encryption</a></li>
+<li><a href="https://learn.microsoft.com/en-us/windows-server/storage/file-server/troubleshoot/detect-enable-and-disable-smbv1-v2-v3">Microsoft: Detect and disable SMBv1</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../troubleshooting/">SMB Troubleshooting</a></li>
+<li><a href="../shares/">Shares</a></li>
+</ul>
 
 
 
@@ -8085,7 +8064,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 3, 2026 16:25:36 UTC"><span class="timeago" datetime="2026-07-03T16:25:36+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 3, 2026 16:25:36 UTC">2026-07-03</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 16:17:07 UTC"><span class="timeago" datetime="2026-12-22T16:17:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 16:17:07 UTC">2026-12-22</span>
   </span>
 
     

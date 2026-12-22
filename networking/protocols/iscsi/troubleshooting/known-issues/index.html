@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Catalog of known iSCSI issues covering initiator discovery, session stability, multipath, and CHAP authentication.">
+        <meta name="description" content="Common iSCSI problems with cause and solution: login, CHAP, cloned servers, missing disks after a restart, multipathing and hanging copies.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>iSCSI — Known Issues and Error Codes - Chris KB</title>
+        <title>iSCSI — Known Issues - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "iSCSI — Known Issues and Error Codes", "url": "https://chrisanastasiadis.com/networking/protocols/iscsi/troubleshooting/known-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Catalog of known iSCSI issues covering initiator discovery, session stability, multipath, and CHAP authentication.", "dateModified": "2026-07-13", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "iSCSI — Known Issues", "url": "https://chrisanastasiadis.com/networking/protocols/iscsi/troubleshooting/known-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common iSCSI problems with cause and solution: login, CHAP, cloned servers, missing disks after a restart, multipathing and hanging copies.", "dateModified": "2026-12-22", "datePublished": "2026-06-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="iSCSI — Known Issues and Error Codes - Chris KB" />
-<meta property="og:description" content="Catalog of known iSCSI issues covering initiator discovery, session stability, multipath, and CHAP authentication." />
+<meta property="og:title" content="iSCSI — Known Issues - Chris KB" />
+<meta property="og:description" content="Common iSCSI problems with cause and solution: login, CHAP, cloned servers, missing disks after a restart, multipathing and hanging copies." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/iscsi/troubleshooting/known-issues.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/protocols/iscsi/troubleshooting/known-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="iSCSI — Known Issues and Error Codes - Chris KB" />
-<meta property="twitter:description" content="Catalog of known iSCSI issues covering initiator discovery, session stability, multipath, and CHAP authentication." />
+<meta property="twitter:title" content="iSCSI — Known Issues - Chris KB" />
+<meta property="twitter:description" content="Common iSCSI problems with cause and solution: login, CHAP, cloned servers, missing disks after a restart, multipathing and hanging copies." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/iscsi/troubleshooting/known-issues.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#iscsi-known-issues-and-error-codes" class="md-skip">
+        <a href="#iscsi-known-issues" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              iSCSI — Known Issues and Error Codes
+              iSCSI — Known Issues
             
           </span>
         </div>
@@ -3098,7 +3098,7 @@
   <span class="md-ellipsis">
     
   
-    iSCSI — Known Issues and Error Codes
+    iSCSI — Known Issues
   
 
     
@@ -3116,7 +3116,7 @@
   <span class="md-ellipsis">
     
   
-    iSCSI — Known Issues and Error Codes
+    iSCSI — Known Issues
   
 
     
@@ -3153,10 +3153,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#discovery-and-login" class="md-nav__link">
+  <a href="#login" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Discovery and Login
+        Login
       
     </span>
   </a>
@@ -3164,10 +3164,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#multipath" class="md-nav__link">
+  <a href="#disks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Multipath
+        Disks
       
     </span>
   </a>
@@ -3175,10 +3175,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#performance" class="md-nav__link">
+  <a href="#paths-and-speed" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Performance
+        Paths and speed
       
     </span>
   </a>
@@ -8121,92 +8121,123 @@
   
 
 
-<h1 id="iscsi-known-issues-and-error-codes">iSCSI — Known Issues and Error Codes<a class="headerlink" href="#iscsi-known-issues-and-error-codes" title="Permanent link">&para;</a></h1>
+<h1 id="iscsi-known-issues">iSCSI — Known Issues<a class="headerlink" href="#iscsi-known-issues" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Catalog of known iSCSI issues covering initiator discovery, session stability, multipath, and CHAP authentication.
+Common iSCSI problems, each with its cause and solution. For an unknown cause, start with [iSCSI Troubleshooting](index.md).
 
-*Applies to: Linux open-iscsi, Windows iSCSI initiator, VMware iSCSI*
+*Applies to: Linux with open-iscsi · Windows Server · VMware ESXi*
 </div>
-<p><img alt="iSCSI — Known Issues and Error Codes" src="../../../../../assets/networking-protocols-iscsi-troubleshooting-known-issues.svg" /></p>
-<p><img alt="iSCSI — Known Issues and Error Codes diagram: Discovery and Login, Multipath, Performance" src="kroki-generated-910cf76e-0bd0-3f51-9884-314f45507849.svg" /></p>
+
+<p><img alt="iSCSI — Known Issues diagram: Network VLAN, MTU, port 3260, Login IQN, CHAP, Disk assigned, rescan, Multipath both paths, check in this order" src="kroki-generated-84a2cd68-7439-3189-996b-2d9b73f96759.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Linux iSCSI: <code>iscsiadm -m session</code> for active sessions; <code>/var/log/syslog</code> or <code>dmesg</code> for errors.</li>
-<li>Windows: iSCSI Initiator Properties → Sessions tab.</li>
-<li>Multipath must be configured before multiple paths are visible — a single-path iSCSI setup is not redundant.</li>
+<li>Check that the disk still has a working path before you change anything.</li>
+<li>Never log out from a target while its disks are in use.</li>
 </ul>
-<h2 id="discovery-and-login">Discovery and Login<a class="headerlink" href="#discovery-and-login" title="Permanent link">&para;</a></h2>
+<hr />
+<h2 id="login">Login<a class="headerlink" href="#login" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error / Symptom</th>
+<th>Problem</th>
 <th>Cause</th>
-<th>Workaround / Fix</th>
+<th>Solution</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>iscsiadm -m discovery</code> returns nothing</td>
-<td>Target portal unreachable; TCP 3260 blocked</td>
-<td>Verify TCP 3260 from initiator to target IP; check iSCSI portal on array</td>
+<td>CHAP fails after a password change</td>
+<td>Linux keeps the old one for known targets</td>
+<td>Update the stored entry with <code>iscsiadm -m node -T &lt;iqn&gt; -o update -n node.session.auth.password -v &lt;secret&gt;</code>, or discover again</td>
 </tr>
 <tr>
-<td><code>Login failed: authentication failure</code></td>
-<td>CHAP credentials mismatch</td>
-<td>Verify CHAP username/password on initiator matches array CHAP configuration</td>
+<td>CHAP fails on Windows only</td>
+<td>The secret isn't 12 to 16 characters long</td>
+<td>Choose another one on both sides</td>
 </tr>
 <tr>
-<td>Session logs out intermittently</td>
-<td>Network instability or iSCSI keepalive timeout</td>
-<td>Increase <code>node.session.timeo.replacement_timeout</code>; check network for packet loss</td>
+<td>Two servers disturb each other</td>
+<td>They're clones with the same IQN</td>
+<td>Stop one <strong>at once</strong>, and give it a new name</td>
+</tr>
+<tr>
+<td>Start of the server takes minutes</td>
+<td>It tries addresses that it can't reach</td>
+<td>Remove these entries, or limit the discovery</td>
 </tr>
 </tbody>
 </table>
-<h2 id="multipath">Multipath<a class="headerlink" href="#multipath" title="Permanent link">&para;</a></h2>
+<hr />
+<h2 id="disks">Disks<a class="headerlink" href="#disks" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error / Symptom</th>
+<th>Problem</th>
 <th>Cause</th>
-<th>Workaround / Fix</th>
+<th>Solution</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Only one path visible despite two target IPs</td>
-<td>Initiator only discovering one portal</td>
-<td>Configure discovery for both target IPs; verify <code>node.startup = automatic</code> for both</td>
+<td>Disk is gone after a restart</td>
+<td>Login isn't automatic</td>
+<td><code>node.startup = automatic</code>, or <code>-IsPersistent $true</code> on Windows</td>
 </tr>
 <tr>
-<td>Device mapper multipath showing <code>failed faulty running</code></td>
-<td>Path failure; multipath detected I/O error</td>
-<td>Check physical connectivity; run <code>multipath -ll</code> to verify path state; <code>multipath -r</code> to reload</td>
+<td>Linux stops in emergency mode at start</td>
+<td>The mount waits for a disk that isn't there yet</td>
+<td>Add <code>_netdev</code> in <code>/etc/fstab</code>, and <code>nofail</code> if the server can run without it</td>
 </tr>
 <tr>
-<td>iSCSI device shown twice with no multipath</td>
-<td>Multipath daemon not running or not configured</td>
-<td>Start multipath: <code>systemctl start multipathd</code>; configure <code>multipath.conf</code></td>
+<td>New disk isn't shown</td>
+<td>No rescan</td>
+<td><code>iscsiadm -m session --rescan</code></td>
+</tr>
+<tr>
+<td>Disk got another name</td>
+<td><code>/dev/sdX</code> isn't fixed</td>
+<td>Use <code>/dev/mapper/</code> or the UUID</td>
 </tr>
 </tbody>
 </table>
-<h2 id="performance">Performance<a class="headerlink" href="#performance" title="Permanent link">&para;</a></h2>
+<hr />
+<h2 id="paths-and-speed">Paths and speed<a class="headerlink" href="#paths-and-speed" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error / Symptom</th>
+<th>Problem</th>
 <th>Cause</th>
-<th>Workaround / Fix</th>
+<th>Solution</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>High latency on iSCSI LUN</td>
-<td>Network congestion; Jumbo Frames not configured</td>
-<td>Enable Jumbo Frames (MTU 9000) end-to-end; verify with <code>ping -s 8972 -M do &lt;target&gt;</code></td>
+<td>Large copies hang, small ones work</td>
+<td>Jumbo frames aren't set everywhere</td>
+<td><a href="../#test-jumbo-frames">Test each path</a></td>
+</tr>
+<tr>
+<td>Two minutes without I/O when a path fails</td>
+<td>Default timeout of 120 seconds</td>
+<td><a href="../../sessions/#timeouts-with-multipathing">Shorten it</a></td>
+</tr>
+<tr>
+<td>Only one path on ESXi</td>
+<td>Two ports in one subnet without port binding</td>
+<td><a href="../../initiators/#vmware-esxi">Set up port binding</a></td>
+</tr>
+<tr>
+<td>ESXi rescan takes very long</td>
+<td>Port binding with two subnets</td>
+<td>Remove the binding</td>
 </tr>
 </tbody>
 </table>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../">iSCSI Troubleshooting</a></li>
+<li><a href="../../initiators/">Initiators</a></li>
+</ul>
 
 
 
@@ -8229,7 +8260,7 @@ Catalog of known iSCSI issues covering initiator discovery, session stability, m
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 16:17:07 UTC"><span class="timeago" datetime="2026-12-22T16:17:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 16:17:07 UTC">2026-12-22</span>
   </span>
 
     

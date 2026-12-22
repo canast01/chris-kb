@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="NFS Exports reference covering Overview, /etc/exports Syntax, Key Export Options, Applying Export Changes, Verifying Exports from Client Side and 1 more...">
+        <meta name="description" content="NFS exports explained: the format of /etc/exports, the options that matter, the space that opens a share to everyone, and how to apply changes.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NFS Exports", "url": "https://chrisanastasiadis.com/networking/protocols/nfs/exports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "NFS Exports reference covering Overview, /etc/exports Syntax, Key Export Options, Applying Export Changes, Verifying Exports from Client Side and 1 more...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NFS Exports", "url": "https://chrisanastasiadis.com/networking/protocols/nfs/exports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "NFS exports explained: the format of /etc/exports, the options that matter, the space that opens a share to everyone, and how to apply changes.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="NFS Exports - Chris KB" />
-<meta property="og:description" content="NFS Exports reference covering Overview, /etc/exports Syntax, Key Export Options, Applying Export Changes, Verifying Exports from Client Side and 1 more..." />
+<meta property="og:description" content="NFS exports explained: the format of /etc/exports, the options that matter, the space that opens a share to everyone, and how to apply changes." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/nfs/exports/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/protocols/nfs/exports/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="NFS Exports - Chris KB" />
-<meta property="twitter:description" content="NFS Exports reference covering Overview, /etc/exports Syntax, Key Export Options, Applying Export Changes, Verifying Exports from Client Side and 1 more..." />
+<meta property="twitter:description" content="NFS exports explained: the format of /etc/exports, the options that matter, the space that opens a share to everyone, and how to apply changes." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/nfs/exports/index.png" />
 </head>
   
@@ -7967,100 +7967,111 @@
 
 <h1 id="nfs-exports">NFS Exports<a class="headerlink" href="#nfs-exports" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-NFS Exports reference covering Overview, /etc/exports Syntax, Key Export Options, Applying Export Changes, Verifying Exports from Client Side and 1 more sections.
+The file `/etc/exports` says which folder is shared, with whom, and how. Apply a change with `exportfs -ra`. You don't have to restart the server.
+
+*Applies to: Linux NFS servers (RHEL 9 and 10, Ubuntu 22.04 and later)*
 </div>
 
-<p><img alt="NFS Exports diagram: /etc/exports Syntax, Key Export Options, Applying Export Changes, Verifying Exports from Client Side, Known Issues" src="kroki-generated-d82d0c0a-9878-3bc4-8fc6-43a65884e3b1.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>NFS exports are defined in <code>/etc/exports</code> on Linux servers. Each line specifies a directory, the clients allowed to mount it, and a set of options controlling access, security, and behavior. Changes take effect with <code>exportfs -ra</code> — no service restart required.</p>
-<h2 id="etcexports-syntax">/etc/exports Syntax<a class="headerlink" href="#etcexports-syntax" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>/path/to/export  client_spec(options)
+<p><img alt="NFS Exports diagram: /etc/exports and /etc/exports.d/.exports, exportfs -ra, Active list in the kernel, exportfs -v shows what is active, Client request" src="kroki-generated-46f8d210-5e3d-3d95-8cef-71deb6512363.svg" /></p>
+<h2 id="format">Format<a class="headerlink" href="#format" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a># folder          client(options)            another client(options)
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>/srv/projects     192.168.10.0/24(rw,sync)
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>/srv/software     192.168.10.0/24(ro)        build01.example.com(rw)
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Examples</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>/data/shared<span class="w">     </span><span class="m">192</span>.168.10.0/24<span class="o">(</span>rw,sync,no_subtree_check<span class="o">)</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>/data/readonly<span class="w">   </span>*<span class="o">(</span>ro,sync,no_root_squash<span class="o">)</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>/home<span class="w">            </span><span class="m">10</span>.0.0.0/8<span class="o">(</span>rw,sync,root_squash,anonuid<span class="o">=</span><span class="m">65534</span>,anongid<span class="o">=</span><span class="m">65534</span><span class="o">)</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>/srv/nfs4<span class="w">        </span>*<span class="o">(</span>rw,sync,fsid<span class="o">=</span><span class="m">0</span>,no_subtree_check<span class="o">)</span><span class="w">           </span><span class="c1"># NFSv4 pseudo-root</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>/srv/nfs4/data<span class="w">   </span>*<span class="o">(</span>rw,sync,bind<span class="o">=</span>/data/shared,no_subtree_check<span class="o">)</span><span class="w"> </span><span class="c1"># NFSv4 bind mount</span>
-</code></pre></div>
-<h2 id="key-export-options">Key Export Options<a class="headerlink" href="#key-export-options" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">No space before the bracket</p>
+<p><code>/srv/projects host1 (rw)</code> means something else: <code>host1</code> gets the default options, and <strong>everyone</strong> gets <code>rw</code>. The right form is <code>host1(rw)</code>. After each change, look for <code>&lt;world&gt;</code> in the output of <code>exportfs -v</code>.</p>
+</div>
+<p>A client can be a name, an IP address, a network such as <code>192.168.10.0/24</code>, or a pattern such as <code>*.example.com</code>. If several entries fit, a single host wins over a network, and a network wins over a pattern.</p>
+<h2 id="options">Options<a class="headerlink" href="#options" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Option</th>
 <th>Meaning</th>
+<th>Default</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>rw</code></td>
-<td>Read-write access</td>
-</tr>
-<tr>
+<td><code>ro</code> / <code>rw</code></td>
+<td>Read only, or read and write</td>
 <td><code>ro</code></td>
-<td>Read-only access</td>
 </tr>
 <tr>
+<td><code>sync</code> / <code>async</code></td>
+<td>Answer after, or before the data is on disk</td>
 <td><code>sync</code></td>
-<td>Write to disk before replying (safer)</td>
 </tr>
 <tr>
-<td><code>async</code></td>
-<td>Reply before write completes (faster, risk of data loss)</td>
-</tr>
-<tr>
-<td><code>no_root_squash</code></td>
-<td>Root on client retains root privileges</td>
-</tr>
-<tr>
+<td><code>root_squash</code> / <code>no_root_squash</code></td>
+<td>root of the client becomes "nobody", or stays root</td>
 <td><code>root_squash</code></td>
-<td>Root on client mapped to anonymous UID (default)</td>
 </tr>
 <tr>
 <td><code>all_squash</code></td>
-<td>All users mapped to anonymous UID</td>
+<td>Every user becomes "nobody"</td>
+<td>off</td>
+</tr>
+<tr>
+<td><code>anonuid=</code>, <code>anongid=</code></td>
+<td>Another number instead of "nobody"</td>
+<td>65534</td>
 </tr>
 <tr>
 <td><code>no_subtree_check</code></td>
-<td>Disable subtree checking (recommended for most cases)</td>
+<td>No check whether a file is still below the shared folder</td>
+<td>on</td>
 </tr>
 <tr>
-<td><code>fsid=0</code></td>
-<td>Marks the NFSv4 pseudo-root</td>
+<td><code>sec=krb5p</code></td>
+<td>Kerberos is required. See <a href="../permissions/#kerberos">Permissions</a></td>
+<td><code>sec=sys</code></td>
+</tr>
+<tr>
+<td><code>fsid=&lt;number&gt;</code></td>
+<td>Fixed identity of the export</td>
+<td>from the file system</td>
 </tr>
 </tbody>
 </table>
-<h2 id="applying-export-changes">Applying Export Changes<a class="headerlink" href="#applying-export-changes" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Reload exports without restarting NFS</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>exportfs<span class="w"> </span>-ra
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># List currently active exports</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>exportfs<span class="w"> </span>-v
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Export a directory immediately (without editing /etc/exports)</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>exportfs<span class="w"> </span>-o<span class="w"> </span>rw,sync,no_subtree_check<span class="w"> </span><span class="m">192</span>.168.10.50:/data/tmp
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># Unexport a directory</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>exportfs<span class="w"> </span>-u<span class="w"> </span><span class="m">192</span>.168.10.50:/data/tmp
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c1"># Restart NFS server (last resort)</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>systemctl<span class="w"> </span>restart<span class="w"> </span>nfs-server
+<div class="admonition danger">
+<p class="admonition-title">async loses data</p>
+<p>With <code>async</code>, the server says "saved" before the data is on disk. After a crash, files can be lost or damaged, and the program doesn't notice. Never use it for data that you can't create again.</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">no_root_squash</p>
+<p>It makes root on the client root on the share. That person can place a program there that gives root rights on the server. Only allow it for single, trusted hosts, such as a backup server.</p>
+</div>
+<h2 id="apply-and-check">Apply and check<a class="headerlink" href="#apply-and-check" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>sudo<span class="w"> </span>cp<span class="w"> </span>-p<span class="w"> </span>/etc/exports<span class="w"> </span>/etc/exports.bak
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>sudo<span class="w"> </span>exportfs<span class="w"> </span>-ra<span class="w">          </span><span class="c1"># read the files again</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>sudo<span class="w"> </span>exportfs<span class="w"> </span>-v<span class="w">           </span><span class="c1"># active list with ALL options</span>
 </code></pre></div>
-<h2 id="verifying-exports-from-client-side">Verifying Exports from Client Side<a class="headerlink" href="#verifying-exports-from-client-side" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># List exports available from a server</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>showmount<span class="w"> </span>-e<span class="w"> </span><span class="m">192</span>.168.10.10
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Check which clients have mounted each export</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>showmount<span class="w"> </span>-a<span class="w"> </span><span class="m">192</span>.168.10.10
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Verify NFS service is listening</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>rpcinfo<span class="w"> </span>-p<span class="w"> </span><span class="m">192</span>.168.10.10<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>nfs
-</code></pre></div>
-<h2 id="known-issues">Known Issues<a class="headerlink" href="#known-issues" title="Permanent link">&para;</a></h2>
+<p><code>exportfs -ra</code> prints an error for a line that it doesn't understand. Read its output, then compare with <code>exportfs -v</code>.</p>
+<p>To remove one export: delete the line, then run <code>exportfs -ra</code>. Clients that still use it get errors, so unmount there first.</p>
+<h2 id="share-only-what-you-mean-to-share">Share only what you mean to share<a class="headerlink" href="#share-only-what-you-mean-to-share" title="Permanent link">&para;</a></h2>
 <ul>
-<li><code>exportfs -ra</code> silently ignores malformed lines in <code>/etc/exports</code>. Check <code>journalctl -u nfs-server</code> or <code>exportfs -v</code> output to confirm an export actually loaded.</li>
-<li>Overlapping export paths (e.g. exporting both <code>/data</code> and <code>/data/sub</code> to the same client with different options) can produce unexpected option inheritance. Test with <code>exportfs -v</code> and verify the options shown for each path.</li>
-<li><code>no_subtree_check</code> is recommended for directories that are entire filesystems; omitting it causes extra kernel overhead and occasional permission errors when files are opened by handle across export boundaries.</li>
+<li><strong>Give each share its own file system.</strong> If you share only a subfolder, a client can guess its way to other files of the same file system.</li>
+<li><strong>A file system below a share</strong> isn't included by itself. In version 4 it appears if you export it too. <code>crossmnt</code> on the parent includes all of them, wanted or not.</li>
+<li><strong>Version 4 needs no special root export.</strong> Older instructions with <code>fsid=0</code> and bind mounts aren't necessary any more. With <code>fsid=0</code>, the path on the client changes too, which is a common reason for "No such file or directory".</li>
+</ul>
+<h2 id="example-everyone-writes-as-one-user">Example: everyone writes as one user<a class="headerlink" href="#example-everyone-writes-as-one-user" title="Permanent link">&para;</a></h2>
+<p>Useful for a drop folder:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>sudo<span class="w"> </span>useradd<span class="w"> </span>--system<span class="w"> </span>--shell<span class="w"> </span>/sbin/nologin<span class="w"> </span>dropbox
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>id<span class="w"> </span>dropbox<span class="w">                                  </span><span class="c1"># for example uid=987, gid=984</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>sudo<span class="w"> </span>chown<span class="w"> </span>dropbox:dropbox<span class="w"> </span>/srv/drop
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># /etc/exports</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># /srv/drop 192.168.10.0/24(rw,sync,all_squash,anonuid=987,anongid=984)</span>
+</code></pre></div>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://man7.org/linux/man-pages/man5/exports.5.html">exports(5)</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../mounts/">Mounts</a></li>
+<li><a href="../permissions/">Permissions</a></li>
 </ul>
 
 
@@ -8084,7 +8095,7 @@ NFS Exports reference covering Overview, /etc/exports Syntax, Key Export Options
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 16:17:07 UTC"><span class="timeago" datetime="2026-12-22T16:17:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 16:17:07 UTC">2026-12-22</span>
   </span>
 
     

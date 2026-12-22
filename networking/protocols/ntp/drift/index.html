@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="NTP Drift reference covering Drift Concepts, Reading Drift Values, Drift File, Interpreting Drift History, Drift After VM Operations and 1 more sections.">
+        <meta name="description" content="Clock drift explained: how much is normal, why virtual machines lose time, who should set the clock in a VM, and limits against large jumps.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NTP Drift", "url": "https://chrisanastasiadis.com/networking/protocols/ntp/drift/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "NTP Drift reference covering Drift Concepts, Reading Drift Values, Drift File, Interpreting Drift History, Drift After VM Operations and 1 more sections.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NTP Drift", "url": "https://chrisanastasiadis.com/networking/protocols/ntp/drift/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Clock drift explained: how much is normal, why virtual machines lose time, who should set the clock in a VM, and limits against large jumps.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="NTP Drift - Chris KB" />
-<meta property="og:description" content="NTP Drift reference covering Drift Concepts, Reading Drift Values, Drift File, Interpreting Drift History, Drift After VM Operations and 1 more sections." />
+<meta property="og:description" content="Clock drift explained: how much is normal, why virtual machines lose time, who should set the clock in a VM, and limits against large jumps." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/ntp/drift/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/protocols/ntp/drift/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="NTP Drift - Chris KB" />
-<meta property="twitter:description" content="NTP Drift reference covering Drift Concepts, Reading Drift Values, Drift File, Interpreting Drift History, Drift After VM Operations and 1 more sections." />
+<meta property="twitter:description" content="Clock drift explained: how much is normal, why virtual machines lose time, who should set the clock in a VM, and limits against large jumps." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/ntp/drift/index.png" />
 </head>
   
@@ -7965,117 +7965,118 @@
 
 <h1 id="ntp-drift">NTP Drift<a class="headerlink" href="#ntp-drift" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-NTP Drift reference covering Drift Concepts, Reading Drift Values, Drift File, Interpreting Drift History, Drift After VM Operations and 1 more sections.
+Every clock runs a little fast or slow. NTP measures that and corrects it all the time. It only becomes a problem if NTP stops, or if two programs correct the same clock.
+
+*Applies to: Linux with chrony · Windows Server · virtual machines on ESXi and Hyper-V*
 </div>
 
-<p>Clock drift is the natural tendency of a system clock to run fast or slow relative to real time. NTP continuously corrects drift by applying small frequency adjustments (slewing) to keep the clock accurate.</p>
-<p><img alt="NTP Drift diagram: Drift Concepts, Reading Drift Values, Drift File, Interpreting Drift History, Drift After VM Operations, Windows Drift" src="kroki-generated-177baafc-db09-3c4a-9998-4b1d0e84b075.svg" /></p>
-<h2 id="drift-concepts">Drift Concepts<a class="headerlink" href="#drift-concepts" title="Permanent link">&para;</a></h2>
+<p><img alt="NTP Drift diagram: Hardware clock runs 12 ppm fast, chrony measures and corrects, Exact time, NTP stops, 1 second wrong after one day" src="kroki-generated-81248d2f-28dd-3182-8309-2b8e097884cc.svg" /></p>
+<h2 id="how-much-is-that">How much is that?<a class="headerlink" href="#how-much-is-that" title="Permanent link">&para;</a></h2>
+<p>Drift is measured in ppm (parts per million).</p>
 <table>
 <thead>
 <tr>
-<th>Term</th>
-<th>Definition</th>
+<th>Drift</th>
+<th>Error in a day without NTP</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Drift / Frequency error</strong></td>
-<td>How many parts-per-million (ppm) the clock runs fast or slow</td>
+<td>1 ppm</td>
+<td>0.09 seconds</td>
 </tr>
 <tr>
-<td><strong>Offset</strong></td>
-<td>The current difference between local clock and NTP source</td>
+<td>12 ppm</td>
+<td>1 second</td>
 </tr>
 <tr>
-<td><strong>Slewing</strong></td>
-<td>Gradually adjusting the clock rate to correct offset (max ~500ppm)</td>
-</tr>
-<tr>
-<td><strong>Stepping</strong></td>
-<td>Abrupt clock jump — used only when offset is too large to slew</td>
-</tr>
-<tr>
-<td><strong>Drift file</strong></td>
-<td>Saved frequency correction so the daemon starts with a good estimate</td>
+<td>100 ppm</td>
+<td>8.6 seconds</td>
 </tr>
 </tbody>
 </table>
-<p>1 ppm ≈ 0.0864 seconds per day. A 100 ppm drift = ~8.6 seconds per day without NTP.</p>
-<h2 id="reading-drift-values">Reading Drift Values<a class="headerlink" href="#reading-drift-values" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># chronyc — frequency offset and skew</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>chronyc<span class="w"> </span>tracking<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Frequency|Skew|System time|Last offset"</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Example output:</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># System time     :  0.000012345 seconds fast of NTP time</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># Last offset     : +0.000001234 seconds</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Frequency       : 12.345 ppm fast   ← clock runs 12.345 ppm fast</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># Skew            :  0.123 ppm        ← uncertainty in the frequency estimate</span>
+<p>Up to about 100 ppm is normal for a server. What matters is whether the value is <strong>stable</strong>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>chronyc<span class="w"> </span>tracking<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'Frequency|Skew'</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>chronyc<span class="w"> </span>sourcestats
 </code></pre></div>
 <table>
 <thead>
 <tr>
-<th>Value</th>
-<th>Healthy range</th>
-<th>Concern</th>
+<th>Line</th>
+<th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Frequency</td>
-<td>±500 ppm</td>
-<td>&gt; ±1000 ppm — hardware issue</td>
+<td><code>Frequency</code></td>
+<td>How much the clock runs fast or slow</td>
 </tr>
 <tr>
-<td>Skew</td>
-<td>&lt; 10 ppm</td>
-<td>&gt; 100 ppm — few or unstable sources</td>
-</tr>
-<tr>
-<td>System time offset</td>
-<td>&lt; 100ms</td>
-<td>&gt; 1s — risk of auth/Kerberos failures</td>
+<td><code>Skew</code></td>
+<td>How uncertain this value is. A large one means unstable sources or a disturbed VM</td>
 </tr>
 </tbody>
 </table>
-<h2 id="drift-file">Drift File<a class="headerlink" href="#drift-file" title="Permanent link">&para;</a></h2>
-<p>The drift file stores the last known frequency correction. On startup, the NTP daemon loads this value to avoid large initial offsets.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># chronyd drift file location</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>cat<span class="w"> </span>/var/lib/chrony/drift
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># ntpd drift file location</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>cat<span class="w"> </span>/var/lib/ntp/drift
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Example content: a single floating-point number (ppm)</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1"># 12.345678</span>
+<p>chrony stores the value in <code>/var/lib/chrony/drift</code>, so it's exact again soon after a restart. If you clone a server, delete this file in the copy.</p>
+<h2 id="virtual-machines">Virtual machines<a class="headerlink" href="#virtual-machines" title="Permanent link">&para;</a></h2>
+<p>The clock of a VM stops while the VM is paused: for a suspend, a snapshot with memory, or a long moment during vMotion.</p>
+<p><strong>One method only.</strong> The recommendation for servers is NTP in the guest, and no permanent synchronization with the host:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># In a Linux guest with VMware Tools</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>vmware-toolbox-cmd<span class="w"> </span>timesync<span class="w"> </span>status
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>sudo<span class="w"> </span>vmware-toolbox-cmd<span class="w"> </span>timesync<span class="w"> </span>disable
 </code></pre></div>
-<p>If the drift file is deleted or corrupt, the daemon will start from zero correction and take longer to converge.</p>
-<h2 id="interpreting-drift-history">Interpreting Drift History<a class="headerlink" href="#interpreting-drift-history" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># chronyc — show drift over time (last N measurements)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>chronyc<span class="w"> </span>sourcestats
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Output columns: Name/IP, N, Polls, Reach, Last_Rx, Last sample, Est offset, Est error</span>
+<p>In Windows, the same tool is <code>VMwareToolboxCmd.exe</code> in the folder of VMware Tools.</p>
+<div class="admonition warning">
+<p class="admonition-title">The host can still set the time once</p>
+<p>Even with this turned off, VMware Tools sets the clock after certain events, such as resuming or going back to a snapshot. So <strong>every ESXi host needs the right time too</strong>. A host with a wrong clock can move a domain controller to another year.</p>
+<p>For domain controllers, turn it off completely: <strong>Edit Settings &gt; VM Options &gt; VMware Tools</strong>, both options for time synchronization.</p>
+</div>
+<p>On Hyper-V, remove the check mark for <strong>Time synchronization</strong> in the integration services of virtual domain controllers.</p>
+<h2 id="limits-against-large-jumps-on-windows">Limits against large jumps on Windows<a class="headerlink" href="#limits-against-large-jumps-on-windows" title="Permanent link">&para;</a></h2>
+<p><code>MaxPosPhaseCorrection</code> and <code>MaxNegPhaseCorrection</code> say how large a correction Windows accepts:</p>
+<table>
+<thead>
+<tr>
+<th>Computer</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Domain controller</td>
+<td>172,800 seconds (48 hours)</td>
+</tr>
+<tr>
+<td>Member server</td>
+<td>No limit</td>
+</tr>
+<tr>
+<td>Computer without a domain</td>
+<td>54,000 seconds (15 hours)</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">Get-ItemProperty</span> <span class="n">HKLM</span><span class="p">:\</span><span class="n">SYSTEM</span><span class="p">\</span><span class="n">CurrentControlSet</span><span class="p">\</span><span class="n">Services</span><span class="p">\</span><span class="n">W32Time</span><span class="p">\</span><span class="n">Config</span> <span class="p">|</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  <span class="nb">Select-Object</span> <span class="n">MaxPosPhaseCorrection</span><span class="p">,</span> <span class="n">MaxNegPhaseCorrection</span><span class="p">,</span> <span class="n">UtilizeSslTimeData</span>
 </code></pre></div>
-<h2 id="drift-after-vm-operations">Drift After VM Operations<a class="headerlink" href="#drift-after-vm-operations" title="Permanent link">&para;</a></h2>
-<p>VMs commonly accumulate clock drift after:
-- <strong>Suspend/resume</strong> — clock stops, then jumps on resume
-- <strong>vMotion</strong> — minor timing discontinuity
-- <strong>High CPU load</strong> — timer interrupts delayed</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Force immediate resync after VM resume</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>chronyc<span class="w"> </span>makestep
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Configure chrony to step on large offsets (in /etc/chrony.conf)</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>makestep<span class="w"> </span><span class="m">1</span>.0<span class="w"> </span><span class="m">3</span><span class="w">   </span><span class="c1"># step if offset &gt; 1s on first 3 updates</span>
-</code></pre></div>
-<h2 id="windows-drift">Windows Drift<a class="headerlink" href="#windows-drift" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Check frequency offset</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">w32tm</span> <span class="p">/</span><span class="n">query</span> <span class="p">/</span><span class="n">status</span> <span class="p">|</span> <span class="nb">Select-String</span> <span class="s2">"Frequency"</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c"># Adjust max drift allowed (registry)</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c"># HKLM\SYSTEM\CurrentControlSet\Services\W32Time\Config\MaxPosPhaseCorrection</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c"># HKLM\SYSTEM\CurrentControlSet\Services\W32Time\Config\MaxNegPhaseCorrection</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c"># Default 54000 seconds (15 hours) — reduce for stricter environments</span>
-</code></pre></div>
+<p>A limit protects you from a source that suddenly gives a wrong year. But a computer that's further off doesn't correct itself any more, and you have to set it by hand.</p>
+<p><code>UtilizeSslTimeData</code> lets Windows guess the time from TLS connections. In rare cases, this gave completely wrong times. On domain controllers with good time sources, set it to <code>0</code>.</p>
+<h2 id="a-clock-that-doesnt-get-stable">A clock that doesn't get stable<a class="headerlink" href="#a-clock-that-doesnt-get-stable" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Look for a second program: VMware Tools, <code>systemd-timesyncd</code>, or <code>ntpd</code> next to chrony.</li>
+<li>Look at the host: a CPU that's overloaded disturbs the clock of its VMs.</li>
+<li>On hardware: is the battery empty? Then the clock is wrong after each time without power.</li>
+</ol>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://chrony-project.org/doc/latest/chronyc.html">chronyc(1): tracking</a></li>
+<li><a href="https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/configure-w32ime-against-huge-time-offset">Microsoft: Time service and large offsets</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../sync-state/">Sync state</a></li>
+<li><a href="../sources/">Sources</a></li>
+</ul>
 
 
 
@@ -8098,7 +8099,7 @@ NTP Drift reference covering Drift Concepts, Reading Drift Values, Drift File, I
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 16:17:07 UTC"><span class="timeago" datetime="2026-12-22T16:17:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 16:17:07 UTC">2026-12-22</span>
   </span>
 
     

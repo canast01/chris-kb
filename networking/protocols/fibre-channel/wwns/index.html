@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="A World Wide Name (WWN) is a 64-bit globally unique identifier assigned to every Fibre Channel device.">
+        <meta name="description" content="World Wide Names in Fibre Channel: the difference between WWPN and WWNN, how to find them on Linux, Windows, ESXi and switches, and what changes them.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "WWNs — World Wide Names", "url": "https://chrisanastasiadis.com/networking/protocols/fibre-channel/wwns/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "A World Wide Name (WWN) is a 64-bit globally unique identifier assigned to every Fibre Channel device.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "WWNs — World Wide Names", "url": "https://chrisanastasiadis.com/networking/protocols/fibre-channel/wwns/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "World Wide Names in Fibre Channel: the difference between WWPN and WWNN, how to find them on Linux, Windows, ESXi and switches, and what changes them.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="WWNs — World Wide Names - Chris KB" />
-<meta property="og:description" content="A World Wide Name (WWN) is a 64-bit globally unique identifier assigned to every Fibre Channel device." />
+<meta property="og:description" content="World Wide Names in Fibre Channel: the difference between WWPN and WWNN, how to find them on Linux, Windows, ESXi and switches, and what changes them." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/fibre-channel/wwns/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/protocols/fibre-channel/wwns/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="WWNs — World Wide Names - Chris KB" />
-<meta property="twitter:description" content="A World Wide Name (WWN) is a 64-bit globally unique identifier assigned to every Fibre Channel device." />
+<meta property="twitter:description" content="World Wide Names in Fibre Channel: the difference between WWPN and WWNN, how to find them on Linux, Windows, ESXi and switches, and what changes them." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/fibre-channel/wwns/index.png" />
 </head>
   
@@ -7929,7 +7929,7 @@
     
     <a href="../troubleshooting/known-issues/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Fibre Channel — Known Issues and Error Codes</span>
+      <span class="kb-topnav__title">Fibre Channel — Known Issues</span>
     </a>
     
 
@@ -7967,106 +7967,97 @@
 
 <h1 id="wwns-world-wide-names">WWNs — World Wide Names<a class="headerlink" href="#wwns-world-wide-names" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-A World Wide Name (WWN) is a 64-bit globally unique identifier assigned to every Fibre Channel device.
+A WWN is the fixed 64-bit address of a Fibre Channel device. For zones and storage access, use the address of the port, the WWPN.
+
+*Applies to: any Fibre Channel network*
 </div>
 
-<div class="highlight"><pre><span></span><code>    WWNN vs WWPN STRUCTURE
-</code></pre></div>
-<p>WWNs are used for zoning, host masking, and fabric registration.</p>
-<h2 id="wwn-types">WWN Types<a class="headerlink" href="#wwn-types" title="Permanent link">&para;</a></h2>
+<hr />
+<h2 id="two-kinds">Two kinds<a class="headerlink" href="#two-kinds" title="Permanent link">&para;</a></h2>
+<p><img alt="Two kinds diagram: Card: WWNN 20:00:00:10:9b:00:00:01, Port 1: WWPN 10:00:00:10:9b:00:00:01, Port 2: WWPN 10:00:00:10:9b:00:00:02, Zones and storage hosts" src="kroki-generated-d65048ff-6aeb-3ba1-bed5-80e0d90ddd32.svg" /></p>
 <table>
 <thead>
 <tr>
-<th>Type</th>
-<th>Full Name</th>
-<th>Purpose</th>
+<th></th>
+<th>WWPN</th>
+<th>WWNN</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>WWPN</strong></td>
-<td>World Wide Port Name</td>
-<td>Identifies a specific FC port — used for zoning and LUN masking</td>
+<td><strong>Belongs to</strong></td>
+<td>One port</td>
+<td>The whole card or storage system</td>
 </tr>
 <tr>
-<td><strong>WWNN</strong></td>
-<td>World Wide Node Name</td>
-<td>Identifies the HBA or array controller — not used for zoning</td>
+<td><strong>Use it for</strong></td>
+<td>Zones and storage access</td>
+<td>Only for information</td>
 </tr>
 </tbody>
 </table>
-<p>WWPNs are what matter operationally. Always zone and mask by WWPN, not WWNN.</p>
-<h2 id="wwn-format">WWN Format<a class="headerlink" href="#wwn-format" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>50:00:d3:10:00:5e:c8:a1
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>│   │                                                                                                   │
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>│   OUI       Vendor-assigned portion
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>└── NAA identifier (5 = IEEE registered)
+<p>Some tools leave out the colons. <code>10:00:00:10:9b:00:00:01</code> and <code>100000109b000001</code> are the same port.</p>
+<hr />
+<h2 id="find-the-wwpn">Find the WWPN<a class="headerlink" href="#find-the-wwpn" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Linux</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>grep<span class="w"> </span>.<span class="w"> </span>/sys/class/fc_host/host*/port_name<span class="w"> </span>/sys/class/fc_host/host*/port_state
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># ESXi</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>san<span class="w"> </span><span class="nb">fc</span><span class="w"> </span>list
 </code></pre></div>
-<p>Standard notation is 8 colon-separated hex byte pairs. Some tools display without colons (<code>5000d310005ec8a1</code>) — both refer to the same port.</p>
-<h2 id="finding-wwpns">Finding WWPNs<a class="headerlink" href="#finding-wwpns" title="Permanent link">&para;</a></h2>
-<h3 id="linux-hba">Linux (HBA)<a class="headerlink" href="#linux-hba" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># QLogic</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>cat<span class="w"> </span>/sys/class/fc_host/host*/port_name
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Emulex / Broadcom</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>systool<span class="w"> </span>-c<span class="w"> </span>fc_host<span class="w"> </span>-v<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>port_name
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># General</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>ls<span class="w"> </span>/sys/class/fc_host/
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>cat<span class="w"> </span>/sys/class/fc_host/host0/port_name
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>cat<span class="w"> </span>/sys/class/fc_host/host1/port_name
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Windows</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-InitiatorPort</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">ConnectionType</span> <span class="o">-eq</span> <span class="s2">"Fibre Channel"</span> <span class="p">|</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>  <span class="nb">Select-Object</span> <span class="n">NodeAddress</span><span class="p">,</span> <span class="n">PortAddress</span>
 </code></pre></div>
-<h3 id="windows-hba">Windows (HBA)<a class="headerlink" href="#windows-hba" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Via Get-InitiatorPort</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Get-InitiatorPort</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">NodeAddress</span><span class="p">,</span> <span class="n">PortAddress</span><span class="p">,</span> <span class="n">ConnectionType</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a># Brocade: where is this port?
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>nodefind 10:00:00:10:9b:00:00:01
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c"># QLogic SANsurfer / Emulex OneCommand Manager GUI also display WWPNs</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>! Cisco MDS
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>show flogi database
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>show fcns database
 </code></pre></div>
-<h3 id="esxi-vmkernel">ESXi (vmkernel)<a class="headerlink" href="#esxi-vmkernel" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>san<span class="w"> </span><span class="nb">fc</span><span class="w"> </span>list
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># Shows WWPN, WWNN, speed, and port state for each HBA</span>
-</code></pre></div>
-<h3 id="brocade-switch-nameserver">Brocade switch (nameserver)<a class="headerlink" href="#brocade-switch-nameserver" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>nsshow<span class="w">          </span><span class="c1"># all logged-in ports on this switch</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>nsallshow<span class="w">       </span><span class="c1"># nameserver entries across entire fabric</span>
-</code></pre></div>
-<h3 id="cisco-mds">Cisco MDS<a class="headerlink" href="#cisco-mds" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>show<span class="w"> </span>flogi<span class="w"> </span>database<span class="w">          </span><span class="c1"># fabric login table</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>show<span class="w"> </span>fcns<span class="w"> </span>database<span class="w"> </span>vsan<span class="w"> </span><span class="m">10</span><span class="w">   </span><span class="c1"># name server for VSAN 10</span>
-</code></pre></div>
-<h2 id="wwn-standards">WWN Standards<a class="headerlink" href="#wwn-standards" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Document all server and storage WWPNs in CMDB at provisioning time</li>
-<li>Use the WWPN, not the WWNN, in all zoning and host group configurations</li>
-<li>Label cables with short WWN identifiers at both ends</li>
-</ul>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
+<p><strong>Which port is in which fabric?</strong> Look at the switch, not only at the label on the cable. Compare the WWPN in the name server of fabric A and fabric B.</p>
+<hr />
+<h2 id="when-does-a-wwpn-change">When does a WWPN change?<a class="headerlink" href="#when-does-a-wwpn-change" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Symptom</th>
-<th>Cause</th>
-<th>Action</th>
+<th>Change</th>
+<th>What happens</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>WWPN not in fabric nameserver</td>
-<td>HBA not logged into fabric (FLOGI failed)</td>
-<td>Check link, SFP, speed negotiation</td>
+<td>New HBA</td>
+<td>New WWPN. Change zones and storage access <strong>before</strong> you start the server</td>
 </tr>
 <tr>
-<td>Wrong WWPN zoned</td>
-<td>WWNN used instead of WWPN</td>
-<td>Confirm with <code>nsshow</code> — use port_name not node_name</td>
+<td>Blade server with a profile</td>
+<td>The address belongs to the profile and moves with it</td>
 </tr>
 <tr>
-<td>WWPN changed after reboot</td>
-<td>Virtualised WWN in software HBA (rare)</td>
-<td>Check HBA driver settings; prefer burned-in WWN</td>
+<td>Virtual machine with its own port (NPIV)</td>
+<td>It has its own WWPNs, often two for live migration. Zone both</td>
+</tr>
+<tr>
+<td>New cable or switch port</td>
+<td>No change</td>
 </tr>
 </tbody>
 </table>
+<hr />
+<h2 id="good-practice">Good practice<a class="headerlink" href="#good-practice" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Give every WWPN a clear name in the switch, such as <code>esx01_hba1</code>. Brocade calls this an alias, and Cisco a device alias.</li>
+<li>Copy and paste addresses. Don't type them.</li>
+<li>When a server is retired, remove its names, zones and storage access.</li>
+</ul>
+<hr />
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../zoning/">Zoning</a></li>
+<li><a href="../fabric-login/">Fabric Login</a></li>
+</ul>
 
 
 
@@ -8089,7 +8080,7 @@ A World Wide Name (WWN) is a 64-bit globally unique identifier assigned to every
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 16:17:07 UTC"><span class="timeago" datetime="2026-12-22T16:17:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 16:17:07 UTC">2026-12-22</span>
   </span>
 
     
@@ -8126,7 +8117,7 @@ A World Wide Name (WWN) is a 64-bit globally unique identifier assigned to every
     
     <a href="../troubleshooting/known-issues/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Fibre Channel — Known Issues and Error Codes</span>
+      <span class="kb-topnav__title">Fibre Channel — Known Issues</span>
     </a>
     
 
@@ -8146,7 +8137,7 @@ A World Wide Name (WWN) is a 64-bit globally unique identifier assigned to every
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../troubleshooting/known-issues/" class="kb-mobile-nav__btn" title="Previous: Fibre Channel — Known Issues and Error Codes">
+    <a href="../troubleshooting/known-issues/" class="kb-mobile-nav__btn" title="Previous: Fibre Channel — Known Issues">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8184,7 +8175,7 @@ A World Wide Name (WWN) is a 64-bit globally unique identifier assigned to every
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../troubleshooting/known-issues/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Fibre Channel — Known Issues and Error Codes">
+          <a href="../troubleshooting/known-issues/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Fibre Channel — Known Issues">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8194,7 +8185,7 @@ A World Wide Name (WWN) is a 64-bit globally unique identifier assigned to every
                 Previous
               </span>
               <div class="md-ellipsis">
-                Fibre Channel — Known Issues and Error Codes
+                Fibre Channel — Known Issues
               </div>
             </div>
           </a>

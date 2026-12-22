@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Catalog of known NFS issues covering mount failures, permission errors, NFSv4 behavior, and performance problems.">
+        <meta name="description" content="Common NFS problems with cause and solution: mounts at start, showmount errors, nobody files, group limits, locks and slow writing.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>NFS — Known Issues and Error Codes - Chris KB</title>
+        <title>NFS — Known Issues - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NFS — Known Issues and Error Codes", "url": "https://chrisanastasiadis.com/networking/protocols/nfs/troubleshooting/known-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Catalog of known NFS issues covering mount failures, permission errors, NFSv4 behavior, and performance problems.", "dateModified": "2026-07-13", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NFS — Known Issues", "url": "https://chrisanastasiadis.com/networking/protocols/nfs/troubleshooting/known-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common NFS problems with cause and solution: mounts at start, showmount errors, nobody files, group limits, locks and slow writing.", "dateModified": "2026-12-22", "datePublished": "2026-06-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="NFS — Known Issues and Error Codes - Chris KB" />
-<meta property="og:description" content="Catalog of known NFS issues covering mount failures, permission errors, NFSv4 behavior, and performance problems." />
+<meta property="og:title" content="NFS — Known Issues - Chris KB" />
+<meta property="og:description" content="Common NFS problems with cause and solution: mounts at start, showmount errors, nobody files, group limits, locks and slow writing." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/nfs/troubleshooting/known-issues.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/protocols/nfs/troubleshooting/known-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="NFS — Known Issues and Error Codes - Chris KB" />
-<meta property="twitter:description" content="Catalog of known NFS issues covering mount failures, permission errors, NFSv4 behavior, and performance problems." />
+<meta property="twitter:title" content="NFS — Known Issues - Chris KB" />
+<meta property="twitter:description" content="Common NFS problems with cause and solution: mounts at start, showmount errors, nobody files, group limits, locks and slow writing." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/nfs/troubleshooting/known-issues.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#nfs-known-issues-and-error-codes" class="md-skip">
+        <a href="#nfs-known-issues" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              NFS — Known Issues and Error Codes
+              NFS — Known Issues
             
           </span>
         </div>
@@ -3178,7 +3178,7 @@
   <span class="md-ellipsis">
     
   
-    NFS — Known Issues and Error Codes
+    NFS — Known Issues
   
 
     
@@ -3196,7 +3196,7 @@
   <span class="md-ellipsis">
     
   
-    NFS — Known Issues and Error Codes
+    NFS — Known Issues
   
 
     
@@ -3233,10 +3233,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#mount-failures" class="md-nav__link">
+  <a href="#mounting" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Mount Failures
+        Mounting
       
     </span>
   </a>
@@ -3244,10 +3244,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#permission-errors" class="md-nav__link">
+  <a href="#rights" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Permission Errors
+        Rights
       
     </span>
   </a>
@@ -3255,10 +3255,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#performance" class="md-nav__link">
+  <a href="#after-a-restart" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Performance
+        After a restart
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#speed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Speed
       
     </span>
   </a>
@@ -8121,97 +8132,161 @@
   
 
 
-<h1 id="nfs-known-issues-and-error-codes">NFS — Known Issues and Error Codes<a class="headerlink" href="#nfs-known-issues-and-error-codes" title="Permanent link">&para;</a></h1>
+<h1 id="nfs-known-issues">NFS — Known Issues<a class="headerlink" href="#nfs-known-issues" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Catalog of known NFS issues covering mount failures, permission errors, NFSv4 behavior, and performance problems.
+Common NFS problems, each with its cause and solution. For an unknown cause, start with [NFS Troubleshooting](index.md).
 
-*Applies to: NFSv3 / NFSv4.1 / NFSv4.2*
+*Applies to: Linux NFS servers and clients · VMware ESXi as a client*
 </div>
-<p><img alt="NFS — Known Issues and Error Codes" src="../../../../../assets/networking-protocols-nfs-troubleshooting-known-issues.svg" /></p>
-<p><img alt="NFS — Known Issues and Error Codes diagram: Mount Failures, Permission Errors, Performance" src="kroki-generated-417fb4bb-d004-367d-892c-21877b9cccef.svg" /></p>
+
+<p><img alt="NFS — Known Issues diagram: Mounting, Rights, After a restart, Speed, Export list, path, firewall, Numbers, root, groups, fstab, fsid, locks" src="kroki-generated-a148c2d6-468d-3df7-80a6-cad11e2a37d2.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Test NFS: <code>showmount -e &lt;nfs-server&gt;</code> for export list; <code>mount -t nfs &lt;server&gt;:/export /mnt/test</code> for mount test.</li>
-<li>NFSv4 uses port 2049 only; NFSv3 uses 2049 + portmapper (111) + mountd (typically 635).</li>
-<li><code>strace mount ...</code> or <code>dmesg</code> for mount failure diagnostics.</li>
+<li>Look at the server first if several clients have the problem.</li>
+<li>Never use the export option <code>async</code> to solve a speed problem. It can lose data.</li>
 </ul>
-<h2 id="mount-failures">Mount Failures<a class="headerlink" href="#mount-failures" title="Permanent link">&para;</a></h2>
+<hr />
+<h2 id="mounting">Mounting<a class="headerlink" href="#mounting" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error / Symptom</th>
+<th>Problem</th>
 <th>Cause</th>
-<th>Workaround / Fix</th>
+<th>Solution</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>mount.nfs: Connection timed out</code></td>
-<td>NFS server unreachable; TCP 2049 blocked</td>
-<td>Verify TCP/UDP 2049 from client to server; check firewall</td>
+<td><code>showmount -e</code> fails, but mounting works</td>
+<td>The server only offers version 4</td>
+<td>Normal. Use <code>exportfs -v</code> on the server</td>
 </tr>
 <tr>
-<td><code>mount.nfs: access denied by server</code></td>
-<td>Client IP not in export policy</td>
-<td>Add client IP to server's <code>/etc/exports</code> or array export ACL</td>
+<td>"No route to host", but ping works</td>
+<td>A firewall refuses the port</td>
+<td>Open TCP 2049</td>
 </tr>
 <tr>
-<td><code>mount.nfs: No route to host</code></td>
-<td>Network connectivity issue</td>
-<td>Check routing from client to NFS server IP</td>
+<td>Version 3 hangs, version 4 works</td>
+<td>The helper ports are blocked</td>
+<td>Use version 4, or <a href="../../versions/#if-you-need-version-3-through-a-firewall">fixed ports</a></td>
 </tr>
 <tr>
-<td>NFSv4 mount hangs at <code>LOOKUP</code></td>
-<td>NFSv4 domain mismatch between client and server</td>
-<td>Set matching <code>Domain</code> in <code>/etc/idmapd.conf</code> on client and server</td>
+<td>"Protocol not supported"</td>
+<td>The server doesn't offer this version</td>
+<td>Remove <code>vers=</code>, or turn the version on</td>
+</tr>
+<tr>
+<td>Everyone can write</td>
+<td>A space before the bracket in <code>/etc/exports</code></td>
+<td><a href="../../exports/#format">Remove it</a></td>
 </tr>
 </tbody>
 </table>
-<h2 id="permission-errors">Permission Errors<a class="headerlink" href="#permission-errors" title="Permanent link">&para;</a></h2>
+<hr />
+<h2 id="rights">Rights<a class="headerlink" href="#rights" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error / Symptom</th>
+<th>Problem</th>
 <th>Cause</th>
-<th>Workaround / Fix</th>
+<th>Solution</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Permission denied</code> on NFSv4 despite correct UNIX permissions</td>
-<td>UID/GID not matching between client and server; ID mapping broken</td>
-<td>Verify <code>nfsnobody</code>/<code>nobody</code> mapping; check <code>rpc.idmapd</code> running on client and server</td>
+<td>root can't write</td>
+<td><code>root_squash</code></td>
+<td>Write as a normal user</td>
 </tr>
 <tr>
-<td><code>Permission denied</code> on NFSv3 for root user</td>
-<td><code>root_squash</code> squashing root to <code>nobody</code></td>
-<td>Use <code>no_root_squash</code> on export if root access required (use with caution)</td>
+<td>Denied in some folders only</td>
+<td>More than 16 groups</td>
+<td><a href="../../permissions/#more-than-16-groups"><code>manage-gids</code></a></td>
+</tr>
+<tr>
+<td>Files belong to the wrong person</td>
+<td>Different numbers on both sides</td>
+<td>Use a central directory</td>
+</tr>
+<tr>
+<td>Kerberos fails for everyone</td>
+<td>Clocks differ by more than 5 minutes, or the key for <code>nfs/</code> is missing</td>
+<td>Check the time, then <code>klist -k</code></td>
 </tr>
 </tbody>
 </table>
-<h2 id="performance">Performance<a class="headerlink" href="#performance" title="Permanent link">&para;</a></h2>
+<hr />
+<h2 id="after-a-restart">After a restart<a class="headerlink" href="#after-a-restart" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error / Symptom</th>
+<th>Problem</th>
 <th>Cause</th>
-<th>Workaround / Fix</th>
+<th>Solution</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>NFS write latency high</td>
-<td>Mount using <code>sync</code> option or server write-back disabled</td>
-<td>Mount with <code>async</code> (accept data loss risk); verify server disk write cache enabled</td>
+<td>Client stops at start</td>
+<td>The share in fstab can't be reached</td>
+<td>Add <code>nofail</code>, or mount it on first use</td>
 </tr>
 <tr>
-<td><code>Stale file handle</code> after server IP change</td>
-<td>NFS client cached old server IP in file handle</td>
-<td>Unmount and remount; update <code>/etc/fstab</code> to use FQDN rather than IP</td>
+<td>Stale file handle after each restart of the server</td>
+<td>No fixed identity</td>
+<td><code>fsid=&lt;number&gt;</code> in the export</td>
+</tr>
+<tr>
+<td>Programs hang for about 90 seconds</td>
+<td>Version 4 clients get their locks back</td>
+<td>Wait</td>
+</tr>
+<tr>
+<td>A program says the file is locked</td>
+<td>An old version 3 lock</td>
+<td>Restart the client that had it. Better: use version 4</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="speed">Speed<a class="headerlink" href="#speed" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Many small files are slow</td>
+<td>Each one needs several answers</td>
+<td>Pack them, or work locally</td>
+</tr>
+<tr>
+<td>Writing is slow, reading is fast</td>
+<td>The server waits for its disks</td>
+<td>Faster disks or a protected write cache in the server</td>
+</tr>
+<tr>
+<td>Slow only since <code>sync</code> was added to the mount</td>
+<td>Each write waits</td>
+<td>Remove the mount option</td>
+</tr>
+<tr>
+<td><code>ls</code> in a huge folder takes minutes</td>
+<td>Hundreds of thousands of files in one folder</td>
+<td>Use subfolders</td>
 </tr>
 </tbody>
 </table>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../">NFS Troubleshooting</a></li>
+<li><a href="../../permissions/">Permissions</a></li>
+</ul>
 
 
 
@@ -8234,7 +8309,7 @@ Catalog of known NFS issues covering mount failures, permission errors, NFSv4 be
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 16:17:07 UTC"><span class="timeago" datetime="2026-12-22T16:17:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 16:17:07 UTC">2026-12-22</span>
   </span>
 
     

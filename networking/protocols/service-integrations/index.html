@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Connect services with each other: what to write down, accounts and secrets, the order of checks, and quick tests for monitoring, directory and databases.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Integration — Service Integrations - Chris KB</title>
+        <title>Service Integrations - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Integration — Service Integrations", "url": "https://chrisanastasiadis.com/networking/protocols/service-integrations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Service Integrations", "url": "https://chrisanastasiadis.com/networking/protocols/service-integrations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Connect services with each other: what to write down, accounts and secrets, the order of checks, and quick tests for monitoring, directory and databases.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Integration — Service Integrations - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:title" content="Service Integrations - Chris KB" />
+<meta property="og:description" content="Connect services with each other: what to write down, accounts and secrets, the order of checks, and quick tests for monitoring, directory and databases." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/service-integrations/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/protocols/service-integrations/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Integration — Service Integrations - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:title" content="Service Integrations - Chris KB" />
+<meta property="twitter:description" content="Connect services with each other: what to write down, accounts and secrets, the order of checks, and quick tests for monitoring, directory and databases." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/service-integrations/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#integration-service-integrations" class="md-skip">
+        <a href="#service-integrations" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Integration — Service Integrations
+              Service Integrations
             
           </span>
         </div>
@@ -7626,51 +7626,116 @@
   
 
 
-<h1 id="integration-service-integrations">Integration — Service Integrations<a class="headerlink" href="#integration-service-integrations" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/appliance-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># curl asks for the password (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Prometheus: check scrape targets</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>curl<span class="w"> </span>-s<span class="w"> </span>http://prometheus:9090/api/v1/targets<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.data.activeTargets[] | {job:.labels.job, health:.health, error:.lastError}'</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># Alertmanager: check alert routing</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>curl<span class="w"> </span>-s<span class="w"> </span>http://alertmanager:9093/api/v2/alerts<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.[] | {alertname:.labels.alertname, state:.status.state}'</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Grafana datasource health</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>curl<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-s<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>http://grafana:3000/api/datasources<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.[] | {name:.name, type:.type, url:.url}'</span>
+<h1 id="service-integrations">Service Integrations<a class="headerlink" href="#service-integrations" title="Permanent link">&para;</a></h1>
+<div class="kb-summary">
+Most systems depend on others: directory, DNS, time, email, monitoring, backup. Write down each connection, give it an account of its own, and test it after every change.
+
+*Applies to: connections between infrastructure services*
+</div>
+
+<p><img alt="Service Integrations diagram: Your service, It can&#x27;t start without these, DNS, Time, Directory, Database, It runs without these for some time, Email" src="kroki-generated-ae13bc6e-9357-3d16-ba14-4994d3b86792.svg" /></p>
+<h2 id="what-to-write-down">What to write down<a class="headerlink" href="#what-to-write-down" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>From where to where?</td>
+<td><code>app01</code> to <code>db01</code>, TCP 5432</td>
+</tr>
+<tr>
+<td>Which account?</td>
+<td><code>svc-app-db</code>, only for this connection</td>
+</tr>
+<tr>
+<td>Where is the password, and when does it change?</td>
+<td>Vault, every 90 days</td>
+</tr>
+<tr>
+<td>Which certificate, and until when?</td>
+<td><code>db01</code>, renewed automatically</td>
+</tr>
+<tr>
+<td>What happens if it's down?</td>
+<td>No orders. Priority 1</td>
+</tr>
+<tr>
+<td>Who is responsible on <strong>both</strong> sides?</td>
+<td>Team names, not people</td>
+</tr>
+</tbody>
+</table>
+<h2 id="accounts">Accounts<a class="headerlink" href="#accounts" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>One account for each connection.</strong> Then you can change a password without breaking ten other things, and the log shows who it was.</li>
+<li><strong>Only the rights it needs.</strong> Reading is enough for monitoring.</li>
+<li><strong>No personal accounts.</strong> The connection stops when the person leaves.</li>
+<li><strong>Better without a password:</strong> group managed service accounts (gMSA) in Windows, managed identities in Azure, and roles in AWS.</li>
+</ul>
+<h3 id="change-a-password-without-an-outage">Change a password without an outage<a class="headerlink" href="#change-a-password-without-an-outage" title="Permanent link">&para;</a></h3>
+<ol>
+<li>Create a <strong>second</strong> account or a second key.</li>
+<li>Change the service, and check that it works.</li>
+<li>See in the log that nobody uses the old one any more.</li>
+<li>Turn off the old one. Delete it some days later.</li>
+</ol>
+<h2 id="order-of-checks">Order of checks<a class="headerlink" href="#order-of-checks" title="Permanent link">&para;</a></h2>
+<p>If a connection stops, go from the bottom to the top:</p>
+<ol>
+<li><a href="../dns/">Name</a>: <code>getent hosts db01</code></li>
+<li>Port: <code>nc -vz db01 5432</code></li>
+<li><a href="../ntp/validation/">Time</a>: Kerberos and tokens need the right one</li>
+<li><a href="../tls/validation/">Certificate</a>: valid, and trusted?</li>
+<li>Account: locked, expired, or a new password?</li>
+<li>Rights: sign-in works, but the action is refused</li>
+</ol>
+<p>Ask first: <strong>what has changed?</strong> Often it's a password, a certificate, a firewall rule or an update on the <strong>other</strong> side.</p>
+<h2 id="quick-tests">Quick tests<a class="headerlink" href="#quick-tests" title="Permanent link">&para;</a></h2>
+<h3 id="monitoring">Monitoring<a class="headerlink" href="#monitoring" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Prometheus: targets that can't be reached</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>curl<span class="w"> </span>-sS<span class="w"> </span><span class="s1">'https://prometheus.example.com/api/v1/targets?state=active'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.data.activeTargets[] | select(.health!="up") | [.labels.job, .labels.instance, .lastError] | @tsv'</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Alertmanager: send a test alarm the whole way to the phone</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>amtool<span class="w"> </span>alert<span class="w"> </span>add<span class="w"> </span>TestAlarm<span class="w"> </span><span class="nv">severity</span><span class="o">=</span>warning<span class="w"> </span>--annotation<span class="o">=</span><span class="nv">summary</span><span class="o">=</span><span class="s2">"Test, please ignore"</span><span class="w"> </span>--alertmanager.url<span class="o">=</span>https://alertmanager.example.com
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># SSSD on Linux</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>systemctl<span class="w"> </span>status<span class="w"> </span>sssd
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>sssctl<span class="w"> </span>domain-status<span class="w"> </span>&lt;domain&gt;
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>id<span class="w"> </span>&lt;ad-user&gt;<span class="w">               </span><span class="c1"># should return AD UID + groups</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># Winbind</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>wbinfo<span class="w"> </span>-t<span class="w">                  </span><span class="c1"># test trust to domain</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>wbinfo<span class="w"> </span>-u<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-5<span class="w">        </span><span class="c1"># list domain users</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>net<span class="w"> </span>ads<span class="w"> </span>info<span class="w">               </span><span class="c1"># show DC and site info</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="c1"># LDAP reachability</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>ldapsearch<span class="w"> </span>-x<span class="w"> </span>-H<span class="w"> </span>ldap://&lt;dc-hostname&gt;<span class="w"> </span>-b<span class="w"> </span><span class="s2">"dc=corp,dc=example,dc=com"</span><span class="w"> </span><span class="s2">"(sAMAccountName=testuser)"</span><span class="w"> </span>cn<span class="w"> </span>mail
+<h3 id="directory">Directory<a class="headerlink" href="#directory" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>sssctl<span class="w"> </span>domain-status<span class="w"> </span>corp.example.com
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>getent<span class="w"> </span>passwd<span class="w"> </span>jsmith@corp.example.com
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>sudo<span class="w"> </span>wbinfo<span class="w"> </span>-t<span class="w">                  </span><span class="c1"># only with Winbind: is the computer account valid?</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># PgBouncer status</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>psql<span class="w"> </span>-h<span class="w"> </span>/tmp<span class="w"> </span>-p<span class="w"> </span><span class="m">6432</span><span class="w"> </span>pgbouncer<span class="w"> </span>-c<span class="w"> </span><span class="s2">"SHOW POOLS;"</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>psql<span class="w"> </span>-h<span class="w"> </span>/tmp<span class="w"> </span>-p<span class="w"> </span><span class="m">6432</span><span class="w"> </span>pgbouncer<span class="w"> </span>-c<span class="w"> </span><span class="s2">"SHOW STATS;"</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># ProxySQL (MySQL)</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>mysql<span class="w"> </span>-h<span class="w"> </span><span class="m">127</span>.0.0.1<span class="w"> </span>-P<span class="w"> </span><span class="m">6032</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>-padmin<span class="w"> </span>-e<span class="w"> </span><span class="s2">"SELECT hostgroup_id, hostname, status FROM mysql_servers;"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">Test-ComputerSecureChannel</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># SSSD (re-read AD group membership)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>sssctl<span class="w"> </span>cache-remove<span class="w"> </span>-y<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>systemctl<span class="w"> </span>restart<span class="w"> </span>sssd
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># rsyslog</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>systemctl<span class="w"> </span>restart<span class="w"> </span>rsyslog<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>systemctl<span class="w"> </span>status<span class="w"> </span>rsyslog
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># PgBouncer</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>systemctl<span class="w"> </span>restart<span class="w"> </span>pgbouncer<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>psql<span class="w"> </span>-h<span class="w"> </span>/tmp<span class="w"> </span>-p<span class="w"> </span><span class="m">6432</span><span class="w"> </span>pgbouncer<span class="w"> </span>-c<span class="w"> </span><span class="s2">"SHOW POOLS;"</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c1"># Veeam agent</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>systemctl<span class="w"> </span>restart<span class="w"> </span>veeam
+<p>If a new group isn't visible, refresh only this user with <code>sudo sss_cache -u jsmith@corp.example.com</code>, and sign in again. Don't delete the whole cache: if the directory can't be reached, nobody can sign in after that.</p>
+<h3 id="databases">Databases<a class="headerlink" href="#databases" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>pg_isready<span class="w"> </span>-h<span class="w"> </span>db01<span class="w"> </span>-p<span class="w"> </span><span class="m">5432</span><span class="w">                             </span><span class="c1"># PostgreSQL</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>psql<span class="w"> </span>-h<span class="w"> </span><span class="m">127</span>.0.0.1<span class="w"> </span>-p<span class="w"> </span><span class="m">6432</span><span class="w"> </span>-U<span class="w"> </span>pgbouncer<span class="w"> </span>pgbouncer<span class="w"> </span>-c<span class="w"> </span><span class="s1">'SHOW POOLS;'</span><span class="w">   </span><span class="c1"># PgBouncer: is cl_waiting above 0?</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>mysqladmin<span class="w"> </span>-h<span class="w"> </span>db01<span class="w"> </span>-u<span class="w"> </span>svc_monitor<span class="w"> </span>-p<span class="w"> </span>ping<span class="w">              </span><span class="c1"># MySQL, asks for the password</span>
 </code></pre></div>
-<p><img alt="Integration — Service Integrations diagram: Component A, Component B, Component C" src="kroki-generated-1c6fb7ea-1c43-3954-b7f9-09f80077a665.svg" /></p>
+<p>If <code>cl_waiting</code> stays above 0, clients are waiting for a connection. Look for slow queries before you raise the limit.</p>
+<div class="admonition warning">
+<p class="admonition-title">Change default passwords</p>
+<p>ProxySQL, Grafana and many other programs start with <code>admin</code>/<code>admin</code>. Change it before you connect them to anything, and don't offer the administration port to the network.</p>
+</div>
+<h2 id="restarting-isnt-the-first-step">Restarting isn't the first step<a class="headerlink" href="#restarting-isnt-the-first-step" title="Permanent link">&para;</a></h2>
+<p>A restart of the pooler, the directory service or the backup agent interrupts everybody who's connected, and running jobs. Save the log first, then find the reason. If you do restart it, tell the users.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://prometheus.io/docs/prometheus/latest/querying/api/">Prometheus: HTTP API</a></li>
+<li><a href="https://www.pgbouncer.org/usage.html">PgBouncer: usage</a></li>
+<li><a href="https://man7.org/linux/man-pages/man8/sss_cache.8.html">sss_cache(8)</a></li>
+<li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-managed-service-accounts/group-managed-service-accounts/group-managed-service-accounts-overview">Microsoft: Group managed service accounts</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../api-connectivity/">API connectivity</a></li>
+<li><a href="../email-relay/">Email relay</a></li>
+<li><a href="../ldap/">LDAP</a></li>
+</ul>
 
 
 
@@ -7693,7 +7758,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 16:17:07 UTC"><span class="timeago" datetime="2026-12-22T16:17:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 16:17:07 UTC">2026-12-22</span>
   </span>
 
     

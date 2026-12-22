@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Network Time Protocol (NTP) synchronises system clocks over UDP port 123 using a hierarchical stratum model. Clock skew breaks Kerberos auth, TLS...">
+        <meta name="description" content="NTP explained: a time plan for servers, Active Directory, ESXi and network devices, with the first commands and the usual mistakes.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NTP", "url": "https://chrisanastasiadis.com/networking/protocols/ntp/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Network Time Protocol (NTP) synchronises system clocks over UDP port 123 using a hierarchical stratum model. Clock skew breaks Kerberos auth, TLS...", "dateModified": "2026-12-22", "datePublished": "2026-04-28"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NTP", "url": "https://chrisanastasiadis.com/networking/protocols/ntp/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "NTP explained: a time plan for servers, Active Directory, ESXi and network devices, with the first commands and the usual mistakes.", "dateModified": "2026-12-22", "datePublished": "2026-04-28"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="NTP - Chris KB" />
-<meta property="og:description" content="Network Time Protocol (NTP) synchronises system clocks over UDP port 123 using a hierarchical stratum model. Clock skew breaks Kerberos auth, TLS..." />
+<meta property="og:description" content="NTP explained: a time plan for servers, Active Directory, ESXi and network devices, with the first commands and the usual mistakes." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/ntp/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/protocols/ntp/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="NTP - Chris KB" />
-<meta property="twitter:description" content="Network Time Protocol (NTP) synchronises system clocks over UDP port 123 using a hierarchical stratum model. Clock skew breaks Kerberos auth, TLS..." />
+<meta property="twitter:description" content="NTP explained: a time plan for servers, Active Directory, ESXi and network devices, with the first commands and the usual mistakes." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/ntp/index.png" />
 </head>
   
@@ -7933,260 +7933,103 @@
 
 <h1 id="ntp">NTP<a class="headerlink" href="#ntp" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Network Time Protocol (NTP) synchronises system clocks over UDP port 123 using a hierarchical stratum model. Clock skew breaks Kerberos auth, TLS validity, and log correlation. Coverage includes chrony/ntpd/w32tm configuration, stratum selection, sync health metrics, and VMware time sync rules.
+NTP keeps all clocks the same. Kerberos sign-ins fail at a difference of 5 minutes, and logs from several systems are useless if their clocks differ by even a few seconds.
+
+*Applies to: Linux with chrony · Windows Server 2019 to 2025 · VMware ESXi 8 · network devices*
 </div>
 
-<div class="kb-grid kb-grid-5">
-
-<a class="kb-card" href="sources/">
-  <strong>Sources</strong>
-  <span>Configuring NTP servers, pool.ntp.org, GPS reference clocks, and upstream stratum selection.</span>
-</a>
-
-<a class="kb-card" href="sync-state/">
-  <strong>Sync State</strong>
-  <span>Offset, stratum, jitter, and reference source status — reading chronyc tracking and w32tm /query output.</span>
-</a>
-
-<a class="kb-card" href="drift/">
-  <strong>Drift</strong>
-  <span>Clock drift measurement, frequency error (ppm), drift file management, and hardware clock tuning.</span>
-</a>
-
-<a class="kb-card" href="firewalls/">
-  <strong>Firewalls</strong>
-  <span>Firewall rules for UDP/123, bidirectional NTP traffic, and ACL patterns for enterprise environments.</span>
-</a>
-
-<a class="kb-card" href="validation/">
-  <strong>Validation</strong>
-  <span>Validating NTP sync health, confirming stratum, and verifying time accuracy post-deployment.</span>
-</a>
-
+<p><img alt="NTP diagram: External time GPS receiver or public servers, Your time servers three or four, Domain controller with the PDC emulator role" src="kroki-generated-ab178e3c-5a36-364a-b977-8729d5d7eb4f.svg" /></p>
+<div class="kb-grid kb-grid-3">
+<a class="kb-card" href="sources/"><strong>Sources</strong><span>How many servers, and how to set them.</span></a>
+<a class="kb-card" href="sync-state/"><strong>Sync state</strong><span>Read the output of chrony and Windows.</span></a>
+<a class="kb-card" href="drift/"><strong>Drift</strong><span>Why clocks run wrong, above all in VMs.</span></a>
+<a class="kb-card" href="firewalls/"><strong>Firewalls</strong><span>UDP 123, and rules that block by mistake.</span></a>
+<a class="kb-card" href="validation/"><strong>Validation</strong><span>Check one system or a hundred.</span></a>
 </div>
 
-<h2 id="quick-reference">Quick Reference<a class="headerlink" href="#quick-reference" title="Permanent link">&para;</a></h2>
-<p><strong>Stratum levels:</strong></p>
+<h2 id="terms">Terms<a class="headerlink" href="#terms" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Stratum</th>
-<th>Description</th>
+<th>Term</th>
+<th>Meaning</th>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td>0</td>
-<td>Reference clock (GPS, atomic, radio) — not directly on network</td>
-</tr>
-<tr>
-<td>1</td>
-<td>Server directly attached to stratum-0 device</td>
-</tr>
-<tr>
-<td>2</td>
-<td>Server synced from stratum-1</td>
-</tr>
-<tr>
-<td>3–14</td>
-<td>Cascading sync hierarchy</td>
-</tr>
-<tr>
-<td>15</td>
-<td>Unsynchronised / unreachable</td>
-</tr>
-<tr>
-<td>16</td>
-<td>Clock unsynchronised (NTP sentinel value)</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Key time metrics:</strong></p>
-<table>
-<thead>
-<tr>
-<th>Metric</th>
-<th>Description</th>
-<th>Acceptable range</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Offset</td>
-<td>Difference between local clock and NTP source</td>
-<td>&lt; 1 ms (LAN), &lt; 50 ms (WAN)</td>
-</tr>
-<tr>
-<td>Drift</td>
-<td>Clock frequency error (ppm)</td>
-<td>&lt; 100 ppm</td>
-</tr>
-<tr>
-<td>Jitter</td>
-<td>Variation in offset over time</td>
-<td>&lt; 10 ms</td>
-</tr>
 <tr>
 <td>Stratum</td>
-<td>Hops from reference clock</td>
-<td>≤ 3 for servers</td>
+<td>Steps from the reference clock. 1 is right next to it, 15 is the highest usable value, and 16 means "not synchronized"</td>
+</tr>
+<tr>
+<td>Offset</td>
+<td>Difference between your clock and the source</td>
+</tr>
+<tr>
+<td>Slew</td>
+<td>Correct slowly, by running a little faster or slower</td>
+</tr>
+<tr>
+<td>Step</td>
+<td>Correct at once, with a jump</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Implementation comparison:</strong></p>
+<h2 id="rules">Rules<a class="headerlink" href="#rules" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>All systems use the same time servers</strong>, directly or through the domain.</li>
+<li><strong>Three sources or more.</strong> With two that disagree, nobody knows which one is right.</li>
+<li><strong>One method for each system.</strong> A VM takes its time from NTP or from its host, never from both.</li>
+<li><strong>Domain members take the time from the domain.</strong> Don't set other servers on them.</li>
+<li><strong>Set UTC on servers.</strong> The time zone is only for display and doesn't change the synchronization.</li>
+<li><strong>Monitor the offset.</strong> A clock fails silently.</li>
+</ol>
+<h2 id="everyday-commands">Everyday commands<a class="headerlink" href="#everyday-commands" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Platform</th>
-<th>NTP daemon</th>
-<th>Config file</th>
-<th>Status command</th>
+<th>System</th>
+<th>State</th>
+<th>Sources</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Linux (modern)</td>
-<td>chrony</td>
-<td><code>/etc/chrony.conf</code></td>
+<td>Linux with chrony</td>
 <td><code>chronyc tracking</code></td>
+<td><code>chronyc sources -v</code></td>
 </tr>
 <tr>
-<td>Linux (legacy)</td>
-<td>ntpd</td>
-<td><code>/etc/ntp.conf</code></td>
+<td>Linux with systemd-timesyncd</td>
+<td><code>timedatectl</code></td>
+<td><code>timedatectl show-timesync</code></td>
+</tr>
+<tr>
+<td>Windows</td>
+<td><code>w32tm /query /status</code></td>
+<td><code>w32tm /query /source</code></td>
+</tr>
+<tr>
+<td>ESXi</td>
+<td><code>esxcli system ntp get</code></td>
 <td><code>ntpq -p</code></td>
 </tr>
 <tr>
-<td>Windows Server</td>
-<td>Windows Time (w32tm)</td>
-<td>Registry / GPO</td>
-<td><code>w32tm /query /status</code></td>
-</tr>
-<tr>
-<td>VMware ESXi</td>
-<td>vmtools / host time</td>
-<td>vSphere config</td>
-<td><code>esxcli system time get</code></td>
+<td>Cisco IOS XE</td>
+<td><code>show ntp status</code></td>
+<td><code>show ntp associations</code></td>
 </tr>
 </tbody>
 </table>
-<p><strong>VMware time sync rules:</strong></p>
-<table>
-<thead>
-<tr>
-<th>Scenario</th>
-<th>Recommendation</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>VM with VMware Tools</td>
-<td>Disable NTP in guest; use host time sync via VMware Tools OR use external NTP — not both</td>
-</tr>
-<tr>
-<td>ESXi host</td>
-<td>Sync to external NTP servers; disable VMware Tools time sync in guest VMs that have their own NTP</td>
-</tr>
-<tr>
-<td>Domain controllers (VM)</td>
-<td>Use external NTP; disable VMware Tools time sync; PDC emulator syncs to external source</td>
-</tr>
-</tbody>
-</table>
-<h2 id="common-commands-config">Common Commands / Config<a class="headerlink" href="#common-commands-config" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># chrony: Show current sync status (offset, stratum, reference)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>chronyc<span class="w"> </span>tracking
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># chrony: Show all configured sources and their state</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>chronyc<span class="w"> </span>sources<span class="w"> </span>-v
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># chrony: Show source statistics (jitter, drift)</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>chronyc<span class="w"> </span>sourcestats
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># chrony: Force immediate time sync</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>chronyc<span class="w"> </span>makestep
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># systemd-timesyncd / timedatectl: Check sync status</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>timedatectl<span class="w"> </span>status
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>timedatectl<span class="w"> </span>show-timesync<span class="w"> </span>--all
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="c1"># ntpd: Show configured peers and sync status</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>ntpq<span class="w"> </span>-p
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="c1"># ntpd: Force time sync (step mode)</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>ntpd<span class="w"> </span>-gq
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="c1"># Windows: Check time sync status</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>w32tm<span class="w"> </span>/query<span class="w"> </span>/status
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="c1"># Windows: Show configured NTP source</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>w32tm<span class="w"> </span>/query<span class="w"> </span>/source
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>
-<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="c1"># Windows: Resync time immediately</span>
-<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>w32tm<span class="w"> </span>/resync<span class="w"> </span>/force
-<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>
-<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="c1"># Windows: Configure NTP server (run as admin)</span>
-<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>w32tm<span class="w"> </span>/config<span class="w"> </span>/manualpeerlist:<span class="s2">"pool.ntp.org"</span><span class="w"> </span>/syncfromflags:manual<span class="w"> </span>/reliable:yes<span class="w"> </span>/update
-<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>
-<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a><span class="c1"># VMware: Check ESXi time sync</span>
-<a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a>esxcli<span class="w"> </span>system<span class="w"> </span><span class="nb">time</span><span class="w"> </span>get
-<a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>ntpClient
-</code></pre></div>
-<p><strong>chrony configuration example (/etc/chrony.conf):</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Use regional NTP pool</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>pool<span class="w"> </span><span class="m">2</span>.pool.ntp.org<span class="w"> </span>iburst<span class="w"> </span>maxsources<span class="w"> </span><span class="m">4</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Allow local subnet to use this server as NTP source</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>allow<span class="w"> </span><span class="m">192</span>.168.0.0/16
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Serve time even when not sync'd (for local clients)</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="nb">local</span><span class="w"> </span>stratum<span class="w"> </span><span class="m">10</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># Log measurements</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>logdir<span class="w"> </span>/var/log/chrony
-</code></pre></div></p>
-<h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Symptom</th>
-<th>Check</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Kerberos authentication failing</td>
-<td>Clock skew &gt; 5 minutes</td>
-<td>Run <code>chronyc makestep</code> or <code>w32tm /resync /force</code>; verify NTP source is reachable</td>
-</tr>
-<tr>
-<td><code>chronyc tracking</code> shows large offset</td>
-<td>NTP source unreachable; firewall blocking 123/udp</td>
-<td>Test with <code>ntpdate -d &lt;ntp-server&gt;</code>; open 123/udp outbound; check <code>chronyc sources</code> for unreachable peers</td>
-</tr>
-<tr>
-<td>Stratum 16 (unsynchronised)</td>
-<td>No reachable NTP sources; all sources marked falseticker</td>
-<td>Verify at least 3 sources configured; check network path to NTP servers; <code>chronyc sources -v</code> for per-source state</td>
-</tr>
-<tr>
-<td>Time jumps backwards in VM</td>
-<td>VMware Tools + guest NTP both active</td>
-<td>Disable one: either turn off VMware Tools time sync (<code>vmware-toolsd --cmd "vmx.set_option synctime 0"</code>) or remove NTP from guest</td>
-</tr>
-<tr>
-<td>w32tm shows wrong source</td>
-<td>PDC emulator not syncing externally</td>
-<td>On PDC: <code>w32tm /config /manualpeerlist:"&lt;ntp-server&gt;" /syncfromflags:manual</code>; other DCs sync from PDC</td>
-</tr>
-<tr>
-<td>NTP drift increasing over time</td>
-<td>Large drift file; hardware clock issues</td>
-<td>Check <code>/var/lib/chrony/drift</code>; if drift &gt; 1000 ppm, hardware clock may be failing; consider virtual hardware clock tuning</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Don't let the time jump on a running database</p>
+<p><code>chronyc makestep</code> and <code>w32tm /resync</code> can move the clock backwards. Databases, clusters and schedulers may stop or run jobs twice. If the difference is large, stop these services first, or let the clock correct itself slowly.</p>
+</div>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://chrony-project.org/faq.html">chrony FAQ</a></li>
+<li><a href="https://learn.microsoft.com/en-us/windows-server/networking/windows-time-service/windows-time-service-top">Microsoft: Windows Time service</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8633">RFC 8633: NTP best practices</a></li>
+</ul>
 
 
 
@@ -8209,7 +8052,7 @@ Network Time Protocol (NTP) synchronises system clocks over UDP port 123 using a
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 16:17:07 UTC"><span class="timeago" datetime="2026-12-22T16:17:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 16:17:07 UTC">2026-12-22</span>
   </span>
 
     

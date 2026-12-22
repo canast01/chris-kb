@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="TLS troubleshooting — certificate chain validation failures, handshake timeouts, cipher negotiation errors, SNI mismatches, and expired certificate...">
+        <meta name="description" content="Find TLS problems step by step: no connection, handshake failure, certificate errors, SNI, client certificates, and TLS inspection by a firewall.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "TLS — Troubleshooting", "url": "https://chrisanastasiadis.com/networking/protocols/tls/troubleshooting/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "TLS troubleshooting — certificate chain validation failures, handshake timeouts, cipher negotiation errors, SNI mismatches, and expired certificate...", "dateModified": "2026-12-22", "datePublished": "2026-06-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "TLS — Troubleshooting", "url": "https://chrisanastasiadis.com/networking/protocols/tls/troubleshooting/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Find TLS problems step by step: no connection, handshake failure, certificate errors, SNI, client certificates, and TLS inspection by a firewall.", "dateModified": "2026-12-22", "datePublished": "2026-06-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="TLS — Troubleshooting - Chris KB" />
-<meta property="og:description" content="TLS troubleshooting — certificate chain validation failures, handshake timeouts, cipher negotiation errors, SNI mismatches, and expired certificate..." />
+<meta property="og:description" content="Find TLS problems step by step: no connection, handshake failure, certificate errors, SNI, client certificates, and TLS inspection by a firewall." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/tls/troubleshooting/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/protocols/tls/troubleshooting/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="TLS — Troubleshooting - Chris KB" />
-<meta property="twitter:description" content="TLS troubleshooting — certificate chain validation failures, handshake timeouts, cipher negotiation errors, SNI mismatches, and expired certificate..." />
+<meta property="twitter:description" content="Find TLS problems step by step: no connection, handshake failure, certificate errors, SNI, client certificates, and TLS inspection by a firewall." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/tls/troubleshooting/index.png" />
 </head>
   
@@ -3631,7 +3631,7 @@
   <span class="md-ellipsis">
     
   
-    TLS / SSL — Known Issues and Error Codes
+    TLS / SSL — Known Issues
   
 
     
@@ -8033,7 +8033,7 @@
 
     
     <a href="known-issues/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">TLS / SSL — Known Issues and Error Codes</span>
+      <span class="kb-topnav__title">TLS / SSL — Known Issues</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8067,120 +8067,175 @@
 
 <h1 id="tls-troubleshooting">TLS — Troubleshooting<a class="headerlink" href="#tls-troubleshooting" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-TLS troubleshooting — certificate chain validation failures, handshake timeouts, cipher negotiation errors, SNI mismatches, and expired certificate diagnosis.
+First find out where it stops: before TLS (network), during the handshake (versions, ciphers), or at the check of the certificate. Each has its own reasons.
+
+*Applies to: TLS 1.2 and 1.3 · OpenSSL 3*
 </div>
 
-<p><img alt="TLS — Troubleshooting diagram: Quick Diagnosis, Common Errors and Fixes, Certificate Chain Validation, SNI Issues, mTLS Troubleshooting, Verify resolution" src="kroki-generated-4bbf3d3d-856e-37b6-bca8-45fb5e41e5b6.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Network admin credentials; console or SSH to devices</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
+<li><strong>Who is affected?</strong> One client: its clock, its CA list or its version. All clients: the server.</li>
+<li><strong>Since when?</strong> Midnight or a full hour often means an expired certificate.</li>
+<li><strong>Collect:</strong> the exact error text, the client and its version, the name in the address, and the time.</li>
+<li><strong>Don't turn off the check</strong> to "solve" it. For a test, it only hides the reason.</li>
 </ul>
 <hr />
-<h2 id="quick-diagnosis">Quick Diagnosis<a class="headerlink" href="#quick-diagnosis" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Test TLS handshake and show certificate chain</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>host:443<span class="w"> </span>-servername<span class="w"> </span>host.example.com<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'subject|issuer|verify|SSL-Session|Protocol|Cipher'</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Check certificate expiry</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nb">echo</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>host:443<span class="w"> </span>-servername<span class="w"> </span>host.example.com<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-dates
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Check which TLS versions are accepted</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="k">for</span><span class="w"> </span>ver<span class="w"> </span><span class="k">in</span><span class="w"> </span>tls1<span class="w"> </span>tls1_1<span class="w"> </span>tls1_2<span class="w"> </span>tls1_3<span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="nv">$ver</span><span class="s2">: "</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>host:443<span class="w"> </span>-<span class="s2">"</span><span class="nv">$ver</span><span class="s2">"</span><span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'Protocol|connect: Connection refused|alert'</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="k">done</span>
+<h2 id="find-the-step">Find the step<a class="headerlink" href="#find-the-step" title="Permanent link">&para;</a></h2>
+<p><img alt="Find the step diagram: Does the port answer?, Network, firewall, service is down, Does the server send a certificate?, Version, cipher, or not TLS at all" src="kroki-generated-8209a217-c85c-3583-9e4d-5a9ab77b4571.svg" /></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">H</span><span class="o">=</span>www.example.com
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>nc<span class="w"> </span>-vz<span class="w"> </span><span class="s2">"</span><span class="nv">$H</span><span class="s2">"</span><span class="w"> </span><span class="m">443</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span><span class="s2">"</span><span class="nv">$H</span><span class="s2">:443"</span><span class="w"> </span>-servername<span class="w"> </span><span class="s2">"</span><span class="nv">$H</span><span class="s2">"</span><span class="w"> </span>-verify_hostname<span class="w"> </span><span class="s2">"</span><span class="nv">$H</span><span class="s2">"</span><span class="w"> </span>&lt;/dev/null
 </code></pre></div>
-<h2 id="common-errors-and-fixes">Common Errors and Fixes<a class="headerlink" href="#common-errors-and-fixes" title="Permanent link">&para;</a></h2>
+<p>Run it on the client that has the problem.</p>
+<h2 id="handshake-fails">Handshake fails<a class="headerlink" href="#handshake-fails" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Cause</th>
-<th>Fix</th>
+<th>Message</th>
+<th>Meaning</th>
+<th>First step</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>CERTIFICATE_VERIFY_FAILED</code></td>
-<td>CA not trusted by client</td>
-<td>Install CA cert in client trust store</td>
+<td><code>wrong version number</code>, <code>SSL_ERROR_RX_RECORD_TOO_LONG</code></td>
+<td>The server doesn't speak TLS on this port</td>
+<td>Right port? Does the service need STARTTLS?</td>
 </tr>
 <tr>
-<td><code>SSL_ERROR_RX_RECORD_TOO_LONG</code></td>
-<td>Plain HTTP on TLS port</td>
-<td>Check if server is returning HTTP not HTTPS</td>
+<td><code>alert protocol version</code>, <code>unsupported protocol</code></td>
+<td>No common TLS version</td>
+<td>Update the older side</td>
 </tr>
 <tr>
-<td><code>ERR_CERT_DATE_INVALID</code></td>
-<td>Certificate expired</td>
-<td>Renew certificate</td>
+<td><code>alert handshake failure</code>, <code>ERR_SSL_VERSION_OR_CIPHER_MISMATCH</code></td>
+<td>No common cipher, or no certificate for this name</td>
+<td><a href="../ciphers/#test">Compare the ciphers</a></td>
 </tr>
 <tr>
-<td><code>ERR_CERT_COMMON_NAME_INVALID</code></td>
-<td>CN/SAN doesn't match hostname</td>
-<td>Check SAN; use <code>openssl x509 -noout -text</code></td>
+<td><code>unrecognized name</code></td>
+<td>The server doesn't know this name</td>
+<td>Check SNI and the server's configuration</td>
 </tr>
 <tr>
-<td><code>SSL_ERROR_HANDSHAKE_FAILURE_ALERT</code></td>
-<td>No cipher in common</td>
-<td>Check <code>ssl_ciphers</code> config; client may not support TLS 1.3</td>
+<td><code>Connection reset</code> right after the start</td>
+<td>Often a firewall in between</td>
+<td>Try it from another network</td>
 </tr>
 <tr>
-<td><code>ERR_SSL_PROTOCOL_ERROR</code></td>
-<td>TLS version mismatch</td>
-<td>Enable TLS 1.2+ on server; update client if it only supports &lt; TLS 1.2</td>
+<td><code>certificate required</code></td>
+<td>The server wants a client certificate</td>
+<td><a href="#client-certificates-mtls">mTLS</a></td>
 </tr>
 </tbody>
 </table>
-<h2 id="certificate-chain-validation">Certificate Chain Validation<a class="headerlink" href="#certificate-chain-validation" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Full chain verification</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>openssl<span class="w"> </span>verify<span class="w"> </span>-CAfile<span class="w"> </span>/etc/ssl/certs/ca-certificates.crt<span class="w"> </span>/etc/ssl/certs/server.crt
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Check if intermediate cert is included in bundle</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>host:443<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-subject<span class="w"> </span>-issuer
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Build chain manually for verification</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>cat<span class="w"> </span>server.crt<span class="w"> </span>intermediate.crt<span class="w"> </span>&gt;<span class="w"> </span>chain.pem
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>openssl<span class="w"> </span>verify<span class="w"> </span>-CAfile<span class="w"> </span>root-ca.crt<span class="w"> </span>chain.pem
+<h2 id="the-certificate-is-refused">The certificate is refused<a class="headerlink" href="#the-certificate-is-refused" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Meaning</th>
+<th>First step</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>certificate has expired</code></td>
+<td>Date, or the clock of the client</td>
+<td><a href="../expiration/#it-has-expired-what-now">Expiration</a></td>
+</tr>
+<tr>
+<td><code>certificate is not yet valid</code></td>
+<td>The clock of the client or the CA is wrong</td>
+<td>Check the time</td>
+</tr>
+<tr>
+<td><code>unable to get local issuer certificate</code></td>
+<td>Intermediate is missing, or the root is unknown</td>
+<td><a href="../chains/">Chains</a></td>
+</tr>
+<tr>
+<td><code>self-signed certificate in certificate chain</code></td>
+<td>The root is unknown to this client: an internal CA or TLS inspection</td>
+<td>Look at the issuer</td>
+</tr>
+<tr>
+<td><code>hostname mismatch</code>, <code>ERR_CERT_COMMON_NAME_INVALID</code></td>
+<td>The name isn't in the SAN</td>
+<td>Right server? Otherwise, a new certificate</td>
+</tr>
+<tr>
+<td><code>EE certificate key too weak</code></td>
+<td>Key or signature is too weak for this client</td>
+<td>A new certificate with a larger key</td>
+</tr>
+</tbody>
+</table>
+<h3 id="wrong-certificate">Wrong certificate<a class="headerlink" href="#wrong-certificate" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># With and without the name</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span><span class="s2">"</span><span class="nv">$H</span><span class="s2">:443"</span><span class="w"> </span>-servername<span class="w"> </span><span class="s2">"</span><span class="nv">$H</span><span class="s2">"</span><span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-subject
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span><span class="s2">"</span><span class="nv">$H</span><span class="s2">:443"</span><span class="w"> </span>-noservername<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-subject
 </code></pre></div>
-<h2 id="sni-issues">SNI Issues<a class="headerlink" href="#sni-issues" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Without SNI (older clients)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>host:443
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># With SNI (required for virtual hosting / CDN)</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>host:443<span class="w"> </span>-servername<span class="w"> </span>actual.hostname.com
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Difference: check if different certificates are presented</span>
+<p>If the results differ, the server chooses by name (SNI). A client or load balancer that doesn't send the name gets the default certificate. In HAProxy, the setting to the server behind it is <code>sni str(www.example.com)</code>, and in nginx it's <code>proxy_ssl_server_name on;</code>.</p>
+<h2 id="tls-inspection">TLS inspection<a class="headerlink" href="#tls-inspection" title="Permanent link">&para;</a></h2>
+<p>If the <strong>issuer</strong> is your firewall or proxy and not the real CA, the connection is opened and read on the way.</p>
+<ul>
+<li>The company's root must be on the client, and also in the lists of <a href="../chains/#programs-with-their-own-list">Java, Python and others</a>.</li>
+<li>Some programs only accept their own certificate. For these, the firewall needs an exception.</li>
+</ul>
+<h2 id="client-certificates-mtls">Client certificates (mTLS)<a class="headerlink" href="#client-certificates-mtls" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span><span class="s2">"</span><span class="nv">$H</span><span class="s2">:443"</span><span class="w"> </span>-servername<span class="w"> </span><span class="s2">"</span><span class="nv">$H</span><span class="s2">"</span><span class="w"> </span>-cert<span class="w"> </span>client.crt<span class="w"> </span>-key<span class="w"> </span>client.key<span class="w"> </span>-cert_chain<span class="w"> </span>intermediate.crt<span class="w"> </span>&lt;/dev/null
 </code></pre></div>
-<h2 id="mtls-troubleshooting">mTLS Troubleshooting<a class="headerlink" href="#mtls-troubleshooting" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Present client certificate</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>host:443<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>-cert<span class="w"> </span>client.crt<span class="w"> </span>-key<span class="w"> </span>client.key<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>-CAfile<span class="w"> </span>ca.crt
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c1"># Error: 'no certificate returned' → server not configured for mTLS</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Error: 'alert certificate required' → server requires mTLS but no cert presented</span>
-</code></pre></div>
+<ol>
+<li>Look at <code>Acceptable client certificate CA names</code> in the output. Is your CA listed?</li>
+<li>Does the certificate have the use <code>TLS Web Client Authentication</code>? <code>openssl x509 -in client.crt -noout -ext extendedKeyUsage</code></li>
+<li>With TLS 1.3, the refusal only comes <strong>after</strong> the handshake. So it looks successful first, and then the first request fails.</li>
+</ol>
+<p>If it stopped working after a renewal, look at point 2 first. Let's Encrypt has issued no certificates for clients since July 2026, and other public CAs follow. Use an internal CA.</p>
+<h2 id="logs">Logs<a class="headerlink" href="#logs" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Server</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nginx</td>
+<td><code>error_log</code> with the level <code>info</code> shows failed handshakes</td>
+</tr>
+<tr>
+<td>Apache</td>
+<td><code>LogLevel ssl:info</code></td>
+</tr>
+<tr>
+<td>Windows</td>
+<td>System log, source <code>Schannel</code></td>
+</tr>
+<tr>
+<td>Java</td>
+<td><code>-Djavax.net.debug=ssl:handshake</code>, only for a short time</td>
+</tr>
+</tbody>
+</table>
 <hr />
 <h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the original symptom no longer occurs</li>
-<li>Check logs for any residual errors related to the issue</li>
-<li>Monitor for 10–15 minutes to confirm the fix is stable</li>
+<li>The <a href="../validation/#the-quick-check">quick check</a> says <code>Verification: OK</code> on the client that had the problem.</li>
+<li>The application works, not only the test.</li>
+<li>Exceptions that you made for testing are gone.</li>
+<li>The renewal and the alarm work, if it was an expired certificate.</li>
+</ul>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://docs.openssl.org/3.0/man1/openssl-s_client/">openssl-s_client</a></li>
+<li><a href="https://docs.openssl.org/3.0/man1/openssl-verification-options/">openssl-verification-options</a></li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../certificates/">Certificates</a></li>
-<li><a href="../chains/">Chains</a></li>
-<li><a href="../ciphers/">Ciphers</a></li>
-<li><a href="../expiration/">Expiration</a></li>
+<li><a href="known-issues/">TLS — Known Issues</a></li>
 <li><a href="../validation/">Validation</a></li>
-<li><a href="../">TLS — Overview</a></li>
 </ul>
 
 
@@ -8204,7 +8259,7 @@ TLS troubleshooting — certificate chain validation failures, handshake timeout
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 16:17:07 UTC"><span class="timeago" datetime="2026-12-22T16:17:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 16:17:07 UTC">2026-12-22</span>
   </span>
 
     
@@ -8252,7 +8307,7 @@ TLS troubleshooting — certificate chain validation failures, handshake timeout
 
     
     <a href="known-issues/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">TLS / SSL — Known Issues and Error Codes</span>
+      <span class="kb-topnav__title">TLS / SSL — Known Issues</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8271,7 +8326,7 @@ TLS troubleshooting — certificate chain validation failures, handshake timeout
     </a>
 
     
-    <a href="known-issues/" class="kb-mobile-nav__btn" title="Next: TLS / SSL — Known Issues and Error Codes">
+    <a href="known-issues/" class="kb-mobile-nav__btn" title="Next: TLS / SSL — Known Issues">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8316,13 +8371,13 @@ TLS troubleshooting — certificate chain validation failures, handshake timeout
         
         
           
-          <a href="known-issues/" class="md-footer__link md-footer__link--next" aria-label="Next: TLS / SSL — Known Issues and Error Codes">
+          <a href="known-issues/" class="md-footer__link md-footer__link--next" aria-label="Next: TLS / SSL — Known Issues">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                TLS / SSL — Known Issues and Error Codes
+                TLS / SSL — Known Issues
               </div>
             </div>
             <div class="md-footer__button md-icon">

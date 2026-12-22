@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="An SNMP community string is a plaintext password used in SNMPv1 and SNMPv2c to authenticate read or write access to a device's management information base...">
+        <meta name="description" content="SNMP communities for version 2c: why they aren't safe, how to limit them on Linux, Cisco and Arista, and how to change them without a gap.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SNMP Communities", "url": "https://chrisanastasiadis.com/networking/protocols/snmp/communities/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "An SNMP community string is a plaintext password used in SNMPv1 and SNMPv2c to authenticate read or write access to a device's management information base...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SNMP Communities", "url": "https://chrisanastasiadis.com/networking/protocols/snmp/communities/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SNMP communities for version 2c: why they aren't safe, how to limit them on Linux, Cisco and Arista, and how to change them without a gap.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SNMP Communities - Chris KB" />
-<meta property="og:description" content="An SNMP community string is a plaintext password used in SNMPv1 and SNMPv2c to authenticate read or write access to a device's management information base..." />
+<meta property="og:description" content="SNMP communities for version 2c: why they aren't safe, how to limit them on Linux, Cisco and Arista, and how to change them without a gap." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/snmp/communities/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/protocols/snmp/communities/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SNMP Communities - Chris KB" />
-<meta property="twitter:description" content="An SNMP community string is a plaintext password used in SNMPv1 and SNMPv2c to authenticate read or write access to a device's management information base..." />
+<meta property="twitter:description" content="SNMP communities for version 2c: why they aren't safe, how to limit them on Linux, Cisco and Arista, and how to change them without a gap." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/snmp/communities/index.png" />
 </head>
   
@@ -7965,131 +7965,68 @@
 
 <h1 id="snmp-communities">SNMP Communities<a class="headerlink" href="#snmp-communities" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-An SNMP community string is a plaintext password used in SNMPv1 and SNMPv2c to authenticate read or write access to a device's management information base (MIB).
+A community is a password that everyone shares and that crosses the network as plain text. Only use it for devices that can't do version 3, and limit it to the monitoring system.
+
+*Applies to: SNMP v1 and v2c · Linux with Net-SNMP · Cisco IOS XE · Arista EOS*
 </div>
 
-<div class="highlight"><pre><span></span><code>    COMMUNITY STRING FLOW (SNMPv1/v2c)
-</code></pre></div>
-<p>Community strings provide no encryption.</p>
+<p><img alt="SNMP Communities diagram: Monitoring system 10.10.0.20, Any other computer, Access list on the device, Read-only access, right community, allowed, no answer" src="kroki-generated-5eace67b-5f3a-3a61-a67a-15e2d5b17cef.svg" /></p>
 <div class="admonition warning">
-<p class="admonition-title">SNMPv2c security</p>
-<p>Community strings are transmitted in plaintext and are visible in packet captures. Treat them as secrets and use SNMPv3 for any environment with compliance requirements or sensitive data. SNMPv2c is acceptable only on isolated management VLANs with strict ACLs.</p>
+<p class="admonition-title">Anyone who can capture the traffic can read it</p>
+<p>A long and random community doesn't help against this. Only the access list and a separate management network do. The real solution is <a href="../snmpv3/">SNMPv3</a>.</p>
 </div>
-<p><img alt="SNMP Communities diagram: Community Types, Configuring Communities — Linux (snmpd), Cisco IOS, Arista EOS, Brocade FOS, Testing Community Access" src="kroki-generated-06cc36ab-dc10-3989-8d29-931ab47d6171.svg" /></p>
-<h2 id="community-types">Community Types<a class="headerlink" href="#community-types" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Community</th>
-<th>Access</th>
-<th>Typical name</th>
-<th>Risk</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Read-only (RO)</strong></td>
-<td>GET, GETNEXT, GETBULK</td>
-<td><code>public</code>, <code>ro-community</code></td>
-<td>Data exposure</td>
-</tr>
-<tr>
-<td><strong>Read-write (RW)</strong></td>
-<td>All RO + SET</td>
-<td><code>private</code>, <code>rw-community</code></td>
-<td>Device misconfiguration</td>
-</tr>
-</tbody>
-</table>
-<p>Never use default community strings (<code>public</code> / <code>private</code>) in production.</p>
-<h2 id="configuring-communities-linux-snmpd">Configuring Communities — Linux (snmpd)<a class="headerlink" href="#configuring-communities-linux-snmpd" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># /etc/snmp/snmpd.conf</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>rocommunity<span class="w">  </span>monitoring-ro<span class="w">  </span><span class="m">10</span>.0.0.0/8<span class="w">    </span><span class="c1"># read-only, restricted to management network</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>rocommunity6<span class="w"> </span>monitoring-ro<span class="w">  </span>::1/128
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Remove default "public" if present</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># Comment out: rocommunity public default</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>systemctl<span class="w"> </span>restart<span class="w"> </span>snmpd
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Test locally</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>snmpwalk<span class="w"> </span>-v2c<span class="w"> </span>-c<span class="w"> </span>monitoring-ro<span class="w"> </span>localhost<span class="w"> </span>system
+<h2 id="linux">Linux<a class="headerlink" href="#linux" title="Permanent link">&para;</a></h2>
+<p>In <code>/etc/snmp/snmpd.conf</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>rocommunity &lt;community&gt; 10.10.0.20
 </code></pre></div>
-<h2 id="cisco-ios">Cisco IOS<a class="headerlink" href="#cisco-ios" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Read-only community with ACL restriction</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>ip<span class="w"> </span>access-list<span class="w"> </span>standard<span class="w"> </span>SNMP-MGMT
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w"> </span>permit<span class="w"> </span><span class="m">10</span>.10.0.0<span class="w"> </span><span class="m">0</span>.0.255.255
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>snmp-server<span class="w"> </span>community<span class="w"> </span>&lt;community-string&gt;<span class="w"> </span>RO<span class="w"> </span>SNMP-MGMT
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>snmp-server<span class="w"> </span>community<span class="w"> </span>&lt;rw-string&gt;<span class="w"> </span>RW<span class="w"> </span>SNMP-MGMT
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1"># Remove defaults</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>no<span class="w"> </span>snmp-server<span class="w"> </span>community<span class="w"> </span>public
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>no<span class="w"> </span>snmp-server<span class="w"> </span>community<span class="w"> </span>private
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="c1"># Verify</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>show<span class="w"> </span>snmp<span class="w"> </span>community
+<p>Remove the lines with <code>public</code>, and check that <code>agentAddress</code> lists the management address and not only <code>127.0.0.1</code>. Then:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>restart<span class="w"> </span>snmpd
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>sudo<span class="w"> </span>ss<span class="w"> </span>-ulpn<span class="w"> </span><span class="s1">'sport = :161'</span>
 </code></pre></div>
+<h2 id="cisco-ios-xe">Cisco IOS XE<a class="headerlink" href="#cisco-ios-xe" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>ip access-list standard SNMP-MGMT
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a> permit host 10.10.0.20
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>!
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>snmp-server community &lt;community&gt; RO SNMP-MGMT
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>no snmp-server community public
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>no snmp-server community private
+</code></pre></div>
+<p>Check it with <code>show snmp community</code> and <code>show ip access-lists SNMP-MGMT</code>.</p>
 <h2 id="arista-eos">Arista EOS<a class="headerlink" href="#arista-eos" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>snmp-server community &lt;community-string&gt; ro
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>snmp-server community &lt;community-string&gt; view system-view ro
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>show snmp community
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>ip access-list standard SNMP-MGMT
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>   permit host 10.10.0.20
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>!
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>snmp-server community &lt;community&gt; ro SNMP-MGMT
 </code></pre></div>
-<h2 id="brocade-fos">Brocade FOS<a class="headerlink" href="#brocade-fos" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>snmpconfig<span class="w"> </span>--set<span class="w"> </span>snmpv1
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># Follow prompts to set community strings and access list</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>snmpconfig<span class="w"> </span>--show<span class="w"> </span>snmpv1
+<h2 id="test">Test<a class="headerlink" href="#test" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># From the monitoring system: must answer</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>snmpget<span class="w"> </span>-v2c<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span><span class="nv">$COMMUNITY</span><span class="s2">"</span><span class="w"> </span><span class="m">10</span>.0.0.1<span class="w"> </span><span class="m">1</span>.3.6.1.2.1.1.5.0
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># From another computer: must time out</span>
 </code></pre></div>
-<h2 id="testing-community-access">Testing Community Access<a class="headerlink" href="#testing-community-access" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Test from NMS / monitoring server</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>snmpget<span class="w">  </span>-v2c<span class="w"> </span>-c<span class="w"> </span>&lt;community&gt;<span class="w"> </span>&lt;device-ip&gt;<span class="w"> </span>sysDescr.0
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>snmpwalk<span class="w"> </span>-v2c<span class="w"> </span>-c<span class="w"> </span>&lt;community&gt;<span class="w"> </span>&lt;device-ip&gt;<span class="w"> </span>system
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># If no response — check:</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1"># 1. Community string correct</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># 2. NMS IP in ACL on device</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># 3. UDP 161 not blocked by firewall</span>
+<p>Read the community into a variable (<code>read -rs COMMUNITY</code>), so it isn't in the history of your shell.</p>
+<h2 id="never-use-write-access">Never use write access<a class="headerlink" href="#never-use-write-access" title="Permanent link">&para;</a></h2>
+<p>With a read-write community, others can change the configuration, and on some devices copy it or turn off ports. No monitoring needs it. Find it on your devices:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>show running-config | include snmp-server community
 </code></pre></div>
-<h2 id="community-string-standards">Community String Standards<a class="headerlink" href="#community-string-standards" title="Permanent link">&para;</a></h2>
+<p>Every line with <code>RW</code> should go. First find out whether an old tool still uses it.</p>
+<h2 id="change-a-community-without-a-gap">Change a community without a gap<a class="headerlink" href="#change-a-community-without-a-gap" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Add the new community on the device, next to the old one.</li>
+<li>Change the monitoring system, and check that values arrive.</li>
+<li>Remove the old community.</li>
+</ol>
+<p>Do the same when somebody with access leaves, or better, use this chance to move to version 3.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Minimum 16 characters, mixed alphanumeric</li>
-<li>Different strings for RO and RW</li>
-<li>Store in CyberArk or secrets manager — never in plaintext config files</li>
-<li>Rotate annually or when staff leave</li>
-<li>Scope with ACLs to management network ONLY</li>
+<li><a href="http://www.net-snmp.org/docs/man/snmpd.conf.html">snmpd.conf(5)</a></li>
+<li><a href="https://www.cisco.com/c/en/us/support/docs/ip/simple-network-management-protocol-snmp/20370-snmpsecurity-20370.html">Cisco: Secure SNMP</a></li>
 </ul>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Symptom</th>
-<th>Cause</th>
-<th>Check</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Timeout: No Response</code></td>
-<td>Wrong community or UDP 161 blocked</td>
-<td>Test with <code>snmpget</code>; check firewall</td>
-</tr>
-<tr>
-<td>No response from new device</td>
-<td>Community not configured</td>
-<td>Verify <code>show snmp community</code> on device</td>
-</tr>
-<tr>
-<td>NMS sees wrong data</td>
-<td>RW community accidentally used for RO polling</td>
-<td>Use separate strings for read and write</td>
-</tr>
-<tr>
-<td>Community string visible in Wireshark</td>
-<td>SNMPv2c by design</td>
-<td>Migrate to SNMPv3 for sensitive environments</td>
-</tr>
-</tbody>
-</table>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../snmpv3/">SNMPv3</a></li>
+<li><a href="../polling/">Polling</a></li>
+</ul>
 
 
 
@@ -8112,7 +8049,7 @@ An SNMP community string is a plaintext password used in SNMPv1 and SNMPv2c to a
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 16:17:07 UTC"><span class="timeago" datetime="2026-12-22T16:17:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 16:17:07 UTC">2026-12-22</span>
   </span>
 
     

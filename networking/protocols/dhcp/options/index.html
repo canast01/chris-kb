@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="DHCP Options reference covering Overview, Common Option Codes, Setting Scope-Level Options, Setting Server-Level Options, Vendor-Specific Options (043)...">
+        <meta name="description" content="DHCP options on Windows Server: common option numbers, which level wins, commands, network boot for BIOS and UEFI, and vendor options for phones.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "DHCP Options", "url": "https://chrisanastasiadis.com/networking/protocols/dhcp/options/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "DHCP Options reference covering Overview, Common Option Codes, Setting Scope-Level Options, Setting Server-Level Options, Vendor-Specific Options (043)...", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "DHCP Options", "url": "https://chrisanastasiadis.com/networking/protocols/dhcp/options/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "DHCP options on Windows Server: common option numbers, which level wins, commands, network boot for BIOS and UEFI, and vendor options for phones.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="DHCP Options - Chris KB" />
-<meta property="og:description" content="DHCP Options reference covering Overview, Common Option Codes, Setting Scope-Level Options, Setting Server-Level Options, Vendor-Specific Options (043)..." />
+<meta property="og:description" content="DHCP options on Windows Server: common option numbers, which level wins, commands, network boot for BIOS and UEFI, and vendor options for phones." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/dhcp/options/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/protocols/dhcp/options/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="DHCP Options - Chris KB" />
-<meta property="twitter:description" content="DHCP Options reference covering Overview, Common Option Codes, Setting Scope-Level Options, Setting Server-Level Options, Vendor-Specific Options (043)..." />
+<meta property="twitter:description" content="DHCP options on Windows Server: common option numbers, which level wins, commands, network boot for BIOS and UEFI, and vendor options for phones." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/dhcp/options/index.png" />
 </head>
   
@@ -7965,119 +7965,143 @@
 
 <h1 id="dhcp-options">DHCP Options<a class="headerlink" href="#dhcp-options" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-DHCP Options reference covering Overview, Common Option Codes, Setting Scope-Level Options, Setting Server-Level Options, Vendor-Specific Options (043) and 2 more sections.
+Options tell a device more than its address: gateway, DNS servers, domain, and where to boot from.
+
+*Applies to: Windows Server 2016 to 2025 with the DHCP Server role. The option numbers are the same everywhere*
 </div>
 
-<div class="highlight"><pre><span></span><code>    DHCP OPTION HIERARCHY (most specific wins)
-</code></pre></div>
-<p><img alt="DHCP Options diagram: Common Option Codes, Setting Scope-Level Options, Setting Server-Level Options, Vendor-Specific Options (043), Removing Options" src="kroki-generated-ffdaba88-0926-3fea-96b9-de95464b2cea.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>DHCP options deliver network configuration alongside an IP address. Options can be set at the server level (apply to all scopes), scope level (apply to one subnet), reservation level (apply to one client), or class level (apply to clients presenting a matching vendor or user class).</p>
-<h2 id="common-option-codes">Common Option Codes<a class="headerlink" href="#common-option-codes" title="Permanent link">&para;</a></h2>
+<hr />
+<h2 id="common-options">Common options<a class="headerlink" href="#common-options" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Code</th>
-<th>Name</th>
-<th>Typical Value</th>
+<th>Number</th>
+<th>Content</th>
+<th>Example</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>003</td>
-<td>Router</td>
-<td>Default gateway IP</td>
+<td>3</td>
+<td>Gateway</td>
+<td><code>192.168.10.1</code></td>
 </tr>
 <tr>
-<td>006</td>
-<td>DNS Servers</td>
-<td>Up to 4 DNS server IPs</td>
+<td>6</td>
+<td>DNS servers. In a domain, <strong>internal ones only</strong></td>
+<td><code>192.0.2.53, 192.0.2.54</code></td>
 </tr>
 <tr>
-<td>015</td>
-<td>DNS Domain Name</td>
-<td><code>corp.local</code></td>
+<td>15</td>
+<td>Domain name</td>
+<td><code>corp.example.com</code></td>
 </tr>
 <tr>
-<td>043</td>
-<td>Vendor-Specific Info</td>
-<td>PXE, VoIP phone config</td>
+<td>42</td>
+<td>Time servers</td>
+<td><code>192.0.2.123</code></td>
 </tr>
 <tr>
-<td>044</td>
-<td>WINS Servers</td>
-<td>WINS server IP</td>
+<td>43</td>
+<td>Vendor information, such as the address of a controller</td>
+<td>Depends on the vendor</td>
 </tr>
 <tr>
-<td>046</td>
-<td>WINS Node Type</td>
-<td>0x8 (H-node)</td>
+<td>51</td>
+<td>Lease time</td>
+<td>The scope sets it. Don't set it as an option</td>
 </tr>
 <tr>
-<td>066</td>
-<td>Boot Server Hostname</td>
-<td>PXE/TFTP server</td>
+<td>60</td>
+<td>What kind of device it is, sent by the client</td>
+<td></td>
 </tr>
 <tr>
-<td>067</td>
-<td>Bootfile Name</td>
-<td><code>pxelinux.0</code></td>
+<td>66, 67</td>
+<td>Boot server and boot file</td>
+<td>See below</td>
+</tr>
+<tr>
+<td>119</td>
+<td>List of search domains</td>
+<td></td>
+</tr>
+<tr>
+<td>121</td>
+<td>Extra routes</td>
+<td></td>
 </tr>
 </tbody>
 </table>
-<h2 id="setting-scope-level-options">Setting Scope-Level Options<a class="headerlink" href="#setting-scope-level-options" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Set default gateway for a scope</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Set-DhcpServerv4OptionValue</span> <span class="n">-ScopeId</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">0</span> <span class="n">-OptionId</span> <span class="n">3</span> <span class="n">-Value</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">1</span>
+<hr />
+<h2 id="which-value-wins">Which value wins?<a class="headerlink" href="#which-value-wins" title="Permanent link">&para;</a></h2>
+<p><img alt="Which value wins? diagram: Server all scopes, Scope one subnet, Policy some devices, Reservation one device, more specific wins" src="kroki-generated-fa7d273c-f606-3085-b732-ae935cc9b038.svg" /></p>
+<p>Set DNS servers and the domain at the <strong>server</strong> level, and the gateway for each <strong>scope</strong>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Server level</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Set-DhcpServerv4OptionValue</span> <span class="n">-DnsServer</span> <span class="n">192</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">2</span><span class="p">.</span><span class="n">53</span><span class="p">,</span> <span class="n">192</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">2</span><span class="p">.</span><span class="n">54</span> <span class="n">-DnsDomain</span> <span class="s2">"corp.example.com"</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># Set DNS servers for a scope</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">Set-DhcpServerv4OptionValue</span> <span class="n">-ScopeId</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">0</span> <span class="n">-OptionId</span> <span class="n">6</span> <span class="n">-Value</span> <span class="n">10</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">53</span><span class="p">,</span> <span class="n">10</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">54</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># Scope level</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">Set-DhcpServerv4OptionValue</span> <span class="n">-ScopeId</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">0</span> <span class="n">-Router</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">1</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c"># Set DNS domain name</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nb">Set-DhcpServerv4OptionValue</span> <span class="n">-ScopeId</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">0</span> <span class="n">-OptionId</span> <span class="n">15</span> <span class="n">-Value</span> <span class="s2">"corp.local"</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c"># View all options on a scope</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="nb">Get-DhcpServerv4OptionValue</span> <span class="n">-ScopeId</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">0</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c"># Look at each level</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nb">Get-DhcpServerv4OptionValue</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="nb">Get-DhcpServerv4OptionValue</span> <span class="n">-ScopeId</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">0</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="nb">Get-DhcpServerv4OptionValue</span> <span class="n">-ReservedIP</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">60</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c"># Remove a value from the scope, so the server's value counts again</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="nb">Remove-DhcpServerv4OptionValue</span> <span class="n">-ScopeId</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">0</span> <span class="n">-OptionId</span> <span class="n">6</span>
 </code></pre></div>
-<h2 id="setting-server-level-options">Setting Server-Level Options<a class="headerlink" href="#setting-server-level-options" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Server-level DNS servers (apply to all scopes unless overridden)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Set-DhcpServerv4OptionValue</span> <span class="n">-OptionId</span> <span class="n">6</span> <span class="n">-Value</span> <span class="n">10</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">53</span><span class="p">,</span> <span class="n">10</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">54</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c"># View all server-level options</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nb">Get-DhcpServerv4OptionValue</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c"># Show effective options for a scope (includes inherited server options)</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="nb">Get-DhcpServerv4OptionValue</span> <span class="n">-ScopeId</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">0</span> <span class="n">-All</span>
+<p>Devices get new values at their next renewal, not at once.</p>
+<hr />
+<h2 id="network-boot-pxe">Network boot (PXE)<a class="headerlink" href="#network-boot-pxe" title="Permanent link">&para;</a></h2>
+<p>BIOS and UEFI computers need <strong>different boot files</strong>, but options 66 and 67 hold only one. So there are two ways:</p>
+<ol>
+<li><strong>Better:</strong> add the boot server as a second relay address on the router (<code>ip helper-address</code>). It answers with the right file for each computer. Don't set options 66 and 67 then.</li>
+<li>If you must use options, create a DHCP <strong>policy</strong> for each type of computer. It checks the vendor class: <code>PXEClient:Arch:00000</code> is BIOS, and <code>PXEClient:Arch:00007</code> is UEFI with 64 bits.</li>
+</ol>
+<p>For Configuration Manager and Windows Deployment Services, Microsoft only supports the first way.</p>
+<hr />
+<h2 id="phones-and-access-points">Phones and access points<a class="headerlink" href="#phones-and-access-points" title="Permanent link">&para;</a></h2>
+<p>They usually need option 43 or 150 to find their controller. The format is different for each vendor, so copy it from the vendor's guide. A policy with the device's vendor class keeps the option away from normal computers.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Which vendor classes does the server know?</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-DhcpServerv4Class</span> <span class="n">-Type</span> <span class="n">Vendor</span>
 </code></pre></div>
-<h2 id="vendor-specific-options-043">Vendor-Specific Options (043)<a class="headerlink" href="#vendor-specific-options-043" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Define a vendor class (e.g., for Cisco VoIP phones)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Add-DhcpServerv4Class</span> <span class="n">-Name</span> <span class="s2">"CiscoPhone"</span> <span class="n">-Type</span> <span class="n">Vendor</span> <span class="p">`</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  <span class="n">-Data</span> <span class="s2">"Cisco Systems, Inc. IP Phone"</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c"># Set vendor-specific option for that class</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="nb">Set-DhcpServerv4OptionValue</span> <span class="p">`</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>  <span class="n">-ScopeId</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">30</span><span class="p">.</span><span class="n">0</span> <span class="p">`</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>  <span class="n">-VendorClass</span> <span class="s2">"CiscoPhone"</span> <span class="p">`</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>  <span class="n">-OptionId</span> <span class="n">43</span> <span class="p">`</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>  <span class="n">-Value</span> <span class="p">(</span><span class="no">[byte[]]</span><span class="p">(</span><span class="n">0x01</span><span class="p">,</span><span class="n">0x04</span><span class="p">,</span><span class="n">0x0A</span><span class="p">,</span><span class="n">0x00</span><span class="p">,</span><span class="n">0x00</span><span class="p">,</span><span class="n">0x0A</span><span class="p">))</span>
-</code></pre></div>
-<h2 id="removing-options">Removing Options<a class="headerlink" href="#removing-options" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Remove a scope-level option (falls back to server-level)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Remove-DhcpServerv4OptionValue</span> <span class="n">-ScopeId</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">0</span> <span class="n">-OptionId</span> <span class="n">6</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c"># Remove a server-level option</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="nb">Remove-DhcpServerv4OptionValue</span> <span class="n">-OptionId</span> <span class="n">15</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c"># Remove a reservation-level option</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="nb">Remove-DhcpServerv4OptionValue</span> <span class="p">`</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>  <span class="n">-ScopeId</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">0</span> <span class="p">`</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>  <span class="n">-ReservedIP</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">200</span> <span class="p">`</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>  <span class="n">-OptionId</span> <span class="n">6</span>
-</code></pre></div>
-<h2 id="known-issues">Known Issues<a class="headerlink" href="#known-issues" title="Permanent link">&para;</a></h2>
+<p>To see what the device really sends in option 60, record its request with Wireshark or <code>tcpdump -v</code>.</p>
+<hr />
+<h2 id="common-problems">Common problems<a class="headerlink" href="#common-problems" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Some clients have old DNS servers</td>
+<td>They haven't renewed yet, or their scope has its own value</td>
+</tr>
+<tr>
+<td>Right on the server, wrong on the client</td>
+<td>A foreign DHCP server answers, or the value is set by hand on the client</td>
+</tr>
+<tr>
+<td>Different values from time to time</td>
+<td>The two failover servers have different settings. <a href="../failover/#copy-changes-to-the-partner">Copy them</a>. <strong>Server options aren't copied</strong></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Scope options override server options for the same code. If a client is getting unexpected DNS servers, check for a conflicting scope-level option 006.</li>
-<li>Vendor option 043 must match the exact vendor class string the client broadcasts in option 060. Capture a packet with Wireshark to verify the client's <code>Vendor Class Identifier</code> before configuring.</li>
-<li>Option 051 (lease time) set at scope level overrides the scope's configured lease duration shown in the DHCP console. Use <code>Get-DhcpServerv4OptionValue -All</code> to detect hidden overrides.</li>
+<li>Microsoft: <a href="https://learn.microsoft.com/powershell/module/dhcpserver/set-dhcpserverv4optionvalue">Set-DhcpServerv4OptionValue</a></li>
+<li>Microsoft: <a href="https://learn.microsoft.com/troubleshoot/mem/configmgr/os-deployment/boot-from-pxe-server">PXE boot and DHCP options</a></li>
+<li>IANA: <a href="https://www.iana.org/assignments/bootp-dhcp-parameters/">list of DHCP options</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../scopes/">Scopes</a></li>
+<li><a href="../reservations/">Reservations</a></li>
 </ul>
 
 
@@ -8101,7 +8125,7 @@ DHCP Options reference covering Overview, Common Option Codes, Setting Scope-Lev
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 16:17:07 UTC"><span class="timeago" datetime="2026-12-22T16:17:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 16:17:07 UTC">2026-12-22</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Email relay integration using SMTP — how infrastructure components route mail through a relay host for alerting, reporting, and system notifications.">
+        <meta name="description" content="Email relay for servers and devices: Postfix with TLS and sign-in, the end of passwords in Microsoft 365, SPF, DKIM and DMARC, and queue problems.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Integration — Email Relay (SMTP) - Chris KB</title>
+        <title>Email Relay (SMTP) - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Integration — Email Relay (SMTP)", "url": "https://chrisanastasiadis.com/networking/protocols/email-relay/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Email relay integration using SMTP — how infrastructure components route mail through a relay host for alerting, reporting, and system notifications.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Email Relay (SMTP)", "url": "https://chrisanastasiadis.com/networking/protocols/email-relay/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Email relay for servers and devices: Postfix with TLS and sign-in, the end of passwords in Microsoft 365, SPF, DKIM and DMARC, and queue problems.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Integration — Email Relay (SMTP) - Chris KB" />
-<meta property="og:description" content="Email relay integration using SMTP — how infrastructure components route mail through a relay host for alerting, reporting, and system notifications." />
+<meta property="og:title" content="Email Relay (SMTP) - Chris KB" />
+<meta property="og:description" content="Email relay for servers and devices: Postfix with TLS and sign-in, the end of passwords in Microsoft 365, SPF, DKIM and DMARC, and queue problems." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/email-relay/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/protocols/email-relay/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Integration — Email Relay (SMTP) - Chris KB" />
-<meta property="twitter:description" content="Email relay integration using SMTP — how infrastructure components route mail through a relay host for alerting, reporting, and system notifications." />
+<meta property="twitter:title" content="Email Relay (SMTP) - Chris KB" />
+<meta property="twitter:description" content="Email relay for servers and devices: Postfix with TLS and sign-in, the end of passwords in Microsoft 365, SPF, DKIM and DMARC, and queue problems." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/email-relay/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#integration-email-relay-smtp" class="md-skip">
+        <a href="#email-relay-smtp" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Integration — Email Relay (SMTP)
+              Email Relay (SMTP)
             
           </span>
         </div>
@@ -7626,71 +7626,200 @@
   
 
 
-<h1 id="integration-email-relay-smtp">Integration — Email Relay (SMTP)<a class="headerlink" href="#integration-email-relay-smtp" title="Permanent link">&para;</a></h1>
+<h1 id="email-relay-smtp">Email Relay (SMTP)<a class="headerlink" href="#email-relay-smtp" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Email relay integration using SMTP — how infrastructure components route mail through a relay host for alerting, reporting, and system notifications.
+Servers, storage and scanners send their alarms by email. Let them all send to one relay inside your network, and let only the relay talk to the outside.
 
-*Applies to: Postfix · Exim · any SMTP-capable relay*
+*Applies to: Postfix 3.5 and later · RHEL 9 and 10 · Ubuntu 22.04 and 24.04 · Microsoft 365*
 </div>
 
-<p><img alt="Integration — Email Relay (SMTP) diagram: Common Relay Hosts, Postfix Quick Reference, Key Configuration" src="kroki-generated-12aac340-9f66-3a80-a93a-af9cfea5ed7e.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>An email relay receives SMTP messages from internal hosts and forwards them to an external mail server or MX record. Common uses include:</p>
-<ul>
-<li>Storage array and monitoring alert emails</li>
-<li>Scheduled report delivery</li>
-<li>System cron job output</li>
-</ul>
-<h2 id="common-relay-hosts">Common Relay Hosts<a class="headerlink" href="#common-relay-hosts" title="Permanent link">&para;</a></h2>
+<p><img alt="Email Relay (SMTP) diagram: Devices, Storage alarms, Scanners, Servers, Relay only accepts your networks, Mail provider port 587, TLS, sign-in, Recipient" src="kroki-generated-d9d9eec8-9330-3f08-a574-c85dd30f1f0a.svg" /></p>
+<h2 id="ports">Ports<a class="headerlink" href="#ports" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Role</th>
-<th>Typical Host</th>
 <th>Port</th>
+<th>For</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Internal relay</td>
-<td>Postfix / Exim on a Linux host</td>
-<td>25 / 587</td>
-</tr>
-<tr>
-<td>Cloud relay</td>
-<td>AWS SES, SendGrid, Google SMTP</td>
-<td>465 / 587</td>
-</tr>
-<tr>
-<td>Appliance relay</td>
-<td>vCenter, ONTAP, Unity mail settings</td>
 <td>25</td>
+<td>Between mail servers, and from devices to your relay. Many internet providers block it to the outside</td>
+</tr>
+<tr>
+<td>587</td>
+<td>Sending with a sign-in. Starts without encryption and switches to TLS (STARTTLS)</td>
+</tr>
+<tr>
+<td>465</td>
+<td>Sending with a sign-in, with TLS from the start</td>
 </tr>
 </tbody>
 </table>
-<h2 id="postfix-quick-reference">Postfix Quick Reference<a class="headerlink" href="#postfix-quick-reference" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Reload after config change</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>postfix<span class="w"> </span>reload
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Test relay from CLI</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Test"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>mail<span class="w"> </span>-s<span class="w"> </span><span class="s2">"Test relay"</span><span class="w"> </span>admin@example.com
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Check mail queue</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>mailq
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># View delivery log</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>tail<span class="w"> </span>-f<span class="w"> </span>/var/log/maillog
-</code></pre></div>
-<h2 id="key-configuration">Key Configuration<a class="headerlink" href="#key-configuration" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># /etc/postfix/main.cf</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="na">relayhost</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">[smtp.example.com]:587</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="na">smtp_use_tls</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">yes</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="na">smtp_sasl_auth_enable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">yes</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="na">smtp_sasl_password_maps</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">hash:/etc/postfix/sasl_passwd</span>
-</code></pre></div>
-<h2 id="see-also">See Also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<h2 id="microsoft-365-passwords-are-ending">Microsoft 365: passwords are ending<a class="headerlink" href="#microsoft-365-passwords-are-ending" title="Permanent link">&para;</a></h2>
+<p>Sending through <code>smtp.office365.com</code> with a user name and password (Basic authentication for SMTP AUTH) is being turned off:</p>
 <ul>
-<li><a href="../">Networking Protocols</a></li>
+<li><strong>From the end of January 2027</strong>, Microsoft turns it off by default, step by step for all customers.</li>
+<li>Until <strong>31 March 2027</strong>, you can exempt up to 50 mailboxes.</li>
+<li>Microsoft wants to announce the final end in the second half of 2027.</li>
+</ul>
+<p>First find out who still uses it: the report is in the Exchange admin center. Then choose another way:</p>
+<table>
+<thead>
+<tr>
+<th>Way</th>
+<th>Recipients</th>
+<th>Fits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relay with a connector: port 25 to your MX address, recognized by a certificate or fixed IP address</td>
+<td>All</td>
+<td>Your own relay in your own network</td>
+</tr>
+<tr>
+<td><code>smtp.office365.com</code> with OAuth</td>
+<td>All</td>
+<td>Programs that support it</td>
+</tr>
+<tr>
+<td>High Volume Email</td>
+<td>Only your own</td>
+<td>Many internal messages</td>
+</tr>
+<tr>
+<td>Another mail provider</td>
+<td>All</td>
+<td>Everything else</td>
+</tr>
+</tbody>
+</table>
+<p>With your own relay, you only have to change this in <strong>one</strong> place, and not on every scanner.</p>
+<h2 id="set-up-postfix">Set up Postfix<a class="headerlink" href="#set-up-postfix" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Which database type does this system use? RHEL 10: lmdb. Older ones: hash</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>postconf<span class="w"> </span>-h<span class="w"> </span>default_database_type
+</code></pre></div>
+<p>In <code>/etc/postfix/main.cf</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Who may send through this relay. Keep it as small as possible</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="na">mynetworks</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">127.0.0.0/8 10.10.0.0/24</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="na">inet_interfaces</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">all</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="na">mydestination</span><span class="w"> </span><span class="o">=</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="na">smtpd_relay_restrictions</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">permit_mynetworks, reject</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Where it goes</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="na">relayhost</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">[smtp.example.net]:587</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="na">smtp_tls_security_level</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">secure</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="na">smtp_sasl_auth_enable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">yes</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="na">smtp_sasl_security_options</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">noanonymous</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="na">smtp_sasl_password_maps</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">lmdb:/etc/postfix/sasl_passwd</span>
+</code></pre></div>
+<ul>
+<li>The brackets in <code>relayhost</code> mean: use exactly this server and don't look for an MX record.</li>
+<li><code>secure</code> also checks the certificate. <code>encrypt</code> encrypts, but would accept any certificate. <code>smtp_use_tls</code> is outdated.</li>
+<li>RHEL 10 no longer has the type <code>hash</code>. On older systems, write <code>hash:</code> instead of <code>lmdb:</code>.</li>
+</ul>
+<p>The password file <code>/etc/postfix/sasl_passwd</code> has one line, <code>[smtp.example.net]:587 user:password</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>sudo<span class="w"> </span>install<span class="w"> </span>-m<span class="w"> </span><span class="m">600</span><span class="w"> </span>/dev/null<span class="w"> </span>/etc/postfix/sasl_passwd
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>sudoedit<span class="w"> </span>/etc/postfix/sasl_passwd
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>sudo<span class="w"> </span>postmap<span class="w"> </span>/etc/postfix/sasl_passwd
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>sudo<span class="w"> </span>postfix<span class="w"> </span>check<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>sudo<span class="w"> </span>systemctl<span class="w"> </span>reload<span class="w"> </span>postfix
+</code></pre></div>
+<p>If the sign-in fails with "no mechanism available", install <code>cyrus-sasl-plain</code> (RHEL) or <code>libsasl2-modules</code> (Ubuntu).</p>
+<div class="admonition danger">
+<p class="admonition-title">Never an open relay</p>
+<p>If <code>mynetworks</code> is too large or the relay is reachable from the internet, others send spam through it. Your addresses then end up on block lists within hours. Test from a computer <strong>outside</strong> the allowed networks: the answer must be <code>Relay access denied</code>.</p>
+</div>
+<h2 id="test">Test<a class="headerlink" href="#test" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">printf</span><span class="w"> </span><span class="s1">'Subject: Relay test\n\nTest from %s\n'</span><span class="w"> </span><span class="s2">"</span><span class="k">$(</span>hostname<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sendmail<span class="w"> </span>-f<span class="w"> </span>alerts@example.com<span class="w"> </span>admin@example.com
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>sudo<span class="w"> </span>journalctl<span class="w"> </span>-u<span class="w"> </span><span class="s1">'postfix*'</span><span class="w"> </span>-n<span class="w"> </span><span class="m">30</span>
+</code></pre></div>
+<p><code>status=sent</code> with <code>250</code> means that the <strong>next</strong> server accepted it. It can still end up in the spam folder.</p>
+<h2 id="so-that-it-isnt-treated-as-spam">So that it isn't treated as spam<a class="headerlink" href="#so-that-it-isnt-treated-as-spam" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Record</th>
+<th>Says</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SPF</td>
+<td>Which servers may send for your domain</td>
+</tr>
+<tr>
+<td>DKIM</td>
+<td>A signature that shows the message wasn't changed</td>
+</tr>
+<tr>
+<td>DMARC</td>
+<td>What the recipient should do if both fail</td>
+</tr>
+</tbody>
+</table>
+<p>Use a real sender address in your own domain, such as <code>alerts@example.com</code>. Addresses like <code>root@server01.local</code> are refused by many recipients.</p>
+<h2 id="problems">Problems<a class="headerlink" href="#problems" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>postqueue<span class="w"> </span>-p<span class="w">                  </span><span class="c1"># waiting messages, with the reason</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>sudo<span class="w"> </span>postcat<span class="w"> </span>-q<span class="w"> </span>&lt;queue-id&gt;<span class="w">    </span><span class="c1"># look at one message</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>sudo<span class="w"> </span>postqueue<span class="w"> </span>-f<span class="w">             </span><span class="c1"># try again now</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Connection timed out</code> on port 25</td>
+<td>The provider blocks it</td>
+<td>Use 587</td>
+</tr>
+<tr>
+<td><code>535 Authentication failed</code></td>
+<td>Wrong password, or passwords are no longer allowed</td>
+<td>See above for Microsoft 365</td>
+</tr>
+<tr>
+<td><code>Relay access denied</code></td>
+<td>The device isn't in <code>mynetworks</code></td>
+<td>Add its address, not the whole network</td>
+</tr>
+<tr>
+<td><code>unsupported dictionary type: hash</code></td>
+<td>RHEL 10</td>
+<td>Use <code>lmdb</code>, and run <code>postmap</code> again</td>
+</tr>
+<tr>
+<td><code>Server certificate not verified</code></td>
+<td>Name in <code>relayhost</code>, or the CA is missing</td>
+<td><a href="../tls/troubleshooting/">TLS Troubleshooting</a></td>
+</tr>
+<tr>
+<td><code>550 5.7.x</code> with SPF or DMARC</td>
+<td>The sending server isn't in the SPF record</td>
+<td>Add it</td>
+</tr>
+</tbody>
+</table>
+<p>Don't delete the whole queue with <code>postsuper -d ALL</code>. It may contain real alarms. Delete single messages with their ID.</p>
+<h2 id="monitor-the-relay">Monitor the relay<a class="headerlink" href="#monitor-the-relay" title="Permanent link">&para;</a></h2>
+<p>If the relay is down, <strong>no alarm</strong> arrives, and everything seems quiet. So send a test message every day, and set an alarm in another system if it's missing. Also watch the number of waiting messages.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://techcommunity.microsoft.com/blog/exchange/reminder-smtp-auth-basic-authentication-will-be-disabled-by-default-soon/4583078">Microsoft: SMTP AUTH reminder, December 2026</a></li>
+<li><a href="https://learn.microsoft.com/en-us/exchange/mail-flow-best-practices/how-to-set-up-a-multifunction-device-or-application-to-send-email-using-microsoft-365-or-office-365">Microsoft: Devices and applications that send email</a></li>
+<li><a href="https://www.postfix.org/SASL_README.html">Postfix: SASL</a> and <a href="https://www.postfix.org/TLS_README.html">TLS</a></li>
+<li><a href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/html/considerations_in_adopting_rhel_10/infrastructure-services">Red Hat: Changes in RHEL 10</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../">Protocols</a></li>
+<li><a href="../service-integrations/">Service integrations</a></li>
 </ul>
 
 
@@ -7714,7 +7843,7 @@ Email relay integration using SMTP — how infrastructure components route mail 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 16:17:07 UTC"><span class="timeago" datetime="2026-12-22T16:17:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 16:17:07 UTC">2026-12-22</span>
   </span>
 
     

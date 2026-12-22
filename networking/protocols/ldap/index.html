@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Lightweight Directory Access Protocol — directory service query and authentication for infrastructure and applications.">
+        <meta name="description" content="LDAP explained: how applications look up users and check passwords in a directory such as Active Directory, how to connect safely, and first tests.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "LDAP", "url": "https://chrisanastasiadis.com/networking/protocols/ldap/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Lightweight Directory Access Protocol — directory service query and authentication for infrastructure and applications.", "dateModified": "2026-12-22", "datePublished": "2026-04-28"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "LDAP", "url": "https://chrisanastasiadis.com/networking/protocols/ldap/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "LDAP explained: how applications look up users and check passwords in a directory such as Active Directory, how to connect safely, and first tests.", "dateModified": "2026-12-22", "datePublished": "2026-04-28"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="LDAP - Chris KB" />
-<meta property="og:description" content="Lightweight Directory Access Protocol — directory service query and authentication for infrastructure and applications." />
+<meta property="og:description" content="LDAP explained: how applications look up users and check passwords in a directory such as Active Directory, how to connect safely, and first tests." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/ldap/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/protocols/ldap/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="LDAP - Chris KB" />
-<meta property="twitter:description" content="Lightweight Directory Access Protocol — directory service query and authentication for infrastructure and applications." />
+<meta property="twitter:description" content="LDAP explained: how applications look up users and check passwords in a directory such as Active Directory, how to connect safely, and first tests." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/ldap/index.png" />
 </head>
   
@@ -7897,7 +7897,7 @@
     
     <a href="../iscsi/troubleshooting/known-issues/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">iSCSI — Known Issues and Error Codes</span>
+      <span class="kb-topnav__title">iSCSI — Known Issues</span>
     </a>
     
 
@@ -7935,175 +7935,130 @@
 
 <h1 id="ldap">LDAP<a class="headerlink" href="#ldap" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Lightweight Directory Access Protocol — directory service query and authentication for infrastructure and applications.
+Applications use LDAP to look up users and groups in a directory and to check passwords. Always use it with TLS, because a simple login sends the password as readable text.
+
+*Applies to: Active Directory (Windows Server 2019 to 2025) · OpenLDAP · Linux clients*
 </div>
 
-<div class="kb-grid kb-grid-1">
-
-<a class="kb-card" href="binds/">
-  <strong>Binds</strong>
-  <span>Binds notes, checks, commands, and references.</span>
-</a>
-
-<a class="kb-card" href="ports/">
-  <strong>Ports</strong>
-  <span>Ports notes, checks, commands, and references.</span>
-</a>
-
-<a class="kb-card" href="tls/">
-  <strong>Tls</strong>
-  <span>Tls notes, checks, commands, and references.</span>
-</a>
-
-<a class="kb-card" href="troubleshooting/"><strong>Troubleshooting</strong><span>Common issues, diagnostic steps, and resolution guides.</span></a>
-<a class="kb-card" href="queries/"><strong>Queries</strong><span>LDAP search filters, attribute queries, and ldapsearch examples.</span></a>
-
+<p><img alt="LDAP diagram: User, Application, Directory (domain controller), Name and password, Open TLS, then bind as service account, Search: who has this name?" src="kroki-generated-53588a8d-700b-37d8-b4e8-b6ca7c617c33.svg" /></p>
+<div class="kb-grid kb-grid-3">
+<a class="kb-card" href="binds/"><strong>Binds</strong><span>How a client signs in, and which way is safe.</span></a>
+<a class="kb-card" href="ports/"><strong>Ports</strong><span>389, 636 and the global catalog.</span></a>
+<a class="kb-card" href="tls/"><strong>LDAP over TLS</strong><span>Certificates, signing and channel binding.</span></a>
+<a class="kb-card" href="queries/"><strong>Queries</strong><span>Filters that work, nested groups and large results.</span></a>
+<a class="kb-card" href="troubleshooting/"><strong>Troubleshooting</strong><span>From the name to the login, step by step.</span></a>
 </div>
 
-<h2 id="key-concepts">Key Concepts<a class="headerlink" href="#key-concepts" title="Permanent link">&para;</a></h2>
+<h2 id="terms">Terms<a class="headerlink" href="#terms" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Concept</th>
-<th>Description</th>
+<th>Term</th>
+<th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>DN (Distinguished Name)</td>
-<td>Full path to an object: <code>CN=user,OU=Users,DC=domain,DC=com</code></td>
+<td>DN</td>
+<td>Full name of an object: <code>CN=Jane Smith,OU=Users,DC=corp,DC=example,DC=com</code></td>
 </tr>
 <tr>
-<td>BaseDN</td>
-<td>Search starting point in the directory tree</td>
+<td>Base DN</td>
+<td>Where a search starts</td>
 </tr>
 <tr>
-<td>Bind DN</td>
-<td>Service account used to authenticate to LDAP</td>
+<td>Bind</td>
+<td>Signing in to the directory</td>
 </tr>
 <tr>
 <td>Filter</td>
-<td>Search expression: <code>(&amp;(objectClass=user)(sAMAccountName=user01))</code></td>
+<td>What to search for, such as <code>(sAMAccountName=jsmith)</code></td>
 </tr>
 <tr>
 <td>Attribute</td>
-<td>Field on a directory object (e.g., <code>mail</code>, <code>memberOf</code>, <code>sAMAccountName</code>)</td>
+<td>One field of an object, such as <code>mail</code></td>
 </tr>
 <tr>
-<td>LDAPS</td>
-<td>LDAP over TLS (port 636) — required for credential queries</td>
+<td>Root DSE</td>
+<td>Information about the server itself. Readable without signing in</td>
 </tr>
 <tr>
-<td>SASL</td>
-<td>Simple Authentication and Security Layer — Kerberos/GSSAPI bind</td>
+<td>Global catalog</td>
+<td>A part of every object in the whole forest</td>
 </tr>
 </tbody>
 </table>
-<h2 id="common-ldapsearch-queries">Common ldapsearch Queries<a class="headerlink" href="#common-ldapsearch-queries" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Basic connectivity test (anonymous bind)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ldapsearch<span class="w"> </span>-x<span class="w"> </span>-H<span class="w"> </span>ldap://&lt;dc-host&gt;<span class="w"> </span>-b<span class="w"> </span><span class="s2">"dc=domain,dc=com"</span><span class="w"> </span>-s<span class="w"> </span>base<span class="w"> </span><span class="s2">"(objectclass=*)"</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Authenticated search — find a user</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>ldapsearch<span class="w"> </span>-x<span class="w"> </span>-H<span class="w"> </span>ldap://&lt;dc-host&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>-D<span class="w"> </span><span class="s2">"CN=svc-ldap,OU=ServiceAccounts,DC=domain,DC=com"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>-W<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span>-b<span class="w"> </span><span class="s2">"DC=domain,DC=com"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span><span class="s2">"(sAMAccountName=username)"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span>cn<span class="w"> </span>mail<span class="w"> </span>memberOf
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># Find all members of a group</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>ldapsearch<span class="w"> </span>-x<span class="w"> </span>-H<span class="w"> </span>ldap://&lt;dc-host&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">  </span>-D<span class="w"> </span><span class="s2">"CN=svc-ldap,OU=ServiceAccounts,DC=domain,DC=com"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">  </span>-W<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">  </span>-b<span class="w"> </span><span class="s2">"DC=domain,DC=com"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">  </span><span class="s2">"(cn=Domain Admins)"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">  </span>member
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="c1"># List all OUs</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>ldapsearch<span class="w"> </span>-x<span class="w"> </span>-H<span class="w"> </span>ldap://&lt;dc-host&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="w">  </span>-D<span class="w"> </span><span class="s2">"CN=svc-ldap,OU=ServiceAccounts,DC=domain,DC=com"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="w">  </span>-W<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="w">  </span>-b<span class="w"> </span><span class="s2">"DC=domain,DC=com"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="w">  </span><span class="s2">"(objectClass=organizationalUnit)"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="w">  </span>ou
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="c1"># Find disabled accounts</span>
-<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>ldapsearch<span class="w"> </span>-x<span class="w"> </span>-H<span class="w"> </span>ldap://&lt;dc-host&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="w">  </span>-D<span class="w"> </span><span class="s2">"CN=svc-ldap,OU=ServiceAccounts,DC=domain,DC=com"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a><span class="w">  </span>-W<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="w">  </span>-b<span class="w"> </span><span class="s2">"DC=domain,DC=com"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a><span class="w">  </span><span class="s2">"(&amp;(objectClass=user)(userAccountControl:1.2.840.113556.1.4.803:=2))"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a><span class="w">  </span>sAMAccountName
-</code></pre></div>
-<h2 id="ldaps-verification">LDAPS Verification<a class="headerlink" href="#ldaps-verification" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Test LDAPS connectivity</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;dc-host&gt;:636<span class="w"> </span>-showcerts
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># ldapsearch over TLS</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>ldapsearch<span class="w"> </span>-H<span class="w"> </span>ldaps://&lt;dc-host&gt;:636<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span>-D<span class="w"> </span><span class="s2">"CN=svc-ldap,OU=ServiceAccounts,DC=domain,DC=com"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span>-W<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span>-b<span class="w"> </span><span class="s2">"DC=domain,DC=com"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span><span class="s2">"(sAMAccountName=username)"</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="c1"># Test LDAP StartTLS (port 389)</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>ldapsearch<span class="w"> </span>-H<span class="w"> </span>ldap://&lt;dc-host&gt;:389<span class="w"> </span>-Z<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">  </span>-D<span class="w"> </span><span class="s2">"CN=svc-ldap,OU=ServiceAccounts,DC=domain,DC=com"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">  </span>-W<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">  </span>-b<span class="w"> </span><span class="s2">"DC=domain,DC=com"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">  </span><span class="s2">"(sAMAccountName=username)"</span>
-</code></pre></div>
-<h2 id="application-ldap-integration-linux-pamsssd">Application LDAP Integration (Linux PAM/SSSD)<a class="headerlink" href="#application-ldap-integration-linux-pamsssd" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Check SSSD status</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>systemctl<span class="w"> </span>status<span class="w"> </span>sssd
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Test user lookup via SSSD</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>id<span class="w"> </span>username
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>getent<span class="w"> </span>passwd<span class="w"> </span>username
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># Clear SSSD cache</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>sssctl<span class="w"> </span>cache-remove<span class="w"> </span>-y
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1"># SSSD debug log</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>tail<span class="w"> </span>-f<span class="w"> </span>/var/log/sssd/sssd_&lt;domain&gt;.log
-</code></pre></div>
-<h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
+<h2 id="connect-an-application">Connect an application<a class="headerlink" href="#connect-an-application" title="Permanent link">&para;</a></h2>
+<p>You need these values:</p>
 <table>
 <thead>
 <tr>
-<th>Symptom</th>
-<th>Check</th>
-<th>Action</th>
+<th>Setting</th>
+<th>Example</th>
+<th>Note</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Invalid credentials</code></td>
-<td>Bind DN and password</td>
-<td>Verify svc account password; confirm account not locked</td>
+<td>Server</td>
+<td><code>ldaps://dc01.corp.example.com</code></td>
+<td>Use the full name, because the certificate contains it. Add a second server</td>
 </tr>
 <tr>
-<td><code>No such object</code></td>
-<td>BaseDN</td>
-<td>Verify DN exists; check for typo in domain components</td>
+<td>Base DN</td>
+<td><code>DC=corp,DC=example,DC=com</code></td>
+<td>A smaller OU is faster and safer</td>
 </tr>
 <tr>
-<td><code>Confidentiality required</code></td>
-<td>LDAPS/StartTLS</td>
-<td>Application requires LDAPS — configure TLS on directory port</td>
+<td>Service account</td>
+<td><code>svc-ldap@corp.example.com</code></td>
+<td>Read access only. See <a href="binds/#service-account">Binds</a></td>
 </tr>
 <tr>
-<td>Authentication failing for all users</td>
-<td>DC connectivity</td>
-<td><code>ping &lt;dc&gt;</code>, <code>nslookup &lt;domain&gt;</code> — check DNS resolution</td>
+<td>User filter</td>
+<td><code>(sAMAccountName={0})</code></td>
+<td>The placeholder depends on the application</td>
 </tr>
 <tr>
-<td>SSSD not resolving users</td>
-<td>SSSD service / cache</td>
-<td><code>systemctl restart sssd</code>; <code>sssctl cache-remove -y</code></td>
+<td>CA certificate</td>
+<td>Your root CA</td>
+<td>Import it. Don't turn the check off</td>
 </tr>
 </tbody>
 </table>
+<div class="admonition warning">
+<p class="admonition-title">An empty password can look like a successful login</p>
+<p>With a name and an <strong>empty</strong> password, many servers answer "success", but as an anonymous user. An application has to refuse empty passwords itself. Test this with every new application.</p>
+</div>
+<h2 id="first-tests">First tests<a class="headerlink" href="#first-tests" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Server reachable? No sign-in needed</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ldapsearch<span class="w"> </span>-x<span class="w"> </span>-H<span class="w"> </span>ldaps://dc01.corp.example.com<span class="w"> </span>-s<span class="w"> </span>base<span class="w"> </span>-b<span class="w"> </span><span class="s2">""</span><span class="w"> </span>defaultNamingContext
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Sign in and look up a user. -W asks for the password</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>ldapsearch<span class="w"> </span>-x<span class="w"> </span>-H<span class="w"> </span>ldaps://dc01.corp.example.com<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>-D<span class="w"> </span><span class="s2">"svc-ldap@corp.example.com"</span><span class="w"> </span>-W<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>-b<span class="w"> </span><span class="s2">"DC=corp,DC=example,DC=com"</span><span class="w"> </span><span class="s2">"(sAMAccountName=jsmith)"</span><span class="w"> </span>cn<span class="w"> </span>mail<span class="w"> </span>memberOf
+</code></pre></div>
+<h2 id="linux-servers-with-sssd">Linux servers with SSSD<a class="headerlink" href="#linux-servers-with-sssd" title="Permanent link">&para;</a></h2>
+<p>SSSD connects Linux logins to the directory and keeps a cache.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>systemctl<span class="w"> </span>status<span class="w"> </span>sssd
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>sssctl<span class="w"> </span>domain-list
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>sssctl<span class="w"> </span>domain-status<span class="w"> </span>corp.example.com
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>id<span class="w"> </span>jsmith@corp.example.com
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># Mark the cache as old, so entries are read again</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>sudo<span class="w"> </span>sss_cache<span class="w"> </span>-E
+</code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title">Don't delete the cache as a first step</p>
+<p><code>sssctl cache-remove</code> deletes the stored logins too. If the directory can't be reached at that moment, nobody can sign in with a directory account. <code>sss_cache -E</code> is enough in most cases.</p>
+</div>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://www.openldap.org/software/man.cgi?query=ldapsearch">OpenLDAP: ldapsearch</a></li>
+<li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/ldap-signing">Microsoft: LDAP signing overview</a></li>
+<li><a href="https://github.com/SSSD/sssd/blob/master/src/man/sss_cache.8.xml">SSSD: sss_cache</a></li>
+</ul>
 
 
 
@@ -8126,7 +8081,7 @@ Lightweight Directory Access Protocol — directory service query and authentica
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 16:17:07 UTC"><span class="timeago" datetime="2026-12-22T16:17:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 16:17:07 UTC">2026-12-22</span>
   </span>
 
     
@@ -8163,7 +8118,7 @@ Lightweight Directory Access Protocol — directory service query and authentica
     
     <a href="../iscsi/troubleshooting/known-issues/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">iSCSI — Known Issues and Error Codes</span>
+      <span class="kb-topnav__title">iSCSI — Known Issues</span>
     </a>
     
 
@@ -8183,7 +8138,7 @@ Lightweight Directory Access Protocol — directory service query and authentica
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../iscsi/troubleshooting/known-issues/" class="kb-mobile-nav__btn" title="Previous: iSCSI — Known Issues and Error Codes">
+    <a href="../iscsi/troubleshooting/known-issues/" class="kb-mobile-nav__btn" title="Previous: iSCSI — Known Issues">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8221,7 +8176,7 @@ Lightweight Directory Access Protocol — directory service query and authentica
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../iscsi/troubleshooting/known-issues/" class="md-footer__link md-footer__link--prev" aria-label="Previous: iSCSI — Known Issues and Error Codes">
+          <a href="../iscsi/troubleshooting/known-issues/" class="md-footer__link md-footer__link--prev" aria-label="Previous: iSCSI — Known Issues">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8231,7 +8186,7 @@ Lightweight Directory Access Protocol — directory service query and authentica
                 Previous
               </span>
               <div class="md-ellipsis">
-                iSCSI — Known Issues and Error Codes
+                iSCSI — Known Issues
               </div>
             </div>
           </a>

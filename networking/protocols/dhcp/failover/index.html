@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="DHCP Failover reference covering Overview, Configuring Failover, Checking Failover State, Failover States Reference, Split Scope (Pre-2012 Fallback) and 2...">
+        <meta name="description" content="DHCP failover on Windows Server: load balance or hot standby, setup, copying changes to the partner, what each state means, and a server that's lost.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "DHCP Failover", "url": "https://chrisanastasiadis.com/networking/protocols/dhcp/failover/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "DHCP Failover reference covering Overview, Configuring Failover, Checking Failover State, Failover States Reference, Split Scope (Pre-2012 Fallback) and 2...", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "DHCP Failover", "url": "https://chrisanastasiadis.com/networking/protocols/dhcp/failover/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "DHCP failover on Windows Server: load balance or hot standby, setup, copying changes to the partner, what each state means, and a server that's lost.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="DHCP Failover - Chris KB" />
-<meta property="og:description" content="DHCP Failover reference covering Overview, Configuring Failover, Checking Failover State, Failover States Reference, Split Scope (Pre-2012 Fallback) and 2..." />
+<meta property="og:description" content="DHCP failover on Windows Server: load balance or hot standby, setup, copying changes to the partner, what each state means, and a server that's lost." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/dhcp/failover/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/protocols/dhcp/failover/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="DHCP Failover - Chris KB" />
-<meta property="twitter:description" content="DHCP Failover reference covering Overview, Configuring Failover, Checking Failover State, Failover States Reference, Split Scope (Pre-2012 Fallback) and 2..." />
+<meta property="twitter:description" content="DHCP failover on Windows Server: load balance or hot standby, setup, copying changes to the partner, what each state means, and a server that's lost." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/dhcp/failover/index.png" />
 </head>
   
@@ -7965,47 +7965,81 @@
 
 <h1 id="dhcp-failover">DHCP Failover<a class="headerlink" href="#dhcp-failover" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-DHCP Failover reference covering Overview, Configuring Failover, Checking Failover State, Failover States Reference, Split Scope (Pre-2012 Fallback) and 2 more sections.
+Two DHCP servers share the same scopes and leases. If one stops, the other goes on. Leases are shared automatically, but **changes to settings aren't**.
+
+*Applies to: Windows Server 2016 to 2025 with the DHCP Server role, IPv4 only*
 </div>
 
-<p><img alt="DHCP Failover diagram: Configuring Failover, Checking Failover State, Failover States Reference, Split Scope (Pre-2012 Fallback)" src="kroki-generated-4840280c-c6ef-3ef3-94f3-9cd7323d062e.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>DHCP failover on Windows Server allows two DHCP servers to share responsibility for a scope, providing redundancy. The two modes are <strong>Hot Standby</strong> (one active, one passive) and <strong>Load Balance</strong> (both serve leases simultaneously, split by percentage).</p>
-<h2 id="configuring-failover">Configuring Failover<a class="headerlink" href="#configuring-failover" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Create a failover relationship (load balance, 50/50)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Add-DhcpServerv4Failover</span> <span class="p">`</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  <span class="n">-Name</span> <span class="s2">"DHCP-Failover-LAN"</span> <span class="p">`</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>  <span class="n">-PartnerServer</span> <span class="s2">"dhcp02.example.local"</span> <span class="p">`</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>  <span class="n">-ScopeId</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">0</span> <span class="p">`</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>  <span class="n">-LoadBalancePercent</span> <span class="n">50</span> <span class="p">`</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>  <span class="n">-SharedSecret</span> <span class="s2">"S3cur3Sh@red"</span> <span class="p">`</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>  <span class="n">-AutoStateTransition</span> <span class="nv">$true</span> <span class="p">`</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>  <span class="n">-MaxClientLeadTime</span> <span class="n">01</span><span class="p">:</span><span class="n">00</span><span class="p">:</span><span class="n">00</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c"># Create hot standby failover</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="nb">Add-DhcpServerv4Failover</span> <span class="p">`</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>  <span class="n">-Name</span> <span class="s2">"DHCP-Failover-HS"</span> <span class="p">`</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>  <span class="n">-PartnerServer</span> <span class="s2">"dhcp02.example.local"</span> <span class="p">`</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>  <span class="n">-ScopeId</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">20</span><span class="p">.</span><span class="n">0</span> <span class="p">`</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>  <span class="n">-Mode</span> <span class="n">HotStandby</span> <span class="p">`</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>  <span class="n">-ServerRole</span> <span class="n">Active</span> <span class="p">`</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>  <span class="n">-ReservePercent</span> <span class="n">5</span> <span class="p">`</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>  <span class="n">-SharedSecret</span> <span class="s2">"S3cur3Sh@red"</span>
+<hr />
+<h2 id="choose-a-mode">Choose a mode<a class="headerlink" href="#choose-a-mode" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Load balance</th>
+<th>Hot standby</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Who answers</strong></td>
+<td>Both, 50% each by default</td>
+<td>One. The other only helps if it's gone</td>
+</tr>
+<tr>
+<td><strong>Good for</strong></td>
+<td>Two servers at the same site</td>
+<td>A branch office with a reserve in the data center</td>
+</tr>
+<tr>
+<td><strong>Free addresses</strong></td>
+<td>Shared between both</td>
+<td>5% are reserved for the standby server</td>
+</tr>
+</tbody>
+</table>
+<p>A relationship always has exactly two servers. One server can have several relationships.</p>
+<hr />
+<h2 id="set-it-up">Set it up<a class="headerlink" href="#set-it-up" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Install and authorize DHCP on both servers. Their clocks must agree.</li>
+<li>Allow <strong>TCP port 647</strong> between them.</li>
+<li>The scopes must exist on the <strong>first</strong> server only. The command creates them on the second one.</li>
+<li>Add both servers to the <a href="../scopes/#relay-for-other-subnets">relays</a>.</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># It asks for the shared secret, so it isn't stored in the command history</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nv">$secret</span> <span class="p">=</span> <span class="no">[System.Net.NetworkCredential]</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="s1">''</span><span class="p">,</span> <span class="p">(</span><span class="nb">Read-Host</span> <span class="s1">'Shared secret'</span> <span class="n">-AsSecureString</span><span class="p">)).</span><span class="n">Password</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># Load balance</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">Add-DhcpServerv4Failover</span> <span class="n">-Name</span> <span class="s2">"office"</span> <span class="n">-PartnerServer</span> <span class="n">dhcp02</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span> <span class="p">`</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>  <span class="n">-ScopeId</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">0</span> <span class="n">-LoadBalancePercent</span> <span class="n">50</span> <span class="n">-MaxClientLeadTime</span> <span class="n">1</span><span class="p">:</span><span class="n">00</span><span class="p">:</span><span class="n">00</span> <span class="n">-SharedSecret</span> <span class="nv">$secret</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c"># Or hot standby: this server is the active one</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="nb">Add-DhcpServerv4Failover</span> <span class="n">-Name</span> <span class="s2">"branch"</span> <span class="n">-PartnerServer</span> <span class="n">dhcp02</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span> <span class="p">`</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>  <span class="n">-ScopeId</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">20</span><span class="p">.</span><span class="n">0</span> <span class="n">-ServerRole</span> <span class="n">Active</span> <span class="n">-ReservePercent</span> <span class="n">5</span> <span class="n">-SharedSecret</span> <span class="nv">$secret</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c"># Another scope for a relationship that exists</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="nb">Add-DhcpServerv4FailoverScope</span> <span class="n">-Name</span> <span class="s2">"office"</span> <span class="n">-ScopeId</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">11</span><span class="p">.</span><span class="n">0</span>
 </code></pre></div>
-<h2 id="checking-failover-state">Checking Failover State<a class="headerlink" href="#checking-failover-state" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># View all failover relationships on this server</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-DhcpServerv4Failover</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c"># Check state for a specific relationship</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nb">Get-DhcpServerv4Failover</span> <span class="n">-Name</span> <span class="s2">"DHCP-Failover-LAN"</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c"># Sync the failover database with partner</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="nb">Invoke-DhcpServerv4FailoverReplication</span> <span class="n">-Name</span> <span class="s2">"DHCP-Failover-LAN"</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c"># Force sync all scopes</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="nb">Invoke-DhcpServerv4FailoverReplication</span> <span class="n">-Force</span>
+<hr />
+<h2 id="copy-changes-to-the-partner">Copy changes to the partner<a class="headerlink" href="#copy-changes-to-the-partner" title="Permanent link">&para;</a></h2>
+<p>After <strong>every</strong> change to a scope, reservation, option or policy, run this on the server where you made the change:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Invoke-DhcpServerv4FailoverReplication</span> <span class="n">-ScopeId</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">0</span>
 </code></pre></div>
-<h2 id="failover-states-reference">Failover States Reference<a class="headerlink" href="#failover-states-reference" title="Permanent link">&para;</a></h2>
+<div class="admonition warning">
+<p class="admonition-title">It overwrites the settings on the partner</p>
+<p>Always start it on the server with the right settings. Make changes on the same server every time.</p>
+</div>
+<p><strong>Options at server level aren't included.</strong> Set them on both servers by hand.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Compare the reservations of both servers. No output means they're equal</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Compare-Object</span> <span class="p">`</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  <span class="p">(</span><span class="nb">Get-DhcpServerv4Reservation</span> <span class="n">-ComputerName</span> <span class="n">dhcp01</span> <span class="n">-ScopeId</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">0</span><span class="p">)</span> <span class="p">`</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>  <span class="p">(</span><span class="nb">Get-DhcpServerv4Reservation</span> <span class="n">-ComputerName</span> <span class="n">dhcp02</span> <span class="n">-ScopeId</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">0</span><span class="p">)</span> <span class="p">`</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>  <span class="n">-Property</span> <span class="n">IPAddress</span><span class="p">,</span> <span class="n">ClientId</span>
+</code></pre></div>
+<hr />
+<h2 id="states">States<a class="headerlink" href="#states" title="Permanent link">&para;</a></h2>
+<p><img alt="States diagram: Normal, Communication interrupted, Partner down, Recover, partner doesn&#x27;t answer, it&#x27;s back, you confirm it, or the timer ends" src="kroki-generated-1a74e2ba-30fd-37ed-80fd-a5c009a24ad4.svg" /></p>
 <table>
 <thead>
 <tr>
@@ -8015,60 +8049,85 @@ DHCP Failover reference covering Overview, Configuring Failover, Checking Failov
 </thead>
 <tbody>
 <tr>
-<td>Normal</td>
-<td>Both servers communicating, operating as configured</td>
+<td><strong>Normal</strong></td>
+<td>All is well</td>
 </tr>
 <tr>
-<td>CommunicationInterrupted</td>
-<td>Partner unreachable; MCLT timer running</td>
+<td><strong>Communication interrupted</strong></td>
+<td>The partner doesn't answer. Clients can renew, but the server only gives out its <strong>own share</strong> of free addresses</td>
 </tr>
 <tr>
-<td>PartnerDown</td>
-<td>Admin declared partner down; full pool now served</td>
+<td><strong>Partner down</strong></td>
+<td>This server takes over <strong>all</strong> addresses after the lead time (1 hour by default)</td>
 </tr>
 <tr>
-<td>PotentialConflict</td>
-<td>Both servers tried to become primary independently</td>
+<td><strong>Recover</strong></td>
+<td>The partner is back and gets the current leases</td>
 </tr>
 <tr>
-<td>Recover</td>
-<td>Server recovering after being down</td>
-</tr>
-<tr>
-<td>RecoverDone</td>
-<td>Recovery complete, returning to Normal</td>
+<td><strong>Potential conflict</strong></td>
+<td>Both thought that they were alone. They compare their leases</td>
 </tr>
 </tbody>
 </table>
-<h2 id="split-scope-pre-2012-fallback">Split Scope (Pre-2012 Fallback)<a class="headerlink" href="#split-scope-pre-2012-fallback" title="Permanent link">&para;</a></h2>
-<p>On Server 2008 R2 without native failover, split the pool manually:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Primary: serve 192.168.10.1-192.168.10.150</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c"># Secondary: serve 192.168.10.151-192.168.10.250</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c"># Each excludes the other's range</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nb">Add-DhcpServerv4ExclusionRange</span> <span class="p">`</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>  <span class="n">-ScopeId</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">0</span> <span class="p">`</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>  <span class="n">-StartRange</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">151</span> <span class="p">`</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>  <span class="n">-EndRange</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">250</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">Get-DhcpServerv4Failover</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Mode</span><span class="p">,</span> <span class="n">State</span><span class="p">,</span> <span class="n">PartnerServer</span><span class="p">,</span> <span class="n">ScopeId</span>
 </code></pre></div>
-<h2 id="removing-and-modifying-failover">Removing and Modifying Failover<a class="headerlink" href="#removing-and-modifying-failover" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Remove a failover relationship</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Remove-DhcpServerv4Failover</span> <span class="n">-Name</span> <span class="s2">"DHCP-Failover-LAN"</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c"># Update load balance percentage</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="nb">Set-DhcpServerv4Failover</span> <span class="n">-Name</span> <span class="s2">"DHCP-Failover-LAN"</span> <span class="n">-LoadBalancePercent</span> <span class="n">60</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c"># Declare partner down (enables serving full scope)</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="nb">Set-DhcpServerv4FailoverScope</span> <span class="p">`</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>  <span class="n">-Name</span> <span class="s2">"DHCP-Failover-LAN"</span> <span class="p">`</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>  <span class="n">-ScopeId</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">0</span> <span class="p">`</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>  <span class="n">-State</span> <span class="n">PartnerDown</span>
+<hr />
+<h2 id="one-server-is-lost">One server is lost<a class="headerlink" href="#one-server-is-lost" title="Permanent link">&para;</a></h2>
+<ol>
+<li>For a short outage, do nothing. "Communication interrupted" is made for that.</li>
+<li>If it takes longer, or free addresses run out, first make sure that the other server is <strong>really off</strong>. A broken connection between them isn't enough.</li>
+<li>Then take over everything:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">Set-DhcpServerv4Failover</span> <span class="n">-Name</span> <span class="s2">"office"</span> <span class="n">-PartnerDown</span>
 </code></pre></div>
-<h2 id="known-issues">Known Issues<a class="headerlink" href="#known-issues" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">Never do this while the partner still works</p>
+<p>Both servers would then give out the same addresses, and devices would get conflicts. For the same reason, think twice before you set an automatic change with <code>-StateSwitchInterval</code>.</p>
+</div>
+<p><strong>The old server comes back:</strong> start it, wait for the state <strong>Normal</strong>, then copy the settings from the server that kept running.</p>
+<p><strong>It's gone for good:</strong> remove the relationship on the server that's left, then create a new one with the new server.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nb">Remove-DhcpServerv4Failover</span> <span class="n">-Name</span> <span class="s2">"office"</span> <span class="n">-Force</span>
+</code></pre></div>
+<p>The scopes stay on the server where you run this. Never run it on both.</p>
+<hr />
+<h2 id="common-problems">Common problems<a class="headerlink" href="#common-problems" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Always "communication interrupted"</td>
+<td>TCP 647 is blocked, or the shared secret or clocks differ</td>
+<td>Test the port, then compare time and secret</td>
+</tr>
+<tr>
+<td>A reservation only works sometimes</td>
+<td>It exists on one server only</td>
+<td>Copy the settings</td>
+</tr>
+<tr>
+<td>The relay sends to one server only</td>
+<td>The second address is missing</td>
+<td>Add it on each client interface</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>PotentialConflict state</strong>: Both servers were unreachable from each other and each started serving the full pool. Resolve by stopping DHCP on one server, reconciling leases, then re-enabling failover.</li>
-<li><strong>Replication failures</strong>: Check firewall allows TCP 647 between DHCP servers.</li>
-<li>After restoring a partner from backup, always run <code>Invoke-DhcpServerv4FailoverReplication -Force</code> before bringing it online.</li>
+<li>Microsoft: <a href="https://learn.microsoft.com/windows-server/networking/technologies/dhcp/dhcp-failover">DHCP failover overview</a></li>
+<li>Microsoft: <a href="https://learn.microsoft.com/powershell/module/dhcpserver/add-dhcpserverv4failover">Add-DhcpServerv4Failover</a> and <a href="https://learn.microsoft.com/powershell/module/dhcpserver/set-dhcpserverv4failover">Set-DhcpServerv4Failover</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../scopes/">Scopes</a></li>
+<li><a href="../leases/">Leases</a></li>
 </ul>
 
 
@@ -8092,7 +8151,7 @@ DHCP Failover reference covering Overview, Configuring Failover, Checking Failov
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 16:17:07 UTC"><span class="timeago" datetime="2026-12-22T16:17:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 16:17:07 UTC">2026-12-22</span>
   </span>
 
     

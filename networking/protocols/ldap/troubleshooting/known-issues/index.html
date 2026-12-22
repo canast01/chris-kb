@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Catalog of known LDAP and LDAPS issues covering bind failures, certificate errors, and search result issues.">
+        <meta name="description" content="Common LDAP problems with cause and solution: certificates, signing after an upgrade, locked service accounts, missing users and slow sign-ins.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>LDAP / LDAPS — Known Issues and Error Codes - Chris KB</title>
+        <title>LDAP — Known Issues - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "LDAP / LDAPS — Known Issues and Error Codes", "url": "https://chrisanastasiadis.com/networking/protocols/ldap/troubleshooting/known-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Catalog of known LDAP and LDAPS issues covering bind failures, certificate errors, and search result issues.", "dateModified": "2026-07-13", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "LDAP — Known Issues", "url": "https://chrisanastasiadis.com/networking/protocols/ldap/troubleshooting/known-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common LDAP problems with cause and solution: certificates, signing after an upgrade, locked service accounts, missing users and slow sign-ins.", "dateModified": "2026-12-22", "datePublished": "2026-06-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="LDAP / LDAPS — Known Issues and Error Codes - Chris KB" />
-<meta property="og:description" content="Catalog of known LDAP and LDAPS issues covering bind failures, certificate errors, and search result issues." />
+<meta property="og:title" content="LDAP — Known Issues - Chris KB" />
+<meta property="og:description" content="Common LDAP problems with cause and solution: certificates, signing after an upgrade, locked service accounts, missing users and slow sign-ins." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/ldap/troubleshooting/known-issues.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/protocols/ldap/troubleshooting/known-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="LDAP / LDAPS — Known Issues and Error Codes - Chris KB" />
-<meta property="twitter:description" content="Catalog of known LDAP and LDAPS issues covering bind failures, certificate errors, and search result issues." />
+<meta property="twitter:title" content="LDAP — Known Issues - Chris KB" />
+<meta property="twitter:description" content="Common LDAP problems with cause and solution: certificates, signing after an upgrade, locked service accounts, missing users and slow sign-ins." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/ldap/troubleshooting/known-issues.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#ldap-ldaps-known-issues-and-error-codes" class="md-skip">
+        <a href="#ldap-known-issues" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              LDAP / LDAPS — Known Issues and Error Codes
+              LDAP — Known Issues
             
           </span>
         </div>
@@ -3168,7 +3168,7 @@
   <span class="md-ellipsis">
     
   
-    LDAP / LDAPS — Known Issues and Error Codes
+    LDAP — Known Issues
   
 
     
@@ -3186,7 +3186,7 @@
   <span class="md-ellipsis">
     
   
-    LDAP / LDAPS — Known Issues and Error Codes
+    LDAP — Known Issues
   
 
     
@@ -3223,10 +3223,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#connectivity" class="md-nav__link">
+  <a href="#sign-in" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Connectivity
+        Sign-in
       
     </span>
   </a>
@@ -3234,10 +3234,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#search-issues" class="md-nav__link">
+  <a href="#certificate" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Search Issues
+        Certificate
       
     </span>
   </a>
@@ -3245,10 +3245,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#ldaps-certificate" class="md-nav__link">
+  <a href="#search" class="md-nav__link">
     <span class="md-ellipsis">
       
-        LDAPS Certificate
+        Search
       
     </span>
   </a>
@@ -8121,101 +8121,133 @@
   
 
 
-<h1 id="ldap-ldaps-known-issues-and-error-codes">LDAP / LDAPS — Known Issues and Error Codes<a class="headerlink" href="#ldap-ldaps-known-issues-and-error-codes" title="Permanent link">&para;</a></h1>
+<h1 id="ldap-known-issues">LDAP — Known Issues<a class="headerlink" href="#ldap-known-issues" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Catalog of known LDAP and LDAPS issues covering bind failures, certificate errors, and search result issues.
+Common LDAP problems, each with its cause and solution. For an unknown cause, start with [LDAP Troubleshooting](index.md).
 
-*Applies to: Microsoft Active Directory LDAP, OpenLDAP 2.6.x*
+*Applies to: Active Directory · OpenLDAP · Linux clients*
 </div>
-<p><img alt="LDAP / LDAPS — Known Issues and Error Codes" src="../../../../../assets/networking-protocols-ldap-troubleshooting-known-issues.svg" /></p>
-<p><img alt="LDAP / LDAPS — Known Issues and Error Codes diagram: Connectivity, Search Issues, LDAPS Certificate" src="kroki-generated-6a366e21-a80c-34ab-9558-98f27f15879b.svg" /></p>
+
+<p><img alt="LDAP — Known Issues diagram: What changed?, Certificate renewed or expired, Domain controller upgraded or replaced, Password of the service account" src="kroki-generated-3dc1e3bd-9492-3540-808d-d25610ea025e.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Test LDAP with: <code>ldapsearch -H ldap://&lt;dc&gt;:389 -x -D "user@domain.com" -W -b "dc=domain,dc=com" "(sAMAccountName=testuser)"</code></li>
-<li>LDAPS (636) requires the LDAP client to trust the DC's certificate.</li>
-<li>Most LDAP failures are port (389/636), certificate trust, or bind credential issues.</li>
+<li>Ask what changed. Most LDAP failures start on the day of a change.</li>
+<li>Test on the application server itself, not on your own computer.</li>
 </ul>
-<h2 id="connectivity">Connectivity<a class="headerlink" href="#connectivity" title="Permanent link">&para;</a></h2>
+<hr />
+<h2 id="sign-in">Sign-in<a class="headerlink" href="#sign-in" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error Code</th>
-<th>Description</th>
+<th>Problem</th>
 <th>Cause</th>
-<th>Fix</th>
+<th>Solution</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>LDAP error 49</code></td>
-<td>Invalid credentials</td>
-<td>Wrong bind DN or password</td>
-<td>Verify bind DN format: <code>cn=user,dc=domain,dc=com</code> or <code>user@domain.com</code></td>
+<td>Everyone is refused since today</td>
+<td>Password of the service account changed or expired</td>
+<td>Set the new one in <strong>all</strong> applications that use this account</td>
 </tr>
 <tr>
-<td><code>LDAP error 81: Can't contact LDAP server</code></td>
-<td>Network unreachable</td>
-<td>TCP 389 or 636 blocked</td>
-<td>Verify port open: <code>nc -zv &lt;dc&gt; 389</code></td>
+<td>The service account is locked again and again</td>
+<td>Another application still has the old password</td>
+<td>Event 4740 names the computer</td>
 </tr>
 <tr>
-<td><code>Connect error: TLS handshake failure</code></td>
-<td>LDAPS cert not trusted</td>
-<td>DC certificate not in client trust store</td>
-<td>Add DC CA cert to client trust store; test: <code>openssl s_client -connect &lt;dc&gt;:636</code></td>
+<td>Fails since the change to Windows Server 2025</td>
+<td>Signing is required there</td>
+<td>Change the application to 636 or Kerberos</td>
+</tr>
+<tr>
+<td>Works with an empty password</td>
+<td>The application accepts an anonymous bind</td>
+<td>Report it to the vendor as a security problem, and block access until it's fixed</td>
 </tr>
 </tbody>
 </table>
-<h2 id="search-issues">Search Issues<a class="headerlink" href="#search-issues" title="Permanent link">&para;</a></h2>
+<hr />
+<h2 id="certificate">Certificate<a class="headerlink" href="#certificate" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error / Symptom</th>
+<th>Problem</th>
 <th>Cause</th>
-<th>Workaround / Fix</th>
+<th>Solution</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Search returns no results despite user existing</td>
-<td>BaseDN wrong or filter incorrect</td>
-<td>Verify BaseDN covers user's OU; test with <code>(objectClass=*)</code> filter first</td>
+<td>Fails after the renewal</td>
+<td>The new certificate comes from another CA</td>
+<td>Import that CA on the clients</td>
 </tr>
 <tr>
-<td><code>Size limit exceeded</code> — only 1000 results</td>
-<td>AD default page size limit</td>
-<td>Use paged results (<code>--paged-results</code> in ldapsearch); or request all results with VLV</td>
+<td>Some applications still get the old certificate</td>
+<td>Several certificates fit, or a connection is still open</td>
+<td>Look at it with <code>openssl</code>, remove old ones, and restart the application</td>
 </tr>
 <tr>
-<td>LDAP attribute missing in response</td>
-<td>Attribute not in default return set</td>
-<td>Explicitly request attribute in search: <code>ldapsearch ... sAMAccountName mail memberOf</code></td>
+<td>"Hostname mismatch"</td>
+<td>The settings contain an IP address or an alias</td>
+<td>Use the full name, or add the alias to the certificate</td>
+</tr>
+<tr>
+<td>Fails on one domain controller only</td>
+<td>It has no certificate</td>
+<td>Check the enrollment on that one</td>
 </tr>
 </tbody>
 </table>
-<h2 id="ldaps-certificate">LDAPS Certificate<a class="headerlink" href="#ldaps-certificate" title="Permanent link">&para;</a></h2>
+<hr />
+<h2 id="search">Search<a class="headerlink" href="#search" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error / Symptom</th>
+<th>Problem</th>
 <th>Cause</th>
-<th>Workaround / Fix</th>
+<th>Solution</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>LDAPS working then breaks after DC cert renewal</td>
-<td>New DC cert from different CA; client trust not updated</td>
-<td>Re-export CA cert and update client trust stores</td>
+<td>Exactly 1,000 results</td>
+<td>Limit for one request</td>
+<td><a href="../../queries/#large-results">Use pages</a></td>
 </tr>
 <tr>
-<td><code>certificate has expired</code> error</td>
-<td>DC LDAPS certificate expired</td>
-<td>Renew certificate on DC via ADCS; issue from internal CA</td>
+<td>A user isn't found any more</td>
+<td>Moved to an OU outside the base DN</td>
+<td>Use a higher base DN, or a second one</td>
+</tr>
+<tr>
+<td>A user has too few groups</td>
+<td><code>memberOf</code> doesn't show nested groups</td>
+<td><a href="../../queries/#groups-what-memberof-leaves-out">Other filter</a></td>
+</tr>
+<tr>
+<td><code>(enabled=TRUE)</code> finds nothing</td>
+<td>This attribute doesn't exist</td>
+<td><a href="../../queries/#filters">Use <code>userAccountControl</code></a></td>
+</tr>
+<tr>
+<td>Sign-in takes 30 seconds or more</td>
+<td>The first server in the list is down, or referrals are followed</td>
+<td>Shorten the timeout, correct the list, turn referrals off</td>
+</tr>
+<tr>
+<td>Linux shows old groups</td>
+<td>SSSD cache</td>
+<td><code>sudo sss_cache -E</code>, then sign in again</td>
 </tr>
 </tbody>
 </table>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../">LDAP Troubleshooting</a></li>
+<li><a href="../../queries/">Queries</a></li>
+</ul>
 
 
 
@@ -8238,7 +8270,7 @@ Catalog of known LDAP and LDAPS issues covering bind failures, certificate error
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 16:17:07 UTC"><span class="timeago" datetime="2026-12-22T16:17:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 16:17:07 UTC">2026-12-22</span>
   </span>
 
     

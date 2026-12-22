@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="iSCSI sessions: check connections, find new or bigger disks, set timeouts for multipathing, and log out without losing data.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "iSCSI — Sessions", "url": "https://chrisanastasiadis.com/networking/protocols/iscsi/sessions/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "iSCSI — Sessions", "url": "https://chrisanastasiadis.com/networking/protocols/iscsi/sessions/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "iSCSI sessions: check connections, find new or bigger disks, set timeouts for multipathing, and log out without losing data.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="iSCSI — Sessions - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="iSCSI sessions: check connections, find new or bigger disks, set timeouts for multipathing, and log out without losing data." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/iscsi/sessions/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/protocols/iscsi/sessions/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="iSCSI — Sessions - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="iSCSI sessions: check connections, find new or bigger disks, set timeouts for multipathing, and log out without losing data." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/iscsi/sessions/index.png" />
 </head>
   
@@ -7966,102 +7966,91 @@
 
 
 <h1 id="iscsi-sessions">iSCSI — Sessions<a class="headerlink" href="#iscsi-sessions" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Each session can carry multiple connections (TCP streams) for performance.
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>## Session Lifecycle
+<div class="kb-summary">
+A session is one connection between a server and a target. With two networks, you need at least two sessions, one for each path.
+
+*Applies to: Linux with open-iscsi · Windows Server · VMware ESXi*
+</div>
+
+<p><img alt="iSCSI — Sessions diagram: Logged in, Connection lost I/O waits, I/O moves to another path, no answer, reconnected, timeout ends" src="kroki-generated-02e152df-6858-361a-8dff-adf2c25cccd2.svg" /></p>
+<hr />
+<h2 id="check">Check<a class="headerlink" href="#check" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Linux: list, then details with network card, timeouts and disks</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>sudo<span class="w"> </span>iscsiadm<span class="w"> </span>-m<span class="w"> </span>session
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>sudo<span class="w"> </span>iscsiadm<span class="w"> </span>-m<span class="w"> </span>session<span class="w"> </span>-P<span class="w"> </span><span class="m">3</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>sudo<span class="w"> </span>iscsiadm<span class="w"> </span>-m<span class="w"> </span>session<span class="w"> </span>-s<span class="w">            </span><span class="c1"># counters</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># ESXi</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>esxcli<span class="w"> </span>iscsi<span class="w"> </span>session<span class="w"> </span>list
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>esxcli<span class="w"> </span>iscsi<span class="w"> </span>session<span class="w"> </span>connection<span class="w"> </span>list
 </code></pre></div>
-<p><img alt="iSCSI — Sessions diagram: Discovery, Login, Session active I/O and keepalives, Session recovery, Session closed, error or timeout, reconnected, logout" src="kroki-generated-4a3f1458-954b-3350-af3c-7cac5aadc29c.svg" /></p>
-<h2 id="session-establishment-and-multipath-data-flow">Session Establishment and Multipath Data Flow<a class="headerlink" href="#session-establishment-and-multipath-data-flow" title="Permanent link">&para;</a></h2>
-<p>The sequence below covers the full path from initial iSCSI discovery through SendTargets negotiation, session login, and MPIO/DM-Multipath path selection for active I/O.</p>
-<p><img alt="Session Establishment and Multipath Data Flow diagram" src="kroki-generated-50aa6414-9b5b-3edc-a23a-be0fce820118.svg" /></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Windows</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-IscsiSession</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">TargetNodeAddress</span><span class="p">,</span> <span class="n">InitiatorPortalAddress</span><span class="p">,</span> <span class="n">IsConnected</span><span class="p">,</span> <span class="n">IsPersistent</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nb">Get-IscsiConnection</span>
+</code></pre></div>
+<p><strong>Count them:</strong> servers with two paths need sessions from <strong>both</strong> of their addresses. <code>IsPersistent</code> must be <code>True</code>, or the disk is gone after a restart.</p>
+<hr />
+<h2 id="new-or-bigger-disks">New or bigger disks<a class="headerlink" href="#new-or-bigger-disks" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Linux: ask all sessions for new LUNs and new sizes</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>sudo<span class="w"> </span>iscsiadm<span class="w"> </span>-m<span class="w"> </span>session<span class="w"> </span>--rescan
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>sudo<span class="w"> </span>multipathd<span class="w"> </span>resize<span class="w"> </span>map<span class="w"> </span>&lt;name&gt;<span class="w">      </span><span class="c1"># after a disk was made bigger</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Windows</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Update-HostStorageCache</span>
+</code></pre></div>
+<p>After that, make the partition, volume and file system bigger. A rescan doesn't remove old disks.</p>
+<hr />
+<h2 id="timeouts-with-multipathing">Timeouts with multipathing<a class="headerlink" href="#timeouts-with-multipathing" title="Permanent link">&para;</a></h2>
+<p>If a path fails, Linux waits up to <strong>120 seconds</strong> by default before it gives up. With multipathing, this is too long, because a second path is ready.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># /etc/iscsi/iscsid.conf, for targets that are discovered later</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="na">node.session.timeo.replacement_timeout</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">15</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># For a target that's already known. It counts from the next login</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>sudo<span class="w"> </span>iscsiadm<span class="w"> </span>-m<span class="w"> </span>node<span class="w"> </span>-T<span class="w"> </span>&lt;target-iqn&gt;<span class="w"> </span>-o<span class="w"> </span>update<span class="w"> </span>-n<span class="w"> </span>node.session.timeo.replacement_timeout<span class="w"> </span>-v<span class="w"> </span><span class="m">15</span>
+</code></pre></div>
 <table>
 <thead>
 <tr>
-<th>Phase</th>
-<th>Protocol</th>
-<th>Key Negotiation</th>
-<th>Outcome</th>
+<th>Setting</th>
+<th>With multipathing</th>
+<th>One path, or system disk on iSCSI</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Discovery</td>
-<td>iSCSI text (SendTargets)</td>
-<td>None (or CHAP)</td>
-<td>IQN list + portal group IPs returned</td>
-</tr>
-<tr>
-<td>Session login</td>
-<td>iSCSI Login PDU sequence</td>
-<td>MaxRecvDataSegmentLength, ImmediateData, digest</td>
-<td>TSIH (session handle) assigned</td>
-</tr>
-<tr>
-<td>MCS / MPIO</td>
-<td>TCP + iSCSI</td>
-<td>Additional CID on same TSIH (MCS) or separate sessions</td>
-<td>Multiple TCP paths to same target</td>
-</tr>
-<tr>
-<td>ALUA</td>
-<td>SCSI RTPG (Report Target Port Groups)</td>
-<td>Active-Optimized vs Standby port group</td>
-<td>MPIO prefers optimized path</td>
-</tr>
-<tr>
-<td>Path failover</td>
-<td>dm-multipath / NMP</td>
-<td>Failover timeout, path checker (tur / readsector0)</td>
-<td>I/O retried on next available path</td>
-</tr>
-<tr>
-<td><div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1">## List all active sessions (brief)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>iscsiadm<span class="w"> </span>-m<span class="w"> </span>session
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1">## Detailed session info (connections, state, target IQN)</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>iscsiadm<span class="w"> </span>-m<span class="w"> </span>session<span class="w"> </span>-P<span class="w"> </span><span class="m">3</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1">## Show session parameters (timeouts, queue depth)</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>iscsiadm<span class="w"> </span>-m<span class="w"> </span>session<span class="w"> </span>-P<span class="w"> </span><span class="m">3</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Target|State|Recovery|Queue"</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1">## Session stats (bytes tx/rx, retries)</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>iscsiadm<span class="w"> </span>-m<span class="w"> </span>session<span class="w"> </span>-s
-</code></pre></div></td>
-<td></td>
-<td></td>
-<td></td>
+<td><code>replacement_timeout</code></td>
+<td>5 to 20 seconds</td>
+<td>Long, 120 seconds or more</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1">## Login to all discovered targets (persistent)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>iscsiadm<span class="w"> </span>-m<span class="w"> </span>node<span class="w"> </span>--login
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1">## Login to a specific target</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>iscsiadm<span class="w"> </span>-m<span class="w"> </span>node<span class="w"> </span>-T<span class="w"> </span>&lt;IQN&gt;<span class="w"> </span>-p<span class="w"> </span>&lt;ip&gt;:3260<span class="w"> </span>--login
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1">## Make login persistent across reboots</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>iscsiadm<span class="w"> </span>-m<span class="w"> </span>node<span class="w"> </span>-T<span class="w"> </span>&lt;IQN&gt;<span class="w"> </span>-p<span class="w"> </span>&lt;ip&gt;:3260<span class="w"> </span>-o<span class="w"> </span>update<span class="w"> </span>-n<span class="w"> </span>node.startup<span class="w"> </span>-v<span class="w"> </span>automatic
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Example only. Output varies by host and target. Read the full results, including errors.
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1">## /etc/iscsi/iscsid.conf</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>node.session.nr_sessions<span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">2</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1">## Or per-node override</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>iscsiadm<span class="w"> </span>-m<span class="w"> </span>node<span class="w"> </span>-T<span class="w"> </span>&lt;IQN&gt;<span class="w"> </span>-p<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-o<span class="w"> </span>update<span class="w"> </span>-n<span class="w"> </span>node.session.nr_sessions<span class="w"> </span>-v<span class="w"> </span><span class="m">2</span>
-</code></pre></div>
+<p>On devices under multipath control, <code>fast_io_fail_tmo</code> in <code>/etc/multipath.conf</code> wins. Use the values of your storage vendor if there are any.</p>
+<hr />
+<h2 id="log-out-safely">Log out safely<a class="headerlink" href="#log-out-safely" title="Permanent link">&para;</a></h2>
 <div class="admonition danger">
-<p class="admonition-title">Logging out can disconnect storage that's in use</p>
-<p><strong>Don't log out to fix or reconnect a session.</strong> Logging out of every session can
-disconnect <strong>all</strong> the host's iSCSI storage, including a disk it starts from. Check each
-disk's mounts, volumes, cluster, apps and other paths. Save the logs, follow the vendor's
-steps, and get approval.</p>
+<p class="admonition-title">A logout takes the disks away at once</p>
+<p>Without a target name, <code>iscsiadm -m node --logout</code> ends <strong>all</strong> sessions, perhaps even the one with the system disk. Always give the target and the address.</p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1">## Check session state during recovery</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>iscsiadm<span class="w"> </span>-m<span class="w"> </span>session<span class="w"> </span>-P<span class="w"> </span><span class="m">3</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>state
+<ol>
+<li>Stop the application, unmount the file system, and release the volume group.</li>
+<li>Check that nothing uses the disk any more: <code>lsblk</code>, <code>findmnt</code>, <code>sudo multipath -ll</code>.</li>
+<li>Remove the multipath device: <code>sudo multipath -f &lt;name&gt;</code>.</li>
+<li>Log out from this one target:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>sudo<span class="w"> </span>iscsiadm<span class="w"> </span>-m<span class="w"> </span>node<span class="w"> </span>-T<span class="w"> </span>&lt;target-iqn&gt;<span class="w"> </span>-p<span class="w"> </span>&lt;address&gt;:3260<span class="w"> </span>--logout
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Example only. Output varies by host and target. Read the full results, including errors.
-</code></pre></div>
+<p>To repair a session, you don't need to log out. It reconnects by itself as soon as the network works.</p>
+<hr />
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://github.com/open-iscsi/open-iscsi/blob/master/README">open-iscsi README</a>, chapter 8: settings for dm-multipath</li>
+<li>Red Hat: <a href="https://docs.redhat.com/en/documentation/Red_Hat_Enterprise_Linux/7/html/storage_administration_guide/modifying-link-loss-behavior">changing how a lost link is handled</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../multipathing/">Multipathing</a></li>
+<li><a href="../troubleshooting/">Troubleshooting</a></li>
+</ul>
 
 
 
@@ -8084,7 +8073,7 @@ steps, and get approval.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 16:17:07 UTC"><span class="timeago" datetime="2026-12-22T16:17:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 16:17:07 UTC">2026-12-22</span>
   </span>
 
     

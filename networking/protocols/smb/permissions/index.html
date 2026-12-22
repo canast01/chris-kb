@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="SMB Share Permissions reference covering Overview, Viewing and Setting Share Permissions, Creating Shares with net share, Combining NTFS and Share...">
+        <meta name="description" content="SMB share permissions explained: how they work together with NTFS rights, a simple group model, and how to view and change them.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SMB Share Permissions", "url": "https://chrisanastasiadis.com/networking/protocols/smb/permissions/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SMB Share Permissions reference covering Overview, Viewing and Setting Share Permissions, Creating Shares with net share, Combining NTFS and Share...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SMB Share Permissions", "url": "https://chrisanastasiadis.com/networking/protocols/smb/permissions/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SMB share permissions explained: how they work together with NTFS rights, a simple group model, and how to view and change them.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SMB Share Permissions - Chris KB" />
-<meta property="og:description" content="SMB Share Permissions reference covering Overview, Viewing and Setting Share Permissions, Creating Shares with net share, Combining NTFS and Share..." />
+<meta property="og:description" content="SMB share permissions explained: how they work together with NTFS rights, a simple group model, and how to view and change them." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/smb/permissions/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/protocols/smb/permissions/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SMB Share Permissions - Chris KB" />
-<meta property="twitter:description" content="SMB Share Permissions reference covering Overview, Viewing and Setting Share Permissions, Creating Shares with net share, Combining NTFS and Share..." />
+<meta property="twitter:description" content="SMB share permissions explained: how they work together with NTFS rights, a simple group model, and how to view and change them." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/smb/permissions/index.png" />
 </head>
   
@@ -7940,7 +7940,7 @@
 
     
     <a href="../sessions/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">SMB — Sessions</span>
+      <span class="kb-topnav__title">SMB Sessions</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -7967,106 +7967,141 @@
 
 <h1 id="smb-share-permissions">SMB Share Permissions<a class="headerlink" href="#smb-share-permissions" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-SMB Share Permissions reference covering Overview, Viewing and Setting Share Permissions, Creating Shares with net share, Combining NTFS and Share Permissions, PowerShell Share Creation and 1 more sections.
+Over the network, Windows checks two lists: the share and the folder (NTFS). A user can only do what **both** allow. On the server itself, only NTFS counts.
+
+*Applies to: Windows Server 2019 to 2025*
 </div>
 
-<p><img alt="SMB Share Permissions diagram: Viewing and Setting Share Permissions, Creating Shares with net share, Combining NTFS and Share Permissions" src="kroki-generated-f11f9988-7347-3ace-a5cd-78dd86b82f0f.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>Share permissions are the first access gate for network clients connecting to an SMB share. They apply only to network access — local access bypasses them entirely. In practice, share permissions are often set to <strong>Everyone: Full Control</strong> and NTFS permissions handle actual access control. Effective permission for a network user is the most restrictive result of both layers combined.</p>
+<p><img alt="SMB Share Permissions diagram: User over the network, Share rights allow it?, NTFS rights allow it?, Access, Access is denied, Yes" src="kroki-generated-c4ad6ed8-59ea-319e-9c1b-533b946147d8.svg" /></p>
+<h2 id="how-the-result-comes-about">How the result comes about<a class="headerlink" href="#how-the-result-comes-about" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>In each list</strong>, all groups of the user are added up. Read from one group and Change from another make Change.</li>
+<li>A <strong>Deny</strong> entry wins over an Allow in the same list.</li>
+<li><strong>Between the two lists</strong>, the smaller result counts.</li>
+</ol>
 <table>
 <thead>
 <tr>
-<th>Share Permission</th>
-<th>Allows</th>
+<th>Share</th>
+<th>NTFS</th>
+<th>Result over the network</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Full Control</td>
-<td>Read, write, delete, change share-level permissions</td>
-</tr>
-<tr>
-<td>Change</td>
-<td>Read, write, delete files and subfolders</td>
+<td>Read</td>
+<td>Read</td>
 </tr>
 <tr>
 <td>Read</td>
-<td>View file names, read data, run programs</td>
+<td>Modify</td>
+<td>Read</td>
+</tr>
+<tr>
+<td>Change</td>
+<td>Modify</td>
+<td>Modify</td>
+</tr>
+<tr>
+<td>Change</td>
+<td>Full Control</td>
+<td>Modify. The user can't change rights</td>
+</tr>
+<tr>
+<td>No entry</td>
+<td>Full Control</td>
+<td>No access</td>
 </tr>
 </tbody>
 </table>
-<h2 id="viewing-and-setting-share-permissions">Viewing and Setting Share Permissions<a class="headerlink" href="#viewing-and-setting-share-permissions" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># List all shares and their paths</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-SmbShare</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Path</span><span class="p">,</span> <span class="n">Description</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># View share permissions for a specific share</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">Get-SmbShareAccess</span> <span class="n">-Name</span> <span class="s2">"Finance"</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c"># Grant Read access to a group</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nb">Grant-SmbShareAccess</span> <span class="n">-Name</span> <span class="s2">"Finance"</span> <span class="n">-AccountName</span> <span class="s2">"DOMAIN\Finance_Users"</span> <span class="n">-AccessRight</span> <span class="n">Read</span> <span class="n">-Force</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c"># Grant Full Control to admins</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="nb">Grant-SmbShareAccess</span> <span class="n">-Name</span> <span class="s2">"Finance"</span> <span class="n">-AccountName</span> <span class="s2">"DOMAIN\Domain Admins"</span> <span class="n">-AccessRight</span> <span class="n">Full</span> <span class="n">-Force</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c"># Revoke access for a user</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="nb">Revoke-SmbShareAccess</span> <span class="n">-Name</span> <span class="s2">"Finance"</span> <span class="n">-AccountName</span> <span class="s2">"DOMAIN\jsmith"</span> <span class="n">-Force</span>
+<h2 id="levels">Levels<a class="headerlink" href="#levels" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Allows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Read</td>
+<td>View and open</td>
+</tr>
+<tr>
+<td>Change</td>
+<td>Also create, change and delete</td>
+</tr>
+<tr>
+<td>Full</td>
+<td>Also change rights, if NTFS allows it too</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recommendation">Recommendation<a class="headerlink" href="#recommendation" title="Permanent link">&para;</a></h2>
+<p>Control access with NTFS, and keep the share simple:</p>
+<ul>
+<li><strong>Share:</strong> <code>Authenticated Users</code> with <strong>Change</strong>, or the groups of this share. Administrators get Full.</li>
+<li><strong>NTFS:</strong> the exact rights, only for groups.</li>
+<li>Not <code>Everyone</code> with Full Control. Then users with NTFS Full Control over their own files can change rights over the network.</li>
+<li>Avoid Deny. It's hard to find later.</li>
+</ul>
+<h3 id="groups">Groups<a class="headerlink" href="#groups" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Contains</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Role</td>
+<td>People</td>
+<td><code>Finance-Staff</code></td>
+</tr>
+<tr>
+<td>Access</td>
+<td>Role groups</td>
+<td><code>FS_Finance_RW</code></td>
+</tr>
+</tbody>
+</table>
+<p>The rights only name access groups. When somebody changes jobs, you only change the role group.</p>
+<div class="admonition note">
+<p class="admonition-title">A new group works after the next sign-in</p>
+<p>A user's groups are written into the ticket at sign-in. After a change, the user has to sign out and in again.</p>
+</div>
+<h2 id="view-and-change">View and change<a class="headerlink" href="#view-and-change" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Get-SmbShareAccess</span> <span class="n">-Name</span> <span class="n">Finance</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">Grant-SmbShareAccess</span>  <span class="n">-Name</span> <span class="n">Finance</span> <span class="n">-AccountName</span> <span class="s2">"CORP\FS_Finance_RW"</span> <span class="n">-AccessRight</span> <span class="n">Change</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nb">Revoke-SmbShareAccess</span> <span class="n">-Name</span> <span class="n">Finance</span> <span class="n">-AccountName</span> <span class="s2">"Everyone"</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">Get-SmbShareAccess</span> <span class="n">-Name</span> <span class="n">Finance</span>
 </code></pre></div>
-<h2 id="creating-shares-with-net-share">Creating Shares with net share<a class="headerlink" href="#creating-shares-with-net-share" title="Permanent link">&para;</a></h2>
-<p><code>net share</code> is the legacy but widely used command-line tool available on all Windows versions.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Create a share with a description and permission</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>net<span class="w"> </span>share<span class="w"> </span><span class="nv">Finance</span><span class="o">=</span>C:<span class="se">\S</span>hares<span class="se">\F</span>inance<span class="w"> </span>/GRANT:<span class="s2">"DOMAIN\Finance_Users,CHANGE"</span><span class="w"> </span>/REMARK:<span class="s2">"Finance dept files"</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Create a hidden share (trailing $ hides it from browse lists)</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>net<span class="w"> </span>share<span class="w"> </span>Finance$<span class="o">=</span>C:<span class="se">\S</span>hares<span class="se">\F</span>inance<span class="w"> </span>/GRANT:<span class="s2">"DOMAIN\Finance_Users,FULL"</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Remove a share</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>net<span class="w"> </span>share<span class="w"> </span>Finance<span class="w"> </span>/DELETE
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># List all shares on the local server</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>net<span class="w"> </span>share
+<p><code>Revoke</code> removes Allow entries. A Deny entry is removed with <code>Unblock-SmbShareAccess</code>.</p>
+<h2 id="find-shares-that-are-too-open">Find shares that are too open<a class="headerlink" href="#find-shares-that-are-too-open" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Get-SmbShare</span> <span class="n">-Special</span> <span class="nv">$false</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span> <span class="nb">Get-SmbShareAccess</span> <span class="n">-Name</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Name</span> <span class="p">}</span> <span class="p">|</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>  <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">AccountName</span> <span class="o">-match</span> <span class="s1">'Everyone|Domain Users|Authenticated Users'</span> <span class="p">}</span> <span class="p">|</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>  <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">AccountName</span><span class="p">,</span> <span class="n">AccessRight</span>
 </code></pre></div>
-<h2 id="combining-ntfs-and-share-permissions">Combining NTFS and Share Permissions<a class="headerlink" href="#combining-ntfs-and-share-permissions" title="Permanent link">&para;</a></h2>
-<p>Effective access for a network user equals the intersection (most restrictive) of share and NTFS permissions.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="l l-Scalar l-Scalar-Plain">Effective = MIN(Share Permission, NTFS Permission)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="l l-Scalar l-Scalar-Plain">Example A</span><span class="p p-Indicator">:</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span><span class="nt">Share</span><span class="p">:</span><span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">Everyone = Read</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span><span class="nt">NTFS</span><span class="p">:</span><span class="w">   </span><span class="l l-Scalar l-Scalar-Plain">DOMAIN\jsmith = Modify</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span><span class="nt">Result</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Read  (share is the bottleneck)</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="nt">Example B</span><span class="p">:</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span><span class="nt">Share</span><span class="p">:</span><span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">Everyone = Full Control</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">  </span><span class="nt">NTFS</span><span class="p">:</span><span class="w">   </span><span class="l l-Scalar l-Scalar-Plain">DOMAIN\jsmith = Read</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">  </span><span class="nt">Result</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Read  (NTFS is the bottleneck)</span>
+<p>A hit isn't an error by itself. Check the NTFS rights of that folder next.</p>
+<h2 id="record-access">Record access<a class="headerlink" href="#record-access" title="Permanent link">&para;</a></h2>
+<p>Event 5140 (share opened) and 5145 (each file check) are only written if the audit policy is on. 5145 creates huge logs on a file server, so only turn it on for a short time:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">auditpol</span> <span class="p">/</span><span class="n">get</span> <span class="p">/</span><span class="n">subcategory</span><span class="p">:</span><span class="s2">"File Share"</span><span class="p">,</span><span class="s2">"Detailed File Share"</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">auditpol</span> <span class="p">/</span><span class="nb">set </span><span class="p">/</span><span class="n">subcategory</span><span class="p">:</span><span class="s2">"File Share"</span> <span class="p">/</span><span class="n">success</span><span class="p">:</span><span class="n">enable</span> <span class="p">/</span><span class="n">failure</span><span class="p">:</span><span class="n">enable</span>
 </code></pre></div>
-<p>Best practice: set share to <strong>Everyone: Full Control</strong>, then use NTFS permissions exclusively. This avoids confusing double-restriction calculations and simplifies troubleshooting.</p>
-<h2 id="powershell-share-creation">PowerShell Share Creation<a class="headerlink" href="#powershell-share-creation" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Create share with granular access tiers</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">New-SmbShare</span> <span class="n">-Name</span> <span class="s2">"Finance"</span> <span class="p">`</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>             <span class="n">-Path</span> <span class="s2">"C:\Shares\Finance"</span> <span class="p">`</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>             <span class="n">-Description</span> <span class="s2">"Finance department share"</span> <span class="p">`</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>             <span class="n">-FullAccess</span> <span class="s2">"DOMAIN\Domain Admins"</span> <span class="p">`</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>             <span class="n">-ChangeAccess</span> <span class="s2">"DOMAIN\Finance_Users"</span> <span class="p">`</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>             <span class="n">-ReadAccess</span> <span class="s2">"DOMAIN\Finance_ReadOnly"</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c"># Modify share properties after creation</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="nb">Set-SmbShare</span> <span class="n">-Name</span> <span class="s2">"Finance"</span> <span class="n">-Description</span> <span class="s2">"Updated Finance share"</span> <span class="n">-Force</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="c"># Limit concurrent connections</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="nb">Set-SmbShare</span> <span class="n">-Name</span> <span class="s2">"Finance"</span> <span class="n">-ConcurrentUserLimit</span> <span class="n">50</span> <span class="n">-Force</span>
-</code></pre></div>
-<h2 id="auditing-share-permission-changes">Auditing Share Permission Changes<a class="headerlink" href="#auditing-share-permission-changes" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Export all share permissions to CSV for documentation</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Get-SmbShare</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    <span class="nv">$share</span> <span class="p">=</span> <span class="nv">$_</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>    <span class="nb">Get-SmbShareAccess</span> <span class="n">-Name</span> <span class="nv">$share</span><span class="p">.</span><span class="n">Name</span> <span class="p">|</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>        <span class="nb">Select-Object</span> <span class="p">@{</span><span class="n">n</span><span class="p">=</span><span class="s1">'Share'</span><span class="p">;</span><span class="n">e</span><span class="p">={</span><span class="nv">$share</span><span class="p">.</span><span class="n">Name</span><span class="p">}},</span> <span class="n">AccountName</span><span class="p">,</span> <span class="n">AccessControlType</span><span class="p">,</span> <span class="n">AccessRight</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="p">}</span> <span class="p">|</span> <span class="nb">Export-Csv</span> <span class="n">-Path</span> <span class="s2">"C:\Audit\SharePermissions_</span><span class="p">$(</span><span class="nb">Get-Date</span> <span class="o">-f</span> <span class="n">yyyyMMdd</span><span class="p">)</span><span class="s2">.csv"</span> <span class="n">-NoTypeInformation</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c"># Review share access events (Event ID 5140 = share accessed)</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="p">@{</span><span class="n">LogName</span><span class="p">=</span><span class="s1">'Security'</span><span class="p">;</span> <span class="n">Id</span><span class="p">=</span><span class="n">5140</span><span class="p">}</span> <span class="n">-MaxEvents</span> <span class="n">50</span> <span class="p">|</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>    <span class="nb">Select-Object</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">Message</span>
-</code></pre></div>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/en-us/powershell/module/smbshare/grant-smbshareaccess">Microsoft: Grant-SmbShareAccess</a></li>
+<li><a href="https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-5145">Microsoft: Event 5145</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../ntfs/">NTFS permissions</a></li>
+<li><a href="../shares/">Shares</a></li>
+</ul>
 
 
 
@@ -8089,7 +8124,7 @@ SMB Share Permissions reference covering Overview, Viewing and Setting Share Per
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 16:17:07 UTC"><span class="timeago" datetime="2026-12-22T16:17:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 16:17:07 UTC">2026-12-22</span>
   </span>
 
     
@@ -8137,7 +8172,7 @@ SMB Share Permissions reference covering Overview, Viewing and Setting Share Per
 
     
     <a href="../sessions/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">SMB — Sessions</span>
+      <span class="kb-topnav__title">SMB Sessions</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8156,7 +8191,7 @@ SMB Share Permissions reference covering Overview, Viewing and Setting Share Per
     </a>
 
     
-    <a href="../sessions/" class="kb-mobile-nav__btn" title="Next: SMB — Sessions">
+    <a href="../sessions/" class="kb-mobile-nav__btn" title="Next: SMB Sessions">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8201,13 +8236,13 @@ SMB Share Permissions reference covering Overview, Viewing and Setting Share Per
         
         
           
-          <a href="../sessions/" class="md-footer__link md-footer__link--next" aria-label="Next: SMB — Sessions">
+          <a href="../sessions/" class="md-footer__link md-footer__link--next" aria-label="Next: SMB Sessions">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                SMB — Sessions
+                SMB Sessions
               </div>
             </div>
             <div class="md-footer__button md-icon">

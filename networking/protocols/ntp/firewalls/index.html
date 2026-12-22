@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="NTP Firewall Rules reference covering Required Firewall Rules, Linux — firewalld, Linux — iptables, Windows Firewall, Cisco ASA / Firepower and 2 more...">
+        <meta name="description" content="Firewall rules for NTP: UDP 123, why a rule for the source port blocks clients, rules for Linux and Windows, and tests that really work.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NTP Firewall Rules", "url": "https://chrisanastasiadis.com/networking/protocols/ntp/firewalls/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "NTP Firewall Rules reference covering Required Firewall Rules, Linux — firewalld, Linux — iptables, Windows Firewall, Cisco ASA / Firepower and 2 more...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NTP Firewall Rules", "url": "https://chrisanastasiadis.com/networking/protocols/ntp/firewalls/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall rules for NTP: UDP 123, why a rule for the source port blocks clients, rules for Linux and Windows, and tests that really work.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="NTP Firewall Rules - Chris KB" />
-<meta property="og:description" content="NTP Firewall Rules reference covering Required Firewall Rules, Linux — firewalld, Linux — iptables, Windows Firewall, Cisco ASA / Firepower and 2 more..." />
+<meta property="og:description" content="Firewall rules for NTP: UDP 123, why a rule for the source port blocks clients, rules for Linux and Windows, and tests that really work." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/ntp/firewalls/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/protocols/ntp/firewalls/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="NTP Firewall Rules - Chris KB" />
-<meta property="twitter:description" content="NTP Firewall Rules reference covering Required Firewall Rules, Linux — firewalld, Linux — iptables, Windows Firewall, Cisco ASA / Firepower and 2 more..." />
+<meta property="twitter:description" content="Firewall rules for NTP: UDP 123, why a rule for the source port blocks clients, rules for Linux and Windows, and tests that really work." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/ntp/firewalls/index.png" />
 </head>
   
@@ -7965,129 +7965,111 @@
 
 <h1 id="ntp-firewall-rules">NTP Firewall Rules<a class="headerlink" href="#ntp-firewall-rules" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-NTP Firewall Rules reference covering Required Firewall Rules, Linux — firewalld, Linux — iptables, Windows Firewall, Cisco ASA / Firepower and 2 more sections.
+A client needs one rule: UDP to port 123 of the time server. Don't limit the client's own port, because modern clients use a different one each time.
+
+*Applies to: Linux with firewalld · Windows · network firewalls*
 </div>
 
-<p>NTP uses <strong>UDP port 123</strong> for all client-server and peer communication. If this port is blocked between a host and its NTP server, the clock will not synchronise.</p>
-<p><img alt="NTP Firewall Rules diagram: Required Firewall Rules, Linux — firewalld, Linux — iptables, Windows Firewall, Cisco ASA / Firepower, Testing Connectivity" src="kroki-generated-fa5193b4-99a8-3789-b219-6773cb73d1cc.svg" /></p>
-<h2 id="required-firewall-rules">Required Firewall Rules<a class="headerlink" href="#required-firewall-rules" title="Permanent link">&para;</a></h2>
+<p><img alt="NTP Firewall Rules diagram: Client any port above 1023, Firewall, Time server UDP 123, request to 123, allowed, answer from 123, allowed as an answer" src="kroki-generated-f2283569-1615-333f-8da6-524c8fe5de31.svg" /></p>
+<h2 id="rules">Rules<a class="headerlink" href="#rules" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Direction</th>
-<th>Source</th>
-<th>Destination</th>
+<th>From</th>
+<th>To</th>
 <th>Port</th>
-<th>Protocol</th>
+<th>Needed for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Outbound</td>
-<td>All servers</td>
-<td>NTP server(s)</td>
-<td>123</td>
-<td>UDP</td>
+<td>All systems</td>
+<td>Your time servers</td>
+<td>UDP 123</td>
+<td>Normal operation</td>
 </tr>
 <tr>
-<td>Inbound (on NTP server)</td>
-<td>All clients</td>
-<td>NTP server</td>
-<td>123</td>
-<td>UDP</td>
+<td>Your time servers</td>
+<td>External time servers</td>
+<td>UDP 123</td>
+<td>Their own time</td>
 </tr>
 <tr>
-<td>Inbound response</td>
-<td>NTP server</td>
-<td>Client (ephemeral port)</td>
-<td>123</td>
-<td>UDP</td>
+<td>Your time servers</td>
+<td>External servers with NTS</td>
+<td>TCP 4460</td>
+<td>Signed time, if you use it</td>
 </tr>
 </tbody>
 </table>
-<p>NTP responses use UDP source port 123. Stateful firewalls handle the return traffic automatically. Stateless ACLs need both directions explicit.</p>
-<h2 id="linux-firewalld">Linux — firewalld<a class="headerlink" href="#linux-firewalld" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Allow NTP client (outbound to NTP servers)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>firewall-cmd<span class="w"> </span>--permanent<span class="w"> </span>--add-service<span class="o">=</span>ntp
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>firewall-cmd<span class="w"> </span>--reload
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># If the host IS an NTP server — allow clients to reach it</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>firewall-cmd<span class="w"> </span>--permanent<span class="w"> </span>--add-service<span class="o">=</span>ntp
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>firewall-cmd<span class="w"> </span>--reload
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Restrict NTP access to specific source network</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>firewall-cmd<span class="w"> </span>--permanent<span class="w"> </span>--add-rich-rule<span class="o">=</span><span class="s1">'rule family="ipv4" source address="10.0.0.0/8" service name="ntp" accept'</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>firewall-cmd<span class="w"> </span>--reload
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># Verify</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>firewall-cmd<span class="w"> </span>--list-services
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>firewall-cmd<span class="w"> </span>--list-rich-rules
+<p>Don't allow UDP 123 from all systems to the internet. Only your time servers need that.</p>
+<h2 id="linux">Linux<a class="headerlink" href="#linux" title="Permanent link">&para;</a></h2>
+<p>A <strong>client</strong> needs no rule in firewalld. Answers come in by themselves.</p>
+<p>A <strong>time server</strong> needs this:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>sudo<span class="w"> </span>firewall-cmd<span class="w"> </span>--permanent<span class="w"> </span>--add-rich-rule<span class="o">=</span><span class="s1">'rule family="ipv4" source address="10.0.0.0/8" service name="ntp" accept'</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>sudo<span class="w"> </span>firewall-cmd<span class="w"> </span>--reload
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>sudo<span class="w"> </span>firewall-cmd<span class="w"> </span>--list-rich-rules
 </code></pre></div>
-<h2 id="linux-iptables">Linux — iptables<a class="headerlink" href="#linux-iptables" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Allow outbound NTP</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>iptables<span class="w"> </span>-A<span class="w"> </span>OUTPUT<span class="w"> </span>-p<span class="w"> </span>udp<span class="w"> </span>--dport<span class="w"> </span><span class="m">123</span><span class="w"> </span>-j<span class="w"> </span>ACCEPT
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>iptables<span class="w"> </span>-A<span class="w"> </span>INPUT<span class="w">  </span>-p<span class="w"> </span>udp<span class="w"> </span>--sport<span class="w"> </span><span class="m">123</span><span class="w"> </span>-j<span class="w"> </span>ACCEPT
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># Save</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>iptables-save<span class="w"> </span>&gt;<span class="w"> </span>/etc/iptables/rules.v4
+<p>With this rule, don't add <code>--add-service=ntp</code> as well, because that opens the port for everyone. chrony itself also needs an <code>allow</code> line for the network. See <a href="../sources/#your-own-time-server">Sources</a>.</p>
+<h2 id="windows">Windows<a class="headerlink" href="#windows" title="Permanent link">&para;</a></h2>
+<p>Clients need nothing if outgoing traffic is allowed, which is the default. Domain controllers get their rule when they're promoted. For another Windows time server:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">New-NetFirewallRule</span> <span class="n">-DisplayName</span> <span class="s2">"NTP server"</span> <span class="n">-Direction</span> <span class="n">Inbound</span> <span class="n">-Protocol</span> <span class="n">UDP</span> <span class="n">-LocalPort</span> <span class="n">123</span> <span class="n">-RemoteAddress</span> <span class="n">10</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">0</span><span class="p">/</span><span class="n">8</span> <span class="n">-Action</span> <span class="n">Allow</span>
 </code></pre></div>
-<h2 id="windows-firewall">Windows Firewall<a class="headerlink" href="#windows-firewall" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Allow outbound NTP (client)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">New-NetFirewallRule</span> <span class="n">-DisplayName</span> <span class="s2">"NTP Outbound"</span> <span class="n">-Direction</span> <span class="n">Outbound</span> <span class="p">`</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  <span class="n">-Protocol</span> <span class="n">UDP</span> <span class="n">-RemotePort</span> <span class="n">123</span> <span class="n">-Action</span> <span class="n">Allow</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c"># Allow inbound NTP (if this server serves time to others)</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="nb">New-NetFirewallRule</span> <span class="n">-DisplayName</span> <span class="s2">"NTP Inbound"</span> <span class="n">-Direction</span> <span class="n">Inbound</span> <span class="p">`</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>  <span class="n">-Protocol</span> <span class="n">UDP</span> <span class="n">-LocalPort</span> <span class="n">123</span> <span class="n">-Action</span> <span class="n">Allow</span>
+<h2 id="rules-without-state">Rules without state<a class="headerlink" href="#rules-without-state" title="Permanent link">&para;</a></h2>
+<p>An access list that doesn't remember connections needs both directions:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>! Cisco IOS XE: 10.0.0.11 is the time server, clients are behind this list
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>ip access-list extended CLIENTS-IN
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a> permit udp 10.20.0.0 0.0.255.255 host 10.0.0.11 eq 123
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>ip access-list extended CLIENTS-OUT
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a> permit udp host 10.0.0.11 eq 123 10.20.0.0 0.0.255.255
 </code></pre></div>
-<h2 id="cisco-asa-firepower">Cisco ASA / Firepower<a class="headerlink" href="#cisco-asa-firepower" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Outbound NTP from inside</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>access-list<span class="w"> </span>INSIDE_OUT<span class="w"> </span>extended<span class="w"> </span>permit<span class="w"> </span>udp<span class="w"> </span>any<span class="w"> </span>host<span class="w"> </span>&lt;ntp-server&gt;<span class="w"> </span>eq<span class="w"> </span><span class="m">123</span>
+<h2 id="test">Test<a class="headerlink" href="#test" title="Permanent link">&para;</a></h2>
+<p>UDP has no connection, so <code>nc -u</code> or <code>nmap</code> often say "open" when nobody answers. Ask for the time instead:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Linux. Doesn't change the clock</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>sudo<span class="w"> </span>chronyd<span class="w"> </span>-Q<span class="w"> </span><span class="s1">'server 10.0.0.11 iburst'</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Inbound response (stateful — handled automatically by connection tracking)</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># If stateless — also permit:</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>access-list<span class="w"> </span>OUTSIDE_IN<span class="w"> </span>extended<span class="w"> </span>permit<span class="w"> </span>udp<span class="w"> </span>host<span class="w"> </span>&lt;ntp-server&gt;<span class="w"> </span>eq<span class="w"> </span><span class="m">123</span><span class="w"> </span>any
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Do requests go out, and do answers come back?</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>sudo<span class="w"> </span>tcpdump<span class="w"> </span>-ni<span class="w"> </span>any<span class="w"> </span>udp<span class="w"> </span>port<span class="w"> </span><span class="m">123</span>
 </code></pre></div>
-<h2 id="testing-connectivity">Testing Connectivity<a class="headerlink" href="#testing-connectivity" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Test UDP 123 reachability (requires ntpdate or nmap)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>ntpdate<span class="w"> </span>-q<span class="w"> </span>&lt;ntp-server&gt;<span class="w">       </span><span class="c1"># query without adjusting clock</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Using nmap</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>nmap<span class="w"> </span>-sU<span class="w"> </span>-p<span class="w"> </span><span class="m">123</span><span class="w"> </span>&lt;ntp-server&gt;
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Direct NTP packet probe</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>chronyc<span class="w"> </span>-h<span class="w"> </span>&lt;ntp-server&gt;<span class="w"> </span>tracking<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"Reachable"</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># Check current sources — ? means blocked</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>chronyc<span class="w"> </span>sources<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"?"</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="c1"># Watch source reach register — should reach 377 if packets are getting through</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>watch<span class="w"> </span>-n<span class="w"> </span><span class="m">10</span><span class="w"> </span><span class="s1">'chronyc sources'</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">w32tm</span> <span class="p">/</span><span class="n">stripchart</span> <span class="p">/</span><span class="n">computer</span><span class="p">:</span><span class="n">10</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">11</span> <span class="p">/</span><span class="n">samples</span><span class="p">:</span><span class="n">3</span> <span class="p">/</span><span class="n">dataonly</span>
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>You see</th>
+<th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Nmap scan report for ntp.example.com (203.0.113.45) | Host seems down | QUITTING!</code></td>
-<td>Confirm the host is online with <code>ping</code> and that your network allows ICMP; use <code>nmap -Pn -sU -p 123 &lt;ntp-server&gt;</code> to skip ping checks.</td>
+<td>Requests, no answers</td>
+<td>A firewall, or the server doesn't allow this client</td>
+</tr>
+<tr>
+<td>Answers, but the source stays at <code>?</code></td>
+<td>The server isn't synchronized itself</td>
+</tr>
+<tr>
+<td>Works now and then</td>
+<td>Several paths, and one of them blocks</td>
 </tr>
 </tbody>
 </table>
+<div class="admonition warning">
+<p class="admonition-title">Never offer time to the whole internet by accident</p>
+<p>An open time server gets used for attacks on others. Limit it in the firewall <strong>and</strong> in chrony.</p>
 </div>
-<h2 id="ntp-server-access-control-chrony">NTP Server Access Control (chrony)<a class="headerlink" href="#ntp-server-access-control-chrony" title="Permanent link">&para;</a></h2>
-<p>If a host acts as an NTP server for other hosts, restrict which clients can query it:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># /etc/chrony.conf — on the NTP server</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>allow<span class="w"> </span><span class="m">10</span>.0.0.0/8<span class="w">           </span><span class="c1"># allow internal network</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>allow<span class="w"> </span><span class="m">192</span>.168.0.0/16
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>deny<span class="w"> </span>all<span class="w">                   </span><span class="c1"># deny everyone else</span>
-</code></pre></div>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://chrony-project.org/faq.html">chrony FAQ</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8633">RFC 8633: NTP best practices</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8915">RFC 8915: Network Time Security</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../sources/">Sources</a></li>
+<li><a href="../sync-state/">Sync state</a></li>
+</ul>
 
 
 
@@ -8110,7 +8092,7 @@ NTP Firewall Rules reference covering Required Firewall Rules, Linux — firewal
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 16:17:07 UTC"><span class="timeago" datetime="2026-12-22T16:17:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 16:17:07 UTC">2026-12-22</span>
   </span>
 
     

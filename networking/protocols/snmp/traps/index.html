@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="SNMP traps are unsolicited notifications sent from a device to a trap receiver (NMS) when an event occurs">
+        <meta name="description" content="SNMP traps and informs: send them from Linux and Cisco, receive them with snmptrapd, handle version 3 engine IDs, and test the whole way.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SNMP Traps", "url": "https://chrisanastasiadis.com/networking/protocols/snmp/traps/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SNMP traps are unsolicited notifications sent from a device to a trap receiver (NMS) when an event occurs", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SNMP Traps", "url": "https://chrisanastasiadis.com/networking/protocols/snmp/traps/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SNMP traps and informs: send them from Linux and Cisco, receive them with snmptrapd, handle version 3 engine IDs, and test the whole way.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SNMP Traps - Chris KB" />
-<meta property="og:description" content="SNMP traps are unsolicited notifications sent from a device to a trap receiver (NMS) when an event occurs" />
+<meta property="og:description" content="SNMP traps and informs: send them from Linux and Cisco, receive them with snmptrapd, handle version 3 engine IDs, and test the whole way." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/snmp/traps/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/protocols/snmp/traps/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SNMP Traps - Chris KB" />
-<meta property="twitter:description" content="SNMP traps are unsolicited notifications sent from a device to a trap receiver (NMS) when an event occurs" />
+<meta property="twitter:description" content="SNMP traps and informs: send them from Linux and Cisco, receive them with snmptrapd, handle version 3 engine IDs, and test the whole way." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/snmp/traps/index.png" />
 </head>
   
@@ -7938,7 +7938,7 @@
 
     
     <a href="../../syslog/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">Syslog and Centralized Logging</span>
+      <span class="kb-topnav__title">Syslog and Central Logs</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -7965,169 +7965,169 @@
 
 <h1 id="snmp-traps">SNMP Traps<a class="headerlink" href="#snmp-traps" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-SNMP traps are unsolicited notifications sent from a device to a trap receiver (NMS) when an event occurs
+A trap is an alarm that a device sends at once. Nobody confirms it, so it can get lost. That's why you need polling as well.
+
+*Applies to: Linux with Net-SNMP · Cisco IOS XE · SNMP v2c and v3*
 </div>
 
-<div class="highlight"><pre><span></span><code>    TRAP FLOW (device-initiated, async)
-</code></pre></div>
-<p>— a link going down, a threshold being crossed, or a hardware fault. Unlike polling, traps push alerts in real time.</p>
-<p><img alt="SNMP Traps diagram: Trap vs Inform, Configuring Trap Destinations, Testing Trap Delivery, Common Trap OIDs, Trap Receiver — snmptrapd, Common Issues" src="kroki-generated-ddd511cd-2088-3346-8c1a-c0b44329dd31.svg" /></p>
-<h2 id="trap-vs-inform">Trap vs Inform<a class="headerlink" href="#trap-vs-inform" title="Permanent link">&para;</a></h2>
+<p><img alt="SNMP Traps diagram: Switch, Receiver (UDP 162), Trap: port 1 is down, Nobody knows if it arrived, Inform: port 1 is down, Received" src="kroki-generated-4f650e24-4bf4-3ccf-9a8b-ac724b6c7e66.svg" /></p>
+<h2 id="trap-or-inform">Trap or inform?<a class="headerlink" href="#trap-or-inform" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Type</th>
-<th>Acknowledgement</th>
-<th>Reliability</th>
-<th>Version</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Trap</strong></td>
-<td>None</td>
-<td>Fire-and-forget</td>
-<td>v1, v2c, v3</td>
-</tr>
-<tr>
-<td><strong>Inform</strong></td>
-<td>Manager sends ACK</td>
-<td>Reliable delivery</td>
-<td>v2c, v3</td>
-</tr>
-</tbody>
-</table>
-<p>Use Informs where delivery confirmation matters (e.g. critical hardware alarms).</p>
-<h2 id="configuring-trap-destinations">Configuring Trap Destinations<a class="headerlink" href="#configuring-trap-destinations" title="Permanent link">&para;</a></h2>
-<h3 id="linux-snmpd">Linux (snmpd)<a class="headerlink" href="#linux-snmpd" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># /etc/snmp/snmpd.conf</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># SNMPv2c trap destination</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>trapsink<span class="w">    </span>&lt;nms-ip&gt;<span class="w">  </span>&lt;community&gt;<span class="w">  </span><span class="m">162</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># SNMPv2c inform destination</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>trap2sink<span class="w">   </span>&lt;nms-ip&gt;<span class="w">  </span>&lt;community&gt;<span class="w">  </span><span class="m">162</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># SNMPv3 trap</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>trapsess<span class="w"> </span>-v<span class="w"> </span><span class="m">3</span><span class="w"> </span>-u<span class="w"> </span>trapuser<span class="w"> </span>-l<span class="w"> </span>authPriv<span class="w"> </span>-a<span class="w"> </span>SHA<span class="w"> </span>-A<span class="w"> </span>&lt;authpass&gt;<span class="w"> </span>-x<span class="w"> </span>AES<span class="w"> </span>-X<span class="w"> </span>&lt;privpass&gt;<span class="w"> </span>&lt;nms-ip&gt;
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>systemctl<span class="w"> </span>restart<span class="w"> </span>snmpd
-</code></pre></div>
-<h3 id="cisco-ios">Cisco IOS<a class="headerlink" href="#cisco-ios" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>snmp-server<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>traps
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>snmp-server<span class="w"> </span>host<span class="w"> </span>&lt;nms-ip&gt;<span class="w"> </span>version<span class="w"> </span>2c<span class="w"> </span>&lt;community&gt;
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Specific trap types</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>snmp-server<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>traps<span class="w"> </span>snmp<span class="w"> </span>linkdown<span class="w"> </span>linkup
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>snmp-server<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>traps<span class="w"> </span>envmon
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>snmp-server<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>traps<span class="w"> </span>bgp
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># Verify</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>show<span class="w"> </span>snmp<span class="w"> </span>host
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>show<span class="w"> </span>snmp<span class="w"> </span><span class="nb">trap</span>
-</code></pre></div>
-<h3 id="arista-eos">Arista EOS<a class="headerlink" href="#arista-eos" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>snmp-server host &lt;nms-ip&gt; version 2c &lt;community&gt;
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>snmp-server enable traps
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>show snmp host
-</code></pre></div>
-<h3 id="brocade-fos">Brocade FOS<a class="headerlink" href="#brocade-fos" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>snmpconfig<span class="w"> </span>--set<span class="w"> </span>mibCapability
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># Enable trap categories via prompts</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>snmpconfig<span class="w"> </span>--set<span class="w"> </span>snmpv1
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># Set trap recipient IP and community</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>snmpconfig<span class="w"> </span>--show<span class="w"> </span>mibCapability
-</code></pre></div>
-<h2 id="testing-trap-delivery">Testing Trap Delivery<a class="headerlink" href="#testing-trap-delivery" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Send a test trap from Linux to NMS</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>snmptrap<span class="w"> </span>-v2c<span class="w"> </span>-c<span class="w"> </span>&lt;community&gt;<span class="w"> </span>&lt;nms-ip&gt;<span class="w"> </span><span class="s1">''</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span><span class="m">1</span>.3.6.1.6.3.1.1.5.3<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span><span class="m">1</span>.3.6.1.2.1.2.2.1.1.1<span class="w"> </span>i<span class="w"> </span><span class="m">1</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1"># Or use snmptrapd to listen and verify locally</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>snmptrapd<span class="w"> </span>-f<span class="w"> </span>-Lo<span class="w"> </span>-c<span class="w"> </span>/etc/snmp/snmptrapd.conf
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="c1"># Check NMS received the trap</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># → Zabbix: Monitoring → Latest Data → filter by host</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c1"># → Prometheus: check alertmanager log for SNMP trap receiver</span>
-</code></pre></div>
-<h2 id="common-trap-oids">Common Trap OIDs<a class="headerlink" href="#common-trap-oids" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
+<th></th>
 <th>Trap</th>
-<th>OID</th>
+<th>Inform</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Link Down</td>
-<td>1.3.6.1.6.3.1.1.5.3</td>
+<td>Confirmed</td>
+<td>No</td>
+<td>Yes. The device sends it again if there's no answer</td>
 </tr>
 <tr>
-<td>Link Up</td>
-<td>1.3.6.1.6.3.1.1.5.4</td>
+<td>Load on the device</td>
+<td>Very low</td>
+<td>It has to remember open messages</td>
 </tr>
 <tr>
-<td>Cold Start</td>
-<td>1.3.6.1.6.3.1.1.5.1</td>
-</tr>
-<tr>
-<td>Warm Start</td>
-<td>1.3.6.1.6.3.1.1.5.2</td>
-</tr>
-<tr>
-<td>Authentication Failure</td>
-<td>1.3.6.1.6.3.1.1.5.5</td>
+<td>Versions</td>
+<td>All</td>
+<td>v2c and v3</td>
 </tr>
 </tbody>
 </table>
-<h2 id="trap-receiver-snmptrapd">Trap Receiver — snmptrapd<a class="headerlink" href="#trap-receiver-snmptrapd" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># /etc/snmp/snmptrapd.conf</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>authCommunity<span class="w"> </span>log,execute,net<span class="w"> </span>&lt;community&gt;
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Log all traps</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>logOption<span class="w"> </span>f<span class="w"> </span>/var/log/snmptrapd.log
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># Forward to syslog</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>traphandle<span class="w"> </span>default<span class="w"> </span>/usr/sbin/snmptrapd-handler
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>snmptrapd
+<p>Use informs for the few alarms that must arrive, if the device supports them.</p>
+<h2 id="send">Send<a class="headerlink" href="#send" title="Permanent link">&para;</a></h2>
+<h3 id="cisco-ios-xe">Cisco IOS XE<a class="headerlink" href="#cisco-ios-xe" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>snmp-server host 10.10.0.20 version 3 priv monitor
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>snmp-server enable traps snmp linkdown linkup coldstart
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>snmp-server enable traps envmon
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>snmp-server enable traps config
 </code></pre></div>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
+<p><code>snmp-server enable traps</code> without anything after it turns on <strong>all</strong> of them. Then important ones get lost among hundreds. For ports with computers, turn off the link messages with <code>no snmp trap link-status</code> on the port.</p>
+<h3 id="linux">Linux<a class="headerlink" href="#linux" title="Permanent link">&para;</a></h3>
+<p>In <code>/etc/snmp/snmpd.conf</code>, for version 2c. The names are easy to confuse:</p>
 <table>
 <thead>
 <tr>
-<th>Symptom</th>
-<th>Cause</th>
-<th>Check</th>
+<th>Line</th>
+<th>Sends</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>No traps received at NMS</td>
-<td>Destination IP/port wrong or UDP 162 blocked</td>
-<td><code>tcpdump -i any udp port 162</code> at NMS</td>
+<td><code>trapsink &lt;host&gt; &lt;community&gt;</code></td>
+<td>Version <strong>1</strong> traps</td>
 </tr>
 <tr>
-<td>Traps arrive but NMS ignores</td>
-<td>Community mismatch</td>
-<td>Verify community on device matches NMS config</td>
+<td><code>trap2sink &lt;host&gt; &lt;community&gt;</code></td>
+<td>Version 2c traps</td>
 </tr>
 <tr>
-<td>Trap storm</td>
-<td>Device sending traps in a loop</td>
-<td>Check device state; apply trap rate limiting</td>
-</tr>
-<tr>
-<td>Inform not acknowledged</td>
-<td>NMS not configured for informs</td>
-<td>Check NMS SNMP inform handling</td>
+<td><code>informsink &lt;host&gt; &lt;community&gt;</code></td>
+<td>Version 2c informs</td>
 </tr>
 </tbody>
 </table>
+<h2 id="receive-with-snmptrapd">Receive with snmptrapd<a class="headerlink" href="#receive-with-snmptrapd" title="Permanent link">&para;</a></h2>
+<p><code>/etc/snmp/snmptrapd.conf</code> has to say what's allowed. Without such a line, everything is thrown away:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>authCommunity log &lt;community&gt;
+</code></pre></div>
+<p><code>log</code> only writes them down. <code>execute</code> also starts programs, so only allow it if you need it.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Look at them in the foreground</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>sudo<span class="w"> </span>snmptrapd<span class="w"> </span>-f<span class="w"> </span>-Lo<span class="w"> </span>-c<span class="w"> </span>/etc/snmp/snmptrapd.conf
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># As a service</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>snmptrapd
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>sudo<span class="w"> </span>firewall-cmd<span class="w"> </span>--permanent<span class="w"> </span>--add-service<span class="o">=</span>snmptrap<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>sudo<span class="w"> </span>firewall-cmd<span class="w"> </span>--reload
+</code></pre></div>
+<h3 id="receive-version-3-traps">Receive version 3 traps<a class="headerlink" href="#receive-version-3-traps" title="Permanent link">&para;</a></h3>
+<p>For a trap, the engine ID of the <strong>sender</strong> counts. So the receiver needs one line for each device:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>createUser -e 0x&lt;engine-id-of-the-device&gt; monitor SHA &lt;password1&gt; AES &lt;password2&gt;
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>authUser log monitor priv
+</code></pre></div>
+<p>On Cisco, <code>show snmp engineID</code> shows it. If this line is missing, version 3 traps disappear without a message. For informs it's the other way round: there, the engine ID of the <strong>receiver</strong> counts.</p>
+<h2 id="test-the-whole-way">Test the whole way<a class="headerlink" href="#test-the-whole-way" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># 1. Send a test alarm. 1.3.6.1.6.3.1.1.5.3 means "link down"</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>snmptrap<span class="w"> </span>-v2c<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span><span class="nv">$COMMUNITY</span><span class="s2">"</span><span class="w"> </span><span class="m">10</span>.10.0.20<span class="w"> </span><span class="s1">''</span><span class="w"> </span><span class="m">1</span>.3.6.1.6.3.1.1.5.3<span class="w"> </span><span class="m">1</span>.3.6.1.2.1.2.2.1.1.1<span class="w"> </span>i<span class="w"> </span><span class="m">1</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># 2. Does it arrive at the receiver?</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>sudo<span class="w"> </span>tcpdump<span class="w"> </span>-ni<span class="w"> </span>any<span class="w"> </span>udp<span class="w"> </span>port<span class="w"> </span><span class="m">162</span>
+</code></pre></div>
+<ol>
+<li>Does it appear in the monitoring system, and does somebody get a message?</li>
+</ol>
+<p>Also do a real test: unplug a port that isn't used, and see if the alarm arrives.</p>
+<h2 id="standard-traps">Standard traps<a class="headerlink" href="#standard-traps" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>OID</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>1.3.6.1.6.3.1.1.5.1</code></td>
+<td>Cold start: the device was started</td>
+</tr>
+<tr>
+<td><code>1.3.6.1.6.3.1.1.5.2</code></td>
+<td>Warm start: the service was restarted</td>
+</tr>
+<tr>
+<td><code>1.3.6.1.6.3.1.1.5.3</code></td>
+<td>Link down</td>
+</tr>
+<tr>
+<td><code>1.3.6.1.6.3.1.1.5.4</code></td>
+<td>Link up</td>
+</tr>
+<tr>
+<td><code>1.3.6.1.6.3.1.1.5.5</code></td>
+<td>Somebody asked with a wrong community or password</td>
+</tr>
+</tbody>
+</table>
+<h2 id="problems">Problems<a class="headerlink" href="#problems" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tcpdump</code> shows nothing</td>
+<td>Wrong address on the device, a firewall, or this trap isn't turned on</td>
+</tr>
+<tr>
+<td><code>tcpdump</code> shows it, the log doesn't</td>
+<td><code>authCommunity</code> or <code>createUser</code> is missing</td>
+</tr>
+<tr>
+<td>It comes from an unexpected address</td>
+<td>Set the sender: <code>snmp-server trap-source Loopback0</code></td>
+</tr>
+<tr>
+<td>Hundreds in a minute</td>
+<td>A port that goes up and down. Repair the cause, and turn off traps that nobody uses</td>
+</tr>
+</tbody>
+</table>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="http://www.net-snmp.org/docs/man/snmptrapd.conf.html">snmptrapd.conf(5)</a></li>
+<li><a href="http://www.net-snmp.org/docs/man/snmpd.conf.html">snmpd.conf(5): notifications</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../polling/">Polling</a></li>
+<li><a href="../monitoring/">Monitoring</a></li>
+</ul>
 
 
 
@@ -8150,7 +8150,7 @@ SNMP traps are unsolicited notifications sent from a device to a trap receiver (
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 16:17:07 UTC"><span class="timeago" datetime="2026-12-22T16:17:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 16:17:07 UTC">2026-12-22</span>
   </span>
 
     
@@ -8198,7 +8198,7 @@ SNMP traps are unsolicited notifications sent from a device to a trap receiver (
 
     
     <a href="../../syslog/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">Syslog and Centralized Logging</span>
+      <span class="kb-topnav__title">Syslog and Central Logs</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8217,7 +8217,7 @@ SNMP traps are unsolicited notifications sent from a device to a trap receiver (
     </a>
 
     
-    <a href="../../syslog/" class="kb-mobile-nav__btn" title="Next: Syslog and Centralized Logging">
+    <a href="../../syslog/" class="kb-mobile-nav__btn" title="Next: Syslog and Central Logs">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8262,13 +8262,13 @@ SNMP traps are unsolicited notifications sent from a device to a trap receiver (
         
         
           
-          <a href="../../syslog/" class="md-footer__link md-footer__link--next" aria-label="Next: Syslog and Centralized Logging">
+          <a href="../../syslog/" class="md-footer__link md-footer__link--next" aria-label="Next: Syslog and Central Logs">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Syslog and Centralized Logging
+                Syslog and Central Logs
               </div>
             </div>
             <div class="md-footer__button md-icon">

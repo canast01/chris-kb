@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="DHCP Leases reference covering Overview, Viewing Leases, Finding IP from MAC, Lease States Reference, Clearing Stale Leases and 2 more sections.">
+        <meta name="description" content="Work with DHCP leases on Windows Server: find a device by MAC address or name, free addresses in a full scope, back up the server and move it.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "DHCP Leases", "url": "https://chrisanastasiadis.com/networking/protocols/dhcp/leases/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "DHCP Leases reference covering Overview, Viewing Leases, Finding IP from MAC, Lease States Reference, Clearing Stale Leases and 2 more sections.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "DHCP Leases", "url": "https://chrisanastasiadis.com/networking/protocols/dhcp/leases/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Work with DHCP leases on Windows Server: find a device by MAC address or name, free addresses in a full scope, back up the server and move it.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="DHCP Leases - Chris KB" />
-<meta property="og:description" content="DHCP Leases reference covering Overview, Viewing Leases, Finding IP from MAC, Lease States Reference, Clearing Stale Leases and 2 more sections." />
+<meta property="og:description" content="Work with DHCP leases on Windows Server: find a device by MAC address or name, free addresses in a full scope, back up the server and move it." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/dhcp/leases/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/protocols/dhcp/leases/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="DHCP Leases - Chris KB" />
-<meta property="twitter:description" content="DHCP Leases reference covering Overview, Viewing Leases, Finding IP from MAC, Lease States Reference, Clearing Stale Leases and 2 more sections." />
+<meta property="twitter:description" content="Work with DHCP leases on Windows Server: find a device by MAC address or name, free addresses in a full scope, back up the server and move it." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/dhcp/leases/index.png" />
 </head>
   
@@ -7965,95 +7965,101 @@
 
 <h1 id="dhcp-leases">DHCP Leases<a class="headerlink" href="#dhcp-leases" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-DHCP Leases reference covering Overview, Viewing Leases, Finding IP from MAC, Lease States Reference, Clearing Stale Leases and 2 more sections.
+A lease says which device has which address, and until when. Use it to find devices, and to see why a scope is full.
+
+*Applies to: Windows Server 2016 to 2025 with the DHCP Server role*
 </div>
 
-<p><img alt="DHCP Leases diagram: Viewing Leases, Finding IP from MAC, Lease States Reference, Clearing Stale Leases, Exporting and Importing Leases, Known Issues" src="kroki-generated-278b66ad-a6bb-3d86-b950-ad3043890e17.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>DHCP leases track which IP address is assigned to which client. On Windows Server, lease management is done with the <code>DhcpServer</code> PowerShell module. Stale leases can cause address exhaustion and ghost entries in DNS.</p>
-<h2 id="viewing-leases">Viewing Leases<a class="headerlink" href="#viewing-leases" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># List all leases in a scope</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-DhcpServerv4Lease</span> <span class="n">-ScopeId</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">0</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># List active leases only</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">Get-DhcpServerv4Lease</span> <span class="n">-ScopeId</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">0</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">AddressState</span> <span class="o">-eq</span> <span class="s2">"Active"</span> <span class="p">}</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c"># Find a lease by IP</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nb">Get-DhcpServerv4Lease</span> <span class="n">-ScopeId</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">0</span> <span class="n">-IPAddress</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">55</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c"># Find a lease by MAC address</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="nb">Get-DhcpServerv4Lease</span> <span class="n">-ScopeId</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">0</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">ClientId</span> <span class="o">-eq</span> <span class="s2">"00-11-22-33-44-55"</span> <span class="p">}</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c"># Search across all scopes on a server</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="nb">Get-DhcpServerv4Scope</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>  <span class="nb">Get-DhcpServerv4Lease</span> <span class="n">-ScopeId</span> <span class="nv">$_</span><span class="p">.</span><span class="n">ScopeId</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="p">}</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">ClientId</span> <span class="o">-eq</span> <span class="s2">"00-11-22-33-44-55"</span> <span class="p">}</span>
+<p><img alt="DHCP Leases diagram: Offered, Active, Expired, Free again, Declined someone else uses it, client accepts, renewed at 50%, not renewed" src="kroki-generated-26b66a34-fbed-3dc4-a6ab-7b35dfc147e1.svg" /></p>
+<hr />
+<h2 id="find-a-device">Find a device<a class="headerlink" href="#find-a-device" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># By MAC address or name, in all scopes</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-DhcpServerv4Scope</span> <span class="p">|</span> <span class="nb">Get-DhcpServerv4Lease</span> <span class="p">|</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">ClientId</span> <span class="o">-eq</span> <span class="s2">"00-11-22-33-44-55"</span> <span class="o">-or</span> <span class="nv">$_</span><span class="p">.</span><span class="n">HostName</span> <span class="o">-like</span> <span class="s2">"pc042*"</span> <span class="p">}</span> <span class="p">|</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>  <span class="nb">Select-Object</span> <span class="n">IPAddress</span><span class="p">,</span> <span class="n">ClientId</span><span class="p">,</span> <span class="n">HostName</span><span class="p">,</span> <span class="n">AddressState</span><span class="p">,</span> <span class="n">LeaseExpiryTime</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c"># By address</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="nb">Get-DhcpServerv4Lease</span> <span class="n">-IPAddress</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">55</span>
 </code></pre></div>
-<h2 id="finding-ip-from-mac">Finding IP from MAC<a class="headerlink" href="#finding-ip-from-mac" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">$mac</span> <span class="p">=</span> <span class="s2">"00-1A-2B-3C-4D-5E"</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-DhcpServerv4Scope</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>  <span class="nb">Get-DhcpServerv4Lease</span> <span class="n">-ScopeId</span> <span class="nv">$_</span><span class="p">.</span><span class="n">ScopeId</span> <span class="n">-ErrorAction</span> <span class="n">SilentlyContinue</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="p">}</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">ClientId</span> <span class="o">-like</span> <span class="s2">"*$mac*"</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>  <span class="nb">Select-Object</span> <span class="n">IPAddress</span><span class="p">,</span> <span class="n">ClientId</span><span class="p">,</span> <span class="n">HostName</span><span class="p">,</span> <span class="n">LeaseExpiryTime</span><span class="p">,</span> <span class="n">AddressState</span>
+<p>Phones and laptops often use a <strong>random MAC address</strong> on Wi-Fi, so one device can have several leases.</p>
+<hr />
+<h2 id="the-scope-is-full">The scope is full<a class="headerlink" href="#the-scope-is-full" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Get-DhcpServerv4ScopeStatistics</span> <span class="n">-ScopeId</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">0</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-DhcpServerv4Lease</span> <span class="n">-ScopeId</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">0</span> <span class="n">-AllLeases</span> <span class="p">|</span> <span class="nb">Group-Object</span> <span class="n">AddressState</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nb">Get-DhcpServerv4Lease</span> <span class="n">-ScopeId</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">0</span> <span class="n">-BadLeases</span>
 </code></pre></div>
-<h2 id="lease-states-reference">Lease States Reference<a class="headerlink" href="#lease-states-reference" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>State</th>
-<th>Description</th>
+<th>You see</th>
+<th>Reason</th>
+<th>Do this</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Active</td>
-<td>Lease is current and in use</td>
+<td>Many active leases of devices that are gone</td>
+<td>The lease is too long for this network</td>
+<td><strong>Shorten</strong> the lease. It works for each device from its next renewal</td>
 </tr>
 <tr>
-<td>Expired</td>
-<td>Lease time elapsed, client has not renewed</td>
+<td>Many declined or <code>BAD_ADDRESS</code> entries</td>
+<td>Fixed addresses inside the range, or a foreign DHCP server</td>
+<td>Find the devices, add exclusions, then remove the entries</td>
 </tr>
 <tr>
-<td>Declined</td>
-<td>Client rejected the offered address</td>
+<td>Hundreds of new leases from unknown devices</td>
+<td>An attack or a faulty device</td>
+<td>Find the switch port. DHCP snooping and port security limit it</td>
 </tr>
 <tr>
-<td>Inactive</td>
-<td>Address offered but not yet acknowledged</td>
-</tr>
-<tr>
-<td>ActiveReservation</td>
-<td>IP assigned via reservation</td>
+<td>Really that many devices</td>
+<td>The subnet is too small</td>
+<td>Make the range bigger or add a VLAN</td>
 </tr>
 </tbody>
 </table>
-<h2 id="clearing-stale-leases">Clearing Stale Leases<a class="headerlink" href="#clearing-stale-leases" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Remove a single expired lease</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Remove-DhcpServerv4Lease</span> <span class="n">-ScopeId</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">0</span> <span class="n">-IPAddress</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">55</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Shorter lease</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Set-DhcpServerv4Scope</span> <span class="n">-ScopeId</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">0</span> <span class="n">-LeaseDuration</span> <span class="n">1</span><span class="p">.</span><span class="n">00</span><span class="p">:</span><span class="n">00</span><span class="p">:</span><span class="n">00</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c"># Remove all expired leases in a scope</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nb">Get-DhcpServerv4Lease</span> <span class="n">-ScopeId</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">0</span> <span class="p">|</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>  <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">AddressState</span> <span class="o">-eq</span> <span class="s2">"Expired"</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>  <span class="nb">Remove-DhcpServerv4Lease</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c"># Reconcile scope (fixes inconsistencies between DB and registry)</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="nb">Repair-DhcpServerv4IPRecord</span> <span class="n">-ScopeId</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">0</span> <span class="n">-Force</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c"># After you found the cause: remove the bad entries</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nb">Get-DhcpServerv4Lease</span> <span class="n">-ScopeId</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">0</span> <span class="n">-BadLeases</span> <span class="p">|</span> <span class="nb">Remove-DhcpServerv4Lease</span>
 </code></pre></div>
-<h2 id="exporting-and-importing-leases">Exporting and Importing Leases<a class="headerlink" href="#exporting-and-importing-leases" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Export lease database (full server)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Export-DhcpServer</span> <span class="o">-File</span> <span class="n">C</span><span class="p">:\</span><span class="n">dhcp-backup</span><span class="p">\</span><span class="n">dhcp-export</span><span class="p">.</span><span class="n">xml</span> <span class="n">-Leases</span>
+<div class="admonition warning">
+<p class="admonition-title">Don't remove active leases</p>
+<p>The device doesn't know about it and keeps using the address. If the server gives it to someone else, you have a conflict.</p>
+</div>
+<p>The server can ping an address before it offers it: <code>Set-DhcpServerSetting -ConflictDetectionAttempts 1</code>. It helps for a while, but makes each new lease slower.</p>
+<hr />
+<h2 id="back-up-and-move">Back up and move<a class="headerlink" href="#back-up-and-move" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Save everything, with leases</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Export-DhcpServer</span> <span class="o">-File</span> <span class="n">C</span><span class="p">:\</span><span class="n">Backup</span><span class="p">\</span><span class="n">dhcp</span><span class="p">.</span><span class="n">xml</span> <span class="n">-Leases</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c"># Export single scope</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="nb">Export-DhcpServer</span> <span class="o">-File</span> <span class="n">C</span><span class="p">:\</span><span class="n">dhcp-backup</span><span class="p">\</span><span class="n">scope10-export</span><span class="p">.</span><span class="n">xml</span> <span class="n">-ScopeId</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">0</span> <span class="n">-Leases</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c"># Import on new/replacement server</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="nb">Import-DhcpServer</span> <span class="o">-File</span> <span class="n">C</span><span class="p">:\</span><span class="n">dhcp-backup</span><span class="p">\</span><span class="n">dhcp-export</span><span class="p">.</span><span class="n">xml</span> <span class="p">`</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>  <span class="n">-BackupPath</span> <span class="n">C</span><span class="p">:\</span><span class="n">Windows</span><span class="p">\</span><span class="n">System32</span><span class="p">\</span><span class="n">dhcp</span><span class="p">\</span><span class="n">backup</span> <span class="n">-Leases</span> <span class="n">-Force</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c"># On the new server. It saves its own database first</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="nb">Import-DhcpServer</span> <span class="o">-File</span> <span class="n">C</span><span class="p">:\</span><span class="n">Backup</span><span class="p">\</span><span class="n">dhcp</span><span class="p">.</span><span class="n">xml</span> <span class="n">-BackupPath</span> <span class="n">C</span><span class="p">:\</span><span class="n">Backup</span><span class="p">\</span><span class="n">dhcp-before</span> <span class="n">-Leases</span>
 </code></pre></div>
-<h2 id="known-issues">Known Issues<a class="headerlink" href="#known-issues" title="Permanent link">&para;</a></h2>
+<p><strong>Move without conflicts:</strong> stop the old service, export, import, start the new one, then change the relays. If both servers give out the same range without failover, two devices can get the same address.</p>
+<hr />
+<h2 id="compare-the-database">Compare the database<a class="headerlink" href="#compare-the-database" title="Permanent link">&para;</a></h2>
+<p>If the console and the database don't agree, look at the differences first:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Without -Force, it asks before it repairs anything</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Repair-DhcpServerv4IPRecord</span> <span class="n">-ScopeId</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">0</span> <span class="n">-ReportOnly</span>
+</code></pre></div>
+<hr />
+<h2 id="old-names-in-dns">Old names in DNS<a class="headerlink" href="#old-names-in-dns" title="Permanent link">&para;</a></h2>
+<p>If the DHCP server registers names for its clients, it should also remove them when the lease ends:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nb">Get-DhcpServerv4DnsSetting</span>
+</code></pre></div>
+<p>Check <code>DeleteDnsRROnLeaseExpiry</code>. The rest is done by <a href="../../dns/records/#clean-up-old-records-aging-and-scavenging">scavenging in DNS</a>.</p>
+<hr />
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
 <ul>
-<li>DNS records for expired leases linger if DNS dynamic update cleanup is not enabled. Enable scavenging on the DNS zone and confirm the DHCP server is authorized to update DNS.</li>
-<li><code>Repair-DhcpServerv4IPRecord</code> marks inconsistent entries as declined; the address becomes available on the next scope cleanup cycle (default 1 hour).</li>
+<li>Microsoft: <a href="https://learn.microsoft.com/powershell/module/dhcpserver/get-dhcpserverv4lease">Get-DhcpServerv4Lease</a>, <a href="https://learn.microsoft.com/powershell/module/dhcpserver/export-dhcpserver">Export-DhcpServer</a> and <a href="https://learn.microsoft.com/powershell/module/dhcpserver/repair-dhcpserverv4iprecord">Repair-DhcpServerv4IPRecord</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../reservations/">Reservations</a></li>
+<li><a href="../scopes/">Scopes</a></li>
 </ul>
 
 
@@ -8077,7 +8083,7 @@ DHCP Leases reference covering Overview, Viewing Leases, Finding IP from MAC, Le
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 16:17:07 UTC"><span class="timeago" datetime="2026-12-22T16:17:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 16:17:07 UTC">2026-12-22</span>
   </span>
 
     

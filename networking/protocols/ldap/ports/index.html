@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="LDAP Ports reference covering Overview, Port 389 and 636, Global Catalog Ports (3268 and 3269), Firewall Rules, StartTLS vs LDAPS and 1 more sections.">
+        <meta name="description" content="LDAP ports explained: 389 with StartTLS, 636, and the global catalog on 3268 and 3269, with firewall rules and tests for Linux and Windows.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "LDAP Ports", "url": "https://chrisanastasiadis.com/networking/protocols/ldap/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "LDAP Ports reference covering Overview, Port 389 and 636, Global Catalog Ports (3268 and 3269), Firewall Rules, StartTLS vs LDAPS and 1 more sections.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "LDAP Ports", "url": "https://chrisanastasiadis.com/networking/protocols/ldap/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "LDAP ports explained: 389 with StartTLS, 636, and the global catalog on 3268 and 3269, with firewall rules and tests for Linux and Windows.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="LDAP Ports - Chris KB" />
-<meta property="og:description" content="LDAP Ports reference covering Overview, Port 389 and 636, Global Catalog Ports (3268 and 3269), Firewall Rules, StartTLS vs LDAPS and 1 more sections." />
+<meta property="og:description" content="LDAP ports explained: 389 with StartTLS, 636, and the global catalog on 3268 and 3269, with firewall rules and tests for Linux and Windows." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/ldap/ports/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/protocols/ldap/ports/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="LDAP Ports - Chris KB" />
-<meta property="twitter:description" content="LDAP Ports reference covering Overview, Port 389 and 636, Global Catalog Ports (3268 and 3269), Firewall Rules, StartTLS vs LDAPS and 1 more sections." />
+<meta property="twitter:description" content="LDAP ports explained: 389 with StartTLS, 636, and the global catalog on 3268 and 3269, with firewall rules and tests for Linux and Windows." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/ldap/ports/index.png" />
 </head>
   
@@ -7967,121 +7967,116 @@
 
 <h1 id="ldap-ports">LDAP Ports<a class="headerlink" href="#ldap-ports" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-LDAP Ports reference covering Overview, Port 389 and 636, Global Catalog Ports (3268 and 3269), Firewall Rules, StartTLS vs LDAPS and 1 more sections.
+LDAP uses port 389, and 636 with TLS. For a search across a whole Active Directory forest, use 3268, or 3269 with TLS.
+
+*Applies to: Active Directory · OpenLDAP*
 </div>
 
-<p><img alt="LDAP Ports diagram: Port 389 and 636, Global Catalog Ports (3268 and 3269), Firewall Rules, StartTLS vs LDAPS, Port Troubleshooting" src="kroki-generated-4138fcc4-2f34-34d0-91d7-cdfb40297941.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>LDAP uses a small set of well-known TCP ports. All are required in different scenarios — plain LDAP for legacy compatibility, LDAPS for encrypted binds, and Global Catalog ports for forest-wide searches in Active Directory.</p>
+<p><img alt="LDAP Ports diagram: Application, Domain controller, 636: TLS from the start, 389: plain, or TLS after StartTLS, Global catalog, 3269: TLS from the start" src="kroki-generated-1333a1e6-d941-35b7-b01d-847f2a07597d.svg" /></p>
+<h2 id="ports">Ports<a class="headerlink" href="#ports" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Port</th>
-<th>Protocol</th>
-<th>Purpose</th>
+<th>Name</th>
+<th>Encrypted</th>
+<th>Searches</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>389</td>
-<td>TCP/UDP</td>
-<td>Standard LDAP (cleartext or StartTLS)</td>
+<td>TCP 389</td>
+<td>LDAP</td>
+<td>Only after StartTLS, or with Kerberos sealing</td>
+<td>One domain</td>
 </tr>
 <tr>
-<td>636</td>
-<td>TCP</td>
-<td>LDAPS — LDAP over TLS (always encrypted)</td>
+<td>TCP 636</td>
+<td>LDAPS</td>
+<td>Yes, from the first byte</td>
+<td>One domain</td>
 </tr>
 <tr>
-<td>3268</td>
-<td>TCP</td>
-<td>LDAP Global Catalog (forest-wide, cleartext)</td>
+<td>TCP 3268</td>
+<td>Global catalog</td>
+<td>Only after StartTLS, or with Kerberos sealing</td>
+<td>The whole forest</td>
 </tr>
 <tr>
-<td>3269</td>
-<td>TCP</td>
-<td>LDAPS Global Catalog (forest-wide, encrypted)</td>
+<td>TCP 3269</td>
+<td>Global catalog with TLS</td>
+<td>Yes</td>
+<td>The whole forest</td>
 </tr>
 <tr>
-<td>49152–65535</td>
-<td>TCP</td>
-<td>Dynamic RPC ports (AD replication)</td>
+<td>UDP 389</td>
+<td>Search for a domain controller</td>
+<td>No</td>
+<td>Windows clients use it to find one</td>
 </tr>
 </tbody>
 </table>
-<h2 id="port-389-and-636">Port 389 and 636<a class="headerlink" href="#port-389-and-636" title="Permanent link">&para;</a></h2>
-<p>Port 389 is the default LDAP port. Traffic is cleartext unless the client issues a StartTLS extended operation to upgrade the connection. Port 636 always uses TLS from the initial connection.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Test port 389 connectivity</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>nc<span class="w"> </span>-zv<span class="w"> </span>dc01.corp.example.com<span class="w"> </span><span class="m">389</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Test port 636 connectivity</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>nc<span class="w"> </span>-zv<span class="w"> </span>dc01.corp.example.com<span class="w"> </span><span class="m">636</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Query via LDAP (port 389)</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>ldapsearch<span class="w"> </span>-H<span class="w"> </span>ldap://dc01.corp.example.com:389<span class="w"> </span>-x<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">           </span>-D<span class="w"> </span><span class="s2">"svc-ldap@corp.example.com"</span><span class="w"> </span>-w<span class="w"> </span><span class="s2">"P@ssw0rd!"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">           </span>-b<span class="w"> </span><span class="s2">"DC=corp,DC=example,DC=com"</span><span class="w"> </span><span class="s2">"(objectClass=domain)"</span><span class="w"> </span>dn
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># Query via LDAPS (port 636)</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>ldapsearch<span class="w"> </span>-H<span class="w"> </span>ldaps://dc01.corp.example.com:636<span class="w"> </span>-x<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">           </span>-D<span class="w"> </span><span class="s2">"svc-ldap@corp.example.com"</span><span class="w"> </span>-w<span class="w"> </span><span class="s2">"P@ssw0rd!"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">           </span>-b<span class="w"> </span><span class="s2">"DC=corp,DC=example,DC=com"</span><span class="w"> </span><span class="s2">"(objectClass=domain)"</span><span class="w"> </span>dn
+<h2 id="636-or-starttls">636 or StartTLS?<a class="headerlink" href="#636-or-starttls" title="Permanent link">&para;</a></h2>
+<p>Both encrypt equally well. The difference is how it starts:</p>
+<ul>
+<li><strong>636</strong> is encrypted from the start, so an application can't forget it by mistake.</li>
+<li><strong>StartTLS</strong> begins without encryption on 389 and then switches. If the application goes on when the switch fails, the password is sent as readable text. So the application must <strong>require</strong> it.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># -ZZ stops if StartTLS fails. A single -Z goes on without encryption</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ldapsearch<span class="w"> </span>-x<span class="w"> </span>-ZZ<span class="w"> </span>-H<span class="w"> </span>ldap://dc01.corp.example.com<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>-D<span class="w"> </span><span class="s2">"svc-ldap@corp.example.com"</span><span class="w"> </span>-W<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>-b<span class="w"> </span><span class="s2">"DC=corp,DC=example,DC=com"</span><span class="w"> </span><span class="s2">"(sAMAccountName=jsmith)"</span><span class="w"> </span>cn
 </code></pre></div>
-<h2 id="global-catalog-ports-3268-and-3269">Global Catalog Ports (3268 and 3269)<a class="headerlink" href="#global-catalog-ports-3268-and-3269" title="Permanent link">&para;</a></h2>
-<p>The Global Catalog contains a partial replica of all objects across all domains in the AD forest. Use these ports when queries must span multiple domains.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Test GC port 3268</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>nc<span class="w"> </span>-zv<span class="w"> </span>dc01.corp.example.com<span class="w"> </span><span class="m">3268</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Query Global Catalog</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>ldapsearch<span class="w"> </span>-H<span class="w"> </span>ldap://dc01.corp.example.com:3268<span class="w"> </span>-x<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">           </span>-D<span class="w"> </span><span class="s2">"svc-ldap@corp.example.com"</span><span class="w"> </span>-w<span class="w"> </span><span class="s2">"P@ssw0rd!"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">           </span>-b<span class="w"> </span><span class="s2">"DC=corp,DC=example,DC=com"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">           </span><span class="s2">"(mail=jsmith@corp.example.com)"</span><span class="w"> </span>cn<span class="w"> </span>sAMAccountName
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># Query Global Catalog over SSL (port 3269)</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>ldapsearch<span class="w"> </span>-H<span class="w"> </span>ldaps://dc01.corp.example.com:3269<span class="w"> </span>-x<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">           </span>-D<span class="w"> </span><span class="s2">"svc-ldap@corp.example.com"</span><span class="w"> </span>-w<span class="w"> </span><span class="s2">"P@ssw0rd!"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">           </span>-b<span class="w"> </span><span class="s2">"DC=corp,DC=example,DC=com"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">           </span><span class="s2">"(sAMAccountName=jsmith)"</span><span class="w"> </span>memberOf
+<p>Don't combine <code>ldaps://</code> with <code>-ZZ</code>. The connection is already encrypted there.</p>
+<h2 id="global-catalog">Global catalog<a class="headerlink" href="#global-catalog" title="Permanent link">&para;</a></h2>
+<p>Use it when users from several domains of a forest sign in to one application. With one domain, 636 is enough.</p>
+<p>It holds only <strong>some</strong> attributes of each object. In particular, <code>memberOf</code> isn't complete: a global catalog from another domain doesn't know about membership in that domain's global and domain local groups. If the application needs groups, use universal groups, or ask the user's own domain.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Get-ADForest</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-ExpandProperty</span> <span class="n">GlobalCatalogs</span>
 </code></pre></div>
-<h2 id="firewall-rules">Firewall Rules<a class="headerlink" href="#firewall-rules" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Linux: allow LDAP and LDAPS outbound from an application server</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>iptables<span class="w"> </span>-A<span class="w"> </span>OUTPUT<span class="w"> </span>-p<span class="w"> </span>tcp<span class="w"> </span>-d<span class="w"> </span><span class="m">10</span>.0.0.0/8<span class="w"> </span>--dport<span class="w"> </span><span class="m">389</span><span class="w"> </span>-j<span class="w"> </span>ACCEPT
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>iptables<span class="w"> </span>-A<span class="w"> </span>OUTPUT<span class="w"> </span>-p<span class="w"> </span>tcp<span class="w"> </span>-d<span class="w"> </span><span class="m">10</span>.0.0.0/8<span class="w"> </span>--dport<span class="w"> </span><span class="m">636</span><span class="w"> </span>-j<span class="w"> </span>ACCEPT
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>iptables<span class="w"> </span>-A<span class="w"> </span>OUTPUT<span class="w"> </span>-p<span class="w"> </span>tcp<span class="w"> </span>-d<span class="w"> </span><span class="m">10</span>.0.0.0/8<span class="w"> </span>--dport<span class="w"> </span><span class="m">3268</span><span class="w"> </span>-j<span class="w"> </span>ACCEPT
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>iptables<span class="w"> </span>-A<span class="w"> </span>OUTPUT<span class="w"> </span>-p<span class="w"> </span>tcp<span class="w"> </span>-d<span class="w"> </span><span class="m">10</span>.0.0.0/8<span class="w"> </span>--dport<span class="w"> </span><span class="m">3269</span><span class="w"> </span>-j<span class="w"> </span>ACCEPT
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Windows Firewall: allow inbound LDAP to a DC</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>netsh<span class="w"> </span>advfirewall<span class="w"> </span>firewall<span class="w"> </span>add<span class="w"> </span>rule<span class="w"> </span><span class="nv">name</span><span class="o">=</span><span class="s2">"LDAP"</span><span class="w"> </span><span class="nv">protocol</span><span class="o">=</span>TCP<span class="w"> </span><span class="nv">dir</span><span class="o">=</span><span class="k">in</span><span class="w"> </span><span class="nv">localport</span><span class="o">=</span><span class="m">389</span><span class="w"> </span><span class="nv">action</span><span class="o">=</span>allow
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>netsh<span class="w"> </span>advfirewall<span class="w"> </span>firewall<span class="w"> </span>add<span class="w"> </span>rule<span class="w"> </span><span class="nv">name</span><span class="o">=</span><span class="s2">"LDAPS"</span><span class="w"> </span><span class="nv">protocol</span><span class="o">=</span>TCP<span class="w"> </span><span class="nv">dir</span><span class="o">=</span><span class="k">in</span><span class="w"> </span><span class="nv">localport</span><span class="o">=</span><span class="m">636</span><span class="w"> </span><span class="nv">action</span><span class="o">=</span>allow
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>netsh<span class="w"> </span>advfirewall<span class="w"> </span>firewall<span class="w"> </span>add<span class="w"> </span>rule<span class="w"> </span><span class="nv">name</span><span class="o">=</span><span class="s2">"LDAP-GC"</span><span class="w"> </span><span class="nv">protocol</span><span class="o">=</span>TCP<span class="w"> </span><span class="nv">dir</span><span class="o">=</span><span class="k">in</span><span class="w"> </span><span class="nv">localport</span><span class="o">=</span><span class="m">3268</span><span class="w"> </span><span class="nv">action</span><span class="o">=</span>allow
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>netsh<span class="w"> </span>advfirewall<span class="w"> </span>firewall<span class="w"> </span>add<span class="w"> </span>rule<span class="w"> </span><span class="nv">name</span><span class="o">=</span><span class="s2">"LDAPS-GC"</span><span class="w"> </span><span class="nv">protocol</span><span class="o">=</span>TCP<span class="w"> </span><span class="nv">dir</span><span class="o">=</span><span class="k">in</span><span class="w"> </span><span class="nv">localport</span><span class="o">=</span><span class="m">3269</span><span class="w"> </span><span class="nv">action</span><span class="o">=</span>allow
+<h2 id="firewall">Firewall<a class="headerlink" href="#firewall" title="Permanent link">&para;</a></h2>
+<p>An application only needs one of the ports, normally 636, to at least two domain controllers.</p>
+<table>
+<thead>
+<tr>
+<th>From</th>
+<th>To</th>
+<th>Port</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Application server</td>
+<td>Domain controllers</td>
+<td>TCP 636, or 3269 for the whole forest</td>
+</tr>
+</tbody>
+</table>
+<p>A <strong>domain member</strong> needs many more ports: DNS, Kerberos, SMB, RPC and others. The complete list is in Microsoft's article under Sources.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># RHEL as an OpenLDAP server</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>sudo<span class="w"> </span>firewall-cmd<span class="w"> </span>--permanent<span class="w"> </span>--add-service<span class="o">=</span>ldaps
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>sudo<span class="w"> </span>firewall-cmd<span class="w"> </span>--reload
 </code></pre></div>
-<h2 id="starttls-vs-ldaps">StartTLS vs LDAPS<a class="headerlink" href="#starttls-vs-ldaps" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Use StartTLS on port 389 (upgrade cleartext connection to TLS)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>ldapsearch<span class="w"> </span>-H<span class="w"> </span>ldap://dc01.corp.example.com:389<span class="w"> </span>-ZZ<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">           </span>-D<span class="w"> </span><span class="s2">"svc-ldap@corp.example.com"</span><span class="w"> </span>-w<span class="w"> </span><span class="s2">"P@ssw0rd!"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">           </span>-b<span class="w"> </span><span class="s2">"DC=corp,DC=example,DC=com"</span><span class="w"> </span><span class="s2">"(objectClass=domain)"</span><span class="w"> </span>dn
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c1"># Verify if StartTLS is supported</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>ldapsearch<span class="w"> </span>-H<span class="w"> </span>ldap://dc01.corp.example.com<span class="w"> </span>-x<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">           </span>-b<span class="w"> </span><span class="s2">""</span><span class="w"> </span>-s<span class="w"> </span>base<span class="w"> </span><span class="s2">"(objectClass=*)"</span><span class="w"> </span>supportedExtension
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c1"># Look for OID 1.3.6.1.4.1.1466.20037 = StartTLS</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="c1"># Test LDAPS certificate</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>dc01.corp.example.com:636<span class="w"> </span>-showcerts<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="w">    </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-text<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Subject:|Issuer:|Not After"</span>
+<p>On a domain controller, Windows creates the rules during promotion. You don't have to add any.</p>
+<h2 id="test">Test<a class="headerlink" href="#test" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>nc<span class="w"> </span>-zv<span class="w"> </span>dc01.corp.example.com<span class="w"> </span><span class="m">636</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>dc01.corp.example.com:636<span class="w"> </span>-servername<span class="w"> </span>dc01.corp.example.com<span class="w"> </span>&lt;/dev/null
 </code></pre></div>
-<h2 id="port-troubleshooting">Port Troubleshooting<a class="headerlink" href="#port-troubleshooting" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Test from Windows client</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="n">dc01</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span> <span class="n">-Port</span> <span class="n">389</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="n">dc01</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span> <span class="n">-Port</span> <span class="n">636</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="n">dc01</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span> <span class="n">-Port</span> <span class="n">3268</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="n">dc01</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span> <span class="n">-Port</span> <span class="n">3269</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c"># Check DC is listening on LDAP ports</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="n">netstat</span> <span class="n">-an</span> <span class="p">|</span> <span class="n">findstr</span> <span class="s2">":389\|:636\|:3268\|:3269"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">Test-NetConnection</span> <span class="n">dc01</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span> <span class="n">-Port</span> <span class="n">636</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c"># On the domain controller</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="nb">Get-NetTCPConnection</span> <span class="n">-State</span> <span class="n">Listen</span> <span class="n">-LocalPort</span> <span class="n">389</span><span class="p">,</span><span class="n">636</span><span class="p">,</span><span class="n">3268</span><span class="p">,</span><span class="n">3269</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">LocalAddress</span><span class="p">,</span> <span class="n">LocalPort</span>
 </code></pre></div>
+<p>A domain controller listens on 636 even <strong>without</strong> a certificate. The port is open then, but the TLS connection fails. So test with <code>openssl</code> too.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/config-firewall-for-ad-domains-and-trusts">Microsoft: Firewall ports for Active Directory</a></li>
+<li><a href="https://www.openldap.org/software/man.cgi?query=ldapsearch">OpenLDAP: ldapsearch</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../tls/">LDAP over TLS</a></li>
+<li><a href="../binds/">Binds</a></li>
+</ul>
 
 
 
@@ -8104,7 +8099,7 @@ LDAP Ports reference covering Overview, Port 389 and 636, Global Catalog Ports (
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 16:17:07 UTC"><span class="timeago" datetime="2026-12-22T16:17:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 16:17:07 UTC">2026-12-22</span>
   </span>
 
     

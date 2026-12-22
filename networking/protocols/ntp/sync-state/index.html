@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="NTP Sync State reference covering Reading chronyc tracking (Linux), Reading timedatectl (Linux — systemd-timesyncd), Windows — w32tm, Network Devices...">
+        <meta name="description" content="Read the NTP state correctly: chronyc tracking and sources, timedatectl, w32tm and Cisco output, and what each state means.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NTP Sync State", "url": "https://chrisanastasiadis.com/networking/protocols/ntp/sync-state/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "NTP Sync State reference covering Reading chronyc tracking (Linux), Reading timedatectl (Linux — systemd-timesyncd), Windows — w32tm, Network Devices...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NTP Sync State", "url": "https://chrisanastasiadis.com/networking/protocols/ntp/sync-state/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Read the NTP state correctly: chronyc tracking and sources, timedatectl, w32tm and Cisco output, and what each state means.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="NTP Sync State - Chris KB" />
-<meta property="og:description" content="NTP Sync State reference covering Reading chronyc tracking (Linux), Reading timedatectl (Linux — systemd-timesyncd), Windows — w32tm, Network Devices..." />
+<meta property="og:description" content="Read the NTP state correctly: chronyc tracking and sources, timedatectl, w32tm and Cisco output, and what each state means." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/ntp/sync-state/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/protocols/ntp/sync-state/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="NTP Sync State - Chris KB" />
-<meta property="twitter:description" content="NTP Sync State reference covering Reading chronyc tracking (Linux), Reading timedatectl (Linux — systemd-timesyncd), Windows — w32tm, Network Devices..." />
+<meta property="twitter:description" content="Read the NTP state correctly: chronyc tracking and sources, timedatectl, w32tm and Cisco output, and what each state means." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/ntp/sync-state/index.png" />
 </head>
   
@@ -7965,138 +7965,145 @@
 
 <h1 id="ntp-sync-state">NTP Sync State<a class="headerlink" href="#ntp-sync-state" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-NTP Sync State reference covering Reading `chronyc tracking` (Linux), Reading `timedatectl` (Linux — systemd-timesyncd), Windows — w32tm, Network Devices, States and Meanings and 1 more sections.
+Two questions decide: is there a selected source, and how large is the offset? Everything else helps you find the reason.
+
+*Applies to: Linux with chrony or systemd-timesyncd · Windows · network devices*
 </div>
 
-<p>The sync state tells you whether a system's clock is actively tracking an NTP source and how closely. A drifting or unsynchronised clock causes authentication failures, log correlation errors, and Kerberos breakage.</p>
-<p><img alt="NTP Sync State diagram: Reading chronyc tracking (Linux), Reading timedatectl (Linux — systemd-timesyncd), Windows — w32tm, Network Devices, States and Meanings" src="kroki-generated-1e64688e-5d37-312c-b39b-cd2657e36751.svg" /></p>
-<h2 id="reading-chronyc-tracking-linux">Reading <code>chronyc tracking</code> (Linux)<a class="headerlink" href="#reading-chronyc-tracking-linux" title="Permanent link">&para;</a></h2>
+<p><img alt="NTP Sync State diagram: Is there a selected source?, Do sources answer? (Reach above 0), Firewall, name or server down" src="kroki-generated-fb08e302-a6c7-36c4-8475-a51f6db834de.svg" /></p>
+<h2 id="linux-chrony">Linux: chrony<a class="headerlink" href="#linux-chrony" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>chronyc<span class="w"> </span>tracking
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Reference ID    : C0A80001 (ntp1.example.com)
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Stratum         : 3
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Ref time (UTC)  : Sun May 10 00:00:00 2026
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>System time     : 0.000123456 seconds fast of NTP time
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>Last offset     : +0.000001234 seconds
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>RMS offset      : 0.000005678 seconds
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>Frequency       : 12.345 ppm fast
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>Residual freq   : +0.001 ppm
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>Skew            : 0.123 ppm
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>Root delay      : 0.001234567 seconds
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>Root dispersion : 0.000567890 seconds
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>Update interval : 64.4 seconds
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>Leap status     : Normal
 </code></pre></div>
 <table>
 <thead>
 <tr>
-<th>Field</th>
-<th>Healthy value</th>
-<th>Investigate if</th>
+<th>Line</th>
+<th>Healthy</th>
+<th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Reference ID</td>
-<td>Shows server name/IP</td>
-<td><code>(0.0.0.0)</code> — not synced</td>
+<td><code>Reference ID</code></td>
+<td>Name or address of a source</td>
+<td><code>00000000</code> or <code>7F7F0101</code> means no source, or its own clock</td>
 </tr>
 <tr>
-<td>Stratum</td>
-<td>2–4</td>
-<td>&gt; 10 or <code>unsynchronised</code></td>
+<td><code>Stratum</code></td>
+<td>2 to 5</td>
+<td>Steps from the reference clock</td>
 </tr>
 <tr>
-<td>System time</td>
-<td>&lt; 100ms</td>
-<td>&gt; 1 second</td>
+<td><code>System time</code></td>
+<td>Far below 0.1 seconds</td>
+<td>The offset that's still being corrected</td>
 </tr>
 <tr>
-<td>Last offset</td>
-<td>&lt; 10ms</td>
-<td>&gt; 500ms</td>
-</tr>
-<tr>
-<td>Leap status</td>
+<td><code>Leap status</code></td>
 <td><code>Normal</code></td>
-<td><code>Not synchronised</code></td>
+<td><code>Not synchronised</code> means no usable source</td>
 </tr>
 </tbody>
 </table>
-<h2 id="reading-timedatectl-linux-systemd-timesyncd">Reading <code>timedatectl</code> (Linux — systemd-timesyncd)<a class="headerlink" href="#reading-timedatectl-linux-systemd-timesyncd" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>timedatectl<span class="w"> </span>status
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>chronyc<span class="w"> </span>sources<span class="w"> </span>-v
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>               Local time: Sun 2026-05-10 00:00:00 UTC
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>           Universal time: Sun 2026-05-10 00:00:00 UTC
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>                 RTC time: Sun 2026-05-10 00:00:00
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>                Time zone: UTC (UTC, +0000)
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>System clock synchronized: yes        ← key field
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>              NTP service: active
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>          RTC in local TZ: no
-</code></pre></div>
-<h2 id="windows-w32tm">Windows — w32tm<a class="headerlink" href="#windows-w32tm" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Check sync status</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">w32tm</span> <span class="p">/</span><span class="n">query</span> <span class="p">/</span><span class="n">status</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c"># Resync immediately</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">w32tm</span> <span class="p">/</span><span class="n">resync</span> <span class="p">/</span><span class="n">force</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c"># Show peer list</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="n">w32tm</span> <span class="p">/</span><span class="n">query</span> <span class="p">/</span><span class="n">peers</span>
-</code></pre></div>
-<h2 id="network-devices">Network Devices<a class="headerlink" href="#network-devices" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Cisco IOS</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>show<span class="w"> </span>ntp<span class="w"> </span>status
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>show<span class="w"> </span>ntp<span class="w"> </span>associations
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># Arista EOS</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>show<span class="w"> </span>ntp<span class="w"> </span>status
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>show<span class="w"> </span>ntp<span class="w"> </span>associations
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="c1"># Expected: system clock is synced to &lt;ntp-server&gt;, stratum 3</span>
-</code></pre></div>
-<h2 id="states-and-meanings">States and Meanings<a class="headerlink" href="#states-and-meanings" title="Permanent link">&para;</a></h2>
+<p>The first character is the type (<code>^</code> is a server). The second is the state:</p>
 <table>
 <thead>
 <tr>
 <th>State</th>
 <th>Meaning</th>
-<th>Action</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>synchronized</code></td>
-<td>Clock is tracking NTP source</td>
-<td>None — healthy</td>
+<td><code>*</code></td>
+<td>Selected, the best one now</td>
 </tr>
 <tr>
-<td><code>unsynchronised</code></td>
-<td>No usable source found</td>
-<td>Check sources, firewall (UDP 123), server reachability</td>
+<td><code>+</code></td>
+<td>Good, and used together with it</td>
 </tr>
 <tr>
-<td><code>stepping</code></td>
-<td>Large offset corrected by step</td>
-<td>Normal after first sync; investigate if recurring</td>
+<td><code>-</code></td>
+<td>Good, but not used at the moment. That's normal</td>
 </tr>
 <tr>
-<td><code>Not synchronised</code> (w32tm)</td>
-<td>Windows has no valid peer</td>
-<td>Check w32tm config and network</td>
+<td><code>?</code></td>
+<td>Not usable: no answer, not synchronized itself, or too few answers so far</td>
+</tr>
+<tr>
+<td><code>x</code></td>
+<td>Its time doesn't fit the others</td>
+</tr>
+<tr>
+<td><code>~</code></td>
+<td>Its time varies too much</td>
 </tr>
 </tbody>
 </table>
-<h2 id="force-immediate-sync">Force Immediate Sync<a class="headerlink" href="#force-immediate-sync" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># chronyd — step clock immediately</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>chronyc<span class="w"> </span>makestep
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># systemd-timesyncd</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>systemctl<span class="w"> </span>restart<span class="w"> </span>systemd-timesyncd
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># ntpd</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>ntpdate<span class="w"> </span>-u<span class="w"> </span>&lt;ntp-server&gt;
+<p><strong>Reach</strong> shows the last eight requests. <code>377</code> means that all eight were answered, and <code>0</code> means none. In the first minutes after a start, it's lower. <code>chronyc selectdata</code> explains why a source isn't selected.</p>
+<h2 id="linux-systemd-timesyncd">Linux: systemd-timesyncd<a class="headerlink" href="#linux-systemd-timesyncd" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>timedatectl
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>timedatectl<span class="w"> </span>show-timesync<span class="w"> </span>--property<span class="o">=</span>ServerName<span class="w"> </span>--property<span class="o">=</span>NTPMessage
 </code></pre></div>
+<p>Look for <code>System clock synchronized: yes</code>. This service only follows <strong>one</strong> source and doesn't compare. That's enough for a small VM, but use chrony on servers.</p>
+<h2 id="windows">Windows<a class="headerlink" href="#windows" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">w32tm</span> <span class="p">/</span><span class="n">query</span> <span class="p">/</span><span class="n">status</span> <span class="p">/</span><span class="n">verbose</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">w32tm</span> <span class="p">/</span><span class="n">query</span> <span class="p">/</span><span class="n">source</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">w32tm</span> <span class="p">/</span><span class="n">query</span> <span class="p">/</span><span class="n">peers</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th><code>Source</code> shows</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Name of a domain controller</td>
+<td>Right for a domain member</td>
+</tr>
+<tr>
+<td>Name of a time server</td>
+<td>Right for the PDC emulator</td>
+</tr>
+<tr>
+<td><code>Local CMOS Clock</code> or <code>Free-running System Clock</code></td>
+<td>No source. The clock runs on its own</td>
+</tr>
+<tr>
+<td><code>VM IC Time Synchronization Provider</code></td>
+<td>Time from the Hyper-V host. Wrong for the PDC emulator</td>
+</tr>
+</tbody>
+</table>
+<p>Compare it with another server, without changing anything:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">w32tm</span> <span class="p">/</span><span class="n">stripchart</span> <span class="p">/</span><span class="n">computer</span><span class="p">:</span><span class="n">dc01</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span> <span class="p">/</span><span class="n">samples</span><span class="p">:</span><span class="n">5</span> <span class="p">/</span><span class="n">dataonly</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">w32tm</span> <span class="p">/</span><span class="n">monitor</span>
+</code></pre></div>
+<p><code>/monitor</code> compares all domain controllers.</p>
+<h2 id="network-devices">Network devices<a class="headerlink" href="#network-devices" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>show ntp status            ! "Clock is synchronized, stratum 3"
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>show ntp associations      ! * marks the selected source
+</code></pre></div>
+<h2 id="correct-it-now">Correct it now<a class="headerlink" href="#correct-it-now" title="Permanent link">&para;</a></h2>
+<p>Only if a jump does no harm on this system:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>sudo<span class="w"> </span>chronyc<span class="w"> </span>makestep
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">w32tm</span> <span class="p">/</span><span class="n">resync</span> <span class="p">/</span><span class="n">rediscover</span>
+</code></pre></div>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://chrony-project.org/doc/latest/chronyc.html">chronyc(1)</a></li>
+<li><a href="https://learn.microsoft.com/en-us/windows-server/networking/windows-time-service/windows-time-service-tools-and-settings">Microsoft: Windows Time service tools</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../sources/">Sources</a></li>
+<li><a href="../validation/">Validation</a></li>
+</ul>
 
 
 
@@ -8119,7 +8126,7 @@ NTP Sync State reference covering Reading `chronyc tracking` (Linux), Reading `t
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 16:17:07 UTC"><span class="timeago" datetime="2026-12-22T16:17:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 16:17:07 UTC">2026-12-22</span>
   </span>
 
     

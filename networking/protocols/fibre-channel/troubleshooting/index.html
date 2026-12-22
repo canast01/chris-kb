@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="FC Troubleshooting reference covering Diagnostic Flow, Quick Diagnostics, Common Issues Reference, Error Counter Interpretation (Brocade), Log Locations.">
+        <meta name="description" content="Find Fibre Channel problems in order: link, login, zone, storage and server, with error counters for Brocade and Cisco and how to spot a slow device.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "FC Troubleshooting", "url": "https://chrisanastasiadis.com/networking/protocols/fibre-channel/troubleshooting/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "FC Troubleshooting reference covering Diagnostic Flow, Quick Diagnostics, Common Issues Reference, Error Counter Interpretation (Brocade), Log Locations.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "FC Troubleshooting", "url": "https://chrisanastasiadis.com/networking/protocols/fibre-channel/troubleshooting/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Find Fibre Channel problems in order: link, login, zone, storage and server, with error counters for Brocade and Cisco and how to spot a slow device.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="FC Troubleshooting - Chris KB" />
-<meta property="og:description" content="FC Troubleshooting reference covering Diagnostic Flow, Quick Diagnostics, Common Issues Reference, Error Counter Interpretation (Brocade), Log Locations." />
+<meta property="og:description" content="Find Fibre Channel problems in order: link, login, zone, storage and server, with error counters for Brocade and Cisco and how to spot a slow device." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/fibre-channel/troubleshooting/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/protocols/fibre-channel/troubleshooting/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="FC Troubleshooting - Chris KB" />
-<meta property="twitter:description" content="FC Troubleshooting reference covering Diagnostic Flow, Quick Diagnostics, Common Issues Reference, Error Counter Interpretation (Brocade), Log Locations." />
+<meta property="twitter:description" content="Find Fibre Channel problems in order: link, login, zone, storage and server, with error counters for Brocade and Cisco and how to spot a slow device." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/fibre-channel/troubleshooting/index.png" />
 </head>
   
@@ -2899,7 +2899,7 @@
   <span class="md-ellipsis">
     
   
-    Fibre Channel — Known Issues and Error Codes
+    Fibre Channel — Known Issues
   
 
     
@@ -7973,7 +7973,7 @@
 
     
     <a href="known-issues/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">Fibre Channel — Known Issues and Error Codes</span>
+      <span class="kb-topnav__title">Fibre Channel — Known Issues</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8007,204 +8007,132 @@
 
 <h1 id="fc-troubleshooting">FC Troubleshooting<a class="headerlink" href="#fc-troubleshooting" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-FC Troubleshooting reference covering Diagnostic Flow, Quick Diagnostics, Common Issues Reference, Error Counter Interpretation (Brocade), Log Locations.
+Go from the cable to the server, step by step. Don't change zones before you know that the link and the login are fine.
+
+*Applies to: Brocade Fabric OS 9 and later · Cisco MDS NX-OS 9 and later*
 </div>
 
-<p><img alt="FC Troubleshooting diagram: Diagnostic Flow, Quick Diagnostics, Common Issues Reference, Error Counter Interpretation (Brocade), Log Locations" src="kroki-generated-0ecee9a6-0759-3cc9-b056-1b1db4a16115.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Network admin credentials; console or SSH to devices</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
+<li><strong>Is data at risk?</strong> Check whether the server still has working paths. If yes, don't touch the good fabric.</li>
+<li><strong>Collect:</strong> server, WWPN, switch port, storage port, and the time when it started.</li>
+<li><strong>Ask:</strong> what was changed today? One server or many? One fabric or both?</li>
 </ul>
 <hr />
-<h2 id="diagnostic-flow">Diagnostic Flow<a class="headerlink" href="#diagnostic-flow" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
-</div>
-<h2 id="quick-diagnostics">Quick Diagnostics<a class="headerlink" href="#quick-diagnostics" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Brocade — overall fabric health</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>fabricshow
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>switchshow
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>porterrshow
+<h2 id="find-the-step">Find the step<a class="headerlink" href="#find-the-step" title="Permanent link">&para;</a></h2>
+<p><img alt="Find the step diagram: Is the port online on the switch?, Cable, optic, speed, port switched off, Is the WWPN in the name server?" src="kroki-generated-0d463e07-1587-361a-a037-33d72e5d4123.svg" /></p>
+<p>The commands for each step are on the page <a href="../fabric-login/#which-step-fails">Fabric Login</a>.</p>
+<hr />
+<h2 id="read-the-counters">Read the counters<a class="headerlink" href="#read-the-counters" title="Permanent link">&para;</a></h2>
+<p>The numbers count since the last reset, which may be years ago. <strong>Look twice, 10 minutes apart.</strong> Only a number that grows is a problem.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a># Brocade
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>porterrshow
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>portstatsshow &lt;port&gt;
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>sfpshow &lt;port&gt;
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># Brocade — nameserver (who is logged in)</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>nsshow
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>nsallshow
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Brocade — zone config</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>cfgshow
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>zoneshow
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># Cisco MDS — fabric login table</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>show<span class="w"> </span>flogi<span class="w"> </span>database<span class="w"> </span>vsan<span class="w"> </span><span class="m">10</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>show<span class="w"> </span>fcns<span class="w"> </span>database<span class="w"> </span>vsan<span class="w"> </span><span class="m">10</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>show<span class="w"> </span>zoneset<span class="w"> </span>active<span class="w"> </span>vsan<span class="w"> </span><span class="m">10</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="c1"># Linux — multipath state</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>multipath<span class="w"> </span>-ll
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>cat<span class="w"> </span>/proc/scsi/scsi
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="c1"># ESXi — path state</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>path<span class="w"> </span>list
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>adapter<span class="w"> </span>list
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Fabric login failed</code></td>
-<td>Verify switch connectivity and ensure the initiator PWWN is zoned correctly in the active zoneset on the fabric.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h2 id="common-issues-reference">Common Issues Reference<a class="headerlink" href="#common-issues-reference" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Symptom</th>
-<th>Likely cause</th>
-<th>First check</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Host sees no LUNs</td>
-<td>FLOGI failed or zone missing</td>
-<td><code>nsshow</code> — is WWPN registered?</td>
-</tr>
-<tr>
-<td>LUNs disappeared suddenly</td>
-<td>Link down or SFP fault</td>
-<td><code>portshow</code> / switch LED / <code>porterrshow</code></td>
-</tr>
-<tr>
-<td>Intermittent path drops</td>
-<td>Marginal SFP or cable</td>
-<td><code>porterrshow</code> — CRC errors, loss-of-sync</td>
-</tr>
-<tr>
-<td>Slow I/O on FC</td>
-<td>Port congestion (BB_Credit exhaustion)</td>
-<td><code>portbuffershow</code> on Brocade</td>
-</tr>
-<tr>
-<td>Only one of two paths active</td>
-<td>Zone missing on second fabric</td>
-<td>Check both fabric A and B zoning independently</td>
-</tr>
-<tr>
-<td>New server cannot see storage</td>
-<td>Zone not created / activated</td>
-<td>Create zone, add to cfgsave, activate</td>
-</tr>
-<tr>
-<td>Zone exists but still no access</td>
-<td>WWPN typo in zone</td>
-<td><code>zoneshow</code> — compare WWPNs character by character</td>
-</tr>
-<tr>
-<td>HBA not seen after reboot</td>
-<td>Driver not loading or HBA disabled</td>
-<td><code>dmesg | grep -i qla</code> or <code>lpfc</code></td>
-</tr>
-</tbody>
-</table>
-<h2 id="error-counter-interpretation-brocade">Error Counter Interpretation (Brocade)<a class="headerlink" href="#error-counter-interpretation-brocade" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>porterrshow
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>! Cisco MDS
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>show interface fc1/1 counters
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>show interface fc1/1 transceiver details
 </code></pre></div>
 <table>
 <thead>
 <tr>
-<th>Counter</th>
-<th>Acceptable</th>
-<th>Investigate if</th>
+<th>Brocade counter</th>
+<th>Meaning</th>
+<th>Look at</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>CRC</td>
-<td>0</td>
-<td>&gt; 0 in last hour</td>
+<td><code>crc g_eof</code></td>
+<td>Damaged frames that got damaged <strong>on this link</strong></td>
+<td>Cable, optic and connector of this port</td>
 </tr>
 <tr>
-<td>Loss of Signal</td>
-<td>0</td>
-<td>Any increment</td>
+<td><code>crc err</code> without <code>crc g_eof</code></td>
+<td>Frames that were already damaged before</td>
+<td>Another port on the way</td>
 </tr>
 <tr>
-<td>Loss of Sync</td>
-<td>0</td>
-<td>&gt; 5 in last hour</td>
+<td><code>enc out</code></td>
+<td>Errors between frames</td>
+<td>Cable, optic, or wrong speed</td>
 </tr>
 <tr>
-<td>Encoding Errors</td>
-<td>0</td>
-<td>Any increment</td>
+<td><code>link fail</code>, <code>loss sync</code>, <code>loss sig</code></td>
+<td>The link was lost</td>
+<td>Also grows when a server restarts, which is normal</td>
 </tr>
 <tr>
-<td>Too Many RDYs</td>
-<td>0</td>
-<td>Any — BB_Credit issue</td>
+<td><code>disc c3</code></td>
+<td>Frames thrown away, often because they waited too long</td>
+<td>A slow device, or no route</td>
 </tr>
 </tbody>
 </table>
-<h2 id="log-locations">Log Locations<a class="headerlink" href="#log-locations" title="Permanent link">&para;</a></h2>
+<p><strong>Fix a bad link in this order:</strong> clean both connectors, then replace the optic, then the cable, then try another port. Change one thing at a time, and check the counter after each.</p>
+<hr />
+<h2 id="slow-but-no-errors">Slow, but no errors<a class="headerlink" href="#slow-but-no-errors" title="Permanent link">&para;</a></h2>
+<p>Often, one slow device blocks others. A server or storage port doesn't take its frames quickly enough, and they pile up in the switches. <strong>Other</strong> servers then become slow too.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a># Brocade: ports that couldn't send because they had no credits
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>mapsdb --show
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>portstatsshow &lt;port&gt;        look at tim_txcrd_z
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>! Cisco MDS: the time a port waited
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>show interface fc1/1 counters        look at TxWait
+</code></pre></div>
 <table>
 <thead>
 <tr>
-<th>Platform</th>
-<th>Log</th>
+<th>Cause</th>
+<th>Solution</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Brocade</td>
-<td><code>raslog</code> (CLI) / Brocade SANnav</td>
+<td>Server with an old, slow HBA next to fast storage</td>
+<td>Faster HBA, or a limit for this server</td>
 </tr>
 <tr>
-<td>Cisco MDS</td>
-<td><code>show logging</code> / DCNM</td>
+<td>Overloaded server</td>
+<td>Fewer or smaller requests at once, or more ports</td>
 </tr>
 <tr>
-<td>Linux HBA (QLogic)</td>
-<td><code>/var/log/messages</code> — <code>qla2xxx</code></td>
+<td>Link between switches is full</td>
+<td>Add links</td>
 </tr>
 <tr>
-<td>Linux HBA (Emulex)</td>
-<td><code>/var/log/messages</code> — <code>lpfc</code></td>
-</tr>
-<tr>
-<td>ESXi</td>
-<td><code>esxcli storage core path list</code> / <code>vmkwarning.log</code></td>
+<td>Long distance without enough credits</td>
+<td>Set the port for the distance</td>
 </tr>
 </tbody>
 </table>
+<hr />
+<h2 id="collect-data-for-support">Collect data for support<a class="headerlink" href="#collect-data-for-support" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a># Brocade
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>supportsave
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>! Cisco MDS
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>show tech-support details
+</code></pre></div>
+<p>Collect it <strong>before</strong> you restart a switch or reset counters.</p>
 <hr />
 <h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the original symptom no longer occurs</li>
-<li>Check logs for any residual errors related to the issue</li>
-<li>Monitor for 10–15 minutes to confirm the fix is stable</li>
+<li>[ ] Every server has all its <a href="../paths/">paths</a> in <strong>both</strong> fabrics</li>
+<li>[ ] The error counters didn't grow for an hour</li>
+<li>[ ] The zones are saved, and equal on all switches of the fabric</li>
+</ul>
+<hr />
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Broadcom: <a href="https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/portErrShow.html">portErrShow</a></li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
+<li><a href="known-issues/">Known Issues</a></li>
 <li><a href="../fabric-login/">Fabric Login</a></li>
 <li><a href="../paths/">Paths</a></li>
-<li><a href="../wwns/">Wwns</a></li>
-<li><a href="../zoning/">Zoning</a></li>
-<li><a href="../">Fibre Channel — Overview</a></li>
 </ul>
 
 
@@ -8228,7 +8156,7 @@ FC Troubleshooting reference covering Diagnostic Flow, Quick Diagnostics, Common
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 16:17:07 UTC"><span class="timeago" datetime="2026-12-22T16:17:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 16:17:07 UTC">2026-12-22</span>
   </span>
 
     
@@ -8276,7 +8204,7 @@ FC Troubleshooting reference covering Diagnostic Flow, Quick Diagnostics, Common
 
     
     <a href="known-issues/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">Fibre Channel — Known Issues and Error Codes</span>
+      <span class="kb-topnav__title">Fibre Channel — Known Issues</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8295,7 +8223,7 @@ FC Troubleshooting reference covering Diagnostic Flow, Quick Diagnostics, Common
     </a>
 
     
-    <a href="known-issues/" class="kb-mobile-nav__btn" title="Next: Fibre Channel — Known Issues and Error Codes">
+    <a href="known-issues/" class="kb-mobile-nav__btn" title="Next: Fibre Channel — Known Issues">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8340,13 +8268,13 @@ FC Troubleshooting reference covering Diagnostic Flow, Quick Diagnostics, Common
         
         
           
-          <a href="known-issues/" class="md-footer__link md-footer__link--next" aria-label="Next: Fibre Channel — Known Issues and Error Codes">
+          <a href="known-issues/" class="md-footer__link md-footer__link--next" aria-label="Next: Fibre Channel — Known Issues">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Fibre Channel — Known Issues and Error Codes
+                Fibre Channel — Known Issues
               </div>
             </div>
             <div class="md-footer__button md-icon">

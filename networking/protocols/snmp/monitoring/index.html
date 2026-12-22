@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="SNMP is the primary protocol for collecting metrics from network devices, storage arrays, and infrastructure components that do not expose native...">
+        <meta name="description" content="Connect SNMP to Prometheus with snmp_exporter and to Zabbix: working configuration, credentials, alarms that make sense, and how to test.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SNMP in Monitoring", "url": "https://chrisanastasiadis.com/networking/protocols/snmp/monitoring/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SNMP is the primary protocol for collecting metrics from network devices, storage arrays, and infrastructure components that do not expose native...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SNMP in Monitoring", "url": "https://chrisanastasiadis.com/networking/protocols/snmp/monitoring/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Connect SNMP to Prometheus with snmp_exporter and to Zabbix: working configuration, credentials, alarms that make sense, and how to test.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SNMP in Monitoring - Chris KB" />
-<meta property="og:description" content="SNMP is the primary protocol for collecting metrics from network devices, storage arrays, and infrastructure components that do not expose native..." />
+<meta property="og:description" content="Connect SNMP to Prometheus with snmp_exporter and to Zabbix: working configuration, credentials, alarms that make sense, and how to test." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/snmp/monitoring/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/protocols/snmp/monitoring/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SNMP in Monitoring - Chris KB" />
-<meta property="twitter:description" content="SNMP is the primary protocol for collecting metrics from network devices, storage arrays, and infrastructure components that do not expose native..." />
+<meta property="twitter:description" content="Connect SNMP to Prometheus with snmp_exporter and to Zabbix: working configuration, credentials, alarms that make sense, and how to test." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/snmp/monitoring/index.png" />
 </head>
   
@@ -7965,169 +7965,147 @@
 
 <h1 id="snmp-in-monitoring">SNMP in Monitoring<a class="headerlink" href="#snmp-in-monitoring" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-SNMP is the primary protocol for collecting metrics from network devices, storage arrays, and infrastructure components that do not expose native Prometheus endpoints. This page covers integrating SNMP with the main monitoring platforms.
+Monitoring systems use SNMP for devices where you can't install an agent. Test with snmpget from the monitoring system first, and only then set up the tool.
+
+*Applies to: Prometheus with snmp_exporter 0.23 and later · Zabbix 6 and 7*
 </div>
 
-<h2 id="architecture">Architecture<a class="headerlink" href="#architecture" title="Permanent link">&para;</a></h2>
-<p><img alt="Architecture diagram: Switches, routers storage, UPS, Collector SNMP exporter or NMS, Trap receiver, Monitoring system Prometheus, Zabbix, LibreNMS" src="kroki-generated-c3e22b72-a22b-31c3-8cee-f400af7ae831.svg" /></p>
-<h2 id="prometheus-snmp-exporter">Prometheus + SNMP Exporter<a class="headerlink" href="#prometheus-snmp-exporter" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Install SNMP exporter</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>wget<span class="w"> </span>https://github.com/prometheus/snmp_exporter/releases/download/v0.26.0/snmp_exporter-0.26.0.linux-amd64.tar.gz
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>tar<span class="w"> </span>xzf<span class="w"> </span>snmp_exporter-*.tar.gz
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>install<span class="w"> </span>-m<span class="w"> </span><span class="m">755</span><span class="w"> </span>snmp_exporter-*/snmp_exporter<span class="w"> </span>/usr/local/bin/
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># Systemd unit</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>cat<span class="w"> </span>&gt;<span class="w"> </span>/etc/systemd/system/snmp_exporter.service<span class="w"> </span><span class="s">&lt;&lt;EOF</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="s">[Unit]</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="s">Description=Prometheus SNMP Exporter</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="s">After=network.target</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="s">[Service]</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="s">ExecStart=/usr/local/bin/snmp_exporter --config.file=/etc/snmp_exporter/snmp.yml</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="s">Restart=on-failure</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="s">[Install]</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="s">WantedBy=multi-user.target</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="s">EOF</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>systemctl<span class="w"> </span>daemon-reload
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>snmp_exporter
+<p><img alt="SNMP in Monitoring diagram: Switch, storage, UPS, snmpexporter port 9116, Prometheus, Alertmanager, Zabbix server or proxy, HTTP: ask 10.0.0.1, SNMP: UDP 161" src="kroki-generated-47804780-e1f3-3656-b510-139c3dc4b7a6.svg" /></p>
+<h2 id="prometheus">Prometheus<a class="headerlink" href="#prometheus" title="Permanent link">&para;</a></h2>
+<p><code>snmp_exporter</code> translates. It has two separate parts in its configuration since version 0.23:</p>
+<ul>
+<li><strong>module</strong>: which values, for example <code>if_mib</code> for network ports</li>
+<li><strong>auth</strong>: how to sign in</li>
+</ul>
+<p>Keep the credentials in a file of their own:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># /etc/snmp_exporter/auth.yml   (chmod 640, only for the exporter's user)</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nt">auths</span><span class="p">:</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="nt">monitor_v3</span><span class="p">:</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">    </span><span class="nt">version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">    </span><span class="nt">username</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">monitor</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">    </span><span class="nt">security_level</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">authPriv</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">    </span><span class="nt">auth_protocol</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SHA256</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">    </span><span class="nt">password</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;password1&gt;</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">    </span><span class="nt">priv_protocol</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">AES</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">    </span><span class="nt">priv_password</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;password2&gt;</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># prometheus.yml — scrape SNMP targets</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nt">scrape_configs</span><span class="p">:</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">job_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">snmp_network</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="nt">static_configs</span><span class="p">:</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">targets</span><span class="p">:</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.0.0.1</span><span class="w">   </span><span class="c1"># switch</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.0.0.2</span><span class="w">   </span><span class="c1"># router</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">    </span><span class="nt">metrics_path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/snmp</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">    </span><span class="nt">params</span><span class="p">:</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">      </span><span class="nt">module</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">if_mib</span><span class="p p-Indicator">]</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">    </span><span class="nt">relabel_configs</span><span class="p">:</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">source_labels</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">__address__</span><span class="p p-Indicator">]</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">        </span><span class="nt">target_label</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">__param_target</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">source_labels</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">__param_target</span><span class="p p-Indicator">]</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">        </span><span class="nt">target_label</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">instance</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">target_label</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">__address__</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="w">        </span><span class="nt">replacement</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">localhost:9116</span><span class="w">   </span><span class="c1"># SNMP exporter</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>snmp_exporter<span class="w"> </span>--config.file<span class="o">=</span>/etc/snmp_exporter/snmp.yml<span class="w"> </span>--config.file<span class="o">=</span>/etc/snmp_exporter/auth.yml
 </code></pre></div>
-<h2 id="zabbix-snmp-configuration">Zabbix SNMP Configuration<a class="headerlink" href="#zabbix-snmp-configuration" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Add SNMP host in Zabbix:</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># Configuration → Hosts → Create host</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Interface: SNMP, IP: &lt;device-ip&gt;, Port: 161</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># SNMP version: SNMPv3</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># SNMP community / credentials: &lt;configured above&gt;</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Apply template:</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># Templates: "Template Net Cisco IOS SNMPv2" or similar</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># Verify:</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1"># Monitoring → Latest data → filter by host → check ifOperStatus, CPU, memory</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># prometheus.yml</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nt">scrape_configs</span><span class="p">:</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">job_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">snmp</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span><span class="nt">scrape_interval</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">60s</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">    </span><span class="nt">scrape_timeout</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30s</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">    </span><span class="nt">metrics_path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/snmp</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">    </span><span class="nt">params</span><span class="p">:</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">      </span><span class="nt">module</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">if_mib</span><span class="p p-Indicator">]</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">      </span><span class="nt">auth</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">monitor_v3</span><span class="p p-Indicator">]</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">    </span><span class="nt">static_configs</span><span class="p">:</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">targets</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"10.0.0.1"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"10.0.0.2"</span><span class="p p-Indicator">]</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">    </span><span class="nt">relabel_configs</span><span class="p">:</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">source_labels</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">__address__</span><span class="p p-Indicator">]</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">        </span><span class="nt">target_label</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">__param_target</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">source_labels</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">__param_target</span><span class="p p-Indicator">]</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">        </span><span class="nt">target_label</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">instance</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">target_label</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">__address__</span>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="w">        </span><span class="nt">replacement</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">127.0.0.1:9116</span>
 </code></pre></div>
-<h2 id="librenms-snmp-setup">LibreNMS SNMP Setup<a class="headerlink" href="#librenms-snmp-setup" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Add device</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>lnms<span class="w"> </span>device:add<span class="w"> </span>&lt;device-ip&gt;<span class="w"> </span>--community<span class="w"> </span>&lt;community&gt;<span class="w"> </span>--version<span class="w"> </span>v2c
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># or SNMPv3:</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>lnms<span class="w"> </span>device:add<span class="w"> </span>&lt;device-ip&gt;<span class="w"> </span>--version<span class="w"> </span>v3<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>--v3-username<span class="w"> </span>&lt;user&gt;<span class="w"> </span>--v3-authalgo<span class="w"> </span>SHA<span class="w"> </span>--v3-authpw<span class="w"> </span>&lt;authpass&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span>--v3-cryptoalgo<span class="w"> </span>AES<span class="w"> </span>--v3-cryptopw<span class="w"> </span>&lt;privpass&gt;
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1"># Poll immediately</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>lnms<span class="w"> </span>device:poll<span class="w"> </span>&lt;device-ip&gt;
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="c1"># Check SNMP status in UI:</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="c1"># Devices → &lt;device&gt; → Overview — if SNMP not responding, shows alert</span>
+<p>Test one device. The quotes are necessary because of the <code>&amp;</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>curl<span class="w"> </span>-s<span class="w"> </span><span class="s2">"http://127.0.0.1:9116/snmp?target=10.0.0.1&amp;module=if_mib&amp;auth=monitor_v3"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head
 </code></pre></div>
+<p>The large file <code>snmp.yml</code> is made by the <strong>generator</strong> of the project from MIB files. Don't write it by hand. For your own values, change <code>generator.yml</code> and run the generator.</p>
 <div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Device 192.168.1.42 already exists in database</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-</tbody>
-</table>
+<p class="admonition-title">The exporter has no sign-in of its own</p>
+<p>Whoever reaches port 9116 can use your credentials to ask any device. Let it listen only on <code>127.0.0.1</code>, or limit it in the firewall.</p>
 </div>
-<h2 id="trap-integration">Trap Integration<a class="headerlink" href="#trap-integration" title="Permanent link">&para;</a></h2>
-<h3 id="zabbix-snmp-trap-receiver">Zabbix — SNMP Trap Receiver<a class="headerlink" href="#zabbix-snmp-trap-receiver" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># /etc/zabbix/zabbix_server.conf</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nv">SNMPTrapperFile</span><span class="o">=</span>/var/log/snmptrap/snmptrap.log
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nv">StartSNMPTrapper</span><span class="o">=</span><span class="m">1</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Configure snmptrapd to forward to Zabbix</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1"># /etc/snmp/snmptrapd.conf</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>perl<span class="w"> </span><span class="k">do</span><span class="w"> </span><span class="s2">"/usr/share/doc/zabbix-server-mysql/snmptrap.pl"</span><span class="p">;</span>
+<h3 id="two-useful-alarms">Two useful alarms<a class="headerlink" href="#two-useful-alarms" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nt">groups</span><span class="p">:</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">snmp</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">    </span><span class="nt">rules</span><span class="p">:</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">alert</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">DeviceNotReachable</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">        </span><span class="nt">expr</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">up{job="snmp"} == 0</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">        </span><span class="nt">for</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5m</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">alert</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PortDown</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">        </span><span class="nt">expr</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ifAdminStatus == 1 and ifOperStatus == 2 and changes(ifOperStatus[1h]) &gt; 0</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">        </span><span class="nt">for</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2m</span>
 </code></pre></div>
-<h3 id="prometheus-alertmanager-trap-receiver">Prometheus Alertmanager Trap Receiver<a class="headerlink" href="#prometheus-alertmanager-trap-receiver" title="Permanent link">&para;</a></h3>
-<p>Use <code>snmp_notifier</code> or configure snmptrapd to write to a file that the node exporter's textfile collector reads.</p>
-<h2 id="key-metrics-to-poll-per-device-type">Key Metrics to Poll per Device Type<a class="headerlink" href="#key-metrics-to-poll-per-device-type" title="Permanent link">&para;</a></h2>
+<p>The second one only reports ports that had a link within the last hour.</p>
+<h2 id="zabbix">Zabbix<a class="headerlink" href="#zabbix" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Data collection &gt; Hosts &gt; Create host</strong>. Add an interface of the type <strong>SNMP</strong> with port 161.</li>
+<li>Choose <strong>SNMPv3</strong> and <code>authPriv</code>. Put the passwords into <strong>secret</strong> macros such as <code>{$SNMP.AUTH}</code>.</li>
+<li>Add a template that fits the device. There are templates for many manufacturers, and <code>Network Generic Device by SNMP</code> for all others.</li>
+<li>Look under <strong>Monitoring &gt; Latest data</strong> after some minutes.</li>
+</ol>
+<p>For traps, Zabbix reads a file that <code>snmptrapd</code> writes. You need <code>StartSNMPTrapper=1</code> and <code>SNMPTrapperFile=</code> in <code>zabbix_server.conf</code>, and the same path in the script <code>zabbix_trap_receiver.pl</code>.</p>
+<h2 id="what-to-watch">What to watch<a class="headerlink" href="#what-to-watch" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Device</th>
-<th>Key OIDs / MIBs</th>
+<th>Values</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Network switch</td>
-<td>IF-MIB (interfaces), EtherLike-MIB (errors), ENTITY-MIB (chassis)</td>
+<td>Switch</td>
+<td>Port state, errors, load over 80%, CPU, temperature, power supplies</td>
 </tr>
 <tr>
 <td>Router</td>
-<td>IF-MIB, IP-MIB (routing), BGP4-MIB</td>
+<td>Also the BGP neighbors</td>
 </tr>
 <tr>
-<td>Linux server</td>
-<td>HOST-RESOURCES-MIB, UCD-SNMP-MIB</td>
+<td>UPS</td>
+<td>On battery, remaining minutes, load, "replace battery"</td>
 </tr>
 <tr>
-<td>UPS (APC)</td>
-<td>PowerNet-MIB</td>
-</tr>
-<tr>
-<td>Storage array</td>
-<td>Vendor MIB (Pure, NetApp, Dell)</td>
+<td>Storage</td>
+<td>Free space, failed disks. Better through the manufacturer's API, if there is one</td>
 </tr>
 </tbody>
 </table>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
+<h2 id="problems">Problems<a class="headerlink" href="#problems" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Symptom</th>
+<th>Problem</th>
 <th>Cause</th>
-<th>Check</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>SNMP exporter returns no metrics</td>
-<td>Target unreachable or wrong module</td>
-<td><code>curl http://localhost:9116/snmp?target=&lt;ip&gt;&amp;module=if_mib</code></td>
+<td><code>Unknown auth</code></td>
+<td>The name in <code>auth=</code> isn't in <code>auth.yml</code></td>
 </tr>
 <tr>
-<td>Zabbix item shows <code>Not supported</code></td>
-<td>OID not available on device</td>
-<td>Verify OID with <code>snmpget</code></td>
+<td>Works with <code>snmpget</code> on your computer, not here</td>
+<td>The access list doesn't have the address of the monitoring system</td>
 </tr>
 <tr>
-<td>High poll latency</td>
-<td>Too many targets at short intervals</td>
-<td>Increase scrape interval; use GETBULK</td>
+<td><code>context deadline exceeded</code></td>
+<td>The device is slow. Ask for fewer values, or raise <code>scrape_timeout</code></td>
 </tr>
 <tr>
-<td>Trap not processed</td>
-<td>Trap receiver not listening or community mismatch</td>
-<td><code>tcpdump -i any udp port 162</code></td>
+<td>Zabbix shows "Not supported"</td>
+<td>The device doesn't have this value</td>
+</tr>
+<tr>
+<td>Load over 100%, or strange peaks</td>
+<td>32-bit counters. Use <a href="../polling/#why-64-bits">ifHC values</a></td>
 </tr>
 </tbody>
 </table>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://github.com/prometheus/snmp_exporter">snmp_exporter</a></li>
+<li><a href="https://www.zabbix.com/documentation/current/en/manual/config/items/itemtypes/snmp">Zabbix: SNMP agent</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../polling/">Polling</a></li>
+<li><a href="../traps/">Traps</a></li>
+</ul>
 
 
 
@@ -8150,7 +8128,7 @@ SNMP is the primary protocol for collecting metrics from network devices, storag
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 16:17:07 UTC"><span class="timeago" datetime="2026-12-22T16:17:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 16:17:07 UTC">2026-12-22</span>
   </span>
 
     

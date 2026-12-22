@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="LDAP Troubleshooting reference covering Overview, Bind Failure Diagnostics, Certificate Errors, Using ldp.exe (Windows GUI Tool), LDAP Referrals and 1...">
+        <meta name="description" content="Find LDAP problems step by step: name, port, certificate, sign-in and search, with the exact meaning of error 49 in Active Directory.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "LDAP Troubleshooting", "url": "https://chrisanastasiadis.com/networking/protocols/ldap/troubleshooting/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "LDAP Troubleshooting reference covering Overview, Bind Failure Diagnostics, Certificate Errors, Using ldp.exe (Windows GUI Tool), LDAP Referrals and 1...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "LDAP Troubleshooting", "url": "https://chrisanastasiadis.com/networking/protocols/ldap/troubleshooting/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Find LDAP problems step by step: name, port, certificate, sign-in and search, with the exact meaning of error 49 in Active Directory.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="LDAP Troubleshooting - Chris KB" />
-<meta property="og:description" content="LDAP Troubleshooting reference covering Overview, Bind Failure Diagnostics, Certificate Errors, Using ldp.exe (Windows GUI Tool), LDAP Referrals and 1..." />
+<meta property="og:description" content="Find LDAP problems step by step: name, port, certificate, sign-in and search, with the exact meaning of error 49 in Active Directory." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/ldap/troubleshooting/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/protocols/ldap/troubleshooting/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="LDAP Troubleshooting - Chris KB" />
-<meta property="twitter:description" content="LDAP Troubleshooting reference covering Overview, Bind Failure Diagnostics, Certificate Errors, Using ldp.exe (Windows GUI Tool), LDAP Referrals and 1..." />
+<meta property="twitter:description" content="Find LDAP problems step by step: name, port, certificate, sign-in and search, with the exact meaning of error 49 in Active Directory." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/ldap/troubleshooting/index.png" />
 </head>
   
@@ -3159,7 +3159,7 @@
   <span class="md-ellipsis">
     
   
-    LDAP / LDAPS — Known Issues and Error Codes
+    LDAP — Known Issues
   
 
     
@@ -7962,7 +7962,7 @@
     
     <a href="../tls/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">TLS (LDAP)</span>
+      <span class="kb-topnav__title">LDAP over TLS</span>
     </a>
     
 
@@ -7973,7 +7973,7 @@
 
     
     <a href="known-issues/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">LDAP / LDAPS — Known Issues and Error Codes</span>
+      <span class="kb-topnav__title">LDAP — Known Issues</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8007,149 +8007,158 @@
 
 <h1 id="ldap-troubleshooting">LDAP Troubleshooting<a class="headerlink" href="#ldap-troubleshooting" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-LDAP Troubleshooting reference covering Overview, Bind Failure Diagnostics, Certificate Errors, Using ldp.exe (Windows GUI Tool), LDAP Referrals and 1 more sections.
+Check in this order: name, port, certificate, sign-in, search. The first step that fails is your problem.
+
+*Applies to: Active Directory · OpenLDAP · Linux clients*
 </div>
 
-<p><img alt="LDAP Troubleshooting diagram: Bind Failure Diagnostics, Certificate Errors, Using ldp.exe (Windows GUI Tool), LDAP Referrals, Event Log and Debug Logging" src="kroki-generated-e890e6a9-c4c1-3e4c-8765-8a372cf5d488.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Network admin credentials; console or SSH to devices</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
+<li><strong>Who is affected?</strong> One user means the account. Everyone in one application means the service account or the certificate. All applications mean the domain controller.</li>
+<li><strong>Collect:</strong> the exact error with its number, the time, and the server name in the application's settings.</li>
+<li><strong>Don't test passwords again and again.</strong> You can lock the account, and then every application that uses it stops.</li>
 </ul>
 <hr />
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>LDAP failures usually manifest as bind errors, query timeouts, certificate problems, or referrals to other directories. Identify the failure layer first: DNS, TCP connectivity, TLS, bind credentials, or query filter.</p>
+<h2 id="find-the-step">Find the step<a class="headerlink" href="#find-the-step" title="Permanent link">&para;</a></h2>
+<p><img alt="Find the step diagram: Does the server name resolve?, DNS, Is the port open?, Firewall, or server is down, Is the certificate valid?" src="kroki-generated-35d39f1f-c73b-3b35-9726-49539362fa96.svg" /></p>
+<p>Run the tests <strong>on the application server</strong>, with the same server name as in its settings:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>getent<span class="w"> </span>hosts<span class="w"> </span>dc01.corp.example.com
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>nc<span class="w"> </span>-zv<span class="w"> </span>dc01.corp.example.com<span class="w"> </span><span class="m">636</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>dc01.corp.example.com:636<span class="w"> </span>-servername<span class="w"> </span>dc01.corp.example.com<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>-verify_hostname<span class="w"> </span>dc01.corp.example.com<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>verif
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>ldapsearch<span class="w"> </span>-x<span class="w"> </span>-H<span class="w"> </span>ldaps://dc01.corp.example.com<span class="w"> </span>-D<span class="w"> </span><span class="s2">"svc-ldap@corp.example.com"</span><span class="w"> </span>-W<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>-b<span class="w"> </span><span class="s2">"DC=corp,DC=example,DC=com"</span><span class="w"> </span><span class="s2">"(sAMAccountName=jsmith)"</span><span class="w"> </span>dn
+</code></pre></div>
+<h2 id="error-49-read-the-code-after-data">Error 49: read the code after "data"<a class="headerlink" href="#error-49-read-the-code-after-data" title="Permanent link">&para;</a></h2>
+<p>Active Directory answers every failed sign-in with error 49. The real reason is in the text, for example <code>AcceptSecurityContext error, data 52e</code>:</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Common Cause</th>
-<th>First Check</th>
+<th>Code</th>
+<th>Meaning</th>
+<th>What to do</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>49</code> Invalid credentials</td>
-<td>Wrong DN or password</td>
-<td>Verify DN format, account lock status</td>
+<td><code>525</code></td>
+<td>User not found</td>
+<td>Check the name and its form</td>
 </tr>
 <tr>
-<td><code>32</code> No such object</td>
-<td>Wrong search base or DN</td>
-<td>Check OU structure in AD</td>
+<td><code>52e</code></td>
+<td>Wrong password</td>
+<td>Check the password in the application</td>
 </tr>
 <tr>
-<td><code>52e</code> Invalid credentials (AD)</td>
-<td>Account disabled or locked</td>
-<td><code>Get-ADUser -Identity</code> check</td>
+<td><code>530</code></td>
+<td>Not allowed at this time</td>
+<td>Logon hours of the account</td>
 </tr>
 <tr>
-<td>Connection refused</td>
-<td>Port closed or DC not running</td>
-<td><code>Test-NetConnection -Port 389</code></td>
+<td><code>531</code></td>
+<td>Not allowed from this computer</td>
+<td>"Log on to" list of the account</td>
 </tr>
 <tr>
-<td>SSL handshake failure</td>
-<td>Cert untrusted or expired</td>
-<td><code>openssl s_client -connect :636</code></td>
+<td><code>532</code></td>
+<td>Password expired</td>
+<td>Change it</td>
 </tr>
 <tr>
-<td>Referral returned</td>
-<td>Query crossed domain boundary</td>
-<td>Use GC port 3268 instead</td>
+<td><code>533</code></td>
+<td>Account is disabled</td>
+<td>Find out why before you enable it</td>
+</tr>
+<tr>
+<td><code>701</code></td>
+<td>Account has expired</td>
+<td>Check the end date</td>
+</tr>
+<tr>
+<td><code>773</code></td>
+<td>Password must be changed at next logon</td>
+<td>Change it once</td>
+</tr>
+<tr>
+<td><code>775</code></td>
+<td>Account is locked</td>
+<td>Find the source of the wrong passwords first</td>
 </tr>
 </tbody>
 </table>
-<h2 id="bind-failure-diagnostics">Bind Failure Diagnostics<a class="headerlink" href="#bind-failure-diagnostics" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Test anonymous bind (check if anonymous access is allowed)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ldapsearch<span class="w"> </span>-H<span class="w"> </span>ldap://dc01.corp.example.com<span class="w"> </span>-x<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">           </span>-b<span class="w"> </span><span class="s2">"DC=corp,DC=example,DC=com"</span><span class="w"> </span><span class="s2">"(objectClass=domain)"</span><span class="w"> </span>dn
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Test simple bind with explicit DN</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>ldapsearch<span class="w"> </span>-H<span class="w"> </span>ldap://dc01.corp.example.com<span class="w"> </span>-x<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">           </span>-D<span class="w"> </span><span class="s2">"CN=svc-ldap,OU=Service Accounts,DC=corp,DC=example,DC=com"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">           </span>-w<span class="w"> </span><span class="s2">"P@ssw0rd!"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">           </span>-b<span class="w"> </span><span class="s2">"DC=corp,DC=example,DC=com"</span><span class="w"> </span><span class="s2">"(objectClass=domain)"</span><span class="w"> </span>dn
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># Test bind using UPN format (common for AD)</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>ldapsearch<span class="w"> </span>-H<span class="w"> </span>ldap://dc01.corp.example.com<span class="w"> </span>-x<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">           </span>-D<span class="w"> </span><span class="s2">"svc-ldap@corp.example.com"</span><span class="w"> </span>-w<span class="w"> </span><span class="s2">"P@ssw0rd!"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">           </span>-b<span class="w"> </span><span class="s2">"DC=corp,DC=example,DC=com"</span><span class="w"> </span><span class="s2">"(objectClass=domain)"</span><span class="w"> </span>dn
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Get-ADUser</span> <span class="n">svc-ldap</span> <span class="n">-Properties</span> <span class="n">LockedOut</span><span class="p">,</span> <span class="n">PasswordExpired</span><span class="p">,</span> <span class="n">PasswordLastSet</span><span class="p">,</span> <span class="n">AccountExpirationDate</span><span class="p">,</span> <span class="n">Enabled</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c"># Where do the wrong passwords come from? Run it on the PDC emulator</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="p">@{</span><span class="n">LogName</span><span class="p">=</span><span class="s2">"Security"</span><span class="p">;</span> <span class="n">Id</span><span class="p">=</span><span class="n">4740</span><span class="p">}</span> <span class="n">-MaxEvents</span> <span class="n">10</span> <span class="p">|</span> <span class="nb">Format-List</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">Message</span>
 </code></pre></div>
-<h2 id="certificate-errors">Certificate Errors<a class="headerlink" href="#certificate-errors" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Check certificate presented by the LDAPS server</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>dc01.corp.example.com:636<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"subject=|issuer=|Verify return code"</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># Check certificate expiry date</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>dc01.corp.example.com:636<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">    </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-dates
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># Test with certificate verification disabled (confirms cert is the problem)</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="nv">LDAPTLS_REQCERT</span><span class="o">=</span>never<span class="w"> </span>ldapsearch<span class="w"> </span>-H<span class="w"> </span>ldaps://dc01.corp.example.com:636<span class="w"> </span>-x<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">    </span>-D<span class="w"> </span><span class="s2">"svc-ldap@corp.example.com"</span><span class="w"> </span>-w<span class="w"> </span><span class="s2">"P@ssw0rd!"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">    </span>-b<span class="w"> </span><span class="s2">""</span><span class="w"> </span>-s<span class="w"> </span>base<span class="w"> </span><span class="s2">"(objectClass=*)"</span><span class="w"> </span>supportedSASLMechanisms
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="c1"># Add DC CA cert to trusted store (Linux)</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>cp<span class="w"> </span>corp-root-ca.crt<span class="w"> </span>/usr/local/share/ca-certificates/
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>update-ca-certificates
-</code></pre></div>
-<h2 id="using-ldpexe-windows-gui-tool">Using ldp.exe (Windows GUI Tool)<a class="headerlink" href="#using-ldpexe-windows-gui-tool" title="Permanent link">&para;</a></h2>
-<p><code>ldp.exe</code> is built into Windows and provides a graphical interface for LDAP testing.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Launch ldp.exe</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">ldp</span><span class="p">.</span><span class="n">exe</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c"># Steps in ldp.exe:</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c"># 1. Connection &gt; Connect: enter DC hostname and port (389 or 636)</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c"># 2. Connection &gt; Bind: enter credentials</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c"># 3. View &gt; Tree: set base DN to browse directory</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c"># 4. Browse &gt; Search: enter custom LDAP filters</span>
-</code></pre></div>
-<h2 id="ldap-referrals">LDAP Referrals<a class="headerlink" href="#ldap-referrals" title="Permanent link">&para;</a></h2>
-<p>Referrals occur when a DC redirects a query to another directory server (typically another domain). Use the Global Catalog to avoid cross-domain referrals.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># If ldapsearch returns referrals, add -r to follow them automatically</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>ldapsearch<span class="w"> </span>-H<span class="w"> </span>ldap://dc01.corp.example.com<span class="w"> </span>-x<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">           </span>-D<span class="w"> </span><span class="s2">"svc-ldap@corp.example.com"</span><span class="w"> </span>-w<span class="w"> </span><span class="s2">"P@ssw0rd!"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">           </span>-b<span class="w"> </span><span class="s2">"DC=corp,DC=example,DC=com"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">           </span>-r<span class="w"> </span><span class="s2">"(objectClass=user)"</span><span class="w"> </span>cn
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Alternatively, query the GC to span the entire forest without referrals</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>ldapsearch<span class="w"> </span>-H<span class="w"> </span>ldap://dc01.corp.example.com:3268<span class="w"> </span>-x<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">           </span>-D<span class="w"> </span><span class="s2">"svc-ldap@corp.example.com"</span><span class="w"> </span>-w<span class="w"> </span><span class="s2">"P@ssw0rd!"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">           </span>-b<span class="w"> </span><span class="s2">"DC=corp,DC=example,DC=com"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">           </span><span class="s2">"(sAMAccountName=jsmith)"</span><span class="w"> </span>cn<span class="w"> </span>mail
-</code></pre></div>
-<h2 id="event-log-and-debug-logging">Event Log and Debug Logging<a class="headerlink" href="#event-log-and-debug-logging" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Enable LDAP interface event logging on the DC (level 2 = verbose)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Set-ItemProperty</span> <span class="n">-Path</span> <span class="s2">"HKLM:\SYSTEM\CurrentControlSet\Services\NTDS\Diagnostics"</span> <span class="p">`</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>                 <span class="n">-Name</span> <span class="s2">"16 LDAP Interface Events"</span> <span class="n">-Value</span> <span class="n">2</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c"># View LDAP events in Directory Service log</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="nb">Get-WinEvent</span> <span class="n">-LogName</span> <span class="s2">"Directory Service"</span> <span class="n">-MaxEvents</span> <span class="n">50</span> <span class="p">|</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>    <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Message</span> <span class="o">-like</span> <span class="s2">"*LDAP*"</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>    <span class="nb">Select-Object</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">Id</span><span class="p">,</span> <span class="n">Message</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c"># Return logging to default (1 = errors only)</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="nb">Set-ItemProperty</span> <span class="n">-Path</span> <span class="s2">"HKLM:\SYSTEM\CurrentControlSet\Services\NTDS\Diagnostics"</span> <span class="p">`</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>                 <span class="n">-Name</span> <span class="s2">"16 LDAP Interface Events"</span> <span class="n">-Value</span> <span class="n">1</span>
-</code></pre></div>
+<h2 id="other-errors">Other errors<a class="headerlink" href="#other-errors" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Error</th>
+<th>Meaning</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4 Size limit exceeded</td>
+<td>More than 1,000 results</td>
+<td><a href="../queries/#large-results">Use pages</a></td>
+</tr>
+<tr>
+<td>8 Stronger authentication required</td>
+<td>The server wants signing or TLS</td>
+<td>Use 636. See <a href="../tls/#signing">signing</a></td>
+</tr>
+<tr>
+<td>10 Referral</td>
+<td>The object is in another domain</td>
+<td>Correct the base DN, or use the <a href="../ports/#global-catalog">global catalog</a></td>
+</tr>
+<tr>
+<td>13 Confidentiality required</td>
+<td>OpenLDAP wants TLS</td>
+<td>Use 636 or StartTLS</td>
+</tr>
+<tr>
+<td>32 No such object</td>
+<td>The base DN is wrong</td>
+<td>Copy it from <code>defaultNamingContext</code></td>
+</tr>
+<tr>
+<td>-1 Can't contact LDAP server</td>
+<td>Name, port, <strong>or</strong> certificate</td>
+<td>Add <code>-d 1</code> to <code>ldapsearch</code> and read the TLS lines</td>
+</tr>
+</tbody>
+</table>
+<h2 id="search-from-the-domain-root">Search from the domain root<a class="headerlink" href="#search-from-the-domain-root" title="Permanent link">&para;</a></h2>
+<p>If a search starts at the root of the domain, Active Directory also returns references to other partitions, such as <code>ForestDnsZones</code>. <code>ldapsearch</code> only prints them. Some applications follow them and become very slow, or hang if those servers can't be reached. Turn off "follow referrals" there, or start in an OU.</p>
+<h2 id="with-a-graphical-tool">With a graphical tool<a class="headerlink" href="#with-a-graphical-tool" title="Permanent link">&para;</a></h2>
+<p><code>ldp.exe</code> is part of the AD tools (RSAT) on Windows:</p>
+<ol>
+<li><strong>Connection &gt; Connect</strong>: server name, port 636, and select <strong>SSL</strong>.</li>
+<li><strong>Connection &gt; Bind</strong>: sign in.</li>
+<li><strong>Browse &gt; Search</strong>: enter base DN and filter.</li>
+</ol>
 <hr />
 <h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the original symptom no longer occurs</li>
-<li>Check logs for any residual errors related to the issue</li>
-<li>Monitor for 10–15 minutes to confirm the fix is stable</li>
+<li>Sign in to the application as a normal user, not only with the service account.</li>
+<li>Test with the second domain controller too.</li>
+<li>If you raised the logging level, set it back to 0.</li>
+</ul>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://knowledge.broadcom.com/external/article/51487/common-active-directory-ldap-bind-errors.html">Broadcom: Common Active Directory LDAP bind errors</a></li>
+<li><a href="https://kb.symas.com/troubleshooting/ldap-return-codes">Symas: LDAP return codes</a></li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../binds/">Binds</a></li>
-<li><a href="../ports/">Ports</a></li>
-<li><a href="../queries/">Queries</a></li>
-<li><a href="../tls/">Tls</a></li>
-<li><a href="../">LDAP — Overview</a></li>
+<li><a href="known-issues/">LDAP — Known Issues</a></li>
+<li><a href="../tls/">LDAP over TLS</a></li>
 </ul>
 
 
@@ -8173,7 +8182,7 @@ LDAP Troubleshooting reference covering Overview, Bind Failure Diagnostics, Cert
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 16:17:07 UTC"><span class="timeago" datetime="2026-12-22T16:17:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 16:17:07 UTC">2026-12-22</span>
   </span>
 
     
@@ -8210,7 +8219,7 @@ LDAP Troubleshooting reference covering Overview, Bind Failure Diagnostics, Cert
     
     <a href="../tls/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">TLS (LDAP)</span>
+      <span class="kb-topnav__title">LDAP over TLS</span>
     </a>
     
 
@@ -8221,7 +8230,7 @@ LDAP Troubleshooting reference covering Overview, Bind Failure Diagnostics, Cert
 
     
     <a href="known-issues/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">LDAP / LDAPS — Known Issues and Error Codes</span>
+      <span class="kb-topnav__title">LDAP — Known Issues</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8230,7 +8239,7 @@ LDAP Troubleshooting reference covering Overview, Bind Failure Diagnostics, Cert
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../tls/" class="kb-mobile-nav__btn" title="Previous: TLS (LDAP)">
+    <a href="../tls/" class="kb-mobile-nav__btn" title="Previous: LDAP over TLS">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8240,7 +8249,7 @@ LDAP Troubleshooting reference covering Overview, Bind Failure Diagnostics, Cert
     </a>
 
     
-    <a href="known-issues/" class="kb-mobile-nav__btn" title="Next: LDAP / LDAPS — Known Issues and Error Codes">
+    <a href="known-issues/" class="kb-mobile-nav__btn" title="Next: LDAP — Known Issues">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8268,7 +8277,7 @@ LDAP Troubleshooting reference covering Overview, Bind Failure Diagnostics, Cert
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../tls/" class="md-footer__link md-footer__link--prev" aria-label="Previous: TLS (LDAP)">
+          <a href="../tls/" class="md-footer__link md-footer__link--prev" aria-label="Previous: LDAP over TLS">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8278,20 +8287,20 @@ LDAP Troubleshooting reference covering Overview, Bind Failure Diagnostics, Cert
                 Previous
               </span>
               <div class="md-ellipsis">
-                TLS (LDAP)
+                LDAP over TLS
               </div>
             </div>
           </a>
         
         
           
-          <a href="known-issues/" class="md-footer__link md-footer__link--next" aria-label="Next: LDAP / LDAPS — Known Issues and Error Codes">
+          <a href="known-issues/" class="md-footer__link md-footer__link--next" aria-label="Next: LDAP — Known Issues">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                LDAP / LDAPS — Known Issues and Error Codes
+                LDAP — Known Issues
               </div>
             </div>
             <div class="md-footer__button md-icon">

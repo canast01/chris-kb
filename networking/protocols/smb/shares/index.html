@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="SMB Shares reference covering Overview, Creating Shares with PowerShell, Creating Shares with net share, DFS Namespace Configuration, Share Enumeration...">
+        <meta name="description" content="Create and manage SMB shares on Windows Server: a safe new share, hidden shares, access-based view, encryption, offline files and DFS paths.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SMB Shares", "url": "https://chrisanastasiadis.com/networking/protocols/smb/shares/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SMB Shares reference covering Overview, Creating Shares with PowerShell, Creating Shares with net share, DFS Namespace Configuration, Share Enumeration...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SMB Shares", "url": "https://chrisanastasiadis.com/networking/protocols/smb/shares/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Create and manage SMB shares on Windows Server: a safe new share, hidden shares, access-based view, encryption, offline files and DFS paths.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SMB Shares - Chris KB" />
-<meta property="og:description" content="SMB Shares reference covering Overview, Creating Shares with PowerShell, Creating Shares with net share, DFS Namespace Configuration, Share Enumeration..." />
+<meta property="og:description" content="Create and manage SMB shares on Windows Server: a safe new share, hidden shares, access-based view, encryption, offline files and DFS paths." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/smb/shares/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/protocols/smb/shares/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SMB Shares - Chris KB" />
-<meta property="twitter:description" content="SMB Shares reference covering Overview, Creating Shares with PowerShell, Creating Shares with net share, DFS Namespace Configuration, Share Enumeration..." />
+<meta property="twitter:description" content="Create and manage SMB shares on Windows Server: a safe new share, hidden shares, access-based view, encryption, offline files and DFS paths." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/smb/shares/index.png" />
 </head>
   
@@ -7929,7 +7929,7 @@
     
     <a href="../sessions/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">SMB — Sessions</span>
+      <span class="kb-topnav__title">SMB Sessions</span>
     </a>
     
 
@@ -7967,125 +7967,93 @@
 
 <h1 id="smb-shares">SMB Shares<a class="headerlink" href="#smb-shares" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-SMB Shares reference covering Overview, Creating Shares with PowerShell, Creating Shares with net share, DFS Namespace Configuration, Share Enumeration and Auditing and 1 more sections.
+Set the NTFS rights on the folder first, and create the share after that. Then nobody sees data for a moment that they shouldn't.
+
+*Applies to: Windows Server 2019 to 2025*
 </div>
 
-<p><img alt="SMB Shares diagram: Creating Shares with PowerShell, Creating Shares with net share, DFS Namespace Configuration, Share Enumeration and Auditing" src="kroki-generated-13b2b599-1f3a-3c78-877c-7f2d14033e78.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>SMB shares expose local filesystem paths to network clients. Shares can be created via Server Manager, PowerShell, or <code>net share</code>. DFS namespaces abstract share locations so clients do not need to know which server hosts a share. Hidden shares (trailing <code>$</code>) are not visible in browse lists but are fully accessible.</p>
+<p><img alt="SMB Shares diagram: 1. Groups, 2. Folder with NTFS rights, 3. Share, 4. Test as a normal user, 5. DFS path for users" src="kroki-generated-c4dec6ae-59f5-3337-a052-c42a57d78c9b.svg" /></p>
+<h2 id="new-share">New share<a class="headerlink" href="#new-share" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Folder and rights. Users get rights only through groups</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">New-Item</span> <span class="n">-ItemType</span> <span class="n">Directory</span> <span class="n">D</span><span class="p">:\</span><span class="n">Shares</span><span class="p">\</span><span class="n">Finance</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">icacls</span> <span class="n">D</span><span class="p">:\</span><span class="n">Shares</span><span class="p">\</span><span class="n">Finance</span> <span class="p">/</span><span class="n">inheritance</span><span class="p">:</span><span class="nb">r</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">icacls</span> <span class="n">D</span><span class="p">:\</span><span class="n">Shares</span><span class="p">\</span><span class="n">Finance</span> <span class="p">/</span><span class="n">grant</span> <span class="s2">"SYSTEM:(OI)(CI)F"</span> <span class="s2">"BUILTIN\Administrators:(OI)(CI)F"</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">icacls</span> <span class="n">D</span><span class="p">:\</span><span class="n">Shares</span><span class="p">\</span><span class="n">Finance</span> <span class="p">/</span><span class="n">grant</span> <span class="s2">"CORP\FS_Finance_RW:(OI)(CI)M"</span> <span class="s2">"CORP\FS_Finance_RO:(OI)(CI)RX"</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c"># Share</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nb">New-SmbShare</span> <span class="n">-Name</span> <span class="n">Finance</span> <span class="n">-Path</span> <span class="n">D</span><span class="p">:\</span><span class="n">Shares</span><span class="p">\</span><span class="n">Finance</span> <span class="p">`</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>  <span class="n">-FullAccess</span> <span class="s2">"CORP\FS_Admins"</span> <span class="p">`</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>  <span class="n">-ChangeAccess</span> <span class="s2">"CORP\FS_Finance_RW"</span> <span class="p">`</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>  <span class="n">-ReadAccess</span> <span class="s2">"CORP\FS_Finance_RO"</span> <span class="p">`</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>  <span class="n">-FolderEnumerationMode</span> <span class="n">AccessBased</span> <span class="n">-CachingMode</span> <span class="n">None</span> <span class="n">-EncryptData</span> <span class="nv">$true</span>
+</code></pre></div>
+<p><code>/inheritance:r</code> removes all inherited rights, so give the new ones in the same session. Do this on a <strong>new, empty</strong> folder. For an existing one, see <a href="../ntfs/#inheritance">NTFS</a>.</p>
+<h2 id="useful-settings">Useful settings<a class="headerlink" href="#useful-settings" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Share Type</th>
-<th>Example</th>
-<th>Description</th>
+<th>Setting</th>
+<th>Effect</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Standard</td>
-<td><code>\\server\Finance</code></td>
-<td>Visible in network browse</td>
+<td><code>FolderEnumerationMode AccessBased</code></td>
+<td>Users only see folders that they may open</td>
 </tr>
 <tr>
-<td>Hidden</td>
-<td><code>\\server\Finance$</code></td>
-<td>Not listed; accessed by direct path</td>
+<td><code>EncryptData $true</code></td>
+<td>Encrypted on the network. Clients without version 3 can't connect</td>
 </tr>
 <tr>
-<td>Administrative</td>
-<td><code>C$</code>, <code>ADMIN$</code>, <code>IPC$</code></td>
-<td>Built-in, created automatically</td>
+<td><code>CachingMode None</code></td>
+<td>No offline copies on laptops</td>
 </tr>
 <tr>
-<td>DFS</td>
-<td><code>\\domain\Finance</code></td>
-<td>Namespace target; redirects to physical share</td>
+<td><code>ConcurrentUserLimit</code></td>
+<td>Upper limit of users at the same time. 0 is no limit</td>
 </tr>
 </tbody>
 </table>
-<h2 id="creating-shares-with-powershell">Creating Shares with PowerShell<a class="headerlink" href="#creating-shares-with-powershell" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Create a new share with tiered access</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">New-SmbShare</span> <span class="n">-Name</span> <span class="s2">"Finance"</span> <span class="p">`</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>             <span class="n">-Path</span> <span class="s2">"C:\Shares\Finance"</span> <span class="p">`</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>             <span class="n">-Description</span> <span class="s2">"Finance department files"</span> <span class="p">`</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>             <span class="n">-FullAccess</span> <span class="s2">"DOMAIN\Domain Admins"</span> <span class="p">`</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>             <span class="n">-ChangeAccess</span> <span class="s2">"DOMAIN\Finance_Users"</span> <span class="p">`</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>             <span class="n">-ReadAccess</span> <span class="s2">"DOMAIN\Auditors"</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c"># List all shares</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="nb">Get-SmbShare</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c"># View a specific share</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="nb">Get-SmbShare</span> <span class="n">-Name</span> <span class="s2">"Finance"</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c"># Remove a share (does not delete the folder)</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="nb">Remove-SmbShare</span> <span class="n">-Name</span> <span class="s2">"Finance"</span> <span class="n">-Force</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Set-SmbShare</span> <span class="n">-Name</span> <span class="n">Finance</span> <span class="n">-FolderEnumerationMode</span> <span class="n">AccessBased</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-SmbShare</span> <span class="n">-Name</span> <span class="n">Finance</span> <span class="p">|</span> <span class="nb">Format-List</span> <span class="p">*</span>
 </code></pre></div>
-<h2 id="creating-shares-with-net-share">Creating Shares with net share<a class="headerlink" href="#creating-shares-with-net-share" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Create share</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>net<span class="w"> </span>share<span class="w"> </span><span class="nv">Finance</span><span class="o">=</span>C:<span class="se">\S</span>hares<span class="se">\F</span>inance<span class="w"> </span>/REMARK:<span class="s2">"Finance dept"</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Create hidden share</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>net<span class="w"> </span>share<span class="w"> </span>Finance$<span class="o">=</span>C:<span class="se">\S</span>hares<span class="se">\F</span>inance
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Set access grants at creation time</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>net<span class="w"> </span>share<span class="w"> </span><span class="nv">Finance</span><span class="o">=</span>C:<span class="se">\S</span>hares<span class="se">\F</span>inance<span class="w"> </span>/GRANT:<span class="s2">"DOMAIN\Finance_Users,CHANGE"</span><span class="w"> </span>/GRANT:<span class="s2">"DOMAIN\Domain Admins,FULL"</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># Delete share</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>net<span class="w"> </span>share<span class="w"> </span>Finance<span class="w"> </span>/DELETE
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="c1"># List all shares</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>net<span class="w"> </span>share
+<h2 id="hidden-and-administrative-shares">Hidden and administrative shares<a class="headerlink" href="#hidden-and-administrative-shares" title="Permanent link">&para;</a></h2>
+<ul>
+<li>A name with <code>$</code> at the end isn't <strong>shown</strong>, but everyone who knows it can try to open it. It isn't protection.</li>
+<li><code>C$</code>, <code>ADMIN$</code> and <code>IPC$</code> belong to Windows. Backup, deployment and clusters need them, so leave them alone.</li>
+</ul>
+<h2 id="a-path-that-doesnt-change-dfs">A path that doesn't change: DFS<a class="headerlink" href="#a-path-that-doesnt-change-dfs" title="Permanent link">&para;</a></h2>
+<p>With a DFS namespace, users open <code>\\corp.example.com\Files\Finance</code>. When the data moves to another server, you change the target, and the path stays the same.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">Install-WindowsFeature</span> <span class="n">FS-DFS-Namespace</span><span class="p">,</span> <span class="n">RSAT-DFS-Mgmt-Con</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">New-DfsnRoot</span> <span class="n">-Path</span> <span class="s2">"\\corp.example.com\Files"</span> <span class="n">-TargetPath</span> <span class="s2">"\\fs01\Files"</span> <span class="n">-Type</span> <span class="n">DomainV2</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nb">New-DfsnFolder</span> <span class="n">-Path</span> <span class="s2">"\\corp.example.com\Files\Finance"</span> <span class="n">-TargetPath</span> <span class="s2">"\\fs01.corp.example.com\Finance"</span>
 </code></pre></div>
-<h2 id="dfs-namespace-configuration">DFS Namespace Configuration<a class="headerlink" href="#dfs-namespace-configuration" title="Permanent link">&para;</a></h2>
-<p>DFS namespaces allow clients to access shares via a unified path regardless of which server hosts the data.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Install DFS Namespaces role</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Install-WindowsFeature</span> <span class="n">FS-DFS-Namespace</span><span class="p">,</span> <span class="n">RSAT-DFS-Mgmt-Con</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c"># Create a domain-based DFS namespace</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nb">New-DfsnRoot</span> <span class="n">-Path</span> <span class="s2">"\\corp.example.com\Files"</span> <span class="n">-TargetPath</span> <span class="s2">"\\fileserver01\Files"</span> <span class="n">-Type</span> <span class="n">DomainV2</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c"># Add a folder (link) in the namespace</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="nb">New-DfsnFolder</span> <span class="n">-Path</span> <span class="s2">"\\corp.example.com\Files\Finance"</span> <span class="n">-TargetPath</span> <span class="s2">"\\fileserver01\Finance"</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c"># Add a second target for redundancy</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="nb">New-DfsnFolderTarget</span> <span class="n">-Path</span> <span class="s2">"\\corp.example.com\Files\Finance"</span> <span class="n">-TargetPath</span> <span class="s2">"\\fileserver02\Finance"</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c"># View all namespace folders</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="nb">Get-DfsnFolder</span> <span class="n">-Path</span> <span class="s2">"\\corp.example.com\Files\*"</span>
+<div class="admonition warning">
+<p class="admonition-title">A second target doesn't copy anything</p>
+<p>DFS namespaces only point to shares. If you add a second server, you have to copy the data yourself, for example with DFS Replication. Without that, users see different files, depending on the server. And with replication, two people who change the same file at the same time lose one of the changes.</p>
+</div>
+<h2 id="remove-a-share">Remove a share<a class="headerlink" href="#remove-a-share" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Is somebody still using it?</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Get-SmbOpenFile</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">Path</span> <span class="o">-like</span> <span class="s2">"D:\Shares\Finance*"</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">ClientUserName</span><span class="p">,</span> <span class="n">Path</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nb">Remove-SmbShare</span> <span class="n">-Name</span> <span class="n">Finance</span>
 </code></pre></div>
-<h2 id="share-enumeration-and-auditing">Share Enumeration and Auditing<a class="headerlink" href="#share-enumeration-and-auditing" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># List shares on a remote server</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Get-SmbShare</span> <span class="n">-CimSession</span> <span class="s2">"fileserver01"</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c"># Export share list to CSV</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="nb">Get-SmbShare</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Path</span><span class="p">,</span> <span class="n">Description</span><span class="p">,</span> <span class="n">ConcurrentUserLimit</span> <span class="p">|</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    <span class="nb">Export-Csv</span> <span class="n">-Path</span> <span class="s2">"C:\Audit\Shares_</span><span class="p">$(</span><span class="nb">Get-Date</span> <span class="o">-f</span> <span class="n">yyyyMMdd</span><span class="p">)</span><span class="s2">.csv"</span> <span class="n">-NoTypeInformation</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c"># Find shares with Everyone having access</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="nb">Get-SmbShare</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>    <span class="nv">$name</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Name</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>    <span class="nb">Get-SmbShareAccess</span> <span class="n">-Name</span> <span class="nv">$name</span> <span class="p">|</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>        <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">AccountName</span> <span class="o">-eq</span> <span class="s2">"Everyone"</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>        <span class="nb">Select-Object</span> <span class="p">@{</span><span class="n">n</span><span class="p">=</span><span class="s1">'Share'</span><span class="p">;</span><span class="n">e</span><span class="p">={</span><span class="nv">$name</span><span class="p">}},</span> <span class="n">AccessRight</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="p">}</span>
+<p>This only removes the share. The files stay.</p>
+<h2 id="list-all-shares">List all shares<a class="headerlink" href="#list-all-shares" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">Get-SmbShare</span> <span class="n">-Special</span> <span class="nv">$false</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>  <span class="nb">Get-SmbShareAccess</span> <span class="n">-Name</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Name</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="p">}</span> <span class="p">|</span> <span class="nb">Export-Csv</span> <span class="p">.\</span><span class="n">share-rights</span><span class="p">.</span><span class="n">csv</span> <span class="n">-NoTypeInformation</span>
 </code></pre></div>
-<h2 id="share-properties-and-limits">Share Properties and Limits<a class="headerlink" href="#share-properties-and-limits" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Modify share description and connection limit</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Set-SmbShare</span> <span class="n">-Name</span> <span class="s2">"Finance"</span> <span class="n">-Description</span> <span class="s2">"Finance Q2 archive"</span> <span class="n">-ConcurrentUserLimit</span> <span class="n">200</span> <span class="n">-Force</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c"># Enable access-based enumeration (users only see files they can access)</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="nb">Set-SmbShare</span> <span class="n">-Name</span> <span class="s2">"Finance"</span> <span class="n">-FolderEnumerationMode</span> <span class="n">AccessBased</span> <span class="n">-Force</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c"># Disable access-based enumeration</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="nb">Set-SmbShare</span> <span class="n">-Name</span> <span class="s2">"Finance"</span> <span class="n">-FolderEnumerationMode</span> <span class="n">Unrestricted</span> <span class="n">-Force</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c"># Check share caching setting (offline files)</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="nb">Get-SmbShare</span> <span class="n">-Name</span> <span class="s2">"Finance"</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">CachingMode</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="c"># Options: None, Manual, Documents, Programs, BranchCache</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="nb">Set-SmbShare</span> <span class="n">-Name</span> <span class="s2">"Finance"</span> <span class="n">-CachingMode</span> <span class="n">None</span> <span class="n">-Force</span>
-</code></pre></div>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/en-us/powershell/module/smbshare/new-smbshare">Microsoft: New-SmbShare</a></li>
+<li><a href="https://learn.microsoft.com/en-us/windows-server/storage/dfs-namespaces/dfs-overview">Microsoft: DFS Namespaces</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../permissions/">Share permissions</a></li>
+<li><a href="../ntfs/">NTFS permissions</a></li>
+</ul>
 
 
 
@@ -8108,7 +8076,7 @@ SMB Shares reference covering Overview, Creating Shares with PowerShell, Creatin
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 16:17:07 UTC"><span class="timeago" datetime="2026-12-22T16:17:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 16:17:07 UTC">2026-12-22</span>
   </span>
 
     
@@ -8145,7 +8113,7 @@ SMB Shares reference covering Overview, Creating Shares with PowerShell, Creatin
     
     <a href="../sessions/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">SMB — Sessions</span>
+      <span class="kb-topnav__title">SMB Sessions</span>
     </a>
     
 
@@ -8165,7 +8133,7 @@ SMB Shares reference covering Overview, Creating Shares with PowerShell, Creatin
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../sessions/" class="kb-mobile-nav__btn" title="Previous: SMB — Sessions">
+    <a href="../sessions/" class="kb-mobile-nav__btn" title="Previous: SMB Sessions">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8203,7 +8171,7 @@ SMB Shares reference covering Overview, Creating Shares with PowerShell, Creatin
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../sessions/" class="md-footer__link md-footer__link--prev" aria-label="Previous: SMB — Sessions">
+          <a href="../sessions/" class="md-footer__link md-footer__link--prev" aria-label="Previous: SMB Sessions">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8213,7 +8181,7 @@ SMB Shares reference covering Overview, Creating Shares with PowerShell, Creatin
                 Previous
               </span>
               <div class="md-ellipsis">
-                SMB — Sessions
+                SMB Sessions
               </div>
             </div>
           </a>

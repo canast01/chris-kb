@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="DNS Troubleshooting reference covering Overview, Resolution Failure Triage, dcdiag /test:dns, Cache Poisoning Checks, Replication Issues and 2 more...">
+        <meta name="description" content="Find DNS problems step by step: which server answers, where the wrong answer comes from, Active Directory checks with dcdiag, and what each error means.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "DNS Troubleshooting", "url": "https://chrisanastasiadis.com/networking/protocols/dns/troubleshooting/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "DNS Troubleshooting reference covering Overview, Resolution Failure Triage, dcdiag /test:dns, Cache Poisoning Checks, Replication Issues and 2 more...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "DNS Troubleshooting", "url": "https://chrisanastasiadis.com/networking/protocols/dns/troubleshooting/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Find DNS problems step by step: which server answers, where the wrong answer comes from, Active Directory checks with dcdiag, and what each error means.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="DNS Troubleshooting - Chris KB" />
-<meta property="og:description" content="DNS Troubleshooting reference covering Overview, Resolution Failure Triage, dcdiag /test:dns, Cache Poisoning Checks, Replication Issues and 2 more..." />
+<meta property="og:description" content="Find DNS problems step by step: which server answers, where the wrong answer comes from, Active Directory checks with dcdiag, and what each error means." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/dns/troubleshooting/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/protocols/dns/troubleshooting/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="DNS Troubleshooting - Chris KB" />
-<meta property="twitter:description" content="DNS Troubleshooting reference covering Overview, Resolution Failure Triage, dcdiag /test:dns, Cache Poisoning Checks, Replication Issues and 2 more..." />
+<meta property="twitter:description" content="Find DNS problems step by step: which server answers, where the wrong answer comes from, Active Directory checks with dcdiag, and what each error means." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/dns/troubleshooting/index.png" />
 </head>
   
@@ -2829,7 +2829,7 @@
   <span class="md-ellipsis">
     
   
-    DNS — Known Issues and Error Codes
+    DNS — Known Issues
   
 
     
@@ -7973,7 +7973,7 @@
 
     
     <a href="known-issues/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">DNS — Known Issues and Error Codes</span>
+      <span class="kb-topnav__title">DNS — Known Issues</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8007,141 +8007,159 @@
 
 <h1 id="dns-troubleshooting">DNS Troubleshooting<a class="headerlink" href="#dns-troubleshooting" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-DNS Troubleshooting reference covering Overview, Resolution Failure Triage, dcdiag /test:dns, Cache Poisoning Checks, Replication Issues and 2 more sections.
+Follow the query from the client to the server that owns the zone. The first place with a wrong answer is where the problem is.
+
+*Applies to: Windows DNS Server, BIND 9 and any client*
 </div>
 
-<p><img alt="DNS Troubleshooting diagram: Resolution Failure Triage, dcdiag /test:dns, Cache Poisoning Checks, Replication Issues, Common Error Reference, Known Issues" src="kroki-generated-6b66c8f2-2dd3-30eb-9e62-402e4ebc6578.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Network admin credentials; console or SSH to devices</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
+<li><strong>Access:</strong> the client with the problem, and read access to the DNS servers</li>
+<li><strong>Collect:</strong> the exact name, the error, the client's address, and when it started</li>
+<li><strong>Ask:</strong> one name or all? One client or all? Inside, outside or both?</li>
 </ul>
 <hr />
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>DNS failures manifest as name resolution errors, application connectivity issues, or authentication failures. Systematic diagnosis starts with isolating whether the problem is client-side cache, server-side zone data, replication, or network connectivity to the resolver.</p>
-<h2 id="resolution-failure-triage">Resolution Failure Triage<a class="headerlink" href="#resolution-failure-triage" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Step 1: test from the client</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>nslookup<span class="w"> </span>host.example.local
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Note which server answered and what was returned</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Step 2: query the authoritative server directly</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>nslookup<span class="w"> </span>host.example.local<span class="w"> </span><span class="m">10</span>.0.0.53
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># Step 3: check if the record exists on the server</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>dig<span class="w"> </span>@10.0.0.53<span class="w"> </span>host.example.local<span class="w"> </span>+nocmd<span class="w"> </span>+noall<span class="w"> </span>+answer
+<h2 id="find-the-place">Find the place<a class="headerlink" href="#find-the-place" title="Permanent link">&para;</a></h2>
+<p><img alt="Find the place diagram: Does it work with the IP address?, Not DNS. Check network, firewall and the service" src="kroki-generated-d02fe94b-d734-3c0c-b340-fd1c017c2c4a.svg" /></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># 1. Which DNS servers does the client use?</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>resolvectl<span class="w"> </span>status<span class="w">          </span><span class="c1"># Linux. Windows: Get-DnsClientServerAddress</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># 2. Ask the client's server</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>dig<span class="w"> </span>@&lt;client-dns-server&gt;<span class="w"> </span>&lt;name&gt;
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># 3. Who owns the zone? Ask that server, without recursion</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>dig<span class="w"> </span>&lt;zone&gt;<span class="w"> </span>NS<span class="w"> </span>+short
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>dig<span class="w"> </span>+norecurse<span class="w"> </span>@&lt;name-server&gt;<span class="w"> </span>&lt;name&gt;
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># Step 4: flush client cache and retry</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>ipconfig<span class="w"> </span>/flushdns<span class="w">        </span><span class="c1"># Windows</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>resolvectl<span class="w"> </span>flush-caches<span class="w">   </span><span class="c1"># Linux (systemd-resolved)</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># 4. Is port 53 open, also with TCP?</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>dig<span class="w"> </span>+tcp<span class="w"> </span>@&lt;server&gt;<span class="w"> </span>&lt;name&gt;
 </code></pre></div>
-<h2 id="dcdiag-testdns">dcdiag /test:dns<a class="headerlink" href="#dcdiag-testdns" title="Permanent link">&para;</a></h2>
-<p><code>dcdiag /test:dns</code> is the first tool for DNS issues on Active Directory domains.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Run full DNS test on local DC</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">dcdiag</span> <span class="p">/</span><span class="n">test</span><span class="p">:</span><span class="n">dns</span> <span class="p">/</span><span class="n">v</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c"># Run against a specific DC</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">dcdiag</span> <span class="p">/</span><span class="n">test</span><span class="p">:</span><span class="n">dns</span> <span class="p">/</span><span class="n">s</span><span class="p">:</span><span class="n">dc02</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">local</span> <span class="p">/</span><span class="n">v</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c"># Test all DCs in the forest</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">dcdiag</span> <span class="p">/</span><span class="n">test</span><span class="p">:</span><span class="n">dns</span> <span class="p">/</span><span class="n">e</span> <span class="p">/</span><span class="n">v</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c"># Common failures and what they mean</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="c"># DNS_ERROR_RCODE_NAME_ERROR  -&gt; record missing or zone not loaded</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="c"># LDAP bind failed            -&gt; connectivity or credential issue</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="c"># Missing delegation          -&gt; child zone not delegated from parent</span>
-</code></pre></div>
-<h2 id="cache-poisoning-checks">Cache Poisoning Checks<a class="headerlink" href="#cache-poisoning-checks" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Verify DNSSEC validation is enabled (Windows DNS)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Get-DnsServerResponseRateLimiting</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c"># Check if the server accepts non-secure updates only on intended zones</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nb">Get-DnsServerZone</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">ZoneName</span><span class="p">,</span> <span class="n">DynamicUpdate</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c"># Inspect cached records (look for unexpected entries)</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="nb">Get-DnsServerCache</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">RecordType</span> <span class="o">-eq</span> <span class="s2">"A"</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>  <span class="nb">Sort-Object</span> <span class="n">TimeToLive</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c"># Clear server cache</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="nb">Clear-DnsServerCache</span> <span class="n">-Force</span>
-</code></pre></div>
-<h2 id="replication-issues">Replication Issues<a class="headerlink" href="#replication-issues" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Force AD replication (DNS zones stored in AD replicate with AD)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">repadmin</span> <span class="p">/</span><span class="n">syncall</span> <span class="p">/</span><span class="n">Ade</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c"># Check replication status</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">repadmin</span> <span class="p">/</span><span class="n">showrepl</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c"># Verify DNS partitions are replicating</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="n">repadmin</span> <span class="p">/</span><span class="n">showrepl</span> <span class="p">*</span> <span class="p">/</span><span class="n">csv</span> <span class="p">|</span> <span class="nb">ConvertFrom-Csv</span> <span class="p">|</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>  <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="s2">"Number of Failures"</span> <span class="o">-gt</span> <span class="n">0</span> <span class="p">}</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="c"># Check zone is present on all DCs</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="nv">$zone</span> <span class="p">=</span> <span class="s2">"corp.local"</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="p">(</span><span class="nb">Get-ADDomainController</span> <span class="n">-Filter</span> <span class="p">*).</span><span class="n">HostName</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>  <span class="nv">$r</span> <span class="p">=</span> <span class="nb">Resolve-DnsName</span> <span class="nv">$zone</span> <span class="n">-Server</span> <span class="nv">$_</span> <span class="n">-ErrorAction</span> <span class="n">SilentlyContinue</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>  <span class="no">[pscustomobject]</span><span class="p">@{</span> <span class="n">DC</span><span class="p">=</span><span class="nv">$_</span><span class="p">;</span> <span class="n">Resolved</span><span class="p">=</span><span class="no">[bool]</span><span class="nv">$r</span> <span class="p">}</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="p">}</span>
-</code></pre></div>
-<h2 id="common-error-reference">Common Error Reference<a class="headerlink" href="#common-error-reference" title="Permanent link">&para;</a></h2>
+<p><strong>Check every DNS server of the client</strong>, one by one. If only one is wrong, the problem comes and goes.</p>
+<hr />
+<h2 id="what-the-error-means">What the error means<a class="headerlink" href="#what-the-error-means" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Error</th>
-<th>Likely Cause</th>
-<th>Action</th>
+<th>Meaning</th>
+<th>Do this</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>SERVFAIL</td>
-<td>Server cannot reach forwarder or root</td>
-<td>Check forwarder connectivity</td>
+<td><code>NXDOMAIN</code></td>
+<td>The name doesn't exist on the server that owns the zone</td>
+<td>Add the record, or use the right internal server</td>
 </tr>
 <tr>
-<td>NXDOMAIN</td>
-<td>Record does not exist</td>
-<td>Add record or check zone</td>
+<td><code>SERVFAIL</code></td>
+<td>The resolver got no valid answer</td>
+<td>Test its forwarders. Try <code>dig +cd</code>: if that works, DNSSEC fails</td>
 </tr>
 <tr>
-<td>REFUSED</td>
-<td>Server not authoritative and no forwarder</td>
-<td>Configure forwarder or check ACL</td>
+<td><code>REFUSED</code></td>
+<td>Access rules of the server</td>
+<td>Allow the client's network, or ask another server</td>
 </tr>
 <tr>
 <td>Timeout</td>
-<td>Network issue or DNS service down</td>
-<td>Check firewall UDP/TCP 53, DNS service</td>
+<td>No reply</td>
+<td>DNS service, firewall for UDP <strong>and</strong> TCP 53</td>
 </tr>
 <tr>
-<td>Wrong IP returned</td>
-<td>Stale cache or stale record</td>
-<td>Flush cache, remove old record</td>
+<td>Old address</td>
+<td>Cache or old record</td>
+<td>Compare the TTL. If it goes down, wait or empty the cache</td>
 </tr>
 </tbody>
 </table>
-<h2 id="known-issues">Known Issues<a class="headerlink" href="#known-issues" title="Permanent link">&para;</a></h2>
+<p>If DNSSEC fails for somebody else's domain, tell its owner. <strong>Don't switch validation off</strong> for everything. An exception for that one domain, with an end date, is enough.</p>
+<hr />
+<h2 id="active-directory">Active Directory<a class="headerlink" href="#active-directory" title="Permanent link">&para;</a></h2>
+<p>Domain members must use <strong>only internal DNS servers</strong>. A public server as the "second" one causes sign-in problems that come and go, because Windows doesn't ask the next server when the first one says "doesn't exist".</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># DNS test of one domain controller, then a short summary for all</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">dcdiag</span> <span class="p">/</span><span class="n">test</span><span class="p">:</span><span class="n">dns</span> <span class="p">/</span><span class="n">s</span><span class="p">:&lt;</span><span class="n">dc</span><span class="p">&gt;</span> <span class="p">/</span><span class="n">v</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">dcdiag</span> <span class="p">/</span><span class="n">test</span><span class="p">:</span><span class="n">dns</span> <span class="p">/</span><span class="n">e</span> <span class="p">/</span><span class="n">f</span><span class="p">:</span><span class="n">C</span><span class="p">:\</span><span class="n">Temp</span><span class="p">\</span><span class="n">dcdiag-dns</span><span class="p">.</span><span class="n">txt</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c"># Can clients find a domain controller?</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="nb">Resolve-DnsName</span> <span class="n">_ldap</span><span class="p">.</span><span class="n">_tcp</span><span class="p">.</span><span class="n">dc</span><span class="p">.</span><span class="n">_msdcs</span><span class="p">.&lt;</span><span class="n">domain</span><span class="p">&gt;</span> <span class="n">-Type</span> <span class="n">SRV</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">nltest</span> <span class="p">/</span><span class="n">dsgetdc</span><span class="p">:&lt;</span><span class="n">domain</span><span class="p">&gt;</span> <span class="p">/</span><span class="n">force</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c"># Does Active Directory replicate?</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="n">repadmin</span> <span class="p">/</span><span class="n">replsummary</span>
+</code></pre></div>
+<p>If service records are missing, let the domain controller register them again:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">nltest</span> <span class="p">/</span><span class="n">dsregdns</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">ipconfig</span> <span class="p">/</span><span class="n">registerdns</span>
+</code></pre></div>
+<p><strong>Does every domain controller know the record?</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="p">(</span><span class="nb">Get-ADDomainController</span> <span class="n">-Filter</span> <span class="p">*).</span><span class="n">HostName</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>  <span class="no">[pscustomobject]</span><span class="p">@{</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>    <span class="n">DC</span>      <span class="p">=</span> <span class="nv">$_</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    <span class="n">Address</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Resolve-DnsName</span> <span class="p">&lt;</span><span class="n">name</span><span class="p">&gt;</span> <span class="n">-Type</span> <span class="n">A</span> <span class="n">-Server</span> <span class="nv">$_</span> <span class="n">-DnsOnly</span> <span class="n">-ErrorAction</span> <span class="n">SilentlyContinue</span><span class="p">).</span><span class="n">IPAddress</span> <span class="n">-join</span> <span class="s1">', '</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>  <span class="p">}</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="p">}</span>
+</code></pre></div>
+<hr />
+<h2 id="windows-dns-server">Windows DNS Server<a class="headerlink" href="#windows-dns-server" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">Get-Service</span> <span class="n">DNS</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Get-DnsServerZone</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">ZoneName</span><span class="p">,</span> <span class="n">ZoneType</span><span class="p">,</span> <span class="n">IsPaused</span><span class="p">,</span> <span class="n">IsShutdown</span><span class="p">,</span> <span class="n">DynamicUpdate</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nb">Show-DnsServerCache</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">50</span>          <span class="c"># the records in the cache</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="nb">Get-WinEvent</span> <span class="n">-LogName</span> <span class="s2">"DNS Server"</span> <span class="n">-MaxEvents</span> <span class="n">50</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">Id</span><span class="p">,</span> <span class="n">Message</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4013</td>
+<td>DNS waits for Active Directory to finish its first replication</td>
+</tr>
+<tr>
+<td>4016</td>
+<td>An Active Directory operation timed out. Look at the health of Active Directory</td>
+</tr>
+<tr>
+<td>4004</td>
+<td>The zone couldn't be read from Active Directory</td>
+</tr>
+<tr>
+<td>2501, 2502</td>
+<td>Scavenging ran, with or without removed records</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="protect-the-server">Protect the server<a class="headerlink" href="#protect-the-server" title="Permanent link">&para;</a></h2>
 <ul>
-<li>If <code>dcdiag /test:dns</code> reports "Missing glue record", the NS record for a delegated child zone has no corresponding A record in the parent. Add the glue A record in the parent zone.</li>
-<li>DNS resolution works for some clients but not others on the same subnet: check client DNS server settings — some machines may point to a server that has a stale conditional forwarder.</li>
-<li>After a DC promotion, DNS replication may lag by up to 15 minutes. Use <code>repadmin /syncall</code> to force convergence before testing.</li>
+<li>Allow <strong>secure updates only</strong> and zone transfers only to your own servers.</li>
+<li>Don't answer recursive queries from the internet.</li>
+<li>Leave the cache protection on. <code>Get-DnsServerCache</code> should show <code>EnablePollutionProtection : True</code>.</li>
+<li>A wrong record that nobody on your team made is a security incident. Save the logs first.</li>
 </ul>
 <hr />
 <h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the original symptom no longer occurs</li>
-<li>Check logs for any residual errors related to the issue</li>
-<li>Monitor for 10–15 minutes to confirm the fix is stable</li>
+<li>[ ] The right answer comes from <strong>every</strong> DNS server that clients use</li>
+<li>[ ] The application works, not only <code>nslookup</code></li>
+<li>[ ] Reverse lookup works, if it's needed</li>
+<li>[ ] Monitoring checks this name from now on</li>
+</ul>
+<hr />
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Microsoft: <a href="https://learn.microsoft.com/troubleshoot/windows-server/networking/troubleshoot-dns-event-id-4013">DNS event 4013</a> and <a href="https://learn.microsoft.com/troubleshoot/windows-server/networking/event-4016-4004-dns-updates-time-out">events 4016 and 4004</a></li>
+<li>Microsoft: <a href="https://learn.microsoft.com/windows-server/administration/windows-commands/dcdiag">dcdiag</a></li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../forwarders/">Forwarders</a></li>
+<li><a href="known-issues/">Known Issues</a></li>
 <li><a href="../lookups/">Lookups</a></li>
-<li><a href="../records/">Records</a></li>
-<li><a href="../zones/">Zones</a></li>
-<li><a href="../">DNS — Overview</a></li>
+<li><a href="../forwarders/">Forwarders</a></li>
 </ul>
 
 
@@ -8165,7 +8183,7 @@ DNS Troubleshooting reference covering Overview, Resolution Failure Triage, dcdi
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 16:17:07 UTC"><span class="timeago" datetime="2026-12-22T16:17:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 16:17:07 UTC">2026-12-22</span>
   </span>
 
     
@@ -8213,7 +8231,7 @@ DNS Troubleshooting reference covering Overview, Resolution Failure Triage, dcdi
 
     
     <a href="known-issues/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">DNS — Known Issues and Error Codes</span>
+      <span class="kb-topnav__title">DNS — Known Issues</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8232,7 +8250,7 @@ DNS Troubleshooting reference covering Overview, Resolution Failure Triage, dcdi
     </a>
 
     
-    <a href="known-issues/" class="kb-mobile-nav__btn" title="Next: DNS — Known Issues and Error Codes">
+    <a href="known-issues/" class="kb-mobile-nav__btn" title="Next: DNS — Known Issues">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8277,13 +8295,13 @@ DNS Troubleshooting reference covering Overview, Resolution Failure Triage, dcdi
         
         
           
-          <a href="known-issues/" class="md-footer__link md-footer__link--next" aria-label="Next: DNS — Known Issues and Error Codes">
+          <a href="known-issues/" class="md-footer__link md-footer__link--next" aria-label="Next: DNS — Known Issues">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                DNS — Known Issues and Error Codes
+                DNS — Known Issues
               </div>
             </div>
             <div class="md-footer__button md-icon">

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="DNS Lookups reference covering Overview, nslookup, dig, Resolve-DnsName (PowerShell), TTL Debugging and 1 more sections.">
+        <meta name="description" content="Test DNS with dig, nslookup and Resolve-DnsName: read the answer, understand the TTL and caches, and find out why two tools show different results.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "DNS Lookups", "url": "https://chrisanastasiadis.com/networking/protocols/dns/lookups/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "DNS Lookups reference covering Overview, nslookup, dig, Resolve-DnsName (PowerShell), TTL Debugging and 1 more sections.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "DNS Lookups", "url": "https://chrisanastasiadis.com/networking/protocols/dns/lookups/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Test DNS with dig, nslookup and Resolve-DnsName: read the answer, understand the TTL and caches, and find out why two tools show different results.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="DNS Lookups - Chris KB" />
-<meta property="og:description" content="DNS Lookups reference covering Overview, nslookup, dig, Resolve-DnsName (PowerShell), TTL Debugging and 1 more sections." />
+<meta property="og:description" content="Test DNS with dig, nslookup and Resolve-DnsName: read the answer, understand the TTL and caches, and find out why two tools show different results." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/dns/lookups/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/protocols/dns/lookups/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="DNS Lookups - Chris KB" />
-<meta property="twitter:description" content="DNS Lookups reference covering Overview, nslookup, dig, Resolve-DnsName (PowerShell), TTL Debugging and 1 more sections." />
+<meta property="twitter:description" content="Test DNS with dig, nslookup and Resolve-DnsName: read the answer, understand the TTL and caches, and find out why two tools show different results." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/dns/lookups/index.png" />
 </head>
   
@@ -7967,113 +7967,116 @@
 
 <h1 id="dns-lookups">DNS Lookups<a class="headerlink" href="#dns-lookups" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-DNS Lookups reference covering Overview, nslookup, dig, Resolve-DnsName (PowerShell), TTL Debugging and 1 more sections.
+Test a name the right way: ask the server that the client uses, then the server that owns the zone, and compare.
+
+*Applies to: Linux, macOS and Windows*
 </div>
 
-<p><img alt="DNS Lookups diagram: Your computer, DNS resolver, Answer in the cache?, Return the cached answer until its TTL runs out, Ask the DNS servers for that zone" src="kroki-generated-00d53275-e9d0-35c4-918e-b798a3cf5481.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>DNS lookups translate hostnames to IPs (forward) and IPs to hostnames (reverse). Tools vary by OS: <code>nslookup</code> is universal, <code>dig</code> is preferred on Linux/macOS for detailed output, and <code>Resolve-DnsName</code> is the PowerShell equivalent on Windows. TTL inspection is essential when debugging stale cache issues.</p>
-<h2 id="nslookup">nslookup<a class="headerlink" href="#nslookup" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Forward lookup using default resolver</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>nslookup<span class="w"> </span>www.example.com
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Forward lookup against a specific server</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>nslookup<span class="w"> </span>www.example.com<span class="w"> </span><span class="m">10</span>.0.0.53
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Reverse lookup (PTR)</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>nslookup<span class="w"> </span><span class="m">192</span>.168.10.55
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Query a specific record type</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>nslookup<span class="w"> </span>-type<span class="o">=</span>MX<span class="w"> </span>example.com<span class="w"> </span><span class="m">10</span>.0.0.53
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>nslookup<span class="w"> </span>-type<span class="o">=</span>SRV<span class="w"> </span>_ldap._tcp.example.local<span class="w"> </span><span class="m">10</span>.0.0.53
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># Interactive mode — query multiple records</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>nslookup
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>&gt;<span class="w"> </span>server<span class="w"> </span><span class="m">10</span>.0.0.53
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>&gt;<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="nv">type</span><span class="o">=</span>A
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>&gt;<span class="w"> </span>host.example.local
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>&gt;<span class="w"> </span><span class="nb">exit</span>
-</code></pre></div>
+<p><img alt="DNS Lookups diagram: Application, Hosts file and cache on the computer, Resolver with its own cache, Authoritative server of the zone, answer with TTL" src="kroki-generated-68876eed-191d-376a-a9b2-53817055aa33.svg" /></p>
+<hr />
 <h2 id="dig">dig<a class="headerlink" href="#dig" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Basic forward lookup</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>dig<span class="w"> </span>www.example.com
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Lookup against specific server</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>dig<span class="w"> </span>@10.0.0.53<span class="w"> </span>www.example.local
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Reverse lookup</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>dig<span class="w"> </span>-x<span class="w"> </span><span class="m">192</span>.168.10.55
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># Query specific type with short output</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>dig<span class="w"> </span>@10.0.0.53<span class="w"> </span>MX<span class="w"> </span>example.com<span class="w"> </span>+short
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="c1"># Check TTL remaining in a response</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>dig<span class="w"> </span>@10.0.0.53<span class="w"> </span>www.example.local<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A1<span class="w"> </span><span class="s2">"ANSWER SECTION"</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="c1"># Trace full resolution path</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>dig<span class="w"> </span>+trace<span class="w"> </span>www.example.com
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>dig<span class="w"> </span>www.example.com<span class="w">                      </span><span class="c1"># normal lookup</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>dig<span class="w"> </span>+short<span class="w"> </span>www.example.com<span class="w">               </span><span class="c1"># only the answer</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>dig<span class="w"> </span>@192.0.2.53<span class="w"> </span>www.example.com<span class="w">          </span><span class="c1"># ask one server</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>dig<span class="w"> </span>www.example.com<span class="w"> </span>AAAA<span class="w">                 </span><span class="c1"># another type</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>dig<span class="w"> </span>-x<span class="w"> </span><span class="m">192</span>.0.2.10<span class="w">                        </span><span class="c1"># name for an address</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>dig<span class="w"> </span>example.com<span class="w"> </span>NS<span class="w"> </span>+short<span class="w">                </span><span class="c1"># who owns the zone?</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>dig<span class="w"> </span>+norecurse<span class="w"> </span>@192.0.2.53<span class="w"> </span>www.example.com<span class="w">   </span><span class="c1"># only what this server already knows</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>dig<span class="w"> </span>+trace<span class="w"> </span>www.example.com<span class="w">               </span><span class="c1"># start at the root servers</span>
 </code></pre></div>
-<h2 id="resolve-dnsname-powershell">Resolve-DnsName (PowerShell)<a class="headerlink" href="#resolve-dnsname-powershell" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Basic forward lookup</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Resolve-DnsName</span> <span class="n">www</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">local</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c"># Query a specific DNS server</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nb">Resolve-DnsName</span> <span class="n">www</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">local</span> <span class="n">-Server</span> <span class="n">10</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">53</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c"># Reverse lookup</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="nb">Resolve-DnsName</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">55</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c"># Query specific record type</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="nb">Resolve-DnsName</span> <span class="n">corp</span><span class="p">.</span><span class="n">local</span> <span class="n">-Type</span> <span class="n">MX</span> <span class="n">-Server</span> <span class="n">10</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">53</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="nb">Resolve-DnsName</span> <span class="n">_ldap</span><span class="p">.</span><span class="n">_tcp</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">local</span> <span class="n">-Type</span> <span class="n">SRV</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="c"># Bypass cache (go direct to server)</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="nb">Resolve-DnsName</span> <span class="n">www</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">local</span> <span class="n">-Server</span> <span class="n">10</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">53</span> <span class="n">-DnsOnly</span>
-</code></pre></div>
-<h2 id="ttl-debugging">TTL Debugging<a class="headerlink" href="#ttl-debugging" title="Permanent link">&para;</a></h2>
+<p><strong>Read the answer:</strong></p>
 <table>
 <thead>
 <tr>
-<th>Symptom</th>
-<th>Check</th>
+<th>Part</th>
+<th>Tells you</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Old IP returned after DNS update</td>
-<td>TTL not yet expired — wait or flush cache</td>
+<td><code>status: NOERROR</code> or <code>NXDOMAIN</code></td>
+<td>The name exists, or it doesn't</td>
 </tr>
 <tr>
-<td>TTL shows 0 or very low</td>
-<td>Record set for rapid expiry (e.g. during migration)</td>
+<td><code>flags: aa</code></td>
+<td>The answer comes from the server that owns the zone</td>
 </tr>
 <tr>
-<td>Different TTL from different servers</td>
-<td>Secondary not yet replicated from primary</td>
+<td><code>flags: ra</code></td>
+<td>This server looks up names for others</td>
 </tr>
 <tr>
-<td>Negative cache (NXDOMAIN)</td>
-<td>Negative TTL (SOA minimum) is caching the miss</td>
+<td><code>flags: ad</code></td>
+<td>DNSSEC was checked and is valid</td>
+</tr>
+<tr>
+<td>Number in the answer line</td>
+<td>The TTL in seconds. If it goes down each time, the answer comes from a cache</td>
+</tr>
+<tr>
+<td><code>SERVER:</code></td>
+<td><strong>Who answered.</strong> Always look at it</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Flush DNS cache on Windows client</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>ipconfig<span class="w"> </span>/flushdns
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Flush DNS cache on Linux (systemd-resolved)</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>resolvectl<span class="w"> </span>flush-caches
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Check cached TTL with dig (TTL column in answer section)</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>dig<span class="w"> </span>@8.8.8.8<span class="w"> </span>www.example.com
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c1"># Clear DNS server cache on Windows DNS</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>Clear-DnsServerCache<span class="w"> </span>-Force
+<p><code>dig +trace</code> skips your own resolver. Use it for public names, not for internal ones.</p>
+<hr />
+<h2 id="windows">Windows<a class="headerlink" href="#windows" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Resolve-DnsName</span> <span class="n">www</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span>                       <span class="c"># like an application, with cache and hosts file</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Resolve-DnsName</span> <span class="n">www</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span> <span class="n">-Server</span> <span class="n">192</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">2</span><span class="p">.</span><span class="n">53</span> <span class="n">-DnsOnly</span>   <span class="c"># ask one server</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nb">Resolve-DnsName</span> <span class="n">_ldap</span><span class="p">.</span><span class="n">_tcp</span><span class="p">.</span><span class="n">dc</span><span class="p">.</span><span class="n">_msdcs</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span> <span class="n">-Type</span> <span class="n">SRV</span>   <span class="c"># domain controllers</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nb">Resolve-DnsName</span> <span class="n">192</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">2</span><span class="p">.</span><span class="n">10</span>                            <span class="c"># name for an address</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nb">Get-DnsClientCache</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">Entry</span> <span class="o">-like</span> <span class="s2">"*example*"</span>
 </code></pre></div>
-<h2 id="known-issues">Known Issues<a class="headerlink" href="#known-issues" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>nslookup www.example.com. 192.0.2.53
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>nslookup -type=MX example.com
+</code></pre></div>
+<p><code>nslookup</code> asks the DNS server directly and ignores the cache and hosts file. It may also add your domain to the name. <strong>A dot at the end prevents that.</strong> So if <code>nslookup</code> works but the application doesn't, look at the cache and the hosts file.</p>
+<p>On Linux, <code>getent hosts www.example.com</code> shows what applications get. <code>dig</code> ignores the hosts file as well.</p>
+<hr />
+<h2 id="ttl">TTL<a class="headerlink" href="#ttl" title="Permanent link">&para;</a></h2>
+<p>The time to live says how many seconds others may keep the answer.</p>
+<table>
+<thead>
+<tr>
+<th>You see</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The old address after a change</td>
+<td>A cache keeps it until the TTL ends</td>
+</tr>
+<tr>
+<td>"Doesn't exist" for a record you just added</td>
+<td>The <strong>missing</strong> answer was cached too. How long depends on the zone's SOA record</td>
+</tr>
+<tr>
+<td>Different answers from two servers</td>
+<td>One has an old copy, or they have different zones</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Empty the cache: Linux, then macOS</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>resolvectl<span class="w"> </span>flush-caches
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>sudo<span class="w"> </span>dscacheutil<span class="w"> </span>-flushcache<span class="p">;</span><span class="w"> </span>sudo<span class="w"> </span>killall<span class="w"> </span>-HUP<span class="w"> </span>mDNSResponder
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">Clear-DnsClientCache</span>          <span class="c"># on the computer</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Clear-DnsServerCache</span>          <span class="c"># on a Windows DNS server</span>
+</code></pre></div>
+<p>Browsers and Java programs often have their own cache. You can't empty the caches of other companies, so <a href="../records/#change-an-address-without-an-outage">lower the TTL before a change</a>.</p>
+<hr />
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
 <ul>
-<li><code>nslookup</code> and <code>Resolve-DnsName</code> may return different results because <code>Resolve-DnsName</code> uses the Windows DNS client cache while <code>nslookup</code> queries the resolver directly. Always specify <code>-Server</code> to rule out cache differences.</li>
-<li>A forward lookup succeeds but reverse lookup fails: the PTR record is missing or the reverse zone does not exist. Check <code>10.168.192.in-addr.arpa</code> exists on the DNS server.</li>
-<li><code>dig +trace</code> follows from root hints; results may differ from what an internal forwarder returns. Use <code>dig @&lt;internal-server&gt;</code> for split-brain validation.</li>
+<li><a href="https://bind9.readthedocs.io/en/stable/manpages.html#dig-dns-lookup-utility">dig manual</a></li>
+<li>Microsoft: <a href="https://learn.microsoft.com/powershell/module/dnsclient/resolve-dnsname">Resolve-DnsName</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc2308">RFC 2308: negative caching</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../troubleshooting/">Troubleshooting</a></li>
+<li><a href="../records/">Records</a></li>
 </ul>
 
 
@@ -8097,7 +8100,7 @@ DNS Lookups reference covering Overview, nslookup, dig, Resolve-DnsName (PowerSh
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 16:17:07 UTC"><span class="timeago" datetime="2026-12-22T16:17:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 16:17:07 UTC">2026-12-22</span>
   </span>
 
     

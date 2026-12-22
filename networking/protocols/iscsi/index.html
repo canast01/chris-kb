@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="iSCSI (Internet Small Computer Systems Interface) encapsulates SCSI commands over TCP/IP, delivering block storage across standard Ethernet on port 3260...">
+        <meta name="description" content="iSCSI explained: block storage over a normal network, how a server connects, network design, jumbo frames, CHAP, and the everyday commands.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "iSCSI", "url": "https://chrisanastasiadis.com/networking/protocols/iscsi/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "iSCSI (Internet Small Computer Systems Interface) encapsulates SCSI commands over TCP/IP, delivering block storage across standard Ethernet on port 3260...", "dateModified": "2026-12-22", "datePublished": "2026-04-28"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "iSCSI", "url": "https://chrisanastasiadis.com/networking/protocols/iscsi/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "iSCSI explained: block storage over a normal network, how a server connects, network design, jumbo frames, CHAP, and the everyday commands.", "dateModified": "2026-12-22", "datePublished": "2026-04-28"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="iSCSI - Chris KB" />
-<meta property="og:description" content="iSCSI (Internet Small Computer Systems Interface) encapsulates SCSI commands over TCP/IP, delivering block storage across standard Ethernet on port 3260..." />
+<meta property="og:description" content="iSCSI explained: block storage over a normal network, how a server connects, network design, jumbo frames, CHAP, and the everyday commands." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/iscsi/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/protocols/iscsi/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="iSCSI - Chris KB" />
-<meta property="twitter:description" content="iSCSI (Internet Small Computer Systems Interface) encapsulates SCSI commands over TCP/IP, delivering block storage across standard Ethernet on port 3260..." />
+<meta property="twitter:description" content="iSCSI explained: block storage over a normal network, how a server connects, network design, jumbo frames, CHAP, and the everyday commands." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/iscsi/index.png" />
 </head>
   
@@ -7935,222 +7935,78 @@
 
 <h1 id="iscsi">iSCSI<a class="headerlink" href="#iscsi" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-iSCSI (Internet Small Computer Systems Interface) encapsulates SCSI commands over TCP/IP, delivering block storage across standard Ethernet on port 3260. Coverage includes initiator IQN naming, target discovery, CHAP authentication, multipathing (dm-multipath/MPIO), and network tuning for storage VLANs.
+iSCSI gives servers disks over a normal Ethernet network. It works as well as the network under it, so plan two separate paths and test them.
+
+*Applies to: Linux with open-iscsi · Windows Server 2019 to 2025 · VMware ESXi 8*
 </div>
 
-<div class="highlight"><pre><span></span><code>    iSCSI END-TO-END ARCHITECTURE
-</code></pre></div>
-<h2 id="iscsi-session-establishment">iSCSI Session Establishment<a class="headerlink" href="#iscsi-session-establishment" title="Permanent link">&para;</a></h2>
-<p>The sequence below traces a complete iSCSI session from TCP connection through discovery, CHAP authentication, operational parameter negotiation, and SCSI command flow.</p>
-<p><img alt="iSCSI Session Establishment diagram: CHAPI+secret+CHAPC" src="kroki-generated-17e0167f-6f05-3772-b96c-b961d63235b3.svg" /></p>
-<div class="kb-grid kb-grid-5">
-
-<a class="kb-card" href="initiators/">
-  <strong>Initiators</strong>
-  <span>iSCSI initiator software configuration, IQN naming, initiator IQN assignment, and host-side setup.</span>
-</a>
-
-<a class="kb-card" href="targets/">
-  <strong>Targets</strong>
-  <span>Target IQN naming, LUN assignment, target portal configuration, and storage array setup.</span>
-</a>
-
-<a class="kb-card" href="sessions/">
-  <strong>Sessions</strong>
-  <span>Session establishment via SendTargets, login/logout, session persistence, and connection parameters.</span>
-</a>
-
-<a class="kb-card" href="multipathing/">
-  <strong>Multipathing</strong>
-  <span>dm-multipath on Linux, MPIO on Windows, path policies (round-robin, failover), and path verification.</span>
-</a>
-
-<a class="kb-card" href="troubleshooting/">
-  <strong>Troubleshooting</strong>
-  <span>Session drops, login failures, CHAP errors, multipath path failures, and performance issues.</span>
-</a>
-
+<p><img alt="iSCSI diagram: Initiator (server), Target (storage, TCP 3260), Discovery: which targets do you have?, Names (IQN) and addresses" src="kroki-generated-dbd3c2ba-2705-3b80-88a0-a83575c2ffd2.svg" /></p>
+<div class="kb-grid kb-grid-3">
+<a class="kb-card" href="initiators/"><strong>Initiators</strong><span>Set up the server: Linux, Windows and ESXi.</span></a>
+<a class="kb-card" href="targets/"><strong>Targets</strong><span>The storage side: portals, discovery and access.</span></a>
+<a class="kb-card" href="sessions/"><strong>Sessions</strong><span>Log in, reconnect, timeouts, and safe logout.</span></a>
+<a class="kb-card" href="multipathing/"><strong>Multipathing</strong><span>Two paths to every disk, on each system.</span></a>
+<a class="kb-card" href="troubleshooting/"><strong>Troubleshooting</strong><span>From the network to the disk, step by step.</span></a>
 </div>
 
-<h2 id="quick-reference">Quick Reference<a class="headerlink" href="#quick-reference" title="Permanent link">&para;</a></h2>
+<h2 id="terms">Terms<a class="headerlink" href="#terms" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Property</th>
-<th>Value</th>
+<th>Term</th>
+<th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Transport</td>
-<td>TCP</td>
+<td>Initiator</td>
+<td>The server that uses the storage</td>
 </tr>
 <tr>
-<td>Port</td>
-<td>3260</td>
+<td>Target</td>
+<td>The storage system that offers it</td>
 </tr>
 <tr>
-<td>IQN format</td>
-<td><code>iqn.YYYY-MM.com.example:target-name</code></td>
+<td>IQN</td>
+<td>The name of an initiator or target, such as <code>iqn.2024-01.com.example:server01</code></td>
 </tr>
 <tr>
-<td>Authentication</td>
-<td>CHAP (one-way or mutual)</td>
+<td>Portal</td>
+<td>Address and port of a target, usually TCP 3260</td>
 </tr>
 <tr>
-<td>Multipathing (Linux)</td>
-<td>dm-multipath</td>
+<td>LUN</td>
+<td>One disk inside a target</td>
 </tr>
 <tr>
-<td>Multipathing (Windows)</td>
-<td>MPIO</td>
-</tr>
-<tr>
-<td>Recommended MTU</td>
-<td>9000 (jumbo frames)</td>
-</tr>
-<tr>
-<td>Dedicated VLAN</td>
-<td>Strongly recommended</td>
+<td>Session</td>
+<td>One connection between an initiator and a target</td>
 </tr>
 </tbody>
 </table>
-<p><strong>IQN naming format:</strong></p>
-<table>
-<thead>
-<tr>
-<th>Component</th>
-<th>Description</th>
-<th>Example</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>iqn</code></td>
-<td>Prefix</td>
-<td><code>iqn</code></td>
-</tr>
-<tr>
-<td><code>YYYY-MM</code></td>
-<td>Year and month the domain was owned</td>
-<td><code>2024-01</code></td>
-</tr>
-<tr>
-<td><code>com.example</code></td>
-<td>Reversed domain name</td>
-<td><code>com.example</code></td>
-</tr>
-<tr>
-<td><code>:identifier</code></td>
-<td>Unique target/initiator identifier</td>
-<td><code>:storage01-lun0</code></td>
-</tr>
-</tbody>
-</table>
-<p>Full example: <code>iqn.2024-01.com.example:storage01-lun0</code></p>
-<p><strong>CHAP modes:</strong></p>
-<table>
-<thead>
-<tr>
-<th>Mode</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>One-way CHAP</td>
-<td>Target authenticates the initiator</td>
-</tr>
-<tr>
-<td>Mutual CHAP</td>
-<td>Both initiator and target authenticate each other</td>
-</tr>
-</tbody>
-</table>
-<h2 id="common-commands-config">Common Commands / Config<a class="headerlink" href="#common-commands-config" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Linux: Discover targets on a portal (SendTargets)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>iscsiadm<span class="w"> </span>-m<span class="w"> </span>discovery<span class="w"> </span>-t<span class="w"> </span>sendtargets<span class="w"> </span>-p<span class="w"> </span>&lt;target-ip&gt;:3260
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Linux: Log in to all discovered targets</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>iscsiadm<span class="w"> </span>-m<span class="w"> </span>node<span class="w"> </span>--loginall<span class="w"> </span>all
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Linux: Log in to a specific target</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>iscsiadm<span class="w"> </span>-m<span class="w"> </span>node<span class="w"> </span>-T<span class="w"> </span>&lt;target-iqn&gt;<span class="w"> </span>-p<span class="w"> </span>&lt;target-ip&gt;:3260<span class="w"> </span>--login
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Linux: List active sessions</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>iscsiadm<span class="w"> </span>-m<span class="w"> </span>session
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># Linux: Show session details (performance counters)</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>iscsiadm<span class="w"> </span>-m<span class="w"> </span>session<span class="w"> </span>-P<span class="w"> </span><span class="m">3</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># Linux: Show multipath status</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>multipath<span class="w"> </span>-ll
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="c1"># Linux: Check path state for a multipath device</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>multipathd<span class="w"> </span>show<span class="w"> </span>paths
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="c1"># Windows: Discover and connect iSCSI target (PowerShell)</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>New-IscsiTargetPortal<span class="w"> </span>-TargetPortalAddress<span class="w"> </span>&lt;target-ip&gt;
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>Connect-IscsiTarget<span class="w"> </span>-NodeAddress<span class="w"> </span>&lt;target-iqn&gt;<span class="w"> </span>-IsPersistent<span class="w"> </span><span class="nv">$true</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="c1"># Windows: Show iSCSI sessions</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>Get-IscsiSession
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>
-<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="c1"># Check MTU on storage interface (Linux)</span>
-<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>ip<span class="w"> </span>link<span class="w"> </span>show<span class="w"> </span>eth1<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>mtu
-<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a><span class="c1"># Set jumbo frames</span>
-<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>ip<span class="w"> </span>link<span class="w"> </span><span class="nb">set</span><span class="w"> </span>eth1<span class="w"> </span>mtu<span class="w"> </span><span class="m">9000</span>
+<p>An IQN has the form <code>iqn.&lt;year-month&gt;.&lt;reversed domain&gt;:&lt;any name&gt;</code>. The date is a month in which you owned the domain.</p>
+<h2 id="design-rules">Design rules<a class="headerlink" href="#design-rules" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Two networks:</strong> two network cards, two switches, two subnets.</li>
+<li>No other traffic in these networks, and no gateway if you don't need routing.</li>
+<li><strong>Don't use link aggregation (LACP) for the paths.</strong> Multipathing does this job better.</li>
+<li>iSCSI isn't encrypted, and CHAP only checks who logs in. So keep the network separate, or use IPsec.</li>
+<li><strong>Jumbo frames</strong> (MTU 9000) are optional. They only help if <strong>every</strong> device on the way has them. If one doesn't, you get hanging disks that are hard to explain.</li>
+</ol>
+<h2 id="everyday-commands">Everyday commands<a class="headerlink" href="#everyday-commands" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Linux</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>iscsiadm<span class="w"> </span>-m<span class="w"> </span>session<span class="w">                     </span><span class="c1"># connections now</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>iscsiadm<span class="w"> </span>-m<span class="w"> </span>node<span class="w">                        </span><span class="c1"># known targets</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>multipath<span class="w"> </span>-ll<span class="w">                           </span><span class="c1"># paths of each disk</span>
 </code></pre></div>
-<p><strong>iscsid.conf CHAP example:</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># /etc/iscsi/iscsid.conf</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>node.session.auth.authmethod<span class="w"> </span><span class="o">=</span><span class="w"> </span>CHAP
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>node.session.auth.username<span class="w"> </span><span class="o">=</span><span class="w"> </span>initiator-user
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>node.session.auth.password<span class="w"> </span><span class="o">=</span><span class="w"> </span>initiator-secret
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>node.session.auth.username_in<span class="w"> </span><span class="o">=</span><span class="w"> </span>target-user
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>node.session.auth.password_in<span class="w"> </span><span class="o">=</span><span class="w"> </span>target-secret
-</code></pre></div></p>
-<h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Symptom</th>
-<th>Check</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Login fails: <code>initiator error</code></td>
-<td>CHAP credentials; IQN ACL on target</td>
-<td>Verify CHAP username/password match target config; confirm initiator IQN is in target ACL</td>
-</tr>
-<tr>
-<td>Session drops under load</td>
-<td>MTU mismatch; NIC driver offload issues</td>
-<td>Enable jumbo frames consistently end-to-end; disable iSCSI offload if causing drops; check NIC firmware</td>
-</tr>
-<tr>
-<td>LUN not visible after login</td>
-<td>Multipath not recognising device; udev not triggered</td>
-<td>Run <code>multipath -v3</code>; <code>partprobe</code>; check <code>dmesg</code> for SCSI scan; verify LUN masking on array</td>
-</tr>
-<tr>
-<td>Multipath shows failed paths</td>
-<td>NIC failure; cable; switch port</td>
-<td>Check <code>ip link</code>; verify switch port; run <code>multipathd show paths</code>; replace failed NIC/cable</td>
-</tr>
-<tr>
-<td>High latency on iSCSI storage</td>
-<td>Shared NIC with other traffic; no QoS</td>
-<td>Dedicate NICs to iSCSI; place on separate VLAN; enable flow control (PFC) on switch</td>
-</tr>
-<tr>
-<td><code>iscsiadm: No records found</code></td>
-<td>Targets not discovered yet</td>
-<td>Run discovery first: <code>iscsiadm -m discovery -t sendtargets -p &lt;ip&gt;</code></td>
-</tr>
-</tbody>
-</table>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Windows</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-IscsiSession</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">TargetNodeAddress</span><span class="p">,</span> <span class="n">IsConnected</span><span class="p">,</span> <span class="n">IsPersistent</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">mpclaim</span> <span class="n">-s</span> <span class="n">-d</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># ESXi</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>esxcli<span class="w"> </span>iscsi<span class="w"> </span>session<span class="w"> </span>list
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>path<span class="w"> </span>list
+</code></pre></div>
 
 
 
@@ -8173,7 +8029,7 @@ iSCSI (Internet Small Computer Systems Interface) encapsulates SCSI commands ove
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 16:17:07 UTC"><span class="timeago" datetime="2026-12-22T16:17:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 16:17:07 UTC">2026-12-22</span>
   </span>
 
     

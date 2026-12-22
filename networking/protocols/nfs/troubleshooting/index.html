@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="NFS Troubleshooting reference covering Diagnostic Flow, Quick Diagnostics, Common Issues, Performance Tuning, Export Configuration Reference and 2 more...">
+        <meta name="description" content="Find NFS problems step by step: hanging mounts, access denied, stale file handles and slow shares, without losing data.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NFS Troubleshooting", "url": "https://chrisanastasiadis.com/networking/protocols/nfs/troubleshooting/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "NFS Troubleshooting reference covering Diagnostic Flow, Quick Diagnostics, Common Issues, Performance Tuning, Export Configuration Reference and 2 more...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NFS Troubleshooting", "url": "https://chrisanastasiadis.com/networking/protocols/nfs/troubleshooting/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Find NFS problems step by step: hanging mounts, access denied, stale file handles and slow shares, without losing data.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="NFS Troubleshooting - Chris KB" />
-<meta property="og:description" content="NFS Troubleshooting reference covering Diagnostic Flow, Quick Diagnostics, Common Issues, Performance Tuning, Export Configuration Reference and 2 more..." />
+<meta property="og:description" content="Find NFS problems step by step: hanging mounts, access denied, stale file handles and slow shares, without losing data." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/nfs/troubleshooting/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/protocols/nfs/troubleshooting/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="NFS Troubleshooting - Chris KB" />
-<meta property="twitter:description" content="NFS Troubleshooting reference covering Diagnostic Flow, Quick Diagnostics, Common Issues, Performance Tuning, Export Configuration Reference and 2 more..." />
+<meta property="twitter:description" content="Find NFS problems step by step: hanging mounts, access denied, stale file handles and slow shares, without losing data." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/nfs/troubleshooting/index.png" />
 </head>
   
@@ -3169,7 +3169,7 @@
   <span class="md-ellipsis">
     
   
-    NFS — Known Issues and Error Codes
+    NFS — Known Issues
   
 
     
@@ -7973,7 +7973,7 @@
 
     
     <a href="known-issues/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">NFS — Known Issues and Error Codes</span>
+      <span class="kb-topnav__title">NFS — Known Issues</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8007,178 +8007,108 @@
 
 <h1 id="nfs-troubleshooting">NFS Troubleshooting<a class="headerlink" href="#nfs-troubleshooting" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-NFS Troubleshooting reference covering Diagnostic Flow, Quick Diagnostics, Common Issues, Performance Tuning, Export Configuration Reference and 2 more sections.
+A hanging share normally means that the server or the network is away, and the programs are waiting. If you bring the server back, they go on and lose nothing.
+
+*Applies to: Linux NFS servers and clients · storage systems with NFS*
 </div>
 
-<p><img alt="NFS Troubleshooting diagram: Diagnostic Flow, Quick Diagnostics, Common Issues, Performance Tuning, Export Configuration Reference, Stale File Handle Recovery" src="kroki-generated-ce9b6648-0168-364c-badc-2b6c7312d9f4.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Network admin credentials; console or SSH to devices</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
+<li><strong>One client or all?</strong> All means the server. One means its network, its export entry, or the client itself.</li>
+<li><strong>Collect:</strong> the output of <code>nfsstat -m</code>, the exact error, and the time.</li>
+<li><strong>Don't end programs or force an unmount yet.</strong> Data that's still in the memory of the client would be lost.</li>
 </ul>
 <hr />
-<h2 id="diagnostic-flow">Diagnostic Flow<a class="headerlink" href="#diagnostic-flow" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
-</div>
-<h2 id="quick-diagnostics">Quick Diagnostics<a class="headerlink" href="#quick-diagnostics" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Test connectivity to NFS port</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;nfs-server&gt;<span class="w"> </span><span class="m">2049</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Show server exports (from client)</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>showmount<span class="w"> </span>-e<span class="w"> </span>&lt;nfs-server&gt;
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Check server-side exports</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>exportfs<span class="w"> </span>-v
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Show active NFS mounts on client</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>mount<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>nfs
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>nfsstat<span class="w"> </span>-m
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># NFS client statistics (retransmits, errors)</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>nfsstat<span class="w"> </span>-c
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="c1"># NFS server statistics</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>nfsstat<span class="w"> </span>-s
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="c1"># RPC service availability (NFSv3)</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>rpcinfo<span class="w"> </span>-p<span class="w"> </span>&lt;nfs-server&gt;
+<h2 id="find-the-step">Find the step<a class="headerlink" href="#find-the-step" title="Permanent link">&para;</a></h2>
+<p><img alt="Find the step diagram: Do all clients have the problem?, Look at the server: service, disk, network, Is port 2049 reachable?, Network or firewall" src="kroki-generated-68ad4e96-7d22-3117-95ab-2a322fe4214e.svg" /></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Client</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>nc<span class="w"> </span>-zv<span class="w"> </span>nfs01.example.com<span class="w"> </span><span class="m">2049</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>nfsstat<span class="w"> </span>-m
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>sudo<span class="w"> </span>dmesg<span class="w"> </span>-T<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>nfs<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w">      </span><span class="c1"># "not responding" and "OK" with times</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># Server</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>systemctl<span class="w"> </span>status<span class="w"> </span>nfs-server
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>sudo<span class="w"> </span>exportfs<span class="w"> </span>-v
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>sudo<span class="w"> </span>ss<span class="w"> </span>-tn<span class="w"> </span>state<span class="w"> </span>established<span class="w"> </span><span class="s1">'( sport = :2049 )'</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>df<span class="w"> </span>-h<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>df<span class="w"> </span>-i<span class="w">                          </span><span class="c1"># full disk, or no free inodes</span>
 </code></pre></div>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
+<h2 id="access-denied-by-server-while-mounting">"access denied by server while mounting"<a class="headerlink" href="#access-denied-by-server-while-mounting" title="Permanent link">&para;</a></h2>
+<p>The export list doesn't allow this client, or not with these options.</p>
+<ol>
+<li>Which address does the server see? With several network cards it may be a different one: <code>ip route get &lt;server address&gt;</code> on the client.</li>
+<li>Compare it with <code>sudo exportfs -v</code> on the server. Look at names too: the server has to resolve the address back to the name in the list.</li>
+<li>Look at the path. With <code>fsid=0</code>, version 4 paths start below that folder.</li>
+<li>Get more detail: <code>sudo mount -v -t nfs …</code> on the client, <code>journalctl -u nfs-mountd</code> on the server.</li>
+</ol>
+<p>"No such file or directory" at the same point means a wrong path, not missing rights.</p>
+<h2 id="permission-denied-on-files">"Permission denied" on files<a class="headerlink" href="#permission-denied-on-files" title="Permanent link">&para;</a></h2>
+<p>Mounting worked, so the export is fine. Check in this order:</p>
+<ol>
+<li>Are you root? Then you're "nobody" on the server.</li>
+<li>Same number on both sides? <code>id</code> and <code>ls -ln</code>.</li>
+<li>More than 16 groups? See <a href="../permissions/#more-than-16-groups">Permissions</a>.</li>
+<li>Does the user have a ticket, if the mount uses Kerberos? <code>klist</code></li>
+<li>SELinux on the server: <code>sudo ausearch -m avc -ts recent</code></li>
+</ol>
+<h2 id="stale-file-handle">"Stale file handle"<a class="headerlink" href="#stale-file-handle" title="Permanent link">&para;</a></h2>
+<p>The file or the file system behind the mount isn't the same any more: it was deleted, restored, or moved to another disk. A normal restart of the server does <strong>not</strong> cause this.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">cd</span><span class="w"> </span>/<span class="w">                                    </span><span class="c1"># leave the folder</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>sudo<span class="w"> </span>umount<span class="w"> </span>/mnt/projects
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>sudo<span class="w"> </span>mount<span class="w"> </span>/mnt/projects
+</code></pre></div>
+<p>If it comes back after each restart of the server, its file system has no fixed identity. Set <code>fsid=&lt;number&gt;</code> in the export.</p>
+<h2 id="everything-waits">Everything waits<a class="headerlink" href="#everything-waits" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Find out whether the server comes back. If yes, wait.</li>
+<li>After it's back, "server … OK" appears in <code>dmesg</code>, and programs go on.</li>
+<li>If it never comes back, follow <a href="../mounts/#unmount-when-it-hangs">Unmount when it hangs</a>.</li>
+</ol>
+<h2 id="slow">Slow<a class="headerlink" href="#slow" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>nfsiostat<span class="w"> </span><span class="m">5</span><span class="w"> </span><span class="m">3</span><span class="w"> </span>/mnt/projects
+</code></pre></div>
 <table>
 <thead>
 <tr>
-<th>Symptom</th>
-<th>Probable cause</th>
-<th>Resolution</th>
+<th>You see</th>
+<th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>mount: no route to host</code></td>
-<td>Firewall blocking 2049</td>
-<td>Open TCP/UDP 2049 (and 111 for NFSv3)</td>
+<td>High <code>avg RTT</code></td>
+<td>The server or the network is slow</td>
 </tr>
 <tr>
-<td><code>access denied by server</code></td>
-<td>Client IP not in export ACL</td>
-<td>Update <code>/etc/exports</code>, run <code>exportfs -ra</code></td>
+<td>Low <code>avg RTT</code>, high <code>avg exe</code></td>
+<td>Requests wait in the client. <code>nconnect</code> may help</td>
 </tr>
 <tr>
-<td><code>Stale file handle</code></td>
-<td>Export path changed or server restarted</td>
-<td>Unmount and remount</td>
-</tr>
-<tr>
-<td>Files owned by <code>nobody</code></td>
-<td>NFSv4 idmapd domain mismatch</td>
-<td>Match <code>Domain =</code> in <code>/etc/idmapd.conf</code> on client and server</td>
-</tr>
-<tr>
-<td><code>Permission denied</code> on read/write</td>
-<td>UID mismatch or <code>root_squash</code></td>
-<td>Use <code>no_root_squash</code> for admin mounts; verify UIDs match</td>
-</tr>
-<tr>
-<td>Mount hangs indefinitely</td>
-<td><code>hard</code> mount + server unreachable</td>
-<td>Investigate server; use <code>intr</code> option for admin mounts</td>
-</tr>
-<tr>
-<td>Slow performance</td>
-<td>Default rsize/wsize (4K)</td>
-<td>Set <code>rsize=1048576,wsize=1048576</code> in mount options</td>
-</tr>
-<tr>
-<td>Kerberos auth fails</td>
-<td>Clock drift &gt; 5s</td>
-<td>Fix NTP; <code>klist</code> to check Kerberos ticket</td>
+<td><code>retrans</code> grows</td>
+<td>Packets get lost. Look at the network first</td>
 </tr>
 </tbody>
 </table>
-<h2 id="performance-tuning">Performance Tuning<a class="headerlink" href="#performance-tuning" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Recommended mount options for throughput</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>mount<span class="w"> </span>-t<span class="w"> </span>nfs<span class="w"> </span>-o<span class="w"> </span><span class="nv">vers</span><span class="o">=</span><span class="m">4</span>.1,hard,timeo<span class="o">=</span><span class="m">600</span>,rsize<span class="o">=</span><span class="m">1048576</span>,wsize<span class="o">=</span><span class="m">1048576</span>,nconnect<span class="o">=</span><span class="m">8</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>&lt;server&gt;:/export<span class="w"> </span>/mnt
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># nconnect=N — use N TCP connections (Linux 5.3+, improves parallel throughput)</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Check current I/O sizes in use</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>nfsstat<span class="w"> </span>-m<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>rsize
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># Test NFS throughput</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>dd<span class="w"> </span><span class="k">if</span><span class="o">=</span>/dev/zero<span class="w"> </span><span class="nv">of</span><span class="o">=</span>/mnt/testfile<span class="w"> </span><span class="nv">bs</span><span class="o">=</span>1M<span class="w"> </span><span class="nv">count</span><span class="o">=</span><span class="m">1000</span><span class="w"> </span><span class="nv">oflag</span><span class="o">=</span>direct
+<p>Many small files are always slower than one large file, because each open and close needs an answer from the server. No option changes that. Pack them, or work on a local disk and copy the result.</p>
+<p>Test with a file of your own, never with an existing one:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>dd<span class="w"> </span><span class="k">if</span><span class="o">=</span>/dev/zero<span class="w"> </span><span class="nv">of</span><span class="o">=</span>/mnt/projects/speedtest.<span class="nv">$$</span><span class="w"> </span><span class="nv">bs</span><span class="o">=</span>1M<span class="w"> </span><span class="nv">count</span><span class="o">=</span><span class="m">2000</span><span class="w"> </span><span class="nv">conv</span><span class="o">=</span>fsync
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>rm<span class="w"> </span>/mnt/projects/speedtest.<span class="nv">$$</span>
 </code></pre></div>
-<h2 id="export-configuration-reference">Export Configuration Reference<a class="headerlink" href="#export-configuration-reference" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># /etc/exports syntax</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>/data/exports<span class="w">   </span><span class="m">10</span>.0.0.0/8<span class="o">(</span>rw,sync,no_subtree_check,no_root_squash<span class="o">)</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>/data/readonly<span class="w">  </span>*<span class="o">(</span>ro,sync,no_subtree_check<span class="o">)</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># Apply changes</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>exportfs<span class="w"> </span>-ra
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># Verify active exports</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>exportfs<span class="w"> </span>-v
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1"># Unexport and re-export all</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>exportfs<span class="w"> </span>-ua<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>exportfs<span class="w"> </span>-a
-</code></pre></div>
-<h2 id="stale-file-handle-recovery">Stale File Handle Recovery<a class="headerlink" href="#stale-file-handle-recovery" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Unmount (force if stuck)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>umount<span class="w"> </span>-l<span class="w"> </span>/mnt/data<span class="w">   </span><span class="c1"># lazy unmount — detaches immediately</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Re-establish mount</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>mount<span class="w"> </span>-t<span class="w"> </span>nfs<span class="w"> </span>-o<span class="w"> </span><span class="nv">vers</span><span class="o">=</span><span class="m">4</span>.1<span class="w"> </span>&lt;server&gt;:/export<span class="w"> </span>/mnt/data
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># If mount is hung and blocking</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>fuser<span class="w"> </span>-mk<span class="w"> </span>/mnt/data<span class="w">    </span><span class="c1"># kill processes using the mountpoint</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>umount<span class="w"> </span>-f<span class="w"> </span>/mnt/data
-</code></pre></div>
-<h2 id="log-locations">Log Locations<a class="headerlink" href="#log-locations" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Platform</th>
-<th>Log</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>RHEL/Rocky client</td>
-<td><code>journalctl -u nfs-client.target</code></td>
-</tr>
-<tr>
-<td>RHEL/Rocky server</td>
-<td><code>journalctl -u nfs-server</code></td>
-</tr>
-<tr>
-<td>NetApp ONTAP</td>
-<td><code>event log show -messagename nfs*</code></td>
-</tr>
-<tr>
-<td>Kernel messages</td>
-<td><code>dmesg | grep -i nfs</code></td>
-</tr>
-</tbody>
-</table>
 <hr />
 <h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the original symptom no longer occurs</li>
-<li>Check logs for any residual errors related to the issue</li>
-<li>Monitor for 10–15 minutes to confirm the fix is stable</li>
+<li>Read <strong>and</strong> write a test file as the user who had the problem.</li>
+<li><code>nfsstat -m</code> shows the expected version and options.</li>
+<li>Restart the client in a maintenance window if you changed <code>/etc/fstab</code>.</li>
+</ul>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://man7.org/linux/man-pages/man5/nfs.5.html">nfs(5): mount options</a></li>
+<li><a href="https://man7.org/linux/man-pages/man5/exports.5.html">exports(5)</a></li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../exports/">Exports</a></li>
+<li><a href="known-issues/">NFS — Known Issues</a></li>
 <li><a href="../mounts/">Mounts</a></li>
-<li><a href="../permissions/">Permissions</a></li>
-<li><a href="../versions/">Versions</a></li>
-<li><a href="../">NFS — Overview</a></li>
 </ul>
 
 
@@ -8202,7 +8132,7 @@ NFS Troubleshooting reference covering Diagnostic Flow, Quick Diagnostics, Commo
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 16:17:07 UTC"><span class="timeago" datetime="2026-12-22T16:17:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 16:17:07 UTC">2026-12-22</span>
   </span>
 
     
@@ -8250,7 +8180,7 @@ NFS Troubleshooting reference covering Diagnostic Flow, Quick Diagnostics, Commo
 
     
     <a href="known-issues/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">NFS — Known Issues and Error Codes</span>
+      <span class="kb-topnav__title">NFS — Known Issues</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8269,7 +8199,7 @@ NFS Troubleshooting reference covering Diagnostic Flow, Quick Diagnostics, Commo
     </a>
 
     
-    <a href="known-issues/" class="kb-mobile-nav__btn" title="Next: NFS — Known Issues and Error Codes">
+    <a href="known-issues/" class="kb-mobile-nav__btn" title="Next: NFS — Known Issues">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8314,13 +8244,13 @@ NFS Troubleshooting reference covering Diagnostic Flow, Quick Diagnostics, Commo
         
         
           
-          <a href="known-issues/" class="md-footer__link md-footer__link--next" aria-label="Next: NFS — Known Issues and Error Codes">
+          <a href="known-issues/" class="md-footer__link md-footer__link--next" aria-label="Next: NFS — Known Issues">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                NFS — Known Issues and Error Codes
+                NFS — Known Issues
               </div>
             </div>
             <div class="md-footer__button md-icon">

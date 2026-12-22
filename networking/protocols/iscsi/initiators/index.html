@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="An iSCSI initiator is the client-side component — typically software on a server OS or a hardware iSCSI HBA — that sends SCSI commands over an IP network...">
+        <meta name="description" content="Set up an iSCSI initiator on Linux, Windows Server and VMware ESXi: name, discovery, login, CHAP, automatic start, and port binding.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "iSCSI Initiators", "url": "https://chrisanastasiadis.com/networking/protocols/iscsi/initiators/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "An iSCSI initiator is the client-side component — typically software on a server OS or a hardware iSCSI HBA — that sends SCSI commands over an IP network...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "iSCSI Initiators", "url": "https://chrisanastasiadis.com/networking/protocols/iscsi/initiators/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Set up an iSCSI initiator on Linux, Windows Server and VMware ESXi: name, discovery, login, CHAP, automatic start, and port binding.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="iSCSI Initiators - Chris KB" />
-<meta property="og:description" content="An iSCSI initiator is the client-side component — typically software on a server OS or a hardware iSCSI HBA — that sends SCSI commands over an IP network..." />
+<meta property="og:description" content="Set up an iSCSI initiator on Linux, Windows Server and VMware ESXi: name, discovery, login, CHAP, automatic start, and port binding." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/iscsi/initiators/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/protocols/iscsi/initiators/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="iSCSI Initiators - Chris KB" />
-<meta property="twitter:description" content="An iSCSI initiator is the client-side component — typically software on a server OS or a hardware iSCSI HBA — that sends SCSI commands over an IP network..." />
+<meta property="twitter:description" content="Set up an iSCSI initiator on Linux, Windows Server and VMware ESXi: name, discovery, login, CHAP, automatic start, and port binding." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/iscsi/initiators/index.png" />
 </head>
   
@@ -7967,117 +7967,105 @@
 
 <h1 id="iscsi-initiators">iSCSI Initiators<a class="headerlink" href="#iscsi-initiators" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-An iSCSI initiator is the client-side component — typically software on a server OS or a hardware iSCSI HBA — that sends SCSI commands over an IP network to iSCSI targets.
+Set up the server side of iSCSI: give it a unique name, find the storage, log in over both networks, and make it reconnect after a restart.
+
+*Applies to: RHEL 8 to 10 and Ubuntu 22.04 or later · Windows Server 2019 to 2025 · VMware ESXi 8*
 </div>
 
-<h2 id="iqn-format">IQN Format<a class="headerlink" href="#iqn-format" title="Permanent link">&para;</a></h2>
-<p><img alt="iSCSI Initiators — Diagram" src="../../../../assets/networking-protocols-iscsi-initiators-diagram.svg" /></p>
-<h2 id="linux-software-initiator-open-iscsi">Linux Software Initiator (open-iscsi)<a class="headerlink" href="#linux-software-initiator-open-iscsi" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Install</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>dnf<span class="w"> </span>install<span class="w"> </span>iscsi-initiator-utils<span class="w">      </span><span class="c1"># RHEL/Rocky</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>apt<span class="w"> </span>install<span class="w"> </span>open-iscsi<span class="w">                 </span><span class="c1"># Ubuntu</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Find your initiator IQN</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>cat<span class="w"> </span>/etc/iscsi/initiatorname.iscsi
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># Set a custom IQN (edit file, then restart)</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"InitiatorName=iqn.2024-01.com.example:server01"</span><span class="w"> </span>&gt;<span class="w"> </span>/etc/iscsi/initiatorname.iscsi
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>systemctl<span class="w"> </span>restart<span class="w"> </span>iscsid
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># Configure CHAP (optional, in /etc/iscsi/iscsid.conf)</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>node.session.auth.authmethod<span class="w"> </span><span class="o">=</span><span class="w"> </span>CHAP
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>node.session.auth.username<span class="w"> </span><span class="o">=</span><span class="w"> </span>&lt;initiator-username&gt;
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>node.session.auth.password<span class="w"> </span><span class="o">=</span><span class="w"> </span>&lt;initiator-password&gt;
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="c1"># Start and enable daemon</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>iscsid
-</code></pre></div>
-<h2 id="windows-iscsi-initiator">Windows iSCSI Initiator<a class="headerlink" href="#windows-iscsi-initiator" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Enable initiator service</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Start-Service</span> <span class="n">MSiSCSI</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nb">Set-Service</span> <span class="n">MSiSCSI</span> <span class="n">-StartupType</span> <span class="n">Automatic</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c"># View initiator IQN</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="p">(</span><span class="nb">Get-WmiObject</span> <span class="n">-Namespace</span> <span class="n">root</span><span class="p">\</span><span class="n">wmi</span> <span class="n">-Class</span> <span class="n">MSiSCSIInitiator_MethodClass</span><span class="p">).</span><span class="n">iSCSINodeName</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c"># Discover targets</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="n">iscsicli</span> <span class="n">ListTargets</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="n">iscsicli</span> <span class="n">AddTargetPortal</span> <span class="p">&lt;</span><span class="n">target-ip</span><span class="p">&gt;</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="n">iscsicli</span> <span class="n">QAddTargetPortal</span> <span class="p">&lt;</span><span class="n">target-ip</span><span class="p">&gt;</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="c"># Connect to a target</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="n">iscsicli</span> <span class="n">PersistentLoginTarget</span> <span class="p">&lt;</span><span class="n">IQN</span><span class="p">&gt;</span> <span class="p">&lt;...&gt;</span>
-</code></pre></div>
-<h2 id="vmware-esxi-software-iscsi">VMware ESXi Software iSCSI<a class="headerlink" href="#vmware-esxi-software-iscsi" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Enable software iSCSI adapter</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>esxcli<span class="w"> </span>iscsi<span class="w"> </span>software<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--enabled<span class="o">=</span><span class="nb">true</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Get initiator IQN</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>esxcli<span class="w"> </span>iscsi<span class="w"> </span>adapter<span class="w"> </span>list
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Add target portal (send target discovery)</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>esxcli<span class="w"> </span>iscsi<span class="w"> </span>adapter<span class="w"> </span>discovery<span class="w"> </span>sendtarget<span class="w"> </span>add<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span>--adapter<span class="w"> </span>vmhba65<span class="w"> </span>--address<span class="w"> </span>&lt;target-ip&gt;
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1"># Rescan</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>adapter<span class="w"> </span>rescan<span class="w"> </span>--adapter<span class="w"> </span>vmhba65
-</code></pre></div>
+<p><img alt="iSCSI Initiators diagram: 1. Unique IQN, 2. Allow it on the storage, 3. Discover on both networks, 4. Log in automatically" src="kroki-generated-8a3acb8d-fbe5-3206-add9-8981031242df.svg" /></p>
 <div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Discovery address already exists</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change.</td>
-</tr>
-</tbody>
-</table>
+<p class="admonition-title">One IQN for each server</p>
+<p>Two servers with the same name see the same disks and can destroy the data. This happens with <strong>cloned</strong> servers. Check the name before the first login.</p>
 </div>
-<h2 id="initiator-standards">Initiator Standards<a class="headerlink" href="#initiator-standards" title="Permanent link">&para;</a></h2>
-<ul>
-<li>One initiator IQN per HBA port — do not share IQNs across hosts</li>
-<li>Register initiator IQNs in CMDB at provisioning time</li>
-<li>Use CHAP in environments where iSCSI traverses shared networks</li>
-<li>Bind software initiators to dedicated storage NICs — never use management interfaces</li>
-</ul>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
+<hr />
+<h2 id="linux">Linux<a class="headerlink" href="#linux" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>sudo<span class="w"> </span>dnf<span class="w"> </span>install<span class="w"> </span>iscsi-initiator-utils<span class="w"> </span>device-mapper-multipath<span class="w">   </span><span class="c1"># RHEL</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>open-iscsi<span class="w"> </span>multipath-tools<span class="w">                      </span><span class="c1"># Ubuntu</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># 1. Name. For a cloned server, create a new one</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>cat<span class="w"> </span>/etc/iscsi/initiatorname.iscsi
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"InitiatorName=</span><span class="k">$(</span>sudo<span class="w"> </span>iscsi-iname<span class="k">)</span><span class="s2">"</span><span class="w">      </span><span class="c1"># shows a new name to put into the file</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># 3. Discover, on each network</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>sudo<span class="w"> </span>iscsiadm<span class="w"> </span>-m<span class="w"> </span>discovery<span class="w"> </span>-t<span class="w"> </span>sendtargets<span class="w"> </span>-p<span class="w"> </span><span class="m">10</span>.10.1.10
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>sudo<span class="w"> </span>iscsiadm<span class="w"> </span>-m<span class="w"> </span>discovery<span class="w"> </span>-t<span class="w"> </span>sendtargets<span class="w"> </span>-p<span class="w"> </span><span class="m">10</span>.10.2.10
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># 4. Log in now, and after each restart</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>sudo<span class="w"> </span>iscsiadm<span class="w"> </span>-m<span class="w"> </span>node<span class="w"> </span>-T<span class="w"> </span>&lt;target-iqn&gt;<span class="w"> </span>--login
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>sudo<span class="w"> </span>iscsiadm<span class="w"> </span>-m<span class="w"> </span>node<span class="w"> </span>-T<span class="w"> </span>&lt;target-iqn&gt;<span class="w"> </span>-o<span class="w"> </span>update<span class="w"> </span>-n<span class="w"> </span>node.startup<span class="w"> </span>-v<span class="w"> </span>automatic
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>iscsid<span class="w"> </span>multipathd
+</code></pre></div>
+<p>Set up <a href="../multipathing/#linux">multipathing</a> <strong>before</strong> you create a file system. In <code>/etc/fstab</code>, use the option <code>_netdev</code>, so the system waits for the network.</p>
+<p><strong>CHAP:</strong> set it in <code>/etc/iscsi/iscsid.conf</code> <strong>before</strong> the discovery. Later changes in this file don't reach targets that are already known.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="na">node.session.auth.authmethod</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">CHAP</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="na">node.session.auth.username</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&lt;user&gt;</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="na">node.session.auth.password</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&lt;secret&gt;</span>
+</code></pre></div>
+<p>Only root may read this file: <code>sudo chmod 600 /etc/iscsi/iscsid.conf</code>.</p>
+<hr />
+<h2 id="windows-server">Windows Server<a class="headerlink" href="#windows-server" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Service and name</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Set-Service</span> <span class="n">MSiSCSI</span> <span class="n">-StartupType</span> <span class="n">Automatic</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nb">Start-Service</span> <span class="n">MSiSCSI</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="p">(</span><span class="nb">Get-InitiatorPort</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">ConnectionType</span> <span class="o">-eq</span> <span class="s2">"iSCSI"</span><span class="p">).</span><span class="n">NodeAddress</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c"># Discover on both networks</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="nb">New-IscsiTargetPortal</span> <span class="n">-TargetPortalAddress</span> <span class="n">10</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">1</span><span class="p">.</span><span class="n">10</span> <span class="n">-InitiatorPortalAddress</span> <span class="n">10</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">1</span><span class="p">.</span><span class="n">21</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="nb">New-IscsiTargetPortal</span> <span class="n">-TargetPortalAddress</span> <span class="n">10</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">2</span><span class="p">.</span><span class="n">10</span> <span class="n">-InitiatorPortalAddress</span> <span class="n">10</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">2</span><span class="p">.</span><span class="n">21</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="nb">Get-IscsiTarget</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c"># One login for each path</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="nb">Connect-IscsiTarget</span> <span class="n">-NodeAddress</span> <span class="p">&lt;</span><span class="n">target-iqn</span><span class="p">&gt;</span> <span class="n">-IsPersistent</span> <span class="nv">$true</span> <span class="n">-IsMultipathEnabled</span> <span class="nv">$true</span> <span class="p">`</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>  <span class="n">-TargetPortalAddress</span> <span class="n">10</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">1</span><span class="p">.</span><span class="n">10</span> <span class="n">-InitiatorPortalAddress</span> <span class="n">10</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">1</span><span class="p">.</span><span class="n">21</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="nb">Connect-IscsiTarget</span> <span class="n">-NodeAddress</span> <span class="p">&lt;</span><span class="n">target-iqn</span><span class="p">&gt;</span> <span class="n">-IsPersistent</span> <span class="nv">$true</span> <span class="n">-IsMultipathEnabled</span> <span class="nv">$true</span> <span class="p">`</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>  <span class="n">-TargetPortalAddress</span> <span class="n">10</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">2</span><span class="p">.</span><span class="n">10</span> <span class="n">-InitiatorPortalAddress</span> <span class="n">10</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">2</span><span class="p">.</span><span class="n">21</span>
+</code></pre></div>
+<p>Install <a href="../multipathing/#windows-server">MPIO</a> first. For CHAP, add <code>-AuthenticationType ONEWAYCHAP -ChapUsername &lt;user&gt; -ChapSecret &lt;secret&gt;</code>. The secret needs 12 to 16 characters.</p>
+<hr />
+<h2 id="vmware-esxi">VMware ESXi<a class="headerlink" href="#vmware-esxi" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Software adapter and its name</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>esxcli<span class="w"> </span>iscsi<span class="w"> </span>software<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--enabled<span class="o">=</span><span class="nb">true</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>esxcli<span class="w"> </span>iscsi<span class="w"> </span>adapter<span class="w"> </span>list
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># Add the storage and look for disks</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>esxcli<span class="w"> </span>iscsi<span class="w"> </span>adapter<span class="w"> </span>discovery<span class="w"> </span>sendtarget<span class="w"> </span>add<span class="w"> </span>-A<span class="w"> </span>vmhba64<span class="w"> </span>-a<span class="w"> </span><span class="m">10</span>.10.1.10
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>adapter<span class="w"> </span>rescan<span class="w"> </span>-A<span class="w"> </span>vmhba64
+</code></pre></div>
+<p><strong>Port binding, yes or no?</strong></p>
 <table>
 <thead>
 <tr>
-<th>Symptom</th>
-<th>Cause</th>
-<th>Check</th>
+<th>Your network</th>
+<th>Port binding</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Initiator not seen by array</td>
-<td>Discovery not run or wrong target IP</td>
-<td>Run <code>iscsiadm -m discovery</code></td>
+<td>All iSCSI ports in <strong>one</strong> subnet</td>
+<td><strong>Yes.</strong> Each VMkernel port has exactly one active network card, and none in standby</td>
 </tr>
 <tr>
-<td>CHAP authentication failure</td>
-<td>Mismatched credentials</td>
-<td>Compare username/password on initiator and target</td>
-</tr>
-<tr>
-<td>Session drops</td>
-<td>MTU mismatch or jumbo frames not end-to-end</td>
-<td>Verify MTU on NIC, switch, and storage port</td>
-</tr>
-<tr>
-<td>IQN rejected by array</td>
-<td>IQN not added to host group</td>
-<td>Add IQN to storage host group / initiator group</td>
+<td><strong>Two</strong> subnets, one for each path</td>
+<td><strong>No</strong></td>
 </tr>
 </tbody>
 </table>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Only with one subnet</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>esxcli<span class="w"> </span>iscsi<span class="w"> </span>networkportal<span class="w"> </span>add<span class="w"> </span>-A<span class="w"> </span>vmhba64<span class="w"> </span>-n<span class="w"> </span>vmk1
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>esxcli<span class="w"> </span>iscsi<span class="w"> </span>networkportal<span class="w"> </span>add<span class="w"> </span>-A<span class="w"> </span>vmhba64<span class="w"> </span>-n<span class="w"> </span>vmk2
+</code></pre></div>
+<hr />
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://github.com/open-iscsi/open-iscsi/blob/master/README">open-iscsi README</a></li>
+<li>Microsoft: <a href="https://learn.microsoft.com/powershell/module/iscsi/connect-iscsitarget">Connect-IscsiTarget</a></li>
+<li>Broadcom: <a href="https://knowledge.broadcom.com/external/article/317719/considerations-for-using-software-iscsi.html">when to use port binding</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../targets/">Targets</a></li>
+<li><a href="../multipathing/">Multipathing</a></li>
+</ul>
 
 
 
@@ -8100,7 +8088,7 @@ An iSCSI initiator is the client-side component — typically software on a serv
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 16:17:07 UTC"><span class="timeago" datetime="2026-12-22T16:17:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 16:17:07 UTC">2026-12-22</span>
   </span>
 
     

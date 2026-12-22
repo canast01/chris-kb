@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="NFS Versions reference covering Version Comparison, Recommended Version, Checking NFS Version in Use, Configuring NFS Version, NFSv4 ID Mapping and 1 more...">
+        <meta name="description" content="NFS versions compared: 3, 4.0, 4.1 and 4.2, with ports, locks, what happens when the server restarts, and how to turn off old versions.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NFS Versions", "url": "https://chrisanastasiadis.com/networking/protocols/nfs/versions/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "NFS Versions reference covering Version Comparison, Recommended Version, Checking NFS Version in Use, Configuring NFS Version, NFSv4 ID Mapping and 1 more...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NFS Versions", "url": "https://chrisanastasiadis.com/networking/protocols/nfs/versions/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "NFS versions compared: 3, 4.0, 4.1 and 4.2, with ports, locks, what happens when the server restarts, and how to turn off old versions.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="NFS Versions - Chris KB" />
-<meta property="og:description" content="NFS Versions reference covering Version Comparison, Recommended Version, Checking NFS Version in Use, Configuring NFS Version, NFSv4 ID Mapping and 1 more..." />
+<meta property="og:description" content="NFS versions compared: 3, 4.0, 4.1 and 4.2, with ports, locks, what happens when the server restarts, and how to turn off old versions." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/nfs/versions/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/protocols/nfs/versions/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="NFS Versions - Chris KB" />
-<meta property="twitter:description" content="NFS Versions reference covering Version Comparison, Recommended Version, Checking NFS Version in Use, Configuring NFS Version, NFSv4 ID Mapping and 1 more..." />
+<meta property="twitter:description" content="NFS versions compared: 3, 4.0, 4.1 and 4.2, with ports, locks, what happens when the server restarts, and how to turn off old versions." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/nfs/versions/index.png" />
 </head>
   
@@ -7929,7 +7929,7 @@
     
     <a href="../troubleshooting/known-issues/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">NFS — Known Issues and Error Codes</span>
+      <span class="kb-topnav__title">NFS — Known Issues</span>
     </a>
     
 
@@ -7967,218 +7967,131 @@
 
 <h1 id="nfs-versions">NFS Versions<a class="headerlink" href="#nfs-versions" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-NFS Versions reference covering Version Comparison, Recommended Version, Checking NFS Version in Use, Configuring NFS Version, NFSv4 ID Mapping and 1 more sections.
+Use version 4.2 or 4.1: one port, built-in locks, and a clean recovery after a restart. Keep version 3 only for systems that need it.
+
+*Applies to: Linux NFS servers and clients · storage systems with NFS*
 </div>
 
-<div class="highlight"><pre><span></span><code>    NFSv3 vs NFSv4 vs NFSv4.1 COMPARISON
+<p><img alt="NFS Versions diagram: Client with version 3, Server, rpcbind 111, mountd other port, lockd and statd other ports, nfs 2049, Client with version 4" src="kroki-generated-cb9d769c-1348-3658-8081-ac49f4d89ea8.svg" /></p>
+<h2 id="comparison">Comparison<a class="headerlink" href="#comparison" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>3</th>
+<th>4.0</th>
+<th>4.1</th>
+<th>4.2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ports</td>
+<td>2049, 111 and three more</td>
+<td>2049</td>
+<td>2049</td>
+<td>2049</td>
+</tr>
+<tr>
+<td>Locks</td>
+<td>Separate service</td>
+<td>Built in</td>
+<td>Built in</td>
+<td>Built in</td>
+</tr>
+<tr>
+<td>Repeated requests are recognized safely</td>
+<td>No</td>
+<td>No</td>
+<td>Yes (sessions)</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Server can call the client back</td>
+<td>–</td>
+<td>Needs a port on the client</td>
+<td>Same connection</td>
+<td>Same connection</td>
+</tr>
+<tr>
+<td>Several storage servers in parallel (pNFS)</td>
+<td>No</td>
+<td>No</td>
+<td>Yes, if the server supports it</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Copy on the server without the network</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Tool for access lists on the client</td>
+<td><code>getfacl</code></td>
+<td><code>nfs4_getfacl</code></td>
+<td><code>nfs4_getfacl</code></td>
+<td><code>nfs4_getfacl</code></td>
+</tr>
+</tbody>
+</table>
+<p>Version 4.0 has no advantage over 4.1. Skip it.</p>
+<p>pNFS isn't something that you just turn on. It needs a storage system that offers it. A normal Linux server sends all data itself.</p>
+<h2 id="which-version-is-in-use">Which version is in use?<a class="headerlink" href="#which-version-is-in-use" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Client: look for vers=</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>nfsstat<span class="w"> </span>-m
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Server: what it offers</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>sudo<span class="w"> </span>cat<span class="w"> </span>/proc/fs/nfsd/versions
 </code></pre></div>
-<h2 id="nfsv41-session-model-and-pnfs-data-path">NFSv4.1 Session Model and pNFS Data Path<a class="headerlink" href="#nfsv41-session-model-and-pnfs-data-path" title="Permanent link">&para;</a></h2>
-<p>NFSv4.1 introduces a formal session abstraction (replacing the stateless NFSv3 model) and pNFS, which separates metadata operations from bulk data I/O. The Metadata Server (MDS) handles namespace, locking, and layout grants; Data Servers (DS) serve actual file data directly to the client.</p>
-<p><img alt="NFSv4.1 Session Model and pNFS Data Path diagram: data" src="kroki-generated-ed327314-2ec1-33d3-a9c4-fe2462201169.svg" /></p>
-<h3 id="mds-vs-ds-role-separation">MDS vs DS Role Separation<a class="headerlink" href="#mds-vs-ds-role-separation" title="Permanent link">&para;</a></h3>
-<p><img alt="MDS vs DS Role Separation" src="../../../../assets/networking-protocols-nfs-versions-mermaid-svg.svg" /></p>
-<table>
-<thead>
-<tr>
-<th>Concept</th>
-<th>NFSv3</th>
-<th>NFSv4.0</th>
-<th>NFSv4.1</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Session</td>
-<td>None (stateless)</td>
-<td>None (pseudo-stateful)</td>
-<td>Formal session (sessionid + slot table)</td>
-</tr>
-<tr>
-<td>Exactly-once semantics</td>
-<td>No</td>
-<td>No</td>
-<td>Yes (slot sequence numbers)</td>
-</tr>
-<tr>
-<td>pNFS</td>
-<td>No</td>
-<td>No</td>
-<td>Yes — FILE, BLOCK, OBJECT layouts</td>
-</tr>
-<tr>
-<td>Metadata server</td>
-<td>Combined</td>
-<td>Combined</td>
-<td>Dedicated MDS role</td>
-</tr>
-<tr>
-<td>Data path</td>
-<td>Always through server</td>
-<td>Always through server</td>
-<td>Direct client → DS (bypasses MDS)</td>
-</tr>
-<tr>
-<td>Callback channel</td>
-<td>Separate connection</td>
-<td>Single forward channel</td>
-<td>Backchannel on same session</td>
-</tr>
-</tbody>
-</table>
-<h2 id="version-comparison">Version Comparison<a class="headerlink" href="#version-comparison" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Feature</th>
-<th>NFSv3</th>
-<th>NFSv4</th>
-<th>NFSv4.1</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Transport</td>
-<td>UDP or TCP</td>
-<td>TCP only</td>
-<td>TCP only</td>
-</tr>
-<tr>
-<td>Stateful</td>
-<td>No</td>
-<td>Yes</td>
-<td>Yes</td>
-</tr>
-<tr>
-<td>Security</td>
-<td>AUTH_SYS (UID/GID)</td>
-<td>Kerberos, RPCSEC_GSS</td>
-<td>Kerberos, RPCSEC_GSS</td>
-</tr>
-<tr>
-<td>ACLs</td>
-<td>No native ACLs</td>
-<td>NFSv4 ACLs</td>
-<td>NFSv4 ACLs</td>
-</tr>
-<tr>
-<td>Locking</td>
-<td>NLM (separate protocol)</td>
-<td>Built-in</td>
-<td>Built-in</td>
-</tr>
-<tr>
-<td>Multipath (pNFS)</td>
-<td>No</td>
-<td>No</td>
-<td>Yes (pNFS)</td>
-</tr>
-<tr>
-<td>Port</td>
-<td>2049 + portmapper (111)</td>
-<td>2049 fixed</td>
-<td>2049 fixed</td>
-</tr>
-<tr>
-<td>ID mapping</td>
-<td>UID/GID numbers</td>
-<td>user@domain strings</td>
-<td>user@domain strings</td>
-</tr>
-</tbody>
-</table>
-<h2 id="recommended-version">Recommended Version<a class="headerlink" href="#recommended-version" title="Permanent link">&para;</a></h2>
+<p>In this output, <code>+4.2</code> means on and <code>-3</code> means off. Without <code>vers=</code>, a Linux client starts with 4.2 and goes down until the server agrees.</p>
+<h2 id="turn-off-version-3-on-the-server">Turn off version 3 on the server<a class="headerlink" href="#turn-off-version-3-on-the-server" title="Permanent link">&para;</a></h2>
+<p>Check first that nobody uses it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>nfsstat<span class="w"> </span>-s<span class="w"> </span>-3<span class="w">            </span><span class="c1"># the counters must not grow</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a># /etc/nfs.conf
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>[nfsd]
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>vers3=n
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>vers4.0=n
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>vers4.1=y
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>vers4.2=y
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>restart<span class="w"> </span>nfs-server
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>sudo<span class="w"> </span>cat<span class="w"> </span>/proc/fs/nfsd/versions
+</code></pre></div>
+<p>On RHEL, you can turn off the helper services too, if nothing else on the server uses them:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>mask<span class="w"> </span>--now<span class="w"> </span>rpc-statd.service<span class="w"> </span>rpcbind.service<span class="w"> </span>rpcbind.socket
+</code></pre></div>
+<p>After that, <code>showmount -e</code> doesn't work any more. That's normal: it uses the version 3 services.</p>
+<h2 id="if-you-need-version-3-through-a-firewall">If you need version 3 through a firewall<a class="headerlink" href="#if-you-need-version-3-through-a-firewall" title="Permanent link">&para;</a></h2>
+<p>Its helper services use changing ports. Give them fixed ones, then open these and 111 and 2049:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a># /etc/nfs.conf
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>[mountd]
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>port=20048
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>[statd]
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>port=32765
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>[lockd]
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>port=32803
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>udp-port=32769
+</code></pre></div>
+<h2 id="when-the-server-restarts">When the server restarts<a class="headerlink" href="#when-the-server-restarts" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>NFSv4.1</strong> — preferred for new deployments. Stateful, single port (2049), pNFS capable, strongest security options.</li>
-<li><strong>NFSv3</strong> — legacy compatibility only. Required for some storage arrays and older clients.</li>
-<li><strong>NFSv4.0</strong> — functional but superseded; prefer 4.1.</li>
+<li><strong>Version 4:</strong> clients wait. After the start, they have some time, 90 seconds by default on Linux, to get their locks back. Nobody gets new locks in that time, so programs seem to hang for a moment. That's normal.</li>
+<li><strong>Version 3:</strong> the server tells clients through a separate service (statd). If a firewall blocks it, locks can stay behind or get lost.</li>
 </ul>
-<h2 id="checking-nfs-version-in-use">Checking NFS Version in Use<a class="headerlink" href="#checking-nfs-version-in-use" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Linux client — show mount options including NFS version</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>mount<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>nfs
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># or</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>cat<span class="w"> </span>/proc/mounts<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>nfs
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># Verbose mount info including vers=</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>nfsstat<span class="w"> </span>-m
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Server-side — which versions are enabled</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>cat<span class="w"> </span>/proc/fs/nfsd/versions
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># Show active NFS connections and versions</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>ss<span class="w"> </span>-tnp<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>:2049
-</code></pre></div>
-<h2 id="configuring-nfs-version">Configuring NFS Version<a class="headerlink" href="#configuring-nfs-version" title="Permanent link">&para;</a></h2>
-<h3 id="mount-client-side">Mount — Client Side<a class="headerlink" href="#mount-client-side" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Force NFSv4.1</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>mount<span class="w"> </span>-t<span class="w"> </span>nfs<span class="w"> </span>-o<span class="w"> </span><span class="nv">vers</span><span class="o">=</span><span class="m">4</span>.1,rw<span class="w"> </span>&lt;server&gt;:&lt;export&gt;<span class="w"> </span>/mnt/data
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Force NFSv3</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>mount<span class="w"> </span>-t<span class="w"> </span>nfs<span class="w"> </span>-o<span class="w"> </span><span class="nv">vers</span><span class="o">=</span><span class="m">3</span>,tcp<span class="w"> </span>&lt;server&gt;:&lt;export&gt;<span class="w"> </span>/mnt/data
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Persistent in /etc/fstab</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>&lt;server&gt;:/export<span class="w">  </span>/mnt/data<span class="w">  </span>nfs<span class="w">  </span><span class="nv">vers</span><span class="o">=</span><span class="m">4</span>.1,hard,timeo<span class="o">=</span><span class="m">600</span>,rsize<span class="o">=</span><span class="m">1048576</span>,wsize<span class="o">=</span><span class="m">1048576</span><span class="w">  </span><span class="m">0</span><span class="w"> </span><span class="m">0</span>
-</code></pre></div>
-<h3 id="nfs-server-enabledisable-versions-rhelrocky">NFS Server — Enable/Disable Versions (RHEL/Rocky)<a class="headerlink" href="#nfs-server-enabledisable-versions-rhelrocky" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># /etc/nfs.conf — set which versions the server offers</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="o">[</span>nfsd<span class="o">]</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nv">vers3</span><span class="o">=</span>n<span class="w">       </span><span class="c1"># disable NFSv3</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="nv">vers4</span><span class="o">=</span>y
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>vers4.0<span class="o">=</span>n<span class="w">     </span><span class="c1"># disable NFSv4.0</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>vers4.1<span class="o">=</span>y
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>vers4.2<span class="o">=</span>y
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>systemctl<span class="w"> </span>restart<span class="w"> </span>nfs-server
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>cat<span class="w"> </span>/proc/fs/nfsd/versions
-</code></pre></div>
-<h2 id="nfsv4-id-mapping">NFSv4 ID Mapping<a class="headerlink" href="#nfsv4-id-mapping" title="Permanent link">&para;</a></h2>
-<p>NFSv4 maps file ownership using <code>user@domain</code> strings instead of raw UID/GID. Misconfigured ID mapping causes files to appear as <code>nobody</code>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Check idmapd is running</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>systemctl<span class="w"> </span>status<span class="w"> </span>rpcidmapd
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># /etc/idmapd.conf</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="o">[</span>General<span class="o">]</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="nv">Domain</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>example.com<span class="w">   </span><span class="c1"># must match on client and server</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1"># Flush ID mapping cache</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>nfsidmap<span class="w"> </span>-c
-</code></pre></div>
-<h2 id="common-version-related-issues">Common Version-Related Issues<a class="headerlink" href="#common-version-related-issues" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Symptom</th>
-<th>Cause</th>
-<th>Check</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Files owned by <code>nobody</code></td>
-<td>NFSv4 ID mapping mismatch</td>
-<td>Verify <code>Domain =</code> in <code>/etc/idmapd.conf</code> matches on both sides</td>
-</tr>
-<tr>
-<td>Mount hangs / slow</td>
-<td>NFSv4 state recovery after server restart</td>
-<td>Use <code>hard</code> mount option; check <code>nfsstat</code> for retries</td>
-</tr>
-<tr>
-<td>Kerberos auth fails</td>
-<td>Clock skew &gt; 5 minutes</td>
-<td>Verify NTP sync on client and server</td>
-</tr>
-<tr>
-<td>NFSv3 locks not released</td>
-<td>Stale NLM lock</td>
-<td><code>sm-notify</code> restart or server-side lock clear</td>
-</tr>
-<tr>
-<td>Client defaults to NFSv3</td>
-<td>Default mount type</td>
-<td>Explicitly specify <code>vers=4.1</code> in mount options</td>
-</tr>
-</tbody>
-</table>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://man7.org/linux/man-pages/man5/nfs.5.html">nfs(5): mount options</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8881">RFC 8881: NFS 4.1</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7862">RFC 7862: NFS 4.2</a></li>
+<li><a href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/storage-configuring_an_nfsv4_only_server">Red Hat: Configure an NFSv4-only server</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../mounts/">Mounts</a></li>
+<li><a href="../permissions/">Permissions</a></li>
+</ul>
 
 
 
@@ -8201,7 +8114,7 @@ NFS Versions reference covering Version Comparison, Recommended Version, Checkin
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 16:17:07 UTC"><span class="timeago" datetime="2026-12-22T16:17:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 16:17:07 UTC">2026-12-22</span>
   </span>
 
     
@@ -8238,7 +8151,7 @@ NFS Versions reference covering Version Comparison, Recommended Version, Checkin
     
     <a href="../troubleshooting/known-issues/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">NFS — Known Issues and Error Codes</span>
+      <span class="kb-topnav__title">NFS — Known Issues</span>
     </a>
     
 
@@ -8258,7 +8171,7 @@ NFS Versions reference covering Version Comparison, Recommended Version, Checkin
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../troubleshooting/known-issues/" class="kb-mobile-nav__btn" title="Previous: NFS — Known Issues and Error Codes">
+    <a href="../troubleshooting/known-issues/" class="kb-mobile-nav__btn" title="Previous: NFS — Known Issues">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8296,7 +8209,7 @@ NFS Versions reference covering Version Comparison, Recommended Version, Checkin
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../troubleshooting/known-issues/" class="md-footer__link md-footer__link--prev" aria-label="Previous: NFS — Known Issues and Error Codes">
+          <a href="../troubleshooting/known-issues/" class="md-footer__link md-footer__link--prev" aria-label="Previous: NFS — Known Issues">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8306,7 +8219,7 @@ NFS Versions reference covering Version Comparison, Recommended Version, Checkin
                 Previous
               </span>
               <div class="md-ellipsis">
-                NFS — Known Issues and Error Codes
+                NFS — Known Issues
               </div>
             </div>
           </a>

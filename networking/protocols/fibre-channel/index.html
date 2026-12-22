@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Fibre Channel reference — WWPN/WWNN addressing, zoning, fabric login (FLOGI), multipathing, and SAN fabric health.">
+        <meta name="description" content="Fibre Channel explained: how a server reaches its storage through two separate fabrics, the most important terms, and read-only commands for Brocade and Cisco.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Fibre Channel", "url": "https://chrisanastasiadis.com/networking/protocols/fibre-channel/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Fibre Channel reference — WWPN/WWNN addressing, zoning, fabric login (FLOGI), multipathing, and SAN fabric health.", "dateModified": "2026-12-22", "datePublished": "2026-04-28"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Fibre Channel", "url": "https://chrisanastasiadis.com/networking/protocols/fibre-channel/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Fibre Channel explained: how a server reaches its storage through two separate fabrics, the most important terms, and read-only commands for Brocade and Cisco.", "dateModified": "2026-12-22", "datePublished": "2026-04-28"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Fibre Channel - Chris KB" />
-<meta property="og:description" content="Fibre Channel reference — WWPN/WWNN addressing, zoning, fabric login (FLOGI), multipathing, and SAN fabric health." />
+<meta property="og:description" content="Fibre Channel explained: how a server reaches its storage through two separate fabrics, the most important terms, and read-only commands for Brocade and Cisco." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/fibre-channel/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/protocols/fibre-channel/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Fibre Channel - Chris KB" />
-<meta property="twitter:description" content="Fibre Channel reference — WWPN/WWNN addressing, zoning, fabric login (FLOGI), multipathing, and SAN fabric health." />
+<meta property="twitter:description" content="Fibre Channel explained: how a server reaches its storage through two separate fabrics, the most important terms, and read-only commands for Brocade and Cisco." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/fibre-channel/index.png" />
 </head>
   
@@ -7897,7 +7897,7 @@
     
     <a href="../email-relay/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Integration — Email Relay (SMTP)</span>
+      <span class="kb-topnav__title">Email Relay (SMTP)</span>
     </a>
     
 
@@ -7935,133 +7935,90 @@
 
 <h1 id="fibre-channel">Fibre Channel<a class="headerlink" href="#fibre-channel" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Fibre Channel reference — WWPN/WWNN addressing, zoning, fabric login (FLOGI), multipathing, and SAN fabric health.
+Fibre Channel is a separate network for storage. Servers reach their disks through two independent fabrics, so one failure never cuts them off.
+
+*Applies to: Brocade Fabric OS 9 and later · Cisco MDS NX-OS 9 and later*
 </div>
 
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nt">&lt;div</span><span class="w"> </span><span class="na">class=</span><span class="s">"kb-grid kb-grid-1"</span><span class="nt">&gt;</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nt">&lt;a</span><span class="w"> </span><span class="na">class=</span><span class="s">"kb-card"</span><span class="w"> </span><span class="na">href=</span><span class="s">"fabric-login/"</span><span class="nt">&gt;</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="nt">&lt;strong&gt;</span>Fabric<span class="w"> </span>Login<span class="nt">&lt;/strong&gt;</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span><span class="nt">&lt;span&gt;</span>Fabric<span class="w"> </span>Login<span class="w"> </span>notes,<span class="w"> </span>checks,<span class="w"> </span>commands,<span class="w"> </span>and<span class="w"> </span>references.<span class="nt">&lt;/span&gt;</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nt">&lt;/a&gt;</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nt">&lt;a</span><span class="w"> </span><span class="na">class=</span><span class="s">"kb-card"</span><span class="w"> </span><span class="na">href=</span><span class="s">"paths/"</span><span class="nt">&gt;</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span><span class="nt">&lt;strong&gt;</span>Paths<span class="nt">&lt;/strong&gt;</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span><span class="nt">&lt;span&gt;</span>Paths<span class="w"> </span>notes,<span class="w"> </span>checks,<span class="w"> </span>commands,<span class="w"> </span>and<span class="w"> </span>references.<span class="nt">&lt;/span&gt;</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="nt">&lt;/a&gt;</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="nt">&lt;a</span><span class="w"> </span><span class="na">class=</span><span class="s">"kb-card"</span><span class="w"> </span><span class="na">href=</span><span class="s">"troubleshooting/"</span><span class="nt">&gt;</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">  </span><span class="nt">&lt;strong&gt;</span>Troubleshooting<span class="nt">&lt;/strong&gt;</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">  </span><span class="nt">&lt;span&gt;</span>Common<span class="w"> </span>issues,<span class="w"> </span>diagnostic<span class="w"> </span>steps,<span class="w"> </span>and<span class="w"> </span>resolution<span class="w"> </span>guides.<span class="nt">&lt;/span&gt;</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="nt">&lt;/a&gt;</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="nt">&lt;a</span><span class="w"> </span><span class="na">class=</span><span class="s">"kb-card"</span><span class="w"> </span><span class="na">href=</span><span class="s">"wwns/"</span><span class="nt">&gt;&lt;strong&gt;</span>WWNs<span class="nt">&lt;/strong&gt;&lt;span&gt;</span>World<span class="w"> </span>Wide<span class="w"> </span>Names<span class="w"> </span>—<span class="w"> </span>WWPN/WWNN<span class="w"> </span>addressing,<span class="w"> </span>assignment,<span class="w"> </span>and<span class="w"> </span>management.<span class="nt">&lt;/span&gt;&lt;/a&gt;</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="nt">&lt;a</span><span class="w"> </span><span class="na">class=</span><span class="s">"kb-card"</span><span class="w"> </span><span class="na">href=</span><span class="s">"zoning/"</span><span class="nt">&gt;&lt;strong&gt;</span>Zoning<span class="nt">&lt;/strong&gt;&lt;span&gt;</span>FC<span class="w"> </span>fabric<span class="w"> </span>zoning<span class="w"> </span>—<span class="w"> </span>hard/soft<span class="w"> </span>zoning,<span class="w"> </span>zone<span class="w"> </span>sets,<span class="w"> </span>and<span class="w"> </span>best<span class="w"> </span>practices.<span class="nt">&lt;/span&gt;&lt;/a&gt;</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="nt">&lt;/div&gt;</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>##<span class="w"> </span>Key<span class="w"> </span>Concepts
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>|<span class="w"> </span>Concept<span class="w"> </span>|<span class="w"> </span>Description<span class="w"> </span>|
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>|---|---|
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>|<span class="w"> </span>WWN<span class="w"> </span>(World<span class="w"> </span>Wide<span class="w"> </span>Name)<span class="w"> </span>|<span class="w"> </span>64-bit<span class="w"> </span>unique<span class="w"> </span>identifier<span class="w"> </span>for<span class="w"> </span>HBAs<span class="w"> </span>and<span class="w"> </span>storage<span class="w"> </span>ports<span class="w"> </span>|
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>|<span class="w"> </span>WWPN<span class="w"> </span>(Port<span class="w"> </span>Name)<span class="w"> </span>|<span class="w"> </span>WWN<span class="w"> </span>of<span class="w"> </span>a<span class="w"> </span>specific<span class="w"> </span>FC<span class="w"> </span>port<span class="w"> </span>|
-<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>|<span class="w"> </span>WWNN<span class="w"> </span>(Node<span class="w"> </span>Name)<span class="w"> </span>|<span class="w"> </span>WWN<span class="w"> </span>of<span class="w"> </span>the<span class="w"> </span>HBA<span class="w"> </span>adapter<span class="w"> </span>|
-<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>|<span class="w"> </span>FLOGI<span class="w"> </span>|<span class="w"> </span>Fabric<span class="w"> </span>Login<span class="w"> </span>—<span class="w"> </span>HBA<span class="w"> </span>registers<span class="w"> </span>with<span class="w"> </span>the<span class="w"> </span>switch<span class="w"> </span>|
-<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>|<span class="w"> </span>FCNS<span class="w"> </span>(Name<span class="w"> </span>Server)<span class="w"> </span>|<span class="w"> </span>Switch<span class="w"> </span>database<span class="w"> </span>mapping<span class="w"> </span>WWPN<span class="w"> </span>to<span class="w"> </span>FC<span class="w"> </span>address<span class="w"> </span>|
-<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>|<span class="w"> </span>Zone<span class="w"> </span>|<span class="w"> </span>Defines<span class="w"> </span>which<span class="w"> </span>initiators<span class="w"> </span>can<span class="w"> </span>see<span class="w"> </span>which<span class="w"> </span>targets<span class="w"> </span>|
-<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>|<span class="w"> </span>VSAN<span class="w"> </span>|<span class="w"> </span>Virtual<span class="w"> </span>SAN<span class="w"> </span>—<span class="w"> </span>logical<span class="w"> </span>fabric<span class="w"> </span>isolation<span class="w"> </span>on<span class="w"> </span>Cisco<span class="w"> </span>MDS<span class="w"> </span>|
-<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>|<span class="w"> </span>ISL<span class="w"> </span>|<span class="w"> </span>Inter-Switch<span class="w"> </span>Link<span class="w"> </span>—<span class="w"> </span>trunk<span class="w"> </span>between<span class="w"> </span>fabric<span class="w"> </span>switches<span class="w"> </span>|
-<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a>
-<a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a>##<span class="w"> </span>FC<span class="w"> </span>Port<span class="w"> </span>Speeds
-<a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a>
-<a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a>|<span class="w"> </span>Speed<span class="w"> </span>|<span class="w"> </span>Standard<span class="w"> </span>|
-<a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a>|---|---|
-<a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a>|<span class="w"> </span>8G<span class="w"> </span>|<span class="w"> </span>FC8<span class="w"> </span>|
-<a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a>|<span class="w"> </span>16G<span class="w"> </span>|<span class="w"> </span>FC16<span class="w"> </span>|
-<a id="__codelineno-0-42" name="__codelineno-0-42" href="#__codelineno-0-42"></a>|<span class="w"> </span>32G<span class="w"> </span>|<span class="w"> </span>FC32<span class="w"> </span>|
-<a id="__codelineno-0-43" name="__codelineno-0-43" href="#__codelineno-0-43"></a>|<span class="w"> </span>64G<span class="w"> </span>|<span class="w"> </span>FC64<span class="w"> </span>|
-<a id="__codelineno-0-44" name="__codelineno-0-44" href="#__codelineno-0-44"></a>
-<a id="__codelineno-0-45" name="__codelineno-0-45" href="#__codelineno-0-45"></a>##<span class="w"> </span>Health<span class="w"> </span>Checks<span class="w"> </span>—<span class="w"> </span>Cisco<span class="w"> </span>MDS
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1">## Port status</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>show<span class="w"> </span>interface<span class="w"> </span><span class="nb">fc</span><span class="w"> </span>brief
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1">## FLOGI database — confirmed logged-in devices</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>show<span class="w"> </span>flogi<span class="w"> </span>database
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1">## FC Name Server — host-to-storage mapping</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>show<span class="w"> </span>fcns<span class="w"> </span>database
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1">## Active zones</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>show<span class="w"> </span>zoneset<span class="w"> </span>active
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="c1">## Interface error counters</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>show<span class="w"> </span>interface<span class="w"> </span>fc1/1<span class="w"> </span>counters<span class="w"> </span>errors
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="c1">## Port utilisation</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>show<span class="w"> </span>interface<span class="w"> </span>fc1/1<span class="w"> </span>counters<span class="w"> </span>brief
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1">## Switch and port status</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>switchshow
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1">## Port error counters</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>porterrshow
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1">## FLOGI entries</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>nsshow
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1">## Active zoning</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>cfgshow<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-30
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>cfgactvshow
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="c1">## Per-port stats</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>portshow<span class="w"> </span>&lt;port-number&gt;
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>conf<span class="w"> </span>t
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>zone<span class="w"> </span>name<span class="w"> </span>&lt;zone-name&gt;<span class="w"> </span>vsan<span class="w"> </span>&lt;vsan-id&gt;
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>member<span class="w"> </span>pwwn<span class="w"> </span>&lt;host-wwpn&gt;
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>member<span class="w"> </span>pwwn<span class="w"> </span>&lt;storage-wwpn&gt;
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>zoneset<span class="w"> </span>activate<span class="w"> </span>name<span class="w"> </span>&lt;zoneset-name&gt;<span class="w"> </span>vsan<span class="w"> </span>&lt;vsan-id&gt;
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p><img alt="Fibre Channel diagram: Server, HBA port 1, HBA port 2, Fabric A own switches, own zones, Fabric B own switches, own zones, Storage, Controller 1, Controller 2" src="kroki-generated-0a2dcf94-423b-3fc8-b5a3-8d01365532d4.svg" /></p>
+<div class="kb-grid kb-grid-3">
+<a class="kb-card" href="wwns/"><strong>WWNs</strong><span>The addresses of ports, and where to find them.</span></a>
+<a class="kb-card" href="zoning/"><strong>Zoning</strong><span>Who may talk to whom, with commands for both vendors.</span></a>
+<a class="kb-card" href="fabric-login/"><strong>Fabric Login</strong><span>What happens when a port connects.</span></a>
+<a class="kb-card" href="paths/"><strong>Paths</strong><span>Check multipathing on Linux, Windows and ESXi.</span></a>
+<a class="kb-card" href="troubleshooting/"><strong>Troubleshooting</strong><span>Link, login, zone, storage, server: in this order.</span></a>
+</div>
+
+<h2 id="terms">Terms<a class="headerlink" href="#terms" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Term</th>
+<th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>% Zone member already exists</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change.</td>
+<td>HBA</td>
+<td>The Fibre Channel card in the server</td>
+</tr>
+<tr>
+<td>WWPN</td>
+<td>The fixed address of one port. Zones use it</td>
+</tr>
+<tr>
+<td>FCID</td>
+<td>The short address that the switch gives a port when it logs in</td>
+</tr>
+<tr>
+<td>Name server</td>
+<td>The list of all ports in the fabric</td>
+</tr>
+<tr>
+<td>Zone</td>
+<td>Ports that may talk to each other</td>
+</tr>
+<tr>
+<td>ISL</td>
+<td>Link between two switches</td>
+</tr>
+<tr>
+<td>VSAN</td>
+<td>A separate fabric inside a Cisco switch. Brocade has virtual fabrics</td>
+</tr>
+<tr>
+<td>BB credits</td>
+<td>How many frames a port may send before the other side confirms</td>
 </tr>
 </tbody>
 </table>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>zoneadd<span class="w"> </span><span class="s2">"&lt;zone-name&gt;"</span>,<span class="w"> </span><span class="s2">"&lt;wwpn&gt;"</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>cfgsave
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>cfgenable<span class="w"> </span><span class="s2">"&lt;zoneset-name&gt;"</span>
+<h2 id="rules">Rules<a class="headerlink" href="#rules" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Two fabrics that are never connected.</strong> A mistake in one then can't reach the other.</li>
+<li>Change one fabric, check <strong>all paths</strong>, and only then change the other one.</li>
+<li>The slowest part decides the speed. A port usually works with the two older speeds as well, for example 64, 32 and 16 Gbit/s. Check the vendor's support list.</li>
+</ol>
+<h2 id="read-only-health-check">Read-only health check<a class="headerlink" href="#read-only-health-check" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a># Brocade
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>switchshow          ports and their state
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>fabricshow          switches in the fabric
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>nsshow              ports that are logged in to this switch
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>porterrshow         error counters
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>cfgactvshow         active zones
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>mapsdb --show       health summary
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>! Cisco MDS
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>show interface brief
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>show flogi database
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>show fcns database
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>show interface counters brief
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>show zoneset active
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Zone name already exists</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Broadcom: <a href="https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os.html">Fabric OS documentation</a></li>
+<li>Cisco: <a href="https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/configuration/fabric/cisco-mds-9000-nx-os-fabric-configuration-guide-9x/configuring_and_managing_zones.html">MDS 9000 fabric configuration guide</a></li>
+</ul>
 
 
 
@@ -8084,7 +8041,7 @@ Fibre Channel reference — WWPN/WWNN addressing, zoning, fabric login (FLOGI), 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 16:17:07 UTC"><span class="timeago" datetime="2026-12-22T16:17:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 16:17:07 UTC">2026-12-22</span>
   </span>
 
     
@@ -8121,7 +8078,7 @@ Fibre Channel reference — WWPN/WWNN addressing, zoning, fabric login (FLOGI), 
     
     <a href="../email-relay/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Integration — Email Relay (SMTP)</span>
+      <span class="kb-topnav__title">Email Relay (SMTP)</span>
     </a>
     
 
@@ -8141,7 +8098,7 @@ Fibre Channel reference — WWPN/WWNN addressing, zoning, fabric login (FLOGI), 
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../email-relay/" class="kb-mobile-nav__btn" title="Previous: Integration — Email Relay (SMTP)">
+    <a href="../email-relay/" class="kb-mobile-nav__btn" title="Previous: Email Relay (SMTP)">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8179,7 +8136,7 @@ Fibre Channel reference — WWPN/WWNN addressing, zoning, fabric login (FLOGI), 
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../email-relay/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Integration — Email Relay (SMTP)">
+          <a href="../email-relay/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Email Relay (SMTP)">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8189,7 +8146,7 @@ Fibre Channel reference — WWPN/WWNN addressing, zoning, fabric login (FLOGI), 
                 Previous
               </span>
               <div class="md-ellipsis">
-                Integration — Email Relay (SMTP)
+                Email Relay (SMTP)
               </div>
             </div>
           </a>

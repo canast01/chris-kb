@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="A path is a complete end-to-end connection from an HBA port through the fabric to a storage target port.">
+        <meta name="description" content="Check storage paths on Linux, Windows and ESXi: how many there should be, what the states mean, path policies, and a safe rescan after a change.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "FC Paths", "url": "https://chrisanastasiadis.com/networking/protocols/fibre-channel/paths/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "A path is a complete end-to-end connection from an HBA port through the fabric to a storage target port.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "FC Paths", "url": "https://chrisanastasiadis.com/networking/protocols/fibre-channel/paths/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Check storage paths on Linux, Windows and ESXi: how many there should be, what the states mean, path policies, and a safe rescan after a change.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="FC Paths - Chris KB" />
-<meta property="og:description" content="A path is a complete end-to-end connection from an HBA port through the fabric to a storage target port." />
+<meta property="og:description" content="Check storage paths on Linux, Windows and ESXi: how many there should be, what the states mean, path policies, and a safe rescan after a change." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/fibre-channel/paths/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/protocols/fibre-channel/paths/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="FC Paths - Chris KB" />
-<meta property="twitter:description" content="A path is a complete end-to-end connection from an HBA port through the fabric to a storage target port." />
+<meta property="twitter:description" content="Check storage paths on Linux, Windows and ESXi: how many there should be, what the states mean, path policies, and a safe rescan after a change." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/fibre-channel/paths/index.png" />
 </head>
   
@@ -7967,17 +7967,30 @@
 
 <h1 id="fc-paths">FC Paths<a class="headerlink" href="#fc-paths" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-A path is a complete end-to-end connection from an HBA port through the fabric to a storage target port.
+A path is one way from a server port through the fabric to a storage port. Count the paths before and after every change, on every server.
+
+*Applies to: Linux with multipath-tools · Windows Server with MPIO · VMware ESXi 8*
 </div>
 
-<p><img alt="FC Paths — Diagram" src="../../../../assets/networking-protocols-fibre-channel-paths-diagram.svg" />
-Multipath I/O (MPIO) uses multiple paths simultaneously for redundancy and load distribution.</p>
-<h2 id="path-architecture">Path Architecture<a class="headerlink" href="#path-architecture" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Host HBA0 (WWPN-A) → Fabric A → Array Port CT-A0 → LUN
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>Host HBA1 (WWPN-B) → Fabric B → Array Port CT-B0 → LUN
+<hr />
+<h2 id="how-many-should-there-be">How many should there be?<a class="headerlink" href="#how-many-should-there-be" title="Permanent link">&para;</a></h2>
+<p><strong>Paths = server ports × storage ports that each one can reach.</strong></p>
+<p><img alt="How many should there be? diagram: HBA 1, HBA 2, Controller 1, port A, Controller 2, port A, Controller 1, port B, Controller 2, port B, fabric A, fabric B" src="kroki-generated-fd1627df-cf34-3e3c-9daf-a7ca4c347244.svg" /></p>
+<p>Here, 2 × 2 = <strong>4 paths</strong>, two in each fabric. That's a good number. Many more paths only make a failover slower.</p>
+<hr />
+<h2 id="check-them">Check them<a class="headerlink" href="#check-them" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Linux</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>multipath<span class="w"> </span>-ll
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>multipathd<span class="w"> </span>show<span class="w"> </span>paths<span class="w"> </span>format<span class="w"> </span><span class="s2">"%w %d %t %o %s"</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># ESXi</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>nmp<span class="w"> </span>device<span class="w"> </span>list<span class="w">            </span><span class="c1"># policy for each device</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>path<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"^ +State:"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span><span class="p">|</span><span class="w"> </span>uniq<span class="w"> </span>-c
 </code></pre></div>
-<p>Minimum for production: 2 paths per LUN across independent fabrics.</p>
-<h2 id="path-states">Path States<a class="headerlink" href="#path-states" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Windows: all disks, then the paths of disk 0</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">mpclaim</span> <span class="n">-s</span> <span class="n">-d</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">mpclaim</span> <span class="n">-s</span> <span class="n">-d</span> <span class="n">0</span>
+</code></pre></div>
 <table>
 <thead>
 <tr>
@@ -7987,158 +8000,112 @@ Multipath I/O (MPIO) uses multiple paths simultaneously for redundancy and load 
 </thead>
 <tbody>
 <tr>
-<td><strong>Active (I/O)</strong></td>
-<td>Path is in use and carrying I/O</td>
+<td>Active, optimized</td>
+<td>Used for data</td>
 </tr>
 <tr>
-<td><strong>Active (no I/O)</strong></td>
-<td>Path is healthy but standby</td>
+<td>Active, not optimized</td>
+<td>Works, but goes through the other controller. Normal for ALUA storage, only used if needed</td>
 </tr>
 <tr>
-<td><strong>Dead / Failed</strong></td>
-<td>Path is down — I/O not possible</td>
+<td>Standby</td>
+<td>Ready, but not used now</td>
 </tr>
 <tr>
-<td><strong>Standby</strong></td>
-<td>Path available but not preferred</td>
-</tr>
-<tr>
-<td><strong>Transitioning</strong></td>
-<td>Path state changing — transient</td>
+<td>Dead, failed, faulty</td>
+<td>Broken</td>
 </tr>
 </tbody>
 </table>
-<h2 id="checking-paths">Checking Paths<a class="headerlink" href="#checking-paths" title="Permanent link">&para;</a></h2>
-<h3 id="linux-dm-multipath">Linux — DM-Multipath<a class="headerlink" href="#linux-dm-multipath" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Show all paths and their state</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>multipath<span class="w"> </span>-ll
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Show path count per device</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>multipath<span class="w"> </span>-ll<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"^[a-z]|policy|status"</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Path details</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>dmsetup<span class="w"> </span>ls<span class="w"> </span>--tree
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># Reload multipath config</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>multipath<span class="w"> </span>-r
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="c1"># Blacklist check</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>cat<span class="w"> </span>/etc/multipath.conf<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A5<span class="w"> </span>blacklist
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p>So on many systems, only <strong>half</strong> of the paths carry data. That's not an error.</p>
+<hr />
+<h2 id="path-policy">Path policy<a class="headerlink" href="#path-policy" title="Permanent link">&para;</a></h2>
+<p><strong>Use what the storage vendor recommends.</strong> It's usually set automatically.</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>System</th>
+<th>Usual policy</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>device-mapper: reload ioctl failed: Device or resource busy</code></td>
-<td><strong>The storage may still be in use. Don't flush its maps.</strong> Check its mounts, volumes, cluster, apps and every path. Save the logs and contact Support.</td>
+<td>Linux</td>
+<td><code>service-time 0</code>, grouped by priority. Built-in values fit most storage systems</td>
+</tr>
+<tr>
+<td>Windows</td>
+<td>Round robin, with subset on ALUA storage</td>
+</tr>
+<tr>
+<td>ESXi</td>
+<td><code>VMW_PSP_RR</code> (round robin) for most systems</td>
 </tr>
 </tbody>
 </table>
-</div>
-<h3 id="esxi">ESXi<a class="headerlink" href="#esxi" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># List all paths for all datastores</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>path<span class="w"> </span>list
+<hr />
+<h2 id="after-a-change-rescan">After a change: rescan<a class="headerlink" href="#after-a-change-rescan" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Linux: look for new disks on all adapters, without a restart</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>sudo<span class="w"> </span>rescan-scsi-bus.sh
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Paths for a specific device</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>path<span class="w"> </span>list<span class="w"> </span>-d<span class="w"> </span>naa.&lt;id&gt;
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Active path count</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>path<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span><span class="s2">"Active (I/O)"</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># Path claim rules</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>claimrule<span class="w"> </span>list
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># ESXi</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>adapter<span class="w"> </span>rescan<span class="w"> </span>--all
 </code></pre></div>
-<h3 id="windows-mpio">Windows — MPIO<a class="headerlink" href="#windows-mpio" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Show MPIO paths</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Get-MSDSMSupportedHW</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nb">Get-MPIOAvailableHW</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c"># MPIO disk paths</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="nb">Get-Disk</span> <span class="p">|</span> <span class="nb">Get-MpioDisk</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-ExpandProperty</span> <span class="n">MpioDeviceAttributes</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Windows</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Update-HostStorageCache</span>
 </code></pre></div>
-<h2 id="path-policies">Path Policies<a class="headerlink" href="#path-policies" title="Permanent link">&para;</a></h2>
+<p><code>rescan-scsi-bus.sh</code> is in the package <code>sg3_utils</code>. Don't use its options for <strong>removing</strong> disks during normal work.</p>
+<hr />
+<h2 id="remove-a-disk-safely">Remove a disk safely<a class="headerlink" href="#remove-a-disk-safely" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Stop the application, unmount the file system, and remove it from the volume group or datastore.</li>
+<li>Take it away from the <strong>server</strong> first. On ESXi, use <strong>Unmount</strong> and <strong>Detach</strong>. On Linux, remove the multipath device and then each path, as described in the storage guide of your distribution (<em>Removing storage devices</em> at Red Hat).</li>
+<li>Only then remove it on the storage system.</li>
+</ol>
+<p>The other way round, the server keeps asking for a disk that's gone. ESXi hosts can become very slow then.</p>
+<hr />
+<h2 id="common-problems">Common problems<a class="headerlink" href="#common-problems" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Policy</th>
-<th>Behaviour</th>
-<th>Best for</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Round Robin</strong></td>
-<td>Distributes I/O across all active paths</td>
-<td>Active-active arrays (Pure, VPLEX)</td>
-</tr>
-<tr>
-<td><strong>Fixed / Most Recently Used</strong></td>
-<td>Sticks to preferred path; failover on failure</td>
-<td>Active-passive arrays</td>
-</tr>
-<tr>
-<td><strong>Least Queue Depth</strong></td>
-<td>Sends I/O to path with fewest outstanding requests</td>
-<td>High-latency mixed workloads</td>
-</tr>
-</tbody>
-</table>
-<h2 id="common-path-issues">Common Path Issues<a class="headerlink" href="#common-path-issues" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Symptom</th>
+<th>Problem</th>
 <th>Cause</th>
-<th>Check</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Single path only</td>
-<td>Dual-fabric not configured / zone missing on Fabric B</td>
-<td>Verify zoning on both fabrics</td>
+<td>Half of the paths are missing</td>
+<td>One fabric: zone, cable, or HBA port</td>
 </tr>
 <tr>
-<td>All paths dead</td>
-<td>HBA failure, fabric outage, or storage port down</td>
-<td>Check HBA link, <code>portshow</code>, storage port state</td>
+<td>Paths come and go</td>
+<td>Bad optic or cable. Look at the <a href="../troubleshooting/#read-the-counters">counters</a></td>
 </tr>
 <tr>
-<td>Path flapping</td>
-<td>SFP degraded or loose cable</td>
-<td><code>porterrshow</code> — look for high CRC or signal loss</td>
+<td>All paths are dead</td>
+<td>The storage was removed, or both fabrics were changed at once</td>
 </tr>
 <tr>
-<td>Paths shown but I/O failing</td>
-<td>LUN not mapped in storage host group</td>
-<td>Verify LUN masking on array</td>
+<td>Paths fine, but no disk</td>
+<td>The volume isn't assigned to the server</td>
 </tr>
 <tr>
-<td>Uneven I/O across paths</td>
-<td>Round-robin not configured, using fixed policy</td>
-<td>Set multipath policy to round-robin</td>
+<td>Two disks instead of one</td>
+<td>Multipathing is off, or doesn't know the storage. <strong>Don't write to them</strong></td>
 </tr>
 </tbody>
 </table>
-<h2 id="re-scanning-for-new-paths">Re-scanning for New Paths<a class="headerlink" href="#re-scanning-for-new-paths" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Linux — rescan HBAs</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"- - -"</span><span class="w"> </span>&gt;<span class="w"> </span>/sys/class/scsi_host/host0/scan
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"- - -"</span><span class="w"> </span>&gt;<span class="w"> </span>/sys/class/scsi_host/host1/scan
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>multipath<span class="w"> </span>-r
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1"># ESXi — rescan all HBAs</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>adapter<span class="w"> </span>rescan<span class="w"> </span>--all
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="c1"># Windows</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>Update-StorageProviderCache<span class="w"> </span>-DiscoveryLevel<span class="w"> </span>Full
-</code></pre></div>
+<hr />
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Red Hat: <a href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/configuring_device_mapper_multipath/index">configuring device mapper multipath</a></li>
+<li>Microsoft: <a href="https://learn.microsoft.com/troubleshoot/windows-server/backup-and-storage/windows-server-mpio-troubleshooting">MPIO troubleshooting</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../zoning/">Zoning</a></li>
+<li><a href="../../iscsi/multipathing/">iSCSI Multipathing</a></li>
+</ul>
 
 
 
@@ -8161,7 +8128,7 @@ Multipath I/O (MPIO) uses multiple paths simultaneously for redundancy and load 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 16:17:07 UTC"><span class="timeago" datetime="2026-12-22T16:17:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 16:17:07 UTC">2026-12-22</span>
   </span>
 
     

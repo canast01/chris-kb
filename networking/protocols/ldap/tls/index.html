@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="TLS (LDAP) reference covering Overview, Certificate Requirements for LDAPS, Configuring LDAPS on Active Directory, Channel Binding and LDAP Signing...">
+        <meta name="description" content="Protect LDAP in Active Directory: certificates for domain controllers, trust on clients, LDAP signing and channel binding, and how to turn them on safely.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>TLS (LDAP) - Chris KB</title>
+        <title>LDAP over TLS - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "TLS (LDAP)", "url": "https://chrisanastasiadis.com/networking/protocols/ldap/tls/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "TLS (LDAP) reference covering Overview, Certificate Requirements for LDAPS, Configuring LDAPS on Active Directory, Channel Binding and LDAP Signing...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "LDAP over TLS", "url": "https://chrisanastasiadis.com/networking/protocols/ldap/tls/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Protect LDAP in Active Directory: certificates for domain controllers, trust on clients, LDAP signing and channel binding, and how to turn them on safely.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="TLS (LDAP) - Chris KB" />
-<meta property="og:description" content="TLS (LDAP) reference covering Overview, Certificate Requirements for LDAPS, Configuring LDAPS on Active Directory, Channel Binding and LDAP Signing..." />
+<meta property="og:title" content="LDAP over TLS - Chris KB" />
+<meta property="og:description" content="Protect LDAP in Active Directory: certificates for domain controllers, trust on clients, LDAP signing and channel binding, and how to turn them on safely." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/ldap/tls/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/protocols/ldap/tls/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="TLS (LDAP) - Chris KB" />
-<meta property="twitter:description" content="TLS (LDAP) reference covering Overview, Certificate Requirements for LDAPS, Configuring LDAPS on Active Directory, Channel Binding and LDAP Signing..." />
+<meta property="twitter:title" content="LDAP over TLS - Chris KB" />
+<meta property="twitter:description" content="Protect LDAP in Active Directory: certificates for domain controllers, trust on clients, LDAP signing and channel binding, and how to turn them on safely." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/ldap/tls/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#tls-ldap" class="md-skip">
+        <a href="#ldap-over-tls" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              TLS (LDAP)
+              LDAP over TLS
             
           </span>
         </div>
@@ -7965,124 +7965,183 @@
   
 
 
-<h1 id="tls-ldap">TLS (LDAP)<a class="headerlink" href="#tls-ldap" title="Permanent link">&para;</a></h1>
+<h1 id="ldap-over-tls">LDAP over TLS<a class="headerlink" href="#ldap-over-tls" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-TLS (LDAP) reference covering Overview, Certificate Requirements for LDAPS, Configuring LDAPS on Active Directory, Channel Binding and LDAP Signing, LdapClientIntegrity (Client Side) and 1 more sections.
+Protecting LDAP takes three things: a certificate on every domain controller, LDAP signing, and channel binding. Find the old clients first, then turn on the requirements.
+
+*Applies to: Active Directory (Windows Server 2019 to 2025) · Linux clients with OpenLDAP*
 </div>
 
-<div class="highlight"><pre><span></span><code>    STARTTLS vs LDAPS
-</code></pre></div>
-<p><img alt="TLS (LDAP) diagram: Certificate Requirements for LDAPS, Configuring LDAPS on Active Directory, Channel Binding and LDAP Signing" src="kroki-generated-1acf8b73-d29e-314b-a3ab-07fb9f13b443.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>LDAPS (LDAP over TLS on port 636) and StartTLS (TLS upgrade on port 389) protect LDAP traffic from eavesdropping and tampering. Active Directory enforces LDAP channel binding and signing requirements via KB4520412 and related updates. Misconfigured TLS is a common cause of bind failures after patch cycles.</p>
+<p><img alt="LDAP over TLS diagram: 1. Certificate on every domain controller, 2. Clients trust the CA and use LDAPS or Kerberos" src="kroki-generated-fd39ae1f-a92d-3312-9d37-3836be340858.svg" /></p>
+<h2 id="what-protects-against-what">What protects against what<a class="headerlink" href="#what-protects-against-what" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Setting</th>
-<th>Description</th>
-<th>Registry Path</th>
+<th>Protection</th>
+<th>Works on</th>
+<th>Stops</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>LdapEnforceChannelBinding</code></td>
-<td>Require channel binding tokens</td>
-<td><code>HKLM\SYSTEM\CCS\Services\NTDS\Parameters</code></td>
+<td>TLS (636, or StartTLS)</td>
+<td>Everything</td>
+<td>Reading along and changing data</td>
 </tr>
 <tr>
-<td><code>LDAPServerIntegrity</code></td>
-<td>Require signing (0=none, 1=negotiate, 2=require)</td>
-<td><code>HKLM\SYSTEM\CCS\Services\NTDS\Parameters</code></td>
+<td>Signing</td>
+<td>Kerberos and NTLM sign-ins <strong>without</strong> TLS</td>
+<td>Changing data on the way</td>
 </tr>
 <tr>
-<td><code>LdapClientIntegrity</code></td>
-<td>Client-side signing requirement</td>
-<td><code>HKLM\SYSTEM\CCS\Services\ldap</code></td>
+<td>Channel binding</td>
+<td>Kerberos and NTLM sign-ins <strong>inside</strong> TLS</td>
+<td>Passing on a sign-in to another connection (relay)</td>
 </tr>
 </tbody>
 </table>
-<h2 id="certificate-requirements-for-ldaps">Certificate Requirements for LDAPS<a class="headerlink" href="#certificate-requirements-for-ldaps" title="Permanent link">&para;</a></h2>
-<p>A Domain Controller's LDAPS certificate must meet:</p>
+<p>A simple bind inside TLS isn't affected by either requirement and keeps working.</p>
+<h2 id="certificate-for-a-domain-controller">Certificate for a domain controller<a class="headerlink" href="#certificate-for-a-domain-controller" title="Permanent link">&para;</a></h2>
+<p>It needs all of these:</p>
 <ul>
-<li>Subject or SAN matches the DC's FQDN (e.g., <code>dc01.corp.example.com</code>)</li>
-<li>Key Usage includes <strong>Digital Signature</strong> and <strong>Key Encipherment</strong></li>
-<li>Enhanced Key Usage includes <strong>Server Authentication</strong> (OID 1.3.6.1.5.5.7.3.1)</li>
-<li>Not expired and trusted by clients (issued by an enterprise or public CA)</li>
+<li>The full server name, such as <code>dc01.corp.example.com</code>, in the subject alternative name</li>
+<li>The purpose <strong>Server Authentication</strong> (1.3.6.1.5.5.7.3.1)</li>
+<li>A private key, in the <strong>computer's</strong> personal certificate store</li>
+<li>A CA that the clients trust</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Check the LDAPS certificate presented by a DC</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>dc01.corp.example.com:636<span class="w"> </span>-showcerts<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-text<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Subject:|DNS:|Not After"</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Test full TLS handshake</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>dc01.corp.example.com:636<span class="w"> </span>&lt;/dev/null
+<p>With an enterprise CA and auto-enrollment, domain controllers get and renew it by themselves. If clients use an alias such as <code>ldap.corp.example.com</code>, that name has to be in the certificate too.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># On the domain controller</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-ChildItem</span> <span class="n">Cert</span><span class="p">:\</span><span class="n">LocalMachine</span><span class="p">\</span><span class="n">My</span> <span class="p">|</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">EnhancedKeyUsageList</span><span class="p">.</span><span class="n">ObjectId</span> <span class="o">-contains</span> <span class="s2">"1.3.6.1.5.5.7.3.1"</span> <span class="p">}</span> <span class="p">|</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>  <span class="nb">Select-Object</span> <span class="n">Subject</span><span class="p">,</span> <span class="n">NotAfter</span><span class="p">,</span> <span class="n">HasPrivateKey</span><span class="p">,</span> <span class="n">Thumbprint</span>
 </code></pre></div>
-<h2 id="configuring-ldaps-on-active-directory">Configuring LDAPS on Active Directory<a class="headerlink" href="#configuring-ldaps-on-active-directory" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># LDAPS is enabled automatically when a valid certificate is installed on the DC.</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c"># Request a certificate from your enterprise CA:</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nv">$cert</span> <span class="p">=</span> <span class="nb">Get-Certificate</span> <span class="n">-Template</span> <span class="s2">"DomainController"</span> <span class="n">-CertStoreLocation</span> <span class="s2">"Cert:\LocalMachine\My"</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c"># Verify the DC is listening on 636 after certificate is installed</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">netstat</span> <span class="n">-an</span> <span class="p">|</span> <span class="n">findstr</span> <span class="s2">":636"</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c"># Test LDAPS from a Windows client</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="n">dc01</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span> <span class="n">-Port</span> <span class="n">636</span>
+<p>If several certificates fit, the one that Windows picks may surprise you. Remove old ones after you've checked that nothing else uses them.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># What clients really get</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>dc01.corp.example.com:636<span class="w"> </span>-servername<span class="w"> </span>dc01.corp.example.com<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-subject<span class="w"> </span>-issuer<span class="w"> </span>-enddate<span class="w"> </span>-ext<span class="w"> </span>subjectAltName
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Test LDAPS bind from Linux</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>ldapsearch<span class="w"> </span>-H<span class="w"> </span>ldaps://dc01.corp.example.com:636<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">           </span>-D<span class="w"> </span><span class="s2">"svc-ldap@corp.example.com"</span><span class="w"> </span>-w<span class="w"> </span><span class="s2">"P@ssw0rd!"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">           </span>-b<span class="w"> </span><span class="s2">"DC=corp,DC=example,DC=com"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">           </span><span class="s2">"(objectClass=domain)"</span><span class="w"> </span>dn
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Disable certificate verification for testing only (never in production)</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="nv">LDAPTLS_REQCERT</span><span class="o">=</span>never<span class="w"> </span>ldapsearch<span class="w"> </span>-H<span class="w"> </span>ldaps://dc01.corp.example.com:636<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">           </span>-D<span class="w"> </span><span class="s2">"svc-ldap@corp.example.com"</span><span class="w"> </span>-w<span class="w"> </span><span class="s2">"P@ssw0rd!"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">           </span>-b<span class="w"> </span><span class="s2">""</span><span class="w"> </span>-s<span class="w"> </span>base<span class="w"> </span><span class="s2">"(objectClass=*)"</span>
+<h2 id="trust-on-linux-clients">Trust on Linux clients<a class="headerlink" href="#trust-on-linux-clients" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># RHEL</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>sudo<span class="w"> </span>cp<span class="w"> </span>corp-root-ca.crt<span class="w"> </span>/etc/pki/ca-trust/source/anchors/
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>sudo<span class="w"> </span>update-ca-trust
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># Ubuntu and Debian. The file name must end with .crt</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>sudo<span class="w"> </span>cp<span class="w"> </span>corp-root-ca.crt<span class="w"> </span>/usr/local/share/ca-certificates/
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>sudo<span class="w"> </span>update-ca-certificates
 </code></pre></div>
-<h2 id="channel-binding-and-ldap-signing">Channel Binding and LDAP Signing<a class="headerlink" href="#channel-binding-and-ldap-signing" title="Permanent link">&para;</a></h2>
-<p>Enforced via Group Policy or registry. Required for security hardening (Microsoft guidance post-2020).</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Check current LDAP server integrity setting</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Get-ItemProperty</span> <span class="s2">"HKLM:\SYSTEM\CurrentControlSet\Services\NTDS\Parameters"</span> <span class="p">|</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>    <span class="nb">Select-Object</span> <span class="n">LDAPServerIntegrity</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c"># Set LDAP signing to Required (2) on the DC</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="nb">Set-ItemProperty</span> <span class="n">-Path</span> <span class="s2">"HKLM:\SYSTEM\CurrentControlSet\Services\NTDS\Parameters"</span> <span class="p">`</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>                 <span class="n">-Name</span> <span class="s2">"LDAPServerIntegrity"</span> <span class="n">-Value</span> <span class="n">2</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c"># Check channel binding token requirement</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="nb">Get-ItemProperty</span> <span class="s2">"HKLM:\SYSTEM\CurrentControlSet\Services\NTDS\Parameters"</span> <span class="p">|</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>    <span class="nb">Select-Object</span> <span class="n">LdapEnforceChannelBinding</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="c"># 0 = disabled, 1 = supported clients, 2 = always required</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="c"># Set channel binding to always required</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="nb">Set-ItemProperty</span> <span class="n">-Path</span> <span class="s2">"HKLM:\SYSTEM\CurrentControlSet\Services\NTDS\Parameters"</span> <span class="p">`</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>                 <span class="n">-Name</span> <span class="s2">"LdapEnforceChannelBinding"</span> <span class="n">-Value</span> <span class="n">2</span>
+<p>If <code>ldapsearch</code> still doesn't trust it, look for <code>TLS_CACERT</code> in <code>/etc/openldap/ldap.conf</code> (RHEL) or <code>/etc/ldap/ldap.conf</code> (Ubuntu).</p>
+<div class="admonition danger">
+<p class="admonition-title">Don't turn the check off</p>
+<p><code>TLS_REQCERT never</code>, or "ignore certificate errors" in an application, removes the protection: anyone in between can pretend to be your server and collect passwords. It's all right for one test with a test account. Never leave it that way.</p>
+</div>
+<h2 id="signing">Signing<a class="headerlink" href="#signing" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Default on a domain controller</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Windows Server 2022 and earlier</td>
+<td>Not required</td>
+</tr>
+<tr>
+<td>Windows Server 2025, new forest</td>
+<td><strong>Required</strong></td>
+</tr>
+<tr>
+<td>Upgrade to Windows Server 2025</td>
+<td>An existing policy stays. Without one, signing is required</td>
+</tr>
+</tbody>
+</table>
+<p>Set it by Group Policy on the domain controllers, not in the registry, or the policy overwrites it:</p>
+<ol>
+<li>Open the <strong>Default Domain Controllers Policy</strong> or your own policy for them.</li>
+<li>Go to <strong>Computer Configuration &gt; Policies &gt; Windows Settings &gt; Security Settings &gt; Local Policies &gt; Security Options</strong>.</li>
+<li>Set <strong>Domain controller: LDAP server signing requirements</strong> to <strong>Require signing</strong>.</li>
+<li>On Windows Server 2025, look at <strong>LDAP server signing requirements enforcement</strong> too. It takes precedence over the first one.</li>
+</ol>
+<p>After that, domain controllers refuse simple binds without TLS, and Kerberos or NTLM binds without signing. <a href="../binds/#find-clients-with-unsafe-binds">Find those clients first</a>.</p>
+<h2 id="channel-binding">Channel binding<a class="headerlink" href="#channel-binding" title="Permanent link">&para;</a></h2>
+<p>Policy <strong>Domain controller: LDAP server channel binding token requirements</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Never (0)</td>
+<td>Not checked. Default up to Windows Server 2022</td>
+</tr>
+<tr>
+<td>When supported (1)</td>
+<td>Clients that can do it must do it. Default in new Windows Server 2025 forests</td>
+</tr>
+<tr>
+<td>Always (2)</td>
+<td>Everyone must do it</td>
+</tr>
+</tbody>
+</table>
+<p>Go to <strong>When supported</strong> first. Watch the events for a few weeks, and only then choose <strong>Always</strong>.</p>
+<h2 id="events">Events<a class="headerlink" href="#events" title="Permanent link">&para;</a></h2>
+<p>All are in the log <strong>Directory Service</strong> on the domain controllers.</p>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2886</td>
+<td>Reminder: signing isn't required</td>
+</tr>
+<tr>
+<td>2887</td>
+<td>Number of unsafe binds in 24 hours that were <strong>allowed</strong></td>
+</tr>
+<tr>
+<td>2888</td>
+<td>Number in 24 hours that were <strong>refused</strong></td>
+</tr>
+<tr>
+<td>2889</td>
+<td>One unsafe bind, with address and account. Needs logging level 2</td>
+</tr>
+<tr>
+<td>3039</td>
+<td>A client failed the channel binding check</td>
+</tr>
+<tr>
+<td>3074, 3075</td>
+<td>A client <strong>would</strong> fail, or sends nothing. Needs logging level 2</td>
+</tr>
+</tbody>
+</table>
+<h2 id="test">Test<a class="headerlink" href="#test" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Encrypted: must work</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>ldapsearch<span class="w"> </span>-x<span class="w"> </span>-H<span class="w"> </span>ldaps://dc01.corp.example.com<span class="w"> </span>-D<span class="w"> </span><span class="s2">"svc-ldap@corp.example.com"</span><span class="w"> </span>-W<span class="w"> </span>-b<span class="w"> </span><span class="s2">""</span><span class="w"> </span>-s<span class="w"> </span>base
 </code></pre></div>
-<h2 id="ldapclientintegrity-client-side">LdapClientIntegrity (Client Side)<a class="headerlink" href="#ldapclientintegrity-client-side" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Check client-side LDAP signing policy</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Get-ItemProperty</span> <span class="s2">"HKLM:\SYSTEM\CurrentControlSet\Services\ldap"</span> <span class="p">|</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    <span class="nb">Select-Object</span> <span class="n">LdapClientIntegrity</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c"># 0 = none, 1 = negotiate signing, 2 = require signing</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c"># Set client to negotiate signing</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="nb">Set-ItemProperty</span> <span class="n">-Path</span> <span class="s2">"HKLM:\SYSTEM\CurrentControlSet\Services\ldap"</span> <span class="p">`</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>                 <span class="n">-Name</span> <span class="s2">"LdapClientIntegrity"</span> <span class="n">-Value</span> <span class="n">1</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c"># Via Group Policy: Computer Configuration &gt; Windows Settings &gt; Security Settings &gt;</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c"># Local Policies &gt; Security Options &gt; "Network security: LDAP client signing requirements"</span>
-</code></pre></div>
-<h2 id="testing-tls-configuration">Testing TLS Configuration<a class="headerlink" href="#testing-tls-configuration" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Check supported TLS versions on the DC</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>nmap<span class="w"> </span>--script<span class="w"> </span>ssl-enum-ciphers<span class="w"> </span>-p<span class="w"> </span><span class="m">636</span><span class="w"> </span>dc01.corp.example.com
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Verify certificate chain is complete</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>dc01.corp.example.com:636<span class="w"> </span>-CAfile<span class="w"> </span>/etc/ssl/certs/ca-certificates.crt<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">    </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Verify return code|certificate"</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="c1"># Test StartTLS upgrade (port 389)</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>ldapsearch<span class="w"> </span>-H<span class="w"> </span>ldap://dc01.corp.example.com:389<span class="w"> </span>-ZZ<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">           </span>-D<span class="w"> </span><span class="s2">"svc-ldap@corp.example.com"</span><span class="w"> </span>-w<span class="w"> </span><span class="s2">"P@ssw0rd!"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="w">           </span>-b<span class="w"> </span><span class="s2">"DC=corp,DC=example,DC=com"</span><span class="w"> </span><span class="s2">"(objectClass=domain)"</span><span class="w"> </span>dn
-</code></pre></div>
+<p>To test that signing is enforced, use a throwaway account in a lab: a simple bind on port 389 has to fail with "Strong(er) authentication required (8)". Its password crosses the network as readable text, so never use a real account for this.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/ldap-signing">Microsoft: LDAP signing overview</a></li>
+<li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/ldap-channel-binding">Microsoft: LDAP channel binding</a></li>
+<li><a href="https://learn.microsoft.com/en-us/windows-server/identity/manage-ldap-signing-group-policy">Microsoft: Configure LDAP signing</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../binds/">Binds</a></li>
+<li><a href="../ports/">Ports</a></li>
+</ul>
 
 
 
@@ -8105,7 +8164,7 @@ TLS (LDAP) reference covering Overview, Certificate Requirements for LDAPS, Conf
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 16:17:07 UTC"><span class="timeago" datetime="2026-12-22T16:17:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 16:17:07 UTC">2026-12-22</span>
   </span>
 
     

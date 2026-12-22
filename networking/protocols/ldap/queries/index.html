@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="LDAP Queries reference covering Overview, Filter Syntax, Common AD Attributes, PowerShell: Get-ADObject, Search Scope and Base and 1 more sections.">
+        <meta name="description" content="LDAP queries for Active Directory that work: filters, disabled accounts, nested groups, search scope, special characters and large results.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "LDAP Queries", "url": "https://chrisanastasiadis.com/networking/protocols/ldap/queries/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "LDAP Queries reference covering Overview, Filter Syntax, Common AD Attributes, PowerShell: Get-ADObject, Search Scope and Base and 1 more sections.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "LDAP Queries", "url": "https://chrisanastasiadis.com/networking/protocols/ldap/queries/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "LDAP queries for Active Directory that work: filters, disabled accounts, nested groups, search scope, special characters and large results.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="LDAP Queries - Chris KB" />
-<meta property="og:description" content="LDAP Queries reference covering Overview, Filter Syntax, Common AD Attributes, PowerShell: Get-ADObject, Search Scope and Base and 1 more sections." />
+<meta property="og:description" content="LDAP queries for Active Directory that work: filters, disabled accounts, nested groups, search scope, special characters and large results." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/ldap/queries/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/protocols/ldap/queries/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="LDAP Queries - Chris KB" />
-<meta property="twitter:description" content="LDAP Queries reference covering Overview, Filter Syntax, Common AD Attributes, PowerShell: Get-ADObject, Search Scope and Base and 1 more sections." />
+<meta property="twitter:description" content="LDAP queries for Active Directory that work: filters, disabled accounts, nested groups, search scope, special characters and large results." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/ldap/queries/index.png" />
 </head>
   
@@ -7940,7 +7940,7 @@
 
     
     <a href="../tls/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">TLS (LDAP)</span>
+      <span class="kb-topnav__title">LDAP over TLS</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -7967,123 +7967,179 @@
 
 <h1 id="ldap-queries">LDAP Queries<a class="headerlink" href="#ldap-queries" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-LDAP Queries reference covering Overview, Filter Syntax, Common AD Attributes, PowerShell: Get-ADObject, Search Scope and Base and 1 more sections.
+A query has a starting point, a depth, a filter, and a list of attributes. Keep all four small, and the search is fast.
+
+*Applies to: Active Directory · OpenLDAP clients · Windows PowerShell with the ActiveDirectory module*
 </div>
 
-<p><img alt="LDAP Queries diagram: Filter Syntax, Common AD Attributes, PowerShell: Get-ADObject, Search Scope and Base, Paging Large Result Sets" src="kroki-generated-b657cc29-e5ac-3801-8220-cf7c8189d71a.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>LDAP queries use a filter syntax based on RFC 4515. Filters are composed of attribute-value assertions enclosed in parentheses. Boolean operators (<code>&amp;</code>, <code>|</code>, <code>!</code>) combine multiple assertions. Knowing the common AD attributes and search bases is essential for effective directory lookups.</p>
+<p><img alt="LDAP Queries diagram: Base DN where to start, Scope how deep, Filter which objects, Attributes which fields, Result" src="kroki-generated-0fbec258-2f17-3bb0-9bde-f046278b9563.svg" /></p>
+<p>The examples leave out the sign-in. Add <code>-x -H ldaps://dc01.corp.example.com -D "svc-ldap@corp.example.com" -W</code> to each <code>ldapsearch</code>.</p>
+<h2 id="filters">Filters<a class="headerlink" href="#filters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Filter</th>
-<th>Matches</th>
+<th>Finds</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>(objectClass=user)</code></td>
-<td>All user objects</td>
-</tr>
-<tr>
 <td><code>(sAMAccountName=jsmith)</code></td>
-<td>Specific user by login name</td>
+<td>One user, by sign-in name</td>
 </tr>
 <tr>
 <td><code>(mail=*)</code></td>
-<td>Objects with any email address</td>
+<td>Everything with a mail address</td>
 </tr>
 <tr>
-<td><code>(&amp;(objectClass=user)(enabled=TRUE))</code></td>
-<td>Enabled users (use <code>userAccountControl</code>)</td>
+<td><code>(&amp;(A)(B))</code></td>
+<td>Both conditions</td>
 </tr>
 <tr>
-<td><code>(memberOf=CN=Finance,OU=Groups,DC=corp,DC=example,DC=com)</code></td>
-<td>Members of a group (direct)</td>
+<td><code>(&#124;(A)(B))</code></td>
+<td>One of the two</td>
+</tr>
+<tr>
+<td><code>(!(A))</code></td>
+<td>Not this one</td>
+</tr>
+<tr>
+<td><code>(&amp;(objectCategory=person)(objectClass=user))</code></td>
+<td>People. <code>objectClass=user</code> alone finds computers too</td>
 </tr>
 </tbody>
 </table>
-<h2 id="filter-syntax">Filter Syntax<a class="headerlink" href="#filter-syntax" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Single attribute match</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ldapsearch<span class="w"> </span>-H<span class="w"> </span>ldap://dc01<span class="w"> </span>-x<span class="w"> </span>-D<span class="w"> </span><span class="s2">"svc@corp.example.com"</span><span class="w"> </span>-w<span class="w"> </span><span class="s2">"pass"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span>-b<span class="w"> </span><span class="s2">"DC=corp,DC=example,DC=com"</span><span class="w"> </span><span class="s2">"(sAMAccountName=jsmith)"</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># AND filter — user named jsmith with an email address</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>ldapsearch<span class="w"> </span>-H<span class="w"> </span>ldap://dc01<span class="w"> </span>-x<span class="w"> </span>-D<span class="w"> </span><span class="s2">"svc@corp.example.com"</span><span class="w"> </span>-w<span class="w"> </span><span class="s2">"pass"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">    </span>-b<span class="w"> </span><span class="s2">"DC=corp,DC=example,DC=com"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">    </span><span class="s2">"(&amp;(objectClass=user)(sAMAccountName=jsmith)(mail=*))"</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># OR filter — objects that are either users or contacts</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>ldapsearch<span class="w"> </span>-H<span class="w"> </span>ldap://dc01<span class="w"> </span>-x<span class="w"> </span>-D<span class="w"> </span><span class="s2">"svc@corp.example.com"</span><span class="w"> </span>-w<span class="w"> </span><span class="s2">"pass"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">    </span>-b<span class="w"> </span><span class="s2">"DC=corp,DC=example,DC=com"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">    </span><span class="s2">"(|(objectClass=user)(objectClass=contact))"</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># NOT filter — all users except disabled accounts</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># userAccountControl bit 2 = ACCOUNTDISABLE</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>ldapsearch<span class="w"> </span>-H<span class="w"> </span>ldap://dc01<span class="w"> </span>-x<span class="w"> </span>-D<span class="w"> </span><span class="s2">"svc@corp.example.com"</span><span class="w"> </span>-w<span class="w"> </span><span class="s2">"pass"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">    </span>-b<span class="w"> </span><span class="s2">"DC=corp,DC=example,DC=com"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="w">    </span><span class="s2">"(&amp;(objectClass=user)(!(userAccountControl:1.2.840.113556.1.4.803:=2)))"</span>
+<p>These need a special form in Active Directory:</p>
+<table>
+<thead>
+<tr>
+<th>You want</th>
+<th>Filter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Disabled accounts</td>
+<td><code>(userAccountControl:1.2.840.113556.1.4.803:=2)</code></td>
+</tr>
+<tr>
+<td>Enabled accounts</td>
+<td><code>(!(userAccountControl:1.2.840.113556.1.4.803:=2))</code></td>
+</tr>
+<tr>
+<td>Locked now</td>
+<td>No simple filter. Use <code>Search-ADAccount -LockedOut</code></td>
+</tr>
+<tr>
+<td>Direct members of a group</td>
+<td><code>(memberOf=CN=Finance,OU=Groups,DC=corp,DC=example,DC=com)</code></td>
+</tr>
+<tr>
+<td>Members, nested groups included</td>
+<td><code>(memberOf:1.2.840.113556.1.4.1941:=CN=Finance,OU=Groups,DC=corp,DC=example,DC=com)</code></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">There is no attribute <code>enabled</code></p>
+<p>PowerShell shows <code>Enabled</code>, but the directory doesn't have such a field. A filter with <code>(enabled=TRUE)</code> finds nothing, and you get no error.</p>
+</div>
+<h2 id="examples">Examples<a class="headerlink" href="#examples" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># One user, three fields</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ldapsearch<span class="w"> </span>…<span class="w"> </span>-b<span class="w"> </span><span class="s2">"DC=corp,DC=example,DC=com"</span><span class="w"> </span><span class="s2">"(sAMAccountName=jsmith)"</span><span class="w"> </span>cn<span class="w"> </span>mail<span class="w"> </span>memberOf
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># All enabled people with a mail address</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>ldapsearch<span class="w"> </span>…<span class="w"> </span>-b<span class="w"> </span><span class="s2">"OU=Users,DC=corp,DC=example,DC=com"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span><span class="s1">'(&amp;(objectCategory=person)(objectClass=user)(mail=*)(!(userAccountControl:1.2.840.113556.1.4.803:=2)))'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>sAMAccountName<span class="w"> </span>mail
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Members of a group</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>ldapsearch<span class="w"> </span>…<span class="w"> </span>-b<span class="w"> </span><span class="s2">"CN=Finance,OU=Groups,DC=corp,DC=example,DC=com"</span><span class="w"> </span>-s<span class="w"> </span>base<span class="w"> </span>member
 </code></pre></div>
-<h2 id="common-ad-attributes">Common AD Attributes<a class="headerlink" href="#common-ad-attributes" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Return specific attributes only (saves bandwidth)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>ldapsearch<span class="w"> </span>-H<span class="w"> </span>ldap://dc01<span class="w"> </span>-x<span class="w"> </span>-D<span class="w"> </span><span class="s2">"svc@corp.example.com"</span><span class="w"> </span>-w<span class="w"> </span><span class="s2">"pass"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span>-b<span class="w"> </span><span class="s2">"DC=corp,DC=example,DC=com"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="s2">"(objectClass=user)"</span><span class="w"> </span>cn<span class="w"> </span>sAMAccountName<span class="w"> </span>mail<span class="w"> </span>userPrincipalName<span class="w"> </span>memberOf
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># Find all groups a user belongs to (recursive via AD memberOf)</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>ldapsearch<span class="w"> </span>-H<span class="w"> </span>ldap://dc01<span class="w"> </span>-x<span class="w"> </span>-D<span class="w"> </span><span class="s2">"svc@corp.example.com"</span><span class="w"> </span>-w<span class="w"> </span><span class="s2">"pass"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">    </span>-b<span class="w"> </span><span class="s2">"DC=corp,DC=example,DC=com"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">    </span><span class="s2">"(sAMAccountName=jsmith)"</span><span class="w"> </span>memberOf
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="c1"># Find all members of a group</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>ldapsearch<span class="w"> </span>-H<span class="w"> </span>ldap://dc01<span class="w"> </span>-x<span class="w"> </span>-D<span class="w"> </span><span class="s2">"svc@corp.example.com"</span><span class="w"> </span>-w<span class="w"> </span><span class="s2">"pass"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">    </span>-b<span class="w"> </span><span class="s2">"DC=corp,DC=example,DC=com"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">    </span><span class="s2">"(CN=Finance Team)"</span><span class="w"> </span>member
+<p>Put the filter in <strong>single</strong> quotes. In double quotes, an interactive bash can replace the <code>!</code>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Get-ADUser</span> <span class="n">jsmith</span> <span class="n">-Properties</span> <span class="n">mail</span><span class="p">,</span> <span class="n">memberOf</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-ADUser</span> <span class="n">-Filter</span> <span class="s2">"Enabled -eq 'False'"</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">DistinguishedName</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nb">Get-ADUser</span> <span class="n">-LDAPFilter</span> <span class="s2">"(mail=*@corp.example.com)"</span> <span class="n">-Properties</span> <span class="n">mail</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nb">Get-ADGroupMember</span> <span class="s2">"Finance"</span> <span class="n">-Recursive</span>
 </code></pre></div>
-<h2 id="powershell-get-adobject">PowerShell: Get-ADObject<a class="headerlink" href="#powershell-get-adobject" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Basic user lookup</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Get-ADUser</span> <span class="n">-Identity</span> <span class="s2">"jsmith"</span> <span class="n">-Properties</span> <span class="n">mail</span><span class="p">,</span> <span class="n">memberOf</span><span class="p">,</span> <span class="n">LastLogonDate</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c"># Find all disabled users</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nb">Get-ADUser</span> <span class="n">-Filter</span> <span class="p">{</span> <span class="n">Enabled</span> <span class="o">-eq</span> <span class="nv">$false</span> <span class="p">}</span> <span class="n">-Properties</span> <span class="n">DistinguishedName</span> <span class="p">|</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">DistinguishedName</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c"># Raw LDAP filter with Get-ADObject</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="nb">Get-ADObject</span> <span class="n">-LDAPFilter</span> <span class="s2">"(&amp;(objectClass=user)(mail=*@corp.example.com))"</span> <span class="p">`</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>             <span class="n">-Properties</span> <span class="n">sAMAccountName</span><span class="p">,</span> <span class="n">mail</span> <span class="p">|</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>    <span class="nb">Select-Object</span> <span class="n">sAMAccountName</span><span class="p">,</span> <span class="n">mail</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c"># Search with a specific search base (limit to one OU)</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="nb">Get-ADUser</span> <span class="n">-SearchBase</span> <span class="s2">"OU=Finance,DC=corp,DC=example,DC=com"</span> <span class="p">`</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>           <span class="n">-Filter</span> <span class="p">*</span> <span class="n">-Properties</span> <span class="n">Title</span><span class="p">,</span> <span class="n">Department</span> <span class="p">|</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>    <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Title</span><span class="p">,</span> <span class="n">Department</span>
+<h2 id="groups-what-memberof-leaves-out">Groups: what <code>memberOf</code> leaves out<a class="headerlink" href="#groups-what-memberof-leaves-out" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Nested groups.</strong> It only shows the direct ones.</li>
+<li><strong>The primary group</strong>, normally "Domain Users".</li>
+<li><strong>Groups from other domains</strong> in many cases.</li>
+</ul>
+<p>So for permissions, use the filter with <code>1.2.840.113556.1.4.1941</code>, but on a small part of the directory, because it's slow.</p>
+<h2 id="scope">Scope<a class="headerlink" href="#scope" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Searches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-s base</code></td>
+<td>Only the object itself</td>
+</tr>
+<tr>
+<td><code>-s one</code></td>
+<td>One level below</td>
+</tr>
+<tr>
+<td><code>-s sub</code></td>
+<td>Everything below. This is the default</td>
+</tr>
+</tbody>
+</table>
+<h2 id="large-results">Large results<a class="headerlink" href="#large-results" title="Permanent link">&para;</a></h2>
+<p>Active Directory returns at most 1,000 objects for each request (<code>MaxPageSize</code>). Then you get "Size limit exceeded (4)" and only a part. Ask for pages instead of raising the limit:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>ldapsearch<span class="w"> </span>…<span class="w"> </span>-E<span class="w"> </span><span class="nv">pr</span><span class="o">=</span><span class="m">500</span>/noprompt<span class="w"> </span>-b<span class="w"> </span><span class="s2">"DC=corp,DC=example,DC=com"</span><span class="w"> </span><span class="s2">"(objectCategory=person)"</span><span class="w"> </span>cn
 </code></pre></div>
-<h2 id="search-scope-and-base">Search Scope and Base<a class="headerlink" href="#search-scope-and-base" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Scope: base (only the entry itself), one (one level below), sub (full subtree, default)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># Search base only</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>ldapsearch<span class="w"> </span>-H<span class="w"> </span>ldap://dc01<span class="w"> </span>-x<span class="w"> </span>-D<span class="w"> </span><span class="s2">"svc@corp.example.com"</span><span class="w"> </span>-w<span class="w"> </span><span class="s2">"pass"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">    </span>-b<span class="w"> </span><span class="s2">"DC=corp,DC=example,DC=com"</span><span class="w"> </span>-s<span class="w"> </span>base<span class="w"> </span><span class="s2">"(objectClass=*)"</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c1"># One level below the search base</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>ldapsearch<span class="w"> </span>-H<span class="w"> </span>ldap://dc01<span class="w"> </span>-x<span class="w"> </span>-D<span class="w"> </span><span class="s2">"svc@corp.example.com"</span><span class="w"> </span>-w<span class="w"> </span><span class="s2">"pass"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">    </span>-b<span class="w"> </span><span class="s2">"DC=corp,DC=example,DC=com"</span><span class="w"> </span>-s<span class="w"> </span>one<span class="w"> </span><span class="s2">"(objectClass=organizationalUnit)"</span><span class="w"> </span>ou
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c1"># Full subtree (default)</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>ldapsearch<span class="w"> </span>-H<span class="w"> </span>ldap://dc01<span class="w"> </span>-x<span class="w"> </span>-D<span class="w"> </span><span class="s2">"svc@corp.example.com"</span><span class="w"> </span>-w<span class="w"> </span><span class="s2">"pass"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">    </span>-b<span class="w"> </span><span class="s2">"OU=Finance,DC=corp,DC=example,DC=com"</span><span class="w"> </span>-s<span class="w"> </span>sub<span class="w"> </span><span class="s2">"(objectClass=user)"</span><span class="w"> </span>cn
-</code></pre></div>
-<h2 id="paging-large-result-sets">Paging Large Result Sets<a class="headerlink" href="#paging-large-result-sets" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Enable paged results to retrieve more than 1000 objects (AD default limit)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>ldapsearch<span class="w"> </span>-H<span class="w"> </span>ldap://dc01<span class="w"> </span>-x<span class="w"> </span>-D<span class="w"> </span><span class="s2">"svc@corp.example.com"</span><span class="w"> </span>-w<span class="w"> </span><span class="s2">"pass"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">    </span>-b<span class="w"> </span><span class="s2">"DC=corp,DC=example,DC=com"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">    </span>-E<span class="w"> </span><span class="nv">pr</span><span class="o">=</span><span class="m">500</span>/noprompt<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">    </span><span class="s2">"(objectClass=user)"</span><span class="w"> </span>cn<span class="w"> </span>sAMAccountName
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># PowerShell: ResultPageSize controls paging automatically</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>Get-ADUser<span class="w"> </span>-Filter<span class="w"> </span>*<span class="w"> </span>-ResultPageSize<span class="w"> </span><span class="m">200</span><span class="w"> </span>-Properties<span class="w"> </span>mail<span class="w"> </span><span class="p">|</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">    </span>Select-Object<span class="w"> </span>SamAccountName,<span class="w"> </span>mail<span class="w"> </span><span class="p">|</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">    </span>Export-Csv<span class="w"> </span>-Path<span class="w"> </span><span class="s2">"C:\Temp\all_users.csv"</span><span class="w"> </span>-NoTypeInformation
-</code></pre></div>
+<p><code>Get-ADUser</code> does this by itself. A group with more than 1,500 members has a second limit: <code>member</code> then comes in parts, such as <code>member;range=0-1499</code>. Many applications can't handle this and miss people.</p>
+<h2 id="special-characters">Special characters<a class="headerlink" href="#special-characters" title="Permanent link">&para;</a></h2>
+<p>These characters need a code in a filter:</p>
+<table>
+<thead>
+<tr>
+<th>Character</th>
+<th>Write</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>*</code></td>
+<td><code>\2a</code></td>
+</tr>
+<tr>
+<td><code>(</code></td>
+<td><code>\28</code></td>
+</tr>
+<tr>
+<td><code>)</code></td>
+<td><code>\29</code></td>
+</tr>
+<tr>
+<td><code>\</code></td>
+<td><code>\5c</code></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition danger">
+<p class="admonition-title">User input in a filter</p>
+<p>If your own program puts user input into a filter without these codes, a visitor can change the search (LDAP injection). Use the escape function of your LDAP library.</p>
+</div>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/en-us/windows/win32/adsi/search-filter-syntax">Microsoft: Search filter syntax</a></li>
+<li><a href="https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/view-set-ldap-policy-using-ntdsutil">Microsoft: LDAP policies such as MaxPageSize</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc4515">RFC 4515: LDAP search filters</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../binds/">Binds</a></li>
+<li><a href="../ports/#global-catalog">Ports: global catalog</a></li>
+</ul>
 
 
 
@@ -8106,7 +8162,7 @@ LDAP Queries reference covering Overview, Filter Syntax, Common AD Attributes, P
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 16:17:07 UTC"><span class="timeago" datetime="2026-12-22T16:17:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 16:17:07 UTC">2026-12-22</span>
   </span>
 
     
@@ -8154,7 +8210,7 @@ LDAP Queries reference covering Overview, Filter Syntax, Common AD Attributes, P
 
     
     <a href="../tls/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">TLS (LDAP)</span>
+      <span class="kb-topnav__title">LDAP over TLS</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8173,7 +8229,7 @@ LDAP Queries reference covering Overview, Filter Syntax, Common AD Attributes, P
     </a>
 
     
-    <a href="../tls/" class="kb-mobile-nav__btn" title="Next: TLS (LDAP)">
+    <a href="../tls/" class="kb-mobile-nav__btn" title="Next: LDAP over TLS">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8218,13 +8274,13 @@ LDAP Queries reference covering Overview, Filter Syntax, Common AD Attributes, P
         
         
           
-          <a href="../tls/" class="md-footer__link md-footer__link--next" aria-label="Next: TLS (LDAP)">
+          <a href="../tls/" class="md-footer__link md-footer__link--next" aria-label="Next: LDAP over TLS">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                TLS (LDAP)
+                LDAP over TLS
               </div>
             </div>
             <div class="md-footer__button md-icon">

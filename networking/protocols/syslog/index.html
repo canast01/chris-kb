@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Syslog and Centralized Logging reference covering Syslog Service Health, Configure rsyslog to Forward to Central Collector, journald to Syslog Bridge...">
+        <meta name="description" content="Collect logs in one place: rsyslog with TLS and a queue, a collector, ESXi and network devices, Windows event forwarding, and lost messages.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Syslog and Centralized Logging - Chris KB</title>
+        <title>Syslog and Central Logs - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Syslog and Centralized Logging", "url": "https://chrisanastasiadis.com/networking/protocols/syslog/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Syslog and Centralized Logging reference covering Syslog Service Health, Configure rsyslog to Forward to Central Collector, journald to Syslog Bridge...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Syslog and Central Logs", "url": "https://chrisanastasiadis.com/networking/protocols/syslog/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Collect logs in one place: rsyslog with TLS and a queue, a collector, ESXi and network devices, Windows event forwarding, and lost messages.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Syslog and Centralized Logging - Chris KB" />
-<meta property="og:description" content="Syslog and Centralized Logging reference covering Syslog Service Health, Configure rsyslog to Forward to Central Collector, journald to Syslog Bridge..." />
+<meta property="og:title" content="Syslog and Central Logs - Chris KB" />
+<meta property="og:description" content="Collect logs in one place: rsyslog with TLS and a queue, a collector, ESXi and network devices, Windows event forwarding, and lost messages." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/syslog/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/protocols/syslog/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Syslog and Centralized Logging - Chris KB" />
-<meta property="twitter:description" content="Syslog and Centralized Logging reference covering Syslog Service Health, Configure rsyslog to Forward to Central Collector, journald to Syslog Bridge..." />
+<meta property="twitter:title" content="Syslog and Central Logs - Chris KB" />
+<meta property="twitter:description" content="Collect logs in one place: rsyslog with TLS and a queue, a collector, ESXi and network devices, Windows event forwarding, and lost messages." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/syslog/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#syslog-and-centralized-logging" class="md-skip">
+        <a href="#syslog-and-central-logs" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Syslog and Centralized Logging
+              Syslog and Central Logs
             
           </span>
         </div>
@@ -7626,151 +7626,223 @@
   
 
 
-<h1 id="syslog-and-centralized-logging">Syslog and Centralized Logging<a class="headerlink" href="#syslog-and-centralized-logging" title="Permanent link">&para;</a></h1>
+<h1 id="syslog-and-central-logs">Syslog and Central Logs<a class="headerlink" href="#syslog-and-central-logs" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Syslog and Centralized Logging reference covering Syslog Service Health, Configure rsyslog to Forward to Central Collector, journald to Syslog Bridge, Windows Event Forwarding, Syslog Severity Levels (RFC 5424) and 2 more sections.
+Send all logs to a second system at once. Then you can still read them if a server is broken, and an attacker can't erase them.
+
+*Applies to: rsyslog 8 on RHEL and Ubuntu · VMware ESXi 8 · Cisco IOS XE · Windows Server*
 </div>
 
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Apply after editing</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>systemctl<span class="w"> </span>restart<span class="w"> </span>rsyslog
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Test</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>logger<span class="w"> </span>-t<span class="w"> </span>TEST<span class="w"> </span><span class="s2">"Forwarding test from </span><span class="k">$(</span>hostname<span class="k">)</span><span class="s2">"</span>
-</code></pre></div>
-<p><img alt="Syslog and Centralized Logging diagram: journald to Syslog Bridge, Windows Event Forwarding, Syslog Severity Levels (RFC 5424), Querying Logs" src="kroki-generated-2cf014a4-0d95-329c-9cef-5f2e1cc24f03.svg" /></p>
-<h2 id="journald-to-syslog-bridge">journald to Syslog Bridge<a class="headerlink" href="#journald-to-syslog-bridge" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Forward journald to rsyslog (already default on most distros)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># /etc/systemd/journald.conf:</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># ForwardToSyslog=yes</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># Verify journal disk usage</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>journalctl<span class="w"> </span>--disk-usage
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1"># Vacuum old entries</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>journalctl<span class="w"> </span>--vacuum-time<span class="o">=</span>30d
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>journalctl<span class="w"> </span>--vacuum-size<span class="o">=</span>2G
-</code></pre></div>
-<h2 id="windows-event-forwarding">Windows Event Forwarding<a class="headerlink" href="#windows-event-forwarding" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Configure Windows Event Collector</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">winrm</span> <span class="n">quickconfig</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c"># Subscription on collector (WEF)</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">wecutil</span> <span class="n">cs</span> <span class="n">subscription</span><span class="p">.</span><span class="n">xml</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c"># View forwarded events</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="nb">Get-WinEvent</span> <span class="n">-LogName</span> <span class="n">ForwardedEvents</span> <span class="n">-MaxEvents</span> <span class="n">20</span>
-</code></pre></div>
-<h2 id="syslog-severity-levels-rfc-5424">Syslog Severity Levels (RFC 5424)<a class="headerlink" href="#syslog-severity-levels-rfc-5424" title="Permanent link">&para;</a></h2>
+<p><img alt="Syslog and Central Logs diagram: Linux TLS 6514, ESXi TLS 1514 or 6514, Switches UDP or TCP 514, Windows WinRM 5985 or 5986, Collector (rsyslog)" src="kroki-generated-1eff124c-f38a-3913-9797-0535bc8de9b9.svg" /></p>
+<h2 id="choose-the-transport">Choose the transport<a class="headerlink" href="#choose-the-transport" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Level</th>
-<th>Code</th>
-<th>Meaning</th>
+<th>Transport</th>
+<th>Port</th>
+<th>Lost messages</th>
+<th>Readable on the way</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Emergency</td>
+<td>UDP</td>
+<td>514</td>
+<td>Yes, without a notice</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>TCP</td>
+<td>514</td>
+<td>Few</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>TCP with TLS</strong></td>
+<td>6514</td>
+<td>Few</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+<p>Use TLS wherever the device can do it. Leave UDP for devices that can't do anything else, and only in the management network.</p>
+<h2 id="linux-send">Linux: send<a class="headerlink" href="#linux-send" title="Permanent link">&para;</a></h2>
+<p>Install the package <code>rsyslog-gnutls</code>. Then create <code>/etc/rsyslog.d/90-forward.conf</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>global(
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  DefaultNetstreamDriverCAFile="/etc/pki/rsyslog/ca.pem"
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>)
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>action(
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>  type="omfwd"
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>  target="logs.example.com" port="6514" protocol="tcp"
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>  StreamDriver="gtls" StreamDriverMode="1"
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>  StreamDriverAuthMode="x509/name"
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>  StreamDriverPermittedPeers="logs.example.com"
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>  queue.type="LinkedList"
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>  queue.filename="fwd_logs"
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>  queue.maxDiskSpace="1g"
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>  queue.saveOnShutdown="on"
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>  action.resumeRetryCount="-1"
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>)
+</code></pre></div>
+<ul>
+<li><code>x509/name</code> checks the name in the collector's certificate.</li>
+<li>The <strong>queue</strong> is important. Without it, messages get lost while the collector is down, and <code>rsyslog</code> can even hold up the server.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>sudo<span class="w"> </span>rsyslogd<span class="w"> </span>-N1<span class="w">                       </span><span class="c1"># checks the files</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>restart<span class="w"> </span>rsyslog
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>logger<span class="w"> </span>-t<span class="w"> </span>TEST<span class="w"> </span><span class="s2">"forwarding test from </span><span class="k">$(</span>hostname<span class="k">)</span><span class="s2">"</span>
+</code></pre></div>
+<h2 id="linux-collect">Linux: collect<a class="headerlink" href="#linux-collect" title="Permanent link">&para;</a></h2>
+<p><code>/etc/rsyslog.d/10-collector.conf</code> on the collector:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>global(
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  DefaultNetstreamDriverCAFile="/etc/pki/rsyslog/ca.pem"
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  DefaultNetstreamDriverCertFile="/etc/pki/rsyslog/logs.crt"
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>  DefaultNetstreamDriverKeyFile="/etc/pki/rsyslog/logs.key"
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>)
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>module(load="imtcp" StreamDriver.Name="gtls" StreamDriver.Mode="1" StreamDriver.AuthMode="anon")
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>input(type="imtcp" port="6514" ruleset="remote")
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>template(name="PerHost" type="string" string="/var/log/remote/%FROMHOST-IP%/%$YEAR%-%$MONTH%-%$DAY%.log")
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>ruleset(name="remote") {
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>  action(type="omfile" dynaFile="PerHost" fileCreateMode="0640" dirCreateMode="0750")
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>}
+</code></pre></div>
+<p><code>anon</code> means that the clients don't need a certificate. The folder uses the IP address, because a sender can write any name into a message. Open the port only for your networks, give <code>/var/log/remote</code> a file system of its own, and delete old files automatically.</p>
+<h2 id="other-systems">Other systems<a class="headerlink" href="#other-systems" title="Permanent link">&para;</a></h2>
+<h3 id="esxi">ESXi<a class="headerlink" href="#esxi" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>esxcli<span class="w"> </span>system<span class="w"> </span>syslog<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--loghost<span class="o">=</span><span class="s1">'ssl://logs.example.com:6514'</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>syslog<span class="w"> </span>reload
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--ruleset-id<span class="o">=</span>syslog<span class="w"> </span>--enabled<span class="o">=</span><span class="nb">true</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>esxcli<span class="w"> </span>system<span class="w"> </span>syslog<span class="w"> </span>mark<span class="w"> </span>--message<span class="o">=</span><span class="s2">"forwarding test"</span>
+</code></pre></div>
+<p>ESXi has to trust the CA of the collector.</p>
+<h3 id="cisco-ios-xe">Cisco IOS XE<a class="headerlink" href="#cisco-ios-xe" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>service timestamps log datetime msec localtime show-timezone
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>logging host 10.10.0.30
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>logging trap informational
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>logging source-interface Loopback0
+</code></pre></div>
+<h3 id="windows">Windows<a class="headerlink" href="#windows" title="Permanent link">&para;</a></h3>
+<p>Windows doesn't speak syslog. Use its own forwarding: on the collector, run <code>wecutil qc</code>, create a subscription in Event Viewer, and tell the servers the address of the collector with a Group Policy (<strong>Configure target Subscription Manager</strong>). For security logs, the account <code>NETWORK SERVICE</code> has to be in the group <strong>Event Log Readers</strong> on each server.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nb">Get-WinEvent</span> <span class="n">-LogName</span> <span class="n">ForwardedEvents</span> <span class="n">-MaxEvents</span> <span class="n">20</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">wecutil</span> <span class="n">gr</span> <span class="p">&lt;</span><span class="n">subscription-name</span><span class="p">&gt;</span>     <span class="c"># state of each server</span>
+</code></pre></div>
+<p>Many SIEM products have an agent of their own that does this.</p>
+<h2 id="severity">Severity<a class="headerlink" href="#severity" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Number</th>
+<th>Name</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
 <td>0</td>
-<td>System unusable</td>
+<td>Emergency</td>
+<td>The system can't be used</td>
 </tr>
 <tr>
-<td>Alert</td>
 <td>1</td>
-<td>Immediate action required</td>
+<td>Alert</td>
+<td>Act at once</td>
 </tr>
 <tr>
-<td>Critical</td>
 <td>2</td>
-<td>Critical condition</td>
+<td>Critical</td>
+<td>Hardware failure</td>
 </tr>
 <tr>
-<td>Error</td>
 <td>3</td>
-<td>Error condition</td>
+<td>Error</td>
+<td>An operation failed</td>
 </tr>
 <tr>
-<td>Warning</td>
 <td>4</td>
-<td>Warning condition</td>
+<td>Warning</td>
+<td>Disk is 85% full</td>
 </tr>
 <tr>
-<td>Notice</td>
 <td>5</td>
-<td>Normal but significant</td>
+<td>Notice</td>
+<td>Configuration changed</td>
 </tr>
 <tr>
-<td>Informational</td>
 <td>6</td>
 <td>Informational</td>
+<td>Somebody signed in</td>
 </tr>
 <tr>
-<td>Debug</td>
 <td>7</td>
-<td>Debug messages</td>
+<td>Debug</td>
+<td>Only for finding an error</td>
 </tr>
 </tbody>
 </table>
-<p>Filter to errors and above: <code>*.err</code> or severity ≤ 3.</p>
-<h2 id="querying-logs">Querying Logs<a class="headerlink" href="#querying-logs" title="Permanent link">&para;</a></h2>
-<p><strong>Linux — journalctl:</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Filter by unit</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>journalctl<span class="w"> </span>-u<span class="w"> </span>nginx<span class="w"> </span>-n<span class="w"> </span><span class="m">100</span><span class="w"> </span>--no-pager
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Filter by priority</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>journalctl<span class="w"> </span>-p<span class="w"> </span>err<span class="w"> </span>-b<span class="w"> </span>--no-pager
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Filter by time</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>journalctl<span class="w"> </span>--since<span class="w"> </span><span class="s2">"2026-05-01 08:00:00"</span><span class="w"> </span>--until<span class="w"> </span><span class="s2">"2026-05-01 10:00:00"</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c1"># Follow live</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>journalctl<span class="w"> </span>-f<span class="w"> </span>-u<span class="w"> </span>&lt;service&gt;
-</code></pre></div></p>
-<p><strong>Graylog / Splunk search examples:</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Graylog GELF query</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>source:&lt;hostname&gt;<span class="w"> </span>AND<span class="w"> </span>level:&lt;<span class="m">4</span><span class="w"> </span>AND<span class="w"> </span>facility:daemon
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Splunk SPL</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="nv">index</span><span class="o">=</span>infra<span class="w"> </span><span class="nv">host</span><span class="o">=</span>&lt;hostname&gt;<span class="w"> </span><span class="nv">sourcetype</span><span class="o">=</span>syslog<span class="w"> </span><span class="nv">level</span><span class="o">=</span>error<span class="w"> </span><span class="p">|</span><span class="w"> </span>timechart<span class="w"> </span>count<span class="w"> </span>by<span class="w"> </span>host
-</code></pre></div></p>
-<h2 id="troubleshooting-logs-not-arriving">Troubleshooting — Logs Not Arriving<a class="headerlink" href="#troubleshooting-logs-not-arriving" title="Permanent link">&para;</a></h2>
+<p>A <strong>smaller</strong> number is more important. "Error and worse" is 0 to 3. Send up to 6 (informational), because sign-ins are often only there. Don't send debug messages permanently.</p>
+<h2 id="search-on-one-server">Search on one server<a class="headerlink" href="#search-on-one-server" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>journalctl<span class="w"> </span>-p<span class="w"> </span>err<span class="w"> </span>-b<span class="w">                                   </span><span class="c1"># errors since the start</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>journalctl<span class="w"> </span>-u<span class="w"> </span>nginx<span class="w"> </span>--since<span class="w"> </span><span class="s2">"1 hour ago"</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>journalctl<span class="w"> </span>-k<span class="w">                                          </span><span class="c1"># kernel</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>journalctl<span class="w"> </span>--disk-usage
+</code></pre></div>
+<p>Limit the size with <code>SystemMaxUse=2G</code> in <code>/etc/systemd/journald.conf</code>. On some systems, the journal is lost at a restart. To keep it, set <code>Storage=persistent</code>.</p>
+<h2 id="messages-are-missing">Messages are missing<a class="headerlink" href="#messages-are-missing" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Symptom</th>
-<th>Check</th>
-<th>Action</th>
+<th>Problem</th>
+<th>First step</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>No logs from host</td>
-<td>rsyslog running?</td>
-<td><code>systemctl start rsyslog</code></td>
+<td>Nothing from one server</td>
+<td><code>sudo journalctl -u rsyslog -n 30</code> there, then <code>nc -vz logs.example.com 6514</code></td>
 </tr>
 <tr>
-<td>Logs stopped mid-stream</td>
-<td>Disk full on collector?</td>
-<td><code>df -h /var/log</code> — rotate or expand</td>
+<td><code>certificate validation failed</code>, <code>peer name not authorized</code></td>
+<td>Name or CA. See <a href="../tls/troubleshooting/">TLS</a></td>
 </tr>
 <tr>
-<td>Time mismatch in logs</td>
-<td>NTP sync?</td>
-<td><code>timedatectl status</code>; fix NTP</td>
+<td>Nothing from all of them</td>
+<td>Collector: disk full (<code>df -h</code>), certificate expired</td>
 </tr>
 <tr>
-<td>TLS forwarding fails</td>
-<td>Cert expired / CA mismatch</td>
-<td>Check cert chain; renew</td>
+<td>Works by hand, not as a service</td>
+<td>SELinux: <code>sudo ausearch -m avc -ts recent</code></td>
 </tr>
 <tr>
-<td>UDP packets dropped</td>
-<td>Firewall rule</td>
-<td>Open UDP/514 or switch to TCP</td>
+<td>Wrong time or order</td>
+<td><a href="../ntp/validation/">NTP</a> and time zone</td>
+</tr>
+<tr>
+<td>UDP messages are missing</td>
+<td>The buffer is too small or a firewall. Change to TCP</td>
+</tr>
+<tr>
+<td>Only some messages arrive</td>
+<td>The limit per program: <code>RateLimitBurst</code> in journald</td>
 </tr>
 </tbody>
 </table>
+<p>The most important alarm is <strong>"no messages from this server for an hour"</strong>. A server that has stopped sending doesn't report it by itself.</p>
+<h2 id="take-care-with-the-contents">Take care with the contents<a class="headerlink" href="#take-care-with-the-contents" title="Permanent link">&para;</a></h2>
+<p>Logs often contain names, addresses, and sometimes passwords that somebody typed into the wrong field. Limit who may read them, and set how long you keep them.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://www.rsyslog.com/doc/configuration/modules/omfwd.html">rsyslog: omfwd</a></li>
+<li><a href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/observe-configuring_tls_encrypted_remote_logging">Red Hat: TLS-encrypted remote logging</a></li>
+<li><a href="https://learn.microsoft.com/en-us/windows/security/operating-system-security/device-management/use-windows-event-forwarding-to-assist-in-intrusion-detection">Microsoft: Windows Event Forwarding</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc5424">RFC 5424: The Syslog Protocol</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../ntp/">NTP</a></li>
+<li><a href="../tls/">TLS</a></li>
+</ul>
 
 
 
@@ -7793,7 +7865,7 @@ Syslog and Centralized Logging reference covering Syslog Service Health, Configu
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 16:17:07 UTC"><span class="timeago" datetime="2026-12-22T16:17:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 16:17:07 UTC">2026-12-22</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="iSCSI Troubleshooting reference covering Diagnostic Flow, Quick Diagnostics, Common Issues Reference, MTU Troubleshooting, Log Locations and 1 more...">
+        <meta name="description" content="Find iSCSI problems step by step: network, port, discovery, login, LUN access and multipathing, with a jumbo frame test for each system.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "iSCSI Troubleshooting", "url": "https://chrisanastasiadis.com/networking/protocols/iscsi/troubleshooting/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "iSCSI Troubleshooting reference covering Diagnostic Flow, Quick Diagnostics, Common Issues Reference, MTU Troubleshooting, Log Locations and 1 more...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "iSCSI Troubleshooting", "url": "https://chrisanastasiadis.com/networking/protocols/iscsi/troubleshooting/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Find iSCSI problems step by step: network, port, discovery, login, LUN access and multipathing, with a jumbo frame test for each system.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="iSCSI Troubleshooting - Chris KB" />
-<meta property="og:description" content="iSCSI Troubleshooting reference covering Diagnostic Flow, Quick Diagnostics, Common Issues Reference, MTU Troubleshooting, Log Locations and 1 more..." />
+<meta property="og:description" content="Find iSCSI problems step by step: network, port, discovery, login, LUN access and multipathing, with a jumbo frame test for each system." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/iscsi/troubleshooting/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/protocols/iscsi/troubleshooting/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="iSCSI Troubleshooting - Chris KB" />
-<meta property="twitter:description" content="iSCSI Troubleshooting reference covering Diagnostic Flow, Quick Diagnostics, Common Issues Reference, MTU Troubleshooting, Log Locations and 1 more..." />
+<meta property="twitter:description" content="Find iSCSI problems step by step: network, port, discovery, login, LUN access and multipathing, with a jumbo frame test for each system." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/iscsi/troubleshooting/index.png" />
 </head>
   
@@ -3089,7 +3089,7 @@
   <span class="md-ellipsis">
     
   
-    iSCSI — Known Issues and Error Codes
+    iSCSI — Known Issues
   
 
     
@@ -7973,7 +7973,7 @@
 
     
     <a href="known-issues/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">iSCSI — Known Issues and Error Codes</span>
+      <span class="kb-topnav__title">iSCSI — Known Issues</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8007,160 +8007,134 @@
 
 <h1 id="iscsi-troubleshooting">iSCSI Troubleshooting<a class="headerlink" href="#iscsi-troubleshooting" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-iSCSI Troubleshooting reference covering Diagnostic Flow, Quick Diagnostics, Common Issues Reference, MTU Troubleshooting, Log Locations and 1 more sections.
+Start with the network and work up to the disk. If other paths still work, you have time, so change only one thing at a time.
+
+*Applies to: Linux with open-iscsi · Windows Server · VMware ESXi*
 </div>
 
-<div class="highlight"><pre><span></span><code>    TRIAGE: HOST CANNOT SEE iSCSI LUN
-</code></pre></div>
-<p><img alt="iSCSI Troubleshooting diagram: Diagnostic Flow, Quick Diagnostics, Common Issues Reference, MTU Troubleshooting, Log Locations, Kernel Messages (Linux)" src="kroki-generated-ae328b5b-f251-3847-8ddd-068e276f301f.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Network admin credentials; console or SSH to devices</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
+<li><strong>Is data at risk?</strong> Check whether the disk still has a working path. If yes, leave that one alone.</li>
+<li><strong>Collect:</strong> IQN, addresses on both sides, the exact error, and the time.</li>
+<li><strong>Don't log out or restart</strong> to "try something". You could lose the last path and the logs.</li>
 </ul>
 <hr />
-<h2 id="diagnostic-flow">Diagnostic Flow<a class="headerlink" href="#diagnostic-flow" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
-</div>
-<h2 id="quick-diagnostics">Quick Diagnostics<a class="headerlink" href="#quick-diagnostics" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Test TCP connectivity to target portal</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;target-ip&gt;<span class="w"> </span><span class="m">3260</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Run discovery</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>iscsiadm<span class="w"> </span>-m<span class="w"> </span>discovery<span class="w"> </span>-t<span class="w"> </span>sendtargets<span class="w"> </span>-p<span class="w"> </span>&lt;target-ip&gt;:3260
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># List active sessions</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>iscsiadm<span class="w"> </span>-m<span class="w"> </span>session
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Detailed session + path info</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>iscsiadm<span class="w"> </span>-m<span class="w"> </span>session<span class="w"> </span>-P<span class="w"> </span><span class="m">3</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># Session statistics (errors, retries)</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>iscsiadm<span class="w"> </span>-m<span class="w"> </span>session<span class="w"> </span>-s
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># Multipath device state</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>multipath<span class="w"> </span>-ll
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="c1"># Rescan for new devices</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>iscsiadm<span class="w"> </span>-m<span class="w"> </span>node<span class="w"> </span>--rescan
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"- - -"</span><span class="w"> </span>&gt;<span class="w"> </span>/sys/class/scsi_host/host*/scan
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>multipath<span class="w"> </span>-r
+<h2 id="find-the-step">Find the step<a class="headerlink" href="#find-the-step" title="Permanent link">&para;</a></h2>
+<p><img alt="Find the step diagram: Can you reach the storage from the right card?, Address, VLAN, cable, MTU, Is port 3260 open?, Firewall, or service on the storage" src="kroki-generated-d6d6519d-a4d6-3e2c-9795-4a0c062cd98c.svg" /></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Linux: use the address of the right card</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ping<span class="w"> </span>-I<span class="w"> </span><span class="m">10</span>.10.1.21<span class="w"> </span><span class="m">10</span>.10.1.10
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>nc<span class="w"> </span>-zv<span class="w"> </span>-s<span class="w"> </span><span class="m">10</span>.10.1.21<span class="w"> </span><span class="m">10</span>.10.1.10<span class="w"> </span><span class="m">3260</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>sudo<span class="w"> </span>iscsiadm<span class="w"> </span>-m<span class="w"> </span>discovery<span class="w"> </span>-t<span class="w"> </span>sendtargets<span class="w"> </span>-p<span class="w"> </span><span class="m">10</span>.10.1.10
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>sudo<span class="w"> </span>iscsiadm<span class="w"> </span>-m<span class="w"> </span>session<span class="w"> </span>-P<span class="w"> </span><span class="m">3</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>sudo<span class="w"> </span>multipath<span class="w"> </span>-ll
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># ESXi</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk1<span class="w"> </span><span class="m">10</span>.10.1.10
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>nc<span class="w"> </span>-z<span class="w"> </span><span class="m">10</span>.10.1.10<span class="w"> </span><span class="m">3260</span>
 </code></pre></div>
-<h2 id="common-issues-reference">Common Issues Reference<a class="headerlink" href="#common-issues-reference" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Windows</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Test-NetConnection</span> <span class="n">10</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">1</span><span class="p">.</span><span class="n">10</span> <span class="n">-Port</span> <span class="n">3260</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nb">Get-IscsiSession</span>
+</code></pre></div>
+<hr />
+<h2 id="test-jumbo-frames">Test jumbo frames<a class="headerlink" href="#test-jumbo-frames" title="Permanent link">&para;</a></h2>
+<p>If small requests work but large copies hang, this is the first thing to test. The options forbid splitting the packet.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>ping<span class="w"> </span>-M<span class="w"> </span><span class="k">do</span><span class="w"> </span>-s<span class="w"> </span><span class="m">8972</span><span class="w"> </span>-I<span class="w"> </span><span class="m">10</span>.10.1.21<span class="w"> </span><span class="m">10</span>.10.1.10<span class="w">      </span><span class="c1"># Linux</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk1<span class="w"> </span>-d<span class="w"> </span>-s<span class="w"> </span><span class="m">8972</span><span class="w"> </span><span class="m">10</span>.10.1.10<span class="w">            </span><span class="c1"># ESXi</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>rem Windows
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>ping -f -l 8972 -S 10.10.1.21 10.10.1.10
+</code></pre></div>
+<p>8972 bytes plus 28 bytes of headers are 9000. If this fails but <code>-s 1472</code> works, one device on the way doesn't have jumbo frames. Correct it, or set <strong>all</strong> devices to 1500.</p>
+<hr />
+<h2 id="errors-on-linux">Errors on Linux<a class="headerlink" href="#errors-on-linux" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Symptom</th>
-<th>Probable cause</th>
-<th>Resolution</th>
+<th>Message</th>
+<th>Meaning</th>
+<th>Do this</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>iscsiadm: No portals found</code></td>
-<td>Target IP wrong or portal down</td>
-<td>Verify target IP; test with <code>nc -zv &lt;ip&gt; 3260</code></td>
+<td><code>No portals found</code></td>
+<td>Discovery got no answer</td>
+<td>Address, port, service</td>
 </tr>
 <tr>
-<td><code>Login I/O error, rx -1, errno 111</code></td>
-<td>Connection refused — service not running or wrong port</td>
-<td>Check target service; confirm port 3260</td>
+<td><code>errno 111</code> or <code>Connection refused</code></td>
+<td>Nothing listens there</td>
+<td>Wrong address, or the service is off</td>
 </tr>
 <tr>
-<td>CHAP auth failure</td>
-<td>Username/password mismatch</td>
-<td>Compare credentials on initiator (<code>iscsid.conf</code>) and array</td>
+<td><code>errno 113</code> or <code>No route to host</code></td>
+<td>Network or firewall</td>
+<td>Check VLAN, address and firewall</td>
 </tr>
 <tr>
-<td>Session established, no disks</td>
-<td>IQN not in host group</td>
-<td>Add initiator IQN to array host/initiator group</td>
+<td><code>login failed due to authorization failure</code></td>
+<td>CHAP or IQN is wrong</td>
+<td>Compare both sides</td>
 </tr>
 <tr>
-<td>Disk appears but no multipath</td>
-<td>One path only, multipath not configured</td>
-<td>Verify second NIC has session; check multipathd</td>
+<td><code>No records found</code></td>
+<td>This target isn't known yet</td>
+<td>Run the discovery first</td>
 </tr>
 <tr>
-<td>Intermittent I/O errors / session drops</td>
-<td>MTU mismatch (jumbo frames)</td>
-<td>Verify MTU 9000 end-to-end or reduce to 1500 consistently</td>
-</tr>
-<tr>
-<td>Session drop during array maintenance</td>
-<td><code>replacement_timeout</code> exceeded</td>
-<td>Extend timeout in <code>iscsid.conf</code> or coordinate maintenance window</td>
-</tr>
-<tr>
-<td>Performance poor on iSCSI</td>
-<td>Sharing NIC with management</td>
-<td>Dedicate NICs to iSCSI; enable flow control</td>
+<td><code>session recovery timed out</code></td>
+<td>The path was gone longer than the timeout</td>
+<td>Find the network problem</td>
 </tr>
 </tbody>
 </table>
-<h2 id="mtu-troubleshooting">MTU Troubleshooting<a class="headerlink" href="#mtu-troubleshooting" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Test jumbo frame path (9000 byte MTU)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>ping<span class="w"> </span>-M<span class="w"> </span><span class="k">do</span><span class="w"> </span>-s<span class="w"> </span><span class="m">8972</span><span class="w"> </span>&lt;target-ip&gt;<span class="w">   </span><span class="c1"># 8972 + 28 byte header = 9000</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Check NIC MTU</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>ip<span class="w"> </span>link<span class="w"> </span>show<span class="w"> </span>&lt;ethX&gt;
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>ethtool<span class="w"> </span>&lt;ethX&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>mtu
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1"># Set MTU</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>ip<span class="w"> </span>link<span class="w"> </span><span class="nb">set</span><span class="w"> </span>&lt;ethX&gt;<span class="w"> </span>mtu<span class="w"> </span><span class="m">9000</span>
-</code></pre></div>
-<h2 id="log-locations">Log Locations<a class="headerlink" href="#log-locations" title="Permanent link">&para;</a></h2>
+<hr />
+<h2 id="logs">Logs<a class="headerlink" href="#logs" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Platform</th>
-<th>Where to look</th>
+<th>System</th>
+<th>Where</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Linux</td>
-<td><code>journalctl -k | grep -i iscsi</code> / <code>/var/log/messages</code></td>
+<td><code>journalctl -u iscsid -u multipathd</code>, <code>journalctl -k</code></td>
 </tr>
 <tr>
 <td>Windows</td>
-<td>Event Viewer → System → iScsiPrt source</td>
+<td>System log, sources <code>iScsiPrt</code> and <code>mpio</code></td>
 </tr>
 <tr>
 <td>ESXi</td>
-<td><code>vmkwarning.log</code> / <code>vmkernel.log</code> in <code>/var/log/</code></td>
+<td><code>/var/log/vmkernel.log</code>, <code>/var/log/vobd.log</code></td>
 </tr>
 </tbody>
 </table>
-<h2 id="kernel-messages-linux">Kernel Messages (Linux)<a class="headerlink" href="#kernel-messages-linux" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># iSCSI kernel events</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>dmesg<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>iscsi
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Session recovery events</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>journalctl<span class="w"> </span>-k<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"session recovery"</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># SCSI device attach</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>dmesg<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"Attached scsi"</span>
-</code></pre></div>
+<hr />
+<h2 id="slow-storage">Slow storage<a class="headerlink" href="#slow-storage" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Compare the response time on the storage and on the server. If only the server is slow, it's the network.</li>
+<li>Look for errors and drops: <code>ethtool -S &lt;card&gt;</code> and the counters on the switch.</li>
+<li>Check that both paths carry data, and that no other traffic uses the network.</li>
+<li>Follow the vendor's advice for flow control. Settings that differ between card and switch cause drops.</li>
+</ol>
 <hr />
 <h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the original symptom no longer occurs</li>
-<li>Check logs for any residual errors related to the issue</li>
-<li>Monitor for 10–15 minutes to confirm the fix is stable</li>
+<li>[ ] Sessions exist from both cards, and all paths are active</li>
+<li>[ ] The jumbo frame test works on every path, if you use them</li>
+<li>[ ] The connection comes back after a restart</li>
+<li>[ ] No new errors in the log for an hour</li>
 </ul>
+<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../initiators/">Initiators</a></li>
-<li><a href="../multipathing/">Multipathing</a></li>
+<li><a href="known-issues/">Known Issues</a></li>
 <li><a href="../sessions/">Sessions</a></li>
-<li><a href="../targets/">Targets</a></li>
-<li><a href="../">iSCSI — Overview</a></li>
+<li><a href="../multipathing/">Multipathing</a></li>
 </ul>
 
 
@@ -8184,7 +8158,7 @@ iSCSI Troubleshooting reference covering Diagnostic Flow, Quick Diagnostics, Com
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 16:17:07 UTC"><span class="timeago" datetime="2026-12-22T16:17:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 16:17:07 UTC">2026-12-22</span>
   </span>
 
     
@@ -8232,7 +8206,7 @@ iSCSI Troubleshooting reference covering Diagnostic Flow, Quick Diagnostics, Com
 
     
     <a href="known-issues/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">iSCSI — Known Issues and Error Codes</span>
+      <span class="kb-topnav__title">iSCSI — Known Issues</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8251,7 +8225,7 @@ iSCSI Troubleshooting reference covering Diagnostic Flow, Quick Diagnostics, Com
     </a>
 
     
-    <a href="known-issues/" class="kb-mobile-nav__btn" title="Next: iSCSI — Known Issues and Error Codes">
+    <a href="known-issues/" class="kb-mobile-nav__btn" title="Next: iSCSI — Known Issues">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8296,13 +8270,13 @@ iSCSI Troubleshooting reference covering Diagnostic Flow, Quick Diagnostics, Com
         
         
           
-          <a href="known-issues/" class="md-footer__link md-footer__link--next" aria-label="Next: iSCSI — Known Issues and Error Codes">
+          <a href="known-issues/" class="md-footer__link md-footer__link--next" aria-label="Next: iSCSI — Known Issues">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                iSCSI — Known Issues and Error Codes
+                iSCSI — Known Issues
               </div>
             </div>
             <div class="md-footer__button md-icon">

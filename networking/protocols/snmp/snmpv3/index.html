@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="SNMPv3 adds authentication and encryption to SNMP, replacing the plaintext community strings of v1/v2c.">
+        <meta name="description" content="Set up SNMPv3 with authentication and encryption on Linux and Cisco: users, groups, engine ID, tests, and a safe move from version 2c.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SNMPv3", "url": "https://chrisanastasiadis.com/networking/protocols/snmp/snmpv3/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SNMPv3 adds authentication and encryption to SNMP, replacing the plaintext community strings of v1/v2c.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SNMPv3", "url": "https://chrisanastasiadis.com/networking/protocols/snmp/snmpv3/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Set up SNMPv3 with authentication and encryption on Linux and Cisco: users, groups, engine ID, tests, and a safe move from version 2c.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SNMPv3 - Chris KB" />
-<meta property="og:description" content="SNMPv3 adds authentication and encryption to SNMP, replacing the plaintext community strings of v1/v2c." />
+<meta property="og:description" content="Set up SNMPv3 with authentication and encryption on Linux and Cisco: users, groups, engine ID, tests, and a safe move from version 2c." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/snmp/snmpv3/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/protocols/snmp/snmpv3/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SNMPv3 - Chris KB" />
-<meta property="twitter:description" content="SNMPv3 adds authentication and encryption to SNMP, replacing the plaintext community strings of v1/v2c." />
+<meta property="twitter:description" content="Set up SNMPv3 with authentication and encryption on Linux and Cisco: users, groups, engine ID, tests, and a safe move from version 2c." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/snmp/snmpv3/index.png" />
 </head>
   
@@ -7965,184 +7965,137 @@
 
 <h1 id="snmpv3">SNMPv3<a class="headerlink" href="#snmpv3" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-SNMPv3 adds authentication and encryption to SNMP, replacing the plaintext community strings of v1/v2c.
+SNMPv3 has users with a password for the sign-in and a second one for encryption. Always use the level authPriv with SHA and AES.
+
+*Applies to: Linux with Net-SNMP 5.8 and later · Cisco IOS XE 17 · Prometheus snmp_exporter*
 </div>
 
-<div class="highlight"><pre><span></span><code>    SNMPv3 authPriv SECURITY MODEL (USM)
-</code></pre></div>
-<p>It is the required version for any environment with compliance requirements.</p>
-<p><img alt="SNMPv3 diagram: Security Models, SNMPv3 Parameters (USM), Linux — Create SNMPv3 User (snmpd), Cisco IOS, Arista EOS, SNMPv3 Trap / Inform (Cisco)" src="kroki-generated-2e72f4ea-5257-373c-a155-41bf036b012f.svg" /></p>
-<h2 id="security-models">Security Models<a class="headerlink" href="#security-models" title="Permanent link">&para;</a></h2>
+<p><img alt="SNMPv3 diagram: User: monitor, Password 1 SHA-256: who are you?, Password 2 AES: nobody can read it, Group may only read, Values" src="kroki-generated-6a3e14ae-7e6f-3f9b-980e-6ee324f7d01b.svg" /></p>
+<h2 id="levels">Levels<a class="headerlink" href="#levels" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Level</th>
-<th>Authentication</th>
+<th>Sign-in</th>
 <th>Encryption</th>
-<th>Use case</th>
+<th>Use it</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>noAuthNoPriv</code></td>
-<td>None</td>
-<td>None</td>
-<td>Same as SNMPv2c — avoid</td>
+<td>No</td>
+<td>No</td>
+<td>Never. Not better than a community</td>
 </tr>
 <tr>
 <td><code>authNoPriv</code></td>
-<td>MD5 or SHA</td>
-<td>None</td>
-<td>Authentication only — still exposes data</td>
+<td>Yes</td>
+<td>No</td>
+<td>Only if a device can't encrypt</td>
 </tr>
 <tr>
 <td><code>authPriv</code></td>
-<td>SHA (preferred)</td>
-<td>AES (preferred)</td>
-<td>Full security — use this</td>
+<td>Yes</td>
+<td>Yes</td>
+<td><strong>Always</strong></td>
 </tr>
 </tbody>
 </table>
-<p>Always use <code>authPriv</code> with SHA + AES in production.</p>
-<h2 id="snmpv3-parameters-usm">SNMPv3 Parameters (USM)<a class="headerlink" href="#snmpv3-parameters-usm" title="Permanent link">&para;</a></h2>
+<p>Don't use MD5 and DES any more. Take SHA-256 if both sides can do it, or else SHA. AES with 128 bits works everywhere. With 192 and 256 bits, manufacturers use different methods, so test it before you choose it for all devices.</p>
+<h2 id="linux">Linux<a class="headerlink" href="#linux" title="Permanent link">&para;</a></h2>
+<p>Stop the service first. Otherwise, it overwrites the change:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>stop<span class="w"> </span>snmpd
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">read</span><span class="w"> </span>-rs<span class="w"> </span>AUTH<span class="p">;</span><span class="w"> </span><span class="nb">read</span><span class="w"> </span>-rs<span class="w"> </span>PRIV
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>sudo<span class="w"> </span>net-snmp-create-v3-user<span class="w"> </span>-ro<span class="w"> </span>-a<span class="w"> </span>SHA-256<span class="w"> </span>-A<span class="w"> </span><span class="s2">"</span><span class="nv">$AUTH</span><span class="s2">"</span><span class="w"> </span>-x<span class="w"> </span>AES<span class="w"> </span>-X<span class="w"> </span><span class="s2">"</span><span class="nv">$PRIV</span><span class="s2">"</span><span class="w"> </span>monitor
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>start<span class="w"> </span>snmpd
+</code></pre></div>
+<p><code>-ro</code> allows only reading. Without it, the user may write. The script adds a line <code>rouser monitor</code>. Change it to <code>rouser monitor priv</code> in <code>/etc/snmp/snmpd.conf</code>, so that requests without encryption are refused.</p>
+<p>On Debian and Ubuntu, the script is in the package <code>libsnmp-dev</code>.</p>
+<h2 id="cisco-ios-xe">Cisco IOS XE<a class="headerlink" href="#cisco-ios-xe" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>ip access-list standard SNMP-MGMT
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a> permit host 10.10.0.20
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>!
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>snmp-server view MONITOR iso included
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>snmp-server group MONITOR-RO v3 priv read MONITOR access SNMP-MGMT
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>snmp-server user monitor MONITOR-RO v3 auth sha &lt;password1&gt; priv aes 128 &lt;password2&gt;
+</code></pre></div>
+<p>Newer versions also have <code>auth sha-2 256</code>. Check it with <code>show snmp user</code> and <code>show snmp group</code>.</p>
+<div class="admonition note">
+<p class="admonition-title">The user isn't in the running configuration</p>
+<p><code>show running-config</code> doesn't show users with a password. So a backup of the configuration doesn't contain them, and after replacing a device you have to create them again. Write this into your procedure.</p>
+</div>
+<h2 id="test">Test<a class="headerlink" href="#test" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>snmpget<span class="w"> </span>-v3<span class="w"> </span>-l<span class="w"> </span>authPriv<span class="w"> </span>-u<span class="w"> </span>monitor<span class="w"> </span>-a<span class="w"> </span>SHA-256<span class="w"> </span>-A<span class="w"> </span><span class="s2">"</span><span class="nv">$AUTH</span><span class="s2">"</span><span class="w"> </span>-x<span class="w"> </span>AES<span class="w"> </span>-X<span class="w"> </span><span class="s2">"</span><span class="nv">$PRIV</span><span class="s2">"</span><span class="w"> </span><span class="m">10</span>.0.0.1<span class="w"> </span><span class="m">1</span>.3.6.1.2.1.1.5.0
+</code></pre></div>
+<p>To keep passwords out of the list of processes, put them into <code>~/.snmp/snmp.conf</code> (<code>chmod 600</code>):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>defVersion 3
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>defSecurityLevel authPriv
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>defSecurityName monitor
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>defAuthType SHA-256
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>defAuthPassphrase &lt;password1&gt;
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>defPrivType AES
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>defPrivPassphrase &lt;password2&gt;
+</code></pre></div>
+<p>Then <code>snmpget 10.0.0.1 1.3.6.1.2.1.1.5.0</code> is enough.</p>
+<h2 id="engine-id">Engine ID<a class="headerlink" href="#engine-id" title="Permanent link">&para;</a></h2>
+<p>Every device has its own engine ID, and the passwords are stored in a form that only fits this ID.</p>
+<ul>
+<li>If the ID changes, all users on that device stop working and have to be created again.</li>
+<li>Two devices with the <strong>same</strong> ID, often from cloned virtual machines, cause errors that come and go.</li>
+<li>For traps, the receiver needs the engine ID of the <strong>sender</strong>. See <a href="../traps/#receive-version-3-traps">Traps</a>.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>show snmp engineID
+</code></pre></div>
+<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Parameter</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>securityName</code></td>
-<td>Username (not community string)</td>
-</tr>
-<tr>
-<td><code>authProtocol</code></td>
-<td>Authentication algorithm: MD5 (deprecated) or SHA, SHA-256, SHA-512</td>
-</tr>
-<tr>
-<td><code>authKey</code></td>
-<td>Authentication passphrase (min 8 chars)</td>
-</tr>
-<tr>
-<td><code>privProtocol</code></td>
-<td>Encryption algorithm: DES (deprecated), AES, AES-128, AES-256</td>
-</tr>
-<tr>
-<td><code>privKey</code></td>
-<td>Encryption passphrase (min 8 chars)</td>
-</tr>
-<tr>
-<td><code>securityLevel</code></td>
-<td><code>noAuthNoPriv</code> / <code>authNoPriv</code> / <code>authPriv</code></td>
-</tr>
-</tbody>
-</table>
-<h2 id="linux-create-snmpv3-user-snmpd">Linux — Create SNMPv3 User (snmpd)<a class="headerlink" href="#linux-create-snmpv3-user-snmpd" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Stop snmpd before editing</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>systemctl<span class="w"> </span>stop<span class="w"> </span>snmpd
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Create user in /var/lib/snmp/snmpd.conf (not /etc/snmp/snmpd.conf)</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>net-snmp-create-v3-user<span class="w"> </span>-ro<span class="w"> </span>-A<span class="w"> </span>&lt;authpass&gt;<span class="w"> </span>-a<span class="w"> </span>SHA<span class="w"> </span>-X<span class="w"> </span>&lt;privpass&gt;<span class="w"> </span>-x<span class="w"> </span>AES<span class="w"> </span>&lt;username&gt;
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Or manually in /var/lib/snmp/snmpd.conf:</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>createUser<span class="w"> </span>&lt;username&gt;<span class="w"> </span>SHA<span class="w"> </span><span class="s2">"&lt;authpass&gt;"</span><span class="w"> </span>AES<span class="w"> </span><span class="s2">"&lt;privpass&gt;"</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Grant access in /etc/snmp/snmpd.conf</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>rouser<span class="w"> </span>&lt;username&gt;<span class="w"> </span>authpriv
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>systemctl<span class="w"> </span>start<span class="w"> </span>snmpd
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># Test</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>snmpget<span class="w"> </span>-v3<span class="w"> </span>-u<span class="w"> </span>&lt;username&gt;<span class="w"> </span>-l<span class="w"> </span>authPriv<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">  </span>-a<span class="w"> </span>SHA<span class="w"> </span>-A<span class="w"> </span>&lt;authpass&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">  </span>-x<span class="w"> </span>AES<span class="w"> </span>-X<span class="w"> </span>&lt;privpass&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="w">  </span>&lt;device-ip&gt;<span class="w"> </span>sysDescr.0
-</code></pre></div>
-<h2 id="cisco-ios">Cisco IOS<a class="headerlink" href="#cisco-ios" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Create SNMPv3 user</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>snmp-server<span class="w"> </span>group<span class="w"> </span>SNMPv3GROUP<span class="w"> </span>v3<span class="w"> </span>priv
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>snmp-server<span class="w"> </span>user<span class="w"> </span>&lt;username&gt;<span class="w"> </span>SNMPv3GROUP<span class="w"> </span>v3<span class="w"> </span>auth<span class="w"> </span>sha<span class="w"> </span>&lt;authpass&gt;<span class="w"> </span>priv<span class="w"> </span>aes<span class="w"> </span><span class="m">128</span><span class="w"> </span>&lt;privpass&gt;
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># Restrict to management network</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>ip<span class="w"> </span>access-list<span class="w"> </span>standard<span class="w"> </span>SNMP-MGMT
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w"> </span>permit<span class="w"> </span><span class="m">10</span>.10.0.0<span class="w"> </span><span class="m">0</span>.0.255.255
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>snmp-server<span class="w"> </span>group<span class="w"> </span>SNMPv3GROUP<span class="w"> </span>v3<span class="w"> </span>priv<span class="w"> </span>access<span class="w"> </span>SNMP-MGMT
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># Verify</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>show<span class="w"> </span>snmp<span class="w"> </span>user
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>show<span class="w"> </span>snmp<span class="w"> </span>group
-</code></pre></div>
-<h2 id="arista-eos">Arista EOS<a class="headerlink" href="#arista-eos" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>snmp-server group SNMPv3GROUP v3 priv
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>snmp-server user &lt;username&gt; SNMPv3GROUP v3 auth sha &lt;authpass&gt; priv aes &lt;privpass&gt;
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>show snmp user
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>show snmp group
-</code></pre></div>
-<h2 id="snmpv3-trap-inform-cisco">SNMPv3 Trap / Inform (Cisco)<a class="headerlink" href="#snmpv3-trap-inform-cisco" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Send v3 traps to NMS</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>snmp-server<span class="w"> </span>host<span class="w"> </span>&lt;nms-ip&gt;<span class="w"> </span>version<span class="w"> </span><span class="m">3</span><span class="w"> </span>priv<span class="w"> </span>&lt;username&gt;
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>snmp-server<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>traps
-</code></pre></div>
-<h2 id="polling-with-snmpv3">Polling with SNMPv3<a class="headerlink" href="#polling-with-snmpv3" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># snmpwalk</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>snmpwalk<span class="w"> </span>-v3<span class="w"> </span>-u<span class="w"> </span>&lt;username&gt;<span class="w"> </span>-l<span class="w"> </span>authPriv<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>-a<span class="w"> </span>SHA<span class="w"> </span>-A<span class="w"> </span>&lt;authpass&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>-x<span class="w"> </span>AES<span class="w"> </span>-X<span class="w"> </span>&lt;privpass&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span>&lt;device-ip&gt;<span class="w"> </span>system
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># snmpbulkwalk</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>snmpbulkwalk<span class="w"> </span>-v3<span class="w"> </span>-u<span class="w"> </span>&lt;username&gt;<span class="w"> </span>-l<span class="w"> </span>authPriv<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">  </span>-a<span class="w"> </span>SHA<span class="w"> </span>-A<span class="w"> </span>&lt;authpass&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">  </span>-x<span class="w"> </span>AES<span class="w"> </span>-X<span class="w"> </span>&lt;privpass&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">  </span>&lt;device-ip&gt;<span class="w"> </span>ifTable
-</code></pre></div>
-<h2 id="prometheus-snmp-exporter-snmpv3-config">Prometheus SNMP Exporter — SNMPv3 Config<a class="headerlink" href="#prometheus-snmp-exporter-snmpv3-config" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># snmp.yml</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nt">modules</span><span class="p">:</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span><span class="nt">cisco_v3</span><span class="p">:</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">    </span><span class="nt">version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">    </span><span class="nt">auth</span><span class="p">:</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">      </span><span class="nt">username</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;username&gt;</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">      </span><span class="nt">security_level</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">authPriv</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">      </span><span class="nt">auth_protocol</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SHA</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="w">      </span><span class="nt">auth_password</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;authpass&gt;</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">      </span><span class="nt">priv_protocol</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">AES</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="w">      </span><span class="nt">priv_password</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;privpass&gt;</span>
-</code></pre></div>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Symptom</th>
+<th>Message</th>
 <th>Cause</th>
-<th>Check</th>
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><code>Unknown user name</code></td>
+<td>The user doesn't exist, or the engine ID has changed</td>
+</tr>
 <tr>
 <td><code>Authentication failure</code></td>
-<td>Wrong auth password or protocol</td>
-<td>Verify <code>-a SHA -A &lt;pass&gt;</code> matches device config</td>
+<td>Wrong first password, or another algorithm</td>
 </tr>
 <tr>
-<td><code>Unknown security name</code></td>
-<td>Username not created on device</td>
-<td><code>show snmp user</code> on device</td>
+<td><code>Decryption error</code>, or a timeout</td>
+<td>Wrong second password, or another AES length</td>
 </tr>
 <tr>
-<td><code>Timeout: No Response</code></td>
-<td>User created but no group access</td>
-<td>Check <code>show snmp group</code> — user must be in a group</td>
+<td><code>Unsupported security level</code></td>
+<td>The device requires encryption, and you asked without it</td>
 </tr>
 <tr>
-<td>Engine ID mismatch</td>
-<td>Trap engine ID mismatch</td>
-<td>Use <code>snmpwalk</code> to get remote engine ID</td>
+<td><code>Not in time window</code></td>
+<td>The device restarted, or its counter is wrong. Try again, then look at its clock and engine ID</td>
 </tr>
 </tbody>
 </table>
+<h2 id="move-from-version-2c">Move from version 2c<a class="headerlink" href="#move-from-version-2c" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Set up version 3 on the device, next to 2c.</li>
+<li>Change it in the monitoring system, and compare the values for a day.</li>
+<li>Remove the community.</li>
+<li>Look for forgotten ones: <code>show running-config | include community</code>.</li>
+</ol>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://github.com/net-snmp/net-snmp/blob/master/man/net-snmp-create-v3-user.1.def">net-snmp-create-v3-user</a></li>
+<li><a href="http://www.net-snmp.org/docs/man/snmpd.conf.html">snmpd.conf(5)</a></li>
+<li><a href="https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/snmp/configuration/xe-17-x/snmp-xe-17-book/nm-snmp-cfg-snmp-support.html">Cisco: SNMP configuration guide, IOS XE 17</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../communities/">Communities</a></li>
+<li><a href="../traps/">Traps</a></li>
+</ul>
 
 
 
@@ -8165,7 +8118,7 @@ SNMPv3 adds authentication and encryption to SNMP, replacing the plaintext commu
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 16:17:07 UTC"><span class="timeago" datetime="2026-12-22T16:17:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 16:17:07 UTC">2026-12-22</span>
   </span>
 
     

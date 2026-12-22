@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="DHCP Scopes reference covering Overview, Creating a Scope, Exclusions, Scope Planning Reference, Superscopes and 2 more sections.">
+        <meta name="description" content="Plan and create DHCP scopes on Windows Server: ranges, exclusions, relays for other subnets, making a scope bigger, and superscopes.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "DHCP Scopes", "url": "https://chrisanastasiadis.com/networking/protocols/dhcp/scopes/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "DHCP Scopes reference covering Overview, Creating a Scope, Exclusions, Scope Planning Reference, Superscopes and 2 more sections.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "DHCP Scopes", "url": "https://chrisanastasiadis.com/networking/protocols/dhcp/scopes/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Plan and create DHCP scopes on Windows Server: ranges, exclusions, relays for other subnets, making a scope bigger, and superscopes.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="DHCP Scopes - Chris KB" />
-<meta property="og:description" content="DHCP Scopes reference covering Overview, Creating a Scope, Exclusions, Scope Planning Reference, Superscopes and 2 more sections." />
+<meta property="og:description" content="Plan and create DHCP scopes on Windows Server: ranges, exclusions, relays for other subnets, making a scope bigger, and superscopes." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/dhcp/scopes/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/protocols/dhcp/scopes/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="DHCP Scopes - Chris KB" />
-<meta property="twitter:description" content="DHCP Scopes reference covering Overview, Creating a Scope, Exclusions, Scope Planning Reference, Superscopes and 2 more sections." />
+<meta property="twitter:description" content="Plan and create DHCP scopes on Windows Server: ranges, exclusions, relays for other subnets, making a scope bigger, and superscopes." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/dhcp/scopes/index.png" />
 </head>
   
@@ -7965,108 +7965,119 @@
 
 <h1 id="dhcp-scopes">DHCP Scopes<a class="headerlink" href="#dhcp-scopes" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-DHCP Scopes reference covering Overview, Creating a Scope, Exclusions, Scope Planning Reference, Superscopes and 2 more sections.
+A scope is the range of addresses for one subnet, with its lease time and options.
+
+*Applies to: Windows Server 2016 to 2025 with the DHCP Server role*
 </div>
 
-<p><img alt="DHCP Scopes diagram: Creating a Scope, Exclusions, Scope Planning Reference, Superscopes, DHCP Relay (IP Helper), Known Issues" src="kroki-generated-4e79d88d-2e39-3626-8c16-f1e442359da2.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>A DHCP scope defines the pool of IP addresses available for a subnet. Scopes include a range, exclusions, lease duration, and options. Superscopes group multiple scopes for multinet subnets. DHCP relay (IP helper) is required when the DHCP server is on a different subnet from clients.</p>
-<h2 id="creating-a-scope">Creating a Scope<a class="headerlink" href="#creating-a-scope" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Create a new scope</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Add-DhcpServerv4Scope</span> <span class="p">`</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  <span class="n">-Name</span> <span class="s2">"Corp LAN - Floor 1"</span> <span class="p">`</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>  <span class="n">-StartRange</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">1</span> <span class="p">`</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>  <span class="n">-EndRange</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">254</span> <span class="p">`</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>  <span class="n">-SubnetMask</span> <span class="n">255</span><span class="p">.</span><span class="n">255</span><span class="p">.</span><span class="n">255</span><span class="p">.</span><span class="n">0</span> <span class="p">`</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>  <span class="n">-LeaseDuration</span> <span class="n">8</span><span class="p">.</span><span class="n">00</span><span class="p">:</span><span class="n">00</span><span class="p">:</span><span class="n">00</span> <span class="p">`</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>  <span class="n">-State</span> <span class="n">Active</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c"># Set common options on the new scope</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="nb">Set-DhcpServerv4OptionValue</span> <span class="n">-ScopeId</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">0</span> <span class="n">-OptionId</span> <span class="n">3</span> <span class="n">-Value</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">1</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="nb">Set-DhcpServerv4OptionValue</span> <span class="n">-ScopeId</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">0</span> <span class="n">-OptionId</span> <span class="n">6</span> <span class="n">-Value</span> <span class="n">10</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">53</span><span class="p">,</span> <span class="n">10</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">54</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="nb">Set-DhcpServerv4OptionValue</span> <span class="n">-ScopeId</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">0</span> <span class="n">-OptionId</span> <span class="n">15</span> <span class="n">-Value</span> <span class="s2">"corp.local"</span>
-</code></pre></div>
-<h2 id="exclusions">Exclusions<a class="headerlink" href="#exclusions" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Exclude static range from the dynamic pool</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Add-DhcpServerv4ExclusionRange</span> <span class="p">`</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>  <span class="n">-ScopeId</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">0</span> <span class="p">`</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>  <span class="n">-StartRange</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">1</span> <span class="p">`</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>  <span class="n">-EndRange</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">20</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c"># View current exclusions</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="nb">Get-DhcpServerv4ExclusionRange</span> <span class="n">-ScopeId</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">0</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c"># Remove an exclusion range</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="nb">Remove-DhcpServerv4ExclusionRange</span> <span class="p">`</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>  <span class="n">-ScopeId</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">0</span> <span class="p">`</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>  <span class="n">-StartRange</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">1</span> <span class="p">`</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>  <span class="n">-EndRange</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">20</span>
-</code></pre></div>
-<h2 id="scope-planning-reference">Scope Planning Reference<a class="headerlink" href="#scope-planning-reference" title="Permanent link">&para;</a></h2>
+<hr />
+<h2 id="plan">Plan<a class="headerlink" href="#plan" title="Permanent link">&para;</a></h2>
+<p>Example for <code>192.168.10.0/24</code>:</p>
 <table>
 <thead>
 <tr>
-<th>Block</th>
-<th>Suggested Use</th>
-<th>Example Range</th>
+<th>Addresses</th>
+<th>Use</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>.1 - .10</td>
-<td>Network devices (gateways, switches)</td>
-<td>192.168.10.1–10</td>
+<td>.1 to .9</td>
+<td>Gateway and network devices, <strong>outside</strong> the range</td>
 </tr>
 <tr>
-<td>.11 - .50</td>
-<td>Servers (statically assigned, excluded)</td>
-<td>192.168.10.11–50</td>
+<td>.10 to .49</td>
+<td>Servers with fixed addresses, <strong>outside</strong> the range</td>
 </tr>
 <tr>
-<td>.51 - .100</td>
-<td>Printers, APs, reservations</td>
-<td>192.168.10.51–100</td>
+<td>.50 to .99</td>
+<td>Reservations: printers, cameras</td>
 </tr>
 <tr>
-<td>.101 - .254</td>
-<td>Dynamic DHCP pool for workstations</td>
-<td>192.168.10.101–254</td>
+<td>.100 to .254</td>
+<td>Everyone else</td>
 </tr>
 </tbody>
 </table>
-<h2 id="superscopes">Superscopes<a class="headerlink" href="#superscopes" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Create a superscope grouping two scopes (multinet)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Add-DhcpServerv4Superscope</span> <span class="p">`</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  <span class="n">-SuperscopeName</span> <span class="s2">"Building-A-Multinet"</span> <span class="p">`</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>  <span class="n">-ScopeId</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">0</span><span class="p">,</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">11</span><span class="p">.</span><span class="n">0</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c"># View superscopes and their member scopes</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="nb">Get-DhcpServerv4Superscope</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c"># Remove a scope from a superscope</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="nb">Set-DhcpServerv4Scope</span> <span class="n">-ScopeId</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">11</span><span class="p">.</span><span class="n">0</span> <span class="n">-SuperscopeName</span> <span class="s2">""</span>
+<p>If fixed addresses are never in the range, you don't need exclusions. Keep at least 20% free on a normal day.</p>
+<hr />
+<h2 id="create-a-scope">Create a scope<a class="headerlink" href="#create-a-scope" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># In a domain, a new DHCP server must be authorized once</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Add-DhcpServerInDC</span> <span class="n">-DnsName</span> <span class="n">dhcp01</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># Create it switched off, so nobody gets an address yet</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">Add-DhcpServerv4Scope</span> <span class="n">-Name</span> <span class="s2">"Office floor 1"</span> <span class="n">-StartRange</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">50</span> <span class="n">-EndRange</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">254</span> <span class="p">`</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>  <span class="n">-SubnetMask</span> <span class="n">255</span><span class="p">.</span><span class="n">255</span><span class="p">.</span><span class="n">255</span><span class="p">.</span><span class="n">0</span> <span class="n">-LeaseDuration</span> <span class="n">8</span><span class="p">.</span><span class="n">00</span><span class="p">:</span><span class="n">00</span><span class="p">:</span><span class="n">00</span> <span class="n">-State</span> <span class="n">InActive</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c"># Gateway, DNS servers, domain</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="nb">Set-DhcpServerv4OptionValue</span> <span class="n">-ScopeId</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">0</span> <span class="n">-Router</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">1</span> <span class="p">`</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>  <span class="n">-DnsServer</span> <span class="n">192</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">2</span><span class="p">.</span><span class="n">53</span><span class="p">,</span> <span class="n">192</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">2</span><span class="p">.</span><span class="n">54</span> <span class="n">-DnsDomain</span> <span class="s2">"corp.example.com"</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c"># Keep .50 to .99 for reservations</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="nb">Add-DhcpServerv4ExclusionRange</span> <span class="n">-ScopeId</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">0</span> <span class="n">-StartRange</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">50</span> <span class="n">-EndRange</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">99</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c"># Check, then switch it on</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="nb">Get-DhcpServerv4OptionValue</span> <span class="n">-ScopeId</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">0</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="nb">Set-DhcpServerv4Scope</span> <span class="n">-ScopeId</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">0</span> <span class="n">-State</span> <span class="n">Active</span>
 </code></pre></div>
-<h2 id="dhcp-relay-ip-helper">DHCP Relay (IP Helper)<a class="headerlink" href="#dhcp-relay-ip-helper" title="Permanent link">&para;</a></h2>
-<p>DHCP relay forwards broadcast DHCP packets from clients on remote subnets to the DHCP server. Configure on the Layer 3 switch or router interface facing the client subnet.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Cisco IOS — add IP helper on the client-facing interface</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>interface<span class="w"> </span>GigabitEthernet0/1
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>ip<span class="w"> </span>helper-address<span class="w"> </span><span class="m">10</span>.0.0.10<span class="w">   </span>!<span class="w"> </span>primary<span class="w"> </span>DHCP<span class="w"> </span>server
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>ip<span class="w"> </span>helper-address<span class="w"> </span><span class="m">10</span>.0.0.11<span class="w">   </span>!<span class="w"> </span>secondary<span class="w"> </span>DHCP<span class="w"> </span>server
+<p>Reservations also work inside an exclusion range.</p>
+<hr />
+<h2 id="relay-for-other-subnets">Relay for other subnets<a class="headerlink" href="#relay-for-other-subnets" title="Permanent link">&para;</a></h2>
+<p>The router or switch takes the broadcast and sends it to the DHCP server. It writes its own address into the request. The server uses this address to choose the scope.</p>
+<p><img alt="Relay for other subnets diagram: Client 192.168.10.0/24, Router 192.168.10.1, DHCP server 192.0.2.67, broadcast, direct, with &#x27;from 192.168.10.1&#x27;" src="kroki-generated-ccd267eb-00f1-39f0-8063-9cd3cf003275.svg" /></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>! Cisco IOS, on the interface of the CLIENT subnet. With failover, add both servers
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>interface Vlan10
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a> ip helper-address 192.0.2.67
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a> ip helper-address 192.0.2.68
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Verify scope is active and check utilization</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Get-DhcpServerv4ScopeStatistics</span> <span class="n">-ScopeId</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">0</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c"># Resize an existing scope</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="nb">Set-DhcpServerv4Scope</span> <span class="p">`</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>  <span class="n">-ScopeId</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">0</span> <span class="p">`</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>  <span class="n">-StartRange</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">1</span> <span class="p">`</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>  <span class="n">-EndRange</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">254</span>
+<p>Allow UDP port 67 in both directions between the relay and the servers. <code>ip helper-address</code> also forwards some other broadcasts, such as TFTP and DNS.</p>
+<hr />
+<h2 id="make-a-scope-bigger">Make a scope bigger<a class="headerlink" href="#make-a-scope-bigger" title="Permanent link">&para;</a></h2>
+<p>You can move the start or end inside the same subnet:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">Set-DhcpServerv4Scope</span> <span class="n">-ScopeId</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">0</span> <span class="n">-StartRange</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">30</span> <span class="n">-EndRange</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">254</span>
 </code></pre></div>
-<h2 id="known-issues">Known Issues<a class="headerlink" href="#known-issues" title="Permanent link">&para;</a></h2>
+<p>You <strong>can't change the subnet mask</strong>. For a bigger subnet, plan a new scope: export, remove, create it again, and change the router and all devices with fixed addresses. It's often easier to add a second VLAN.</p>
+<p>With failover, <a href="../failover/#copy-changes-to-the-partner">copy the change</a> to the partner.</p>
+<hr />
+<h2 id="superscope">Superscope<a class="headerlink" href="#superscope" title="Permanent link">&para;</a></h2>
+<p>A superscope joins several scopes for one physical network with more than one subnet.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">Add-DhcpServerv4Superscope</span> <span class="n">-SuperscopeName</span> <span class="s2">"Building A"</span> <span class="n">-ScopeId</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">10</span><span class="p">.</span><span class="n">0</span><span class="p">,</span> <span class="n">192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">11</span><span class="p">.</span><span class="n">0</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Get-DhcpServerv4Superscope</span>
+</code></pre></div>
+<p>It's a workaround. All devices share one broadcast domain, and traffic between the two subnets goes through the router. Separate VLANs are better.</p>
+<hr />
+<h2 id="common-problems">Common problems<a class="headerlink" href="#common-problems" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Free addresses, but clients get none</td>
+<td>The scope is off, the server isn't authorized, or exclusions cover the whole range</td>
+</tr>
+<tr>
+<td>Clients in one subnet get nothing</td>
+<td>No relay, wrong server address in it, or a firewall</td>
+</tr>
+<tr>
+<td>Clients get addresses from the wrong subnet</td>
+<td>Wrong VLAN on the port, or a superscope</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
 <ul>
-<li>A scope shows 0% utilization but clients report "no IP available": check that <code>Add-DhcpServerv4ExclusionRange</code> has not accidentally excluded the entire pool.</li>
-<li>Superscope members must each have their own default gateway option; the superscope itself cannot hold options.</li>
-<li>After resizing a scope, run <code>Repair-DhcpServerv4IPRecord -ScopeId -Force</code> to reconcile the lease database with the new bounds.</li>
+<li>Microsoft: <a href="https://learn.microsoft.com/powershell/module/dhcpserver/add-dhcpserverv4scope">Add-DhcpServerv4Scope</a> and <a href="https://learn.microsoft.com/powershell/module/dhcpserver/set-dhcpserverv4scope">Set-DhcpServerv4Scope</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../options/">Options</a></li>
+<li><a href="../failover/">Failover</a></li>
 </ul>
 
 
@@ -8090,7 +8101,7 @@ DHCP Scopes reference covering Overview, Creating a Scope, Exclusions, Scope Pla
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 16:17:07 UTC"><span class="timeago" datetime="2026-12-22T16:17:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 16:17:07 UTC">2026-12-22</span>
   </span>
 
     

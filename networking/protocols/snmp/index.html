@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Simple Network Management Protocol (SNMP) polls device metrics and receives asynchronous fault notifications (traps) over UDP — port 161 for polling, 162...">
+        <meta name="description" content="SNMP explained: read values from network devices and storage, receive alarms, and choose between version 2c and version 3.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SNMP", "url": "https://chrisanastasiadis.com/networking/protocols/snmp/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Simple Network Management Protocol (SNMP) polls device metrics and receives asynchronous fault notifications (traps) over UDP — port 161 for polling, 162...", "dateModified": "2026-12-22", "datePublished": "2026-04-28"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SNMP", "url": "https://chrisanastasiadis.com/networking/protocols/snmp/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SNMP explained: read values from network devices and storage, receive alarms, and choose between version 2c and version 3.", "dateModified": "2026-12-22", "datePublished": "2026-04-28"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SNMP - Chris KB" />
-<meta property="og:description" content="Simple Network Management Protocol (SNMP) polls device metrics and receives asynchronous fault notifications (traps) over UDP — port 161 for polling, 162..." />
+<meta property="og:description" content="SNMP explained: read values from network devices and storage, receive alarms, and choose between version 2c and version 3." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/snmp/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/protocols/snmp/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SNMP - Chris KB" />
-<meta property="twitter:description" content="Simple Network Management Protocol (SNMP) polls device metrics and receives asynchronous fault notifications (traps) over UDP — port 161 for polling, 162..." />
+<meta property="twitter:description" content="SNMP explained: read values from network devices and storage, receive alarms, and choose between version 2c and version 3." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/protocols/snmp/index.png" />
 </head>
   
@@ -7895,7 +7895,7 @@
     
     <a href="../smb/troubleshooting/known-issues/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">SMB / CIFS — Known Issues and Error Codes</span>
+      <span class="kb-topnav__title">SMB — Known Issues</span>
     </a>
     
 
@@ -7933,232 +7933,149 @@
 
 <h1 id="snmp">SNMP<a class="headerlink" href="#snmp" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Simple Network Management Protocol (SNMP) polls device metrics and receives asynchronous fault notifications (traps) over UDP — port 161 for polling, 162 for traps. SNMPv1/v2c use plaintext community strings; SNMPv3 adds authentication and encryption via the User Security Model (USM). Coverage includes OID polling, trap handling, and monitoring integration.
+With SNMP, a monitoring system reads values from devices, and devices report alarms. Use version 3 with encryption for everything new.
+
+*Applies to: network devices · storage · UPS · Linux with Net-SNMP 5.8 and later*
 </div>
 
-<div class="kb-grid kb-grid-5">
-
-<a class="kb-card" href="polling/">
-  <strong>Polling</strong>
-  <span>OID walks, GET requests, polling intervals, and MIB-based metric collection from network devices.</span>
-</a>
-
-<a class="kb-card" href="traps/">
-  <strong>Traps</strong>
-  <span>Trap vs inform, trap receivers, filtering, and forwarding asynchronous device alerts.</span>
-</a>
-
-<a class="kb-card" href="communities/">
-  <strong>Communities</strong>
-  <span>Community string configuration for SNMPv1/v2c — read-only vs read-write, ACLs, and security risks.</span>
-</a>
-
-<a class="kb-card" href="snmpv3/">
-  <strong>SNMPv3</strong>
-  <span>USM user configuration, authNoPriv vs authPriv, SHA authentication, and AES encryption setup.</span>
-</a>
-
-<a class="kb-card" href="monitoring/">
-  <strong>Monitoring</strong>
-  <span>Integrating SNMP with monitoring platforms (Zabbix, PRTG, Prometheus snmp_exporter), MIB management.</span>
-</a>
-
+<p><img alt="SNMP diagram: Monitoring system, Device (SNMP agent), Question: UDP 161 How many bytes on port 1?, Answer, Alarm: UDP 162 Port 1 is down" src="kroki-generated-8e395b1f-ccda-3f3c-9b45-8a22a8d2f78c.svg" /></p>
+<div class="kb-grid kb-grid-3">
+<a class="kb-card" href="polling/"><strong>Polling</strong><span>Read values, useful OIDs, and how often.</span></a>
+<a class="kb-card" href="traps/"><strong>Traps</strong><span>Alarms that a device sends by itself.</span></a>
+<a class="kb-card" href="snmpv3/"><strong>SNMPv3</strong><span>Users, passwords and encryption.</span></a>
+<a class="kb-card" href="communities/"><strong>Communities</strong><span>The old way, and how to limit its risk.</span></a>
+<a class="kb-card" href="monitoring/"><strong>Monitoring</strong><span>Prometheus, Zabbix and others.</span></a>
 </div>
 
-<h2 id="quick-reference">Quick Reference<a class="headerlink" href="#quick-reference" title="Permanent link">&para;</a></h2>
+<h2 id="terms">Terms<a class="headerlink" href="#terms" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Property</th>
-<th>SNMPv1</th>
-<th>SNMPv2c</th>
-<th>SNMPv3</th>
+<th>Term</th>
+<th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Authentication</td>
-<td>Community string</td>
-<td>Community string</td>
-<td>USM (username + auth password)</td>
+<td>OID</td>
+<td>The number of a value, such as <code>1.3.6.1.2.1.1.3.0</code> for the uptime</td>
+</tr>
+<tr>
+<td>MIB</td>
+<td>A file that gives names to these numbers</td>
+</tr>
+<tr>
+<td>Community</td>
+<td>A shared password in versions 1 and 2c, sent as plain text</td>
+</tr>
+<tr>
+<td>Trap</td>
+<td>An alarm without confirmation</td>
+</tr>
+<tr>
+<td>Inform</td>
+<td>An alarm that the receiver confirms</td>
+</tr>
+</tbody>
+</table>
+<h2 id="versions">Versions<a class="headerlink" href="#versions" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>v1</th>
+<th>v2c</th>
+<th>v3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sign-in</td>
+<td>Community</td>
+<td>Community</td>
+<td>User and password</td>
 </tr>
 <tr>
 <td>Encryption</td>
-<td>None</td>
-<td>None</td>
-<td>AES-128 / AES-256 (authPriv)</td>
-</tr>
-<tr>
-<td>Bulk operations</td>
 <td>No</td>
-<td>Yes (GetBulk)</td>
-<td>Yes (GetBulk)</td>
+<td>No</td>
+<td>Yes, at the level <code>authPriv</code></td>
 </tr>
 <tr>
-<td>Trap acknowledgement</td>
-<td>No (fire-and-forget)</td>
-<td>Informs (acknowledged)</td>
-<td>Informs (acknowledged)</td>
+<td>Large tables in one request</td>
+<td>No</td>
+<td>Yes</td>
+<td>Yes</td>
 </tr>
 <tr>
-<td>Security recommendation</td>
-<td>Avoid</td>
-<td>Legacy only</td>
-<td>Required for production</td>
+<td>64-bit counters</td>
+<td>No</td>
+<td>Yes</td>
+<td>Yes</td>
 </tr>
 <tr>
-<td>Port (polling)</td>
-<td>161/udp</td>
-<td>161/udp</td>
-<td>161/udp</td>
-</tr>
-<tr>
-<td>Port (traps)</td>
-<td>162/udp</td>
-<td>162/udp</td>
-<td>162/udp</td>
+<td>Use it</td>
+<td>No</td>
+<td>Only if a device can't do v3</td>
+<td><strong>Yes</strong></td>
 </tr>
 </tbody>
 </table>
-<p><strong>SNMPv3 security levels:</strong></p>
-<table>
-<thead>
-<tr>
-<th>Level</th>
-<th>Auth</th>
-<th>Priv</th>
-<th>Use case</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>noAuthNoPriv</code></td>
-<td>No</td>
-<td>No</td>
-<td>Testing only</td>
-</tr>
-<tr>
-<td><code>authNoPriv</code></td>
-<td>Yes (MD5/SHA)</td>
-<td>No</td>
-<td>Low-sensitivity metrics</td>
-</tr>
-<tr>
-<td><code>authPriv</code></td>
-<td>Yes (SHA)</td>
-<td>Yes (AES)</td>
-<td>Production — recommended</td>
-</tr>
-</tbody>
-</table>
-<h2 id="common-commands-config">Common Commands / Config<a class="headerlink" href="#common-commands-config" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Walk all OIDs from a device (SNMPv2c)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>snmpwalk<span class="w"> </span>-v2c<span class="w"> </span>-c<span class="w"> </span>&lt;community&gt;<span class="w"> </span>&lt;host&gt;
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Get a specific OID (sysDescr)</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>snmpget<span class="w"> </span>-v2c<span class="w"> </span>-c<span class="w"> </span>&lt;community&gt;<span class="w"> </span>&lt;host&gt;<span class="w"> </span><span class="m">1</span>.3.6.1.2.1.1.1.0
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Walk interface table (SNMPv2c)</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>snmpwalk<span class="w"> </span>-v2c<span class="w"> </span>-c<span class="w"> </span>&lt;community&gt;<span class="w"> </span>&lt;host&gt;<span class="w"> </span><span class="m">1</span>.3.6.1.2.1.2.2
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Walk with SNMPv3 (authPriv)</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>snmpwalk<span class="w"> </span>-v3<span class="w"> </span>-l<span class="w"> </span>authPriv<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">  </span>-u<span class="w"> </span>&lt;username&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">  </span>-a<span class="w"> </span>SHA<span class="w"> </span>-A<span class="w"> </span>&lt;auth-password&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">  </span>-x<span class="w"> </span>AES<span class="w"> </span>-X<span class="w"> </span>&lt;priv-password&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">  </span>&lt;host&gt;<span class="w"> </span><span class="m">1</span>.3.6.1.2.1.1
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="c1"># Send a test trap (SNMPv2c)</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>snmptrap<span class="w"> </span>-v2c<span class="w"> </span>-c<span class="w"> </span>&lt;community&gt;<span class="w"> </span>&lt;trap-receiver&gt;<span class="w"> </span><span class="s1">''</span><span class="w"> </span><span class="m">1</span>.3.6.1.6.3.1.1.5.1
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="c1"># Get system uptime OID</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>snmpget<span class="w"> </span>-v2c<span class="w"> </span>-c<span class="w"> </span>&lt;community&gt;<span class="w"> </span>&lt;host&gt;<span class="w"> </span><span class="m">1</span>.3.6.1.2.1.1.3.0
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="c1"># Translate OID to human-readable name (requires MIBs installed)</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>snmptranslate<span class="w"> </span>-Of<span class="w"> </span><span class="m">1</span>.3.6.1.2.1.1.1.0
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="c1"># Bulk walk for faster retrieval (SNMPv2c+)</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>snmpbulkwalk<span class="w"> </span>-v2c<span class="w"> </span>-c<span class="w"> </span>&lt;community&gt;<span class="w"> </span>&lt;host&gt;<span class="w"> </span><span class="m">1</span>.3.6.1.2.1.2
-</code></pre></div>
-<p><strong>Common OIDs:</strong></p>
-<table>
-<thead>
-<tr>
-<th>OID</th>
-<th>Name</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>1.3.6.1.2.1.1.1.0</code></td>
-<td>sysDescr</td>
-<td>Device description</td>
-</tr>
-<tr>
-<td><code>1.3.6.1.2.1.1.3.0</code></td>
-<td>sysUpTime</td>
-<td>Uptime in hundredths of a second</td>
-</tr>
-<tr>
-<td><code>1.3.6.1.2.1.1.5.0</code></td>
-<td>sysName</td>
-<td>Hostname</td>
-</tr>
-<tr>
-<td><code>1.3.6.1.2.1.2.2</code></td>
-<td>ifTable</td>
-<td>Interface table</td>
-</tr>
-<tr>
-<td><code>1.3.6.1.4.1.*</code></td>
-<td>enterprise</td>
-<td>Vendor-specific OIDs</td>
-</tr>
-</tbody>
-</table>
+<h2 id="rules">Rules<a class="headerlink" href="#rules" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Reading only.</strong> Monitoring never needs the right to write.</li>
+<li><strong>Only from the monitoring system.</strong> Limit access with an access list on the device.</li>
+<li><strong>No default names</strong> such as <code>public</code> and <code>private</code>.</li>
+<li><strong>Traps in addition to polling, not instead of it.</strong> A device without power doesn't send a trap.</li>
+</ol>
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Symptom</th>
-<th>Check</th>
-<th>Action</th>
+<th>Problem</th>
+<th>Likely cause</th>
+<th>First step</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>Timeout: No Response</code></td>
-<td>UDP reachability, ACL on device</td>
-<td>Confirm port 161/udp is open; verify community string or USM credentials; check device SNMP ACL</td>
+<td>Wrong community, access list, firewall, or the service is off</td>
+<td><code>tcpdump</code> on the monitoring system: does an answer come back?</td>
 </tr>
 <tr>
 <td><code>Authentication failure</code> (v3)</td>
-<td>Auth password, auth protocol mismatch</td>
-<td>Verify <code>-a</code> (SHA/MD5) and <code>-A</code> password match device config; check engine ID sync</td>
+<td>Wrong password or algorithm</td>
+<td>Compare both with the device</td>
 </tr>
 <tr>
-<td>Walk returns no data</td>
-<td>Community string wrong; OID not supported</td>
-<td>Test with <code>sysDescr</code> (1.3.6.1.2.1.1.1.0) first; confirm MIB is loaded on device</td>
+<td><code>Unknown user name</code> (v3)</td>
+<td>The user doesn't exist on this device</td>
+<td><a href="snmpv3/">SNMPv3</a></td>
 </tr>
 <tr>
-<td>Traps not received</td>
-<td>Trap destination not configured on device; firewall blocking 162/udp</td>
-<td>Verify trap receiver IP on device; check firewall for 162/udp inbound on receiver</td>
+<td><code>No Such Object available</code></td>
+<td>The device doesn't have this value, or the user may not see it</td>
+<td><code>snmpwalk</code> one level higher</td>
 </tr>
 <tr>
-<td>Read-write community exposed</td>
-<td>SNMPv2c RW community in use</td>
-<td>Restrict to read-only; switch to SNMPv3 authPriv; ACL to monitoring host IPs only</td>
+<td>Only numbers, no names</td>
+<td>The MIB files are missing on your computer</td>
+<td>Install them, or use the numbers</td>
 </tr>
 <tr>
-<td>MIB not found locally</td>
-<td>MIB files not installed</td>
-<td>Install net-snmp-mibs or vendor MIB package; set <code>MIBDIRS</code> environment variable</td>
+<td>Values are missing for a short time</td>
+<td>The device answers too slowly</td>
+<td><a href="polling/#how-often">Longer interval</a></td>
 </tr>
 </tbody>
 </table>
+<p>A wrong community looks the same as a firewall that blocks: there's no answer at all.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="http://www.net-snmp.org/docs/man/">Net-SNMP documentation</a></li>
+<li><a href="https://www.cisco.com/c/en/us/support/docs/ip/simple-network-management-protocol-snmp/20370-snmpsecurity-20370.html">Cisco: Secure SNMP</a></li>
+</ul>
 
 
 
@@ -8181,7 +8098,7 @@ Simple Network Management Protocol (SNMP) polls device metrics and receives asyn
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 16:17:07 UTC"><span class="timeago" datetime="2026-12-22T16:17:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 16:17:07 UTC">2026-12-22</span>
   </span>
 
     
@@ -8218,7 +8135,7 @@ Simple Network Management Protocol (SNMP) polls device metrics and receives asyn
     
     <a href="../smb/troubleshooting/known-issues/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">SMB / CIFS — Known Issues and Error Codes</span>
+      <span class="kb-topnav__title">SMB — Known Issues</span>
     </a>
     
 
@@ -8238,7 +8155,7 @@ Simple Network Management Protocol (SNMP) polls device metrics and receives asyn
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../smb/troubleshooting/known-issues/" class="kb-mobile-nav__btn" title="Previous: SMB / CIFS — Known Issues and Error Codes">
+    <a href="../smb/troubleshooting/known-issues/" class="kb-mobile-nav__btn" title="Previous: SMB — Known Issues">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8276,7 +8193,7 @@ Simple Network Management Protocol (SNMP) polls device metrics and receives asyn
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../smb/troubleshooting/known-issues/" class="md-footer__link md-footer__link--prev" aria-label="Previous: SMB / CIFS — Known Issues and Error Codes">
+          <a href="../smb/troubleshooting/known-issues/" class="md-footer__link md-footer__link--prev" aria-label="Previous: SMB — Known Issues">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8286,7 +8203,7 @@ Simple Network Management Protocol (SNMP) polls device metrics and receives asyn
                 Previous
               </span>
               <div class="md-ellipsis">
-                SMB / CIFS — Known Issues and Error Codes
+                SMB — Known Issues
               </div>
             </div>
           </a>
