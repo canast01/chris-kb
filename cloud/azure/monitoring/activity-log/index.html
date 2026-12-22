@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="The Azure Activity Log is a platform log that records subscription-level events — resource creation, modification, deletion, and administrative...">
+        <meta name="description" content="Azure activity log: find out who deleted something, keep it longer than 90 days, searches for risky changes, and alerts for the most important ones.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Activity Log", "url": "https://chrisanastasiadis.com/cloud/azure/monitoring/activity-log/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "The Azure Activity Log is a platform log that records subscription-level events — resource creation, modification, deletion, and administrative...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Activity Log", "url": "https://chrisanastasiadis.com/cloud/azure/monitoring/activity-log/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure activity log: find out who deleted something, keep it longer than 90 days, searches for risky changes, and alerts for the most important ones.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Activity Log - Chris KB" />
-<meta property="og:description" content="The Azure Activity Log is a platform log that records subscription-level events — resource creation, modification, deletion, and administrative..." />
+<meta property="og:description" content="Azure activity log: find out who deleted something, keep it longer than 90 days, searches for risky changes, and alerts for the most important ones." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/monitoring/activity-log/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/monitoring/activity-log/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Activity Log - Chris KB" />
-<meta property="twitter:description" content="The Azure Activity Log is a platform log that records subscription-level events — resource creation, modification, deletion, and administrative..." />
+<meta property="twitter:description" content="Azure activity log: find out who deleted something, keep it longer than 90 days, searches for risky changes, and alerts for the most important ones." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/monitoring/activity-log/index.png" />
 </head>
   
@@ -8380,7 +8380,7 @@
 
     
     <a href="../alerts/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">Alerts</span>
+      <span class="kb-topnav__title">Azure Alerts</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8398,6 +8398,13 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">monitoring</span>
+      
+    
   </nav>
 
 
@@ -8407,181 +8414,127 @@
 
 <h1 id="activity-log">Activity Log<a class="headerlink" href="#activity-log" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-The Azure Activity Log is a platform log that records subscription-level events — resource creation, modification, deletion, and administrative operations. It is retained for 90 days natively and can be exported for longer-term storage or querying.
+The activity log says who created, changed or deleted something in Azure. It doesn't say who read a file.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<h2 id="activity-log-data-flow">Activity Log Data Flow<a class="headerlink" href="#activity-log-data-flow" title="Permanent link">&para;</a></h2>
-<p><img alt="Activity Log Data Flow" src="../../../../assets/cloud-azure-monitoring-activity-log-mermaid-svg.svg" /></p>
-<h2 id="querying-the-activity-log">Querying the Activity Log<a class="headerlink" href="#querying-the-activity-log" title="Permanent link">&para;</a></h2>
-<p>Use <code>az monitor activity-log list</code> to retrieve events. Filter by resource group, resource type, time range, or caller.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># List events for a resource group in the last 24 hours</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>monitor<span class="w"> </span>activity-log<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--start-time<span class="w"> </span><span class="k">$(</span>date<span class="w"> </span>-u<span class="w"> </span>-v-1d<span class="w"> </span>+%Y-%m-%dT%H:%MZ<span class="k">)</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Filter by caller and status</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>az<span class="w"> </span>monitor<span class="w"> </span>activity-log<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span>--caller<span class="w"> </span>user@example.com<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span>--status<span class="w"> </span>Succeeded<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">  </span>--output<span class="w"> </span>json
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># Events for a specific resource</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>az<span class="w"> </span>monitor<span class="w"> </span>activity-log<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">  </span>--resource-id<span class="w"> </span>/subscriptions/&lt;sub-id&gt;/resourceGroups/myRG/providers/Microsoft.Compute/virtualMachines/myVM<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">  </span>--start-time<span class="w"> </span><span class="m">2026</span>-05-01T00:00:00Z<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">  </span>--output<span class="w"> </span>table
+<p><img alt="Activity Log diagram: Person or program, Azure (create, change, delete), Activity log (90 days), Workspace (as long as you want), diagnostic setting" src="kroki-generated-3da156b4-5518-349c-93b8-2c950a339d38.svg" /></p>
+<h2 id="whats-in-it-and-what-isnt">What's in it, and what isn't<a class="headerlink" href="#whats-in-it-and-what-isnt" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Log</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Who deleted the VM? Who gave this right?</td>
+<td><strong>Activity log</strong></td>
+</tr>
+<tr>
+<td>Who signed in?</td>
+<td>Sign-in logs of Entra ID</td>
+</tr>
+<tr>
+<td>Who changed a user or a group?</td>
+<td>Audit logs of Entra ID</td>
+</tr>
+<tr>
+<td>Who read this file or this secret?</td>
+<td>Resource log of the service: <a href="../diagnostic-settings/">Diagnostic Settings</a></td>
+</tr>
+<tr>
+<td>What happened inside the VM?</td>
+<td>Agent</td>
+</tr>
+</tbody>
+</table>
+<p>You can't change or delete the activity log.</p>
+<h2 id="who-was-it">Who was it?<a class="headerlink" href="#who-was-it" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>az<span class="w"> </span>monitor<span class="w"> </span>activity-log<span class="w"> </span>list<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--offset<span class="w"> </span>7d<span class="w"> </span>--status<span class="w"> </span>Succeeded<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[?contains(operationName.value, 'delete')].{time:eventTimestamp, who:caller, what:operationName.localizedValue, on:resourceId}"</span><span class="w"> </span>--output<span class="w"> </span>table
 </code></pre></div>
-<h2 id="exporting-to-a-log-analytics-workspace">Exporting to a Log Analytics Workspace<a class="headerlink" href="#exporting-to-a-log-analytics-workspace" title="Permanent link">&para;</a></h2>
-<p>Export the activity log to a Log Analytics workspace for long-term KQL querying and integration with alert rules.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Create a diagnostic setting targeting a LA workspace</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>monitor<span class="w"> </span>diagnostic-settings<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"activity-to-law"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>--resource<span class="w"> </span>/subscriptions/&lt;sub-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>--workspace<span class="w"> </span>/subscriptions/&lt;sub-id&gt;/resourceGroups/myRG/providers/Microsoft.OperationalInsights/workspaces/myWorkspace<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span>--logs<span class="w"> </span><span class="s1">'[{"category":"Administrative","enabled":true},{"category":"Security","enabled":true},{"category":"ServiceHealth","enabled":true},{"category":"Alert","enabled":true},{"category":"Policy","enabled":true},{"category":"ResourceHealth","enabled":true}]'</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1"># Verify the setting</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>az<span class="w"> </span>monitor<span class="w"> </span>diagnostic-settings<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"activity-to-law"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">  </span>--resource<span class="w"> </span>/subscriptions/&lt;sub-id&gt;
+<ul>
+<li><code>caller</code> with an <code>@</code> is a person. A long number is a program or a managed identity. To find it: <code>az ad sp show --id &lt;number&gt; --query displayName</code>.</li>
+<li>Some deletions come from a policy or from Azure itself.</li>
+<li>Is the whole group gone? Then search without <code>--resource-group</code>, but with a short time.</li>
+</ul>
+<p>In the portal: <strong>Monitor</strong> → <strong>Activity log</strong>. When you open an entry, <strong>Change history</strong> often shows the values before and after.</p>
+<h2 id="keep-it-longer">Keep it longer<a class="headerlink" href="#keep-it-longer" title="Permanent link">&para;</a></h2>
+<p>After 90 days it's gone. Attackers are often found later. So send it to a workspace, for <strong>every</strong> subscription:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>az<span class="w"> </span>monitor<span class="w"> </span>diagnostic-settings<span class="w"> </span>subscription<span class="w"> </span>create<span class="w"> </span>--name<span class="w"> </span>to-workspace<span class="w"> </span>--location<span class="w"> </span>&lt;region&gt;<span class="w"> </span>--workspace<span class="w"> </span>&lt;workspace-id&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span>--logs<span class="w"> </span><span class="s1">'[{"category":"Administrative","enabled":true},{"category":"Security","enabled":true},{"category":"ServiceHealth","enabled":true},{"category":"Alert","enabled":true},{"category":"Policy","enabled":true},{"category":"ResourceHealth","enabled":true}]'</span>
 </code></pre></div>
-<p>Once exported, query with KQL using the <code>AzureActivity</code> table:</p>
+<p>In the workspace, the table is called <code>AzureActivity</code>. Receiving it costs nothing, and the first 90 days neither.</p>
+<h2 id="useful-searches">Useful searches<a class="headerlink" href="#useful-searches" title="Permanent link">&para;</a></h2>
+<p>Who gave somebody rights?</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">AzureActivity</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">TimeGenerated</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="n">ago</span><span class="p">(</span><span class="mi">7</span><span class="n">d</span><span class="p">)</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">OperationNameValue</span><span class="w"> </span><span class="k">contains</span><span class="w"> </span><span class="s">"delete"</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="p">|</span><span class="w"> </span><span class="k">summarize</span><span class="w"> </span><span class="k">count</span><span class="p">()</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">Caller</span><span class="p">,</span><span class="w"> </span><span class="n">ResourceGroup</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="p">|</span><span class="w"> </span><span class="k">order</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">count_</span><span class="w"> </span><span class="n">desc</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">TimeGenerated</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="n">ago</span><span class="p">(</span><span class="mi">30</span><span class="n">d</span><span class="p">)</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">OperationNameValue</span><span class="w"> </span><span class="p">=~</span><span class="w"> </span><span class="s">"Microsoft.Authorization/roleAssignments/write"</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="n">ActivityStatusValue</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s">"Success"</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="p">|</span><span class="w"> </span><span class="k">project</span><span class="w"> </span><span class="n">TimeGenerated</span><span class="p">,</span><span class="w"> </span><span class="n">Caller</span><span class="p">,</span><span class="w"> </span><span class="n">CallerIpAddress</span><span class="p">,</span><span class="w"> </span><span class="n">_ResourceId</span>
 </code></pre></div>
-<h2 id="retention-and-archival-destinations">Retention and Archival Destinations<a class="headerlink" href="#retention-and-archival-destinations" title="Permanent link">&para;</a></h2>
-<p>The default platform retention is 90 days. Export to extend this.</p>
+<p>What was deleted?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">AzureActivity</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">TimeGenerated</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="n">ago</span><span class="p">(</span><span class="mi">7</span><span class="n">d</span><span class="p">)</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">OperationNameValue</span><span class="w"> </span><span class="n">endswith</span><span class="w"> </span><span class="s">"/delete"</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="n">ActivityStatusValue</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s">"Success"</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="p">|</span><span class="w"> </span><span class="k">project</span><span class="w"> </span><span class="n">TimeGenerated</span><span class="p">,</span><span class="w"> </span><span class="n">Caller</span><span class="p">,</span><span class="w"> </span><span class="n">OperationNameValue</span><span class="p">,</span><span class="w"> </span><span class="n">_ResourceId</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="p">|</span><span class="w"> </span><span class="k">order</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">TimeGenerated</span><span class="w"> </span><span class="n">desc</span>
+</code></pre></div>
+<p>Who opened something in a security group or firewall?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">AzureActivity</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">OperationNameValue</span><span class="w"> </span><span class="n">has_any</span><span class="w"> </span><span class="p">(</span><span class="s">"networkSecurityGroups/securityRules/write"</span><span class="p">,</span><span class="w"> </span><span class="s">"azureFirewalls/write"</span><span class="p">,</span><span class="w"> </span><span class="s">"firewallPolicies/ruleCollectionGroups/write"</span><span class="p">)</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">ActivityStatusValue</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s">"Success"</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="p">|</span><span class="w"> </span><span class="k">project</span><span class="w"> </span><span class="n">TimeGenerated</span><span class="p">,</span><span class="w"> </span><span class="n">Caller</span><span class="p">,</span><span class="w"> </span><span class="n">CallerIpAddress</span><span class="p">,</span><span class="w"> </span><span class="n">_ResourceId</span>
+</code></pre></div>
+<h2 id="alerts-that-are-worth-it">Alerts that are worth it<a class="headerlink" href="#alerts-that-are-worth-it" title="Permanent link">&para;</a></h2>
+<p>These alerts cost nothing. Make them for each subscription:</p>
 <table>
 <thead>
 <tr>
-<th>Destination</th>
-<th>Retention</th>
-<th>Use Case</th>
+<th>Operation</th>
+<th>Why</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Log Analytics</td>
-<td>Up to 2 years</td>
-<td>Interactive querying and alerting</td>
+<td><code>Microsoft.Authorization/roleAssignments/write</code></td>
+<td>Somebody got rights</td>
 </tr>
 <tr>
-<td>Storage Account</td>
-<td>Configurable</td>
-<td>Compliance archival, cold storage</td>
+<td><code>Microsoft.Authorization/locks/delete</code></td>
+<td>Somebody removes a protection</td>
 </tr>
 <tr>
-<td>Event Hub</td>
-<td>1–7 days (EH)</td>
-<td>SIEM forwarding, stream processing</td>
+<td><code>Microsoft.Network/networkSecurityGroups/securityRules/write</code></td>
+<td>A port may be open</td>
 </tr>
 <tr>
-<td>Partner solution</td>
-<td>Varies</td>
-<td>Third-party observability platforms</td>
+<td><code>Microsoft.KeyVault/vaults/delete</code></td>
+<td>Secrets are gone</td>
+</tr>
+<tr>
+<td><code>Microsoft.Insights/diagnosticSettings/delete</code></td>
+<td>Somebody turns off logs</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Export to a storage account with 365-day retention policy</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>az<span class="w"> </span>monitor<span class="w"> </span>diagnostic-settings<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"activity-to-storage"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--resource<span class="w"> </span>/subscriptions/&lt;sub-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>--storage-account<span class="w"> </span>/subscriptions/&lt;sub-id&gt;/resourceGroups/myRG/providers/Microsoft.Storage/storageAccounts/myStorageAccount<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span>--logs<span class="w"> </span><span class="s1">'[{"category":"Administrative","enabled":true,"retentionPolicy":{"enabled":true,"days":365}}]'</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>az<span class="w"> </span>monitor<span class="w"> </span>activity-log<span class="w"> </span>alert<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>role-was-given<span class="w"> </span>--scope<span class="w"> </span>/subscriptions/&lt;subscription-id&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span>--condition<span class="w"> </span><span class="nv">category</span><span class="o">=</span>Administrative<span class="w"> </span>and<span class="w"> </span><span class="nv">operationName</span><span class="o">=</span>Microsoft.Authorization/roleAssignments/write<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>--action-group<span class="w"> </span>&lt;action-group-id&gt;
 </code></pre></div>
-<h2 id="alerts-on-activity-log-events">Alerts on Activity Log Events<a class="headerlink" href="#alerts-on-activity-log-events" title="Permanent link">&para;</a></h2>
-<p>Activity log alerts fire when a specific event matches defined conditions. Common uses include detecting VM deletions, role assignment changes, or policy state changes.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Create an action group</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>az<span class="w"> </span>monitor<span class="w"> </span>action-group<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"ops-action-group"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span>--short-name<span class="w"> </span><span class="s2">"OpsAG"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span>--action<span class="w"> </span>email<span class="w"> </span>ops-email<span class="w"> </span>ops@example.com
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># Alert on VM deletion</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>az<span class="w"> </span>monitor<span class="w"> </span>activity-log<span class="w"> </span>alert<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"alert-vm-delete"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">  </span>--condition<span class="w"> </span><span class="nv">category</span><span class="o">=</span>Administrative<span class="w"> </span><span class="nv">operationName</span><span class="o">=</span>Microsoft.Compute/virtualMachines/delete<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="w">  </span>--action-group<span class="w"> </span>/subscriptions/&lt;sub-id&gt;/resourceGroups/myRG/providers/microsoft.insights/actionGroups/ops-action-group<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="w">  </span>--description<span class="w"> </span><span class="s2">"Fires when a VM is deleted"</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="c1"># Alert on RBAC role assignment write</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>az<span class="w"> </span>monitor<span class="w"> </span>activity-log<span class="w"> </span>alert<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"alert-rbac-change"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a><span class="w">  </span>--condition<span class="w"> </span><span class="nv">category</span><span class="o">=</span>Administrative<span class="w"> </span><span class="nv">operationName</span><span class="o">=</span>Microsoft.Authorization/roleAssignments/write<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a><span class="w">  </span>--action-group<span class="w"> </span>/subscriptions/&lt;sub-id&gt;/resourceGroups/myRG/providers/microsoft.insights/actionGroups/ops-action-group
-</code></pre></div>
-<h2 id="activity-log-categories">Activity Log Categories<a class="headerlink" href="#activity-log-categories" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Category</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Administrative</td>
-<td>CRUD operations on resources via ARM</td>
-</tr>
-<tr>
-<td>Security</td>
-<td>Alerts generated by Microsoft Defender for Cloud</td>
-</tr>
-<tr>
-<td>ServiceHealth</td>
-<td>Azure service incidents affecting your subscription</td>
-</tr>
-<tr>
-<td>ResourceHealth</td>
-<td>Changes to individual resource health state</td>
-</tr>
-<tr>
-<td>Alert</td>
-<td>Activations of Azure Monitor alerts</td>
-</tr>
-<tr>
-<td>Policy</td>
-<td>Policy evaluation results (effect actions)</td>
-</tr>
-<tr>
-<td>Autoscale</td>
-<td>Scale-in and scale-out events</td>
-</tr>
-<tr>
-<td>Recommendation</td>
-<td>Azure Advisor recommendation events</td>
-</tr>
-</tbody>
-</table>
-<h2 id="audit-and-compliance-queries">Audit and Compliance Queries<a class="headerlink" href="#audit-and-compliance-queries" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Find all operations by a specific service principal</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>az<span class="w"> </span>monitor<span class="w"> </span>activity-log<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>--caller<span class="w"> </span>&lt;service-principal-object-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span>--start-time<span class="w"> </span><span class="m">2026</span>-04-01T00:00:00Z<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">  </span>--output<span class="w"> </span>json<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.[].operationName.value'</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># Find failed deployments in the last 7 days</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>az<span class="w"> </span>monitor<span class="w"> </span>activity-log<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="w">  </span>--status<span class="w"> </span>Failed<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">  </span>--start-time<span class="w"> </span><span class="k">$(</span>date<span class="w"> </span>-u<span class="w"> </span>-v-7d<span class="w"> </span>+%Y-%m-%dT%H:%MZ<span class="k">)</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="c1"># Export to file for audit review</span>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>az<span class="w"> </span>monitor<span class="w"> </span>activity-log<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="w">  </span>--start-time<span class="w"> </span><span class="m">2026</span>-05-01T00:00:00Z<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a><span class="w">  </span>--output<span class="w"> </span>json<span class="w"> </span>&gt;<span class="w"> </span>activity-log-export.json
-</code></pre></div>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/azure-monitor/platform/activity-log">Activity log</a></li>
+<li><a href="https://learn.microsoft.com/azure/azure-monitor/platform/activity-log-schema">Fields and categories</a></li>
+<li><a href="https://learn.microsoft.com/azure/azure-monitor/reference/tables/azureactivity">Table AzureActivity</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../alerts/">Alerts</a></li>
+<li><a href="../../identity/rbac/">Azure RBAC</a></li>
+</ul>
 
 
 
@@ -8604,7 +8557,7 @@ The Azure Activity Log is a platform log that records subscription-level events 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 23:12:38 UTC"><span class="timeago" datetime="2026-12-22T23:12:38+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 23:12:38 UTC">2026-12-22</span>
   </span>
 
     
@@ -8652,7 +8605,7 @@ The Azure Activity Log is a platform log that records subscription-level events 
 
     
     <a href="../alerts/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">Alerts</span>
+      <span class="kb-topnav__title">Azure Alerts</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8671,7 +8624,7 @@ The Azure Activity Log is a platform log that records subscription-level events 
     </a>
 
     
-    <a href="../alerts/" class="kb-mobile-nav__btn" title="Next: Alerts">
+    <a href="../alerts/" class="kb-mobile-nav__btn" title="Next: Azure Alerts">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8716,13 +8669,13 @@ The Azure Activity Log is a platform log that records subscription-level events 
         
         
           
-          <a href="../alerts/" class="md-footer__link md-footer__link--next" aria-label="Next: Alerts">
+          <a href="../alerts/" class="md-footer__link md-footer__link--next" aria-label="Next: Azure Alerts">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Alerts
+                Azure Alerts
               </div>
             </div>
             <div class="md-footer__button md-icon">

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Restore testing validates that backup data is usable and that recovery procedures work as documented.">
+        <meta name="description" content="Test Azure restores: prepare a separate network, restore a VM without disturbing the real one, check it, clean up, and keep a record.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Restore Testing", "url": "https://chrisanastasiadis.com/cloud/azure/backup-dr/restore-testing/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Restore testing validates that backup data is usable and that recovery procedures work as documented.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Restore Testing", "url": "https://chrisanastasiadis.com/cloud/azure/backup-dr/restore-testing/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Test Azure restores: prepare a separate network, restore a VM without disturbing the real one, check it, clean up, and keep a record.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Restore Testing - Chris KB" />
-<meta property="og:description" content="Restore testing validates that backup data is usable and that recovery procedures work as documented." />
+<meta property="og:description" content="Test Azure restores: prepare a separate network, restore a VM without disturbing the real one, check it, clean up, and keep a record." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/backup-dr/restore-testing/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/backup-dr/restore-testing/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Restore Testing - Chris KB" />
-<meta property="twitter:description" content="Restore testing validates that backup data is usable and that recovery procedures work as documented." />
+<meta property="twitter:description" content="Test Azure restores: prepare a separate network, restore a VM without disturbing the real one, check it, clean up, and keep a record." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/backup-dr/restore-testing/index.png" />
 </head>
   
@@ -8398,6 +8398,20 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">backup</span>
+      
+    
+      
+      
+      
+      
+        <span class="md-tag">disaster-recovery</span>
+      
+    
   </nav>
 
 
@@ -8407,162 +8421,179 @@
 
 <h1 id="restore-testing">Restore Testing<a class="headerlink" href="#restore-testing" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Restore testing validates that backup data is usable and that recovery procedures work as documented.
+A backup is only good if the restore works. Test it regularly, and write down how long it took.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<hr />
-<p><img alt="Restore Testing diagram: Restore a VM to a New VM (Full Restore), Restore to Original Location (Overwrite Existing VM), File-Level Recovery" src="kroki-generated-43bf9a69-a5ec-33f0-b71e-cfe3edddb57b.svg" /></p>
-<h2 id="restore-a-vm-to-a-new-vm-full-restore">Restore a VM to a New VM (Full Restore)<a class="headerlink" href="#restore-a-vm-to-a-new-vm-full-restore" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Restore disks and reconstruct a new VM from the restored template</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>backup<span class="w"> </span>restore<span class="w"> </span>restore-disks<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--vault-name<span class="w"> </span>&lt;vault-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--container-name<span class="w"> </span>&lt;container-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>--item-name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>--rp-name<span class="w"> </span>&lt;recovery-point-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span>--storage-account<span class="w"> </span>&lt;staging-storage-account-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span>--target-resource-group<span class="w"> </span>&lt;target-rg&gt;
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># After restore-disks completes, deploy the VM from the restored template JSON</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># (The template is written to the staging storage account by the restore job)</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>az<span class="w"> </span>deployment<span class="w"> </span>group<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;target-rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">  </span>--template-uri<span class="w"> </span><span class="s2">"&lt;sas-url-to-template.json&gt;"</span>
-</code></pre></div>
-<hr />
-<h2 id="restore-to-original-location-overwrite-existing-vm">Restore to Original Location (Overwrite Existing VM)<a class="headerlink" href="#restore-to-original-location-overwrite-existing-vm" title="Permanent link">&para;</a></h2>
-<p>This is a destructive operation. Only use after confirming the source VM is deallocated.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Deallocate source VM before in-place restore</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>vm<span class="w"> </span>deallocate<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>--name<span class="w"> </span>&lt;vm-name&gt;
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># Restore to original location</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>az<span class="w"> </span>backup<span class="w"> </span>restore<span class="w"> </span>restore-disks<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span>--vault-name<span class="w"> </span>&lt;vault-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">  </span>--container-name<span class="w"> </span>&lt;container-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">  </span>--item-name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">  </span>--rp-name<span class="w"> </span>&lt;recovery-point-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">  </span>--storage-account<span class="w"> </span>&lt;staging-storage-account-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">  </span>--restore-to-staging-storage-account<span class="w"> </span><span class="nb">false</span>
-</code></pre></div>
-<hr />
-<h2 id="file-level-recovery">File-Level Recovery<a class="headerlink" href="#file-level-recovery" title="Permanent link">&para;</a></h2>
-<p>Azure Backup supports mounting a recovery point to the running VM for file-level browsing.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Get a restore script for file-level recovery (script is downloaded from portal or REST)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># Use the portal "File Recovery" blade to generate and download the script</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Script is executed on the target VM to mount the backup snapshot as a local disk</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># After file recovery, unmount using the cleanup script or portal</span>
-</code></pre></div>
+<p><img alt="Restore Testing diagram: Backup, Separate network (no way to the real one), Check: start, data, program, Write down the time, Clean up" src="kroki-generated-6a23a1f2-b569-369f-a118-ab8a7b2c847f.svg" /></p>
+<h2 id="how-often">How often?<a class="headerlink" href="#how-often" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Recovery Method</th>
-<th>Use Case</th>
-<th>Data Loss Risk</th>
+<th>System</th>
+<th>Test</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Disk restore to alternate location</td>
-<td>Test validation, safe DR drill</td>
-<td>None to source</td>
+<td>Important (money, customers)</td>
+<td>Every three months</td>
 </tr>
 <tr>
-<td>Full VM restore (new VM)</td>
-<td>Environment rebuild, cloning</td>
-<td>None to source</td>
+<td>Others</td>
+<td>Once a year, or a sample</td>
 </tr>
 <tr>
-<td>Original location restore</td>
-<td>Corruption recovery</td>
-<td>Overwrites live disks</td>
-</tr>
-<tr>
-<td>File-level recovery</td>
-<td>Single file/folder recovery</td>
-<td>None to source</td>
+<td>After large changes</td>
+<td>Always</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="validating-a-restored-vm">Validating a Restored VM<a class="headerlink" href="#validating-a-restored-vm" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Confirm restored VM is in running state</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>az<span class="w"> </span>vm<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;staging-rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--name<span class="w"> </span>&lt;restored-vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>--show-details<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"powerState"</span><span class="w"> </span>--output<span class="w"> </span>tsv
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1"># Check boot diagnostics for startup errors</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>az<span class="w"> </span>vm<span class="w"> </span>boot-diagnostics<span class="w"> </span>get-boot-log<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;staging-rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">  </span>--name<span class="w"> </span>&lt;restored-vm-name&gt;
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="c1"># Run a command on the restored VM to verify OS health</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>az<span class="w"> </span>vm<span class="w"> </span>run-command<span class="w"> </span>invoke<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;staging-rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="w">  </span>--name<span class="w"> </span>&lt;restored-vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="w">  </span>--command-id<span class="w"> </span>RunShellScript<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="w">  </span>--scripts<span class="w"> </span><span class="s2">"df -h &amp;&amp; systemctl is-active &lt;service-name&gt;"</span>
+<p>Take a different server each time, and sometimes an <strong>old</strong> backup, not only yesterday's.</p>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<ul>
+<li>A virtual network <strong>without</strong> any connection: no peering, no VPN, no way to the internet.</li>
+<li>A resource group only for the test, for example <code>rg-restore-test</code>.</li>
+<li>Room in the quota for the VM.</li>
+<li>Somebody who knows the application and can say whether the data is right.</li>
+</ul>
+<h2 id="restore-as-a-new-vm">Restore as a new VM<a class="headerlink" href="#restore-as-a-new-vm" title="Permanent link">&para;</a></h2>
+<p>In the portal: the vault → <strong>Backup items</strong> → the server → <strong>Restore VM</strong> → <strong>Create new</strong>. Choose the test network. With commands, you restore the disks first:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>date
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>backup<span class="w"> </span>recoverypoint<span class="w"> </span>list<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span>--container-name<span class="w"> </span>&lt;vm&gt;<span class="w"> </span>--item-name<span class="w"> </span>&lt;vm&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--backup-management-type<span class="w"> </span>AzureIaasVM<span class="w"> </span>--query<span class="w"> </span><span class="s2">"[].{name:name, time:properties.recoveryPointTime}"</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>az<span class="w"> </span>backup<span class="w"> </span>restore<span class="w"> </span>restore-disks<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span>--container-name<span class="w"> </span>&lt;vm&gt;<span class="w"> </span>--item-name<span class="w"> </span>&lt;vm&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--rp-name<span class="w"> </span>&lt;name&gt;<span class="w"> </span>--storage-account<span class="w"> </span>&lt;account&gt;<span class="w"> </span>--target-resource-group<span class="w"> </span>rg-restore-test
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>az<span class="w"> </span>backup<span class="w"> </span>job<span class="w"> </span>list<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span>--operation<span class="w"> </span>Restore<span class="w"> </span>--status<span class="w"> </span>InProgress<span class="w"> </span>--output<span class="w"> </span>table
 </code></pre></div>
-<hr />
-<h2 id="restore-test-checklist">Restore Test Checklist<a class="headerlink" href="#restore-test-checklist" title="Permanent link">&para;</a></h2>
+<p>Then create a VM from the system disk:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>az<span class="w"> </span>disk<span class="w"> </span>list<span class="w"> </span>--resource-group<span class="w"> </span>rg-restore-test<span class="w"> </span>--query<span class="w"> </span><span class="s2">"[].{name:name, system:osType}"</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>vm<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>rg-restore-test<span class="w"> </span>--name<span class="w"> </span>test-&lt;vm&gt;<span class="w"> </span>--attach-os-disk<span class="w"> </span>&lt;system-disk&gt;<span class="w"> </span>--os-type<span class="w"> </span>Linux<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--vnet-name<span class="w"> </span>vnet-restore-test<span class="w"> </span>--subnet<span class="w"> </span><span class="nb">test</span><span class="w"> </span>--nsg<span class="w"> </span><span class="s2">""</span><span class="w"> </span>--public-ip-address<span class="w"> </span><span class="s2">""</span>
+</code></pre></div>
+<div class="admonition danger">
+<p class="admonition-title">Never test with 'Replace existing'</p>
+<p>This changes the disks of the <strong>real</strong> server.</p>
+</div>
+<h2 id="only-some-files">Only some files<a class="headerlink" href="#only-some-files" title="Permanent link">&para;</a></h2>
+<p>The server → <strong>File recovery</strong> → choose the point → download the program → run it on a computer with the same or a newer system. The backup appears as a drive for 12 hours. Copy the files, and then choose <strong>Unmount disks</strong>.</p>
+<h2 id="check">Check<a class="headerlink" href="#check" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Step</th>
-<th>Expected Outcome</th>
-<th>Validated</th>
+<th>Check</th>
+<th>How</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Recovery point selected</td>
-<td>Within expected retention window</td>
-<td></td>
+<td>Does it start?</td>
+<td><a href="../../compute/boot-diagnostics/">Boot Diagnostics</a></td>
 </tr>
 <tr>
-<td>Restore job completed</td>
-<td>Status = Completed</td>
-<td></td>
+<td>Can I sign in?</td>
+<td><a href="../../compute/serial-console/">Serial Console</a> or Bastion</td>
 </tr>
 <tr>
-<td>Restored VM booted successfully</td>
-<td>powerState = VM running</td>
-<td></td>
+<td>Are all disks there?</td>
+<td><code>lsblk</code>, <code>df -h</code>, or Disk Management</td>
 </tr>
 <tr>
-<td>Boot diagnostics clean</td>
-<td>No kernel panic / BSOD</td>
-<td></td>
+<td>Does the database start without errors?</td>
+<td>For SQL Server: <code>DBCC CHECKDB</code></td>
 </tr>
 <tr>
-<td>Application service started</td>
-<td>Service active</td>
-<td></td>
+<td>How old is the newest entry?</td>
+<td>That's your real RPO</td>
 </tr>
 <tr>
-<td>Data integrity check passed</td>
-<td>Checksums / queries match</td>
-<td></td>
+<td>Does the owner say it's right?</td>
+<td>Ask them, don't guess</td>
+</tr>
+</tbody>
+</table>
+<h2 id="write-it-down">Write it down<a class="headerlink" href="#write-it-down" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Entry</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Server and date of the backup</td>
+<td><code>web1</code>, 2026-12-01</td>
 </tr>
 <tr>
-<td>Restored resources cleaned up</td>
-<td>Staging RG deleted post-test</td>
-<td></td>
+<td>Start and end</td>
+<td>09:10 to 10:25</td>
 </tr>
 <tr>
-<td>Test results documented</td>
-<td>Runbook updated</td>
+<td>Time allowed</td>
+<td>2 hours</td>
+</tr>
+<tr>
+<td>Newest data</td>
+<td>30 November, 21:58</td>
+</tr>
+<tr>
+<td>Problems</td>
+<td>Sign-in with domain user wasn't possible</td>
+</tr>
+<tr>
+<td>Who checked it</td>
 <td></td>
 </tr>
 </tbody>
 </table>
+<p>The real time in an emergency is longer: finding out, deciding and informing people must be added.</p>
+<h2 id="clean-up">Clean up<a class="headerlink" href="#clean-up" title="Permanent link">&para;</a></h2>
+<p>Look at what's in the group. Then delete only this test group in the portal. The portal shows a list and asks for the name of the group. If there's anything in the list that you don't know, stop.</p>
+<h2 id="common-problems">Common problems<a class="headerlink" href="#common-problems" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nobody can sign in</td>
+<td>No domain in the test network</td>
+<td>Local user, and its password in a vault</td>
+</tr>
+<tr>
+<td>VM doesn't start</td>
+<td>Different generation, or missing driver</td>
+<td>Restore with "Create new" in the portal</td>
+</tr>
+<tr>
+<td>Encrypted VM can't be restored</td>
+<td>Key is missing</td>
+<td>Restore the key first</td>
+</tr>
+<tr>
+<td>Takes much too long</td>
+<td>Comes from the vault and not from a snapshot</td>
+<td>Keep snapshots longer, or smaller disks</td>
+</tr>
+</tbody>
+</table>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/backup/backup-azure-arm-restore-vms">Restore VMs</a></li>
+<li><a href="https://learn.microsoft.com/azure/backup/backup-azure-restore-files-from-vm">Restore files</a></li>
+<li><a href="https://learn.microsoft.com/azure/backup/tutorial-restore-disk">Restore with commands</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../azure-backup/">Azure Backup</a></li>
+<li><a href="../failover/">Failover</a></li>
+</ul>
 
 
 
@@ -8585,7 +8616,7 @@ Restore testing validates that backup data is usable and that recovery procedure
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 23:12:38 UTC"><span class="timeago" datetime="2026-12-22T23:12:38+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 23:12:38 UTC">2026-12-22</span>
   </span>
 
     

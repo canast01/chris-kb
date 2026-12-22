@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Failback is the process of returning protected workloads from the DR (recovery) region back to the primary region after a failover event.">
+        <meta name="description" content="Azure Site Recovery failback: re-protect, wait until everything is copied, move back in a maintenance window without losing data, and turn on protection again.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Failback", "url": "https://chrisanastasiadis.com/cloud/azure/backup-dr/failback/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Failback is the process of returning protected workloads from the DR (recovery) region back to the primary region after a failover event.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Failback", "url": "https://chrisanastasiadis.com/cloud/azure/backup-dr/failback/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Site Recovery failback: re-protect, wait until everything is copied, move back in a maintenance window without losing data, and turn on protection again.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Failback - Chris KB" />
-<meta property="og:description" content="Failback is the process of returning protected workloads from the DR (recovery) region back to the primary region after a failover event." />
+<meta property="og:description" content="Azure Site Recovery failback: re-protect, wait until everything is copied, move back in a maintenance window without losing data, and turn on protection again." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/backup-dr/failback/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/backup-dr/failback/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Failback - Chris KB" />
-<meta property="twitter:description" content="Failback is the process of returning protected workloads from the DR (recovery) region back to the primary region after a failover event." />
+<meta property="twitter:description" content="Azure Site Recovery failback: re-protect, wait until everything is copied, move back in a maintenance window without losing data, and turn on protection again." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/backup-dr/failback/index.png" />
 </head>
   
@@ -8398,6 +8398,13 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">disaster-recovery</span>
+      
+    
   </nav>
 
 
@@ -8407,201 +8414,94 @@
 
 <h1 id="failback">Failback<a class="headerlink" href="#failback" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Failback is the process of returning protected workloads from the DR (recovery) region back to the primary region after a failover event.
+Failback means: going back to the first region after a failover. It's a planned move, so take your time.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<p>In Azure Site Recovery, failback consists of re-protecting the DR VM, running a planned failover toward the primary, then committing and re-enabling replication.</p>
-<hr />
-<h2 id="asr-failover-and-failback-flow">ASR Failover and Failback Flow<a class="headerlink" href="#asr-failover-and-failback-flow" title="Permanent link">&para;</a></h2>
-<p><img alt="ASR Failover and Failback Flow diagram: Primary Region VM running (protected), Continuous Replication ASR — RPO ~30s, Failover DR Region VM starts" src="kroki-generated-531f853a-31e9-3365-a5e6-e979c4279747.svg" /></p>
-<h2 id="failback-prerequisites">Failback Prerequisites<a class="headerlink" href="#failback-prerequisites" title="Permanent link">&para;</a></h2>
-<p>Before initiating failback, confirm:</p>
+<p><img alt="Failback diagram: Runs in region 2, Re-protect: 2 copies to 1, Maintenance window, Failover 2 to 1, Re-protect: 1 copies to 2" src="kroki-generated-67c3efec-65a3-39cc-b03d-0ad9c517786a.svg" /></p>
+<h2 id="must-we-go-back-at-all">Must we go back at all?<a class="headerlink" href="#must-we-go-back-at-all" title="Permanent link">&para;</a></h2>
+<p>If everything works in the second region, there's no hurry. Go back if the first region is closer to the users, cheaper, or has something that's missing in the second. Wait until Microsoft says that the problem is <strong>solved</strong>, and a few days longer.</p>
+<h2 id="1-copy-in-the-other-direction">1. Copy in the other direction<a class="headerlink" href="#1-copy-in-the-other-direction" title="Permanent link">&para;</a></h2>
+<p>The VM → <strong>Disaster recovery</strong> → <strong>Re-protect</strong>.</p>
+<ul>
+<li>Check the target settings: group, network, availability.</li>
+<li>If the old disks still exist, only the differences are copied. That can still take hours.</li>
+<li>From now on, <strong>changes flow from 2 to 1</strong>. The old data in region 1 is overwritten. Does somebody still need anything from there, for example entries from the last minutes before the failure? Then make a <a href="../../storage/disk-snapshots/">snapshot</a> of the old disks <strong>first</strong>.</li>
+</ul>
+<p>Wait until all servers show <code>Protected</code> and <code>Healthy</code>: <a href="../replication-health/">Replication Health</a>.</p>
+<h2 id="2-test">2. Test<a class="headerlink" href="#2-test" title="Permanent link">&para;</a></h2>
+<p>Do a <strong>test failover</strong> to region 1. Things may have changed there: networks, firewall, quota, keys.</p>
+<h2 id="3-go-back">3. Go back<a class="headerlink" href="#3-go-back" title="Permanent link">&para;</a></h2>
+<p>Choose a maintenance window. Before:</p>
+<ul>
+<li>All servers <code>Healthy</code>, copy only a few minutes old</li>
+<li>Test was successful</li>
+<li>Users know about it</li>
+<li>TTL of the DNS names was set to 300 seconds the day before</li>
+<li>Backup of the databases is ready</li>
+<li>Until when do we stop, if it doesn't work?</li>
+</ul>
+<p>Then:</p>
+<ol>
+<li>Stop the applications, so that nobody writes any more.</li>
+<li>The plan → <strong>Failover</strong>, direction from 2 to 1, point <strong>Latest</strong>, and <strong>Shut down machine before beginning failover</strong>. Nothing is lost this way.</li>
+<li>Change DNS, firewall and interfaces back.</li>
+<li>Check with the same list as at the <a href="../failover/#check">failover</a>.</li>
+<li><strong>Commit</strong>.</li>
+</ol>
+<p>If it doesn't work: don't commit, start the servers in region 2 again, and look for the cause without pressure.</p>
+<h2 id="4-protect-again">4. Protect again<a class="headerlink" href="#4-protect-again" title="Permanent link">&para;</a></h2>
+<p>Choose <strong>Re-protect</strong> once more, now from 1 to 2. <strong>This step is often forgotten.</strong> Without it, there's no copy for the next disaster.</p>
+<p>With managed disks, Site Recovery then removes the servers in region 2 by itself. Don't delete them by hand.</p>
+<h2 id="afterwards">Afterwards<a class="headerlink" href="#afterwards" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Does backup run for the servers in region 1 again? Look at the date of the last backup.</li>
+<li>Are there leftovers in region 2 that cost money? Look for disks without a server.</li>
+<li>Write down: What took longer than planned? What was missing? Change the plan now, while everybody still remembers.</li>
+</ul>
+<h2 id="common-problems">Common problems<a class="headerlink" href="#common-problems" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Requirement</th>
-<th>Verification</th>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Failover has been committed in ASR</td>
-<td>Check replicated item state = "Failover committed"</td>
+<td>Re-protect isn't offered</td>
+<td>Failover wasn't committed</td>
+<td>Commit first</td>
 </tr>
 <tr>
-<td>Primary region infrastructure is ready</td>
-<td>VMs, VNets, NSGs exist or are re-created</td>
+<td>Re-protect fails</td>
+<td>Old VM or its group is gone or locked</td>
+<td>Choose another group, remove the lock</td>
 </tr>
 <tr>
-<td>Network connectivity from DR to primary</td>
-<td>VNet peering or VPN gateway routes confirmed</td>
+<td>Everything is copied again</td>
+<td>Old disks are gone</td>
+<td>Takes longer. Plan for it</td>
 </tr>
 <tr>
-<td>Recovery Services Vault accessible</td>
-<td><code>az backup vault show</code> returns Succeeded</td>
+<td>Extension error</td>
+<td>VM agent in region 2 doesn't work</td>
+<td>Repair the agent</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Confirm vault in DR region is accessible</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>backup<span class="w"> </span>vault<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;dr-rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--name<span class="w"> </span>&lt;asr-vault-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"properties.provisioningState"</span><span class="w"> </span>--output<span class="w"> </span>tsv
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Confirm current replication state via REST</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>az<span class="w"> </span>rest<span class="w"> </span>--method<span class="w"> </span>GET<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span>--uri<span class="w"> </span><span class="s2">"https://management.azure.com/subscriptions/&lt;sub-id&gt;/resourceGroups/&lt;dr-rg&gt;/providers/Microsoft.RecoveryServices/vaults/&lt;vault-name&gt;/replicationProtectedItems?api-version=2022-10-01"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"value[].{Name:name, Health:properties.replicationHealth, FailoverState:properties.failoverHealth}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span>--output<span class="w"> </span>table
-</code></pre></div>
-<hr />
-<h2 id="phase-1-re-protect-reverse-replication">Phase 1 — Re-Protect (Reverse Replication)<a class="headerlink" href="#phase-1-re-protect-reverse-replication" title="Permanent link">&para;</a></h2>
-<p>Re-protection sets up replication from the DR region back to the primary region. This must complete before failback can proceed.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Trigger re-protect on a replicated item (DR → Primary)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>rest<span class="w"> </span>--method<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--uri<span class="w"> </span><span class="s2">"https://management.azure.com/subscriptions/&lt;sub-id&gt;/resourceGroups/&lt;dr-rg&gt;/providers/Microsoft.RecoveryServices/vaults/&lt;vault-name&gt;/replicationFabrics/&lt;dr-fabric&gt;/replicationProtectionContainers/&lt;dr-container&gt;/replicationProtectedItems/&lt;item-name&gt;/reProtect?api-version=2022-10-01"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>--body<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="s1">    "properties": {</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="s1">      "failoverDirection": "RecoveryToPrimary",</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="s1">      "providerSpecificDetails": {</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="s1">        "instanceType": "A2A",</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="s1">        "recoveryContainerId": "&lt;primary-container-id&gt;"</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="s1">      }</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="s1">    }</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="s1">  }'</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="c1"># Monitor re-protect job</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>az<span class="w"> </span>rest<span class="w"> </span>--method<span class="w"> </span>GET<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">  </span>--uri<span class="w"> </span><span class="s2">"https://management.azure.com/subscriptions/&lt;sub-id&gt;/resourceGroups/&lt;dr-rg&gt;/providers/Microsoft.RecoveryServices/vaults/&lt;vault-name&gt;/replicationJobs?api-version=2022-10-01"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"value[?properties.jobType=='ReProtect'].{Name:name, State:properties.state, StartTime:properties.startTime}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="w">  </span>--output<span class="w"> </span>table
-</code></pre></div>
-<hr />
-<h2 id="phase-2-validate-replication-health-before-failback">Phase 2 — Validate Replication Health Before Failback<a class="headerlink" href="#phase-2-validate-replication-health-before-failback" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Check RPO and replication health after re-protect</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>rest<span class="w"> </span>--method<span class="w"> </span>GET<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--uri<span class="w"> </span><span class="s2">"https://management.azure.com/subscriptions/&lt;sub-id&gt;/resourceGroups/&lt;dr-rg&gt;/providers/Microsoft.RecoveryServices/vaults/&lt;vault-name&gt;/replicationProtectedItems/&lt;item-name&gt;?api-version=2022-10-01"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"properties.{Health:replicationHealth, RPO:rpoInSeconds, LastSync:lastSuccessfulTestFailoverTime}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>--output<span class="w"> </span>json
-</code></pre></div>
-<table>
-<thead>
-<tr>
-<th>Metric</th>
-<th>Acceptable Threshold</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Replication health</td>
-<td>Normal</td>
-</tr>
-<tr>
-<td>RPO (seconds)</td>
-<td>&lt; 300 (5 minutes)</td>
-</tr>
-<tr>
-<td>Last sync age</td>
-<td>&lt; 15 minutes</td>
-</tr>
-<tr>
-<td>Data change rate</td>
-<td>Within cache storage capacity</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="phase-3-planned-failover-back-to-primary">Phase 3 — Planned Failover (Back to Primary)<a class="headerlink" href="#phase-3-planned-failover-back-to-primary" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Trigger planned failover back to the primary region</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>az<span class="w"> </span>rest<span class="w"> </span>--method<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--uri<span class="w"> </span><span class="s2">"https://management.azure.com/subscriptions/&lt;sub-id&gt;/resourceGroups/&lt;dr-rg&gt;/providers/Microsoft.RecoveryServices/vaults/&lt;vault-name&gt;/replicationFabrics/&lt;dr-fabric&gt;/replicationProtectionContainers/&lt;dr-container&gt;/replicationProtectedItems/&lt;item-name&gt;/plannedFailover?api-version=2022-10-01"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--body<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="s1">    "properties": {</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="s1">      "failoverDirection": "RecoveryToPrimary",</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="s1">      "providerSpecificDetails": {"instanceType": "A2A"}</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="s1">    }</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="s1">  }'</span>
-</code></pre></div>
-<hr />
-<h2 id="phase-4-commit-failback">Phase 4 — Commit Failback<a class="headerlink" href="#phase-4-commit-failback" title="Permanent link">&para;</a></h2>
-<p>Once the primary VM is running and healthy, commit the failback to clean up the DR replica.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Commit the failback</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>az<span class="w"> </span>rest<span class="w"> </span>--method<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--uri<span class="w"> </span><span class="s2">"https://management.azure.com/subscriptions/&lt;sub-id&gt;/resourceGroups/&lt;dr-rg&gt;/providers/Microsoft.RecoveryServices/vaults/&lt;vault-name&gt;/replicationFabrics/&lt;dr-fabric&gt;/replicationProtectionContainers/&lt;dr-container&gt;/replicationProtectedItems/&lt;item-name&gt;/failoverCommit?api-version=2022-10-01"</span>
-</code></pre></div>
-<hr />
-<h2 id="phase-5-re-enable-dr-replication-primary-dr">Phase 5 — Re-Enable DR Replication (Primary → DR)<a class="headerlink" href="#phase-5-re-enable-dr-replication-primary-dr" title="Permanent link">&para;</a></h2>
-<p>After a successful failback, re-enable replication in the forward direction so DR protection is restored.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Re-protect (now from primary to DR) to restore DR posture</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>az<span class="w"> </span>rest<span class="w"> </span>--method<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>--uri<span class="w"> </span><span class="s2">"https://management.azure.com/subscriptions/&lt;sub-id&gt;/resourceGroups/&lt;primary-rg&gt;/providers/Microsoft.RecoveryServices/vaults/&lt;vault-name&gt;/replicationFabrics/&lt;primary-fabric&gt;/replicationProtectionContainers/&lt;primary-container&gt;/replicationProtectedItems/&lt;item-name&gt;/reProtect?api-version=2022-10-01"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span>--body<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="s1">    "properties": {</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="s1">      "failoverDirection": "PrimaryToRecovery",</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="s1">      "providerSpecificDetails": {"instanceType": "A2A"}</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="s1">    }</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="s1">  }'</span>
-</code></pre></div>
-<hr />
-<h2 id="failback-checklist">Failback Checklist<a class="headerlink" href="#failback-checklist" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Step</th>
-<th>Action</th>
-<th>Status</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1</td>
-<td>Primary region infrastructure validated</td>
-<td></td>
-</tr>
-<tr>
-<td>2</td>
-<td>Re-protect job completed successfully</td>
-<td></td>
-</tr>
-<tr>
-<td>3</td>
-<td>RPO within threshold after re-protect</td>
-<td></td>
-</tr>
-<tr>
-<td>4</td>
-<td>Test failback validated (optional)</td>
-<td></td>
-</tr>
-<tr>
-<td>5</td>
-<td>Planned failover to primary completed</td>
-<td></td>
-</tr>
-<tr>
-<td>6</td>
-<td>Primary VM health checks passed</td>
-<td></td>
-</tr>
-<tr>
-<td>7</td>
-<td>Failback committed</td>
-<td></td>
-</tr>
-<tr>
-<td>8</td>
-<td>Forward replication (Primary → DR) re-enabled</td>
-<td></td>
-</tr>
-<tr>
-<td>9</td>
-<td>Stakeholders notified of recovery</td>
-<td></td>
-</tr>
-</tbody>
-</table>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/site-recovery/azure-to-azure-how-to-reprotect">Re-protect</a></li>
+<li><a href="https://learn.microsoft.com/azure/site-recovery/azure-to-azure-tutorial-failback">Failback</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../failover/">Failover</a></li>
+<li><a href="../replication-health/">Replication Health</a></li>
+</ul>
 
 
 
@@ -8624,7 +8524,7 @@ Failback is the process of returning protected workloads from the DR (recovery) 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 23:12:38 UTC"><span class="timeago" datetime="2026-12-22T23:12:38+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 23:12:38 UTC">2026-12-22</span>
   </span>
 
     

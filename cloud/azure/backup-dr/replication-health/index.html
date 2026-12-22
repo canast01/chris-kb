@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Monitoring ASR replication health is critical for validating that DR protection is active and within acceptable RPO thresholds. Health states reflect the...">
+        <meta name="description" content="Azure Site Recovery replication health: what healthy, warning and critical mean, how old the copy is, the usual causes, and how to repair them.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Replication Health", "url": "https://chrisanastasiadis.com/cloud/azure/backup-dr/replication-health/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Monitoring ASR replication health is critical for validating that DR protection is active and within acceptable RPO thresholds. Health states reflect the...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Replication Health", "url": "https://chrisanastasiadis.com/cloud/azure/backup-dr/replication-health/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Site Recovery replication health: what healthy, warning and critical mean, how old the copy is, the usual causes, and how to repair them.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Replication Health - Chris KB" />
-<meta property="og:description" content="Monitoring ASR replication health is critical for validating that DR protection is active and within acceptable RPO thresholds. Health states reflect the..." />
+<meta property="og:description" content="Azure Site Recovery replication health: what healthy, warning and critical mean, how old the copy is, the usual causes, and how to repair them." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/backup-dr/replication-health/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/backup-dr/replication-health/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Replication Health - Chris KB" />
-<meta property="twitter:description" content="Monitoring ASR replication health is critical for validating that DR protection is active and within acceptable RPO thresholds. Health states reflect the..." />
+<meta property="twitter:description" content="Azure Site Recovery replication health: what healthy, warning and critical mean, how old the copy is, the usual causes, and how to repair them." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/backup-dr/replication-health/index.png" />
 </head>
   
@@ -8398,6 +8398,13 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">disaster-recovery</span>
+      
+    
   </nav>
 
 
@@ -8407,238 +8414,136 @@
 
 <h1 id="replication-health">Replication Health<a class="headerlink" href="#replication-health" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Monitoring ASR replication health is critical for validating that DR protection is active and within acceptable RPO thresholds. Health states reflect the ongoing synchronisation between source and target regions.
+The copy in the second region is only useful if it's up to date. Check this every day.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<hr />
-<p><img alt="Replication Health diagram: Threshold boundary" src="kroki-generated-27cd645a-678e-3524-9c91-7f18f5c5b709.svg" /></p>
-<h2 id="replication-health-monitoring-flow">Replication Health Monitoring Flow<a class="headerlink" href="#replication-health-monitoring-flow" title="Permanent link">&para;</a></h2>
-<p><img alt="Replication Health Monitoring Flow diagram: ASR Replicated Item, Replication Health Check RPO · sync lag · cache utilisation, Normal RPO within threshold" src="kroki-generated-6b281358-d2cf-3c71-b63d-66543ed36b58.svg" /></p>
-<h2 id="health-states-and-meanings">Health States and Meanings<a class="headerlink" href="#health-states-and-meanings" title="Permanent link">&para;</a></h2>
+<p><img alt="Replication Health diagram: Mobility service, Cache storage, Copy, too many changes?, port 443 open?, how old?" src="kroki-generated-ea39e1ec-cda0-3d64-b857-fe5b40e95093.svg" /></p>
+<h2 id="look">Look<a class="headerlink" href="#look" title="Permanent link">&para;</a></h2>
+<p>The vault → <strong>Replicated items</strong>. Look at three columns:</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Good</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Replication health</td>
+<td><code>Healthy</code></td>
+</tr>
+<tr>
+<td>Status</td>
+<td><code>Protected</code>. During the first copy: a percentage</td>
+</tr>
+<tr>
+<td>Failover health</td>
+<td>No errors. Says if a failover would work, for example whether there's enough quota</td>
+</tr>
+</tbody>
+</table>
+<p>Click on a server to see the <strong>RPO</strong>: how old the newest point is. A few minutes are normal.</p>
 <table>
 <thead>
 <tr>
 <th>State</th>
 <th>Meaning</th>
-<th>Action Required</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Normal</td>
-<td>Replication is healthy, RPO within threshold</td>
-<td>None</td>
+<td>Healthy</td>
+<td>Everything is fine</td>
 </tr>
 <tr>
 <td>Warning</td>
-<td>RPO breached or minor issue detected</td>
-<td>Investigate RPO, check cache storage</td>
+<td>It still works, but something will soon go wrong</td>
 </tr>
 <tr>
 <td>Critical</td>
-<td>Replication stopped or severely degraded</td>
-<td>Immediate remediation needed</td>
-</tr>
-<tr>
-<td>None</td>
-<td>Replication not configured</td>
-<td>Enable protection</td>
+<td><strong>No new points.</strong> The copy gets older every minute</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="checking-replication-health-via-rest">Checking Replication Health via REST<a class="headerlink" href="#checking-replication-health-via-rest" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># List all replicated items with health and RPO</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>rest<span class="w"> </span>--method<span class="w"> </span>GET<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--uri<span class="w"> </span><span class="s2">"https://management.azure.com/subscriptions/&lt;sub-id&gt;/resourceGroups/&lt;dr-rg&gt;/providers/Microsoft.RecoveryServices/vaults/&lt;vault-name&gt;/replicationProtectedItems?api-version=2022-10-01"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"value[].{Name:name, Health:properties.replicationHealth, RPO:properties.rpoInSeconds, ActiveLocation:properties.activeLocation}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Show detailed health for a single item</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>az<span class="w"> </span>rest<span class="w"> </span>--method<span class="w"> </span>GET<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span>--uri<span class="w"> </span><span class="s2">"https://management.azure.com/subscriptions/&lt;sub-id&gt;/resourceGroups/&lt;dr-rg&gt;/providers/Microsoft.RecoveryServices/vaults/&lt;vault-name&gt;/replicationProtectedItems/&lt;item-name&gt;?api-version=2022-10-01"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"properties.{Health:replicationHealth, RPO:rpoInSeconds, TestFailoverState:testFailoverState, LastSync:lastSuccessfulTestFailoverTime}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span>--output<span class="w"> </span>json
+<h2 id="all-servers-in-one-list">All servers in one list<a class="headerlink" href="#all-servers-in-one-list" title="Permanent link">&para;</a></h2>
+<p>In <strong>Resource Graph Explorer</strong>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">recoveryservicesresources</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s">"microsoft.recoveryservices/vaults/replicationfabrics/replicationprotectioncontainers/replicationprotecteditems"</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">|</span><span class="w"> </span><span class="k">project</span><span class="w"> </span><span class="n">server</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">properties</span><span class="p">.</span><span class="n">friendlyName</span><span class="p">,</span><span class="w"> </span><span class="n">health</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">properties</span><span class="p">.</span><span class="n">replicationHealth</span><span class="p">,</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">          </span><span class="n">state</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">properties</span><span class="p">.</span><span class="n">protectionState</span><span class="p">,</span><span class="w"> </span><span class="n">testedLast</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">properties</span><span class="p">.</span><span class="n">lastSuccessfulTestFailoverTime</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="p">|</span><span class="w"> </span><span class="k">order</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">tostring</span><span class="p">(</span><span class="n">health</span><span class="p">)</span><span class="w"> </span><span class="n">asc</span>
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p><code>testedLast</code> is empty? Then nobody has ever tested whether this server starts.</p>
+<p>Which servers have <strong>no</strong> replication? Compare the list with your list of important servers. Site Recovery doesn't warn you about a server that was forgotten.</p>
+<h2 id="alerts">Alerts<a class="headerlink" href="#alerts" title="Permanent link">&para;</a></h2>
+<p>Azure makes alerts by itself for critical replication and an old copy. But nobody gets a message until you connect an action group: <strong>Monitor</strong> → <strong>Alerts</strong> → <strong>Alert processing rules</strong>.</p>
+<h2 id="causes-and-solutions">Causes and solutions<a class="headerlink" href="#causes-and-solutions" title="Permanent link">&para;</a></h2>
+<p>Click on the server → <strong>Events</strong> of the last 72 hours. There's the exact message.</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ResourceNotFound: The Resource 'Microsoft.RecoveryServices/vaults/&lt;vault-name&gt;' under resource group '&lt;dr-rg&gt;' was not found.</code></td>
-<td>Verify the vault name and resource group exist in the correct subscription using <code>az backup vault list -g &lt;dr-rg&gt;</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="rpo-warnings">RPO Warnings<a class="headerlink" href="#rpo-warnings" title="Permanent link">&para;</a></h2>
-<p>RPO (Recovery Point Objective) warnings appear when the time since the last synchronised recovery point exceeds the policy threshold.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Identify items with RPO warnings (RPO &gt; 300 seconds = 5 minutes)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>rest<span class="w"> </span>--method<span class="w"> </span>GET<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--uri<span class="w"> </span><span class="s2">"https://management.azure.com/subscriptions/&lt;sub-id&gt;/resourceGroups/&lt;dr-rg&gt;/providers/Microsoft.RecoveryServices/vaults/&lt;vault-name&gt;/replicationProtectedItems?api-version=2022-10-01"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"value[?properties.rpoInSeconds &gt; \`300\`].{Name:name, RPO:properties.rpoInSeconds, Health:properties.replicationHealth}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>--output<span class="w"> </span>table
-</code></pre></div>
-<p>Common RPO warning causes:</p>
-<table>
-<thead>
-<tr>
+<th>Message</th>
 <th>Cause</th>
-<th>Symptom</th>
-<th>Resolution</th>
+<th>Solution</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Cache storage account throttling</td>
-<td>RPO &gt; 30 min, high churn VMs</td>
-<td>Increase cache storage account tier</td>
+<td>Data change rate beyond supported limits</td>
+<td>The disk is written faster than it can be copied</td>
+<td>If only for a short time: wait. Otherwise a larger disk in the copy, or turn on again with <em>High Churn</em></td>
 </tr>
 <tr>
-<td>Network bandwidth saturation</td>
-<td>Slow delta sync</td>
-<td>Check ExpressRoute / VPN throughput</td>
+<td>No crash consistent recovery point in the last 60 minutes (<code>153007</code>)</td>
+<td>Too many changes, or the network to the storage account is slow</td>
+<td>Look at the change rate. Allow <code>Storage</code> directly and not through a firewall in the office</td>
 </tr>
 <tr>
-<td>VM under heavy write load</td>
-<td>Rapid RPO growth</td>
-<td>Reduce write churn, review disk types</td>
+<td>No application consistent point (<code>153006</code>)</td>
+<td>VSS on Windows, agent</td>
+<td><code>vssadmin list writers</code>, service <em>Azure Site Recovery VSS Provider</em></td>
 </tr>
 <tr>
-<td>Mobility service outdated</td>
-<td>Health = Warning</td>
-<td>Update the Mobility service extension</td>
+<td>Mobility service isn't up to date</td>
+<td>Automatic updates are off</td>
+<td>Turn them on in the vault</td>
 </tr>
 <tr>
-<td>Process server overloaded</td>
-<td>Multiple VMs degraded</td>
-<td>Scale out process servers</td>
+<td>Kernel isn't supported</td>
+<td>Linux got a new kernel before Site Recovery knew it</td>
+<td>Start the older kernel, or update the Mobility service first</td>
+</tr>
+<tr>
+<td>New disk isn't protected</td>
+<td>You added a disk</td>
+<td>Protect it, or dismiss the warning</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="triggering-a-resync">Triggering a Resync<a class="headerlink" href="#triggering-a-resync" title="Permanent link">&para;</a></h2>
-<p>If replication is stuck or health is critical, a resync forces a full re-synchronisation from the source.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Trigger resync for a protected item</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>rest<span class="w"> </span>--method<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--uri<span class="w"> </span><span class="s2">"https://management.azure.com/subscriptions/&lt;sub-id&gt;/resourceGroups/&lt;dr-rg&gt;/providers/Microsoft.RecoveryServices/vaults/&lt;vault-name&gt;/replicationFabrics/&lt;fabric&gt;/replicationProtectionContainers/&lt;container&gt;/replicationProtectedItems/&lt;item-name&gt;/resync?api-version=2022-10-01"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--body<span class="w"> </span><span class="s1">'{}'</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># Monitor resync job</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>az<span class="w"> </span>rest<span class="w"> </span>--method<span class="w"> </span>GET<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span>--uri<span class="w"> </span><span class="s2">"https://management.azure.com/subscriptions/&lt;sub-id&gt;/resourceGroups/&lt;dr-rg&gt;/providers/Microsoft.RecoveryServices/vaults/&lt;vault-name&gt;/replicationJobs?api-version=2022-10-01"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"value[?properties.jobType=='Resync'].{Name:name, State:properties.state, Progress:properties.stateDescription}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">  </span>--output<span class="w"> </span>table
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ResourceNotFound: The Resource 'Microsoft.RecoveryServices/vaults/&lt;vault-name&gt;/replicationProtectedItems/&lt;item-name&gt;' under resource group '&lt;dr-rg&gt;' was not found.</code></td>
-<td>Verify the protected item name and container name are correct by running the vault's <strong>Replicated items</strong> page in the portal.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="monitoring-via-azure-monitor-alerts">Monitoring via Azure Monitor Alerts<a class="headerlink" href="#monitoring-via-azure-monitor-alerts" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Create an alert for replication health degradation</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>az<span class="w"> </span>monitor<span class="w"> </span>metrics<span class="w"> </span>alert<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--name<span class="w"> </span>asr-replication-health-alert<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>--scopes<span class="w"> </span>&lt;vault-resource-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span>--condition<span class="w"> </span><span class="s2">"avg ReplicationHealthErrors &gt; 0"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">  </span>--window-size<span class="w"> </span>5m<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">  </span>--evaluation-frequency<span class="w"> </span>1m<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">  </span>--severity<span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">  </span>--description<span class="w"> </span><span class="s2">"ASR replication health degraded"</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="c1"># List all metric alerts for the vault</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>az<span class="w"> </span>monitor<span class="w"> </span>metrics<span class="w"> </span>alert<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="w">  </span>--output<span class="w"> </span>table
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ResourceNotFound: The resource '/subscriptions/.../providers/Microsoft.RecoveryServices/vaults/&lt;vault-resource-id&gt;' could not be found.</code></td>
-<td>Verify the vault resource ID is correct and exists in the specified resource group using <code>az backup vault list --resource-group &lt;rg&gt;</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="replication-jobs-monitoring">Replication Jobs Monitoring<a class="headerlink" href="#replication-jobs-monitoring" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># List replication jobs in the past 24 hours</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>az<span class="w"> </span>rest<span class="w"> </span>--method<span class="w"> </span>GET<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--uri<span class="w"> </span><span class="s2">"https://management.azure.com/subscriptions/&lt;sub-id&gt;/resourceGroups/&lt;dr-rg&gt;/providers/Microsoft.RecoveryServices/vaults/&lt;vault-name&gt;/replicationJobs?api-version=2022-10-01"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"value[].{Name:name, Type:properties.jobType, State:properties.state, StartTime:properties.startTime, EndTime:properties.endTime}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># List failed replication jobs only</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>az<span class="w"> </span>rest<span class="w"> </span>--method<span class="w"> </span>GET<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">  </span>--uri<span class="w"> </span><span class="s2">"https://management.azure.com/subscriptions/&lt;sub-id&gt;/resourceGroups/&lt;dr-rg&gt;/providers/Microsoft.RecoveryServices/vaults/&lt;vault-name&gt;/replicationJobs?api-version=2022-10-01"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"value[?properties.state=='Failed'].{Name:name, Type:properties.jobType, Error:properties.errors[0].details[0].message}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">  </span>--output<span class="w"> </span>table
-</code></pre></div>
-<hr />
-<h2 id="replication-health-dashboard-metrics">Replication Health Dashboard Metrics<a class="headerlink" href="#replication-health-dashboard-metrics" title="Permanent link">&para;</a></h2>
-<p>Key metrics to surface in an Azure Monitor workbook or dashboard:</p>
-<table>
-<thead>
-<tr>
-<th>Metric</th>
-<th>Alert Threshold</th>
-<th>Dashboard Widget</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>RPOInSeconds</code></td>
-<td>&gt; 300</td>
-<td>Line chart, 1h window</td>
-</tr>
-<tr>
-<td><code>ReplicationHealthErrors</code></td>
-<td>&gt; 0</td>
-<td>Alert count tile</td>
-</tr>
-<tr>
-<td><code>ReplicationDataUploadRate</code></td>
-<td>&lt; expected baseline</td>
-<td>Area chart</td>
-</tr>
-<tr>
-<td><code>ResyncProgressPercentage</code></td>
-<td>Stuck at &lt; 100%</td>
-<td>Progress tile</td>
-</tr>
-</tbody>
-</table>
+<p>Things that shouldn't be copied, for example <code>tempdb</code> or page files: put them on their own disk, and exclude this disk <strong>when you turn on</strong> replication.</p>
+<h2 id="copy-everything-again">Copy everything again<a class="headerlink" href="#copy-everything-again" title="Permanent link">&para;</a></h2>
+<p>If a disk no longer matches, Site Recovery starts again by itself, or asks you for <strong>Resynchronize</strong>. During this time <strong>the old points stay usable, but no new ones are made</strong>. Do it at a quiet hour, not when a storm warning is out.</p>
+<p>Don't turn off replication "to repair it". That deletes all points in the second region.</p>
+<h2 id="every-month">Every month<a class="headerlink" href="#every-month" title="Permanent link">&para;</a></h2>
+<ul>
+<li>How old was the copy in the worst case? Is that allowed?</li>
+<li>Which servers were added or changed? Do size and network in the second region still fit?</li>
+<li>Is the quota still enough?</li>
+</ul>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/site-recovery/site-recovery-monitor-and-troubleshoot">Monitor Site Recovery</a></li>
+<li><a href="https://learn.microsoft.com/azure/site-recovery/azure-to-azure-troubleshoot-replication">Problems with replication</a></li>
+<li><a href="https://learn.microsoft.com/azure/site-recovery/azure-to-azure-troubleshoot-errors">Errors when turning it on</a></li>
+<li><a href="https://learn.microsoft.com/azure/site-recovery/concepts-azure-to-azure-high-churn-support">High Churn</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../azure-site-recovery/">Azure Site Recovery</a></li>
+<li><a href="../failover/">Failover</a></li>
+</ul>
 
 
 
@@ -8661,7 +8566,7 @@ Monitoring ASR replication health is critical for validating that DR protection 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 23:12:38 UTC"><span class="timeago" datetime="2026-12-22T23:12:38+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 23:12:38 UTC">2026-12-22</span>
   </span>
 
     

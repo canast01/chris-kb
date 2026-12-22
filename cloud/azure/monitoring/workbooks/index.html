@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Azure Monitor Workbooks are interactive, parameterised reports that combine text, queries, metrics, and visualisations in a single pane.">
+        <meta name="description" content="Azure workbooks: use the ready ones, build your own with parameters, share it, keep it in Git, and fix empty or broken tiles.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Workbooks - Chris KB</title>
+        <title>Azure Workbooks - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Workbooks", "url": "https://chrisanastasiadis.com/cloud/azure/monitoring/workbooks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Monitor Workbooks are interactive, parameterised reports that combine text, queries, metrics, and visualisations in a single pane.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure Workbooks", "url": "https://chrisanastasiadis.com/cloud/azure/monitoring/workbooks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure workbooks: use the ready ones, build your own with parameters, share it, keep it in Git, and fix empty or broken tiles.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Workbooks - Chris KB" />
-<meta property="og:description" content="Azure Monitor Workbooks are interactive, parameterised reports that combine text, queries, metrics, and visualisations in a single pane." />
+<meta property="og:title" content="Azure Workbooks - Chris KB" />
+<meta property="og:description" content="Azure workbooks: use the ready ones, build your own with parameters, share it, keep it in Git, and fix empty or broken tiles." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/monitoring/workbooks/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/monitoring/workbooks/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Workbooks - Chris KB" />
-<meta property="twitter:description" content="Azure Monitor Workbooks are interactive, parameterised reports that combine text, queries, metrics, and visualisations in a single pane." />
+<meta property="twitter:title" content="Azure Workbooks - Chris KB" />
+<meta property="twitter:description" content="Azure workbooks: use the ready ones, build your own with parameters, share it, keep it in Git, and fix empty or broken tiles." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/monitoring/workbooks/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#workbooks" class="md-skip">
+        <a href="#azure-workbooks" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Workbooks
+              Azure Workbooks
             
           </span>
         </div>
@@ -8398,6 +8398,13 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">monitoring</span>
+      
+    
   </nav>
 
 
@@ -8405,174 +8412,147 @@
   
 
 
-<h1 id="workbooks">Workbooks<a class="headerlink" href="#workbooks" title="Permanent link">&para;</a></h1>
+<h1 id="azure-workbooks">Azure Workbooks<a class="headerlink" href="#azure-workbooks" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Azure Monitor Workbooks are interactive, parameterised reports that combine text, queries, metrics, and visualisations in a single pane.
+A workbook is a report that you can click through: text, tables and charts, with fields to choose the period or the server.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<p><img alt="Workbooks diagram: Workbook Parameters, Custom Visualisations, Sharing Workbooks, Exporting and Version Control, Built-in Workbook Gallery" src="kroki-generated-b5536ac8-34cd-36fe-a344-f210f5b711cf.svg" /></p>
-<h2 id="workbook-parameters">Workbook Parameters<a class="headerlink" href="#workbook-parameters" title="Permanent link">&para;</a></h2>
-<p>Parameters allow users to filter workbook data dynamically. Common parameter types include time range, subscription, resource group, resource, and free text.</p>
+<p><img alt="Azure Workbooks diagram: Fields: period, server, Table, Chart, Logs, metrics, Resource Graph" src="kroki-generated-2bd016c5-9cc8-3134-937e-dfcdfe134629.svg" /></p>
+<h2 id="use-whats-there">Use what's there<a class="headerlink" href="#use-whats-there" title="Permanent link">&para;</a></h2>
+<p><strong>Monitor</strong> → <strong>Workbooks</strong> → <strong>Public Templates</strong>. Many are good enough:</p>
 <table>
 <thead>
 <tr>
-<th>Parameter Type</th>
-<th>Use Case</th>
+<th>Workbook</th>
+<th>Shows</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Time range</td>
-<td>Filter all queries to a selected time window</td>
+<td>Virtual machines: performance</td>
+<td>CPU, memory, disk of all VMs</td>
 </tr>
 <tr>
-<td>Resource group</td>
-<td>Scope queries to a specific resource group</td>
+<td>Log Analytics workspace: usage</td>
+<td>What fills the workspace</td>
 </tr>
 <tr>
-<td>Resource</td>
-<td>Select a specific resource to inspect</td>
+<td>Advisor: Service Retirement</td>
+<td>Which of your services end soon</td>
 </tr>
 <tr>
-<td>Drop-down</td>
-<td>Choose from a static or dynamic list of values</td>
+<td>Advisor: Cost optimization</td>
+<td>Where you waste money</td>
 </tr>
 <tr>
-<td>Text</td>
-<td>Free text input for dynamic KQL filters</td>
-</tr>
-<tr>
-<td>Subscription</td>
-<td>Scope to a specific subscription</td>
+<td>Key Vault, Storage insights</td>
+<td>Load and errors</td>
 </tr>
 </tbody>
 </table>
-<h2 id="custom-visualisations">Custom Visualisations<a class="headerlink" href="#custom-visualisations" title="Permanent link">&para;</a></h2>
-<p>Workbooks support multiple visualisation types within a single document:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c">// Example: VM CPU heatmap — paste into a Workbook query step</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">Perf</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">ObjectName</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s">"Processor"</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="n">CounterName</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s">"% Processor Time"</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">TimeGenerated</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="p">{</span><span class="n">TimeRange</span><span class="p">:</span><span class="n">start</span><span class="p">}</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="p">|</span><span class="w"> </span><span class="k">summarize</span><span class="w"> </span><span class="n">AvgCPU</span><span class="p">=</span><span class="n">avg</span><span class="p">(</span><span class="n">CounterValue</span><span class="p">)</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">Computer</span><span class="p">,</span><span class="w"> </span><span class="n">bin</span><span class="p">(</span><span class="n">TimeGenerated</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="n">h</span><span class="p">)</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">|</span><span class="w"> </span><span class="k">render</span><span class="w"> </span><span class="n">timechart</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c">// Table of VMs missing heartbeat</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">Heartbeat</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="p">|</span><span class="w"> </span><span class="k">summarize</span><span class="w"> </span><span class="n">LastHeartbeat</span><span class="p">=</span><span class="n">max</span><span class="p">(</span><span class="n">TimeGenerated</span><span class="p">)</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">Computer</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">LastHeartbeat</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="n">ago</span><span class="p">(</span><span class="mi">10</span><span class="n">m</span><span class="p">)</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="p">|</span><span class="w"> </span><span class="k">project</span><span class="w"> </span><span class="n">Computer</span><span class="p">,</span><span class="w"> </span><span class="n">LastHeartbeat</span><span class="p">,</span><span class="w"> </span><span class="n">MinutesSinceHeartbeat</span><span class="p">=</span><span class="n">datetime_diff</span><span class="p">(</span><span class="s">'minute'</span><span class="p">,</span><span class="w"> </span><span class="n">now</span><span class="p">(),</span><span class="w"> </span><span class="n">LastHeartbeat</span><span class="p">)</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="p">|</span><span class="w"> </span><span class="k">order</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">MinutesSinceHeartbeat</span><span class="w"> </span><span class="n">desc</span>
-</code></pre></div>
-<h2 id="sharing-workbooks">Sharing Workbooks<a class="headerlink" href="#sharing-workbooks" title="Permanent link">&para;</a></h2>
-<p>Workbooks are ARM resources stored in a resource group. Sharing is managed via RBAC.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Assign Reader to a workbook so a team can view it</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>role<span class="w"> </span>assignment<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--assignee<span class="w"> </span>team-group@example.com<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--role<span class="w"> </span>Reader<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>--scope<span class="w"> </span>/subscriptions/&lt;sub-id&gt;/resourceGroups/myRG/providers/microsoft.insights/workbooks/&lt;workbook-guid&gt;
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Make a workbook shared (visible to everyone with workspace access)</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>az<span class="w"> </span>monitor<span class="w"> </span>app-insights<span class="w"> </span>workbook<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">  </span>--name<span class="w"> </span>&lt;workbook-guid&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">  </span>--kind<span class="w"> </span>shared
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<h2 id="workbook-dashboard-or-grafana">Workbook, dashboard or Grafana?<a class="headerlink" href="#workbook-dashboard-or-grafana" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th></th>
+<th>For</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>ResourceNotFound: The Resource 'Microsoft.Insights/workbooks/&lt;workbook-resource-id&gt;' under resource group 'myRG' was not found.</code></td>
-<td>Confirm the workbook name/resource ID exists in the specified resource group using <code>az monitor app-insights workbook list --resource-group myRG --category workbook</code>.</td>
+<td>Workbook</td>
+<td>Searching for causes, monthly reports, explaining</td>
+</tr>
+<tr>
+<td><a href="../dashboards/">Dashboard</a></td>
+<td>A quick look, a screen on the wall</td>
+</tr>
+<tr>
+<td>Grafana</td>
+<td>If your team knows it already. <em>Dashboards with Grafana</em> is in the portal at no extra cost</td>
 </tr>
 </tbody>
 </table>
-</div>
-<h2 id="exporting-and-version-control">Exporting and Version Control<a class="headerlink" href="#exporting-and-version-control" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Export workbook definition for version control</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>az<span class="w"> </span>monitor<span class="w"> </span>app-insights<span class="w"> </span>workbook<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--name<span class="w"> </span>&lt;workbook-guid&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>--can-fetch-content<span class="w"> </span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span>--output<span class="w"> </span>json<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.serializedData'</span><span class="w"> </span>&gt;<span class="w"> </span>workbook-export.json
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1"># Deploy workbook via Bicep/ARM (common in IaC pipelines)</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c1"># The serializedData field contains the full JSON workbook definition</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>az<span class="w"> </span>deployment<span class="w"> </span>group<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">  </span>--template-file<span class="w"> </span>workbook-deploy.bicep<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="w">  </span>--parameters<span class="w"> </span><span class="nv">workbookDisplayName</span><span class="o">=</span><span class="s2">"VM Performance Overview"</span>
+<h2 id="build-your-own">Build your own<a class="headerlink" href="#build-your-own" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Monitor</strong> → <strong>Workbooks</strong> → <strong>New</strong>.</li>
+<li><strong>Add parameters</strong>: one field <code>TimeRange</code> (<em>Time range picker</em>), one field <code>Workspace</code> (<em>Resource picker</em>), and one <code>Server</code> (<em>Drop down</em>) with this query:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">Heartbeat</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="k">distinct</span><span class="w"> </span><span class="n">Computer</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="k">order</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">Computer</span><span class="w"> </span><span class="n">asc</span>
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<ol>
+<li><strong>Add query</strong>, choose the workspace from the field <code>Workspace</code>, and as the time range the field <code>TimeRange</code>:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">Perf</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">Computer</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s">"{Server}"</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">ObjectName</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s">"Processor"</span><span class="w"> </span><span class="k">or</span><span class="w"> </span><span class="n">ObjectName</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s">"Processor Information"</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">CounterName</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s">"% Processor Time"</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="n">InstanceName</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s">"_Total"</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="p">|</span><span class="w"> </span><span class="k">summarize</span><span class="w"> </span><span class="n">avg</span><span class="p">(</span><span class="n">CounterValue</span><span class="p">)</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">bin</span><span class="p">(</span><span class="n">TimeGenerated</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="n">TimeRange</span><span class="p">:</span><span class="n">grain</span><span class="p">})</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="p">|</span><span class="w"> </span><span class="k">render</span><span class="w"> </span><span class="n">timechart</span>
+</code></pre></div>
+<ol>
+<li><strong>Add text</strong> above it: what do I see, what's normal, what do I do if it isn't?</li>
+<li><strong>Save</strong> in a resource group of the team.</li>
+</ol>
+<p><code>{Server}</code> is replaced by what the user chose. If several can be chosen, write <code>| where Computer in ({Server})</code>.</p>
+<h2 id="share">Share<a class="headerlink" href="#share" title="Permanent link">&para;</a></h2>
+<p>A workbook is a resource in Azure. The reader needs the role <strong>Workbook Reader</strong> for it <strong>and</strong> rights to read the data. If a colleague sees empty tiles, the second one is missing.</p>
+<h2 id="keep-it-in-git">Keep it in Git<a class="headerlink" href="#keep-it-in-git" title="Permanent link">&para;</a></h2>
+<p>Someone changes a workbook by mistake, and there's no undo. In the editor: <strong>Advanced Editor</strong> <code>&lt;/&gt;</code> → <strong>ARM Template</strong> → save the file in Git. Then you can roll it out to other subscriptions too:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>az<span class="w"> </span>deployment<span class="w"> </span>group<span class="w"> </span>what-if<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--template-file<span class="w"> </span>workbook.json
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>deployment<span class="w"> </span>group<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--template-file<span class="w"> </span>workbook.json
+</code></pre></div>
+<p>IDs of workspaces are often fixed in the file. Replace them with parameters.</p>
+<h2 id="common-problems">Common problems<a class="headerlink" href="#common-problems" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>The workbook resource '&lt;workbook-resource-id&gt;' could not be found in resource group 'myRG'.</code></td>
-<td>Verify the workbook exists with <code>az monitor app-insights workbook list --resource-group myRG --category workbook</code> and use the correct resource ID or name.</td>
+<td>Tile is empty</td>
+<td>No data in this period, or no right to read</td>
+<td>Open the query with <strong>Logs</strong> and run it there</td>
 </tr>
 <tr>
-<td><code>jq: parse error: Cannot index string with string "properties"</code></td>
-<td>Ensure the <code>az monitor app-insights workbook show</code> command succeeds and returns valid JSON before piping to jq; add <code>--debug</code> to diagnose the API response.</td>
+<td>"Query failed" with a field</td>
+<td>Field has no value</td>
+<td>Set a default value</td>
+</tr>
+<tr>
+<td>Very slow</td>
+<td>Many queries over a long time</td>
+<td>Shorter default period, tabs instead of one long page</td>
+</tr>
+<tr>
+<td>Shows other numbers than the portal</td>
+<td>Different time zone or aggregation</td>
+<td>Write both next to the chart</td>
+</tr>
+<tr>
+<td>Deleted</td>
+<td></td>
+<td>For some time, you find it in the recycle bin: <strong>Workbooks</strong> → <strong>Open recycle bin</strong>. Otherwise from Git</td>
 </tr>
 </tbody>
 </table>
-</div>
-<h2 id="built-in-workbook-gallery">Built-in Workbook Gallery<a class="headerlink" href="#built-in-workbook-gallery" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Category</th>
-<th>Notable Templates</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Virtual Machines</td>
-<td>VM Insights Performance, VM Health</td>
-</tr>
-<tr>
-<td>Networking</td>
-<td>Azure Firewall Workbook, NSG Flow Logs Analysis</td>
-</tr>
-<tr>
-<td>Security</td>
-<td>Defender for Cloud Coverage, Security Alerts</td>
-</tr>
-<tr>
-<td>Cost</td>
-<td>Azure Cost Optimization</td>
-</tr>
-<tr>
-<td>AKS</td>
-<td>Cluster Health, Node and Pod Usage</td>
-</tr>
-<tr>
-<td>Storage</td>
-<td>Storage Account Insights</td>
-</tr>
-</tbody>
-</table>
-<h2 id="workbook-governance-tips">Workbook Governance Tips<a class="headerlink" href="#workbook-governance-tips" title="Permanent link">&para;</a></h2>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Store workbook JSON in a Git repository for audit and rollback</li>
-<li>Use the <code>shared</code> kind for team workbooks; <code>user</code> kind for personal drafts</li>
-<li>Parameterise subscription and workspace inputs to make workbooks environment-agnostic</li>
-<li>Tag workbooks with <code>owner</code> and <code>team</code> tags for lifecycle management</li>
+<li><a href="https://learn.microsoft.com/azure/azure-monitor/visualize/workbooks-overview">Overview</a></li>
+<li><a href="https://learn.microsoft.com/azure/azure-monitor/visualize/workbooks-parameters">Parameters</a></li>
+<li><a href="https://learn.microsoft.com/azure/azure-monitor/visualize/workbooks-overview#access-control">Rights</a></li>
+<li><a href="https://learn.microsoft.com/azure/azure-monitor/visualize/workbooks-automate">Roll out with a file</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../log-analytics/">Log Analytics</a></li>
+<li><a href="../dashboards/">Dashboards</a></li>
 </ul>
 
 
@@ -8596,7 +8576,7 @@ Azure Monitor Workbooks are interactive, parameterised reports that combine text
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 23:12:38 UTC"><span class="timeago" datetime="2026-12-22T23:12:38+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 23:12:38 UTC">2026-12-22</span>
   </span>
 
     

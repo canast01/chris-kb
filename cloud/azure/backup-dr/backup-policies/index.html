@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Backup policies define when backups run, how many recovery points are retained, and at what tiers">
+        <meta name="description" content="Azure Backup policies: standard or enhanced, a sensible example, create one from a file, what happens to old backups when you change it, and costs.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Backup Policies", "url": "https://chrisanastasiadis.com/cloud/azure/backup-dr/backup-policies/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Backup policies define when backups run, how many recovery points are retained, and at what tiers", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Backup Policies", "url": "https://chrisanastasiadis.com/cloud/azure/backup-dr/backup-policies/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Backup policies: standard or enhanced, a sensible example, create one from a file, what happens to old backups when you change it, and costs.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Backup Policies - Chris KB" />
-<meta property="og:description" content="Backup policies define when backups run, how many recovery points are retained, and at what tiers" />
+<meta property="og:description" content="Azure Backup policies: standard or enhanced, a sensible example, create one from a file, what happens to old backups when you change it, and costs." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/backup-dr/backup-policies/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/backup-dr/backup-policies/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Backup Policies - Chris KB" />
-<meta property="twitter:description" content="Backup policies define when backups run, how many recovery points are retained, and at what tiers" />
+<meta property="twitter:description" content="Azure Backup policies: standard or enhanced, a sensible example, create one from a file, what happens to old backups when you change it, and costs." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/backup-dr/backup-policies/index.png" />
 </head>
   
@@ -8369,7 +8369,7 @@
     
     <a href="../backup-jobs/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Azure — Backup Jobs</span>
+      <span class="kb-topnav__title">Backup Jobs</span>
     </a>
     
 
@@ -8398,6 +8398,20 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">backup</span>
+      
+    
+      
+      
+      
+      
+        <span class="md-tag">disaster-recovery</span>
+      
+    
   </nav>
 
 
@@ -8407,159 +8421,155 @@
 
 <h1 id="backup-policies">Backup Policies<a class="headerlink" href="#backup-policies" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Backup policies define when backups run, how many recovery points are retained, and at what tiers
+A policy says when a backup is made and how long it stays. You assign one policy to many servers.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<hr />
-<p><img alt="Backup Policies diagram: Creating a VM Backup Policy, Retention Rules Reference, Modifying an Existing Policy, Assigning a Policy to Protected Items" src="kroki-generated-33bd17ed-8053-35a1-b6a1-c0974dd3f17f.svg" /></p>
-<h2 id="creating-a-vm-backup-policy">Creating a VM Backup Policy<a class="headerlink" href="#creating-a-vm-backup-policy" title="Permanent link">&para;</a></h2>
-<p>Policies are defined in JSON. Below is a minimal daily VM backup policy template.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">{</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">"eTag"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="nt">"location"</span><span class="p">:</span><span class="w"> </span><span class="s2">"eastus"</span><span class="p">,</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="nt">"properties"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">    </span><span class="nt">"backupManagementType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"AzureIaasVM"</span><span class="p">,</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">    </span><span class="nt">"instantRpRetentionRangeInDays"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">    </span><span class="nt">"schedulePolicy"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">      </span><span class="nt">"schedulePolicyType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"SimpleSchedulePolicy"</span><span class="p">,</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">      </span><span class="nt">"scheduleRunFrequency"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Daily"</span><span class="p">,</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">      </span><span class="nt">"scheduleRunTimes"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"2026-01-01T02:00:00Z"</span><span class="p">]</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">    </span><span class="p">},</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">    </span><span class="nt">"retentionPolicy"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">      </span><span class="nt">"retentionPolicyType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"LongTermRetentionPolicy"</span><span class="p">,</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">      </span><span class="nt">"dailySchedule"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">        </span><span class="nt">"retentionTimes"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"2026-01-01T02:00:00Z"</span><span class="p">],</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">        </span><span class="nt">"retentionDuration"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"count"</span><span class="p">:</span><span class="w"> </span><span class="mi">30</span><span class="p">,</span><span class="w"> </span><span class="nt">"durationType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Days"</span><span class="p">}</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">      </span><span class="p">},</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">      </span><span class="nt">"weeklySchedule"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="w">        </span><span class="nt">"daysOfTheWeek"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"Sunday"</span><span class="p">],</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="w">        </span><span class="nt">"retentionTimes"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"2026-01-01T02:00:00Z"</span><span class="p">],</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="w">        </span><span class="nt">"retentionDuration"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"count"</span><span class="p">:</span><span class="w"> </span><span class="mi">12</span><span class="p">,</span><span class="w"> </span><span class="nt">"durationType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Weeks"</span><span class="p">}</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="w">      </span><span class="p">},</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="w">      </span><span class="nt">"monthlySchedule"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="w">        </span><span class="nt">"retentionScheduleFormatType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Weekly"</span><span class="p">,</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="w">        </span><span class="nt">"retentionScheduleWeekly"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">"daysOfTheWeek"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"Sunday"</span><span class="p">],</span><span class="w"> </span><span class="nt">"weeksOfTheMonth"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"First"</span><span class="p">]}],</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="w">        </span><span class="nt">"retentionTimes"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"2026-01-01T02:00:00Z"</span><span class="p">],</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="w">        </span><span class="nt">"retentionDuration"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"count"</span><span class="p">:</span><span class="w"> </span><span class="mi">12</span><span class="p">,</span><span class="w"> </span><span class="nt">"durationType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Months"</span><span class="p">}</span>
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="w">      </span><span class="p">}</span>
-<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="w">    </span><span class="p">},</span>
-<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="w">    </span><span class="nt">"timeZone"</span><span class="p">:</span><span class="w"> </span><span class="s2">"UTC"</span>
-<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a><span class="w">  </span><span class="p">}</span>
-<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="p">}</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Create the policy from the JSON file</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>backup<span class="w"> </span>policy<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>--vault-name<span class="w"> </span>&lt;vault-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>--name<span class="w"> </span>&lt;policy-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span>--policy<span class="w"> </span>@vm-backup-policy.json<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span>--backup-management-type<span class="w"> </span>AzureIaasVM
-</code></pre></div>
-<hr />
-<h2 id="retention-rules-reference">Retention Rules Reference<a class="headerlink" href="#retention-rules-reference" title="Permanent link">&para;</a></h2>
+<p><img alt="Backup Policies diagram: Policy: every day at 22:00, 30 days, 12 weeks, 12 months, 7 years, each day, Sunday, first Sunday" src="kroki-generated-0bec05b2-ffab-3134-ab69-108f6bca7078.svg" /></p>
+<h2 id="standard-or-enhanced">Standard or enhanced?<a class="headerlink" href="#standard-or-enhanced" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Tier</th>
-<th>Minimum</th>
-<th>Maximum</th>
-<th>Notes</th>
+<th></th>
+<th>Standard</th>
+<th>Enhanced</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Snapshot (instant restore)</td>
-<td>1 day</td>
-<td>5 days</td>
-<td>Stored in the resource group</td>
+<td>How often</td>
+<td>Once a day or week</td>
+<td>Up to every 4 hours</td>
 </tr>
 <tr>
-<td>Daily vault</td>
+<td>Fast snapshots stay</td>
+<td>1 to 5 days</td>
+<td>1 to 30 days</td>
+</tr>
+<tr>
+<td>Premium SSD v2, Ultra Disk</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Snapshots survive the loss of a zone</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Cost of snapshots</td>
+<td>Less</td>
+<td>More</td>
+</tr>
+</tbody>
+</table>
+<p>Take <strong>enhanced</strong> for new servers. You can change from standard to enhanced, but <strong>not back</strong>.</p>
+<h2 id="how-long">How long?<a class="headerlink" href="#how-long" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fast snapshots</td>
 <td>7 days</td>
-<td>9999 days</td>
-<td>Stored in the Recovery Services Vault</td>
 </tr>
 <tr>
-<td>Weekly vault</td>
-<td>1 week</td>
-<td>5163 weeks</td>
-<td>Each Sunday (or chosen day)</td>
+<td>Every day</td>
+<td>30 days</td>
 </tr>
 <tr>
-<td>Monthly vault</td>
-<td>1 month</td>
-<td>1188 months</td>
-<td>First/last week of month</td>
+<td>Every week</td>
+<td>12 weeks</td>
 </tr>
 <tr>
-<td>Yearly vault</td>
-<td>1 year</td>
-<td>99 years</td>
-<td>Specified month and week</td>
+<td>Every month</td>
+<td>12 months</td>
+</tr>
+<tr>
+<td>Every year</td>
+<td>Only if a law or contract asks for it</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="modifying-an-existing-policy">Modifying an Existing Policy<a class="headerlink" href="#modifying-an-existing-policy" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Export the current policy to a file for editing</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>backup<span class="w"> </span>policy<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--vault-name<span class="w"> </span>&lt;vault-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>--name<span class="w"> </span>&lt;policy-name&gt;<span class="w"> </span>&gt;<span class="w"> </span>current-policy.json
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Apply the modified policy (overwrites existing)</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>az<span class="w"> </span>backup<span class="w"> </span>policy<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">  </span>--vault-name<span class="w"> </span>&lt;vault-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">  </span>--name<span class="w"> </span>&lt;policy-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">  </span>--policy<span class="w"> </span>@current-policy.json
+<p>Attackers are often in the network for weeks before anybody notices. So 7 days are too few. Every long period costs money each month; ask the owner of the data, and write down the answer.</p>
+<h2 id="create-one">Create one<a class="headerlink" href="#create-one" title="Permanent link">&para;</a></h2>
+<p>The easiest way: make it once in the portal, and then save it as a file.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>az<span class="w"> </span>backup<span class="w"> </span>policy<span class="w"> </span>list<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span>--query<span class="w"> </span><span class="s2">"[].name"</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>backup<span class="w"> </span>policy<span class="w"> </span>show<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;policy&gt;<span class="w"> </span>&gt;<span class="w"> </span>policy.json
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># change the name and the times in the file</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>az<span class="w"> </span>backup<span class="w"> </span>policy<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;new&gt;<span class="w"> </span>--policy<span class="w"> </span>@policy.json<span class="w"> </span>--backup-management-type<span class="w"> </span>AzureIaasVM
 </code></pre></div>
-<hr />
-<h2 id="assigning-a-policy-to-protected-items">Assigning a Policy to Protected Items<a class="headerlink" href="#assigning-a-policy-to-protected-items" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Change the policy for an already-protected VM</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>az<span class="w"> </span>backup<span class="w"> </span>item<span class="w"> </span>set-policy<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--vault-name<span class="w"> </span>&lt;vault-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>--container-name<span class="w"> </span>&lt;container-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span>--name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">  </span>--backup-management-type<span class="w"> </span>AzureIaasVM<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">  </span>--workload-type<span class="w"> </span>VM<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">  </span>--policy-name<span class="w"> </span>&lt;new-policy-name&gt;
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="c1"># List items using a specific policy</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>az<span class="w"> </span>backup<span class="w"> </span>item<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="w">  </span>--vault-name<span class="w"> </span>&lt;vault-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[?properties.policyId contains '&lt;policy-name&gt;'].{Name:name, State:properties.protectionState}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="w">  </span>--output<span class="w"> </span>table
+<p>Check the <strong>time zone</strong> in the file. If nothing is there, it's UTC. A backup "at 22:00" then runs at another hour than you think.</p>
+<p>Don't start all servers at the same minute. Two or three policies with different times are enough.</p>
+<h2 id="which-policy-has-a-server">Which policy has a server?<a class="headerlink" href="#which-policy-has-a-server" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>az<span class="w"> </span>backup<span class="w"> </span>item<span class="w"> </span>list<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span>--backup-management-type<span class="w"> </span>AzureIaasVM<span class="w"> </span>--workload-type<span class="w"> </span>VM<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[].{server:properties.friendlyName, policy:properties.policyName, last:properties.lastBackupTime, status:properties.lastBackupStatus}"</span><span class="w"> </span>--output<span class="w"> </span>table
 </code></pre></div>
-<hr />
-<h2 id="deleting-a-policy">Deleting a Policy<a class="headerlink" href="#deleting-a-policy" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Delete a policy (only if no items are assigned to it)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>az<span class="w"> </span>backup<span class="w"> </span>policy<span class="w"> </span>delete<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>--vault-name<span class="w"> </span>&lt;vault-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span>--name<span class="w"> </span>&lt;policy-name&gt;
+<p>Give a server another policy:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>az<span class="w"> </span>backup<span class="w"> </span>item<span class="w"> </span>set-policy<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span>--container-name<span class="w"> </span>&lt;vm&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vm&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span>--policy-name<span class="w"> </span>&lt;policy&gt;<span class="w"> </span>--backup-management-type<span class="w"> </span>AzureIaasVM<span class="w"> </span>--workload-type<span class="w"> </span>VM
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<h2 id="if-you-change-a-policy">If you change a policy<a class="headerlink" href="#if-you-change-a-policy" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">Shorter time also deletes old backups</p>
+<p>A change applies to <strong>all</strong> servers with this policy, and also to backups that already exist. If you go from 90 days to 30, everything between is deleted. Longer times apply to those still there.</p>
+</div>
+<p>Before you do it:</p>
+<ol>
+<li>Which servers use this policy? See above.</li>
+<li>Is there a rule that data must stay longer?</li>
+<li>Better: make a new policy and move the servers one after the other.</li>
+</ol>
+<p>An immutable vault doesn't allow a shorter time at all.</p>
+<h2 id="common-problems">Common problems<a class="headerlink" href="#common-problems" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>The policy 'DailyBackupPolicy' cannot be deleted because it is still associated with 1 protected item(s).</code></td>
-<td><strong>Keep the policy. Don't stop or delete backups just to remove it.</strong> With the backup team, check what uses it. Moving an item to another policy can change how long its backups are kept, so get approval first.</td>
+<td>Policy can't be deleted</td>
+<td>Servers still use it</td>
+<td>Give them another one first</td>
+</tr>
+<tr>
+<td>Server can't get the policy</td>
+<td>Enhanced to standard isn't possible</td>
+<td>Another enhanced policy</td>
+</tr>
+<tr>
+<td>Backup runs at the wrong hour</td>
+<td>Time zone</td>
+<td>Change it in the policy</td>
+</tr>
+<tr>
+<td>Costs grow</td>
+<td>Long times, much changed data</td>
+<td>Backup reports → <em>Optimize</em></td>
 </tr>
 </tbody>
 </table>
-</div>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/backup/backup-azure-vms-enhanced-policy">Enhanced policy</a></li>
+<li><a href="https://learn.microsoft.com/azure/backup/backup-architecture">What a change does</a></li>
+<li><a href="https://learn.microsoft.com/azure/backup/guidance-best-practices">Advice</a></li>
+<li><a href="https://learn.microsoft.com/cli/azure/backup/policy">Commands</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../recovery-services-vault/">Recovery Services Vault</a></li>
+<li><a href="../azure-backup/">Azure Backup</a></li>
+</ul>
 
 
 
@@ -8582,7 +8592,7 @@ Backup policies define when backups run, how many recovery points are retained, 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 23:12:38 UTC"><span class="timeago" datetime="2026-12-22T23:12:38+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 23:12:38 UTC">2026-12-22</span>
   </span>
 
     
@@ -8619,7 +8629,7 @@ Backup policies define when backups run, how many recovery points are retained, 
     
     <a href="../backup-jobs/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Azure — Backup Jobs</span>
+      <span class="kb-topnav__title">Backup Jobs</span>
     </a>
     
 
@@ -8639,7 +8649,7 @@ Backup policies define when backups run, how many recovery points are retained, 
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../backup-jobs/" class="kb-mobile-nav__btn" title="Previous: Azure — Backup Jobs">
+    <a href="../backup-jobs/" class="kb-mobile-nav__btn" title="Previous: Backup Jobs">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8677,7 +8687,7 @@ Backup policies define when backups run, how many recovery points are retained, 
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../backup-jobs/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Azure — Backup Jobs">
+          <a href="../backup-jobs/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Backup Jobs">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8687,7 +8697,7 @@ Backup policies define when backups run, how many recovery points are retained, 
                 Previous
               </span>
               <div class="md-ellipsis">
-                Azure — Backup Jobs
+                Backup Jobs
               </div>
             </div>
           </a>

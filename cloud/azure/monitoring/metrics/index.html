@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Azure Monitor Metrics is a time-series database that stores numeric data from Azure resources at near-real-time frequency. Platform metrics are collected...">
+        <meta name="description" content="Azure metrics: read them in the portal and with commands, choose average, maximum or total correctly, split by dimension, and which ones to watch.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Metrics - Chris KB</title>
+        <title>Azure Metrics - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Metrics", "url": "https://chrisanastasiadis.com/cloud/azure/monitoring/metrics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Monitor Metrics is a time-series database that stores numeric data from Azure resources at near-real-time frequency. Platform metrics are collected...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure Metrics", "url": "https://chrisanastasiadis.com/cloud/azure/monitoring/metrics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure metrics: read them in the portal and with commands, choose average, maximum or total correctly, split by dimension, and which ones to watch.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Metrics - Chris KB" />
-<meta property="og:description" content="Azure Monitor Metrics is a time-series database that stores numeric data from Azure resources at near-real-time frequency. Platform metrics are collected..." />
+<meta property="og:title" content="Azure Metrics - Chris KB" />
+<meta property="og:description" content="Azure metrics: read them in the portal and with commands, choose average, maximum or total correctly, split by dimension, and which ones to watch." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/monitoring/metrics/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/monitoring/metrics/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Metrics - Chris KB" />
-<meta property="twitter:description" content="Azure Monitor Metrics is a time-series database that stores numeric data from Azure resources at near-real-time frequency. Platform metrics are collected..." />
+<meta property="twitter:title" content="Azure Metrics - Chris KB" />
+<meta property="twitter:description" content="Azure metrics: read them in the portal and with commands, choose average, maximum or total correctly, split by dimension, and which ones to watch." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/monitoring/metrics/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#metrics" class="md-skip">
+        <a href="#azure-metrics" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Metrics
+              Azure Metrics
             
           </span>
         </div>
@@ -8398,6 +8398,13 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">monitoring</span>
+      
+    
   </nav>
 
 
@@ -8405,167 +8412,144 @@
   
 
 
-<h1 id="metrics">Metrics<a class="headerlink" href="#metrics" title="Permanent link">&para;</a></h1>
+<h1 id="azure-metrics">Azure Metrics<a class="headerlink" href="#azure-metrics" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Azure Monitor Metrics is a time-series database that stores numeric data from Azure resources at near-real-time frequency. Platform metrics are collected automatically at no cost; custom metrics can be emitted from application code or agents.
+Metrics are numbers that Azure measures every minute, for example CPU or requests. They're free and fast.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<h2 id="metrics-collection-and-consumption">Metrics Collection and Consumption<a class="headerlink" href="#metrics-collection-and-consumption" title="Permanent link">&para;</a></h2>
-<p><img alt="Metrics Collection and Consumption" src="../../../../assets/cloud-azure-monitoring-metrics-mermaid-svg.svg" /></p>
-<h2 id="platform-metrics-vs-custom-metrics">Platform Metrics vs Custom Metrics<a class="headerlink" href="#platform-metrics-vs-custom-metrics" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Type</th>
-<th>Source</th>
-<th>Cost</th>
-<th>Retention</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Platform metrics</td>
-<td>Azure resource providers</td>
-<td>Free</td>
-<td>93 days</td>
-</tr>
-<tr>
-<td>Guest OS metrics</td>
-<td>Azure Monitor Agent + DCR</td>
-<td>Free (agent)</td>
-<td>93 days</td>
-</tr>
-<tr>
-<td>Custom metrics</td>
-<td>SDK / REST API / Telegraf</td>
-<td>Per data point</td>
-<td>93 days</td>
-</tr>
-<tr>
-<td>Prometheus</td>
-<td>AKS / container environments</td>
-<td>Per series</td>
-<td>18 months</td>
-</tr>
-</tbody>
-</table>
-<h2 id="querying-metrics">Querying Metrics<a class="headerlink" href="#querying-metrics" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># List CPU metric data for a VM</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>monitor<span class="w"> </span>metrics<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--resource<span class="w"> </span>/subscriptions/&lt;sub-id&gt;/resourceGroups/myRG/providers/Microsoft.Compute/virtualMachines/myVM<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--metric<span class="w"> </span><span class="s2">"Percentage CPU"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--interval<span class="w"> </span>PT5M<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>--aggregation<span class="w"> </span>Average<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>--start-time<span class="w"> </span><span class="m">2026</span>-05-07T00:00:00Z<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span>--end-time<span class="w"> </span><span class="m">2026</span>-05-07T06:00:00Z<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># Query multiple metrics at once</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>az<span class="w"> </span>monitor<span class="w"> </span>metrics<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">  </span>--resource<span class="w"> </span>/subscriptions/&lt;sub-id&gt;/resourceGroups/myRG/providers/Microsoft.Compute/virtualMachines/myVM<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">  </span>--metric<span class="w"> </span><span class="s2">"Percentage CPU"</span><span class="w"> </span><span class="s2">"Available Memory Bytes"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">  </span>--interval<span class="w"> </span>PT1M<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">  </span>--aggregation<span class="w"> </span>Average<span class="w"> </span>Maximum<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">  </span>--output<span class="w"> </span>json
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="c1"># List available metric definitions for a resource</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>az<span class="w"> </span>monitor<span class="w"> </span>metrics<span class="w"> </span>list-definitions<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="w">  </span>--resource<span class="w"> </span>/subscriptions/&lt;sub-id&gt;/resourceGroups/myRG/providers/Microsoft.Network/applicationGateways/myAppGW<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="w">  </span>--output<span class="w"> </span>table
+<p><img alt="Azure Metrics diagram: Resource, Metrics (93 days), Metrics explorer, Alert, Log Analytics (longer), every minute, if you want" src="kroki-generated-91308306-94d9-3940-86e8-77873ea0331c.svg" /></p>
+<h2 id="in-the-portal">In the portal<a class="headerlink" href="#in-the-portal" title="Permanent link">&para;</a></h2>
+<p>The resource → <strong>Monitoring</strong> → <strong>Metrics</strong> → choose a metric, period and aggregation.</p>
+<ul>
+<li>One chart shows at most 30 days, but 93 days are stored. Change the start date to see older ones.</li>
+<li><strong>Split</strong> by a dimension: for example storage requests by response type, or a load balancer by server.</li>
+<li><strong>Save to dashboard</strong> or <strong>New alert rule</strong> from the same picture.</li>
+</ul>
+<h2 id="with-commands">With commands<a class="headerlink" href="#with-commands" title="Permanent link">&para;</a></h2>
+<p>First ask which ones there are. The names in commands are often different from those in the portal:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>az<span class="w"> </span>monitor<span class="w"> </span>metrics<span class="w"> </span>list-definitions<span class="w"> </span>--resource<span class="w"> </span>&lt;resource-id&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[].{name:name.value, unit:unit, usual:primaryAggregationType}"</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>az<span class="w"> </span>monitor<span class="w"> </span>metrics<span class="w"> </span>list<span class="w"> </span>--resource<span class="w"> </span>&lt;vm-id&gt;<span class="w"> </span>--metric<span class="w"> </span><span class="s2">"Percentage CPU"</span><span class="w"> </span>--interval<span class="w"> </span>PT5M<span class="w"> </span>--offset<span class="w"> </span>6h<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--aggregation<span class="w"> </span>Average<span class="w"> </span>Maximum<span class="w"> </span>--query<span class="w"> </span><span class="s2">"value[0].timeseries[0].data[].{time:timeStamp, avg:average, max:maximum}"</span><span class="w"> </span>--output<span class="w"> </span>table
 </code></pre></div>
-<h2 id="aggregation-types">Aggregation Types<a class="headerlink" href="#aggregation-types" title="Permanent link">&para;</a></h2>
+<p>Split by a dimension:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>az<span class="w"> </span>monitor<span class="w"> </span>metrics<span class="w"> </span>list<span class="w"> </span>--resource<span class="w"> </span>&lt;storage-id&gt;<span class="w"> </span>--metric<span class="w"> </span>Transactions<span class="w"> </span>--interval<span class="w"> </span>PT1H<span class="w"> </span>--aggregation<span class="w"> </span>Total<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span>--filter<span class="w"> </span><span class="s2">"ResponseType eq '*'"</span><span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<h2 id="average-maximum-or-total">Average, maximum or total?<a class="headerlink" href="#average-maximum-or-total" title="Permanent link">&para;</a></h2>
+<p>The wrong choice hides the problem.</p>
 <table>
 <thead>
 <tr>
 <th>Aggregation</th>
-<th>Description</th>
+<th>Good for</th>
+<th>Example</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Average</td>
-<td>Mean value over the interval</td>
-</tr>
-<tr>
-<td>Minimum</td>
-<td>Lowest value observed in the interval</td>
+<td>Load over time</td>
+<td>CPU</td>
 </tr>
 <tr>
 <td>Maximum</td>
-<td>Highest value observed in the interval</td>
+<td>Short peaks, full things</td>
+<td>Percent of a limit</td>
+</tr>
+<tr>
+<td>Minimum</td>
+<td>Something must never be 0</td>
+<td>Healthy servers, free memory</td>
 </tr>
 <tr>
 <td>Total</td>
-<td>Sum of all values in the interval</td>
+<td>Counting</td>
+<td>Requests, errors, bytes</td>
 </tr>
 <tr>
 <td>Count</td>
-<td>Number of data points collected</td>
+<td>How many measurements there were</td>
+<td>Rarely useful alone</td>
 </tr>
 </tbody>
 </table>
-<p>Not all aggregation types are valid for every metric. Use <code>list-definitions</code> to check supported aggregations.</p>
-<h2 id="metric-alerts">Metric Alerts<a class="headerlink" href="#metric-alerts" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Alert when disk read latency exceeds 100ms</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>monitor<span class="w"> </span>metrics<span class="w"> </span>alert<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"disk-latency-alert"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>--scopes<span class="w"> </span>/subscriptions/&lt;sub-id&gt;/resourceGroups/myRG/providers/Microsoft.Compute/virtualMachines/myVM<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span>--condition<span class="w"> </span><span class="s2">"avg Data Disk Read Operations/Sec &gt; 100"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span>--window-size<span class="w"> </span>5m<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span>--evaluation-frequency<span class="w"> </span>1m<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span>--severity<span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">  </span>--action<span class="w"> </span>/subscriptions/&lt;sub-id&gt;/resourceGroups/myRG/providers/microsoft.insights/actionGroups/ops-ag
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="c1"># Alert on Application Gateway unhealthy host count</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>az<span class="w"> </span>monitor<span class="w"> </span>metrics<span class="w"> </span>alert<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"appgw-unhealthy-hosts"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">  </span>--scopes<span class="w"> </span>/subscriptions/&lt;sub-id&gt;/resourceGroups/myRG/providers/Microsoft.Network/applicationGateways/myAppGW<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="w">  </span>--condition<span class="w"> </span><span class="s2">"total UnhealthyHostCount &gt; 0"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="w">  </span>--window-size<span class="w"> </span>5m<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="w">  </span>--evaluation-frequency<span class="w"> </span>1m<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="w">  </span>--severity<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="w">  </span>--action<span class="w"> </span>/subscriptions/&lt;sub-id&gt;/resourceGroups/myRG/providers/microsoft.insights/actionGroups/ops-ag
-</code></pre></div>
-<h2 id="dimension-filtering">Dimension Filtering<a class="headerlink" href="#dimension-filtering" title="Permanent link">&para;</a></h2>
-<p>Many metrics support dimensions — additional labels that let you filter or split data (e.g., per disk, per backend pool).</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># CPU per core using dimension filter</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>monitor<span class="w"> </span>metrics<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--resource<span class="w"> </span>/subscriptions/&lt;sub-id&gt;/resourceGroups/myRG/providers/Microsoft.Compute/virtualMachines/myVM<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--metric<span class="w"> </span><span class="s2">"Percentage CPU"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>--dimension<span class="w"> </span>VMName<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span>--interval<span class="w"> </span>PT5M<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span>--aggregation<span class="w"> </span>Average<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span>--output<span class="w"> </span>table
-</code></pre></div>
-<h2 id="custom-metrics-via-rest">Custom Metrics via REST<a class="headerlink" href="#custom-metrics-via-rest" title="Permanent link">&para;</a></h2>
-<p>Applications can emit custom metrics directly to the Azure Monitor ingestion endpoint.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Example: emit a custom metric using curl (bearer token required)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="s2">"https://&lt;region&gt;.monitoring.azure.com/subscriptions/&lt;sub-id&gt;/resourceGroups/myRG/providers/Microsoft.Compute/virtualMachines/myVM/metrics"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer &lt;access-token&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="s1">    "time": "2026-05-07T10:00:00Z",</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="s1">    "data": {</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="s1">      "baseData": {</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="s1">        "metric": "QueueDepth",</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="s1">        "namespace": "MyApp",</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="s1">        "dimNames": ["Environment"],</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="s1">        "series": [{"dimValues":["production"],"sum":42,"count":1,"min":42,"max":42}]</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="s1">      }</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="s1">    }</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="s1">  }'</span>
-</code></pre></div>
-<h2 id="metric-explorer-tips">Metric Explorer Tips<a class="headerlink" href="#metric-explorer-tips" title="Permanent link">&para;</a></h2>
+<p>A CPU with 100 % for 5 minutes and 0 % for 55 shows only <strong>8 %</strong> as an average over one hour. So look at short intervals.</p>
+<p>Not every metric knows every aggregation. <code>list-definitions</code> shows it.</p>
+<h2 id="what-to-watch">What to watch<a class="headerlink" href="#what-to-watch" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>Metric</th>
+<th>Warn when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VM</td>
+<td><code>Percentage CPU</code></td>
+<td>Over 90 % for 15 minutes</td>
+</tr>
+<tr>
+<td>VM</td>
+<td><code>Available Memory Percentage</code></td>
+<td>Under 10 %</td>
+</tr>
+<tr>
+<td>VM</td>
+<td><code>VmAvailabilityMetric</code></td>
+<td>Under 1</td>
+</tr>
+<tr>
+<td>VM</td>
+<td><code>OS Disk Bandwidth Consumed Percentage</code>, the same with <code>IOPS</code></td>
+<td>Over 95 %</td>
+</tr>
+<tr>
+<td>Load balancer</td>
+<td><code>DipAvailability</code></td>
+<td>Under 100</td>
+</tr>
+<tr>
+<td>Application Gateway</td>
+<td><code>UnhealthyHostCount</code></td>
+<td>Over 0</td>
+</tr>
+<tr>
+<td>Storage</td>
+<td><code>Transactions</code>, response type not <code>Success</code></td>
+<td>More than usual</td>
+</tr>
+<tr>
+<td>SQL Database</td>
+<td><code>cpu_percent</code>, <code>storage_percent</code></td>
+<td>Over 90 %</td>
+</tr>
+<tr>
+<td>Key Vault</td>
+<td><code>Availability</code></td>
+<td>Under 100 %</td>
+</tr>
+</tbody>
+</table>
+<p>These limits are a start. Look at your own numbers for two weeks and then adjust them. A limit that rings every night is soon ignored by everybody.</p>
+<p><strong>How full is the disk of the VM?</strong> No metric from outside shows that. You need the <a href="../azure-monitor/">agent</a>.</p>
+<h2 id="keep-them-longer">Keep them longer<a class="headerlink" href="#keep-them-longer" title="Permanent link">&para;</a></h2>
+<p>93 days aren't enough to compare with last year. Send them to a workspace with a <a href="../diagnostic-settings/">diagnostic setting</a> (<code>AllMetrics</code>). Two things to know: that costs per GB, and dimensions are lost.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Pin charts directly to a shared dashboard from Metrics Explorer</li>
-<li>Use the "Split by" option to break metrics down by dimensions such as <code>ApiName</code> or <code>StatusCodeClass</code></li>
-<li>Save chart views as favourites for quick access</li>
-<li>Export chart data as CSV via the portal for offline analysis</li>
+<li><a href="https://learn.microsoft.com/azure/azure-monitor/metrics/data-platform-metrics">Metrics</a></li>
+<li><a href="https://learn.microsoft.com/azure/azure-monitor/metrics/metrics-aggregation-explained">Aggregation explained</a></li>
+<li><a href="https://learn.microsoft.com/azure/azure-monitor/reference/metrics-index">All metrics</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../alerts/">Alerts</a></li>
+<li><a href="../dashboards/">Dashboards</a></li>
 </ul>
 
 
@@ -8589,7 +8573,7 @@ Azure Monitor Metrics is a time-series database that stores numeric data from Az
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 23:12:38 UTC"><span class="timeago" datetime="2026-12-22T23:12:38+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 23:12:38 UTC">2026-12-22</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Azure Monitor Alerts proactively notify you when conditions in your monitored resources are met. Alert rules evaluate signals — metrics, log queries, or...">
+        <meta name="description" content="Azure alerts: action groups, metric, log and activity log alerts with commands, silence during maintenance, fewer false alarms, and why nobody got a message.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Alerts - Chris KB</title>
+        <title>Azure Alerts - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Alerts", "url": "https://chrisanastasiadis.com/cloud/azure/monitoring/alerts/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Monitor Alerts proactively notify you when conditions in your monitored resources are met. Alert rules evaluate signals — metrics, log queries, or...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure Alerts", "url": "https://chrisanastasiadis.com/cloud/azure/monitoring/alerts/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure alerts: action groups, metric, log and activity log alerts with commands, silence during maintenance, fewer false alarms, and why nobody got a message.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Alerts - Chris KB" />
-<meta property="og:description" content="Azure Monitor Alerts proactively notify you when conditions in your monitored resources are met. Alert rules evaluate signals — metrics, log queries, or..." />
+<meta property="og:title" content="Azure Alerts - Chris KB" />
+<meta property="og:description" content="Azure alerts: action groups, metric, log and activity log alerts with commands, silence during maintenance, fewer false alarms, and why nobody got a message." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/monitoring/alerts/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/monitoring/alerts/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Alerts - Chris KB" />
-<meta property="twitter:description" content="Azure Monitor Alerts proactively notify you when conditions in your monitored resources are met. Alert rules evaluate signals — metrics, log queries, or..." />
+<meta property="twitter:title" content="Azure Alerts - Chris KB" />
+<meta property="twitter:description" content="Azure alerts: action groups, metric, log and activity log alerts with commands, silence during maintenance, fewer false alarms, and why nobody got a message." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/monitoring/alerts/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#alerts" class="md-skip">
+        <a href="#azure-alerts" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Alerts
+              Azure Alerts
             
           </span>
         </div>
@@ -8398,6 +8398,13 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">monitoring</span>
+      
+    
   </nav>
 
 
@@ -8405,173 +8412,173 @@
   
 
 
-<h1 id="alerts">Alerts<a class="headerlink" href="#alerts" title="Permanent link">&para;</a></h1>
+<h1 id="azure-alerts">Azure Alerts<a class="headerlink" href="#azure-alerts" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Azure Monitor Alerts proactively notify you when conditions in your monitored resources are met. Alert rules evaluate signals — metrics, log queries, or activity log events — and fire when thresholds are crossed. Action groups define who gets notified and how.
+An alert is good if somebody must do something now. Everything else belongs in a report.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<h2 id="alert-flow">Alert Flow<a class="headerlink" href="#alert-flow" title="Permanent link">&para;</a></h2>
-<p><img alt="Alert Flow diagram: Metric, log or activity log data, Alert rule checks it, Condition met?, Nothing sent, Is a processing rule suppressing it?" src="kroki-generated-965cfe51-6b51-355e-a5bc-b378734d35bc.svg" /></p>
-<h2 id="alert-rule-types">Alert Rule Types<a class="headerlink" href="#alert-rule-types" title="Permanent link">&para;</a></h2>
+<p><img alt="Azure Alerts diagram: Alert rule: CPU over 90%, Alert fires, Processing rule: maintenance?, Action group, Mail, SMS, call, Ticket system" src="kroki-generated-2b548294-6f19-3f31-8e70-d4ef7d56761f.svg" /></p>
+<h2 id="1-who-gets-a-message">1. Who gets a message?<a class="headerlink" href="#1-who-gets-a-message" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>az<span class="w"> </span>monitor<span class="w"> </span>action-group<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>ag-oncall<span class="w"> </span>--short-name<span class="w"> </span>oncall<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>--action<span class="w"> </span>email<span class="w"> </span>team<span class="w"> </span>ops@example.com<span class="w"> </span>--action<span class="w"> </span>webhook<span class="w"> </span>tickets<span class="w"> </span>https://tickets.example.com/hook
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>az<span class="w"> </span>monitor<span class="w"> </span>action-group<span class="w"> </span>test-notifications<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--action-group<span class="w"> </span>ag-oncall<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--alert-type<span class="w"> </span>metricstaticthreshold<span class="w"> </span>--add-action<span class="w"> </span>email<span class="w"> </span>team<span class="w"> </span>ops@example.com
+</code></pre></div>
+<ul>
+<li>Use a group address, not the one of a single person who may be on holiday.</li>
+<li>At night nobody reads mail. For urgent things, use a call, the app or your on-call system.</li>
+<li>If too many messages go to the same number or address, Azure stops sending for a while.</li>
+<li><strong>Test it</strong> every three months.</li>
+</ul>
+<h2 id="2-which-kind-of-alert">2. Which kind of alert?<a class="headerlink" href="#2-which-kind-of-alert" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Rule Type</th>
-<th>Signal Source</th>
-<th>Typical Use Case</th>
+<th>Kind</th>
+<th>For</th>
+<th>Speed</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Metric alert</td>
-<td>Platform metrics</td>
-<td>CPU &gt; 80%, disk I/O threshold</td>
+<td>Metric</td>
+<td>CPU, healthy servers, errors</td>
+<td>1 minute</td>
 </tr>
 <tr>
-<td>Log search alert</td>
-<td>KQL query on LA/ADX</td>
-<td>Error count spike, missing heartbeats</td>
+<td>Log search</td>
+<td>Everything that KQL can find</td>
+<td>Some minutes</td>
 </tr>
 <tr>
-<td>Activity log alert</td>
-<td>Activity log events</td>
-<td>Resource deletion, RBAC changes</td>
+<td>Activity log</td>
+<td>Somebody deleted or changed something</td>
+<td>Some minutes</td>
 </tr>
 <tr>
-<td>Smart detection</td>
-<td>Application Insights</td>
-<td>Anomaly detection, failure rate changes</td>
+<td><a href="../service-health/">Service Health</a></td>
+<td>Problems at Microsoft</td>
+<td></td>
 </tr>
 <tr>
-<td>Resource health</td>
-<td>Resource health events</td>
-<td>VM became unavailable</td>
+<td>Resource Health</td>
+<td>One VM is no longer available</td>
+<td></td>
 </tr>
 </tbody>
 </table>
-<h2 id="creating-alert-rules">Creating Alert Rules<a class="headerlink" href="#creating-alert-rules" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Metric alert — CPU &gt; 85% for 5 minutes on a VM</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>monitor<span class="w"> </span>metrics<span class="w"> </span>alert<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"high-cpu-alert"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--scopes<span class="w"> </span>/subscriptions/&lt;sub-id&gt;/resourceGroups/myRG/providers/Microsoft.Compute/virtualMachines/myVM<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>--condition<span class="w"> </span><span class="s2">"avg Percentage CPU &gt; 85"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>--window-size<span class="w"> </span>5m<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span>--evaluation-frequency<span class="w"> </span>1m<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span>--severity<span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span>--action<span class="w"> </span>/subscriptions/&lt;sub-id&gt;/resourceGroups/myRG/providers/microsoft.insights/actionGroups/ops-ag<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span>--description<span class="w"> </span><span class="s2">"VM CPU exceeded 85%"</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># Log search alert — no heartbeat in 10 minutes</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>az<span class="w"> </span>monitor<span class="w"> </span>scheduled-query<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"missing-heartbeat"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">  </span>--scopes<span class="w"> </span>/subscriptions/&lt;sub-id&gt;/resourceGroups/myRG/providers/Microsoft.OperationalInsights/workspaces/myWorkspace<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">  </span>--condition<span class="w"> </span><span class="s2">"count 'NoHeartbeat' &gt; 0"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="w">  </span>--condition-query<span class="w"> </span><span class="nv">NoHeartbeat</span><span class="o">=</span><span class="s2">"Heartbeat | summarize LastHeartbeat=max(TimeGenerated) by Computer | where LastHeartbeat &lt; ago(10m)"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="w">  </span>--evaluation-frequency<span class="w"> </span>5m<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="w">  </span>--window-size<span class="w"> </span>10m<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="w">  </span>--severity<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="w">  </span>--action-groups<span class="w"> </span>/subscriptions/&lt;sub-id&gt;/resourceGroups/myRG/providers/microsoft.insights/actionGroups/ops-ag
+<p><strong>Metric:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>az<span class="w"> </span>monitor<span class="w"> </span>metrics<span class="w"> </span>alert<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>cpu-high<span class="w"> </span>--scopes<span class="w"> </span>&lt;vm-id&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span>--condition<span class="w"> </span><span class="s2">"avg Percentage CPU &gt; 90"</span><span class="w"> </span>--window-size<span class="w"> </span>15m<span class="w"> </span>--evaluation-frequency<span class="w"> </span>5m<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--severity<span class="w"> </span><span class="m">2</span><span class="w"> </span>--action<span class="w"> </span>&lt;action-group-id&gt;<span class="w"> </span>--description<span class="w"> </span><span class="s2">"CPU over 90% for 15 minutes. Guide: https://wiki.example.com/cpu"</span>
 </code></pre></div>
-<h2 id="action-groups">Action Groups<a class="headerlink" href="#action-groups" title="Permanent link">&para;</a></h2>
-<p>Action groups define the notification channels and automation triggered when an alert fires.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Create an action group with email and webhook</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>monitor<span class="w"> </span>action-group<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"ops-action-group"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>--short-name<span class="w"> </span><span class="s2">"OpsAG"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span>--action<span class="w"> </span>email<span class="w"> </span>primary-email<span class="w"> </span>ops@example.com<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span>--action<span class="w"> </span>webhook<span class="w"> </span>ops-webhook<span class="w"> </span>https://hooks.example.com/alert
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># Add a second email receiver</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>az<span class="w"> </span>monitor<span class="w"> </span>action-group<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"ops-action-group"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">  </span>--add-action<span class="w"> </span>email<span class="w"> </span>secondary-email<span class="w"> </span>oncall@example.com
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="c1"># List action groups in a resource group</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>az<span class="w"> </span>monitor<span class="w"> </span>action-group<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="w">  </span>--output<span class="w"> </span>table
+<p><strong>Log search</strong>, for example servers that are silent:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>az<span class="w"> </span>monitor<span class="w"> </span>scheduled-query<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>server-silent<span class="w"> </span>--location<span class="w"> </span>&lt;region&gt;<span class="w"> </span>--scopes<span class="w"> </span>&lt;workspace-id&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span>--condition<span class="w"> </span><span class="s2">"count 'silent' &gt; 0"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--condition-query<span class="w"> </span><span class="nv">silent</span><span class="o">=</span><span class="s2">"Heartbeat | summarize Last=max(TimeGenerated) by Computer | where Last &lt; ago(10m)"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--window-size<span class="w"> </span>1h<span class="w"> </span>--evaluation-frequency<span class="w"> </span>5m<span class="w"> </span>--severity<span class="w"> </span><span class="m">1</span><span class="w"> </span>--action-groups<span class="w"> </span>&lt;action-group-id&gt;<span class="w"> </span>--auto-mitigate<span class="w"> </span><span class="nb">true</span>
 </code></pre></div>
-<h2 id="alert-processing-rules">Alert Processing Rules<a class="headerlink" href="#alert-processing-rules" title="Permanent link">&para;</a></h2>
-<p>Alert processing rules allow you to suppress, add action groups, or modify alerts after they fire — without changing the alert rule itself. Useful for maintenance windows.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Suppress all alerts during a maintenance window</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>monitor<span class="w"> </span>alert-processing-rule<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"maintenance-suppression"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>--rule-type<span class="w"> </span>Suppression<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span>--scopes<span class="w"> </span>/subscriptions/&lt;sub-id&gt;/resourceGroups/myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span>--schedule-recurrence-type<span class="w"> </span>Once<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span>--schedule-start-datetime<span class="w"> </span><span class="s2">"2026-05-10 02:00:00"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span>--schedule-end-datetime<span class="w"> </span><span class="s2">"2026-05-10 06:00:00"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">  </span>--description<span class="w"> </span><span class="s2">"Suppress during weekend maintenance"</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="c1"># List alert processing rules</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>az<span class="w"> </span>monitor<span class="w"> </span>alert-processing-rule<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">  </span>--output<span class="w"> </span>table
-</code></pre></div>
-<h2 id="alert-severity-levels">Alert Severity Levels<a class="headerlink" href="#alert-severity-levels" title="Permanent link">&para;</a></h2>
+<p><strong>Several VMs in one rule:</strong> as the scope, choose a resource group or the subscription. New VMs are then included by themselves.</p>
+<h2 id="3-how-serious">3. How serious?<a class="headerlink" href="#3-how-serious" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Severity</th>
-<th>Label</th>
-<th>Typical Meaning</th>
+<th>Meaning</th>
+<th>Reaction</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>0</td>
-<td>Critical</td>
-<td>Service down, data loss imminent</td>
+<td>0 Critical</td>
+<td>Users can't work</td>
+<td>Call, day and night</td>
 </tr>
 <tr>
-<td>1</td>
-<td>Error</td>
-<td>Significant degradation</td>
+<td>1 Error</td>
+<td>Part is broken</td>
+<td>Call or app</td>
 </tr>
 <tr>
-<td>2</td>
-<td>Warning</td>
-<td>Approaching threshold, needs attention</td>
+<td>2 Warning</td>
+<td>Soon a problem</td>
+<td>Ticket, during the day</td>
 </tr>
 <tr>
-<td>3</td>
-<td>Informational</td>
-<td>Notable event, no immediate action</td>
-</tr>
-<tr>
-<td>4</td>
-<td>Verbose</td>
-<td>Diagnostic detail</td>
+<td>3 Informational, 4 Verbose</td>
+<td>Good to know</td>
+<td>No message</td>
 </tr>
 </tbody>
 </table>
-<h2 id="viewing-and-managing-fired-alerts">Viewing and Managing Fired Alerts<a class="headerlink" href="#viewing-and-managing-fired-alerts" title="Permanent link">&para;</a></h2>
-<p>In the portal, go to <strong>Monitor → Alerts</strong> and open an alert. Use <strong>User response</strong> to set it to New, Acknowledged or Closed. See <a href="https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-manage-alert-instances">Manage alert instances</a>.</p>
-<h2 id="alert-rule-maintenance">Alert Rule Maintenance<a class="headerlink" href="#alert-rule-maintenance" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Disable an alert rule (e.g. during planned work)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>az<span class="w"> </span>monitor<span class="w"> </span>metrics<span class="w"> </span>alert<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"high-cpu-alert"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>--enabled<span class="w"> </span><span class="nb">false</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Re-enable after maintenance</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>az<span class="w"> </span>monitor<span class="w"> </span>metrics<span class="w"> </span>alert<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"high-cpu-alert"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">  </span>--enabled<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="c1"># Delete an obsolete alert rule</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>az<span class="w"> </span>monitor<span class="w"> </span>metrics<span class="w"> </span>alert<span class="w"> </span>delete<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"high-cpu-alert"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG
+<p>In the description, write <strong>what to do</strong>, with a link to the guide. At three in the morning, nobody wants to search.</p>
+<h2 id="fewer-false-alarms">Fewer false alarms<a class="headerlink" href="#fewer-false-alarms" title="Permanent link">&para;</a></h2>
+<ul>
+<li>15 minutes instead of 5, if a short peak isn't a problem.</li>
+<li><em>Dynamic thresholds</em> learn what's normal. Good for values that are different at night and by day. They need some days to learn.</li>
+<li>An alert that nobody did anything about for three months: change it or delete it.</li>
+<li>If ten alerts come for one cause, keep the one that users notice.</li>
+</ul>
+<h2 id="silence-during-maintenance">Silence during maintenance<a class="headerlink" href="#silence-during-maintenance" title="Permanent link">&para;</a></h2>
+<p>Don't turn off the rules; nobody turns them on again. Use an <strong>alert processing rule</strong> with an end:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>az<span class="w"> </span>monitor<span class="w"> </span>alert-processing-rule<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>maintenance-0116<span class="w"> </span>--scopes<span class="w"> </span>&lt;resource-group-id&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span>--rule-type<span class="w"> </span>RemoveAllActionGroups<span class="w"> </span>--schedule-start-datetime<span class="w"> </span><span class="s1">'2027-01-16 21:30:00'</span><span class="w"> </span>--schedule-end-datetime<span class="w"> </span><span class="s1">'2027-01-17 02:00:00'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--schedule-time-zone<span class="w"> </span><span class="s2">"W. Europe Standard Time"</span>
 </code></pre></div>
+<p>Alerts are still visible in the portal, but nobody gets a message. It doesn't work for Service Health.</p>
+<h2 id="no-message-came">No message came<a class="headerlink" href="#no-message-came" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Did the alert fire at all?</td>
+<td><strong>Monitor</strong> → <strong>Alerts</strong>, 30 days back</td>
+</tr>
+<tr>
+<td>Is the rule turned on? Right resource?</td>
+<td><strong>Alert rules</strong></td>
+</tr>
+<tr>
+<td>Is the action group connected?</td>
+<td>In the rule</td>
+</tr>
+<tr>
+<td>Was it silenced?</td>
+<td><strong>Alert processing rules</strong></td>
+</tr>
+<tr>
+<td>Did the message arrive in spam?</td>
+<td>Sender: <code>azure-noreply@microsoft.com</code></td>
+</tr>
+<tr>
+<td>Did it fire already?</td>
+<td>An alert that isn't solved doesn't send a second message</td>
+</tr>
+<tr>
+<td>Log search: does the query find anything?</td>
+<td>Run it by hand, with the same period</td>
+</tr>
+</tbody>
+</table>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-overview">Overview</a></li>
+<li><a href="https://learn.microsoft.com/azure/azure-monitor/alerts/action-groups">Action groups</a></li>
+<li><a href="https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-processing-rules">Silence</a></li>
+<li><a href="https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-troubleshoot">Find problems</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../metrics/">Azure Metrics</a></li>
+<li><a href="../log-analytics/">Log Analytics</a></li>
+</ul>
 
 
 
@@ -8594,7 +8601,7 @@ Azure Monitor Alerts proactively notify you when conditions in your monitored re
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 23:12:38 UTC"><span class="timeago" datetime="2026-12-22T23:12:38+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 23:12:38 UTC">2026-12-22</span>
   </span>
 
     

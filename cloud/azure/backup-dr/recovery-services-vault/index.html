@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="The Recovery Services Vault is the top-level management container for both Azure Backup and Azure Site Recovery. It stores backup data, holds replication...">
+        <meta name="description" content="Azure Recovery Services vault: choose storage before the first backup, soft delete, immutability, two-person approval, access from a second region, and rights.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Recovery Services Vault", "url": "https://chrisanastasiadis.com/cloud/azure/backup-dr/recovery-services-vault/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "The Recovery Services Vault is the top-level management container for both Azure Backup and Azure Site Recovery. It stores backup data, holds replication...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Recovery Services Vault", "url": "https://chrisanastasiadis.com/cloud/azure/backup-dr/recovery-services-vault/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Recovery Services vault: choose storage before the first backup, soft delete, immutability, two-person approval, access from a second region, and rights.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Recovery Services Vault - Chris KB" />
-<meta property="og:description" content="The Recovery Services Vault is the top-level management container for both Azure Backup and Azure Site Recovery. It stores backup data, holds replication..." />
+<meta property="og:description" content="Azure Recovery Services vault: choose storage before the first backup, soft delete, immutability, two-person approval, access from a second region, and rights." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/backup-dr/recovery-services-vault/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/backup-dr/recovery-services-vault/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Recovery Services Vault - Chris KB" />
-<meta property="twitter:description" content="The Recovery Services Vault is the top-level management container for both Azure Backup and Azure Site Recovery. It stores backup data, holds replication..." />
+<meta property="twitter:description" content="Azure Recovery Services vault: choose storage before the first backup, soft delete, immutability, two-person approval, access from a second region, and rights." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/backup-dr/recovery-services-vault/index.png" />
 </head>
   
@@ -8398,6 +8398,20 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">backup</span>
+      
+    
+      
+      
+      
+      
+        <span class="md-tag">disaster-recovery</span>
+      
+    
   </nav>
 
 
@@ -8407,234 +8421,155 @@
 
 <h1 id="recovery-services-vault">Recovery Services Vault<a class="headerlink" href="#recovery-services-vault" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-The Recovery Services Vault is the top-level management container for both Azure Backup and Azure Site Recovery. It stores backup data, holds replication configuration, and controls access, redundancy, and security settings.
+The vault keeps your backups. An attacker who gets into it can destroy everything, so protect it better than the servers.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<hr />
-<h2 id="recovery-services-vault-structure">Recovery Services Vault Structure<a class="headerlink" href="#recovery-services-vault-structure" title="Permanent link">&para;</a></h2>
-<p><img alt="Recovery Services Vault Structure" src="../../../../assets/cloud-azure-backup-dr-recovery-services-vault-mermaid-svg.svg" /></p>
-<h2 id="vault-creation">Vault Creation<a class="headerlink" href="#vault-creation" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Create a Recovery Services Vault</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>backup<span class="w"> </span>vault<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--name<span class="w"> </span>&lt;vault-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--location<span class="w"> </span>&lt;region&gt;
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Create a vault with tags</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>az<span class="w"> </span>backup<span class="w"> </span>vault<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span>--name<span class="w"> </span>&lt;vault-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span>--location<span class="w"> </span>eastus<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">  </span>--tags<span class="w"> </span><span class="nv">env</span><span class="o">=</span>prod<span class="w"> </span><span class="nv">owner</span><span class="o">=</span>platform-team
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># List all vaults in the current subscription</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>az<span class="w"> </span>backup<span class="w"> </span>vault<span class="w"> </span>list<span class="w"> </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="c1"># Show vault details</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>az<span class="w"> </span>backup<span class="w"> </span>vault<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="w">  </span>--name<span class="w"> </span>&lt;vault-name&gt;
-</code></pre></div>
-<hr />
-<h2 id="storage-redundancy-settings">Storage Redundancy Settings<a class="headerlink" href="#storage-redundancy-settings" title="Permanent link">&para;</a></h2>
-<p>Set redundancy before registering any backup items. Changing it afterward requires removing all protected items.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># View current redundancy setting</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>backup<span class="w"> </span>vault<span class="w"> </span>backup-properties<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>--name<span class="w"> </span>&lt;vault-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"properties.storageModelType"</span><span class="w"> </span>--output<span class="w"> </span>tsv
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Set storage redundancy to Geo-Redundant (recommended for production)</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>az<span class="w"> </span>backup<span class="w"> </span>vault<span class="w"> </span>backup-properties<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">  </span>--name<span class="w"> </span>&lt;vault-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">  </span>--backup-storage-redundancy<span class="w"> </span>GeoRedundant
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="c1"># Set to Zone-Redundant (AZ-protected, same region)</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>az<span class="w"> </span>backup<span class="w"> </span>vault<span class="w"> </span>backup-properties<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">  </span>--name<span class="w"> </span>&lt;vault-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="w">  </span>--backup-storage-redundancy<span class="w"> </span>ZoneRedundant
+<p><img alt="Recovery Services Vault diagram: VMs, Vault, Backups, Resource Guard (other subscription), Backup administrator, daily work, dangerous steps: ask first, allows" src="kroki-generated-ca0f8372-6039-3ade-b69c-01aa5024bc26.svg" /></p>
+<h2 id="which-vault">Which vault?<a class="headerlink" href="#which-vault" title="Permanent link">&para;</a></h2>
+<p>There are two kinds, and Azure tells you which one is needed:</p>
+<table>
+<thead>
+<tr>
+<th>Vault</th>
+<th>For</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Recovery Services vault</td>
+<td>VMs, SQL Server and SAP HANA in VMs, Azure Files, Site Recovery</td>
+</tr>
+<tr>
+<td>Backup vault</td>
+<td>Disks, blobs, PostgreSQL, Kubernetes</td>
+</tr>
+</tbody>
+</table>
+<p>You need one for each region. It's better to have one for each environment too, so that rights stay separate.</p>
+<h2 id="create-and-set-it-right-at-once">Create, and set it right at once<a class="headerlink" href="#create-and-set-it-right-at-once" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>az<span class="w"> </span>backup<span class="w"> </span>vault<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span>--location<span class="w"> </span>&lt;region&gt;
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>backup<span class="w"> </span>vault<span class="w"> </span>backup-properties<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span>--backup-storage-redundancy<span class="w"> </span>GeoRedundant<span class="w"> </span>--cross-region-restore-flag<span class="w"> </span><span class="nb">true</span>
 </code></pre></div>
 <div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>BadRequest : Storage model type cannot be changed after vault creation.</code></td>
-<td><strong>Don't delete the vault to change this.</strong> Ask the backup team and Microsoft support for a safe plan that keeps every recovery point you need.</td>
-</tr>
-</tbody>
-</table>
+<p class="admonition-title">Before the first backup</p>
+<p>The kind of storage can't be changed any more once there's a backup in the vault. Decide now.</p>
 </div>
 <table>
 <thead>
 <tr>
-<th>Redundancy</th>
-<th>RTO / RPO</th>
-<th>Cross-Region Restore</th>
-<th>Cost</th>
+<th>Storage</th>
+<th>Copies</th>
+<th>For</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>LocallyRedundant (LRS)</td>
-<td>Lowest</td>
-<td>No</td>
-<td>Lowest</td>
+<td><code>GeoRedundant</code></td>
+<td>Also in the second region</td>
+<td>Default, right for most</td>
 </tr>
 <tr>
-<td>ZoneRedundant (ZRS)</td>
-<td>Low</td>
-<td>No</td>
-<td>Medium</td>
+<td><code>ZoneRedundant</code></td>
+<td>In three zones of the region</td>
+<td>If data must stay in the region</td>
 </tr>
 <tr>
-<td>GeoRedundant (GRS)</td>
-<td>Low</td>
-<td>Yes (opt-in)</td>
-<td>Higher</td>
+<td><code>LocallyRedundant</code></td>
+<td>In one data center</td>
+<td>Tests</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="soft-delete">Soft Delete<a class="headerlink" href="#soft-delete" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Command that turned off soft delete removed</p>
-<p>Soft delete can help you recover deleted backups. The old block checked it, turned it on, then <strong>tried to turn it off</strong>. <strong>If someone used it, ask the backup and security teams to check the vault straight away.</strong> Check its settings and the activity log, and make sure that nothing was deleted. If it's off, ask Microsoft support how to turn it on safely, and don't delete anything. <strong>If backups may have been deleted, contact the backup team and Microsoft support immediately.</strong> Say which vault and item, and when it happened. Soft delete may keep the data for a limited time, but <strong>don't assume that it's on or how long you have</strong>. Don't delete the item, vault or VM, change soft delete, or remove a lock. <strong>Don't turn backups back on until the backup team and support agree.</strong> <a href="https://learn.microsoft.com/azure/backup/backup-azure-enhanced-soft-delete-configure-manage">Microsoft's soft-delete guide</a> says that resuming backups also cleans up expired recovery points. Microsoft's FAQ says to restore any you need first. Keep the logs. If data was lost or people have lost access, treat it as an emergency. The recovery details come from Microsoft. The rest is general safety guidance.</p>
-</div>
-<p>Microsoft says soft delete keeps deleted data for 14 days by default, and that this can be set to up to 180 days. It also says Azure public regions enforce soft delete for vaults, backup items and supported recovery points. <strong>Check your own vault's settings. Don't rely on the default.</strong> See <a href="https://learn.microsoft.com/azure/backup/secure-by-default">Microsoft's overview</a>.</p>
-<p><strong>Never turn off soft delete just to delete a vault or backup.</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Check the soft delete setting only</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>backup<span class="w"> </span>vault<span class="w"> </span>backup-properties<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--name<span class="w"> </span>&lt;vault-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"properties.softDeleteFeatureState"</span><span class="w"> </span>--output<span class="w"> </span>tsv
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
-</code></pre></div>
-<hr />
-<h2 id="cross-region-restore">Cross-Region Restore<a class="headerlink" href="#cross-region-restore" title="Permanent link">&para;</a></h2>
-<p>Cross-Region Restore (CRR) lets you restore backup data to the paired secondary region without an ASR failover.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Enable Cross-Region Restore on a GRS vault</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>az<span class="w"> </span>backup<span class="w"> </span>vault<span class="w"> </span>backup-properties<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>--name<span class="w"> </span>&lt;vault-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span>--cross-region-restore-flag<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># List backup items in the secondary region</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>az<span class="w"> </span>backup<span class="w"> </span>item<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">  </span>--vault-name<span class="w"> </span>&lt;vault-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">  </span>--use-secondary-region<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="c1"># List recovery points in secondary region</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>az<span class="w"> </span>backup<span class="w"> </span>recoverypoint<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="w">  </span>--vault-name<span class="w"> </span>&lt;vault-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="w">  </span>--container-name<span class="w"> </span>&lt;container-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="w">  </span>--item-name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a><span class="w">  </span>--backup-management-type<span class="w"> </span>AzureIaasVM<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a><span class="w">  </span>--workload-type<span class="w"> </span>VM<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a><span class="w">  </span>--use-secondary-region<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a><span class="w">  </span>--output<span class="w"> </span>table
-</code></pre></div>
-<hr />
-<h2 id="access-control">Access Control<a class="headerlink" href="#access-control" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># List current role assignments on the vault</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>az<span class="w"> </span>role<span class="w"> </span>assignment<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>--scope<span class="w"> </span>&lt;vault-resource-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="c1"># Assign Backup Operator role to a service principal</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>az<span class="w"> </span>role<span class="w"> </span>assignment<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">  </span>--assignee<span class="w"> </span>&lt;principal-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="w">  </span>--role<span class="w"> </span><span class="s2">"Backup Operator"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">  </span>--scope<span class="w"> </span>&lt;vault-resource-id&gt;
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="c1"># Assign Backup Reader role (read-only)</span>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>az<span class="w"> </span>role<span class="w"> </span>assignment<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="w">  </span>--assignee<span class="w"> </span>&lt;principal-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="w">  </span>--role<span class="w"> </span><span class="s2">"Backup Reader"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="w">  </span>--scope<span class="w"> </span>&lt;vault-resource-id&gt;
-</code></pre></div>
+<p><em>Cross Region Restore</em> lets <strong>you</strong> restore in the second region whenever you want. Without it, you must wait until Microsoft declares a disaster. After the first backup it can't be turned off again. The copy there can be up to 36 hours old.</p>
+<h2 id="protection-from-attackers">Protection from attackers<a class="headerlink" href="#protection-from-attackers" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Built-in Role</th>
-<th>Permissions</th>
+<th>Protection</th>
+<th>What it does</th>
+<th>Advice</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Backup Contributor</td>
-<td>Full backup management, no vault delete</td>
+<td><strong>Soft delete</strong></td>
+<td>Deleted backups stay for 14 days more, up to 180 if you want</td>
+<td>Always on in public regions. Extend it, for example to 30 days</td>
+</tr>
+<tr>
+<td><strong>Immutable vault</strong></td>
+<td>Nobody can delete or shorten backups before their time</td>
+<td>Turn it on. First without a lock</td>
+</tr>
+<tr>
+<td><strong>Lock for immutability</strong></td>
+<td>Nobody can <strong>ever</strong> turn that off again</td>
+<td>Only after you've checked how long you keep data, and what that costs</td>
+</tr>
+<tr>
+<td><strong>Resource Guard</strong></td>
+<td>Dangerous steps need the permission of a second person</td>
+<td>The guard must belong to another person, better in another subscription</td>
+</tr>
+<tr>
+<td><strong>No public access</strong></td>
+<td>Access only through private endpoints</td>
+<td>For high protection</td>
+</tr>
+</tbody>
+</table>
+<p>In the portal: the vault → <strong>Properties</strong> → <strong>Security settings</strong>. The <em>security level</em> there shows what's still missing.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>az<span class="w"> </span>backup<span class="w"> </span>vault<span class="w"> </span>show<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span>--query<span class="w"> </span><span class="s2">"properties.securitySettings"</span>
+</code></pre></div>
+<h2 id="who-may-do-what">Who may do what?<a class="headerlink" href="#who-may-do-what" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>May</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Backup Reader</td>
+<td>Look</td>
 </tr>
 <tr>
 <td>Backup Operator</td>
-<td>Manage protection, trigger jobs, no policy changes</td>
+<td>Back up and restore, but not delete or change policies</td>
 </tr>
 <tr>
-<td>Backup Reader</td>
-<td>View-only — no changes</td>
+<td>Backup Contributor</td>
+<td>Everything except giving rights</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="vault-deletion">Vault Deletion<a class="headerlink" href="#vault-deletion" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Vault delete command removed</p>
-<p>The old block listed backup items, then <strong>tried to delete the vault without asking</strong>, even if the list failed. Its sample showed <strong>protected items</strong> just before it said the vault had been deleted. <strong>An error saying the vault isn't empty may be protecting your backups.</strong> Don't stop backups, turn off soft delete, or delete items just to clear it. <strong>If backups may have been deleted, contact the backup team and Microsoft support immediately.</strong> Say which vault and item, and when it happened. Soft delete may keep the data for a limited time, but <strong>don't assume that it's on or how long you have</strong>. Don't delete the item, vault or VM, change soft delete, or remove a lock. <strong>Don't turn backups back on until the backup team and support agree.</strong> <a href="https://learn.microsoft.com/azure/backup/backup-azure-enhanced-soft-delete-configure-manage">Microsoft's soft-delete guide</a> says that resuming backups also cleans up expired recovery points. Microsoft's FAQ says to restore any you need first. Keep the logs. If data was lost or people have lost access, treat it as an emergency. The recovery details come from Microsoft. The rest is general safety guidance.</p>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># List backup items only. A blank list doesn't prove that the vault is empty</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>az<span class="w"> </span>backup<span class="w"> </span>item<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span>--vault-name<span class="w"> </span>&lt;vault-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">  </span>--output<span class="w"> </span>table
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
-</code></pre></div>
-<p><strong>Before anyone deletes a vault:</strong> have its owner, the backup team <strong>and a second person</strong> check every type of backup, including soft-deleted items. Check servers, replication, legal holds and restore needs too. If anything still needs it or you aren't sure, <strong>keep it</strong>. If not, get approval and follow Microsoft's current guide.</p>
-<hr />
-<h2 id="diagnostic-settings">Diagnostic Settings<a class="headerlink" href="#diagnostic-settings" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Enable diagnostics to send logs to a Log Analytics workspace</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>az<span class="w"> </span>monitor<span class="w"> </span>diagnostic-settings<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">  </span>--name<span class="w"> </span>vault-diagnostics<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">  </span>--resource<span class="w"> </span>&lt;vault-resource-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">  </span>--workspace<span class="w"> </span>&lt;workspace-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">  </span>--logs<span class="w"> </span><span class="s1">'[{"category":"AzureBackupReport","enabled":true},{"category":"CoreAzureBackup","enabled":true}]'</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="c1"># List existing diagnostic settings on the vault</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>az<span class="w"> </span>monitor<span class="w"> </span>diagnostic-settings<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="w">  </span>--resource<span class="w"> </span>&lt;vault-resource-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="w">  </span>--output<span class="w"> </span>table
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>BadRequest: The diagnostic setting name 'vault-diagnostics' already exists</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<p>People who manage servers shouldn't be Backup Contributor. Otherwise one stolen account is enough for servers and backups.</p>
+<h2 id="a-backup-was-deleted">A backup was deleted<a class="headerlink" href="#a-backup-was-deleted" title="Permanent link">&para;</a></h2>
+<ol>
+<li>The vault → <strong>Backup items</strong> → the server shows "Soft deleted".</li>
+<li>Choose <strong>Undelete</strong>. Then <strong>Resume backup</strong>.</li>
+<li>Who did it? Activity log of the vault. If it wasn't one of you, treat it as an attack.</li>
+</ol>
+<h2 id="the-vault-cant-be-deleted">The vault can't be deleted<a class="headerlink" href="#the-vault-cant-be-deleted" title="Permanent link">&para;</a></h2>
+<p>That's intended. It's possible only when there's nothing in it any more: no backups, no deleted ones that are still kept, no servers in Site Recovery, no private endpoints. Ask first whether laws or contracts say how long data must stay.</p>
+<h2 id="logs">Logs<a class="headerlink" href="#logs" title="Permanent link">&para;</a></h2>
+<p>Send the category <strong>Azure Backup Reporting Data</strong> to a workspace with the option <em>Resource specific</em>. Then <strong>Backup reports</strong> show costs, failed jobs and servers for months.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/backup/backup-create-recovery-services-vault">Create a vault</a></li>
+<li><a href="https://learn.microsoft.com/azure/backup/backup-azure-enhanced-soft-delete-about">Soft delete</a></li>
+<li><a href="https://learn.microsoft.com/azure/backup/backup-azure-immutable-vault-concept">Immutable vault</a></li>
+<li><a href="https://learn.microsoft.com/azure/backup/multi-user-authorization-concept">Two-person approval</a></li>
+<li><a href="https://learn.microsoft.com/azure/backup/backup-rbac-rs-vault">Roles</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../azure-backup/">Azure Backup</a></li>
+<li><a href="../backup-policies/">Backup Policies</a></li>
+</ul>
 
 
 
@@ -8657,7 +8592,7 @@ The Recovery Services Vault is the top-level management container for both Azure
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 23:12:38 UTC"><span class="timeago" datetime="2026-12-22T23:12:38+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 23:12:38 UTC">2026-12-22</span>
   </span>
 
     

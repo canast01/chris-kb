@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Azure Monitor is the unified observability platform for Azure. It collects metrics and logs from Azure resources, operating systems, applications, and...">
+        <meta name="description" content="Azure Monitor: metrics and logs compared, the agent and data collection rules for VMs, roll it out with policy, check that data arrives, and retired agents.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure Monitor", "url": "https://chrisanastasiadis.com/cloud/azure/monitoring/azure-monitor/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Monitor is the unified observability platform for Azure. It collects metrics and logs from Azure resources, operating systems, applications, and...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure Monitor", "url": "https://chrisanastasiadis.com/cloud/azure/monitoring/azure-monitor/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Monitor: metrics and logs compared, the agent and data collection rules for VMs, roll it out with policy, check that data arrives, and retired agents.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Azure Monitor - Chris KB" />
-<meta property="og:description" content="Azure Monitor is the unified observability platform for Azure. It collects metrics and logs from Azure resources, operating systems, applications, and..." />
+<meta property="og:description" content="Azure Monitor: metrics and logs compared, the agent and data collection rules for VMs, roll it out with policy, check that data arrives, and retired agents." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/monitoring/azure-monitor/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/monitoring/azure-monitor/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Azure Monitor - Chris KB" />
-<meta property="twitter:description" content="Azure Monitor is the unified observability platform for Azure. It collects metrics and logs from Azure resources, operating systems, applications, and..." />
+<meta property="twitter:description" content="Azure Monitor: metrics and logs compared, the agent and data collection rules for VMs, roll it out with policy, check that data arrives, and retired agents." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/monitoring/azure-monitor/index.png" />
 </head>
   
@@ -8369,7 +8369,7 @@
     
     <a href="../alerts/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Alerts</span>
+      <span class="kb-topnav__title">Azure Alerts</span>
     </a>
     
 
@@ -8380,7 +8380,7 @@
 
     
     <a href="../dashboards/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">Dashboards</span>
+      <span class="kb-topnav__title">Azure Dashboards</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8398,6 +8398,13 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">monitoring</span>
+      
+    
   </nav>
 
 
@@ -8407,174 +8414,112 @@
 
 <h1 id="azure-monitor">Azure Monitor<a class="headerlink" href="#azure-monitor" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Azure Monitor is the unified observability platform for Azure. It collects metrics and logs from Azure resources, operating systems, applications, and custom sources, then provides tools for analysis, alerting, and visualisation.
+Azure Monitor is the name for everything that collects, stores and shows monitoring data in Azure. For VMs you need an agent as well.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<h2 id="azure-monitor-data-flow">Azure Monitor Data Flow<a class="headerlink" href="#azure-monitor-data-flow" title="Permanent link">&para;</a></h2>
-<p><img alt="Azure Monitor Data Flow" src="../../../../assets/cloud-azure-monitoring-azure-monitor-mermaid-svg.svg" /></p>
-<h2 id="metrics-vs-logs">Metrics vs Logs<a class="headerlink" href="#metrics-vs-logs" title="Permanent link">&para;</a></h2>
+<p><img alt="Azure Monitor diagram: VM with agent, Data collection rule: what, how often, where to, Log Analytics workspace, Azure service, Diagnostic setting" src="kroki-generated-6ab58a32-6856-3160-89b9-42b0c32de22c.svg" /></p>
+<h2 id="metrics-or-logs">Metrics or logs?<a class="headerlink" href="#metrics-or-logs" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Aspect</th>
-<th>Metrics</th>
-<th>Logs</th>
+<th></th>
+<th><a href="../metrics/">Metrics</a></th>
+<th><a href="../log-analytics/">Logs</a></th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Storage</td>
-<td>Time-series database (93 days)</td>
-<td>Log Analytics workspace</td>
+<td>What</td>
+<td>Numbers, every minute</td>
+<td>Texts with many fields</td>
 </tr>
 <tr>
-<td>Latency</td>
-<td>Near real-time (&lt; 1 min)</td>
-<td>Ingestion latency typically 2–5 minutes</td>
+<td>Example</td>
+<td>CPU 87 %</td>
+<td>"Login failed for user sa"</td>
 </tr>
 <tr>
-<td>Query language</td>
-<td>Metrics explorer, REST API</td>
-<td>KQL (Kusto Query Language)</td>
+<td>Kept</td>
+<td>93 days</td>
+<td>30 days and longer, as you set it</td>
 </tr>
 <tr>
-<td>Cost</td>
-<td>Free for platform metrics</td>
-<td>Charged per GB ingested and retained</td>
+<td>Fast alerts</td>
+<td>Yes, after one minute</td>
+<td>After some minutes</td>
 </tr>
 <tr>
-<td>Use case</td>
-<td>Alerting, dashboards, autoscale</td>
-<td>Troubleshooting, audit, trend analysis</td>
+<td>Costs</td>
+<td>Mostly none</td>
+<td>For each GB</td>
 </tr>
 </tbody>
 </table>
-<h2 id="data-collection-rules-dcrs">Data Collection Rules (DCRs)<a class="headerlink" href="#data-collection-rules-dcrs" title="Permanent link">&para;</a></h2>
-<p>Data Collection Rules define what data to collect, how to transform it, and where to send it. They replace legacy agents and MMA configurations.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Create a Data Collection Rule for VM performance counters</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>monitor<span class="w"> </span>data-collection<span class="w"> </span>rule<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"vm-perf-dcr"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--location<span class="w"> </span>eastus<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>--data-flows<span class="w"> </span><span class="s1">'[{"streams":["Microsoft-Perf"],"destinations":["myWorkspace"]}]'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>--destinations<span class="w"> </span><span class="s1">'{"logAnalytics":[{"workspaceResourceId":"/subscriptions/&lt;sub-id&gt;/resourceGroups/myRG/providers/Microsoft.OperationalInsights/workspaces/myWorkspace","name":"myWorkspace"}]}'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span>--data-sources<span class="w"> </span><span class="s1">'{"performanceCounters":[{"streams":["Microsoft-Perf"],"samplingFrequencyInSeconds":60,"counterSpecifiers":["\\Processor(_Total)\\% Processor Time","\\Memory\\Available MBytes"],"name":"perfCounters"}]}'</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Associate a DCR with a VM</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>az<span class="w"> </span>monitor<span class="w"> </span>data-collection<span class="w"> </span>rule<span class="w"> </span>association<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"vm-dcr-assoc"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">  </span>--resource<span class="w"> </span>/subscriptions/&lt;sub-id&gt;/resourceGroups/myRG/providers/Microsoft.Compute/virtualMachines/myVM<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">  </span>--rule-id<span class="w"> </span>/subscriptions/&lt;sub-id&gt;/resourceGroups/myRG/providers/Microsoft.Insights/dataCollectionRules/vm-perf-dcr
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># List DCRs in a resource group</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>az<span class="w"> </span>monitor<span class="w"> </span>data-collection<span class="w"> </span>rule<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="w">  </span>--output<span class="w"> </span>table
+<p>Without doing anything, you get metrics of the VM from outside: CPU, network, disk operations. You <strong>don't</strong> see how full a disk is, which services run, or what's in the event log. For that you need the agent.</p>
+<h2 id="the-agent">The agent<a class="headerlink" href="#the-agent" title="Permanent link">&para;</a></h2>
+<p>There's only one now: <strong>Azure Monitor Agent</strong>. The <em>Log Analytics agent</em> (MMA, OMS) and the <em>diagnostics extension</em> (WAD, LAD) are retired. How to find and replace them: <a href="../../compute/extensions/">VM Extensions</a>.</p>
+<p>It needs three things:</p>
+<ol>
+<li>A managed identity at the VM.</li>
+<li>The extension itself.</li>
+<li>A <strong>data collection rule</strong> (DCR) connected to the VM. <strong>Without a rule it sends nothing</strong>, and there's no error message.</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>az<span class="w"> </span>vm<span class="w"> </span>identity<span class="w"> </span>assign<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vm&gt;
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>vm<span class="w"> </span>extension<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--vm-name<span class="w"> </span>&lt;vm&gt;<span class="w"> </span>--name<span class="w"> </span>AzureMonitorLinuxAgent<span class="w"> </span>--publisher<span class="w"> </span>Microsoft.Azure.Monitor<span class="w"> </span>--enable-auto-upgrade<span class="w"> </span><span class="nb">true</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>az<span class="w"> </span>monitor<span class="w"> </span>data-collection<span class="w"> </span>rule<span class="w"> </span>association<span class="w"> </span>create<span class="w"> </span>--name<span class="w"> </span>dcr-linux<span class="w"> </span>--resource<span class="w"> </span>&lt;vm-id&gt;<span class="w"> </span>--rule-id<span class="w"> </span>&lt;dcr-id&gt;
 </code></pre></div>
-<h2 id="azure-monitor-agents">Azure Monitor Agents<a class="headerlink" href="#azure-monitor-agents" title="Permanent link">&para;</a></h2>
-<p>The Azure Monitor Agent (AMA) replaces the legacy Log Analytics Agent (MMA/OMS) and Diagnostics Extension. It uses DCRs for configuration.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Install AMA on a Linux VM via extension</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>vm<span class="w"> </span>extension<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>--vm-name<span class="w"> </span>myVM<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>--name<span class="w"> </span>AzureMonitorLinuxAgent<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span>--publisher<span class="w"> </span>Microsoft.Azure.Monitor<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span>--enable-auto-upgrade<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># Install AMA on a Windows VM</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>az<span class="w"> </span>vm<span class="w"> </span>extension<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">  </span>--vm-name<span class="w"> </span>myWinVM<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">  </span>--name<span class="w"> </span>AzureMonitorWindowsAgent<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">  </span>--publisher<span class="w"> </span>Microsoft.Azure.Monitor<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">  </span>--enable-auto-upgrade<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="c1"># Check extension status</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>az<span class="w"> </span>vm<span class="w"> </span>extension<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="w">  </span>--vm-name<span class="w"> </span>myVM<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="w">  </span>--name<span class="w"> </span>AzureMonitorLinuxAgent<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="w">  </span>--output<span class="w"> </span>table
-</code></pre></div>
-<h2 id="diagnostics-settings-pipeline">Diagnostics Settings Pipeline<a class="headerlink" href="#diagnostics-settings-pipeline" title="Permanent link">&para;</a></h2>
-<p>Diagnostic settings route resource-level logs and metrics to one or more destinations.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Enable diagnostic settings for a Storage Account</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>monitor<span class="w"> </span>diagnostic-settings<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"storage-diag"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--resource<span class="w"> </span>/subscriptions/&lt;sub-id&gt;/resourceGroups/myRG/providers/Microsoft.Storage/storageAccounts/myStorageAccount<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>--workspace<span class="w"> </span>/subscriptions/&lt;sub-id&gt;/resourceGroups/myRG/providers/Microsoft.OperationalInsights/workspaces/myWorkspace<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span>--metrics<span class="w"> </span><span class="s1">'[{"category":"Transaction","enabled":true}]'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span>--logs<span class="w"> </span><span class="s1">'[{"category":"StorageRead","enabled":true},{"category":"StorageWrite","enabled":true},{"category":"StorageDelete","enabled":true}]'</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># List existing diagnostic settings on a resource</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>az<span class="w"> </span>monitor<span class="w"> </span>diagnostic-settings<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">  </span>--resource<span class="w"> </span>/subscriptions/&lt;sub-id&gt;/resourceGroups/myRG/providers/Microsoft.Storage/storageAccounts/myStorageAccount
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c1"># Delete a diagnostic setting</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>az<span class="w"> </span>monitor<span class="w"> </span>diagnostic-settings<span class="w"> </span>delete<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"storage-diag"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">  </span>--resource<span class="w"> </span>/subscriptions/&lt;sub-id&gt;/resourceGroups/myRG/providers/Microsoft.Storage/storageAccounts/myStorageAccount
-</code></pre></div>
-<h2 id="key-azure-monitor-components">Key Azure Monitor Components<a class="headerlink" href="#key-azure-monitor-components" title="Permanent link">&para;</a></h2>
+<p>Create the rule in the portal: <strong>Monitor</strong> → <strong>Data Collection Rules</strong>. Start with little:</p>
 <table>
 <thead>
 <tr>
-<th>Component</th>
-<th>Purpose</th>
+<th>System</th>
+<th>Collect</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Metrics explorer</td>
-<td>Visualise and pin metric charts</td>
+<td>Windows</td>
+<td>System and Application: critical, error, warning. Free disk space, memory</td>
 </tr>
 <tr>
-<td>Log Analytics</td>
-<td>KQL-based log querying and alerting</td>
-</tr>
-<tr>
-<td>Alerts</td>
-<td>Metric, log, activity log, and health alerts</td>
-</tr>
-<tr>
-<td>Workbooks</td>
-<td>Rich interactive reporting dashboards</td>
-</tr>
-<tr>
-<td>Dashboards</td>
-<td>Shared pinned charts for quick visibility</td>
-</tr>
-<tr>
-<td>Application Insights</td>
-<td>APM: traces, dependencies, exceptions, availability</td>
-</tr>
-<tr>
-<td>Network Watcher</td>
-<td>Network diagnostic and flow monitoring</td>
-</tr>
-<tr>
-<td>Service Health</td>
-<td>Azure platform health and incident notifications</td>
+<td>Linux</td>
+<td>Syslog from <code>warning</code> up, <code>auth</code> from <code>info</code> up. Free disk space, memory</td>
 </tr>
 </tbody>
 </table>
-<h2 id="querying-metrics-from-cli">Querying Metrics from CLI<a class="headerlink" href="#querying-metrics-from-cli" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Query CPU percentage metric for a VM</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>az<span class="w"> </span>monitor<span class="w"> </span>metrics<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--resource<span class="w"> </span>/subscriptions/&lt;sub-id&gt;/resourceGroups/myRG/providers/Microsoft.Compute/virtualMachines/myVM<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--metric<span class="w"> </span><span class="s2">"Percentage CPU"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>--interval<span class="w"> </span>PT5M<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span>--start-time<span class="w"> </span><span class="m">2026</span>-05-07T00:00:00Z<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">  </span>--end-time<span class="w"> </span><span class="m">2026</span>-05-07T06:00:00Z<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c1"># List available metrics for a resource type</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>az<span class="w"> </span>monitor<span class="w"> </span>metrics<span class="w"> </span>list-definitions<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">  </span>--resource<span class="w"> </span>/subscriptions/&lt;sub-id&gt;/resourceGroups/myRG/providers/Microsoft.Compute/virtualMachines/myVM<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="w">  </span>--output<span class="w"> </span>table
+<p>"Everything" is expensive, and nobody reads it.</p>
+<h2 id="for-all-servers">For all servers<a class="headerlink" href="#for-all-servers" title="Permanent link">&para;</a></h2>
+<p>Azure Policy has ready-made packages (<em>initiatives</em>), named "Enable Azure Monitor for VMs with Azure Monitoring Agent (AMA)". They install the agent and connect the rule, also for new VMs. For those that already exist, start a <strong>remediation task</strong>.</p>
+<h2 id="does-data-arrive">Does data arrive?<a class="headerlink" href="#does-data-arrive" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">Heartbeat</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="p">|</span><span class="w"> </span><span class="k">summarize</span><span class="w"> </span><span class="n">Last</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">max</span><span class="p">(</span><span class="n">TimeGenerated</span><span class="p">)</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">Computer</span><span class="p">,</span><span class="w"> </span><span class="n">Category</span><span class="p">,</span><span class="w"> </span><span class="n">Version</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="p">|</span><span class="w"> </span><span class="k">extend</span><span class="w"> </span><span class="n">MinutesAgo</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">datetime_diff</span><span class="p">(</span><span class="s">'minute'</span><span class="p">,</span><span class="w"> </span><span class="n">now</span><span class="p">(),</span><span class="w"> </span><span class="n">Last</span><span class="p">)</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="p">|</span><span class="w"> </span><span class="k">order</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">MinutesAgo</span><span class="w"> </span><span class="n">desc</span>
 </code></pre></div>
+<p>Every server should be under 5. <code>Category</code> says which agent it is. If you still see <code>Direct Agent</code>, that's the old one.</p>
+<p>No data?</p>
+<ol>
+<li>Is a rule connected? <code>az monitor data-collection rule association list --resource &lt;vm-id&gt;</code></li>
+<li>Can the VM get out on port 443 to <code>*.ods.opinsights.azure.com</code> and <code>*.handler.control.monitor.azure.com</code>?</li>
+<li>Does the VM have an identity?</li>
+<li>Log on Linux: <code>/var/opt/microsoft/azuremonitoragent/log/</code>.</li>
+</ol>
+<h2 id="servers-outside-of-azure">Servers outside of Azure<a class="headerlink" href="#servers-outside-of-azure" title="Permanent link">&para;</a></h2>
+<p>First connect them with <a href="https://learn.microsoft.com/azure/azure-arc/servers/overview">Azure Arc</a>. Then the same agent and the same rules work.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/azure-monitor/fundamentals/overview">Overview</a></li>
+<li><a href="https://learn.microsoft.com/azure/azure-monitor/agents/azure-monitor-agent-overview">Agent</a></li>
+<li><a href="https://learn.microsoft.com/azure/azure-monitor/data-collection/data-collection-rule-overview">Data collection rules</a></li>
+<li><a href="https://learn.microsoft.com/azure/azure-monitor/agents/azure-monitor-agent-network-configuration">Network for the agent</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../log-analytics/">Log Analytics</a></li>
+<li><a href="../diagnostic-settings/">Diagnostic Settings</a></li>
+</ul>
 
 
 
@@ -8597,7 +8542,7 @@ Azure Monitor is the unified observability platform for Azure. It collects metri
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 23:12:38 UTC"><span class="timeago" datetime="2026-12-22T23:12:38+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 23:12:38 UTC">2026-12-22</span>
   </span>
 
     
@@ -8634,7 +8579,7 @@ Azure Monitor is the unified observability platform for Azure. It collects metri
     
     <a href="../alerts/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Alerts</span>
+      <span class="kb-topnav__title">Azure Alerts</span>
     </a>
     
 
@@ -8645,7 +8590,7 @@ Azure Monitor is the unified observability platform for Azure. It collects metri
 
     
     <a href="../dashboards/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">Dashboards</span>
+      <span class="kb-topnav__title">Azure Dashboards</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8654,7 +8599,7 @@ Azure Monitor is the unified observability platform for Azure. It collects metri
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../alerts/" class="kb-mobile-nav__btn" title="Previous: Alerts">
+    <a href="../alerts/" class="kb-mobile-nav__btn" title="Previous: Azure Alerts">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8664,7 +8609,7 @@ Azure Monitor is the unified observability platform for Azure. It collects metri
     </a>
 
     
-    <a href="../dashboards/" class="kb-mobile-nav__btn" title="Next: Dashboards">
+    <a href="../dashboards/" class="kb-mobile-nav__btn" title="Next: Azure Dashboards">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8692,7 +8637,7 @@ Azure Monitor is the unified observability platform for Azure. It collects metri
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../alerts/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Alerts">
+          <a href="../alerts/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Azure Alerts">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8702,20 +8647,20 @@ Azure Monitor is the unified observability platform for Azure. It collects metri
                 Previous
               </span>
               <div class="md-ellipsis">
-                Alerts
+                Azure Alerts
               </div>
             </div>
           </a>
         
         
           
-          <a href="../dashboards/" class="md-footer__link md-footer__link--next" aria-label="Next: Dashboards">
+          <a href="../dashboards/" class="md-footer__link md-footer__link--next" aria-label="Next: Azure Dashboards">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Dashboards
+                Azure Dashboards
               </div>
             </div>
             <div class="md-footer__button md-icon">

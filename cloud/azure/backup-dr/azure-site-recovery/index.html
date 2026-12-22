@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Azure Site Recovery (ASR) orchestrates replication, failover, and failback for Azure VMs and on-premises workloads. It enables business continuity with...">
+        <meta name="description" content="Azure Site Recovery for Azure VMs: how it works, what it can't do, prepare the second region, turn on replication, make a recovery plan, and test it.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure Site Recovery", "url": "https://chrisanastasiadis.com/cloud/azure/backup-dr/azure-site-recovery/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Site Recovery (ASR) orchestrates replication, failover, and failback for Azure VMs and on-premises workloads. It enables business continuity with...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure Site Recovery", "url": "https://chrisanastasiadis.com/cloud/azure/backup-dr/azure-site-recovery/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Site Recovery for Azure VMs: how it works, what it can't do, prepare the second region, turn on replication, make a recovery plan, and test it.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Azure Site Recovery - Chris KB" />
-<meta property="og:description" content="Azure Site Recovery (ASR) orchestrates replication, failover, and failback for Azure VMs and on-premises workloads. It enables business continuity with..." />
+<meta property="og:description" content="Azure Site Recovery for Azure VMs: how it works, what it can't do, prepare the second region, turn on replication, make a recovery plan, and test it." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/backup-dr/azure-site-recovery/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/backup-dr/azure-site-recovery/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Azure Site Recovery - Chris KB" />
-<meta property="twitter:description" content="Azure Site Recovery (ASR) orchestrates replication, failover, and failback for Azure VMs and on-premises workloads. It enables business continuity with..." />
+<meta property="twitter:description" content="Azure Site Recovery for Azure VMs: how it works, what it can't do, prepare the second region, turn on replication, make a recovery plan, and test it." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/backup-dr/azure-site-recovery/index.png" />
 </head>
   
@@ -8380,7 +8380,7 @@
 
     
     <a href="../backup-jobs/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">Azure — Backup Jobs</span>
+      <span class="kb-topnav__title">Backup Jobs</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8398,6 +8398,13 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">disaster-recovery</span>
+      
+    
   </nav>
 
 
@@ -8407,218 +8414,121 @@
 
 <h1 id="azure-site-recovery">Azure Site Recovery<a class="headerlink" href="#azure-site-recovery" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Azure Site Recovery (ASR) orchestrates replication, failover, and failback for Azure VMs and on-premises workloads. It enables business continuity with RPO targets as low as 30 seconds for Azure-to-Azure replication.
+Site Recovery copies your VMs all the time to a second region or zone. If the first one fails, you start the copies there.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<hr />
-<h2 id="asr-replication-flow">ASR Replication Flow<a class="headerlink" href="#asr-replication-flow" title="Permanent link">&para;</a></h2>
-<p><img alt="ASR Replication Flow diagram: Source VM Primary Region, ASR Mobility Agent or Azure Fabric, Cache Storage Account Primary Region" src="kroki-generated-a42c67ca-4c80-3394-b52d-36ef78e13f05.svg" /></p>
-<h2 id="prerequisites-and-vault-setup">Prerequisites and Vault Setup<a class="headerlink" href="#prerequisites-and-vault-setup" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Create a Recovery Services Vault in the target (DR) region</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>backup<span class="w"> </span>vault<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;dr-rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--name<span class="w"> </span>&lt;asr-vault-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--location<span class="w"> </span>&lt;dr-region&gt;
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Confirm vault exists and is active</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>az<span class="w"> </span>backup<span class="w"> </span>vault<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;dr-rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span>--name<span class="w"> </span>&lt;asr-vault-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"properties.provisioningState"</span><span class="w"> </span>--output<span class="w"> </span>tsv
-</code></pre></div>
-<p>ASR operations are primarily performed through the Azure portal or PowerShell/REST API. The <code>az</code> CLI has limited native ASR cmdlets; use the portal or <code>az rest</code> for full ASR control.</p>
+<p><img alt="Azure Site Recovery diagram: Region 1, Cache storage, Region 2, Copies of the disks, VM is created only at failover, changes, all the time" src="kroki-generated-76555fd2-053a-3920-a147-57bc9c532d79.svg" /></p>
+<h2 id="how-it-works">How it works<a class="headerlink" href="#how-it-works" title="Permanent link">&para;</a></h2>
+<ul>
+<li>A small program in the VM (Mobility service) sends every change to a storage account, and from there to disks in the second region.</li>
+<li>Every five minutes there's a new recovery point. It's like a server whose plug was pulled.</li>
+<li>If you want, there are also points where the applications are consistent.</li>
+<li>In the second region, you pay for <strong>disks</strong>, not for servers. The servers start only at a <a href="../failover/">failover</a>.</li>
+</ul>
+<h2 id="what-it-isnt">What it isn't<a class="headerlink" href="#what-it-isnt" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Not a backup.</strong> Points go back 15 days at most, and damaged data is copied too. You need <a href="../azure-backup/">backup</a> as well.</li>
+<li><strong>Not for everything.</strong> Databases like Azure SQL, storage accounts and Key Vault have their own ways. Active Directory: better a running domain controller in the second region.</li>
+<li><strong>Not automatic.</strong> A person decides to fail over.</li>
+</ul>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Component</th>
-<th>Purpose</th>
+<th>Check</th>
+<th>Why</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Recovery Services Vault</td>
-<td>Container for all ASR configuration and data</td>
+<td>Quota in the second region</td>
+<td>Otherwise the servers can't start there. Ask for it now</td>
 </tr>
 <tr>
-<td>Replication Policy</td>
-<td>Defines RPO, crash-consistent snapshot frequency</td>
+<td>Are the VM sizes available there?</td>
+<td>Not every region has everything</td>
 </tr>
 <tr>
-<td>Network Mapping</td>
-<td>Maps source VNets to target VNets</td>
+<td>Network with <strong>other</strong> addresses</td>
+<td>So that both can be connected at the same time</td>
 </tr>
 <tr>
-<td>Cache Storage Account</td>
-<td>Staging area for replication delta data</td>
+<td>Vault <strong>not</strong> in the first region</td>
+<td>If that fails, you need the vault</td>
+</tr>
+<tr>
+<td>Way out on port 443 to <code>Storage</code>, <code>AzureActiveDirectory</code>, <code>EventHub</code>, <code>AzureSiteRecovery</code>, <code>GuestAndHybridManagement</code></td>
+<td>For replication</td>
+</tr>
+<tr>
+<td>Operating system and kernel are supported</td>
+<td><a href="https://learn.microsoft.com/azure/site-recovery/azure-to-azure-support-matrix">List</a></td>
+</tr>
+<tr>
+<td>How much data changes?</td>
+<td>Normally at most 54 MB/s for each VM. For more there's <em>High Churn</em></td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="enabling-replication-azure-to-azure">Enabling Replication (Azure-to-Azure)<a class="headerlink" href="#enabling-replication-azure-to-azure" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Get the source VM resource ID</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>vm<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;source-rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>--name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>--query<span class="w"> </span>id<span class="w"> </span>--output<span class="w"> </span>tsv
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Use az rest to trigger replication (Azure-to-Azure)</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>az<span class="w"> </span>rest<span class="w"> </span>--method<span class="w"> </span>PUT<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span>--uri<span class="w"> </span><span class="s2">"https://management.azure.com/subscriptions/&lt;sub-id&gt;/resourceGroups/&lt;dr-rg&gt;/providers/Microsoft.RecoveryServices/vaults/&lt;vault-name&gt;/replicationFabrics/&lt;source-fabric&gt;/replicationProtectionContainers/&lt;source-container&gt;/replicationProtectedItems/&lt;item-name&gt;?api-version=2022-10-01"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">  </span>--body<span class="w"> </span>@enable-replication.json
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="c1"># List all replicated items</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>az<span class="w"> </span>rest<span class="w"> </span>--method<span class="w"> </span>GET<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">  </span>--uri<span class="w"> </span><span class="s2">"https://management.azure.com/subscriptions/&lt;sub-id&gt;/resourceGroups/&lt;dr-rg&gt;/providers/Microsoft.RecoveryServices/vaults/&lt;vault-name&gt;/replicationProtectedItems?api-version=2022-10-01"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"value[].{Name:name, Health:properties.replicationHealth, RPO:properties.rpoInSeconds}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">  </span>--output<span class="w"> </span>table
-</code></pre></div>
-<hr />
-<h2 id="replication-policy">Replication Policy<a class="headerlink" href="#replication-policy" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Create a replication policy via az rest</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>rest<span class="w"> </span>--method<span class="w"> </span>PUT<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--uri<span class="w"> </span><span class="s2">"https://management.azure.com/subscriptions/&lt;sub-id&gt;/resourceGroups/&lt;dr-rg&gt;/providers/Microsoft.RecoveryServices/vaults/&lt;vault-name&gt;/replicationPolicies/&lt;policy-name&gt;?api-version=2022-10-01"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--body<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="s1">    "properties": {</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="s1">      "providerSpecificInput": {</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="s1">        "instanceType": "A2A",</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="s1">        "multiVmSyncStatus": "Enable"</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="s1">      }</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="s1">    }</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="s1">  }'</span>
-</code></pre></div>
+<p>You can also <strong>reserve</strong> servers in the second region. That costs money, but in a large disaster everybody wants servers at the same time.</p>
+<h2 id="turn-it-on">Turn it on<a class="headerlink" href="#turn-it-on" title="Permanent link">&para;</a></h2>
+<p>In the portal: the VM → <strong>Backup + disaster recovery</strong> → <strong>Disaster recovery</strong> → choose the region → <strong>Advanced settings</strong> → check network, disks and cache → <strong>Start replication</strong>.</p>
+<p>For many servers, use the vault → <strong>Site Recovery</strong> → <strong>Enable replication</strong>, or Azure Policy.</p>
+<p>The first copy takes hours. See <a href="../replication-health/">Replication Health</a>.</p>
+<p>Then set for each server, under <strong>Network</strong>: which subnet, which address, which security group and which load balancer it gets in the second region. If you forget that, it starts there, but nobody can reach it.</p>
+<h2 id="recovery-plan">Recovery plan<a class="headerlink" href="#recovery-plan" title="Permanent link">&para;</a></h2>
+<p>A plan starts many servers in the right order:</p>
 <table>
 <thead>
 <tr>
-<th>Policy Setting</th>
-<th>Typical Value</th>
-<th>Notes</th>
+<th>Group</th>
+<th>Servers</th>
+<th>Afterwards</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>RPO threshold (minutes)</td>
-<td>30</td>
-<td>Alert trigger threshold</td>
+<td>1</td>
+<td>Domain controller, DNS</td>
+<td>Check: do names work?</td>
 </tr>
 <tr>
-<td>App-consistent snapshot frequency (hours)</td>
+<td>2</td>
+<td>Databases</td>
+<td>Check: is the database open?</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Applications</td>
+<td></td>
+</tr>
+<tr>
 <td>4</td>
-<td>Higher = more overhead</td>
-</tr>
-<tr>
-<td>Crash-consistent snapshot frequency (minutes)</td>
-<td>5</td>
-<td>Minimum recovery granularity</td>
-</tr>
-<tr>
-<td>Recovery point retention (hours)</td>
-<td>24</td>
-<td>Max 72 for A2A</td>
+<td>Web servers</td>
+<td>Script: change DNS</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="test-failover">Test Failover<a class="headerlink" href="#test-failover" title="Permanent link">&para;</a></h2>
-<p>Test failover validates the recovery plan without impacting production replication.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Trigger a test failover for a replicated item</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>az<span class="w"> </span>rest<span class="w"> </span>--method<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--uri<span class="w"> </span><span class="s2">"https://management.azure.com/subscriptions/&lt;sub-id&gt;/resourceGroups/&lt;dr-rg&gt;/providers/Microsoft.RecoveryServices/vaults/&lt;vault-name&gt;/replicationFabrics/&lt;fabric&gt;/replicationProtectionContainers/&lt;container&gt;/replicationProtectedItems/&lt;item-name&gt;/testFailover?api-version=2022-10-01"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--body<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="s1">    "properties": {</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="s1">      "networkId": "&lt;target-vnet-id&gt;",</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="s1">      "failoverDirection": "PrimaryToRecovery",</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="s1">      "providerSpecificDetails": {"instanceType": "A2A"}</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="s1">    }</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="s1">  }'</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="c1"># Clean up test failover resources after validation</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>az<span class="w"> </span>rest<span class="w"> </span>--method<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="w">  </span>--uri<span class="w"> </span><span class="s2">"https://management.azure.com/.../testFailoverCleanup?api-version=2022-10-01"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="w">  </span>--body<span class="w"> </span><span class="s1">'{"properties": {"comments": "Test passed, cleaning up"}}'</span>
-</code></pre></div>
-<hr />
-<h2 id="planned-failover">Planned Failover<a class="headerlink" href="#planned-failover" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Trigger a planned failover (minimal data loss, coordinated shutdown)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>az<span class="w"> </span>rest<span class="w"> </span>--method<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--uri<span class="w"> </span><span class="s2">"https://management.azure.com/subscriptions/&lt;sub-id&gt;/resourceGroups/&lt;dr-rg&gt;/providers/Microsoft.RecoveryServices/vaults/&lt;vault-name&gt;/replicationFabrics/&lt;fabric&gt;/replicationProtectionContainers/&lt;container&gt;/replicationProtectedItems/&lt;item-name&gt;/plannedFailover?api-version=2022-10-01"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>--body<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="s1">    "properties": {</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="s1">      "failoverDirection": "PrimaryToRecovery",</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="s1">      "providerSpecificDetails": {"instanceType": "A2A"}</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="s1">    }</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="s1">  }'</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c1"># Monitor job status</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>az<span class="w"> </span>rest<span class="w"> </span>--method<span class="w"> </span>GET<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="w">  </span>--uri<span class="w"> </span><span class="s2">"https://management.azure.com/subscriptions/&lt;sub-id&gt;/resourceGroups/&lt;dr-rg&gt;/providers/Microsoft.RecoveryServices/vaults/&lt;vault-name&gt;/replicationJobs?api-version=2022-10-01"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"value[?properties.jobType=='PlannedFailover'].{Name:name, State:properties.state, StartTime:properties.startTime}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="w">  </span>--output<span class="w"> </span>table
-</code></pre></div>
-<hr />
-<h2 id="commit-failover">Commit Failover<a class="headerlink" href="#commit-failover" title="Permanent link">&para;</a></h2>
-<p>After a failover, commit the operation to finalize the switch and stop reverse replication from the old primary.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Commit failover</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>az<span class="w"> </span>rest<span class="w"> </span>--method<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>--uri<span class="w"> </span><span class="s2">"https://management.azure.com/subscriptions/&lt;sub-id&gt;/resourceGroups/&lt;dr-rg&gt;/providers/Microsoft.RecoveryServices/vaults/&lt;vault-name&gt;/replicationFabrics/&lt;fabric&gt;/replicationProtectionContainers/&lt;container&gt;/replicationProtectedItems/&lt;item-name&gt;/applyRecoveryPoint?api-version=2022-10-01"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span>--body<span class="w"> </span><span class="s1">'{"properties": {"recoveryPointId": "&lt;rp-id&gt;", "providerSpecificDetails": {"instanceType": "A2A"}}}'</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>The operation cannot be performed because the protected item is not in a valid state for failover.</code></td>
-<td>Check that replication is healthy and the item is not already in a failover state on the vault's <strong>Replicated items</strong> page in the portal.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="failback-workflow-summary">Failback Workflow Summary<a class="headerlink" href="#failback-workflow-summary" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Phase</th>
-<th>Action</th>
-<th>Tool</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1. Re-protect</td>
-<td>Reverse replication back to primary region</td>
-<td>Portal / REST</td>
-</tr>
-<tr>
-<td>2. Test failback</td>
-<td>Validate primary can host the workload</td>
-<td>Portal</td>
-</tr>
-<tr>
-<td>3. Planned failover</td>
-<td>Switch traffic back to primary</td>
-<td>Portal / REST</td>
-</tr>
-<tr>
-<td>4. Commit</td>
-<td>Finalise failback, stop DR replication</td>
-<td>Portal / REST</td>
-</tr>
-<tr>
-<td>5. Re-enable DR</td>
-<td>Re-enable replication from primary to DR</td>
-<td>Portal / REST</td>
-</tr>
-</tbody>
-</table>
+<p>In the portal: the vault → <strong>Recovery Plans (Site Recovery)</strong>. Between the groups you can put scripts (Azure Automation) and steps for a person.</p>
+<p>Also write down what's <strong>not</strong> in the plan: who decides, whom to inform, where the passwords are. Keep this paper where you can still read it if Azure or the office network fails.</p>
+<h2 id="test-it">Test it<a class="headerlink" href="#test-it" title="Permanent link">&para;</a></h2>
+<p>At least twice a year, with a <a href="../failover/#test">test failover</a>. It doesn't disturb the real servers.</p>
+<h2 id="within-a-region">Within a region<a class="headerlink" href="#within-a-region" title="Permanent link">&para;</a></h2>
+<p>Site Recovery can also copy from one zone to another in the same region. That helps against the failure of a data center, but not of a region. For new systems, <a href="../../compute/availability-zones/">zones</a> with several running servers are better.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/site-recovery/azure-to-azure-architecture">How it works</a></li>
+<li><a href="https://learn.microsoft.com/azure/site-recovery/azure-to-azure-support-matrix">What is supported</a></li>
+<li><a href="https://learn.microsoft.com/azure/site-recovery/azure-to-azure-about-networking">Network</a></li>
+<li><a href="https://learn.microsoft.com/azure/site-recovery/site-recovery-create-recovery-plans">Recovery plans</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../failover/">Failover</a></li>
+<li><a href="../azure-backup/">Azure Backup</a></li>
+</ul>
 
 
 
@@ -8641,7 +8551,7 @@ Azure Site Recovery (ASR) orchestrates replication, failover, and failback for A
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 23:12:38 UTC"><span class="timeago" datetime="2026-12-22T23:12:38+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 23:12:38 UTC">2026-12-22</span>
   </span>
 
     
@@ -8689,7 +8599,7 @@ Azure Site Recovery (ASR) orchestrates replication, failover, and failback for A
 
     
     <a href="../backup-jobs/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">Azure — Backup Jobs</span>
+      <span class="kb-topnav__title">Backup Jobs</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8708,7 +8618,7 @@ Azure Site Recovery (ASR) orchestrates replication, failover, and failback for A
     </a>
 
     
-    <a href="../backup-jobs/" class="kb-mobile-nav__btn" title="Next: Azure — Backup Jobs">
+    <a href="../backup-jobs/" class="kb-mobile-nav__btn" title="Next: Backup Jobs">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8753,13 +8663,13 @@ Azure Site Recovery (ASR) orchestrates replication, failover, and failback for A
         
         
           
-          <a href="../backup-jobs/" class="md-footer__link md-footer__link--next" aria-label="Next: Azure — Backup Jobs">
+          <a href="../backup-jobs/" class="md-footer__link md-footer__link--next" aria-label="Next: Backup Jobs">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Azure — Backup Jobs
+                Backup Jobs
               </div>
             </div>
             <div class="md-footer__button md-icon">

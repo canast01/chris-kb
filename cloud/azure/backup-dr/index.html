@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Backup and recovery notes for Azure Backup, Site Recovery, vaults, jobs, and restore validation.">
+        <meta name="description" content="Azure backup and disaster recovery: which tool for which accident, the first steps, what to check every week, and links to all pages.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure Backup and DR", "url": "https://chrisanastasiadis.com/cloud/azure/backup-dr/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Backup and recovery notes for Azure Backup, Site Recovery, vaults, jobs, and restore validation.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure Backup and DR", "url": "https://chrisanastasiadis.com/cloud/azure/backup-dr/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure backup and disaster recovery: which tool for which accident, the first steps, what to check every week, and links to all pages.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Azure Backup and DR - Chris KB" />
-<meta property="og:description" content="Backup and recovery notes for Azure Backup, Site Recovery, vaults, jobs, and restore validation." />
+<meta property="og:description" content="Azure backup and disaster recovery: which tool for which accident, the first steps, what to check every week, and links to all pages." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/backup-dr/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/backup-dr/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Azure Backup and DR - Chris KB" />
-<meta property="twitter:description" content="Backup and recovery notes for Azure Backup, Site Recovery, vaults, jobs, and restore validation." />
+<meta property="twitter:description" content="Azure backup and disaster recovery: which tool for which accident, the first steps, what to check every week, and links to all pages." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/backup-dr/index.png" />
 </head>
   
@@ -8366,6 +8366,20 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">backup</span>
+      
+    
+      
+      
+      
+      
+        <span class="md-tag">disaster-recovery</span>
+      
+    
   </nav>
 
 
@@ -8375,59 +8389,123 @@
 
 <h1 id="azure-backup-and-dr">Azure Backup and DR<a class="headerlink" href="#azure-backup-and-dr" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Backup and recovery notes for Azure Backup, Site Recovery, vaults, jobs, and restore validation.
+Two different tools: Azure Backup brings back data from last week. Site Recovery starts your servers in another region if the first one fails.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
+<p><img alt="Azure Backup and DR diagram: Your VMs, Azure Backup (copies of days, months), Site Recovery (copy of now), Get back an old state, Continue in another region" src="kroki-generated-d77c2c6d-9347-384c-a038-b4ecb8ce3c44.svg" /></p>
+<h2 id="what-helps-against-what">What helps against what?<a class="headerlink" href="#what-helps-against-what" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Accident</th>
+<th>Backup</th>
+<th>Site Recovery</th>
+<th><a href="../compute/availability-zones/">Zones</a></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Somebody deleted a file</td>
+<td><strong>Yes</strong></td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Ransomware</td>
+<td><strong>Yes</strong>, if the backup is protected</td>
+<td>Often no: it copies the damage too</td>
+<td>No</td>
+</tr>
+<tr>
+<td>A data center fails</td>
+<td>Slow</td>
+<td>Yes</td>
+<td><strong>Yes</strong></td>
+</tr>
+<tr>
+<td>A whole region fails</td>
+<td>Slow, with a copy in the second region</td>
+<td><strong>Yes</strong></td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+<p>You need backup in every case. Site Recovery is an addition for servers that must run again within minutes.</p>
+<h2 id="start-like-this">Start like this<a class="headerlink" href="#start-like-this" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Ask the owners: how much data may be lost (RPO), and how long may it take (RTO)?</li>
+<li>Create a <a href="recovery-services-vault/">vault</a> and set its storage <strong>before</strong> the first backup.</li>
+<li>Make a <a href="backup-policies/">policy</a> and assign servers with Azure Policy, so that new ones aren't forgotten.</li>
+<li>Protect the vault from attackers: soft delete, immutability, two people for dangerous steps.</li>
+<li><a href="restore-testing/">Test a restore</a>. A backup that was never tested is only a hope.</li>
+</ol>
+<h2 id="every-week">Every week<a class="headerlink" href="#every-week" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Which <a href="backup-jobs/">jobs</a> failed?</li>
+<li>Which servers have <strong>no</strong> backup?</li>
+<li>Is <a href="replication-health/">replication</a> healthy?</li>
+</ul>
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="azure-backup/">
   <strong>Azure Backup</strong>
-  <span>Azure Backup notes, checks, commands, troubleshooting, and validation.</span>
+  <span>Turn it on, start a backup, restore</span>
 </a>
 
 <a class="kb-card" href="recovery-services-vault/">
   <strong>Recovery Services Vault</strong>
-  <span>Recovery Services Vault notes, checks, commands, troubleshooting, and validation.</span>
-</a>
-
-<a class="kb-card" href="backup-jobs/">
-  <strong>Backup Jobs</strong>
-  <span>Backup Jobs notes, checks, commands, troubleshooting, and validation.</span>
+  <span>Where backups are kept, and how to protect them</span>
 </a>
 
 <a class="kb-card" href="backup-policies/">
   <strong>Backup Policies</strong>
-  <span>Backup Policies notes, checks, commands, troubleshooting, and validation.</span>
+  <span>How often, and how long to keep</span>
+</a>
+
+<a class="kb-card" href="backup-jobs/">
+  <strong>Backup Jobs</strong>
+  <span>Find failed jobs and their cause</span>
 </a>
 
 <a class="kb-card" href="restore-testing/">
   <strong>Restore Testing</strong>
-  <span>Restore Testing notes, checks, commands, troubleshooting, and validation.</span>
+  <span>Prove that a restore works</span>
 </a>
 
 <a class="kb-card" href="azure-site-recovery/">
   <strong>Azure Site Recovery</strong>
-  <span>Azure Site Recovery notes, checks, commands, troubleshooting, and validation.</span>
+  <span>Copy servers to a second region</span>
 </a>
 
 <a class="kb-card" href="replication-health/">
   <strong>Replication Health</strong>
-  <span>Replication Health notes, checks, commands, troubleshooting, and validation.</span>
+  <span>Is the copy up to date?</span>
 </a>
 
 <a class="kb-card" href="failover/">
   <strong>Failover</strong>
-  <span>Failover notes, checks, commands, troubleshooting, and validation.</span>
+  <span>Test it, and do it in an emergency</span>
 </a>
 
 <a class="kb-card" href="failback/">
   <strong>Failback</strong>
-  <span>Failback notes, checks, commands, troubleshooting, and validation.</span>
+  <span>Go back to the first region</span>
 </a>
 
 </div>
+
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/backup/backup-overview">Azure Backup</a></li>
+<li><a href="https://learn.microsoft.com/azure/site-recovery/site-recovery-overview">Site Recovery</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../storage/disk-snapshots/">Azure Disk Snapshots</a></li>
+<li><a href="../storage/storage-accounts/">Azure Storage Accounts</a></li>
+</ul>
 
 
 
@@ -8450,7 +8528,7 @@ Backup and recovery notes for Azure Backup, Site Recovery, vaults, jobs, and res
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 23:12:38 UTC"><span class="timeago" datetime="2026-12-22T23:12:38+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 23:12:38 UTC">2026-12-22</span>
   </span>
 
     
