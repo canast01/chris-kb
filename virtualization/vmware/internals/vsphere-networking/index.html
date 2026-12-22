@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Comprehensive reference for vSphere networking. Covers the architecture differences between Standard Switches and Distributed Switches, VMkernel adapter...">
+        <meta name="description" content="vSphere switches, VMkernel adapters, teaming, Network I/O Control, VLANs and TCP/IP stacks, with checked commands and sources.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSphere Networking", "url": "https://chrisanastasiadis.com/virtualization/vmware/internals/vsphere-networking/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Comprehensive reference for vSphere networking. Covers the architecture differences between Standard Switches and Distributed Switches, VMkernel adapter...", "dateModified": "2026-11-30", "datePublished": "2026-06-04"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSphere Networking", "url": "https://chrisanastasiadis.com/virtualization/vmware/internals/vsphere-networking/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "vSphere switches, VMkernel adapters, teaming, Network I/O Control, VLANs and TCP/IP stacks, with checked commands and sources.", "dateModified": "2026-12-22", "datePublished": "2026-06-04"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="vSphere Networking - Chris KB" />
-<meta property="og:description" content="Comprehensive reference for vSphere networking. Covers the architecture differences between Standard Switches and Distributed Switches, VMkernel adapter..." />
+<meta property="og:description" content="vSphere switches, VMkernel adapters, teaming, Network I/O Control, VLANs and TCP/IP stacks, with checked commands and sources." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/internals/vsphere-networking/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/internals/vsphere-networking/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="vSphere Networking - Chris KB" />
-<meta property="twitter:description" content="Comprehensive reference for vSphere networking. Covers the architecture differences between Standard Switches and Distributed Switches, VMkernel adapter..." />
+<meta property="twitter:description" content="vSphere switches, VMkernel adapters, teaming, Network I/O Control, VLANs and TCP/IP stacks, with checked commands and sources." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/internals/vsphere-networking/index.png" />
 </head>
   
@@ -8150,7 +8150,7 @@ Comprehensive reference for vSphere networking. Covers the architecture differen
 </div>
 
 <hr />
-<p><img alt="vSphere Networking — VSS, VDS, VMkernel, and NIOC diagram: Standard Switch (VSS) vs Distributed Switch (VDS), VMkernel Adapters, Networking Policies" src="kroki-generated-ce1f24fc-3b82-3371-a484-06f06fb09c4b.svg" /></p>
+<p><img alt="vSphere Networking — VSS, VDS, VMkernel, and NIOC diagram: Virtual machines, VMkernel adapters management, vMotion, vSAN, storage" src="kroki-generated-22c35829-af1e-31b1-9530-0f34387087a4.svg" /></p>
 <h2 id="standard-switch-vss-vs-distributed-switch-vds">Standard Switch (VSS) vs Distributed Switch (VDS)<a class="headerlink" href="#standard-switch-vss-vs-distributed-switch-vds" title="Permanent link">&para;</a></h2>
 <p>A <strong>vSphere Standard Switch (VSS)</strong> is configured per ESXi host. Each host maintains its own switch configuration independently. A <strong>vSphere Distributed Switch (VDS)</strong> is managed centrally from vCenter and spans multiple hosts — the configuration is consistent across all member hosts.</p>
 <table>
@@ -8164,8 +8164,8 @@ Comprehensive reference for vSphere networking. Covers the architecture differen
 <tbody>
 <tr>
 <td>Configuration scope</td>
-<td>Per-host</td>
-<td>Per-vCenter (cluster-wide)</td>
+<td>One host</td>
+<td>Many hosts in one data center</td>
 </tr>
 <tr>
 <td>Port group consistency</td>
@@ -8178,9 +8178,9 @@ Comprehensive reference for vSphere networking. Covers the architecture differen
 <td>Yes — requires vCenter for config changes</td>
 </tr>
 <tr>
-<td>Traffic monitoring (RSPAN/ERSPAN)</td>
+<td>NetFlow and port mirroring</td>
 <td>No</td>
-<td>Yes — NetFlow and port mirroring</td>
+<td>Yes</td>
 </tr>
 <tr>
 <td>Network I/O Control (NIOC)</td>
@@ -8193,9 +8193,9 @@ Comprehensive reference for vSphere networking. Covers the architecture differen
 <td>Yes</td>
 </tr>
 <tr>
-<td>Port binding types</td>
-<td>Ephemeral only</td>
-<td>Static, Dynamic, Ephemeral</td>
+<td>Port binding</td>
+<td>Not used</td>
+<td>Static (default) or Ephemeral</td>
 </tr>
 <tr>
 <td>Link Aggregation (LACP)</td>
@@ -8208,108 +8208,49 @@ Comprehensive reference for vSphere networking. Covers the architecture differen
 <td>Yes (VLAN/MTU health check)</td>
 </tr>
 <tr>
-<td>Licensing requirement</td>
-<td>Included with all vSphere</td>
-<td>Requires vSphere Enterprise Plus (or VCF)</td>
+<td>License</td>
+<td>Every edition</td>
+<td>Not in every edition. It comes with vSphere Enterprise Plus, vSphere Foundation, VCF and vSAN</td>
 </tr>
 <tr>
 <td>Network Rollback</td>
 <td>No</td>
 <td>Yes</td>
 </tr>
-<tr>
-<td>Uplink ports max</td>
-<td>32</td>
-<td>32</td>
-</tr>
 </tbody>
 </table>
 <p><strong>When to use VSS:</strong> Small environments with no vCenter redundancy requirements, edge sites, standalone ESXi hosts that need minimal networking, or as a fallback management switch when vCenter is unavailable.</p>
 <p><strong>When to use VDS:</strong> Any production cluster where operational consistency matters. VDS eliminates configuration drift between hosts and enables advanced capabilities (NIOC, port mirroring, LACP, PVLAN) that VSS cannot provide.</p>
 <h3 id="migrating-vss-to-vds">Migrating VSS to VDS<a class="headerlink" href="#migrating-vss-to-vds" title="Permanent link">&para;</a></h3>
-<p>Migration moves hosts from a VSS to an existing VDS without dropping connectivity. The general workflow:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># From vCenter UI: Networking → Right-click VDS → Add and Manage Hosts</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># CLI equivalent using esxcli to verify port group associations before migration</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>esxcli<span class="w"> </span>network<span class="w"> </span>vswitch<span class="w"> </span>standard<span class="w"> </span>list
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>esxcli<span class="w"> </span>network<span class="w"> </span>vswitch<span class="w"> </span>dvs<span class="w"> </span>vmware<span class="w"> </span>list
+<p>You can move a host from a VSS to a VDS without losing its connection if it has <strong>at least two physical adapters</strong>.</p>
+<ol>
+<li>Create the VDS and a port group for each VLAN. Check that the VLAN numbers match.</li>
+<li>Make sure you can reach the host's console (iLO, iDRAC or similar) in case it loses its network.</li>
+<li>In the vSphere Client, right-click the VDS and choose <strong>Add and Manage Hosts</strong>.</li>
+<li>Move <strong>one</strong> physical adapter to the VDS. Leave the other on the VSS.</li>
+<li>Move a less important VMkernel adapter first, such as vMotion, and test it.</li>
+<li>Move the VMs and the management adapter, then test again.</li>
+<li>Move the last physical adapter, and check that both links work.</li>
+<li>Do one host at a time.</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Run these on the host before and after the move</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Standard switches, with their port groups and uplinks</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>esxcli<span class="w"> </span>network<span class="w"> </span>vswitch<span class="w"> </span>standard<span class="w"> </span>list
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># Verify vmkernel assignments before migrating</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>list
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># Distributed switches this host uses</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>esxcli<span class="w"> </span>network<span class="w"> </span>vswitch<span class="w"> </span>dvs<span class="w"> </span>vmware<span class="w"> </span>list
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># After migration, confirm vmk interfaces are on VDS portgroups</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Name|Portset"</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Which switch each VMkernel adapter is on</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>list
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Name: vSwitch0
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Num Ports: 128
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Used Ports: 6
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Configured Ports: 128
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>MTU: 1500
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>CDP Status: listen
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>Beacon Enabled: false
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>Name: vSwitch1
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>Num Ports: 256
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>Used Ports: 12
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>Configured Ports: 256
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>MTU: 1500
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>CDP Status: unlisten
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>Beacon Enabled: false
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>DVS Name: VDS-Prod-01
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>DVS UUID: 50 2e 5f 5b 8c 4a 9f 2e-d1 3e 7c 9a 4b 6f 2d 8e
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>Num Hosts: 4
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>Num Ports: 512
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>Used Ports: 287
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>Name: vmk0
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>MAC Address: 00:50:56:a1:2f:4c
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>IPv4 Address: 192.168.1.50/24
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>IPv6 Address: fe80::250:56ff:fea1:2f4c/64
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>Enabled: true
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>Portset: vSwitch0
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>
-<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>Name: vmk1
-<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>MAC Address: 00:50:56:a1:2f:4d
-<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>IPv4 Address: 10.20.30.100/24
-<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>IPv6 Address: fe80::250:56ff:fea1:2f4d/64
-<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>Enabled: true
-<a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>Portset: vSwitch1
-<a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a>
-<a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a>Name: vmk0
-<a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a>Portset: DPG-Management
-<a id="__codelineno-1-39" name="__codelineno-1-39" href="#__codelineno-1-39"></a>Name: vmk1
-<a id="__codelineno-1-40" name="__codelineno-1-40" href="#__codelineno-1-40"></a>Portset: DPG-vMotion
-<a id="__codelineno-1-41" name="__codelineno-1-41" href="#__codelineno-1-41"></a>Name: vmk2
-<a id="__codelineno-1-42" name="__codelineno-1-42" href="#__codelineno-1-42"></a>Portset: DPG-Storage
+<div class="highlight"><span class="filename">What to look for</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>In the last list, a VMkernel adapter on a VDS shows the switch name next to "VDS Name".
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>One on a standard switch shows "N/A" there, and its port group name.
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Unknown command or namespace network vswitch dvs vmware list</code></td>
-<td>Use <code>esxcli network vswitch dvs list</code> instead (the <code>vmware</code> subcommand does not exist in standard esxcli).</td>
-</tr>
-<tr>
-<td><code>Error: Unable to connect to the ESX Server</code></td>
-<td>Ensure SSH is enabled on the ESXi host and you have network connectivity; verify with <code>ping &lt;esxi-hostname&gt;</code> first.</td>
-</tr>
-<tr>
-<td><code>Error: The object has already been deleted or has not been completely created</code></td>
-<td>Wait 30–60 seconds after VDS creation before running these commands, as the distributed switch may still be initializing.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Key consideration: always migrate the management VMkernel port (vmk0) last and ensure physical uplinks are available to the VDS before detaching them from the VSS.</p>
+<p>If the host loses contact with vCenter during the change, vSphere normally <strong>puts the old settings back by itself</strong>. If it doesn't, use <strong>Restore Standard Switch</strong> in the host's console menu.</p>
+<p><strong>vCenter's own port group:</strong> if vCenter runs on this VDS, also create a spare port group with <strong>ephemeral</strong> binding. You can then reconnect the vCenter VM from the host while vCenter is down (<a href="https://knowledge.broadcom.com/external/article/324492">Broadcom KB 324492</a>).</p>
 <blockquote>
-<p><strong>VCP-DCV Exam Note:</strong> VDS requires <strong>vSphere Enterprise Plus</strong> licensing. VSS is included with all vSphere editions. A VDS can be used even if vCenter becomes unavailable — hosts retain their last-known configuration, but you cannot make configuration changes until vCenter is restored.</p>
+<p><strong>VCP-DCV Exam Note:</strong> VSS comes with every edition. VDS needs a license that includes it, and <strong>a vSAN license does</strong>. If vCenter goes down, <strong>traffic on the VDS keeps flowing</strong>, but you can't change its settings until vCenter is back.</p>
 </blockquote>
 <hr />
 <h2 id="vmkernel-adapters">VMkernel Adapters<a class="headerlink" href="#vmkernel-adapters" title="Permanent link">&para;</a></h2>
@@ -8350,12 +8291,12 @@ Comprehensive reference for vSphere networking. Covers the architecture differen
 </tr>
 <tr>
 <td><strong>vSphere Replication</strong></td>
-<td>Incoming replication data from source sites</td>
+<td><strong>Outgoing</strong> replication data, on the source host</td>
 <td>Replication VLAN</td>
 </tr>
 <tr>
 <td><strong>vSphere Replication NFC</strong></td>
-<td>Outgoing replication data to target site</td>
+<td><strong>Incoming</strong> replication data, on the target host</td>
 <td>Replication VLAN</td>
 </tr>
 <tr>
@@ -8370,56 +8311,29 @@ Comprehensive reference for vSphere networking. Covers the architecture differen
 </tr>
 </tbody>
 </table>
+<p>iSCSI and NFS don't have a service to tick. ESXi uses the VMkernel adapter that can reach the storage, or the ones you bind to the iSCSI adapter.</p>
 <h3 id="adding-a-vmkernel-adapter">Adding a VMkernel Adapter<a class="headerlink" href="#adding-a-vmkernel-adapter" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Add a VMkernel port using esxcli</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>add<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--interface-name<span class="w"> </span>vmk1<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--portgroup-name<span class="w"> </span><span class="s2">"vMotion-PG"</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># Set IP address on the new vmk</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>ipv4<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span>--interface-name<span class="w"> </span>vmk1<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span>--ipv4<span class="w"> </span><span class="m">192</span>.168.10.11<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">  </span>--netmask<span class="w"> </span><span class="m">255</span>.255.255.0<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">  </span>--type<span class="w"> </span>static
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c1"># Enable vMotion service on vmk1</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>esxcli<span class="w"> </span>vmotion<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--interface-name<span class="w"> </span>vmk1
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="c1"># Verify the interface is up</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>list
+<p><strong>In the vSphere Client:</strong> select the host, open <strong>Configure → Networking → VMkernel adapters</strong>, and choose <strong>Add Networking</strong>.</p>
+<p><strong>On the host, for a standard switch:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Add the adapter to an existing port group</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>add<span class="w"> </span>--interface-name<span class="w"> </span>vmk1<span class="w"> </span>--portgroup-name<span class="w"> </span><span class="s2">"vMotion-PG"</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Give it an IP address</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>ipv4<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--interface-name<span class="w"> </span>vmk1<span class="w"> </span>--type<span class="w"> </span>static<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span>--ipv4<span class="w"> </span><span class="m">192</span>.168.10.11<span class="w"> </span>--netmask<span class="w"> </span><span class="m">255</span>.255.255.0
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># Turn on vMotion for it</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>tag<span class="w"> </span>add<span class="w"> </span>--interface-name<span class="w"> </span>vmk1<span class="w"> </span>--tagname<span class="w"> </span>VMotion
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1"># Check</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>tag<span class="w"> </span>get<span class="w"> </span>--interface-name<span class="w"> </span>vmk1
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>ipv4<span class="w"> </span>get<span class="w"> </span>--interface-name<span class="w"> </span>vmk1
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>VMkernel interface vmk1 added successfully.
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>(no output — command completes silently)
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>(no output — command completes silently)
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>Name    Enabled  Connected  Netstack        IPV4 Address      IPV4 Netmask      IPV6 Address  MTU  MAC Address
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>------  -------  ---------  ---------------  ----------------  ----------------  -----------  ----  ------------------
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>vmk0    true     true       defaultTcpipStack 192.168.1.100     255.255.255.0              1500  00:50:56:c0:00:01
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>vmk1    true     true       defaultTcpipStack 192.168.10.11     255.255.255.0              1500  00:50:56:c0:00:02
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>vmk2    true     true       vmotion          192.168.20.50      255.255.255.0              1500  00:50:56:c0:00:03
+<div class="highlight"><span class="filename">What to look for</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Tags: VMotion
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>The IP address and netmask you set
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: The object or name is not valid.</code></td>
-<td>Verify the portgroup "vMotion-PG" exists on the vSwitch using <code>esxcli network vswitch standard portgroup list</code>.</td>
-</tr>
-<tr>
-<td><code>Error: Could not set ipv4 config for vmk1</code></td>
-<td>Ensure the VMkernel interface was successfully created and the IP address is not already in use on the network.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>From the vCenter UI: <strong>Host → Configure → Networking → VMkernel adapters → Add networking</strong>.</p>
+<p>Then test it from another host: <code>vmkping -I vmk1 &lt;the other host's vMotion IP address&gt;</code>.</p>
+<p>Source: <a href="https://knowledge.broadcom.com/external/article/326175">Broadcom KB 326175</a>.</p>
 <blockquote>
 <p><strong>VCP-DCV Exam Note:</strong> A single VMkernel adapter can serve multiple services (e.g., management + vSphere Replication), but this is not recommended for production. vSAN and vMotion should always have dedicated vmk adapters on dedicated VLANs. FT Logging requires very low latency — it must be on its own vmk and ideally a dedicated NIC.</p>
 </blockquote>
@@ -8444,7 +8358,7 @@ Comprehensive reference for vSphere networking. Covers the architecture differen
 <tr>
 <td><strong>Route based on IP hash</strong></td>
 <td>Uses source+destination IP to select uplink. Enables active-active use of all uplinks simultaneously.</td>
-<td>Physical switch must have LACP or static EtherChannel configured</td>
+<td>A <strong>static</strong> EtherChannel on the physical switch</td>
 </tr>
 <tr>
 <td><strong>Route based on source MAC hash</strong></td>
@@ -8458,13 +8372,13 @@ Comprehensive reference for vSphere networking. Covers the architecture differen
 </tr>
 <tr>
 <td><strong>Route based on physical NIC load</strong></td>
-<td>VDS only. Dynamically reassigns VMs to less-loaded uplinks when utilization exceeds threshold.</td>
+<td>VDS only. Moves VMs to a less busy uplink when one stays above 75% for 30 seconds.</td>
 <td>VDS required</td>
 </tr>
 </tbody>
 </table>
 <blockquote>
-<p><strong>VCP-DCV Exam Note:</strong> <strong>IP hash requires EtherChannel (LACP or static)</strong> on the physical switch. If you enable IP hash without EtherChannel, you get unpredictable behavior or duplicate traffic. The <strong>Route based on originating virtual port ID</strong> policy is the default and works without any physical switch configuration. Exam questions often test whether you know that IP hash is the only policy that truly uses all uplinks simultaneously — but only when the physical switch cooperates.</p>
+<p><strong>VCP-DCV Exam Note:</strong> <strong>IP hash needs a static EtherChannel</strong> on the physical switch. If only one side is set up, you can lose connections. <strong>LACP only works on a VDS</strong>, where you create a link aggregation group (LAG) and use it as the uplink. <strong>Originating port ID</strong> is the default and needs nothing on the physical switch. All these policies except explicit failover can use every uplink, but only IP hash or a LAG lets <strong>one VM</strong> use more than one at a time. Source: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-networking/networking-policies/teaming-and-failover-policy/load-balancing-algorithms-for-virtual-switches.html">load balancing algorithms</a>.</p>
 </blockquote>
 <h3 id="failover-detection">Failover Detection<a class="headerlink" href="#failover-detection" title="Permanent link">&para;</a></h3>
 <table>
@@ -8484,22 +8398,49 @@ Comprehensive reference for vSphere networking. Covers the architecture differen
 <tr>
 <td><strong>Beacon Probing</strong></td>
 <td>ESXi sends beacon frames out all uplinks and expects to receive them on other uplinks. Detects failures that link state cannot (e.g., upstream switch failure with port still "up").</td>
-<td>Any environment where layer 2 failures can occur without link drop</td>
+<td>Only with 3 or more uplinks that go to separate switches, and never with IP hash</td>
 </tr>
 </tbody>
 </table>
 <blockquote>
-<p><strong>VCP-DCV Exam Note:</strong> <strong>Beacon probing</strong> is the more comprehensive detection method — it can detect upstream switch or cable failures that do not cause a physical link drop. However, beacon probing requires <strong>at least three uplinks</strong> to work correctly (to avoid false positives). Link state only is simpler but misses "silent failure" scenarios.</p>
+<p><strong>VCP-DCV Exam Note:</strong> <strong>Beacon probing</strong> is the more comprehensive detection method — it can detect upstream switch or cable failures that do not cause a physical link drop. It needs <strong>at least three uplinks, each to a different physical switch</strong>. With only two, ESXi can't tell which one failed (<a href="https://knowledge.broadcom.com/external/article/324536/what-is-beacon-probing.html">Broadcom KB 324536</a>). Link status only is the default and suits most sites, especially if the physical switches turn off their own ports when they lose their uplinks.</p>
 </blockquote>
 <h3 id="other-policy-settings">Other Policy Settings<a class="headerlink" href="#other-policy-settings" title="Permanent link">&para;</a></h3>
 <ul>
-<li><strong>Notify switches:</strong> When a VM is powered on or vMotioned, ESXi sends a gratuitous ARP to notify upstream switches to update their MAC tables. Should be <strong>enabled</strong> for all environments.</li>
-<li><strong>Rolling failback policy:</strong> When a failed uplink recovers, ESXi waits before moving traffic back. This prevents flapping. <strong>Failback: Yes</strong> is the default (immediately failback); set to <strong>No</strong> to use rolling behavior.</li>
+<li><strong>Notify switches:</strong> When a VM is powered on or vMotioned, ESXi tells the physical switches where the VM is now. Leave it on <strong>Yes</strong>, except for VMs that use Microsoft Network Load Balancing in unicast mode.</li>
+<li><strong>Failback:</strong> With <strong>Yes</strong> (the default), traffic returns to an uplink as soon as it recovers. With <strong>No</strong>, that uplink stays unused until another one fails. <strong>No</strong> is safer if a link keeps going up and down.</li>
 </ul>
 <hr />
 <h2 id="network-io-control-nioc">Network I/O Control (NIOC)<a class="headerlink" href="#network-io-control-nioc" title="Permanent link">&para;</a></h2>
 <p>Network I/O Control (NIOC) is a VDS-only feature that allocates bandwidth across different traffic types sharing the same physical uplinks. Without NIOC, a sudden burst of VM traffic could saturate an uplink and starve vSAN or vMotion traffic.</p>
-<p>NIOC works by assigning <strong>shares</strong> and optional <strong>limits</strong> to each system traffic type. Shares are relative — they only matter when the uplink is congested.</p>
+<p>You can set three things for each type of traffic:</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+<th>When it applies</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Shares</strong> (1–100)</td>
+<td>Sets priority compared with other traffic</td>
+<td>Only when the uplink is full</td>
+</tr>
+<tr>
+<td><strong>Reservation</strong></td>
+<td>Guarantees an amount of bandwidth</td>
+<td>Always. All system reservations together can't be more than <strong>75%</strong> of the slowest uplink</td>
+</tr>
+<tr>
+<td><strong>Limit</strong></td>
+<td>Sets a maximum</td>
+<td>Always, even when the uplink is idle</td>
+</tr>
+</tbody>
+</table>
+<p>NIOC controls traffic <strong>leaving</strong> the host. Source: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-networking/network-io-control/bandwidth-allocation-for-system-traffic.html">bandwidth for system traffic</a>.</p>
 <h3 id="system-traffic-types">System Traffic Types<a class="headerlink" href="#system-traffic-types" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -8553,56 +8494,30 @@ Comprehensive reference for vSphere networking. Covers the architecture differen
 <tr>
 <td>vSphere Replication</td>
 <td>50</td>
-<td>Site Replication Manager traffic</td>
+<td>Replication traffic</td>
+</tr>
+<tr>
+<td>NVMe over TCP</td>
+<td>50</td>
+<td>In version 8. Storage traffic</td>
 </tr>
 </tbody>
 </table>
 <blockquote>
-<p><strong>VCP-DCV Exam Note:</strong> NIOC traffic types that appear on exams: <strong>vMotion, vSAN, FT Logging, Management, and VM Traffic</strong>. Know that NIOC is a <strong>VDS-only</strong> feature — VSS has no equivalent. Shares are weighted allocations during contention, not hard reservations. A <strong>bandwidth limit</strong> (Mbps) hard-caps a traffic type regardless of available capacity.</p>
+<p><strong>VCP-DCV Exam Note:</strong> NIOC traffic types that appear on exams: <strong>vMotion, vSAN, FT Logging, Management, and VM Traffic</strong>. Know that NIOC is a <strong>VDS-only</strong> feature — VSS has no equivalent. <strong>Shares</strong> only matter when the uplink is full. A <strong>reservation</strong> is a guarantee. A <strong>limit</strong> always applies, so avoid limits on vSAN.</p>
 </blockquote>
 <h3 id="configuring-nioc">Configuring NIOC<a class="headerlink" href="#configuring-nioc" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># NIOC is configured from vCenter UI:</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># VDS → Configure → Resource Allocation → System Traffic</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># PowerCLI — set vMotion shares to High (100)</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>Get-VDSwitch<span class="w"> </span><span class="s2">"VDS-Production"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>Get-VDTrafficShapingPolicy<span class="w"> </span>-Direction<span class="w"> </span>Ingress
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1"># Use Set-VDUplinkTeamingPolicy or Set-VDPortgroup for policy updates</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># Check current NIOC version on VDS</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>Get-VDSwitch<span class="w"> </span><span class="s2">"VDS-Production"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>Select<span class="w"> </span>Name,<span class="w"> </span>Version,<span class="w"> </span>NumUplinkPorts
+<p>Select the VDS, open <strong>Configure → Resource Allocation → System Traffic</strong>, choose a traffic type and select <strong>Edit</strong>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Read-only: is NIOC on, and what are the settings?</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nv">$cfg</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-VDSwitch</span> <span class="s2">"VDS-Production"</span><span class="p">).</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">Config</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nv">$cfg</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">NetworkResourceManagementEnabled</span><span class="p">,</span> <span class="n">NetworkResourceControlVersion</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="nv">$cfg</span><span class="p">.</span><span class="n">InfrastructureTrafficResourceConfig</span> <span class="p">|</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>  <span class="nb">Select-Object</span> <span class="n">Key</span><span class="p">,</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'Shares'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">AllocationInfo</span><span class="p">.</span><span class="n">Shares</span><span class="p">.</span><span class="n">Shares</span><span class="p">}},</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'ReservationMbps'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">AllocationInfo</span><span class="p">.</span><span class="n">Reservation</span><span class="p">}},</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'LimitMbps'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">AllocationInfo</span><span class="p">.</span><span class="n">Limit</span><span class="p">}}</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Name              Direction AverageBandwidth PeakBandwidth BurstSize Enabled
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>----              --------- ---------------- ------------- --------- -------
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>System Traffic    Ingress   Unlimited        Unlimited     Unlimited    True
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>vMotion           Ingress   Unlimited        Unlimited     Unlimited    True
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>Fault Tolerance   Ingress   Unlimited        Unlimited     Unlimited    True
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>Management        Ingress   Unlimited        Unlimited     Unlimited    True
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>Name                Version NumUplinkPorts
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>----                ------- --------------
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>VDS-Production      7.0.0   4
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Get-VDSwitch : The object 'VDS-Production' could not be found on the specified Folder, Datacenter or ResourcePool.</code></td>
-<td>Verify the VDS name matches exactly and you are connected to the correct vCenter server with <code>Connect-VIServer</code>.</td>
-</tr>
-<tr>
-<td><code>You do not have permission to perform this operation.</code></td>
-<td>Ensure your vCenter account has Administrator role or equivalent Network Administrator privileges on the VDS object.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<p>A limit of <code>-1</code> means there's no limit. <strong>Traffic shaping is a different feature.</strong> <code>Get-VDTrafficShapingPolicy</code> doesn't show NIOC settings.</p>
 <hr />
 <h2 id="port-groups-and-vlans">Port Groups and VLANs<a class="headerlink" href="#port-groups-and-vlans" title="Permanent link">&para;</a></h2>
 <h3 id="vlan-configuration-modes">VLAN Configuration Modes<a class="headerlink" href="#vlan-configuration-modes" title="Permanent link">&para;</a></h3>
@@ -8626,8 +8541,8 @@ Comprehensive reference for vSphere networking. Covers the architecture differen
 <td>ESXi tags frames with the specified VLAN ID (802.1Q). Physical switch port must be a trunk.</td>
 </tr>
 <tr>
-<td><strong>VLAN Trunking (VGT)</strong></td>
-<td>4095</td>
+<td><strong>VLAN trunking (VGT)</strong></td>
+<td>VSS: 4095. VDS: a list or range of VLANs</td>
 <td>Guest OS handles VLAN tagging. Used for VMs that need direct VLAN control. Physical switch must be a trunk.</td>
 </tr>
 </tbody>
@@ -8694,51 +8609,31 @@ Comprehensive reference for vSphere networking. Covers the architecture differen
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># List TCP/IP stacks on a host</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>netstack<span class="w"> </span>list
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Add a VMkernel to the vMotion TCP/IP stack</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>add<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">  </span>--interface-name<span class="w"> </span>vmk2<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">  </span>--portgroup-name<span class="w"> </span><span class="s2">"vMotion-PG"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="w">  </span>--netstack<span class="w"> </span>vmotion
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1"># Set the default gateway for the vMotion stack</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>route<span class="w"> </span>ipv4<span class="w"> </span>add<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="w">  </span>--netstack<span class="w"> </span>vmotion<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="w">  </span>--network<span class="w"> </span>default<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="w">  </span>--gateway<span class="w"> </span><span class="m">192</span>.168.20.1
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Name            State    Default Route
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>defaultTcpipStack  active  true
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>vmotion         active  false
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>vxlan           active  false
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>(no output — command completes silently)
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>(no output — command completes silently)
-</code></pre></div>
 <div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: The object or item referenced could not be found.</code></td>
-<td>Verify the portgroup name exists with <code>esxcli network vswitch standard portgroup list</code> and use the exact name.</td>
-</tr>
-<tr>
-<td><code>Error: The specified virtual NIC is already bound to a netstack.</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change.</td>
-</tr>
-</tbody>
-</table>
+<p class="admonition-title">Using the vMotion stack turns off vMotion on the default stack</p>
+<p>Once a host has a VMkernel adapter on the vMotion stack, <strong>its adapters on the default stack stop being used for vMotion</strong>. Set up every host in the cluster the same way, and test between two hosts first.</p>
 </div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># See the stacks on this host</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>netstack<span class="w"> </span>list
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># If "vmotion" isn't listed, add it</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>netstack<span class="w"> </span>add<span class="w"> </span>--netstack<span class="w"> </span>vmotion
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># Create the adapter ON the vMotion stack. You can't move an existing one</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>add<span class="w"> </span>--interface-name<span class="w"> </span>vmk2<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="w">  </span>--portgroup-name<span class="w"> </span><span class="s2">"vMotion-PG"</span><span class="w"> </span>--netstack<span class="w"> </span>vmotion
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>ipv4<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--interface-name<span class="w"> </span>vmk2<span class="w"> </span>--type<span class="w"> </span>static<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="w">  </span>--ipv4<span class="w"> </span><span class="m">192</span>.168.20.11<span class="w"> </span>--netmask<span class="w"> </span><span class="m">255</span>.255.255.0
+<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>
+<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="c1"># Give this stack its own default gateway</span>
+<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>route<span class="w"> </span>ipv4<span class="w"> </span>add<span class="w"> </span>--netstack<span class="w"> </span>vmotion<span class="w"> </span>--network<span class="w"> </span>default<span class="w"> </span>--gateway<span class="w"> </span><span class="m">192</span>.168.20.1
+<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>
+<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="c1"># Test it</span>
+<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>vmkping<span class="w"> </span>-S<span class="w"> </span>vmotion<span class="w"> </span>-I<span class="w"> </span>vmk2<span class="w"> </span>&lt;the<span class="w"> </span>other<span class="w"> </span>host<span class="err">'</span>s<span class="w"> </span>vMotion<span class="w"> </span>IP<span class="w"> </span>address&gt;
+</code></pre></div>
+<div class="highlight"><span class="filename">What to look for</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>vmkping gets replies with no packet loss.
+</code></pre></div>
+<p>Source: <a href="https://knowledge.broadcom.com/external/article/321012/troubleshooting-vmotion-network-connecti.html">Broadcom KB 321012</a>.</p>
 <p><strong>Why they exist:</strong> Without separate stacks, vMotion and the management interface share the same routing table. If management is on 192.168.1.0/24 and vMotion is on 10.10.10.0/24, you need a route for both — but only one default gateway. Separate stacks eliminate this routing conflict by giving vMotion its own gateway.</p>
 <hr />
 <h2 id="network-topology-best-practices">Network Topology Best Practices<a class="headerlink" href="#network-topology-best-practices" title="Permanent link">&para;</a></h2>
@@ -8751,12 +8646,12 @@ Comprehensive reference for vSphere networking. Covers the architecture differen
 </thead>
 <tbody>
 <tr>
-<td>Dedicate NICs for vMotion</td>
-<td>Prevents vMotion from competing with VM or storage traffic</td>
+<td>Give vMotion its own VLAN and VMkernel adapter</td>
+<td>Keeps it separate. On fast shared adapters, NIOC controls how much bandwidth it takes</td>
 </tr>
 <tr>
-<td>Set vSAN MTU to 9000 (jumbo frames)</td>
-<td>Reduces CPU overhead for large vSAN I/O — requires end-to-end switch support</td>
+<td>Use jumbo frames (MTU 9000) only if every device supports them</td>
+<td>They can lower CPU use, but <strong>one wrong setting on the path breaks the connection</strong></td>
 </tr>
 <tr>
 <td>Isolate management on its own VLAN</td>
@@ -8775,8 +8670,8 @@ Comprehensive reference for vSphere networking. Covers the architecture differen
 <td>Prevents storage latency spikes during large vMotion events</td>
 </tr>
 <tr>
-<td>Use beacon probing with ≥3 uplinks</td>
-<td>Detects upstream failures that link state alone misses</td>
+<td>Use link status for failure detection</td>
+<td>Beacon probing only helps with 3 or more uplinks to separate switches</td>
 </tr>
 <tr>
 <td>Enable NIOC on VDS</td>
@@ -8788,66 +8683,22 @@ Comprehensive reference for vSphere networking. Covers the architecture differen
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Verify MTU on vmkernel interfaces</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A5<span class="w"> </span>vmk
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Check vSAN network health (MTU, latency, packet loss)</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>network<span class="w"> </span>list
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>health<span class="w"> </span>cluster<span class="w"> </span>list
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="c1"># Verify uplink status on all vSwitches</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>esxcli<span class="w"> </span>network<span class="w"> </span>vswitch<span class="w"> </span>standard<span class="w"> </span>uplink<span class="w"> </span>list
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>esxcli<span class="w"> </span>network<span class="w"> </span>vswitch<span class="w"> </span>dvs<span class="w"> </span>vmware<span class="w"> </span>uplink<span class="w"> </span>list
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Physical adapters: link state, speed and MTU</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>nic<span class="w"> </span>list
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># VMkernel adapters and their MTU</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"^vmk|MTU"</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c1"># Which adapters vSAN uses</span>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>network<span class="w"> </span>list
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="c1"># Test jumbo frames all the way to another host (-d means don't split packets)</span>
+<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk2<span class="w"> </span>-d<span class="w"> </span>-s<span class="w"> </span><span class="m">8972</span><span class="w"> </span>&lt;the<span class="w"> </span>other<span class="w"> </span>host<span class="err">'</span>s<span class="w"> </span>IP<span class="w"> </span>address<span class="w"> </span>on<span class="w"> </span>that<span class="w"> </span>network&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Name  IPv4 Address      IPv6 Address  MTU   Enabled
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>----  ---------------  -----------   ----  -------
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>vmk0  192.168.1.100     ::1           1500  true
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>vmk1  172.16.50.10      ::1           9000  true
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>vmk2  172.16.51.10      ::1           9000  true
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>vmk3  172.16.52.10      ::1           1500  true
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>Cluster Member  Preferred Fault Domain  MTU    Latency  Packet Loss
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>---------------  ----------------------  -----  -------  -----------
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>esx-01.lab.local  esx-01.lab.local       9000   0.45ms   0%
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>esx-02.lab.local  esx-02.lab.local       9000   0.52ms   0%
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>esx-03.lab.local  esx-03.lab.local       9000   0.48ms   0%
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>Health Status: Healthy
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>Last Check: 2024-01-15 14:32:18
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a>
-<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a>vSwitch  Uplink  Status  Speed  Duplex
-<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a>-------  ------  ------  -----  ------
-<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a>vSwitch0  vmnic0  Up      10Gbps  Full
-<a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a>vSwitch0  vmnic1  Up      10Gbps  Full
-<a id="__codelineno-9-21" name="__codelineno-9-21" href="#__codelineno-9-21"></a>vSwitch1  vmnic2  Up      10Gbps  Full
-<a id="__codelineno-9-22" name="__codelineno-9-22" href="#__codelineno-9-22"></a>
-<a id="__codelineno-9-23" name="__codelineno-9-23" href="#__codelineno-9-23"></a>DVS Name              Uplink  Status  Speed  Duplex
-<a id="__codelineno-9-24" name="__codelineno-9-24" href="#__codelineno-9-24"></a>-------------------  ------  ------  -----  ------
-<a id="__codelineno-9-25" name="__codelineno-9-25" href="#__codelineno-9-25"></a>DSwitch-Prod-01      vmnic3  Up      10Gbps  Full
-<a id="__codelineno-9-26" name="__codelineno-9-26" href="#__codelineno-9-26"></a>DSwitch-Prod-01      vmnic4  Up      10Gbps  Full
-<a id="__codelineno-9-27" name="__codelineno-9-27" href="#__codelineno-9-27"></a>DSwitch-Prod-02      vmnic5  Up      10Gbps  Full
+<div class="highlight"><span class="filename">What to look for</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>Every adapter you need is Up at the right speed.
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>vmkping gets replies. If it only works without "-d -s 8972",
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>something on the path isn't set for jumbo frames.
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Unknown command or namespace vsan</code></td>
-<td>Verify vSAN is licensed and enabled on the cluster; if not, skip vSAN-specific commands.</td>
-</tr>
-<tr>
-<td><code>Error: Could not get property for object of type HostVirtualNic</code></td>
-<td>Ensure the ESXi host is in a healthy state and the vSphere API is responding; try reconnecting the host to vCenter.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <hr />
 <h2 id="related-pages">Related Pages<a class="headerlink" href="#related-pages" title="Permanent link">&para;</a></h2>
 <ul>
@@ -8878,7 +8729,7 @@ Comprehensive reference for vSphere networking. Covers the architecture differen
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 10:54:18 UTC"><span class="timeago" datetime="2026-11-30T10:54:18+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 10:54:18 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 10:28:03 UTC"><span class="timeago" datetime="2026-12-22T10:28:03+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 10:28:03 UTC">2026-12-22</span>
   </span>
 
     
