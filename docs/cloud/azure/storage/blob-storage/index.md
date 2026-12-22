@@ -13,26 +13,26 @@ Azure Blob Storage reference covering Overview, Blob Lifecycle Management Flow, 
 
 ## Overview
 
-Azure Blob Storage is Microsoft's object store for unstructured data. Blobs are organised into containers within Storage Accounts. Three access tiers (Hot, Cool, Archive) control cost versus retrieval latency. Blob versioning, soft delete, and lifecycle management provide data protection and cost control.
+Azure Blob Storage is Microsoft's object store for unstructured data. Blobs are organised into containers within Storage Accounts. Four access tiers (Hot, Cool, Cold, Archive) control cost versus retrieval latency. Blob versioning, soft delete, and lifecycle management provide data protection and cost control.
 
 ## Blob Lifecycle Management Flow
 
 ```d2
-direction: right
+direction: down
 
-upload: "Blob Upload\nHot Tier" {shape: rectangle}
-cool: "Cool Tier\nafter 30 days" {shape: rectangle}
-cold: "Cold Tier\nafter 90 days" {shape: rectangle}
-archive: "Archive Tier\nafter 180 days" {shape: rectangle}
-rehydrate: "Rehydrate\nhours latency" {shape: rectangle}
-delete: "Delete\nafter retention period" {shape: rectangle}
+h: "Hot" {shape: rectangle}
+c: "Cool\nkeep at least 30 days" {shape: rectangle}
+co: "Cold\nkeep at least 90 days" {shape: rectangle}
+a: "Archive\noffline, keep at least 180 days" {shape: rectangle}
+r: "Rehydrate before reading\ncan take up to 15 hours" {shape: rectangle}
+x: "Deleted" {shape: rectangle}
 
-upload -> cool
-cool -> cold
-cold -> archive
-archive -> rehydrate
-rehydrate -> cool
-archive -> delete
+h -> c: "after 30 days"
+c -> co: "after 90 days"
+co -> a: "after 180 days"
+a -> r: "needed again"
+r -> h
+a -> x: "after your retention period"
 ```
 
 ## Access Tiers

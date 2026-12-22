@@ -459,23 +459,25 @@ systemd-analyze verify /etc/systemd/system/<service>.service
 sudo -u <service-user> /path/to/binary --args
 ```
 ```d2
-direction: right
+direction: down
 
-preCheck: "Pre-patch checks\nuptime · systemctl --failed · df -h" {shape: rectangle}
-captureState: "Capture state\npackage list · running kernel" {shape: rectangle}
-checkUpdates: "Check available updates\ndnf check-update / apt list --upgradable" {shape: rectangle}
-apply: "Apply patches\ndnf update -y / apt upgrade -y" {shape: rectangle}
-rebootNeeded: "rebootNeeded" {shape: rectangle}
-reboot: "Reboot\nnew kernel" {shape: rectangle}
-postValidate: "Post-patch validation\nservices · kernel · diff package list" {shape: rectangle}
-done: "Complete\nClose change record" {shape: rectangle}
+p: "Check the server first\nfailed services, disk space, backup" {shape: rectangle}
+s: "Record packages and\nrunning kernel" {shape: rectangle}
+a: "Install the updates\ndnf or apt" {shape: rectangle}
+q: "Reboot needed?" {shape: diamond}
+r: "Reboot in the window" {shape: rectangle}
+v: "Are services and the\napplication healthy?" {shape: diamond}
+z: "Close the change" {shape: rectangle}
+b: "Roll back\nolder kernel, package history\nor snapshot" {shape: rectangle}
 
-preCheck -> captureState
-captureState -> checkUpdates
-checkUpdates -> apply
-apply -> rebootNeeded
-reboot -> postValidate
-postValidate -> done
+p -> s
+s -> a
+a -> q
+q -> r: "Yes"
+q -> v: "No"
+r -> v
+v -> z: "Yes"
+v -> b: "No"
 ```
 ```bash
 # 1. Confirm system is healthy before patching

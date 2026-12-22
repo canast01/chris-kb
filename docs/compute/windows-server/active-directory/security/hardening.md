@@ -27,26 +27,20 @@ Hardening reference covering AD Hardening Controls Flow, DCSync Attack Detection
 ```d2
 direction: right
 
-adEnv: "Active Directory Environment" {shape: rectangle}
-protUsers: "Protected Users Group\n(disable NTLM / RC4 / delegation\nfor privileged accounts" {shape: rectangle}
-ldapSign: "LDAP Signing = Require\nChannel Binding = Always\n(Event 2889 for violations" {shape: rectangle}
-kerbEnc: "Kerberos AES-256 only\n(RC4 disabled via GPO" {shape: rectangle}
-adminSDHolder: "AdminSDHolder\n(propagates ACL every 60 min\nto all privileged accounts" {shape: rectangle}
-mdi: "Defender for Identity\n(sensor on all DCs" {shape: rectangle}
-paw: "PAW Policy\n(AppLocker / BitLocker / no internet" {shape: rectangle}
-dcsync: "DCSync attack\n(Event 4662 — repl directory changes" {shape: rectangle}
-passHash: "Pass-the-Hash /\nPass-the-Ticket" {shape: rectangle}
-lateralMove: "Lateral movement\nrecon patterns" {shape: rectangle}
+a: "Protect AD" {shape: rectangle}
+p: "Protected Users group\nno NTLM, RC4 or delegation" {shape: rectangle}
+l: "Require LDAP signing\nand channel binding" {shape: rectangle}
+k: "Kerberos with AES\nTurn off RC4 after testing" {shape: rectangle}
+w: "Admin workstations\nfor Tier 0" {shape: rectangle}
+m: "Defender for Identity\nsensor on every DC" {shape: rectangle}
+x: "Alerts on DCSync,\npass-the-hash and\nlateral movement" {shape: rectangle}
 
-adEnv -> protUsers
-adEnv -> ldapSign
-adEnv -> kerbEnc
-adEnv -> adminSDHolder
-adEnv -> mdi
-adEnv -> paw
-mdi -> dcsync
-mdi -> passHash
-mdi -> lateralMove
+a -> p
+a -> l
+a -> k
+a -> w
+a -> m
+m -> x
 ```
 
 ## DCSync Attack Detection

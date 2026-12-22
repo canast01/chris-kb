@@ -14,22 +14,20 @@ An app registration in Microsoft Entra ID creates an identity for an application
 ## App Registration to Service Principal Model
 
 ```d2
-direction: right
+direction: down
 
-appReg: "App Registration\n(Home Tenant)\nApplication Object" {shape: rectangle}
-sp: "Service Principal\n(Each Tenant where app is used)\nService Principal Object" {shape: rectangle}
-creds: "Credentials\nClient Secret OR Certificate" {shape: rectangle}
-oidc: "OIDC Federation\nno stored secret" {shape: rectangle}
-apiPerms: "API Permissions\nMicrosoft Graph · Azure · custom API" {shape: rectangle}
-entraToken: "Entra ID Token\nJWT access token" {shape: rectangle}
-resource: "Protected Resource\nMicrosoft Graph · Azure ARM · custom API" {shape: rectangle}
+a: "App registration\none, in the home tenant" {shape: rectangle}
+s: "Service principal\none in each tenant that uses it" {shape: rectangle}
+f: "Federated credential\nno stored secret, preferred" {shape: rectangle}
+c: "Certificate or client secret" {shape: rectangle}
+t: "Access token from Entra ID" {shape: rectangle}
+r: "Microsoft Graph, Azure\nor your own API" {shape: rectangle}
 
-appReg -> sp
-appReg -> creds
-creds -> oidc
-oidc -> apiPerms
-sp -> entraToken
-entraToken -> resource
+a -> s: "represented by"
+f -> a: "added to"
+c -> a: "added to"
+s -> t: "signs in, gets"
+t -> r
 ```
 
 ## Creating an App Registration

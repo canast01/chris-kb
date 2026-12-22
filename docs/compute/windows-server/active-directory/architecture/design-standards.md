@@ -20,36 +20,28 @@ Organisational standards for OU structure, naming conventions, group policy desi
 ```d2
 direction: right
 
-domain: "DC=corp,DC=example,DC=com\n(domain root" {shape: rectangle}
-ouServers: "OU=Servers" {shape: rectangle}
-ouWorkstations: "OU=Workstations" {shape: rectangle}
-ouUsers: "OU=Users" {shape: rectangle}
-ouGroups: "OU=Groups" {shape: rectangle}
-ouSvcAccts: "OU=Service Accounts" {shape: rectangle}
-ouAdmin: "OU=Admin" {shape: rectangle}
-ouEMEA: "OU=EMEA" {shape: rectangle}
-ouAPAC: "OU=APAC" {shape: rectangle}
-ouAMER: "OU=AMER" {shape: rectangle}
-ouStaff: "OU=Staff" {shape: rectangle}
-ouContractors: "OU=Contractors" {shape: rectangle}
-ouTier0: "OU=Tier0" {shape: rectangle}
-ouTier1: "OU=Tier1" {shape: rectangle}
-ouPAW: "OU=PAW" {shape: rectangle}
+r: "Domain root\nDC=corp,DC=example,DC=com" {shape: rectangle}
+s: "OU=Servers" {shape: rectangle}
+w: "OU=Workstations" {shape: rectangle}
+u: "OU=Users" {shape: rectangle}
+o: "OU=Groups\nOU=Service Accounts" {shape: rectangle}
+a: "OU=Admin" {shape: rectangle}
+g1: "OU=EMEA\nOU=APAC\nOU=AMER" {shape: rectangle}
+g2: "OU=Staff\nOU=Contractors" {shape: rectangle}
+g3: "OU=Tier0\nOU=Tier1\nOU=PAW" {shape: rectangle}
+pp: "GPO: ALL-USERS-PasswordPolicy" {shape: rectangle}
+sb: "GPO: PROD-SERVERS-SecBaseline" {shape: rectangle}
 
-domain -> ouServers
-domain -> ouWorkstations
-domain -> ouUsers
-domain -> ouGroups
-domain -> ouSvcAccts
-domain -> ouAdmin
-ouServers -> ouEMEA
-ouServers -> ouAPAC
-ouServers -> ouAMER
-ouUsers -> ouStaff
-ouUsers -> ouContractors
-ouAdmin -> ouTier0
-ouAdmin -> ouTier1
-ouAdmin -> ouPAW
+pp -> r: "linked"
+r -> s
+r -> w
+r -> u
+r -> o
+r -> a
+sb -> s: "linked"
+s -> g1
+u -> g2
+a -> g3
 ```
 
 ## OU Structure

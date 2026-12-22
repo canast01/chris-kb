@@ -14,16 +14,18 @@ Azure Compute Savings Plans provide discounts (up to 65%) in exchange for a cons
 ## Cost Commitment Options
 
 ```d2
-direction: right
+direction: down
 
-decision: "Cost Optimisation\nDecision" {shape: rectangle}
-stable: "stable" {shape: rectangle}
-reservedInstance: "Reserved Instance\nup to 72% discount\nSKU + region locked" {shape: rectangle}
-savingsPlan: "Savings Plan\nup to 65% discount\nflexible across SKU + region" {shape: rectangle}
-paygo: "Pay-As-You-Go\nno commitment\nhighest cost" {shape: rectangle}
-singleSKU: "singleSKU" {shape: rectangle}
+q: "Is the usage\nsteady?" {shape: diamond}
+p: "Pay as you go\nno commitment" {shape: rectangle}
+k: "Will the VM family and\nregion stay the same?" {shape: diamond}
+r: "Reservation\nbiggest discount" {shape: rectangle}
+s: "Savings plan\nsmaller discount, more flexible" {shape: rectangle}
 
-decision -> stable
+q -> p: "No"
+q -> k: "Yes"
+k -> r: "Yes"
+k -> s: "No, or not sure"
 ```
 
 ## Savings Plan vs Reserved Instances

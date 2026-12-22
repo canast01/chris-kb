@@ -29,22 +29,22 @@ Active Directory security is built around the three-tier admin model:
 ```d2
 direction: right
 
-admTier0: "adm0-* accounts" {shape: rectangle}
-paw0: "Tier 0 PAW\n(dedicated — no internet/email" {shape: rectangle}
-tier0: "Tier 0\nDCs · ADCS · AAD Connect · CyberArk\n(highest sensitivity — forest boundary" {shape: rectangle}
-admTier1: "adm1-* accounts" {shape: rectangle}
-jump1: "Jump Server / Tier 1 PAW" {shape: rectangle}
-tier1: "Tier 1\nApp servers · SQL · ESXi · Storage" {shape: rectangle}
-helpdesk: "Helpdesk accounts" {shape: rectangle}
-stdWs: "Standard Workstation" {shape: rectangle}
-tier2: "Tier 2\nWorkstations · End-user devices" {shape: rectangle}
+a0: "Tier 0 admin account\nadm0-" {shape: rectangle}
+p0: "Tier 0 admin workstation\nno internet or email" {shape: rectangle}
+t0: "Tier 0\nDCs, AD CS, Entra Connect" {shape: rectangle}
+a1: "Tier 1 admin account\nadm1-" {shape: rectangle}
+p1: "Tier 1 admin workstation\nor jump server" {shape: rectangle}
+t1: "Tier 1\nservers and applications" {shape: rectangle}
+a2: "Helpdesk account" {shape: rectangle}
+p2: "Standard workstation" {shape: rectangle}
+t2: "Tier 2\nuser devices" {shape: rectangle}
 
-admTier0 -> paw0
-paw0 -> tier0
-admTier1 -> jump1
-jump1 -> tier1
-helpdesk -> stdWs
-stdWs -> tier2
+a0 -> p0
+p0 -> t0: "only way in"
+a1 -> p1
+p1 -> t1: "only way in"
+a2 -> p2
+p2 -> t2
 ```
 
 | Tier | Scope | Examples | Access Restriction |

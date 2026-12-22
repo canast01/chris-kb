@@ -14,20 +14,21 @@ Azure Cost Management budgets let you set spending thresholds and trigger alerts
 ## Budget Alert Flow
 
 ```d2
-direction: right
+direction: down
 
-budget: "Budget\n(subscription / RG scope" {shape: rectangle}
-forecastActual: "Actual or Forecast Spend" {shape: rectangle}
-threshold1: "threshold1" {shape: rectangle}
-alert80: "Alert Notification\nemail · action group" {shape: rectangle}
-actionGroup: "Action Group\nLogic App · webhook · ITSM" {shape: rectangle}
-alert100: "Alert Notification\n100% budget reached" {shape: rectangle}
-threshold2: "threshold2" {shape: rectangle}
+b: "Budget\nsubscription or resource group" {shape: rectangle}
+s: "Actual or forecast cost" {shape: rectangle}
+q: "Has it passed a threshold?\nfor example 80% or 100%" {shape: diamond}
+k: "Keep watching" {shape: rectangle}
+a: "Send an alert\nemail or action group" {shape: rectangle}
+n: "Resources keep running\nA budget does not stop spending" {shape: rectangle}
 
-budget -> forecastActual
-forecastActual -> threshold1
-alert80 -> actionGroup
-alert100 -> actionGroup
+b -> s
+s -> q
+q -> k: "No"
+k -> s
+q -> a: "Yes"
+a -> n
 ```
 
 ## Creating a Budget

@@ -14,20 +14,22 @@ Azure Monitor Alerts proactively notify you when conditions in your monitored re
 ## Alert Flow
 
 ```d2
-direction: right
+direction: down
 
-signal: "Signal Source\nMetric · Log · Activity Log" {shape: rectangle}
-alertRule: "Alert Rule\nthreshold · window · frequency" {shape: rectangle}
-fired: "fired" {shape: rectangle}
-actionGroup: "Action Group\nemail · SMS · webhook · Logic App" {shape: rectangle}
-notify: "Notification\nOps team notified" {shape: rectangle}
-resolved: "Alert Resolved\nauto or manual" {shape: rectangle}
-suppress: "Suppressed\n(alert processing rule" {shape: rectangle}
+s: "Metric, log or\nactivity log data" {shape: rectangle}
+r: "Alert rule checks it" {shape: rectangle}
+q: "Condition met?" {shape: diamond}
+w: "Nothing sent" {shape: rectangle}
+p: "Is a processing rule\nsuppressing it?" {shape: diamond}
+n: "Alert is recorded\nNo notification" {shape: rectangle}
+a: "Action group\nemail, SMS, webhook" {shape: rectangle}
 
-signal -> alertRule
-alertRule -> fired
-actionGroup -> notify
-notify -> resolved
+s -> r
+r -> q
+q -> w: "No"
+q -> p: "Yes"
+p -> n: "Yes"
+p -> a: "No"
 ```
 
 ## Alert Rule Types

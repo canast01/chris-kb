@@ -28,19 +28,25 @@ chmod 2775 /opt/projects
 ```
 
 ```d2
-direction: right
+direction: down
 
-subject: "Subject\nProcess with SELinux label\ne.g. httpd_t" {shape: rectangle}
-dacCheck: "dacCheck" {shape: rectangle}
-audit: "AVC Denial logged\n/var/log/audit/audit.log" {shape: rectangle}
-dacDeny: "DENY\n(DAC blocks" {shape: rectangle}
-allow: "ALLOW\nAccess granted to object" {shape: rectangle}
-object: "Object\nFile / Socket / Port\ne.g. httpd_sys_content_t" {shape: rectangle}
-selinuxCheck: "selinuxCheck" {shape: rectangle}
+p: "Process asks for access\nfor example httpd_t" {shape: rectangle}
+dq: "Do the normal file\npermissions allow it?" {shape: diamond}
+x: "Denied\nSELinux is not checked" {shape: rectangle}
+sq: "Does SELinux\npolicy allow it?" {shape: diamond}
+y: "Allowed" {shape: rectangle}
+l: "AVC denial is logged" {shape: rectangle}
+m: "SELinux mode?" {shape: diamond}
+e: "Denied" {shape: rectangle}
 
-subject -> dacCheck
-audit -> dacDeny
-allow -> object
+p -> dq
+dq -> x: "No"
+dq -> sq: "Yes"
+sq -> y: "Yes"
+sq -> l: "No"
+l -> m
+m -> y: "permissive"
+m -> e: "enforcing"
 ```
 ```bash
 # Check current mode
@@ -173,19 +179,24 @@ journalctl | grep "SELinux is preventing"
 sealert -a /var/log/audit/audit.log
 ```
 ```d2
-direction: right
+direction: down
 
-proc: "Process\ne.g. nginx" {shape: rectangle}
-profileLoaded: "profileLoaded" {shape: rectangle}
-complain: "Complain mode\nLog but allow" {shape: rectangle}
-policyCheck: "policyCheck" {shape: rectangle}
-allowed: "ALLOW\nOperation proceeds" {shape: rectangle}
-denied: "DENY\nOperation blocked + logged" {shape: rectangle}
-noProfile: "Unconfined\nNo restrictions" {shape: rectangle}
-enforce: "enforce" {shape: rectangle}
+p: "Process asks for access\nfor example nginx" {shape: rectangle}
+q: "Is an AppArmor\nprofile loaded for it?" {shape: diamond}
+u: "AppArmor sets no limit\nFile permissions still apply" {shape: rectangle}
+a: "Does the profile\nallow it?" {shape: diamond}
+y: "Allowed" {shape: rectangle}
+m: "Profile mode?" {shape: diamond}
+c: "Allowed, and logged" {shape: rectangle}
+e: "Denied, and logged" {shape: rectangle}
 
-proc -> profileLoaded
-complain -> policyCheck
+p -> q
+q -> u: "No"
+q -> a: "Yes"
+a -> y: "Yes"
+a -> m: "No"
+m -> c: "complain"
+m -> e: "enforce"
 ```
 ```bash
 # Check status

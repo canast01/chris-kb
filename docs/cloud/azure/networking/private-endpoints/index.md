@@ -15,19 +15,17 @@ A Private Endpoint is a network interface that uses a private IP from your VNet 
 ## Private Endpoint Architecture
 
 ```d2
-direction: right
+direction: down
 
-appVM: "Application VM\nin VNet" {shape: rectangle}
-privDNS: "Private DNS Zone\nprivatelink.vaultcore.azure.net" {shape: rectangle}
-pe: "Private Endpoint\nprivate IP from VNet" {shape: rectangle}
-subnet: "VNet Subnet\nprivate-endpoint-network-policies = disabled" {shape: rectangle}
-paasService: "Azure PaaS Service\nKey Vault · Storage · SQL" {shape: rectangle}
+v: "VM in the VNet" {shape: rectangle}
+dn: "Private DNS zone\nprivatelink.vaultcore.azure.net" {shape: rectangle}
+pe: "Private endpoint\nprivate IP address in your subnet" {shape: rectangle}
+s: "Azure service\nfor example Key Vault" {shape: rectangle}
 
-appVM -> privDNS
-privDNS -> pe
-appVM -> subnet
-subnet -> pe
-pe -> paasService
+v -> dn: "1. looks up the name"
+dn -> v: "2. returns the private IP"
+v -> pe: "3. connects"
+pe -> s: "Private Link"
 ```
 
 ## Creating a Private Endpoint

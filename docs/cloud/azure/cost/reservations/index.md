@@ -14,29 +14,27 @@ Azure Reserved Instances (RIs) offer significant discounts (up to 72%) over pay-
 ## Reservation Discount Application
 
 ```d2
-direction: right
+direction: down
 
-purchase: "Purchase Reservation\n1-yr or 3-yr commitment" {shape: rectangle}
-scope: "scope" {shape: rectangle}
-shared: "Shared Scope\napplies across all subscriptions" {shape: rectangle}
-single: "Single Subscription Scope\napplies to one subscription" {shape: rectangle}
-rgScope: "Resource Group Scope\nnarrowest" {shape: rectangle}
-usage: "Matching Resource Usage\nsame SKU · region · OS" {shape: rectangle}
-discount: "Reservation Discount Applied\n(automatic — no action needed" {shape: rectangle}
-unused: "Unused Capacity\nno refund — choose carefully" {shape: rectangle}
+p: "Buy a reservation\n1 or 3 years" {shape: rectangle}
+s: "Choose the scope\nshared, management group,\nsubscription or resource group" {shape: rectangle}
+q: "Does running usage match\nthe reservation this hour?" {shape: diamond}
+d: "Discount applied\nautomatically" {shape: rectangle}
+u: "That hour is lost\nIt does not carry over" {shape: rectangle}
+r: "Often unused?\nChange the scope, exchange or refund" {shape: rectangle}
 
-purchase -> scope
-scope -> shared
-shared -> single
-single -> rgScope
-rgScope -> usage
-usage -> discount
-usage -> unused
+p -> s
+s -> q
+q -> d: "Yes"
+q -> u: "No"
+u -> r
 ```
 
 ## RI Purchasing
 
 Reservations are purchased at the billing account or subscription level. The reservation scope determines which subscriptions benefit from the discount.
+
+You can refund a reservation, but the total cancelled commitment can't pass 50,000 USD in any 12 months for a billing profile or enrollment. Exchanges are changing: for services that savings plans support, such as virtual machines, reservations bought after February 1, 2027 can't be exchanged. Those bought before then keep one final exchange. See [Microsoft's exchange and refund rules](https://learn.microsoft.com/azure/cost-management-billing/reservations/exchange-and-refund-azure-reservations).
 
 ```bash
 # List available reservation orders

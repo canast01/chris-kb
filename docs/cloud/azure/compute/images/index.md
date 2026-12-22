@@ -16,21 +16,21 @@ Azure VM images are the base OS configurations used to create virtual machines. 
 ## Azure Image Lifecycle
 
 ```d2
-direction: right
+direction: down
 
-marketplace: "Azure Marketplace Image\nPublisher · Offer · SKU" {shape: rectangle}
-customise: "Customise VM\ninstall software · harden" {shape: rectangle}
-generalise: "Generalise\nsysprep (Windows) · waagent (Linux" {shape: rectangle}
-captureImage: "Capture Image\ncustom image" {shape: rectangle}
-acg: "Azure Compute Gallery\nimage definition + versions" {shape: rectangle}
-deploy: "Deploy VMs\nfrom gallery image version" {shape: rectangle}
+m: "Azure Marketplace image" {shape: rectangle}
+c: "Customise a build VM\ninstall software, harden" {shape: rectangle}
+g: "Generalise it\nSysprep or waagent\nThis VM can no longer be used" {shape: rectangle}
+i: "Capture the image" {shape: rectangle}
+a: "Azure Compute Gallery\nnew image version" {shape: rectangle}
+v: "Deploy VMs from\nthat version" {shape: rectangle}
 
-marketplace -> customise
-customise -> generalise
-generalise -> captureImage
-captureImage -> acg
-acg -> deploy
-deploy -> customise
+m -> c
+c -> g
+g -> i
+i -> a
+a -> v
+v -> c: "next update: start a new build VM"
 ```
 
 ## Marketplace Images

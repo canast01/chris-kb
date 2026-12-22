@@ -25,19 +25,22 @@ Encryption reference covering AD Protocol Encryption Overview, Enforcing LDAP Si
 ## AD Protocol Encryption Overview
 
 ```d2
-direction: right
+direction: down
 
-clients: "AD Clients\n(computers / apps" {shape: rectangle}
-dc: "Domain Controller\n(LDAP with Signing + Channel Binding" {shape: rectangle}
-kdc: "KDC\n(on DC" {shape: rectangle}
-sysvol: "SYSVOL / DFSR" {shape: rectangle}
-ntds: "NTDS.DIT\n(AD database — AES encrypted at rest" {shape: rectangle}
+c: "Domain members\nand applications" {shape: rectangle}
+l: "LDAP\nsigning and channel binding" {shape: rectangle}
+k: "Kerberos\nAES, with RC4 turned off" {shape: rectangle}
+s: "SMB to SYSVOL\nsigning required" {shape: rectangle}
+dc: "Domain controller" {shape: rectangle}
+v: "BitLocker\nprotects the disk" {shape: rectangle}
 
-clients -> dc
-clients -> kdc
-clients -> sysvol
-dc -> ntds
-kdc -> ntds
+c -> l: "636, or signed 389"
+c -> k: "88"
+c -> s: "445"
+l -> dc
+k -> dc
+s -> dc
+v -> dc
 ```
 
 ## Enforcing LDAP Signing and Channel Binding

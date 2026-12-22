@@ -21,7 +21,7 @@ Active Directory serves as the central identity provider for the enterprise. Int
 |---|---|---|
 | Azure AD Connect (Entra ID) | LDAP sync + writeback | Password hash sync or PTA; staged rollout supported |
 | Linux (SSSD/PAM) | SSSD `ad` provider | `realm join` for domain join; `/etc/sssd/sssd.conf` for config |
-| Cisco switches / MDS | TACACS+ / RADIUS via NPS | NPS Network Policy maps AD groups to privilege levels |
+| Cisco switches / MDS | RADIUS via NPS (NPS does not support TACACS+) | NPS Network Policy maps AD groups to privilege levels |
 | VMware vCenter | AD SSO integration | vCenter joined to AD domain; AD groups mapped to vCenter roles |
 | VxRail / HCI | AD via vCenter SSO | Inherits vCenter AD integration; no separate join required |
 | NSX-T | AD via LDAP | NSX Manager integrates directly via LDAPS for role assignment |
@@ -35,24 +35,20 @@ Active Directory serves as the central identity provider for the enterprise. Int
 ```d2
 direction: right
 
-ad: "Active Directory\nDomain Services" {shape: rectangle}
-azureAD: "Azure AD Connect\n(Entra ID / hybrid identity" {shape: rectangle}
-linux: "Linux Systems\n(RHEL / Ubuntu" {shape: rectangle}
-network: "Cisco Switches / MDS\nNetwork Devices" {shape: rectangle}
-vcenter: "VMware vCenter\n(and VxRail / HCI" {shape: rectangle}
-nsx: "VMware NSX-T\n(role assignment" {shape: rectangle}
-cyberark: "CyberArk PVWA\n(user auth + safe entitlements" {shape: rectangle}
-venafi: "Venafi TPP\n(RBAC roles" {shape: rectangle}
-splunk: "Splunk SIEM\n(DC event forwarding" {shape: rectangle}
+ad: "Active Directory" {shape: rectangle}
+e: "Microsoft Entra ID" {shape: rectangle}
+l: "Linux servers" {shape: rectangle}
+n: "Network devices" {shape: rectangle}
+v: "vCenter and NSX" {shape: rectangle}
+c: "CyberArk and Venafi" {shape: rectangle}
+s: "Splunk" {shape: rectangle}
 
-ad -> azureAD
-ad -> linux
-ad -> network
-ad -> vcenter
-ad -> nsx
-ad -> cyberark
-ad -> venafi
-ad -> splunk
+ad -> e: "Entra Connect Sync"
+ad -> l: "SSSD"
+ad -> n: "RADIUS through NPS"
+ad -> v: "sign-in and groups over LDAPS"
+ad -> c: "sign-in and groups over LDAPS"
+ad -> s: "security events"
 ```
 
 ---

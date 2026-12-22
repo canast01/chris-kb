@@ -144,23 +144,22 @@ Patch management for Windows Server using Windows Update, WSUS, and SCCM/Intune.
 ### Patch Management Flow
 
 ```d2
-direction: right
+direction: down
 
-wsus: "WSUS Server\nPatch approval" {shape: rectangle}
-gpo: "GPO / WU Policy\nWUServer registry" {shape: rectangle}
-clientWU: "Client Windows Update\nwuauclt · UsoClient" {shape: rectangle}
-download: "Download\npatches" {shape: rectangle}
-install: "Install\npatches" {shape: rectangle}
-reboot: "Reboot\n(maintenance window" {shape: rectangle}
-report: "Report\ncompliance status" {shape: rectangle}
+a: "Approve updates in WSUS\nfor a test group" {shape: rectangle}
+t: "Did the test\ngroup go well?" {shape: diamond}
+h: "Hold the update\nand investigate" {shape: rectangle}
+b: "Approve for production" {shape: rectangle}
+i: "Servers download and install\nsettings come from Group Policy" {shape: rectangle}
+r: "Reboot in the\nmaintenance window" {shape: rectangle}
+c: "Check the compliance report" {shape: rectangle}
 
-wsus -> gpo
-gpo -> clientWU
-clientWU -> download
-download -> install
-install -> reboot
-reboot -> report
-report -> wsus
+a -> t
+t -> h: "No"
+t -> b: "Yes"
+b -> i
+i -> r
+r -> c
 ```
 
 ### Pre-Patch Checklist

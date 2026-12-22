@@ -14,17 +14,18 @@ A policy assignment connects a policy definition or initiative (policy set) to a
 ## Policy Assignment Scope Hierarchy
 
 ```d2
-direction: right
+direction: down
 
-mgScope: "Management Group Scope\nbroadest — all child subs inherit" {shape: rectangle}
-subScope: "Subscription Scope\napplies to all RGs in subscription" {shape: rectangle}
-rgScope: "Resource Group Scope\napplies to all resources in RG" {shape: rectangle}
-resourceScope: "Resource Scope\nnarrowest — single resource only" {shape: rectangle}
-exempt: "Exemption\nwaiver for specific scope or resource" {shape: rectangle}
+m: "Management group" {shape: rectangle}
+s: "Subscription" {shape: rectangle}
+r: "Resource group" {shape: rectangle}
+x: "Resource" {shape: rectangle}
+e: "Exclusion or exemption\nleaves out a chosen scope" {shape: rectangle}
 
-mgScope -> subScope
-subScope -> rgScope
-rgScope -> resourceScope
+m -> s: "inherits"
+s -> r: "inherits"
+r -> x: "inherits"
+e -> x: "can apply at any level"
 ```
 
 ## Creating a Policy Assignment

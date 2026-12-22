@@ -15,22 +15,18 @@ Windows Server integration: Active Directory domain join, SCOM agent, SCCM/Confi
 ## AD / DNS Dependency Diagram
 
 ```d2
-direction: right
+direction: down
 
-client: "Windows Client / Server" {shape: rectangle}
-dns: "DNS Server\n(DC-hosted" {shape: rectangle}
-dc: "Domain Controller\nAD DS · Kerberos KDC · LDAP" {shape: rectangle}
-gc: "Global Catalog\nforest-wide object search" {shape: rectangle}
-netlogon: "Netlogon Service\nDC locator · secure channel" {shape: rectangle}
-sysvol: "SYSVOL Share\nGPO files · scripts" {shape: rectangle}
+c: "Windows computer" {shape: rectangle}
+n: "DNS server\nusually on a DC" {shape: rectangle}
+dc: "Domain controller" {shape: rectangle}
+s: "SYSVOL\nGroup Policy files, scripts" {shape: rectangle}
 
-client -> dns
-dns -> client
-client -> dc
-dc -> gc
-dc -> netlogon
-dc -> sysvol
-client -> sysvol
+c -> n: "1. asks for a DC (SRV record)"
+n -> c: "2. returns DC names"
+c -> dc: "3. signs in, Kerberos and LDAP"
+c -> s: "4. reads Group Policy"
+dc -> s: "shares"
 ```
 
 Maintenance windows control reboot scheduling:

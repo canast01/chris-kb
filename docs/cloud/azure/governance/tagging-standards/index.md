@@ -14,20 +14,23 @@ Azure resource tags are key-value pairs applied to resources and resource groups
 ## Tag Governance Flow
 
 ```d2
-direction: right
+direction: down
 
-deploy: "Resource Deployment\nPortal / IaC / CLI" {shape: rectangle}
-policyCheck: "Azure Policy\nrequire-tag deny effect" {shape: rectangle}
-tagPresent: "tagPresent" {shape: rectangle}
-taggedResource: "Tagged Resource\ncompliant" {shape: rectangle}
-costMgmt: "Cost Management\nfilter by tag" {shape: rectangle}
-automation: "Automation\ntag-based operations" {shape: rectangle}
-blocked: "Deployment BLOCKED\n400 error — policy deny" {shape: rectangle}
+a: "Create or change a resource" {shape: rectangle}
+q: "Are the required\ntags there?" {shape: diamond}
+x: "Blocked by Azure Policy\ndeny effect" {shape: rectangle}
+f: "Add the tags" {shape: rectangle}
+r: "Resource is created" {shape: rectangle}
+c: "Cost reports by tag" {shape: rectangle}
+o: "Automation by tag" {shape: rectangle}
 
-deploy -> policyCheck
-policyCheck -> tagPresent
-taggedResource -> costMgmt
-costMgmt -> automation
+a -> q
+q -> x: "No"
+x -> f
+f -> a
+q -> r: "Yes"
+r -> c
+r -> o
 ```
 
 ## Required Tags

@@ -19,24 +19,22 @@ Linux servers run RHEL, Ubuntu, or SLES as the base OS. All services are managed
 ## Kernel Subsystem Architecture
 
 ```d2
-direction: right
+direction: down
 
-KERNEL: "Linux Kernel\nRHEL / Ubuntu / SLES" {shape: rectangle}
-STORAGE: "Storage Stack\nlvm2 · dm-multipath · xfs/ext4" {shape: rectangle}
-NET: "Network Stack\nnm · bonding · firewalld" {shape: rectangle}
-SVCS: "systemd Services\nsshd · rsyslog · cron" {shape: rectangle}
-SEC: "Security\nSELinux / AppArmor · auditd · PAM" {shape: rectangle}
-DISK: "Block Devices\n/dev/sd* / /dev/mapper/*" {shape: rectangle}
-NIC: "Physical NICs\neth0 / bond0 / enp*" {shape: rectangle}
-ADMIN: "Sysadmin" {shape: rectangle}
+a: "Applications and services\nsystemd, sshd, cron" {shape: rectangle}
+k: "Linux kernel" {shape: rectangle}
+s: "Storage\nfile systems, LVM, multipath" {shape: rectangle}
+n: "Network\nTCP/IP, bonding, packet filter" {shape: rectangle}
+x: "Security\nSELinux or AppArmor, audit" {shape: rectangle}
+dk: "Disks" {shape: cylinder}
+nic: "Network cards" {shape: rectangle}
 
-KERNEL -> STORAGE
-KERNEL -> NET
-KERNEL -> SVCS
-KERNEL -> SEC
-STORAGE -> DISK
-NET -> NIC
-ADMIN -> KERNEL
+a -> k: "system calls"
+k -> s
+k -> n
+k -> x
+s -> dk
+n -> nic
 ```
 
 ## Storage Stack

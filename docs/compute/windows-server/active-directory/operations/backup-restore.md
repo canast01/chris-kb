@@ -92,30 +92,38 @@ wbadmin start backup ^
 ```d2
 direction: right
 
-C: "C" {shape: rectangle}
-D: "Non-authoritative restore\nor promote fresh DC" {shape: rectangle}
-E: "Bare-metal recovery\nfrom BMR backup" {shape: rectangle}
-F: "F" {shape: rectangle}
-G: "Recover via\nAD Recycle Bin" {shape: rectangle}
-H: "H" {shape: rectangle}
-I: "Authoritative restore\non isolated DC" {shape: rectangle}
-J: "Objects permanently lost —\nre-create manually" {shape: rectangle}
-B: "B" {shape: rectangle}
-K: "Non-authoritative\nrestore + D4 DFSR" {shape: rectangle}
-Z: "Validate replication" {shape: rectangle}
-A: "DC Failure / Object Loss" {shape: rectangle}
+q: "What failed?" {shape: diamond}
+o: "Another healthy DC\nin the domain?" {shape: diamond}
+n: "Build a new DC, or do a\nnon-authoritative restore" {shape: rectangle}
+f: "Restore from backup\nFollow the forest recovery guide" {shape: rectangle}
+rb: "AD Recycle Bin on, and object\nstill within its lifetime?" {shape: diamond}
+r: "Restore-ADObject" {shape: rectangle}
+b: "Backup from before the\ndeletion, still in date?" {shape: diamond}
+au: "Authoritative restore\non an isolated DC" {shape: rectangle}
+m: "Create the objects again" {shape: rectangle}
+sy: "SYSVOL good on\nanother DC?" {shape: diamond}
+d2: "Non-authoritative sync\non the bad DC only" {shape: rectangle}
+d4: "Authoritative sync on one DC,\nnon-authoritative on the rest" {shape: rectangle}
+c: "Check replication" {shape: rectangle}
 
-C -> D
-C -> E
-F -> G
-H -> I
-H -> J
-B -> K
-D -> Z
-E -> Z
-G -> Z
-I -> Z
-K -> Z
+q -> o: "a whole DC"
+q -> rb: "deleted objects"
+q -> sy: "SYSVOL"
+o -> n: "Yes"
+o -> f: "No"
+rb -> r: "Yes"
+rb -> b: "No"
+b -> au: "Yes"
+b -> m: "No"
+sy -> d2: "Yes"
+sy -> d4: "No"
+n -> c
+f -> c
+r -> c
+au -> c
+m -> c
+d2 -> c
+d4 -> c
 ```
 
 ---

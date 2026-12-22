@@ -16,21 +16,21 @@ Azure Update Manager (the successor to Azure Automation Update Management) provi
 ## Azure Update Manager Flow
 
 ```d2
-direction: right
+direction: down
 
-assess: "Patch Assessment\ncheck available updates" {shape: rectangle}
-maintenanceConfig: "Maintenance Configuration\nschedule · reboot policy · scope" {shape: rectangle}
-patchOrch: "Patch Orchestration\nAzure-managed or customer-managed" {shape: rectangle}
-patchInstall: "Patch Installation\nOS-native package manager" {shape: rectangle}
-reboot: "reboot" {shape: rectangle}
-rebootVM: "Reboot VM\nwithin maintenance window" {shape: rectangle}
-compliance: "Compliance Report\nAzure Update Manager dashboard" {shape: rectangle}
+a: "Assess\nfind missing updates" {shape: rectangle}
+m: "Maintenance configuration\nschedule, scope, reboot setting" {shape: rectangle}
+i: "Install updates\nin the maintenance window" {shape: rectangle}
+q: "Reboot needed?" {shape: diamond}
+r: "Reboot, if the\nreboot setting allows it" {shape: rectangle}
+c: "Check the results in\nAzure Update Manager" {shape: rectangle}
 
-assess -> maintenanceConfig
-maintenanceConfig -> patchOrch
-patchOrch -> patchInstall
-patchInstall -> reboot
-rebootVM -> compliance
+a -> m
+m -> i
+i -> q
+q -> r: "Yes"
+q -> c: "No"
+r -> c
 ```
 
 ## Azure Update Manager Overview

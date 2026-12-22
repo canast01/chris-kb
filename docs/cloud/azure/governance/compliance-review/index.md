@@ -14,21 +14,22 @@ Azure Policy compliance reviews evaluate the current state of resources against 
 ## Compliance Review Cycle
 
 ```d2
-direction: right
+direction: down
 
-trigger: "Compliance Scan\nscheduled daily or on-demand" {shape: rectangle}
-evaluate: "Policy Evaluation\nall resources vs all assignments" {shape: rectangle}
-dashboard: "Compliance Dashboard\n% compliant per assignment" {shape: rectangle}
-nonCompliant: "nonCompliant" {shape: rectangle}
-remediate: "Create Remediation Task\nor manual fix" {shape: rectangle}
-exempt: "Create Exemption\nif justified" {shape: rectangle}
-report: "Compliance Report\nexport for audit" {shape: rectangle}
+t: "Evaluation\nevery 24 hours, on a change\nor on demand" {shape: rectangle}
+q: "Any resources\nnon-compliant?" {shape: diamond}
+r: "Export the report" {shape: rectangle}
+j: "Is there a good reason\nfor an exception?" {shape: diamond}
+x: "Create an exemption\nwith an expiry date" {shape: rectangle}
+f: "Fix it by hand, or with\na remediation task" {shape: rectangle}
 
-trigger -> evaluate
-evaluate -> dashboard
-dashboard -> nonCompliant
-remediate -> exempt
-remediate -> trigger
+t -> q
+q -> r: "No"
+q -> j: "Yes"
+j -> x: "Yes"
+j -> f: "No"
+x -> t
+f -> t: "check again"
 ```
 
 ## Compliance Dashboard

@@ -16,21 +16,25 @@ Azure Virtual Machine Scale Sets (VMSS) allow you to deploy and manage a group o
 ## VMSS Autoscale Flow
 
 ```d2
-direction: right
+direction: down
 
-monitor: "Azure Monitor\nCPU · custom metrics" {shape: rectangle}
-autoscaleEngine: "Autoscale Engine\nevaluates rules every 1 min" {shape: rectangle}
-scaleOut: "scaleOut" {shape: rectangle}
-scaleIn: "scaleIn" {shape: rectangle}
-addInstances: "Add Instances\noverprovision + remove excess" {shape: rectangle}
-steady: "Steady State\ncurrent capacity maintained" {shape: rectangle}
-removeInstances: "Remove Instances\ncooldown period applies" {shape: rectangle}
+m: "Azure Monitor metrics\nfor example CPU" {shape: rectangle}
+e: "Autoscale checks the rules" {shape: rectangle}
+q: "Which rule\nis met?" {shape: diamond}
+o: "Add instances\nup to the maximum" {shape: rectangle}
+i: "Remove instances\ndown to the minimum" {shape: rectangle}
+s: "Keep the current number" {shape: rectangle}
+w: "Wait for the cooldown" {shape: rectangle}
 
-monitor -> autoscaleEngine
-autoscaleEngine -> scaleOut
-autoscaleEngine -> scaleIn
-addInstances -> steady
-removeInstances -> steady
+m -> e
+e -> q
+q -> o: "scale out"
+q -> i: "scale in"
+q -> s: "none"
+o -> w
+i -> w
+w -> e
+s -> e
 ```
 
 ## Core Concepts

@@ -15,24 +15,21 @@ Network Security Groups (NSGs) are stateful packet filters that control inbound 
 ## NSG Rule Evaluation
 
 ```d2
-direction: right
+direction: down
 
-traffic: "Inbound / Outbound Traffic" {shape: rectangle}
-rule100: "rule100" {shape: rectangle}
-allow: "ALLOW\ntraffic passes" {shape: rectangle}
-deny: "DENY\ntraffic dropped" {shape: rectangle}
-rule200: "rule200" {shape: rectangle}
-ruleN: "ruleN" {shape: rectangle}
-defaultDeny: "Default Deny-All rule\npriority 65500" {shape: rectangle}
+t: "New connection" {shape: rectangle}
+q: "Does the next rule match?\nlowest number first" {shape: diamond}
+a: "Rule action?" {shape: diamond}
+y: "Allowed" {shape: rectangle}
+x: "Blocked" {shape: rectangle}
+n: "Go to the next rule\nThe default rules come last" {shape: rectangle}
 
-traffic -> rule100
-rule100 -> allow
-rule100 -> deny
-rule100 -> rule200
-rule200 -> allow
-rule200 -> ruleN
-ruleN -> defaultDeny
-defaultDeny -> deny
+t -> q
+q -> a: "Yes, stop here"
+a -> y: "Allow"
+a -> x: "Deny"
+q -> n: "No"
+n -> q
 ```
 
 ## Creating and Managing NSGs

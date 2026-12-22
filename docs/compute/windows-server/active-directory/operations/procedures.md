@@ -24,16 +24,16 @@ Procedures reference covering AGDLP Group Design Flow, Groups, GPOs, Domain Cont
 ## AGDLP Group Design Flow
 
 ```d2
-direction: right
+direction: down
 
-userAccts: "User Accounts\n(A — Accounts" {shape: rectangle}
-globalGrp: "Global Group\nGG_Server_Admins\n(G — role grouping, same domain" {shape: rectangle}
-domLocalGrp: "Domain Local Group\nDL_Servers_RDP_Access\n(DL — resource permission" {shape: rectangle}
-resource: "Resource / Server\n(P — NTFS / ACL permission" {shape: rectangle}
+a: "Accounts" {shape: rectangle}
+g: "Global group: the role\nGG_Server_Admins" {shape: rectangle}
+l: "Domain local group: the access\nDL_Servers_RDP_Access" {shape: rectangle}
+p: "Permission on the server" {shape: rectangle}
 
-userAccts -> globalGrp
-globalGrp -> domLocalGrp
-domLocalGrp -> resource
+a -> g: "member of"
+g -> l: "member of"
+l -> p: "is given"
 ```
 
 ## Groups

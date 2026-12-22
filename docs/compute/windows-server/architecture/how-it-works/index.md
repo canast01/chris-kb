@@ -30,22 +30,22 @@ Windows Server delivers infrastructure services through **Roles** (major functio
 ```d2
 direction: right
 
-WS: "Windows Server 2019 / 2022" {shape: rectangle}
-AD: "Active Directory DS\n(DC role" {shape: rectangle}
-DNS_R: "DNS Server" {shape: rectangle}
-FS: "File Server\nSMB · DFS" {shape: rectangle}
-IIS: "IIS / App Roles" {shape: rectangle}
-WSUS: "Windows Update\nWSUS / Azure Update Manager" {shape: rectangle}
-SEC: "Windows Defender\nFirewall · Audit Policy" {shape: rectangle}
-ADMIN: "Windows Admin" {shape: rectangle}
+a: "Administrator" {shape: rectangle}
+w: "Windows Server" {shape: rectangle}
+ad: "Active Directory\nDomain Services" {shape: rectangle}
+n: "DNS Server" {shape: rectangle}
+f: "File server\nSMB, DFS" {shape: rectangle}
+i: "Web server (IIS)" {shape: rectangle}
+u: "Updates\nWSUS or Azure Update Manager" {shape: rectangle}
+s: "Security\nDefender, firewall, auditing" {shape: rectangle}
 
-WS -> AD
-WS -> DNS_R
-WS -> FS
-WS -> IIS
-WS -> WSUS
-WS -> SEC
-ADMIN -> WS
+a -> w: "RDP or PowerShell"
+w -> ad
+w -> n
+w -> f
+w -> i
+w -> u
+w -> s
 ```
 
 ---
