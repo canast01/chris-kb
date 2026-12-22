@@ -1,152 +1,120 @@
 ---
 tags:
   - azure
-description: "The Azure Activity Log is a platform log that records subscription-level events — resource creation, modification, deletion, and administrative..."
+  - monitoring
+description: "Azure activity log: find out who deleted something, keep it longer than 90 days, searches for risky changes, and alerts for the most important ones."
 ---
 # Activity Log
 
 <div class="kb-summary">
-The Azure Activity Log is a platform log that records subscription-level events — resource creation, modification, deletion, and administrative operations. It is retained for 90 days natively and can be exported for longer-term storage or querying.
+The activity log says who created, changed or deleted something in Azure. It doesn't say who read a file.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-## Activity Log Data Flow
+```d2
+direction: right
 
-![Activity Log Data Flow](../../../../assets/cloud-azure-monitoring-activity-log-mermaid-svg.svg)
+u: "Person or program"
+arm: "Azure\n(create, change, delete)"
+al: "Activity log\n(90 days)"
+ws: "Workspace\n(as long as you want)"
 
-## Querying the Activity Log
-
-Use `az monitor activity-log list` to retrieve events. Filter by resource group, resource type, time range, or caller.
-
-```bash
-# List events for a resource group in the last 24 hours
-az monitor activity-log list \
-  --resource-group myRG \
-  --start-time $(date -u -v-1d +%Y-%m-%dT%H:%MZ) \
-  --output table
-
-# Filter by caller and status
-az monitor activity-log list \
-  --resource-group myRG \
-  --caller user@example.com \
-  --status Succeeded \
-  --output json
-
-# Events for a specific resource
-az monitor activity-log list \
-  --resource-id /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.Compute/virtualMachines/myVM \
-  --start-time 2026-05-01T00:00:00Z \
-  --output table
+u -> arm -> al
+al -> ws: "diagnostic setting"
 ```
 
-## Exporting to a Log Analytics Workspace
+## What's in it, and what isn't
 
-Export the activity log to a Log Analytics workspace for long-term KQL querying and integration with alert rules.
+| Question | Log |
+|---|---|
+| Who deleted the VM? Who gave this right? | **Activity log** |
+| Who signed in? | Sign-in logs of Entra ID |
+| Who changed a user or a group? | Audit logs of Entra ID |
+| Who read this file or this secret? | Resource log of the service: [Diagnostic Settings](../diagnostic-settings/index.md) |
+| What happened inside the VM? | Agent |
+
+You can't change or delete the activity log.
+
+## Who was it?
 
 ```bash
-# Create a diagnostic setting targeting a LA workspace
-az monitor diagnostic-settings create \
-  --name "activity-to-law" \
-  --resource /subscriptions/<sub-id> \
-  --workspace /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.OperationalInsights/workspaces/myWorkspace \
+az monitor activity-log list --resource-group <rg> --offset 7d --status Succeeded \
+  --query "[?contains(operationName.value, 'delete')].{time:eventTimestamp, who:caller, what:operationName.localizedValue, on:resourceId}" --output table
+```
+
+- `caller` with an `@` is a person. A long number is a program or a managed identity. To find it: `az ad sp show --id <number> --query displayName`.
+- Some deletions come from a policy or from Azure itself.
+- Is the whole group gone? Then search without `--resource-group`, but with a short time.
+
+In the portal: **Monitor** → **Activity log**. When you open an entry, **Change history** often shows the values before and after.
+
+## Keep it longer
+
+After 90 days it's gone. Attackers are often found later. So send it to a workspace, for **every** subscription:
+
+```bash
+az monitor diagnostic-settings subscription create --name to-workspace --location <region> --workspace <workspace-id> \
   --logs '[{"category":"Administrative","enabled":true},{"category":"Security","enabled":true},{"category":"ServiceHealth","enabled":true},{"category":"Alert","enabled":true},{"category":"Policy","enabled":true},{"category":"ResourceHealth","enabled":true}]'
-
-# Verify the setting
-az monitor diagnostic-settings show \
-  --name "activity-to-law" \
-  --resource /subscriptions/<sub-id>
 ```
 
-Once exported, query with KQL using the `AzureActivity` table:
+In the workspace, the table is called `AzureActivity`. Receiving it costs nothing, and the first 90 days neither.
 
-```kql
+## Useful searches
+
+Who gave somebody rights?
+
+```kusto
+AzureActivity
+| where TimeGenerated > ago(30d)
+| where OperationNameValue =~ "Microsoft.Authorization/roleAssignments/write" and ActivityStatusValue == "Success"
+| project TimeGenerated, Caller, CallerIpAddress, _ResourceId
+```
+
+What was deleted?
+
+```kusto
 AzureActivity
 | where TimeGenerated > ago(7d)
-| where OperationNameValue contains "delete"
-| summarize count() by Caller, ResourceGroup
-| order by count_ desc
+| where OperationNameValue endswith "/delete" and ActivityStatusValue == "Success"
+| project TimeGenerated, Caller, OperationNameValue, _ResourceId
+| order by TimeGenerated desc
 ```
 
-## Retention and Archival Destinations
+Who opened something in a security group or firewall?
 
-The default platform retention is 90 days. Export to extend this.
+```kusto
+AzureActivity
+| where OperationNameValue has_any ("networkSecurityGroups/securityRules/write", "azureFirewalls/write", "firewallPolicies/ruleCollectionGroups/write")
+| where ActivityStatusValue == "Success"
+| project TimeGenerated, Caller, CallerIpAddress, _ResourceId
+```
 
-| Destination       | Retention         | Use Case                               |
-|-------------------|-------------------|----------------------------------------|
-| Log Analytics     | Up to 2 years     | Interactive querying and alerting      |
-| Storage Account   | Configurable      | Compliance archival, cold storage      |
-| Event Hub         | 1–7 days (EH)     | SIEM forwarding, stream processing     |
-| Partner solution  | Varies            | Third-party observability platforms    |
+## Alerts that are worth it
+
+These alerts cost nothing. Make them for each subscription:
+
+| Operation | Why |
+|---|---|
+| `Microsoft.Authorization/roleAssignments/write` | Somebody got rights |
+| `Microsoft.Authorization/locks/delete` | Somebody removes a protection |
+| `Microsoft.Network/networkSecurityGroups/securityRules/write` | A port may be open |
+| `Microsoft.KeyVault/vaults/delete` | Secrets are gone |
+| `Microsoft.Insights/diagnosticSettings/delete` | Somebody turns off logs |
 
 ```bash
-# Export to a storage account with 365-day retention policy
-az monitor diagnostic-settings create \
-  --name "activity-to-storage" \
-  --resource /subscriptions/<sub-id> \
-  --storage-account /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.Storage/storageAccounts/myStorageAccount \
-  --logs '[{"category":"Administrative","enabled":true,"retentionPolicy":{"enabled":true,"days":365}}]'
+az monitor activity-log alert create --resource-group <rg> --name role-was-given --scope /subscriptions/<subscription-id> \
+  --condition category=Administrative and operationName=Microsoft.Authorization/roleAssignments/write \
+  --action-group <action-group-id>
 ```
 
-## Alerts on Activity Log Events
+## Sources
 
-Activity log alerts fire when a specific event matches defined conditions. Common uses include detecting VM deletions, role assignment changes, or policy state changes.
+- [Activity log](https://learn.microsoft.com/azure/azure-monitor/platform/activity-log)
+- [Fields and categories](https://learn.microsoft.com/azure/azure-monitor/platform/activity-log-schema)
+- [Table AzureActivity](https://learn.microsoft.com/azure/azure-monitor/reference/tables/azureactivity)
 
-```bash
-# Create an action group
-az monitor action-group create \
-  --name "ops-action-group" \
-  --resource-group myRG \
-  --short-name "OpsAG" \
-  --action email ops-email ops@example.com
+## See also
 
-# Alert on VM deletion
-az monitor activity-log alert create \
-  --name "alert-vm-delete" \
-  --resource-group myRG \
-  --condition category=Administrative operationName=Microsoft.Compute/virtualMachines/delete \
-  --action-group /subscriptions/<sub-id>/resourceGroups/myRG/providers/microsoft.insights/actionGroups/ops-action-group \
-  --description "Fires when a VM is deleted"
-
-# Alert on RBAC role assignment write
-az monitor activity-log alert create \
-  --name "alert-rbac-change" \
-  --resource-group myRG \
-  --condition category=Administrative operationName=Microsoft.Authorization/roleAssignments/write \
-  --action-group /subscriptions/<sub-id>/resourceGroups/myRG/providers/microsoft.insights/actionGroups/ops-action-group
-```
-
-## Activity Log Categories
-
-| Category        | Description                                          |
-|-----------------|------------------------------------------------------|
-| Administrative  | CRUD operations on resources via ARM                 |
-| Security        | Alerts generated by Microsoft Defender for Cloud     |
-| ServiceHealth   | Azure service incidents affecting your subscription  |
-| ResourceHealth  | Changes to individual resource health state          |
-| Alert           | Activations of Azure Monitor alerts                  |
-| Policy          | Policy evaluation results (effect actions)           |
-| Autoscale       | Scale-in and scale-out events                        |
-| Recommendation  | Azure Advisor recommendation events                  |
-
-## Audit and Compliance Queries
-
-```bash
-# Find all operations by a specific service principal
-az monitor activity-log list \
-  --caller <service-principal-object-id> \
-  --start-time 2026-04-01T00:00:00Z \
-  --output json | jq '.[].operationName.value'
-
-# Find failed deployments in the last 7 days
-az monitor activity-log list \
-  --status Failed \
-  --start-time $(date -u -v-7d +%Y-%m-%dT%H:%MZ) \
-  --output table
-
-# Export to file for audit review
-az monitor activity-log list \
-  --resource-group myRG \
-  --start-time 2026-05-01T00:00:00Z \
-  --output json > activity-log-export.json
-```
+- [Alerts](../alerts/index.md)
+- [Azure RBAC](../../identity/rbac/index.md)

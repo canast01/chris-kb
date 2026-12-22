@@ -1,135 +1,101 @@
 ---
 tags:
   - azure
-description: "Azure Monitor is the unified observability platform for Azure. It collects metrics and logs from Azure resources, operating systems, applications, and..."
+  - monitoring
+description: "Azure Monitor: metrics and logs compared, the agent and data collection rules for VMs, roll it out with policy, check that data arrives, and retired agents."
 ---
 # Azure Monitor
 
 <div class="kb-summary">
-Azure Monitor is the unified observability platform for Azure. It collects metrics and logs from Azure resources, operating systems, applications, and custom sources, then provides tools for analysis, alerting, and visualisation.
+Azure Monitor is the name for everything that collects, stores and shows monitoring data in Azure. For VMs you need an agent as well.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-## Azure Monitor Data Flow
+```d2
+direction: right
 
-![Azure Monitor Data Flow](../../../../assets/cloud-azure-monitoring-azure-monitor-mermaid-svg.svg)
+vm: "VM with agent"
+dcr: "Data collection rule:\nwhat, how often, where to"
+ws: "Log Analytics\nworkspace"
+az: "Azure service"
+ds: "Diagnostic setting"
 
-## Metrics vs Logs
-
-| Aspect          | Metrics                              | Logs                                         |
-|-----------------|--------------------------------------|----------------------------------------------|
-| Storage         | Time-series database (93 days)       | Log Analytics workspace                      |
-| Latency         | Near real-time (< 1 min)             | Ingestion latency typically 2–5 minutes      |
-| Query language  | Metrics explorer, REST API           | KQL (Kusto Query Language)                   |
-| Cost            | Free for platform metrics            | Charged per GB ingested and retained         |
-| Use case        | Alerting, dashboards, autoscale      | Troubleshooting, audit, trend analysis       |
-
-## Data Collection Rules (DCRs)
-
-Data Collection Rules define what data to collect, how to transform it, and where to send it. They replace legacy agents and MMA configurations.
-
-```bash
-# Create a Data Collection Rule for VM performance counters
-az monitor data-collection rule create \
-  --name "vm-perf-dcr" \
-  --resource-group myRG \
-  --location eastus \
-  --data-flows '[{"streams":["Microsoft-Perf"],"destinations":["myWorkspace"]}]' \
-  --destinations '{"logAnalytics":[{"workspaceResourceId":"/subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.OperationalInsights/workspaces/myWorkspace","name":"myWorkspace"}]}' \
-  --data-sources '{"performanceCounters":[{"streams":["Microsoft-Perf"],"samplingFrequencyInSeconds":60,"counterSpecifiers":["\\Processor(_Total)\\% Processor Time","\\Memory\\Available MBytes"],"name":"perfCounters"}]}'
-
-# Associate a DCR with a VM
-az monitor data-collection rule association create \
-  --name "vm-dcr-assoc" \
-  --resource /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.Compute/virtualMachines/myVM \
-  --rule-id /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.Insights/dataCollectionRules/vm-perf-dcr
-
-# List DCRs in a resource group
-az monitor data-collection rule list \
-  --resource-group myRG \
-  --output table
+vm -> dcr -> ws
+az -> ds -> ws
 ```
 
-## Azure Monitor Agents
+## Metrics or logs?
 
-The Azure Monitor Agent (AMA) replaces the legacy Log Analytics Agent (MMA/OMS) and Diagnostics Extension. It uses DCRs for configuration.
+| | [Metrics](../metrics/index.md) | [Logs](../log-analytics/index.md) |
+|---|---|---|
+| What | Numbers, every minute | Texts with many fields |
+| Example | CPU 87 % | "Login failed for user sa" |
+| Kept | 93 days | 30 days and longer, as you set it |
+| Fast alerts | Yes, after one minute | After some minutes |
+| Costs | Mostly none | For each GB |
 
-```bash
-# Install AMA on a Linux VM via extension
-az vm extension set \
-  --resource-group myRG \
-  --vm-name myVM \
-  --name AzureMonitorLinuxAgent \
-  --publisher Microsoft.Azure.Monitor \
-  --enable-auto-upgrade true
+Without doing anything, you get metrics of the VM from outside: CPU, network, disk operations. You **don't** see how full a disk is, which services run, or what's in the event log. For that you need the agent.
 
-# Install AMA on a Windows VM
-az vm extension set \
-  --resource-group myRG \
-  --vm-name myWinVM \
-  --name AzureMonitorWindowsAgent \
-  --publisher Microsoft.Azure.Monitor \
-  --enable-auto-upgrade true
+## The agent
 
-# Check extension status
-az vm extension show \
-  --resource-group myRG \
-  --vm-name myVM \
-  --name AzureMonitorLinuxAgent \
-  --output table
-```
+There's only one now: **Azure Monitor Agent**. The *Log Analytics agent* (MMA, OMS) and the *diagnostics extension* (WAD, LAD) are retired. How to find and replace them: [VM Extensions](../../compute/extensions/index.md).
 
-## Diagnostics Settings Pipeline
+It needs three things:
 
-Diagnostic settings route resource-level logs and metrics to one or more destinations.
+1. A managed identity at the VM.
+2. The extension itself.
+3. A **data collection rule** (DCR) connected to the VM. **Without a rule it sends nothing**, and there's no error message.
 
 ```bash
-# Enable diagnostic settings for a Storage Account
-az monitor diagnostic-settings create \
-  --name "storage-diag" \
-  --resource /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.Storage/storageAccounts/myStorageAccount \
-  --workspace /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.OperationalInsights/workspaces/myWorkspace \
-  --metrics '[{"category":"Transaction","enabled":true}]' \
-  --logs '[{"category":"StorageRead","enabled":true},{"category":"StorageWrite","enabled":true},{"category":"StorageDelete","enabled":true}]'
-
-# List existing diagnostic settings on a resource
-az monitor diagnostic-settings list \
-  --resource /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.Storage/storageAccounts/myStorageAccount
-
-# Delete a diagnostic setting
-az monitor diagnostic-settings delete \
-  --name "storage-diag" \
-  --resource /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.Storage/storageAccounts/myStorageAccount
+az vm identity assign --resource-group <rg> --name <vm>
+az vm extension set --resource-group <rg> --vm-name <vm> --name AzureMonitorLinuxAgent --publisher Microsoft.Azure.Monitor --enable-auto-upgrade true
+az monitor data-collection rule association create --name dcr-linux --resource <vm-id> --rule-id <dcr-id>
 ```
 
-## Key Azure Monitor Components
+Create the rule in the portal: **Monitor** → **Data Collection Rules**. Start with little:
 
-| Component              | Purpose                                              |
-|------------------------|------------------------------------------------------|
-| Metrics explorer       | Visualise and pin metric charts                      |
-| Log Analytics          | KQL-based log querying and alerting                  |
-| Alerts                 | Metric, log, activity log, and health alerts         |
-| Workbooks              | Rich interactive reporting dashboards                |
-| Dashboards             | Shared pinned charts for quick visibility            |
-| Application Insights   | APM: traces, dependencies, exceptions, availability  |
-| Network Watcher        | Network diagnostic and flow monitoring               |
-| Service Health         | Azure platform health and incident notifications     |
+| System | Collect |
+|---|---|
+| Windows | System and Application: critical, error, warning. Free disk space, memory |
+| Linux | Syslog from `warning` up, `auth` from `info` up. Free disk space, memory |
 
-## Querying Metrics from CLI
+"Everything" is expensive, and nobody reads it.
 
-```bash
-# Query CPU percentage metric for a VM
-az monitor metrics list \
-  --resource /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.Compute/virtualMachines/myVM \
-  --metric "Percentage CPU" \
-  --interval PT5M \
-  --start-time 2026-05-07T00:00:00Z \
-  --end-time 2026-05-07T06:00:00Z \
-  --output table
+## For all servers
 
-# List available metrics for a resource type
-az monitor metrics list-definitions \
-  --resource /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.Compute/virtualMachines/myVM \
-  --output table
+Azure Policy has ready-made packages (*initiatives*), named "Enable Azure Monitor for VMs with Azure Monitoring Agent (AMA)". They install the agent and connect the rule, also for new VMs. For those that already exist, start a **remediation task**.
+
+## Does data arrive?
+
+```kusto
+Heartbeat
+| summarize Last = max(TimeGenerated) by Computer, Category, Version
+| extend MinutesAgo = datetime_diff('minute', now(), Last)
+| order by MinutesAgo desc
 ```
+
+Every server should be under 5. `Category` says which agent it is. If you still see `Direct Agent`, that's the old one.
+
+No data?
+
+1. Is a rule connected? `az monitor data-collection rule association list --resource <vm-id>`
+2. Can the VM get out on port 443 to `*.ods.opinsights.azure.com` and `*.handler.control.monitor.azure.com`?
+3. Does the VM have an identity?
+4. Log on Linux: `/var/opt/microsoft/azuremonitoragent/log/`.
+
+## Servers outside of Azure
+
+First connect them with [Azure Arc](https://learn.microsoft.com/azure/azure-arc/servers/overview). Then the same agent and the same rules work.
+
+## Sources
+
+- [Overview](https://learn.microsoft.com/azure/azure-monitor/fundamentals/overview)
+- [Agent](https://learn.microsoft.com/azure/azure-monitor/agents/azure-monitor-agent-overview)
+- [Data collection rules](https://learn.microsoft.com/azure/azure-monitor/data-collection/data-collection-rule-overview)
+- [Network for the agent](https://learn.microsoft.com/azure/azure-monitor/agents/azure-monitor-agent-network-configuration)
+
+## See also
+
+- [Log Analytics](../log-analytics/index.md)
+- [Diagnostic Settings](../diagnostic-settings/index.md)

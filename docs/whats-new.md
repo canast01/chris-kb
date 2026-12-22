@@ -19,6 +19,12 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-22 — Azure backup, recovery and monitoring pages
+
+- 20 Azure pages are rewritten from Microsoft's documentation: [backup and recovery](cloud/azure/backup-dr/index.md) and [monitoring](cloud/azure/monitoring/index.md).
+- The recovery pages now follow the order of a real event: decide, test, [fail over](cloud/azure/backup-dr/failover/index.md), check, [go back](cloud/azure/backup-dr/failback/index.md).
+- New: how to protect the [backup vault](cloud/azure/backup-dr/recovery-services-vault/index.md) from attackers, and [what to turn on first](cloud/azure/monitoring/index.md) in monitoring.
+
 ### 2026-12-22 — Checklists you can tick
 
 - Checklists on almost 200 pages showed plain `[ ]` text. They're now real boxes that you can tick. Nothing is saved: after reloading the page, they're empty again.

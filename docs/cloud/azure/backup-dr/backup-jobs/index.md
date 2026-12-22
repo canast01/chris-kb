@@ -1,126 +1,101 @@
 ---
 tags:
   - azure
+  - backup
+  - disaster-recovery
+description: "Azure Backup jobs: list the failed ones, read the reason, start a backup again, get an alert, and know the most common errors."
 ---
-# Azure — Backup Jobs
+# Backup Jobs
 
-```text
-  Trigger
-     │
-     ▼
+<div class="kb-summary">
+Every backup and every restore is a job. Look every day which ones failed, and why.
+
+*Applies to: Azure CLI 2.x*
+</div>
+
+```d2
+direction: right
+
+j: "Job failed"
+e: "Read the error"
+a: "Agent, network,\nfull disk"
+l: "Lock, limit,\nright"
+r: "Start again"
+
+j -> e
+e -> a -> r
+e -> l -> r
 ```
 
-```text
-     │
-     ▼
-  az backup job list --status Failed
-```
-```bash
-
-## List all backup jobs in a vault
-az backup job list \
-  --resource-group <rg> \
-  --vault-name <vault-name> \
-  --output table
-
-## Filter jobs by status (Completed, Failed, InProgress, Cancelled)
-az backup job list \
-  --resource-group <rg> \
-  --vault-name <vault-name> \
-  --status Failed \
-  --output table
-
-## Filter jobs by operation type
-az backup job list \
-  --resource-group <rg> \
-  --vault-name <vault-name> \
-  --operation Backup \
-  --output table
-
-## Filter jobs within a specific time range
-az backup job list \
-  --resource-group <rg> \
-  --vault-name <vault-name> \
-  --start-date 2026-05-01T00:00:00 \
-  --end-date 2026-05-07T23:59:59 \
-  --output table
-```
+## What failed?
 
 ```bash
-## Show full details for a job (job ID from list output)
-az backup job show \
-  --resource-group <rg> \
-  --vault-name <vault-name> \
-  --name <job-id>
-
-## Get just the status and error details
-az backup job show \
-  --resource-group <rg> \
-  --vault-name <vault-name> \
-  --name <job-id> \
-  --query "{Status:properties.status, Error:properties.errorDetails[0].errorMessage}" \
-  --output table
+az backup job list --resource-group <rg> --vault-name <vault> --status Failed \
+  --query "[].{server:properties.entityFriendlyName, what:properties.operation, start:properties.startTime, name:name}" --output table
 ```
+
+`--status` also knows `Completed`, `InProgress`, `CompletedWithWarnings` and `Cancelled`. For a period, add `--start-date 01-12-2026 --end-date 07-12-2026`, written day-month-year.
+
+Why?
 
 ```bash
-## Wait for a specific job to complete (polls every 30 seconds)
-az backup job wait \
-  --resource-group <rg> \
-  --vault-name <vault-name> \
-  --name <job-id>
-
-## Trigger on-demand backup and wait for completion
-JOB_ID=$(az backup protection backup-now \
-  --resource-group <rg> \
-  --vault-name <vault-name> \
-  --container-name <container-name> \
-  --item-name <vm-name> \
-  --backup-management-type AzureIaasVM \
-  --retain-until 2026-06-30 \
-  --query name --output tsv)
-
-az backup job wait \
-  --resource-group <rg> \
-  --vault-name <vault-name> \
-  --name "$JOB_ID"
+az backup job show --resource-group <rg> --vault-name <vault> --name <job-name> \
+  --query "properties.errorDetails[].{code:errorCode, text:errorString, advice:recommendations}"
 ```
+
+Many vaults at once: **Resiliency** in the portal (its earlier name was *Business Continuity Center*).
+
+## Start it again
 
 ```bash
-## List all failed jobs with error messages
-az backup job list \
-  --resource-group <rg> \
-  --vault-name <vault-name> \
-  --status Failed \
-  --query "[].{Item:properties.entityFriendlyName, Operation:properties.operation, Error:properties.errorDetails[0].errorString, Time:properties.startTime}" \
-  --output table
-
-## Retry a failed backup job (re-trigger on-demand)
-az backup protection backup-now \
-  --resource-group <rg> \
-  --vault-name <vault-name> \
-  --container-name <container-name> \
-  --item-name <vm-name> \
-  --backup-management-type AzureIaasVM \
-  --retain-until 2026-06-30
+az backup protection backup-now --resource-group <rg> --vault-name <vault> --container-name <vm> --item-name <vm> \
+  --backup-management-type AzureIaasVM --retain-until 31-01-2027
+az backup job wait --resource-group <rg> --vault-name <vault> --name <job-name> --timeout 7200
 ```
 
-```bash
-## Cancel a job that is currently in progress
-az backup job stop \
-  --resource-group <rg> \
-  --vault-name <vault-name> \
-  --name <job-id>
+Only after you've solved the cause. Otherwise it fails again.
+
+Stop a job: `az backup job stop`. This makes sense only if it disturbs the server. The backup is then missing.
+
+## Get an alert
+
+Azure Monitor makes an alert by itself if a backup fails, and always when somebody deletes backup data. But **nobody gets a message** until you connect it: **Monitor** → **Alerts** → **Alert processing rules** → choose the vault → add your action group.
+
+Test it. An alert to a mailbox that nobody reads is of no use.
+
+## Alarm if there's no job at all
+
+A backup that never starts doesn't fail. So also ask: who has had no good backup for two days? With the log *Azure Backup Reporting Data*:
+
+```kusto
+AddonAzureBackupJobs
+| where JobOperation == "Backup" and JobStatus == "Completed"
+| summarize LastGood = max(TimeGenerated) by BackupItemUniqueId
+| where LastGood < ago(2d)
 ```
 
-```bash
-## Query backup job alerts in Azure Monitor (requires diagnostic settings enabled)
-az monitor log-analytics query \
-  --workspace <workspace-id> \
-  --analytics-query "AddonAzureBackupJobs | where JobStatus == 'Failed' | project TimeGenerated, JobOperation, BackupItemFriendlyName, JobFailureCode | order by TimeGenerated desc | take 20" \
-  --output table
+It finds only servers that had a backup at some time. For servers that never had one, see [Azure Backup](../azure-backup/index.md#who-has-no-backup).
 
-## List configured diagnostic settings on the vault
-az monitor diagnostic-settings list \
-  --resource <vault-resource-id> \
-  --output table
-```
+## Common errors
+
+| Error | Cause | Solution |
+|---|---|---|
+| `UserErrorGuestAgentStatusUnavailable` | VM agent isn't running | Linux: `systemctl restart walinuxagent` or `waagent`. Windows: service *WindowsAzureGuestAgent* |
+| `ExtensionSnapshotFailedNoNetwork` | Snapshot program gets no answer | Restart the agent, look at the disk space |
+| `ExtentionOperationFailedForManagedDisks` | VSS on Windows, or a full disk | `vssadmin list writers` must show no errors |
+| `UserErrorRpCollectionLimitReached` | Old snapshots can't be deleted | Remove the lock from the group `AzureBackupRG_…` |
+| `UserErrorKeyVaultPermissionsNotConfigured` | Encrypted VM | Give the backup service access to the key vault |
+| Runs for more than 24 hours | First copy, much changed data, or slow disk | Wait for the first one. Then other times |
+| `CompletedWithWarnings` | Copy exists, but often only crash consistent | Read the warning, repair VSS |
+
+## Sources
+
+- [Errors with VMs](https://learn.microsoft.com/azure/backup/backup-azure-vms-troubleshoot)
+- [Agent and extension](https://learn.microsoft.com/azure/backup/backup-azure-troubleshoot-vm-backup-fails-snapshot-timeout)
+- [Alerts](https://learn.microsoft.com/azure/backup/backup-azure-monitoring-alerts)
+- [Tables for logs](https://learn.microsoft.com/azure/backup/backup-azure-reports-data-model)
+
+## See also
+
+- [Azure Backup](../azure-backup/index.md)
+- [Azure monitoring](../../monitoring/index.md)

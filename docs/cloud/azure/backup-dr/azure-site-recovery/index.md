@@ -1,186 +1,102 @@
 ---
 tags:
   - azure
-description: "Azure Site Recovery (ASR) orchestrates replication, failover, and failback for Azure VMs and on-premises workloads. It enables business continuity with..."
+  - disaster-recovery
+description: "Azure Site Recovery for Azure VMs: how it works, what it can't do, prepare the second region, turn on replication, make a recovery plan, and test it."
 ---
 # Azure Site Recovery
 
 <div class="kb-summary">
-Azure Site Recovery (ASR) orchestrates replication, failover, and failback for Azure VMs and on-premises workloads. It enables business continuity with RPO targets as low as 30 seconds for Azure-to-Azure replication.
+Site Recovery copies your VMs all the time to a second region or zone. If the first one fails, you start the copies there.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
-
----
-
-## ASR Replication Flow
 
 ```d2
 direction: right
 
-sourceVM: "Source VM\nPrimary Region" {shape: rectangle}
-asrAgent: "ASR Mobility Agent\nor Azure Fabric" {shape: rectangle}
-cacheStorage: "Cache Storage Account\nPrimary Region" {shape: rectangle}
-replication: "Continuous Replication\nRPO ~ 30 seconds" {shape: rectangle}
-targetStorage: "Replica Managed Disk\nDR Region" {shape: rectangle}
-vault: "Recovery Services Vault\nDR Region" {shape: rectangle}
-failover: "Failover\nTest · Planned · Unplanned" {shape: rectangle}
-targetVM: "Target VM\nDR Region — running" {shape: rectangle}
+a: "Region 1" {
+  vm: "VM"
+  c: "Cache storage"
+}
+b: "Region 2" {
+  d: "Copies of the disks"
+  n: "VM is created\nonly at failover"
+}
 
-sourceVM -> asrAgent
-asrAgent -> cacheStorage
-cacheStorage -> replication
-replication -> targetStorage
-targetStorage -> vault
-vault -> failover
-failover -> targetVM
+a.vm -> a.c: "changes"
+a.c -> b.d: "all the time"
+b.d -> b.n
 ```
 
-## Prerequisites and Vault Setup
+## How it works
 
-```bash
-# Create a Recovery Services Vault in the target (DR) region
-az backup vault create \
-  --resource-group <dr-rg> \
-  --name <asr-vault-name> \
-  --location <dr-region>
+- A small program in the VM (Mobility service) sends every change to a storage account, and from there to disks in the second region.
+- Every five minutes there's a new recovery point. It's like a server whose plug was pulled.
+- If you want, there are also points where the applications are consistent.
+- In the second region, you pay for **disks**, not for servers. The servers start only at a [failover](../failover/index.md).
 
-# Confirm vault exists and is active
-az backup vault show \
-  --resource-group <dr-rg> \
-  --name <asr-vault-name> \
-  --query "properties.provisioningState" --output tsv
-```
+## What it isn't
 
-ASR operations are primarily performed through the Azure portal or PowerShell/REST API. The `az` CLI has limited native ASR cmdlets; use the portal or `az rest` for full ASR control.
+- **Not a backup.** Points go back 15 days at most, and damaged data is copied too. You need [backup](../azure-backup/index.md) as well.
+- **Not for everything.** Databases like Azure SQL, storage accounts and Key Vault have their own ways. Active Directory: better a running domain controller in the second region.
+- **Not automatic.** A person decides to fail over.
 
-| Component | Purpose |
+## Before you begin
+
+| Check | Why |
 |---|---|
-| Recovery Services Vault | Container for all ASR configuration and data |
-| Replication Policy | Defines RPO, crash-consistent snapshot frequency |
-| Network Mapping | Maps source VNets to target VNets |
-| Cache Storage Account | Staging area for replication delta data |
+| Quota in the second region | Otherwise the servers can't start there. Ask for it now |
+| Are the VM sizes available there? | Not every region has everything |
+| Network with **other** addresses | So that both can be connected at the same time |
+| Vault **not** in the first region | If that fails, you need the vault |
+| Way out on port 443 to `Storage`, `AzureActiveDirectory`, `EventHub`, `AzureSiteRecovery`, `GuestAndHybridManagement` | For replication |
+| Operating system and kernel are supported | [List](https://learn.microsoft.com/azure/site-recovery/azure-to-azure-support-matrix) |
+| How much data changes? | Normally at most 54 MB/s for each VM. For more there's *High Churn* |
 
----
+You can also **reserve** servers in the second region. That costs money, but in a large disaster everybody wants servers at the same time.
 
-## Enabling Replication (Azure-to-Azure)
+## Turn it on
 
-```bash
-# Get the source VM resource ID
-az vm show \
-  --resource-group <source-rg> \
-  --name <vm-name> \
-  --query id --output tsv
+In the portal: the VM → **Backup + disaster recovery** → **Disaster recovery** → choose the region → **Advanced settings** → check network, disks and cache → **Start replication**.
 
-# Use az rest to trigger replication (Azure-to-Azure)
-az rest --method PUT \
-  --uri "https://management.azure.com/subscriptions/<sub-id>/resourceGroups/<dr-rg>/providers/Microsoft.RecoveryServices/vaults/<vault-name>/replicationFabrics/<source-fabric>/replicationProtectionContainers/<source-container>/replicationProtectedItems/<item-name>?api-version=2022-10-01" \
-  --body @enable-replication.json
+For many servers, use the vault → **Site Recovery** → **Enable replication**, or Azure Policy.
 
-# List all replicated items
-az rest --method GET \
-  --uri "https://management.azure.com/subscriptions/<sub-id>/resourceGroups/<dr-rg>/providers/Microsoft.RecoveryServices/vaults/<vault-name>/replicationProtectedItems?api-version=2022-10-01" \
-  --query "value[].{Name:name, Health:properties.replicationHealth, RPO:properties.rpoInSeconds}" \
-  --output table
-```
+The first copy takes hours. See [Replication Health](../replication-health/index.md).
 
----
+Then set for each server, under **Network**: which subnet, which address, which security group and which load balancer it gets in the second region. If you forget that, it starts there, but nobody can reach it.
 
-## Replication Policy
+## Recovery plan
 
-```bash
-# Create a replication policy via az rest
-az rest --method PUT \
-  --uri "https://management.azure.com/subscriptions/<sub-id>/resourceGroups/<dr-rg>/providers/Microsoft.RecoveryServices/vaults/<vault-name>/replicationPolicies/<policy-name>?api-version=2022-10-01" \
-  --body '{
-    "properties": {
-      "providerSpecificInput": {
-        "instanceType": "A2A",
-        "multiVmSyncStatus": "Enable"
-      }
-    }
-  }'
-```
+A plan starts many servers in the right order:
 
-| Policy Setting | Typical Value | Notes |
+| Group | Servers | Afterwards |
 |---|---|---|
-| RPO threshold (minutes) | 30 | Alert trigger threshold |
-| App-consistent snapshot frequency (hours) | 4 | Higher = more overhead |
-| Crash-consistent snapshot frequency (minutes) | 5 | Minimum recovery granularity |
-| Recovery point retention (hours) | 24 | Max 72 for A2A |
+| 1 | Domain controller, DNS | Check: do names work? |
+| 2 | Databases | Check: is the database open? |
+| 3 | Applications | |
+| 4 | Web servers | Script: change DNS |
 
----
+In the portal: the vault → **Recovery Plans (Site Recovery)**. Between the groups you can put scripts (Azure Automation) and steps for a person.
 
-## Test Failover
+Also write down what's **not** in the plan: who decides, whom to inform, where the passwords are. Keep this paper where you can still read it if Azure or the office network fails.
 
-Test failover validates the recovery plan without impacting production replication.
+## Test it
 
-```bash
-# Trigger a test failover for a replicated item
-az rest --method POST \
-  --uri "https://management.azure.com/subscriptions/<sub-id>/resourceGroups/<dr-rg>/providers/Microsoft.RecoveryServices/vaults/<vault-name>/replicationFabrics/<fabric>/replicationProtectionContainers/<container>/replicationProtectedItems/<item-name>/testFailover?api-version=2022-10-01" \
-  --body '{
-    "properties": {
-      "networkId": "<target-vnet-id>",
-      "failoverDirection": "PrimaryToRecovery",
-      "providerSpecificDetails": {"instanceType": "A2A"}
-    }
-  }'
+At least twice a year, with a [test failover](../failover/index.md#test). It doesn't disturb the real servers.
 
-# Clean up test failover resources after validation
-az rest --method POST \
-  --uri "https://management.azure.com/.../testFailoverCleanup?api-version=2022-10-01" \
-  --body '{"properties": {"comments": "Test passed, cleaning up"}}'
-```
+## Within a region
 
----
+Site Recovery can also copy from one zone to another in the same region. That helps against the failure of a data center, but not of a region. For new systems, [zones](../../compute/availability-zones/index.md) with several running servers are better.
 
-## Planned Failover
+## Sources
 
-```bash
-# Trigger a planned failover (minimal data loss, coordinated shutdown)
-az rest --method POST \
-  --uri "https://management.azure.com/subscriptions/<sub-id>/resourceGroups/<dr-rg>/providers/Microsoft.RecoveryServices/vaults/<vault-name>/replicationFabrics/<fabric>/replicationProtectionContainers/<container>/replicationProtectedItems/<item-name>/plannedFailover?api-version=2022-10-01" \
-  --body '{
-    "properties": {
-      "failoverDirection": "PrimaryToRecovery",
-      "providerSpecificDetails": {"instanceType": "A2A"}
-    }
-  }'
+- [How it works](https://learn.microsoft.com/azure/site-recovery/azure-to-azure-architecture)
+- [What is supported](https://learn.microsoft.com/azure/site-recovery/azure-to-azure-support-matrix)
+- [Network](https://learn.microsoft.com/azure/site-recovery/azure-to-azure-about-networking)
+- [Recovery plans](https://learn.microsoft.com/azure/site-recovery/site-recovery-create-recovery-plans)
 
-# Monitor job status
-az rest --method GET \
-  --uri "https://management.azure.com/subscriptions/<sub-id>/resourceGroups/<dr-rg>/providers/Microsoft.RecoveryServices/vaults/<vault-name>/replicationJobs?api-version=2022-10-01" \
-  --query "value[?properties.jobType=='PlannedFailover'].{Name:name, State:properties.state, StartTime:properties.startTime}" \
-  --output table
-```
+## See also
 
----
-
-## Commit Failover
-
-After a failover, commit the operation to finalize the switch and stop reverse replication from the old primary.
-
-```bash
-# Commit failover
-az rest --method POST \
-  --uri "https://management.azure.com/subscriptions/<sub-id>/resourceGroups/<dr-rg>/providers/Microsoft.RecoveryServices/vaults/<vault-name>/replicationFabrics/<fabric>/replicationProtectionContainers/<container>/replicationProtectedItems/<item-name>/applyRecoveryPoint?api-version=2022-10-01" \
-  --body '{"properties": {"recoveryPointId": "<rp-id>", "providerSpecificDetails": {"instanceType": "A2A"}}}'
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `The operation cannot be performed because the protected item is not in a valid state for failover.` | Check that replication is healthy and the item is not already in a failover state on the vault's **Replicated items** page in the portal. |
-
----
-
-## Failback Workflow Summary
-
-| Phase | Action | Tool |
-|---|---|---|
-| 1. Re-protect | Reverse replication back to primary region | Portal / REST |
-| 2. Test failback | Validate primary can host the workload | Portal |
-| 3. Planned failover | Switch traffic back to primary | Portal / REST |
-| 4. Commit | Finalise failback, stop DR replication | Portal / REST |
-| 5. Re-enable DR | Re-enable replication from primary to DR | Portal / REST |
+- [Failover](../failover/index.md)
+- [Azure Backup](../azure-backup/index.md)

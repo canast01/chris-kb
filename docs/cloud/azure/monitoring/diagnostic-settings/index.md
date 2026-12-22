@@ -1,114 +1,113 @@
 ---
 tags:
   - azure
-description: "Diagnostic settings control which resource logs and metrics are exported from an Azure resource and where they are sent. Each resource supports its own..."
+  - monitoring
+description: "Azure diagnostic settings: turn on resource logs, choose where to send them, which logs matter for which service, do it with policy, and find resources without one."
 ---
 # Diagnostic Settings
 
 <div class="kb-summary">
-Diagnostic settings control which resource logs and metrics are exported from an Azure resource and where they are sent. Each resource supports its own set of log categories; enabling them is a prerequisite for log-based alerting, compliance archival, and operational analysis.
+Most Azure services write detailed logs only if you ask for them. A diagnostic setting says which logs, and where they go.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-## Diagnostic Settings Routing
+```d2
+direction: right
 
-![Diagnostic Settings Routing](../../../../assets/cloud-azure-monitoring-diagnostic-settings-mermaid-svg.svg)
+r: "Key Vault,\nfirewall, database..."
+d: "Diagnostic setting"
+w: "Log Analytics:\nsearch, alerts"
+s: "Storage account:\ncheap archive"
+e: "Event Hubs:\nother systems"
 
-## Enabling Diagnostic Settings
-
-```bash
-# Enable diagnostic settings on a Key Vault
-az monitor diagnostic-settings create \
-  --name "kv-diag" \
-  --resource /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.KeyVault/vaults/myKeyVault \
-  --workspace /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.OperationalInsights/workspaces/myWorkspace \
-  --logs '[{"category":"AuditEvent","enabled":true,"retentionPolicy":{"enabled":true,"days":90}}]' \
-  --metrics '[{"category":"AllMetrics","enabled":true}]'
-
-# Enable on an Azure Firewall
-az monitor diagnostic-settings create \
-  --name "fw-diag" \
-  --resource /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.Network/azureFirewalls/myFirewall \
-  --workspace /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.OperationalInsights/workspaces/myWorkspace \
-  --logs '[{"category":"AzureFirewallApplicationRule","enabled":true},{"category":"AzureFirewallNetworkRule","enabled":true},{"category":"AzureFirewallDnsProxy","enabled":true}]'
-
-# List current diagnostic settings on a resource
-az monitor diagnostic-settings list \
-  --resource /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.KeyVault/vaults/myKeyVault
+r -> d
+d -> w
+d -> s
+d -> e
 ```
 
-## Log Categories by Resource Type
+!!! warning "What isn't recorded can't be found later"
+    Without a diagnostic setting, nobody can say after an attack who read a secret. Turn it on **before** something happens.
 
-| Resource Type          | Common Log Categories                                         |
-|------------------------|---------------------------------------------------------------|
-| Key Vault              | AuditEvent, AzurePolicyEvaluationDetails                     |
-| Azure Firewall         | AzureFirewallApplicationRule, NetworkRule, DnsProxy           |
-| Application Gateway    | ApplicationGatewayAccessLog, FirewallLog, PerformanceLog      |
-| Storage Account        | StorageRead, StorageWrite, StorageDelete                      |
-| Virtual Network        | VMProtectionAlerts                                            |
-| NSG                    | NetworkSecurityGroupEvent, NetworkSecurityGroupRuleCounter     |
-| Azure SQL              | SQLSecurityAuditEvents, AutomaticTuning, Errors               |
+## Where to?
 
-## Supported Destinations
+| Target | For | Note |
+|---|---|---|
+| Log Analytics | Searching and alerts | Normal choice |
+| Storage account | Keeping for years | Must be in the same region. Delete old files with a [lifecycle rule](../../storage/lifecycle-management/index.md) |
+| Event Hubs | Splunk and other systems | Same region |
 
-```bash
-# Send to a Storage Account (archival)
-az monitor diagnostic-settings create \
-  --name "kv-diag-storage" \
-  --resource /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.KeyVault/vaults/myKeyVault \
-  --storage-account /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.Storage/storageAccounts/myStorageAccount \
-  --logs '[{"category":"AuditEvent","enabled":true,"retentionPolicy":{"enabled":true,"days":365}}]'
+One resource can have up to five settings.
 
-# Send to an Event Hub (SIEM forwarding)
-az monitor diagnostic-settings create \
-  --name "kv-diag-eh" \
-  --resource /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.KeyVault/vaults/myKeyVault \
-  --event-hub myEventHub \
-  --event-hub-rule /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.EventHub/namespaces/myEHNamespace/authorizationRules/RootManageSharedAccessKey \
-  --logs '[{"category":"AuditEvent","enabled":true}]'
-```
-
-## Checking Coverage at Scale
-
-Use Azure Policy to audit which resources are missing diagnostic settings.
+## Turn it on
 
 ```bash
-# List all diagnostic settings across a subscription (using Resource Graph)
-az graph query -q "
-  Resources
-  | where type == 'microsoft.insights/diagnosticsettings'
-  | project name, resourceGroup, properties.workspaceId
-  | order by resourceGroup asc
-" --output table
+az monitor diagnostic-settings categories list --resource <resource-id> --query "value[].{name:name, kind:categoryType}" --output table
 
-# Show categories supported for a specific resource type
-az monitor diagnostic-settings categories list \
-  --resource /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.KeyVault/vaults/myKeyVault \
-  --output table
+az monitor diagnostic-settings create --name to-workspace --resource <resource-id> --workspace <workspace-id> \
+  --logs '[{"categoryGroup":"audit","enabled":true}]' --export-to-resource-specific true
 ```
 
-## Updating and Deleting
+- **Groups:** `audit` contains who did what. `allLogs` contains everything, and can become expensive. Not every service knows both.
+- With `--export-to-resource-specific true`, each kind of log gets its own table with clear columns. Without it, everything goes into the large table `AzureDiagnostics`. Some services don't know this option.
+- For storage accounts, the setting belongs to the part: add `/blobServices/default` to the ID.
+
+## What's worth it?
+
+| Service | Logs | Why |
+|---|---|---|
+| Key Vault | `AuditEvent` | Who read which secret |
+| Azure Firewall | Network and application rules, threat intelligence | What was blocked |
+| Application Gateway | Access, WAF | Errors and attacks |
+| Storage with important data | Read, write, delete | Who took which file |
+| SQL Database | Auditing, separate setting at the server | Who asked for what |
+| Kubernetes | `kube-audit-admin`, `guard` | Changes in the cluster. `kube-audit` is very large |
+| VPN gateway | Tunnel, IKE | Why the tunnel fell |
+| Recovery Services vault | Reporting data | Backup reports |
+
+Network security groups: use [flow logs](../../networking/network-watcher/index.md) for traffic.
+
+## For all resources
+
+By hand, you'll always forget one. Azure Policy has ready packages, named "Enable audit category group resource logging for supported resources to Log Analytics". Start a remediation task for those that already exist.
+
+Which key vaults have none?
 
 ```bash
-# Update — re-create the setting with the same name to modify categories
-az monitor diagnostic-settings create \
-  --name "kv-diag" \
-  --resource /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.KeyVault/vaults/myKeyVault \
-  --workspace /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.OperationalInsights/workspaces/myWorkspace \
-  --logs '[{"category":"AuditEvent","enabled":true},{"category":"AzurePolicyEvaluationDetails","enabled":true}]' \
-  --metrics '[{"category":"AllMetrics","enabled":true}]'
-
-# Delete a diagnostic setting
-az monitor diagnostic-settings delete \
-  --name "kv-diag" \
-  --resource /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.KeyVault/vaults/myKeyVault
+for id in $(az keyvault list --query "[].id" --output tsv); do
+  n=$(az monitor diagnostic-settings list --resource "$id" --query "length(@)" --output tsv)
+  [ "$n" = "0" ] && echo "no logs: $id"
+done
 ```
 
-## Destination Comparison
+## Does it work?
 
-| Destination      | Cost Model          | Latency     | Retention Control     |
-|------------------|---------------------|-------------|-----------------------|
-| Log Analytics    | Per GB ingested     | 2–5 minutes | Workspace table level |
-| Storage Account  | Per GB stored       | ~5 minutes  | Blob lifecycle policy |
-| Event Hub        | Per throughput unit | < 1 minute  | 1–7 days (EH policy)  |
+The first data can take up to 90 minutes. Then for example for Key Vault:
+
+```kusto
+AZKVAuditLogs
+| where TimeGenerated > ago(1h)
+| summarize count() by OperationName, Identity = tostring(Identity)
+```
+
+## Common problems
+
+| Problem | Cause | Solution |
+|---|---|---|
+| Table is empty | Nothing has happened, or too early | Do something, wait 90 minutes |
+| "Category group isn't supported" | Service doesn't know it | Take single categories from the list |
+| Data in `AzureDiagnostics` and not in the new table | Old setting | Change to resource specific. Old data stays where it is |
+| Resource was created again, logs are missing | Setting is gone with it | Policy |
+| Bill grows | `allLogs` with a busy service | Only `audit`, or fewer categories |
+
+## Sources
+
+- [Diagnostic settings](https://learn.microsoft.com/azure/azure-monitor/platform/diagnostic-settings)
+- [Logs of all services](https://learn.microsoft.com/azure/azure-monitor/platform/resource-logs-categories)
+- [With policy](https://learn.microsoft.com/azure/azure-monitor/platform/diagnostic-settings-policy)
+
+## See also
+
+- [Log Analytics](../log-analytics/index.md)
+- [Activity Log](../activity-log/index.md)

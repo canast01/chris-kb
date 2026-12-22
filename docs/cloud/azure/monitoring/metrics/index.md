@@ -1,135 +1,104 @@
 ---
 tags:
   - azure
-description: "Azure Monitor Metrics is a time-series database that stores numeric data from Azure resources at near-real-time frequency. Platform metrics are collected..."
+  - monitoring
+description: "Azure metrics: read them in the portal and with commands, choose average, maximum or total correctly, split by dimension, and which ones to watch."
 ---
-# Metrics
+# Azure Metrics
 
 <div class="kb-summary">
-Azure Monitor Metrics is a time-series database that stores numeric data from Azure resources at near-real-time frequency. Platform metrics are collected automatically at no cost; custom metrics can be emitted from application code or agents.
+Metrics are numbers that Azure measures every minute, for example CPU or requests. They're free and fast.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-## Metrics Collection and Consumption
+```d2
+direction: right
 
-![Metrics Collection and Consumption](../../../../assets/cloud-azure-monitoring-metrics-mermaid-svg.svg)
+r: "Resource"
+m: "Metrics\n(93 days)"
+e: "Metrics explorer"
+a: "Alert"
+l: "Log Analytics\n(longer)"
 
-## Platform Metrics vs Custom Metrics
-
-| Type             | Source                          | Cost            | Retention  |
-|------------------|---------------------------------|-----------------|------------|
-| Platform metrics | Azure resource providers        | Free            | 93 days    |
-| Guest OS metrics | Azure Monitor Agent + DCR       | Free (agent)    | 93 days    |
-| Custom metrics   | SDK / REST API / Telegraf       | Per data point  | 93 days    |
-| Prometheus       | AKS / container environments    | Per series      | 18 months  |
-
-## Querying Metrics
-
-```bash
-# List CPU metric data for a VM
-az monitor metrics list \
-  --resource /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.Compute/virtualMachines/myVM \
-  --metric "Percentage CPU" \
-  --interval PT5M \
-  --aggregation Average \
-  --start-time 2026-05-07T00:00:00Z \
-  --end-time 2026-05-07T06:00:00Z \
-  --output table
-
-# Query multiple metrics at once
-az monitor metrics list \
-  --resource /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.Compute/virtualMachines/myVM \
-  --metric "Percentage CPU" "Available Memory Bytes" \
-  --interval PT1M \
-  --aggregation Average Maximum \
-  --output json
-
-# List available metric definitions for a resource
-az monitor metrics list-definitions \
-  --resource /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.Network/applicationGateways/myAppGW \
-  --output table
+r -> m: "every minute"
+m -> e
+m -> a
+m -> l: "if you want"
 ```
 
-## Aggregation Types
+## In the portal
 
-| Aggregation | Description                                     |
-|-------------|-------------------------------------------------|
-| Average     | Mean value over the interval                    |
-| Minimum     | Lowest value observed in the interval           |
-| Maximum     | Highest value observed in the interval          |
-| Total       | Sum of all values in the interval               |
-| Count       | Number of data points collected                 |
+The resource → **Monitoring** → **Metrics** → choose a metric, period and aggregation.
 
-Not all aggregation types are valid for every metric. Use `list-definitions` to check supported aggregations.
+- One chart shows at most 30 days, but 93 days are stored. Change the start date to see older ones.
+- **Split** by a dimension: for example storage requests by response type, or a load balancer by server.
+- **Save to dashboard** or **New alert rule** from the same picture.
 
-## Metric Alerts
+## With commands
+
+First ask which ones there are. The names in commands are often different from those in the portal:
 
 ```bash
-# Alert when disk read latency exceeds 100ms
-az monitor metrics alert create \
-  --name "disk-latency-alert" \
-  --resource-group myRG \
-  --scopes /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.Compute/virtualMachines/myVM \
-  --condition "avg Data Disk Read Operations/Sec > 100" \
-  --window-size 5m \
-  --evaluation-frequency 1m \
-  --severity 2 \
-  --action /subscriptions/<sub-id>/resourceGroups/myRG/providers/microsoft.insights/actionGroups/ops-ag
+az monitor metrics list-definitions --resource <resource-id> \
+  --query "[].{name:name.value, unit:unit, usual:primaryAggregationType}" --output table
 
-# Alert on Application Gateway unhealthy host count
-az monitor metrics alert create \
-  --name "appgw-unhealthy-hosts" \
-  --resource-group myRG \
-  --scopes /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.Network/applicationGateways/myAppGW \
-  --condition "total UnhealthyHostCount > 0" \
-  --window-size 5m \
-  --evaluation-frequency 1m \
-  --severity 1 \
-  --action /subscriptions/<sub-id>/resourceGroups/myRG/providers/microsoft.insights/actionGroups/ops-ag
+az monitor metrics list --resource <vm-id> --metric "Percentage CPU" --interval PT5M --offset 6h \
+  --aggregation Average Maximum --query "value[0].timeseries[0].data[].{time:timeStamp, avg:average, max:maximum}" --output table
 ```
 
-## Dimension Filtering
-
-Many metrics support dimensions — additional labels that let you filter or split data (e.g., per disk, per backend pool).
+Split by a dimension:
 
 ```bash
-# CPU per core using dimension filter
-az monitor metrics list \
-  --resource /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.Compute/virtualMachines/myVM \
-  --metric "Percentage CPU" \
-  --dimension VMName \
-  --interval PT5M \
-  --aggregation Average \
-  --output table
+az monitor metrics list --resource <storage-id> --metric Transactions --interval PT1H --aggregation Total \
+  --filter "ResponseType eq '*'" --output table
 ```
 
-## Custom Metrics via REST
+## Average, maximum or total?
 
-Applications can emit custom metrics directly to the Azure Monitor ingestion endpoint.
+The wrong choice hides the problem.
 
-```bash
-# Example: emit a custom metric using curl (bearer token required)
-curl -X POST \
-  "https://<region>.monitoring.azure.com/subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.Compute/virtualMachines/myVM/metrics" \
-  -H "Authorization: Bearer <access-token>" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "time": "2026-05-07T10:00:00Z",
-    "data": {
-      "baseData": {
-        "metric": "QueueDepth",
-        "namespace": "MyApp",
-        "dimNames": ["Environment"],
-        "series": [{"dimValues":["production"],"sum":42,"count":1,"min":42,"max":42}]
-      }
-    }
-  }'
-```
+| Aggregation | Good for | Example |
+|---|---|---|
+| Average | Load over time | CPU |
+| Maximum | Short peaks, full things | Percent of a limit |
+| Minimum | Something must never be 0 | Healthy servers, free memory |
+| Total | Counting | Requests, errors, bytes |
+| Count | How many measurements there were | Rarely useful alone |
 
-## Metric Explorer Tips
+A CPU with 100 % for 5 minutes and 0 % for 55 shows only **8 %** as an average over one hour. So look at short intervals.
 
-- Pin charts directly to a shared dashboard from Metrics Explorer
-- Use the "Split by" option to break metrics down by dimensions such as `ApiName` or `StatusCodeClass`
-- Save chart views as favourites for quick access
-- Export chart data as CSV via the portal for offline analysis
+Not every metric knows every aggregation. `list-definitions` shows it.
+
+## What to watch
+
+| Resource | Metric | Warn when |
+|---|---|---|
+| VM | `Percentage CPU` | Over 90 % for 15 minutes |
+| VM | `Available Memory Percentage` | Under 10 % |
+| VM | `VmAvailabilityMetric` | Under 1 |
+| VM | `OS Disk Bandwidth Consumed Percentage`, the same with `IOPS` | Over 95 % |
+| Load balancer | `DipAvailability` | Under 100 |
+| Application Gateway | `UnhealthyHostCount` | Over 0 |
+| Storage | `Transactions`, response type not `Success` | More than usual |
+| SQL Database | `cpu_percent`, `storage_percent` | Over 90 % |
+| Key Vault | `Availability` | Under 100 % |
+
+These limits are a start. Look at your own numbers for two weeks and then adjust them. A limit that rings every night is soon ignored by everybody.
+
+**How full is the disk of the VM?** No metric from outside shows that. You need the [agent](../azure-monitor/index.md).
+
+## Keep them longer
+
+93 days aren't enough to compare with last year. Send them to a workspace with a [diagnostic setting](../diagnostic-settings/index.md) (`AllMetrics`). Two things to know: that costs per GB, and dimensions are lost.
+
+## Sources
+
+- [Metrics](https://learn.microsoft.com/azure/azure-monitor/metrics/data-platform-metrics)
+- [Aggregation explained](https://learn.microsoft.com/azure/azure-monitor/metrics/metrics-aggregation-explained)
+- [All metrics](https://learn.microsoft.com/azure/azure-monitor/reference/metrics-index)
+
+## See also
+
+- [Alerts](../alerts/index.md)
+- [Dashboards](../dashboards/index.md)

@@ -1,140 +1,153 @@
 ---
 tags:
   - azure
-description: "Azure Log Analytics is the primary platform for collecting, querying, and alerting on log data in Azure Monitor. Data is stored in a Log Analytics..."
+  - monitoring
+description: "Azure Log Analytics: create a workspace, how long to keep logs and what it costs, KQL to start with, useful searches, and find out what fills the workspace."
 ---
 # Log Analytics
 
 <div class="kb-summary">
-Azure Log Analytics is the primary platform for collecting, querying, and alerting on log data in Azure Monitor. Data is stored in a Log Analytics workspace and queried using KQL (Kusto Query Language).
+A Log Analytics workspace is a database for logs. You search in it with the language KQL.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-## Log Analytics Data Flow
+```d2
+direction: right
 
-![Log Analytics Data Flow](../../../../assets/cloud-azure-monitoring-log-analytics-mermaid-svg.svg)
+a: "Agent on VMs"
+b: "Azure services"
+c: "Activity log"
+w: "Workspace"
+q: "KQL search"
+al: "Alerts"
+wb: "Workbooks"
 
-## Workspace Configuration
-
-```bash
-# Create a Log Analytics workspace
-az monitor log-analytics workspace create \
-  --resource-group myRG \
-  --workspace-name myWorkspace \
-  --location eastus \
-  --sku PerGB2018 \
-  --retention-time 90
-
-# List workspaces in a subscription
-az monitor log-analytics workspace list \
-  --output table
-
-# Show workspace details including workspace ID and customer ID
-az monitor log-analytics workspace show \
-  --resource-group myRG \
-  --workspace-name myWorkspace \
-  --output json
+a -> w
+b -> w
+c -> w
+w -> q
+w -> al
+w -> wb
 ```
 
-## Running KQL Queries
+## Create
 
 ```bash
-# Run a KQL query from CLI
-az monitor log-analytics query \
-  --workspace /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.OperationalInsights/workspaces/myWorkspace \
-  --analytics-query "Heartbeat | summarize LastHeartbeat=max(TimeGenerated) by Computer | order by LastHeartbeat asc" \
-  --output table
-
-# Query for syslog errors in the last hour
-az monitor log-analytics query \
-  --workspace /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.OperationalInsights/workspaces/myWorkspace \
-  --analytics-query "Syslog | where SeverityLevel == 'err' | where TimeGenerated > ago(1h) | project TimeGenerated, Computer, SyslogMessage" \
-  --output table
-
-# Query Azure activity for failed operations
-az monitor log-analytics query \
-  --workspace /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.OperationalInsights/workspaces/myWorkspace \
-  --analytics-query "AzureActivity | where ActivityStatusValue == 'Failure' | summarize count() by OperationNameValue, Caller" \
-  --output table
+az monitor log-analytics workspace create --resource-group <rg> --workspace-name <ws> --location <region> --retention-time 90
 ```
 
-## Common KQL Patterns
+**How many?** As few as possible, because it's easier to search in one. Reasons for a second one: data must stay in another country, or another company owns the data. Security logs in Microsoft Sentinel are often separate too, because Sentinel charges for everything in its workspace.
 
-```kql
-// Top 10 VMs by CPU (requires AzureMetrics table)
-AzureMetrics
-| where MetricName == "Percentage CPU"
-| summarize AvgCPU=avg(Average) by Resource
-| top 10 by AvgCPU desc
+## How long, and how expensive?
 
-// Count of events by severity in last 24h
-Event
-| where TimeGenerated > ago(24h)
-| summarize count() by EventLevelName
-| order by count_ desc
+| Kind of table | For | Search |
+|---|---|---|
+| Analytics | What you need every day, and for alerts | Up to 2 years |
+| Basic | Much data that you rarely look at | 30 days, you pay for each search |
+| Auxiliary | Only because a rule demands it | Slow, you pay for each search |
 
-// Security events — failed logins
+- Keeping up to 31 days is included in the price for receiving data. Less saves nothing.
+- For the long term, every table can keep data for up to 12 years. To read it later, you start a *search job*.
+
+```bash
+az monitor log-analytics workspace table update --resource-group <rg> --workspace-name <ws> --name Syslog --retention-time 90 --total-retention-time 365
+```
+
+### What fills it?
+
+```kusto
+Usage
+| where TimeGenerated > ago(30d) and IsBillable == true
+| summarize GB = round(sum(Quantity) / 1000, 1) by DataType
+| order by GB desc
+```
+
+Usually it's two or three tables. Reduce them **at the source**: fewer events in the data collection rule.
+
+A **daily limit** (*daily cap*) protects from surprises. But when it's reached, **nothing more is collected for the rest of the day**, no security logs either. It continues at an hour that Azure sets. Set it high, and make an alert for it.
+
+## KQL in ten minutes
+
+You start with a table and send the result from one line to the next:
+
+```kusto
+Syslog                                  // table
+| where TimeGenerated > ago(1h)         // always limit the time first
+| where SeverityLevel in ("err", "crit")
+| project TimeGenerated, Computer, ProcessName, SyslogMessage
+| order by TimeGenerated desc
+| take 50
+```
+
+| Word | Does |
+|---|---|
+| `where` | Keeps only matching lines |
+| `project` | Chooses columns |
+| `summarize count() by X` | Counts for each X |
+| `bin(TimeGenerated, 5m)` | Groups in steps of 5 minutes |
+| `extend` | Calculates a new column |
+| `join` | Connects two tables |
+| `render timechart` | Draws a chart |
+| `has` | Contains this **word**. Faster than `contains` |
+
+## Useful searches
+
+Servers that are silent:
+
+```kusto
+Heartbeat
+| summarize Last = max(TimeGenerated) by Computer
+| where Last < ago(10m)
+```
+
+Failed Windows sign-ins:
+
+```kusto
 SecurityEvent
-| where EventID == 4625
-| summarize FailedLogins=count() by Account, Computer
-| where FailedLogins > 5
-| order by FailedLogins desc
+| where TimeGenerated > ago(1d) and EventID == 4625
+| summarize Count = count(), Accounts = make_set(TargetAccount, 10) by IpAddress
+| order by Count desc
 ```
 
-## Table Retention Settings
+Disks with little space:
 
-Each table in a workspace has an interactive retention period (default 30 days) and an archive tier (up to 7 years).
+```kusto
+Perf
+| where TimeGenerated > ago(15m)
+| where CounterName in ("% Free Space", "% Used Space")
+| summarize arg_max(TimeGenerated, CounterValue) by Computer, InstanceName, CounterName
+| where (CounterName == "% Free Space" and CounterValue < 10) or (CounterName == "% Used Space" and CounterValue > 90)
+```
+
+With a command, for scripts. It needs the **customer ID** of the workspace, not its name:
 
 ```bash
-# Set interactive retention for a table to 90 days
-az monitor log-analytics workspace table update \
-  --resource-group myRG \
-  --workspace-name myWorkspace \
-  --name SecurityEvent \
-  --retention-time 90
-
-# List all tables and their retention
-az monitor log-analytics workspace table list \
-  --resource-group myRG \
-  --workspace-name myWorkspace \
-  --output table
+WS=$(az monitor log-analytics workspace show --resource-group <rg> --workspace-name <ws> --query customerId --output tsv)
+az monitor log-analytics query --workspace "$WS" --analytics-query "Heartbeat | summarize max(TimeGenerated) by Computer" --timespan PT1H --output table
 ```
 
-## Retention Tiers
+## Who may read?
 
-| Tier              | Queryable  | Cost             | Max Duration |
-|-------------------|------------|------------------|--------------|
-| Interactive       | Yes (KQL)  | Per GB/day       | 730 days     |
-| Archive           | Search job | Reduced rate     | 7 years      |
-| Exported (blob)   | External   | Storage rate     | Unlimited    |
+Logs can contain names, addresses and sometimes passwords. Give **Log Analytics Reader** only to few people. Others can open the logs from *their* resource, and then see only what belongs to it.
 
-## Saved Queries
+## Common problems
 
-```bash
-# Create a saved query in a workspace
-az monitor log-analytics query-pack query create \
-  --resource-group myRG \
-  --query-pack-name myQueryPack \
-  --query-id "heartbeat-check" \
-  --body "Heartbeat | summarize LastHeartbeat=max(TimeGenerated) by Computer | where LastHeartbeat < ago(10m)" \
-  --description "Identifies VMs with no heartbeat in 10 minutes" \
-  --display-name "Missing Heartbeat"
-```
+| Problem | Cause | Solution |
+|---|---|---|
+| Table doesn't exist | No data has ever arrived | Check agent or diagnostic setting |
+| New data is missing | Some minutes of delay are normal | Wait up to 15 minutes, then look at the source |
+| Nothing since this morning | Daily limit | `Operation \| where Detail has "OverQuota"` |
+| Search is slow or stops | Too much time, `contains`, `search *` | Time first, `has`, exact table |
 
-## Log Search Alerts
+## Sources
 
-```bash
-# Create a log alert for failed logins
-az monitor scheduled-query create \
-  --name "failed-login-alert" \
-  --resource-group myRG \
-  --scopes /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.OperationalInsights/workspaces/myWorkspace \
-  --condition "count 'FailedLogins' > 10" \
-  --condition-query FailedLogins="SecurityEvent | where EventID == 4625" \
-  --evaluation-frequency 5m \
-  --window-size 15m \
-  --severity 2 \
-  --action-groups /subscriptions/<sub-id>/resourceGroups/myRG/providers/microsoft.insights/actionGroups/ops-ag \
-  --description "More than 10 failed logins in 5 minutes"
-```
+- [Workspaces](https://learn.microsoft.com/azure/azure-monitor/logs/log-analytics-workspace-overview)
+- [How long data is kept](https://learn.microsoft.com/azure/azure-monitor/logs/data-retention-configure)
+- [Find out what costs](https://learn.microsoft.com/azure/azure-monitor/logs/analyze-usage)
+- [KQL](https://learn.microsoft.com/kusto/query/tutorials/learn-common-operators)
+
+## See also
+
+- [Alerts](../alerts/index.md)
+- [Workbooks](../workbooks/index.md)

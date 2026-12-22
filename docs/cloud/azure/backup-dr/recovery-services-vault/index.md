@@ -1,208 +1,112 @@
 ---
 tags:
   - azure
-description: "The Recovery Services Vault is the top-level management container for both Azure Backup and Azure Site Recovery. It stores backup data, holds replication..."
+  - backup
+  - disaster-recovery
+description: "Azure Recovery Services vault: choose storage before the first backup, soft delete, immutability, two-person approval, access from a second region, and rights."
 ---
 # Recovery Services Vault
 
 <div class="kb-summary">
-The Recovery Services Vault is the top-level management container for both Azure Backup and Azure Site Recovery. It stores backup data, holds replication configuration, and controls access, redundancy, and security settings.
+The vault keeps your backups. An attacker who gets into it can destroy everything, so protect it better than the servers.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
----
+```d2
+direction: right
 
-## Recovery Services Vault Structure
+vm: "VMs"
+v: "Vault" {
+  b: "Backups"
+}
+g: "Resource Guard\n(other subscription)"
+a: "Backup\nadministrator"
 
-![Recovery Services Vault Structure](../../../../assets/cloud-azure-backup-dr-recovery-services-vault-mermaid-svg.svg)
-
-## Vault Creation
-
-```bash
-# Create a Recovery Services Vault
-az backup vault create \
-  --resource-group <rg> \
-  --name <vault-name> \
-  --location <region>
-
-# Create a vault with tags
-az backup vault create \
-  --resource-group <rg> \
-  --name <vault-name> \
-  --location eastus \
-  --tags env=prod owner=platform-team
-
-# List all vaults in the current subscription
-az backup vault list --output table
-
-# Show vault details
-az backup vault show \
-  --resource-group <rg> \
-  --name <vault-name>
+vm -> v.b
+a -> v: "daily work"
+a -> g: "dangerous steps:\nask first"
+g -> v: "allows"
 ```
 
----
+## Which vault?
 
-## Storage Redundancy Settings
+There are two kinds, and Azure tells you which one is needed:
 
-Set redundancy before registering any backup items. Changing it afterward requires removing all protected items.
-
-```bash
-# View current redundancy setting
-az backup vault backup-properties show \
-  --resource-group <rg> \
-  --name <vault-name> \
-  --query "properties.storageModelType" --output tsv
-
-# Set storage redundancy to Geo-Redundant (recommended for production)
-az backup vault backup-properties set \
-  --resource-group <rg> \
-  --name <vault-name> \
-  --backup-storage-redundancy GeoRedundant
-
-# Set to Zone-Redundant (AZ-protected, same region)
-az backup vault backup-properties set \
-  --resource-group <rg> \
-  --name <vault-name> \
-  --backup-storage-redundancy ZoneRedundant
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `BadRequest : Storage model type cannot be changed after vault creation.` | **Don't delete the vault to change this.** Ask the backup team and Microsoft support for a safe plan that keeps every recovery point you need. |
-
-| Redundancy | RTO / RPO | Cross-Region Restore | Cost |
-|---|---|---|---|
-| LocallyRedundant (LRS) | Lowest | No | Lowest |
-| ZoneRedundant (ZRS) | Low | No | Medium |
-| GeoRedundant (GRS) | Low | Yes (opt-in) | Higher |
-
----
-
-## Soft Delete
-
-!!! danger "Command that turned off soft delete removed"
-    Soft delete can help you recover deleted backups. The old block checked it, turned it on, then **tried to turn it off**. **If someone used it, ask the backup and security teams to check the vault straight away.** Check its settings and the activity log, and make sure that nothing was deleted. If it's off, ask Microsoft support how to turn it on safely, and don't delete anything. **If backups may have been deleted, contact the backup team and Microsoft support immediately.** Say which vault and item, and when it happened. Soft delete may keep the data for a limited time, but **don't assume that it's on or how long you have**. Don't delete the item, vault or VM, change soft delete, or remove a lock. **Don't turn backups back on until the backup team and support agree.** [Microsoft's soft-delete guide](https://learn.microsoft.com/azure/backup/backup-azure-enhanced-soft-delete-configure-manage) says that resuming backups also cleans up expired recovery points. Microsoft's FAQ says to restore any you need first. Keep the logs. If data was lost or people have lost access, treat it as an emergency. The recovery details come from Microsoft. The rest is general safety guidance.
-
-Microsoft says soft delete keeps deleted data for 14 days by default, and that this can be set to up to 180 days. It also says Azure public regions enforce soft delete for vaults, backup items and supported recovery points. **Check your own vault's settings. Don't rely on the default.** See [Microsoft's overview](https://learn.microsoft.com/azure/backup/secure-by-default).
-
-**Never turn off soft delete just to delete a vault or backup.**
-
-```bash
-# Check the soft delete setting only
-az backup vault backup-properties show \
-  --resource-group <rg> \
-  --name <vault-name> \
-  --query "properties.softDeleteFeatureState" --output tsv
-```
-
-```text title="Expected output"
-Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
-```
-
----
-
-## Cross-Region Restore
-
-Cross-Region Restore (CRR) lets you restore backup data to the paired secondary region without an ASR failover.
-
-```bash
-# Enable Cross-Region Restore on a GRS vault
-az backup vault backup-properties set \
-  --resource-group <rg> \
-  --name <vault-name> \
-  --cross-region-restore-flag true
-
-# List backup items in the secondary region
-az backup item list \
-  --resource-group <rg> \
-  --vault-name <vault-name> \
-  --use-secondary-region \
-  --output table
-
-# List recovery points in secondary region
-az backup recoverypoint list \
-  --resource-group <rg> \
-  --vault-name <vault-name> \
-  --container-name <container-name> \
-  --item-name <vm-name> \
-  --backup-management-type AzureIaasVM \
-  --workload-type VM \
-  --use-secondary-region \
-  --output table
-```
-
----
-
-## Access Control
-
-```bash
-# List current role assignments on the vault
-az role assignment list \
-  --scope <vault-resource-id> \
-  --output table
-
-# Assign Backup Operator role to a service principal
-az role assignment create \
-  --assignee <principal-id> \
-  --role "Backup Operator" \
-  --scope <vault-resource-id>
-
-# Assign Backup Reader role (read-only)
-az role assignment create \
-  --assignee <principal-id> \
-  --role "Backup Reader" \
-  --scope <vault-resource-id>
-```
-
-| Built-in Role | Permissions |
+| Vault | For |
 |---|---|
-| Backup Contributor | Full backup management, no vault delete |
-| Backup Operator | Manage protection, trigger jobs, no policy changes |
-| Backup Reader | View-only — no changes |
+| Recovery Services vault | VMs, SQL Server and SAP HANA in VMs, Azure Files, Site Recovery |
+| Backup vault | Disks, blobs, PostgreSQL, Kubernetes |
 
----
+You need one for each region. It's better to have one for each environment too, so that rights stay separate.
 
-## Vault Deletion
-
-!!! danger "Vault delete command removed"
-    The old block listed backup items, then **tried to delete the vault without asking**, even if the list failed. Its sample showed **protected items** just before it said the vault had been deleted. **An error saying the vault isn't empty may be protecting your backups.** Don't stop backups, turn off soft delete, or delete items just to clear it. **If backups may have been deleted, contact the backup team and Microsoft support immediately.** Say which vault and item, and when it happened. Soft delete may keep the data for a limited time, but **don't assume that it's on or how long you have**. Don't delete the item, vault or VM, change soft delete, or remove a lock. **Don't turn backups back on until the backup team and support agree.** [Microsoft's soft-delete guide](https://learn.microsoft.com/azure/backup/backup-azure-enhanced-soft-delete-configure-manage) says that resuming backups also cleans up expired recovery points. Microsoft's FAQ says to restore any you need first. Keep the logs. If data was lost or people have lost access, treat it as an emergency. The recovery details come from Microsoft. The rest is general safety guidance.
+## Create, and set it right at once
 
 ```bash
-# List backup items only. A blank list doesn't prove that the vault is empty
-az backup item list \
-  --resource-group <rg> \
-  --vault-name <vault-name> \
-  --output table
+az backup vault create --resource-group <rg> --name <vault> --location <region>
+az backup vault backup-properties set --resource-group <rg> --name <vault> --backup-storage-redundancy GeoRedundant --cross-region-restore-flag true
 ```
 
-```text title="Expected output"
-Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
-```
+!!! warning "Before the first backup"
+    The kind of storage can't be changed any more once there's a backup in the vault. Decide now.
 
-**Before anyone deletes a vault:** have its owner, the backup team **and a second person** check every type of backup, including soft-deleted items. Check servers, replication, legal holds and restore needs too. If anything still needs it or you aren't sure, **keep it**. If not, get approval and follow Microsoft's current guide.
+| Storage | Copies | For |
+|---|---|---|
+| `GeoRedundant` | Also in the second region | Default, right for most |
+| `ZoneRedundant` | In three zones of the region | If data must stay in the region |
+| `LocallyRedundant` | In one data center | Tests |
 
----
+*Cross Region Restore* lets **you** restore in the second region whenever you want. Without it, you must wait until Microsoft declares a disaster. After the first backup it can't be turned off again. The copy there can be up to 36 hours old.
 
-## Diagnostic Settings
+## Protection from attackers
+
+| Protection | What it does | Advice |
+|---|---|---|
+| **Soft delete** | Deleted backups stay for 14 days more, up to 180 if you want | Always on in public regions. Extend it, for example to 30 days |
+| **Immutable vault** | Nobody can delete or shorten backups before their time | Turn it on. First without a lock |
+| **Lock for immutability** | Nobody can **ever** turn that off again | Only after you've checked how long you keep data, and what that costs |
+| **Resource Guard** | Dangerous steps need the permission of a second person | The guard must belong to another person, better in another subscription |
+| **No public access** | Access only through private endpoints | For high protection |
+
+In the portal: the vault → **Properties** → **Security settings**. The *security level* there shows what's still missing.
 
 ```bash
-# Enable diagnostics to send logs to a Log Analytics workspace
-az monitor diagnostic-settings create \
-  --name vault-diagnostics \
-  --resource <vault-resource-id> \
-  --workspace <workspace-id> \
-  --logs '[{"category":"AzureBackupReport","enabled":true},{"category":"CoreAzureBackup","enabled":true}]'
-
-# List existing diagnostic settings on the vault
-az monitor diagnostic-settings list \
-  --resource <vault-resource-id> \
-  --output table
+az backup vault show --resource-group <rg> --name <vault> --query "properties.securitySettings"
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `BadRequest: The diagnostic setting name 'vault-diagnostics' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
+## Who may do what?
+
+| Role | May |
+|---|---|
+| Backup Reader | Look |
+| Backup Operator | Back up and restore, but not delete or change policies |
+| Backup Contributor | Everything except giving rights |
+
+People who manage servers shouldn't be Backup Contributor. Otherwise one stolen account is enough for servers and backups.
+
+## A backup was deleted
+
+1. The vault → **Backup items** → the server shows "Soft deleted".
+2. Choose **Undelete**. Then **Resume backup**.
+3. Who did it? Activity log of the vault. If it wasn't one of you, treat it as an attack.
+
+## The vault can't be deleted
+
+That's intended. It's possible only when there's nothing in it any more: no backups, no deleted ones that are still kept, no servers in Site Recovery, no private endpoints. Ask first whether laws or contracts say how long data must stay.
+
+## Logs
+
+Send the category **Azure Backup Reporting Data** to a workspace with the option *Resource specific*. Then **Backup reports** show costs, failed jobs and servers for months.
+
+## Sources
+
+- [Create a vault](https://learn.microsoft.com/azure/backup/backup-create-recovery-services-vault)
+- [Soft delete](https://learn.microsoft.com/azure/backup/backup-azure-enhanced-soft-delete-about)
+- [Immutable vault](https://learn.microsoft.com/azure/backup/backup-azure-immutable-vault-concept)
+- [Two-person approval](https://learn.microsoft.com/azure/backup/multi-user-authorization-concept)
+- [Roles](https://learn.microsoft.com/azure/backup/backup-rbac-rs-vault)
+
+## See also
+
+- [Azure Backup](../azure-backup/index.md)
+- [Backup Policies](../backup-policies/index.md)

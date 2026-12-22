@@ -1,149 +1,116 @@
 ---
 tags:
   - azure
-description: "Backup policies define when backups run, how many recovery points are retained, and at what tiers"
+  - backup
+  - disaster-recovery
+description: "Azure Backup policies: standard or enhanced, a sensible example, create one from a file, what happens to old backups when you change it, and costs."
 ---
 # Backup Policies
 
 <div class="kb-summary">
-Backup policies define when backups run, how many recovery points are retained, and at what tiers
+A policy says when a backup is made and how long it stays. You assign one policy to many servers.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
----
-
 ```d2
-direction: down
+direction: right
 
-creating_a_vm_backup_policy: "Creating a VM Backup Policy" {shape: rectangle}
-retention_rules_reference: "Retention Rules Reference" {shape: rectangle}
-modifying_an_existing_policy: "Modifying an Existing Policy" {shape: rectangle}
-assigning_a_policy_to_protected_item: "Assigning a Policy to Protected Items" {shape: rectangle}
-deleting_a_policy: "Deleting a Policy" {shape: rectangle}
+p: "Policy:\nevery day at 22:00"
+d: "30 days"
+w: "12 weeks"
+m: "12 months"
+y: "7 years"
 
-creating_a_vm_backup_policy -> retention_rules_reference: uses
-retention_rules_reference -> modifying_an_existing_policy: uses
-modifying_an_existing_policy -> assigning_a_policy_to_protected_item: uses
-assigning_a_policy_to_protected_item -> deleting_a_policy: uses
+p -> d: "each day"
+p -> w: "Sunday"
+p -> m: "first Sunday"
+p -> y: "January"
 ```
 
-## Creating a VM Backup Policy
+## Standard or enhanced?
 
-Policies are defined in JSON. Below is a minimal daily VM backup policy template.
+| | Standard | Enhanced |
+|---|---|---|
+| How often | Once a day or week | Up to every 4 hours |
+| Fast snapshots stay | 1 to 5 days | 1 to 30 days |
+| Premium SSD v2, Ultra Disk | No | Yes |
+| Snapshots survive the loss of a zone | No | Yes |
+| Cost of snapshots | Less | More |
 
-```json
-{
-  "eTag": null,
-  "location": "eastus",
-  "properties": {
-    "backupManagementType": "AzureIaasVM",
-    "instantRpRetentionRangeInDays": 2,
-    "schedulePolicy": {
-      "schedulePolicyType": "SimpleSchedulePolicy",
-      "scheduleRunFrequency": "Daily",
-      "scheduleRunTimes": ["2026-01-01T02:00:00Z"]
-    },
-    "retentionPolicy": {
-      "retentionPolicyType": "LongTermRetentionPolicy",
-      "dailySchedule": {
-        "retentionTimes": ["2026-01-01T02:00:00Z"],
-        "retentionDuration": {"count": 30, "durationType": "Days"}
-      },
-      "weeklySchedule": {
-        "daysOfTheWeek": ["Sunday"],
-        "retentionTimes": ["2026-01-01T02:00:00Z"],
-        "retentionDuration": {"count": 12, "durationType": "Weeks"}
-      },
-      "monthlySchedule": {
-        "retentionScheduleFormatType": "Weekly",
-        "retentionScheduleWeekly": [{"daysOfTheWeek": ["Sunday"], "weeksOfTheMonth": ["First"]}],
-        "retentionTimes": ["2026-01-01T02:00:00Z"],
-        "retentionDuration": {"count": 12, "durationType": "Months"}
-      }
-    },
-    "timeZone": "UTC"
-  }
-}
-```
+Take **enhanced** for new servers. You can change from standard to enhanced, but **not back**.
+
+## How long?
+
+| What | Example |
+|---|---|
+| Fast snapshots | 7 days |
+| Every day | 30 days |
+| Every week | 12 weeks |
+| Every month | 12 months |
+| Every year | Only if a law or contract asks for it |
+
+Attackers are often in the network for weeks before anybody notices. So 7 days are too few. Every long period costs money each month; ask the owner of the data, and write down the answer.
+
+## Create one
+
+The easiest way: make it once in the portal, and then save it as a file.
 
 ```bash
-# Create the policy from the JSON file
-az backup policy create \
-  --resource-group <rg> \
-  --vault-name <vault-name> \
-  --name <policy-name> \
-  --policy @vm-backup-policy.json \
-  --backup-management-type AzureIaasVM
+az backup policy list --resource-group <rg> --vault-name <vault> --query "[].name" --output table
+az backup policy show --resource-group <rg> --vault-name <vault> --name <policy> > policy.json
+# change the name and the times in the file
+az backup policy create --resource-group <rg> --vault-name <vault> --name <new> --policy @policy.json --backup-management-type AzureIaasVM
 ```
 
----
+Check the **time zone** in the file. If nothing is there, it's UTC. A backup "at 22:00" then runs at another hour than you think.
 
-## Retention Rules Reference
+Don't start all servers at the same minute. Two or three policies with different times are enough.
 
-| Tier | Minimum | Maximum | Notes |
-|---|---|---|---|
-| Snapshot (instant restore) | 1 day | 5 days | Stored in the resource group |
-| Daily vault | 7 days | 9999 days | Stored in the Recovery Services Vault |
-| Weekly vault | 1 week | 5163 weeks | Each Sunday (or chosen day) |
-| Monthly vault | 1 month | 1188 months | First/last week of month |
-| Yearly vault | 1 year | 99 years | Specified month and week |
-
----
-
-## Modifying an Existing Policy
+## Which policy has a server?
 
 ```bash
-# Export the current policy to a file for editing
-az backup policy show \
-  --resource-group <rg> \
-  --vault-name <vault-name> \
-  --name <policy-name> > current-policy.json
-
-# Apply the modified policy (overwrites existing)
-az backup policy set \
-  --resource-group <rg> \
-  --vault-name <vault-name> \
-  --name <policy-name> \
-  --policy @current-policy.json
+az backup item list --resource-group <rg> --vault-name <vault> --backup-management-type AzureIaasVM --workload-type VM \
+  --query "[].{server:properties.friendlyName, policy:properties.policyName, last:properties.lastBackupTime, status:properties.lastBackupStatus}" --output table
 ```
 
----
-
-## Assigning a Policy to Protected Items
+Give a server another policy:
 
 ```bash
-# Change the policy for an already-protected VM
-az backup item set-policy \
-  --resource-group <rg> \
-  --vault-name <vault-name> \
-  --container-name <container-name> \
-  --name <vm-name> \
-  --backup-management-type AzureIaasVM \
-  --workload-type VM \
-  --policy-name <new-policy-name>
-
-# List items using a specific policy
-az backup item list \
-  --resource-group <rg> \
-  --vault-name <vault-name> \
-  --query "[?properties.policyId contains '<policy-name>'].{Name:name, State:properties.protectionState}" \
-  --output table
+az backup item set-policy --resource-group <rg> --vault-name <vault> --container-name <vm> --name <vm> \
+  --policy-name <policy> --backup-management-type AzureIaasVM --workload-type VM
 ```
 
----
+## If you change a policy
 
-## Deleting a Policy
+!!! danger "Shorter time also deletes old backups"
+    A change applies to **all** servers with this policy, and also to backups that already exist. If you go from 90 days to 30, everything between is deleted. Longer times apply to those still there.
 
-```bash
-# Delete a policy (only if no items are assigned to it)
-az backup policy delete \
-  --resource-group <rg> \
-  --vault-name <vault-name> \
-  --name <policy-name>
-```
+Before you do it:
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `The policy 'DailyBackupPolicy' cannot be deleted because it is still associated with 1 protected item(s).` | **Keep the policy. Don't stop or delete backups just to remove it.** With the backup team, check what uses it. Moving an item to another policy can change how long its backups are kept, so get approval first. |
+1. Which servers use this policy? See above.
+2. Is there a rule that data must stay longer?
+3. Better: make a new policy and move the servers one after the other.
+
+An immutable vault doesn't allow a shorter time at all.
+
+## Common problems
+
+| Problem | Cause | Solution |
+|---|---|---|
+| Policy can't be deleted | Servers still use it | Give them another one first |
+| Server can't get the policy | Enhanced to standard isn't possible | Another enhanced policy |
+| Backup runs at the wrong hour | Time zone | Change it in the policy |
+| Costs grow | Long times, much changed data | Backup reports → *Optimize* |
+
+## Sources
+
+- [Enhanced policy](https://learn.microsoft.com/azure/backup/backup-azure-vms-enhanced-policy)
+- [What a change does](https://learn.microsoft.com/azure/backup/backup-architecture)
+- [Advice](https://learn.microsoft.com/azure/backup/guidance-best-practices)
+- [Commands](https://learn.microsoft.com/cli/azure/backup/policy)
+
+## See also
+
+- [Recovery Services Vault](../recovery-services-vault/index.md)
+- [Azure Backup](../azure-backup/index.md)

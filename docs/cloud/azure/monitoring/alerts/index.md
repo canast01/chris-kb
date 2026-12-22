@@ -1,153 +1,125 @@
 ---
 tags:
   - azure
-description: "Azure Monitor Alerts proactively notify you when conditions in your monitored resources are met. Alert rules evaluate signals — metrics, log queries, or..."
+  - monitoring
+description: "Azure alerts: action groups, metric, log and activity log alerts with commands, silence during maintenance, fewer false alarms, and why nobody got a message."
 ---
-# Alerts
+# Azure Alerts
 
 <div class="kb-summary">
-Azure Monitor Alerts proactively notify you when conditions in your monitored resources are met. Alert rules evaluate signals — metrics, log queries, or activity log events — and fire when thresholds are crossed. Action groups define who gets notified and how.
+An alert is good if somebody must do something now. Everything else belongs in a report.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-## Alert Flow
-
 ```d2
-direction: down
+direction: right
 
-s: "Metric, log or\nactivity log data" {shape: rectangle}
-r: "Alert rule checks it" {shape: rectangle}
-q: "Condition met?" {shape: diamond}
-w: "Nothing sent" {shape: rectangle}
-p: "Is a processing rule\nsuppressing it?" {shape: diamond}
-n: "Alert is recorded\nNo notification" {shape: rectangle}
-a: "Action group\nemail, SMS, webhook" {shape: rectangle}
+r: "Alert rule:\nCPU over 90%"
+f: "Alert fires"
+p: "Processing rule:\nmaintenance?"
+g: "Action group"
+m: "Mail, SMS, call"
+t: "Ticket system"
 
-s -> r
-r -> q
-q -> w: "No"
-q -> p: "Yes"
-p -> n: "Yes"
-p -> a: "No"
+r -> f -> p -> g
+g -> m
+g -> t
 ```
 
-## Alert Rule Types
-
-| Rule Type          | Signal Source          | Typical Use Case                          |
-|--------------------|------------------------|-------------------------------------------|
-| Metric alert       | Platform metrics       | CPU > 80%, disk I/O threshold             |
-| Log search alert   | KQL query on LA/ADX    | Error count spike, missing heartbeats     |
-| Activity log alert | Activity log events    | Resource deletion, RBAC changes           |
-| Smart detection    | Application Insights   | Anomaly detection, failure rate changes   |
-| Resource health    | Resource health events | VM became unavailable                     |
-
-## Creating Alert Rules
+## 1. Who gets a message?
 
 ```bash
-# Metric alert — CPU > 85% for 5 minutes on a VM
-az monitor metrics alert create \
-  --name "high-cpu-alert" \
-  --resource-group myRG \
-  --scopes /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.Compute/virtualMachines/myVM \
-  --condition "avg Percentage CPU > 85" \
-  --window-size 5m \
-  --evaluation-frequency 1m \
-  --severity 2 \
-  --action /subscriptions/<sub-id>/resourceGroups/myRG/providers/microsoft.insights/actionGroups/ops-ag \
-  --description "VM CPU exceeded 85%"
-
-# Log search alert — no heartbeat in 10 minutes
-az monitor scheduled-query create \
-  --name "missing-heartbeat" \
-  --resource-group myRG \
-  --scopes /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.OperationalInsights/workspaces/myWorkspace \
-  --condition "count 'NoHeartbeat' > 0" \
-  --condition-query NoHeartbeat="Heartbeat | summarize LastHeartbeat=max(TimeGenerated) by Computer | where LastHeartbeat < ago(10m)" \
-  --evaluation-frequency 5m \
-  --window-size 10m \
-  --severity 1 \
-  --action-groups /subscriptions/<sub-id>/resourceGroups/myRG/providers/microsoft.insights/actionGroups/ops-ag
+az monitor action-group create --resource-group <rg> --name ag-oncall --short-name oncall \
+  --action email team ops@example.com --action webhook tickets https://tickets.example.com/hook
+az monitor action-group test-notifications create --resource-group <rg> --action-group ag-oncall \
+  --alert-type metricstaticthreshold --add-action email team ops@example.com
 ```
 
-## Action Groups
+- Use a group address, not the one of a single person who may be on holiday.
+- At night nobody reads mail. For urgent things, use a call, the app or your on-call system.
+- If too many messages go to the same number or address, Azure stops sending for a while.
+- **Test it** every three months.
 
-Action groups define the notification channels and automation triggered when an alert fires.
+## 2. Which kind of alert?
+
+| Kind | For | Speed |
+|---|---|---|
+| Metric | CPU, healthy servers, errors | 1 minute |
+| Log search | Everything that KQL can find | Some minutes |
+| Activity log | Somebody deleted or changed something | Some minutes |
+| [Service Health](../service-health/index.md) | Problems at Microsoft | |
+| Resource Health | One VM is no longer available | |
+
+**Metric:**
 
 ```bash
-# Create an action group with email and webhook
-az monitor action-group create \
-  --name "ops-action-group" \
-  --resource-group myRG \
-  --short-name "OpsAG" \
-  --action email primary-email ops@example.com \
-  --action webhook ops-webhook https://hooks.example.com/alert
-
-# Add a second email receiver
-az monitor action-group update \
-  --name "ops-action-group" \
-  --resource-group myRG \
-  --add-action email secondary-email oncall@example.com
-
-# List action groups in a resource group
-az monitor action-group list \
-  --resource-group myRG \
-  --output table
+az monitor metrics alert create --resource-group <rg> --name cpu-high --scopes <vm-id> \
+  --condition "avg Percentage CPU > 90" --window-size 15m --evaluation-frequency 5m \
+  --severity 2 --action <action-group-id> --description "CPU over 90% for 15 minutes. Guide: https://wiki.example.com/cpu"
 ```
 
-## Alert Processing Rules
-
-Alert processing rules allow you to suppress, add action groups, or modify alerts after they fire — without changing the alert rule itself. Useful for maintenance windows.
+**Log search**, for example servers that are silent:
 
 ```bash
-# Suppress all alerts during a maintenance window
-az monitor alert-processing-rule create \
-  --name "maintenance-suppression" \
-  --resource-group myRG \
-  --rule-type Suppression \
-  --scopes /subscriptions/<sub-id>/resourceGroups/myRG \
-  --schedule-recurrence-type Once \
-  --schedule-start-datetime "2026-05-10 02:00:00" \
-  --schedule-end-datetime "2026-05-10 06:00:00" \
-  --description "Suppress during weekend maintenance"
-
-# List alert processing rules
-az monitor alert-processing-rule list \
-  --resource-group myRG \
-  --output table
+az monitor scheduled-query create --resource-group <rg> --name server-silent --location <region> --scopes <workspace-id> \
+  --condition "count 'silent' > 0" \
+  --condition-query silent="Heartbeat | summarize Last=max(TimeGenerated) by Computer | where Last < ago(10m)" \
+  --window-size 1h --evaluation-frequency 5m --severity 1 --action-groups <action-group-id> --auto-mitigate true
 ```
 
-## Alert Severity Levels
+**Several VMs in one rule:** as the scope, choose a resource group or the subscription. New VMs are then included by themselves.
 
-| Severity | Label     | Typical Meaning                         |
-|----------|-----------|-----------------------------------------|
-| 0        | Critical  | Service down, data loss imminent        |
-| 1        | Error     | Significant degradation                 |
-| 2        | Warning   | Approaching threshold, needs attention  |
-| 3        | Informational | Notable event, no immediate action  |
-| 4        | Verbose   | Diagnostic detail                       |
+## 3. How serious?
 
-## Viewing and Managing Fired Alerts
+| Severity | Meaning | Reaction |
+|---|---|---|
+| 0 Critical | Users can't work | Call, day and night |
+| 1 Error | Part is broken | Call or app |
+| 2 Warning | Soon a problem | Ticket, during the day |
+| 3 Informational, 4 Verbose | Good to know | No message |
 
-In the portal, go to **Monitor → Alerts** and open an alert. Use **User response** to set it to New, Acknowledged or Closed. See [Manage alert instances](https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-manage-alert-instances).
+In the description, write **what to do**, with a link to the guide. At three in the morning, nobody wants to search.
 
-## Alert Rule Maintenance
+## Fewer false alarms
+
+- 15 minutes instead of 5, if a short peak isn't a problem.
+- *Dynamic thresholds* learn what's normal. Good for values that are different at night and by day. They need some days to learn.
+- An alert that nobody did anything about for three months: change it or delete it.
+- If ten alerts come for one cause, keep the one that users notice.
+
+## Silence during maintenance
+
+Don't turn off the rules; nobody turns them on again. Use an **alert processing rule** with an end:
 
 ```bash
-# Disable an alert rule (e.g. during planned work)
-az monitor metrics alert update \
-  --name "high-cpu-alert" \
-  --resource-group myRG \
-  --enabled false
-
-# Re-enable after maintenance
-az monitor metrics alert update \
-  --name "high-cpu-alert" \
-  --resource-group myRG \
-  --enabled true
-
-# Delete an obsolete alert rule
-az monitor metrics alert delete \
-  --name "high-cpu-alert" \
-  --resource-group myRG
+az monitor alert-processing-rule create --resource-group <rg> --name maintenance-0116 --scopes <resource-group-id> \
+  --rule-type RemoveAllActionGroups --schedule-start-datetime '2027-01-16 21:30:00' --schedule-end-datetime '2027-01-17 02:00:00' \
+  --schedule-time-zone "W. Europe Standard Time"
 ```
+
+Alerts are still visible in the portal, but nobody gets a message. It doesn't work for Service Health.
+
+## No message came
+
+| Check | Where |
+|---|---|
+| Did the alert fire at all? | **Monitor** → **Alerts**, 30 days back |
+| Is the rule turned on? Right resource? | **Alert rules** |
+| Is the action group connected? | In the rule |
+| Was it silenced? | **Alert processing rules** |
+| Did the message arrive in spam? | Sender: `azure-noreply@microsoft.com` |
+| Did it fire already? | An alert that isn't solved doesn't send a second message |
+| Log search: does the query find anything? | Run it by hand, with the same period |
+
+## Sources
+
+- [Overview](https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-overview)
+- [Action groups](https://learn.microsoft.com/azure/azure-monitor/alerts/action-groups)
+- [Silence](https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-processing-rules)
+- [Find problems](https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-troubleshoot)
+
+## See also
+
+- [Azure Metrics](../metrics/index.md)
+- [Log Analytics](../log-analytics/index.md)

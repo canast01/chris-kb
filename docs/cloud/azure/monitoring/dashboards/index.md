@@ -1,139 +1,92 @@
 ---
 tags:
   - azure
-description: "Azure Dashboards provide a shared, customisable view of Azure resource telemetry. A minimal dashboard JSON skeleton:"
+  - monitoring
+description: "Azure dashboards: what belongs on one, build and share it, save it as a file, and when a workbook or Grafana is the better choice."
 ---
-# Dashboards
+# Azure Dashboards
 
 <div class="kb-summary">
-Azure Dashboards provide a shared, customisable view of Azure resource telemetry. A minimal dashboard JSON skeleton:
+A dashboard shows the most important values on one page of the portal. It's for a quick look, not for searching causes.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-Azure Dashboards provide a shared, customisable view of Azure resource telemetry.
-
-A minimal dashboard JSON skeleton:
-
-```json
-{
-  "properties": {
-    "lenses": {
-      "0": {
-        "order": 0,
-        "parts": {
-          "0": {
-            "position": { "x": 0, "y": 0, "colSpan": 6, "rowSpan": 4 },
-            "metadata": {
-              "type": "Extension/HubsExtension/PartType/MarkdownPart",
-              "settings": {
-                "content": { "settings": { "content": "# Ops Overview" } }
-              }
-            }
-          }
-        }
-      }
-    },
-    "metadata": { "model": {} }
-  },
-  "location": "eastus",
-  "tags": { "hidden-title": "Ops Overview Dashboard" }
-}
-```
-
 ```d2
-direction: down
+direction: right
 
-pinning_metrics_charts: "Pinning Metrics Charts" {shape: rectangle}
-common_dashboard_tile_types: "Common Dashboard Tile Types" {shape: rectangle}
-sharing_dashboards: "Sharing Dashboards" {shape: rectangle}
-exporting_and_importing_dashboard_js: "Exporting and Importing Dashboard JSON" {shape: rectangle}
-dashboard_governance: "Dashboard Governance" {shape: rectangle}
+m: "Metrics chart"
+l: "Log query"
+h: "Resource health"
+t: "Text and links"
+d: "Dashboard"
+s: "Team"
 
-pinning_metrics_charts -> common_dashboard_tile_types: uses
-common_dashboard_tile_types -> sharing_dashboards: uses
-sharing_dashboards -> exporting_and_importing_dashboard_js: uses
-exporting_and_importing_dashboard_js -> dashboard_governance: uses
+m -> d
+l -> d
+h -> d
+t -> d
+d -> s: "share"
 ```
 
-## Pinning Metrics Charts
+## What belongs on it?
 
-Charts from Metrics Explorer can be pinned directly to a dashboard from the portal. Each chart tile is parameterised by resource, metric, aggregation, and time range.
+One question for each dashboard: **Is my service working right now?** Six to ten tiles are enough.
+
+| Row | Content |
+|---|---|
+| Top | What users notice: failed requests, response time, healthy servers |
+| Middle | Load: CPU, disk, connections |
+| Bottom | Newest alerts, links to guides, telephone numbers |
+
+If somebody must think about what a tile means, write it in the title: "Free disk space, under 10 % is bad" and not "Perf 3".
+
+## Build
+
+1. **Dashboard** in the menu of the portal → **Create** → **Custom**.
+2. From the gallery, drag tiles for text, clock or lists.
+3. Charts: open [Metrics](../metrics/index.md) at the resource, set the chart, **Save to dashboard**.
+4. Tables: run the query in [Log Analytics](../log-analytics/index.md), **Save** → **Pin to Azure dashboard**.
+5. Set the period at the top. It applies to all charts, except those with their own.
+
+## Share
+
+A new dashboard is private. With **Share**, it becomes a resource in a resource group. Then:
+
+- The team needs **Reader** on the dashboard **and** on the resources in it. Otherwise tiles stay empty.
+- Everybody with Contributor rights can change it. For important ones, give only Reader.
+- To give it to people without access to Azure, use a report or Grafana.
+
+## Save it as a file
+
+**Export** → **Download** gives a JSON file. Keep it in Git. With **Upload** you get it back. For another environment, replace the IDs of subscription and resource group in the file.
 
 ```bash
-# Query a metric to verify it renders as expected before pinning
-az monitor metrics list \
-  --resource /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.Compute/virtualMachines/myVM \
-  --metric "Percentage CPU" \
-  --interval PT1M \
-  --aggregation Average \
-  --output table
-
-# List available metrics on a resource (to find metric names for charts)
-az monitor metrics list-definitions \
-  --resource /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.Network/applicationGateways/myAppGW \
-  --output table
+az extension add --name portal
+az portal dashboard list --query "[].{name:name, title:tags.\"hidden-title\", group:resourceGroup}" --output table
+az portal dashboard show --resource-group <rg> --name <name> > dashboard.json
 ```
 
-## Common Dashboard Tile Types
+## Something better?
 
-| Tile Type              | Description                                       |
-|------------------------|---------------------------------------------------|
-| Metrics chart          | Time-series chart from Azure Monitor metrics      |
-| Log query              | KQL results table or chart from Log Analytics     |
-| Resource health        | Current health state for a specific resource      |
-| Markdown               | Free-text instructions, links, or section headers |
-| Resource group         | Summary tile for a resource group                 |
-| Clock/Time             | Displays current UTC time                         |
+| You want | Use |
+|---|---|
+| Choose fields, search for causes, monthly report | [Workbook](../workbooks/index.md) |
+| Nicer charts, ready dashboards for Kubernetes, one screen on the wall | *Dashboards with Grafana* in the portal, no extra cost |
+| Mix Azure with Prometheus, AWS or others | Azure Managed Grafana |
+| A message if something breaks | [Alert](../alerts/index.md). Nobody looks at a dashboard all night |
 
-## Sharing Dashboards
+## Clean up twice a year
 
-Dashboards are stored as ARM resources. Sharing is controlled via Azure RBAC on the dashboard resource.
+Look at the list with the command above. Does anybody still use it? Do the resources in it still exist? A tile "Resource not found" makes people stop trusting the whole page.
 
-```bash
-# Assign Reader role to a user on a specific dashboard
-az role assignment create \
-  --assignee user@example.com \
-  --role Reader \
-  --scope /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.Portal/dashboards/ops-overview-dashboard
+## Sources
 
-# Share at subscription level (all dashboards visible)
-az role assignment create \
-  --assignee user@example.com \
-  --role Reader \
-  --scope /subscriptions/<sub-id>
-```
+- [Create](https://learn.microsoft.com/azure/azure-portal/azure-portal-dashboards)
+- [Share](https://learn.microsoft.com/azure/azure-portal/azure-portal-dashboard-share-access)
+- [Grafana in the portal](https://learn.microsoft.com/azure/azure-monitor/visualize/visualize-use-grafana-dashboards)
 
-## Exporting and Importing Dashboard JSON
+## See also
 
-Dashboards can be exported as JSON for version control or cross-environment deployment.
-
-```bash
-# Export dashboard definition
-az portal dashboard show \
-  --resource-group myRG \
-  --name "ops-overview-dashboard" \
-  --output json > ops-dashboard-export.json
-
-# Update a dashboard from a modified JSON file
-az portal dashboard update \
-  --resource-group myRG \
-  --name "ops-overview-dashboard" \
-  --input-path ops-dashboard-export.json
-```
-
-## Dashboard Governance
-
-```bash
-# Tag a dashboard for environment tracking
-az tag update \
-  --resource-id /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.Portal/dashboards/ops-overview-dashboard \
-  --operation merge \
-  --tags environment=production owner=platform-team
-
-# Delete an obsolete dashboard
-az portal dashboard delete \
-  --resource-group myRG \
-  --name "old-dashboard" \
-  --yes
-```
+- [Azure Workbooks](../workbooks/index.md)
+- [Azure Metrics](../metrics/index.md)

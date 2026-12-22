@@ -1,207 +1,115 @@
 ---
 tags:
   - azure
-description: "Azure Site Recovery supports three types of failover: test failover (non-disruptive validation), planned failover (zero data loss), and unplanned failover..."
+  - disaster-recovery
+description: "Azure Site Recovery failover: decide, test without disturbing anybody, planned move, emergency, choose the right recovery point, commit, and check."
 ---
 # Failover
 
 <div class="kb-summary">
-Azure Site Recovery supports three types of failover: test failover (non-disruptive validation), planned failover (zero data loss), and unplanned failover (best-effort, used during real incidents). All failovers move protected workloads to the recovery region.
+Failover means: the servers start in the second region. First practise it with a test, so that it works in an emergency.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
----
-
-## Failover Decision Flow
-
 ```d2
-direction: down
+direction: right
 
-problem: "A change, upgrade or system has failed" {shape: rectangle}
-stop: "Stop making changes\nRecord the errors and what's affected" {shape: rectangle}
-protect: "Protect the current data, including anything\nnewer than the last backup or snapshot" {shape: rectangle}
-sure: "Is the current data protected,\nand is the copy tested?" {shape: diamond}
-help: "Don't roll back, restore or fail over\nGet help from the data owner and vendor" {shape: rectangle}
-agree: "Have the incident lead, data owner and vendor\napproved a plan and a way to undo it?" {shape: diamond}
-follow: "Follow the approved plan" {shape: rectangle}
-check: "Check the app and its data with their owners\nKeep all copies until they agree" {shape: rectangle}
+p: "Problem"
+q: "Longer than\nallowed?"
+f: "Failover"
+c: "Check"
+k: "Commit"
+r: "Re-protect"
 
-problem -> stop -> protect -> sure
-sure -> help: "No or not sure"
-help -> protect: "With their help"
-sure -> agree: "Yes"
-agree -> help: "No"
-agree -> follow: "Yes"
-follow -> check
+p -> q
+q -> f: "yes, person decides"
+f -> c -> k -> r
 ```
 
-*This is a general safety rule, not a vendor procedure. It doesn't show Azure's failover steps. The old diagram didn't check the recovery point or the recovered VM before committing the failover. Use Microsoft's guide for your exact setup.*
+## Test
 
-## Failover Types Compared
+A test starts copies in a **separate** network. The real servers and the replication keep running.
 
-| Type | Data Loss | VM Shutdown | Use Case |
-|---|---|---|---|
-| Test Failover | None | No (production continues) | DR drills, compliance validation |
-| Planned Failover | None | Yes (clean shutdown first) | Planned maintenance, region migration |
-| Unplanned Failover | Possible | No (immediate cutover) | Real disaster, primary region failure |
+1. Create a test network with no connection to the real one.
+2. The vault → **Recovery Plans** → the plan → **Test failover** → choose point and test network.
+3. Check: do the servers start? In the right order? Can you sign in? Does the application work?
+4. Write down how long it took. That's your real RTO, without the time for deciding.
+5. **Cleanup test failover**. Write a note about the result. Until you clean up, the test servers cost money.
 
----
+## Should we do it?
 
-## Pre-Failover Checks
+Decide this **before** an emergency, and write it down:
 
-```bash
-# Check replication health before failover
-az rest --method GET \
-  --uri "https://management.azure.com/subscriptions/<sub-id>/resourceGroups/<dr-rg>/providers/Microsoft.RecoveryServices/vaults/<vault-name>/replicationProtectedItems?api-version=2022-10-01" \
-  --query "value[].{Name:name, Health:properties.replicationHealth, RPO:properties.rpoInSeconds}" \
-  --output table
+| Question | Example |
+|---|---|
+| Who may decide? | Head of IT, or their deputy |
+| How long do we wait? | One hour without news from Microsoft |
+| How much data may be lost? | 15 minutes |
 
-# Confirm the vault is accessible
-az backup vault show \
-  --resource-group <dr-rg> \
-  --name <vault-name> \
-  --query "properties.provisioningState" --output tsv
+A failover has a price: some data is lost, and [going back](../failback/index.md) is work. If the problem is solved in 20 minutes, waiting is often better. Look first: **Service Health** in the portal, and [Azure status](https://azure.status.microsoft/).
 
-# Verify target network exists in DR region
-az network vnet show \
-  --resource-group <dr-rg> \
-  --name <target-vnet-name> \
-  --query "provisioningState" --output tsv
-```
+Is only **your application** broken? Then the copy is broken too. Restore a backup or an older point.
 
----
+## Planned: nothing is lost
 
-## Test Failover
+For example, because a region is to be left, or for a real exercise:
 
-Test failover spins up a replica VM in an isolated network. Production replication is unaffected.
+1. Tell the users, stop the applications.
+2. The VM or the plan → **Failover** → point **Latest processed** → **Shut down machine before beginning failover**.
+3. Site Recovery stops the server, copies the rest, and starts it there.
 
-```bash
-# Trigger test failover
-az rest --method POST \
-  --uri "https://management.azure.com/subscriptions/<sub-id>/resourceGroups/<dr-rg>/providers/Microsoft.RecoveryServices/vaults/<vault-name>/replicationFabrics/<source-fabric>/replicationProtectionContainers/<source-container>/replicationProtectedItems/<item-name>/testFailover?api-version=2022-10-01" \
-  --body '{
-    "properties": {
-      "networkId": "<test-vnet-id>",
-      "failoverDirection": "PrimaryToRecovery",
-      "providerSpecificDetails": {"instanceType": "A2A"}
-    }
-  }'
+## Emergency
 
-# Monitor the test failover job
-az rest --method GET \
-  --uri "https://management.azure.com/subscriptions/<sub-id>/resourceGroups/<dr-rg>/providers/Microsoft.RecoveryServices/vaults/<vault-name>/replicationJobs?api-version=2022-10-01" \
-  --query "value[?properties.jobType=='TestFailover'].{Name:name, State:properties.state}" \
-  --output table
+1. The person who may decide says yes. Write down the time.
+2. The vault → **Recovery Plans** → **Failover**.
+3. Choose the point:
 
-# Clean up test failover (mandatory after validation)
-az rest --method POST \
-  --uri "https://management.azure.com/subscriptions/<sub-id>/resourceGroups/<dr-rg>/providers/Microsoft.RecoveryServices/vaults/<vault-name>/replicationFabrics/<source-fabric>/replicationProtectionContainers/<source-container>/replicationProtectedItems/<item-name>/testFailoverCleanup?api-version=2022-10-01" \
-  --body '{"properties": {"comments": "DR drill completed - clean up"}}'
-```
+| Point | Data | Time |
+|---|---|---|
+| **Latest** | Least loss | Slower: everything received is processed first |
+| **Latest processed** | A little more loss | Fast |
+| **Latest app-consistent** | More loss | Database starts cleanly |
+| **Custom** | You choose | For example before the damage, with ransomware |
 
----
+4. Leave "Shut down machine" selected. If the region doesn't answer, it goes on anyway.
+5. Do what the plan doesn't do: DNS, firewall, certificates, partners who only allow certain addresses.
 
-## Planned Failover
+!!! danger "Never let both run"
+    If the first region comes back, the old servers can start again. Then two servers with the same name write to different databases. Make sure that the old ones stay off.
 
-Planned failover shuts down the source VM cleanly, synchronises all pending data, then brings up the target VM. Zero data loss guaranteed.
+## Check
 
-```bash
-# Trigger planned failover
-az rest --method POST \
-  --uri "https://management.azure.com/subscriptions/<sub-id>/resourceGroups/<dr-rg>/providers/Microsoft.RecoveryServices/vaults/<vault-name>/replicationFabrics/<source-fabric>/replicationProtectionContainers/<source-container>/replicationProtectedItems/<item-name>/plannedFailover?api-version=2022-10-01" \
-  --body '{
-    "properties": {
-      "failoverDirection": "PrimaryToRecovery",
-      "providerSpecificDetails": {"instanceType": "A2A"}
-    }
-  }'
-```
+- Do names point to the new addresses?
+- Can users sign in?
+- How old is the newest entry in the database? Tell the owner.
+- Do jobs, mail and interfaces work?
+- **Is backup running** for the new servers? They're new to the vault.
+- Is monitoring running?
 
----
+## Commit
 
-## Unplanned Failover
+Is everything right? Then **Commit**. After that, you can't choose another point any more. If the application has errors, first try **Change recovery point**.
 
-Used when the primary region is unavailable. Accept potential data loss of up to one RPO cycle.
+Then turn on **Re-protect** as soon as the first region works. Until then, you have **no** copy.
 
-```bash
-# Trigger unplanned failover to latest recovery point
-az rest --method POST \
-  --uri "https://management.azure.com/subscriptions/<sub-id>/resourceGroups/<dr-rg>/providers/Microsoft.RecoveryServices/vaults/<vault-name>/replicationFabrics/<source-fabric>/replicationProtectionContainers/<source-container>/replicationProtectedItems/<item-name>/unplannedFailover?api-version=2022-10-01" \
-  --body '{
-    "properties": {
-      "failoverDirection": "PrimaryToRecovery",
-      "sourceSiteOperations": "NotRequired",
-      "providerSpecificDetails": {
-        "instanceType": "A2A",
-        "recoveryPointId": "latest"
-      }
-    }
-  }'
-```
+## Common problems
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ResourceNotFound : The Resource 'Microsoft.RecoveryServices/vaults/<vault-name>/replicationFabrics/<source-fabric>/replicationProtectionContainers/<source-container>/replicationProtectedItems/<item-name>' under resource group '<dr-rg>' was not found.` | Verify the subscription ID, resource group, vault name, fabric name, container name, and protected item name are correct using the vault's **Replicated items** page in the portal. |
+| Problem | Cause | Solution |
+|---|---|---|
+| Server isn't created | Quota or size | Other size under **Compute**, or ask for quota |
+| Server starts, but isn't reachable | No security group, no route, no address | Settings under **Network** |
+| Windows starts, but RDP doesn't work | Firewall in the server | [Serial Console](../../compute/serial-console/index.md) |
+| Sign-in doesn't work | No domain controller there | Must be in group 1 of the plan |
+| Test cleanup fails | Somebody changed or locked something in the test network | Remove it by hand, then clean up again |
 
----
+## Sources
 
-## Recovery Plans
+- [Test failover](https://learn.microsoft.com/azure/site-recovery/azure-to-azure-tutorial-dr-drill)
+- [Failover](https://learn.microsoft.com/azure/site-recovery/azure-to-azure-tutorial-failover-failback)
+- [Recovery points](https://learn.microsoft.com/azure/site-recovery/site-recovery-failover)
 
-Recovery plans define the order in which VMs are failed over and allow pre/post scripts.
+## See also
 
-```bash
-# List all recovery plans in the vault
-az rest --method GET \
-  --uri "https://management.azure.com/subscriptions/<sub-id>/resourceGroups/<dr-rg>/providers/Microsoft.RecoveryServices/vaults/<vault-name>/replicationRecoveryPlans?api-version=2022-10-01" \
-  --query "value[].{Name:name, Groups:properties.groups}" \
-  --output table
-
-# Trigger a recovery plan failover
-az rest --method POST \
-  --uri "https://management.azure.com/subscriptions/<sub-id>/resourceGroups/<dr-rg>/providers/Microsoft.RecoveryServices/vaults/<vault-name>/replicationRecoveryPlans/<plan-name>/plannedFailover?api-version=2022-10-01" \
-  --body '{"properties": {"failoverDirection": "PrimaryToRecovery", "providerSpecificDetails": [{"instanceType": "A2A"}]}}'
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ResourceNotFound : The Resource 'Microsoft.RecoveryServices/vaults/<vault-name>/replicationRecoveryPlans/<plan-name>' under resource group '<dr-rg>' was not found.` | Verify the vault name, resource group, and recovery plan name are correct using `az backup vault list` and `az site-recovery recovery-plan list`. |
-
----
-
-## Commit Failover
-
-After a failover (planned or unplanned), commit to finalize the state and stop reverse delta sync.
-
-```bash
-# Commit failover for a protected item
-az rest --method POST \
-  --uri "https://management.azure.com/subscriptions/<sub-id>/resourceGroups/<dr-rg>/providers/Microsoft.RecoveryServices/vaults/<vault-name>/replicationFabrics/<source-fabric>/replicationProtectionContainers/<source-container>/replicationProtectedItems/<item-name>/failoverCommit?api-version=2022-10-01"
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ERROR: (ResourceNotFound) The Resource 'Microsoft.RecoveryServices/vaults/<vault-name>/replicationFabrics/<source-fabric>/replicationProtectionContainers/<source-container>/replicationProtectedItems/<item-name>' under resource group '<dr-rg>' was not found.` | Verify the vault name, fabric name, container name, and protected item name are correct using the vault's **Replicated items** page in the portal. |
-
----
-
-## Post-Failover Validation
-
-```bash
-# Confirm DR VM is running
-az vm show \
-  --resource-group <dr-rg> \
-  --name <dr-vm-name> \
-  --show-details \
-  --query "powerState" --output tsv
-
-# Check activity log for failover-related events
-az monitor activity-log list \
-  --resource-group <dr-rg> \
-  --start-time $(date -u -d '2 hours ago' +%Y-%m-%dT%H:%M:%SZ) \
-  --query "[].{Time:eventTimestamp, Op:operationName.value, Status:status.value}" \
-  --output table
-```
+- [Failback](../failback/index.md)
+- [Azure Site Recovery](../azure-site-recovery/index.md)

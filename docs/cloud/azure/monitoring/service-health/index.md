@@ -1,141 +1,110 @@
 ---
 tags:
   - azure
-description: "Azure Service Health provides personalised alerts and guidance for Azure service issues, planned maintenance, and health advisories that affect the..."
+  - monitoring
+description: "Azure Service Health: is it Azure or us, set up the alert that everyone needs, planned maintenance, Resource Health of one resource, and retirements."
 ---
 # Service Health
 
 <div class="kb-summary">
-Azure Service Health provides personalised alerts and guidance for Azure service issues, planned maintenance, and health advisories that affect the services and regions you use. It combines three views: Service Issues, Planned Maintenance, and Health Advisories.
+Service Health tells you about problems and planned work at Microsoft that affect your resources. Look here first if several things break at once.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
-
-## Service Health Alert Flow
 
 ```d2
 direction: right
 
-azureIncident: "Azure Incident / Event\nService Issue · Planned Maintenance · Advisory" {shape: rectangle}
-serviceHealth: "Azure Service Health\npersonalised for your subscriptions + regions" {shape: rectangle}
-healthAlert: "Service Health Alert Rule\nsubscription · region · service filter" {shape: rectangle}
-actionGroup: "Action Group\nemail · SMS · webhook · ITSM" {shape: rectangle}
-opsTeam: "Operations Team\nincident response" {shape: rectangle}
+s: "Azure status:\nthe whole world"
+h: "Service Health:\nyour subscriptions"
+r: "Resource Health:\none resource"
+a: "Alert to your team"
 
-azureIncident -> serviceHealth
-serviceHealth -> healthAlert
-healthAlert -> actionGroup
-actionGroup -> opsTeam
+s -> h: "more exact"
+h -> r: "more exact"
+h -> a
+r -> a
 ```
 
-## Service Health Components
+## Is it Azure or us?
 
-| Component           | Description                                                      |
-|---------------------|------------------------------------------------------------------|
-| Service Issues      | Active incidents impacting Azure services in your regions        |
-| Planned Maintenance | Upcoming maintenance that may require action or cause downtime   |
-| Health Advisories   | Feature deprecations, breaking changes, required migrations      |
-| Resource Health     | Per-resource availability state (Available, Degraded, Unavailable) |
-| Security Advisories | Security-related events affecting Azure services                 |
+1. **Service Health** in the portal: is there an active problem for your region?
+2. The resource → **Help** → **Resource health**: does Azure say `Unavailable` or `Degraded`?
+3. You can't open the portal at all? [azure.status.microsoft](https://azure.status.microsoft/) shows large problems.
+4. Everything is green? Then it's probably you. What was changed last? [Activity Log](../activity-log/index.md).
 
-## Querying Service Health Events
+At the beginning of a problem, everything can still be green. Your own monitoring is often faster.
+
+## The alert that everyone needs
+
+It costs nothing. Without it, important mails from Microsoft reach only the owner of the subscription.
 
 ```bash
-# List service health events for a subscription
-az rest --method get \
-  --url "https://management.azure.com/subscriptions/<sub-id>/providers/Microsoft.ResourceHealth/events?api-version=2026-07-01"
-
-# Get resource health for a specific VM
-az rest --method get \
-  --url "https://management.azure.com/subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.Compute/virtualMachines/myVM/providers/Microsoft.ResourceHealth/availabilityStatuses/current?api-version=2026-07-01"
-
-# List resource health history for a VM
-az rest --method get \
-  --url "https://management.azure.com/subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.Compute/virtualMachines/myVM/providers/Microsoft.ResourceHealth/availabilityStatuses?api-version=2026-07-01"
+az monitor activity-log alert create --resource-group <rg> --name service-health --scope /subscriptions/<subscription-id> \
+  --condition category=ServiceHealth --action-group <action-group-id>
 ```
 
+- You need it for **each** subscription.
+- The action group must have the region **Global**.
+- Use a group address that people read.
 
-```text title="Expected output"
-Output varies. See: https://learn.microsoft.com/en-us/rest/api/resourcehealth
+## Four kinds of messages
+
+| Kind | Example | What to do |
+|---|---|---|
+| Service issues | Storage in West Europe is slow | Inform your users, decide on a [failover](../../backup-dr/failover/index.md) |
+| Planned maintenance | VMs restart on Tuesday | Choose your own time, if possible |
+| Health advisories | A service ends in one year | Plan the change now |
+| Security advisories | A gap affects your resources | Read it today |
+
+The **health advisories** are the ones most often missed. Go through them once a month, and make a ticket with a date for each. All retirements in one list: **Advisor** → **Workbooks** → **Service Retirement**.
+
+## All messages with a query
+
+In **Resource Graph Explorer**:
+
+```kusto
+servicehealthresources
+| where type == "microsoft.resourcehealth/events"
+| extend kind = tostring(properties.EventType), state = tostring(properties.Status), title = tostring(properties.Title)
+| where state == "Active"
+| project kind, title, tracking = name, subscriptionId
 ```
 
-## Creating Service Health Alerts
+## Resource Health
 
-Service Health alerts notify your team when an incident, planned maintenance, or advisory affects services in regions you select.
+| State | Meaning |
+|---|---|
+| Available | Azure sees no problem. Your application can still be broken |
+| Unavailable | Not reachable. The reason tells whether Azure or one of you did it |
+| Degraded | Works, but slower |
+| Unknown | No information for more than 10 minutes |
+
+An alert if a VM fails because of Azure: **Service Health** → **Resource health** → **Add resource health alert**. Choose the reason *Platform initiated*, otherwise you get a message each time somebody stops a VM.
+
+## Planned maintenance of VMs
+
+Most maintenance isn't noticed: the VM stops for some seconds. If a restart is needed, you get a message before, and often a period in which **you** choose the time:
 
 ```bash
-# Create an action group for service health notifications
-az monitor action-group create \
-  --name "service-health-ag" \
-  --resource-group myRG \
-  --short-name "SvcHlth" \
-  --action email infra-lead infra@example.com
-
-# Create a Service Health alert for incidents in East US
-az monitor activity-log alert create \
-  --name "svc-health-incident-alert" \
-  --resource-group myRG \
-  --condition "category=ServiceHealth and properties.incidentType=Incident and properties.impactedServices[*].ServiceName=Virtual Machines and properties.impactedServices[*].ImpactedRegions[*].RegionName=East US" \
-  --action-group /subscriptions/<sub-id>/resourceGroups/myRG/providers/microsoft.insights/actionGroups/service-health-ag \
-  --description "Alert for VM incidents in East US"
-
-# Alert for planned maintenance events
-az monitor activity-log alert create \
-  --name "svc-health-maintenance-alert" \
-  --resource-group myRG \
-  --condition "category=ServiceHealth and properties.incidentType=Maintenance" \
-  --action-group /subscriptions/<sub-id>/resourceGroups/myRG/providers/microsoft.insights/actionGroups/service-health-ag
+az vm get-instance-view --resource-group <rg> --name <vm> --query "instanceView.maintenanceRedeployStatus"
+az vm perform-maintenance --resource-group <rg> --name <vm>
 ```
 
-## Resource Health States
+The second command restarts the VM **at once** on another host. The temporary disk is empty afterwards.
 
-| State        | Meaning                                                         |
-|--------------|-----------------------------------------------------------------|
-| Available    | Resource is operating normally                                  |
-| Degraded     | Resource is available but with reduced performance              |
-| Unavailable  | Resource is not available (platform or customer initiated)      |
-| Unknown      | Resource health state has not been received for > 10 minutes    |
+## After a problem
 
-```bash
-# List availability status for resources in a resource group
-az rest --method get \
-  --url "https://management.azure.com/subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.ResourceHealth/availabilityStatuses?api-version=2026-07-01"
+For large problems, Microsoft publishes a report about the cause: **Service Health** → **Health history**. Save it as PDF if you need it for customers. Money back for a broken promise doesn't come by itself: open a support request of the type *Billing*.
 
-# Get availability status for all VMs in subscription
-az graph query -q "
-  HealthResources
-  | where type == 'microsoft.resourcehealth/availabilitystatuses'
-  | where properties.availabilityState != 'Available'
-  | project name, resourceGroup, properties.availabilityState
-" --output table
-```
+## Sources
 
-## Planned Maintenance Queries
+- [Service Health](https://learn.microsoft.com/azure/service-health/overview)
+- [Alerts](https://learn.microsoft.com/azure/service-health/alerts-activity-log-service-notifications-portal)
+- [Resource Health](https://learn.microsoft.com/azure/service-health/resource-health-overview)
+- [Maintenance of VMs](https://learn.microsoft.com/azure/virtual-machines/maintenance-notifications)
 
-```bash
-# Query activity log for upcoming maintenance events
-az rest --method get \
-  --url "https://management.azure.com/subscriptions/<sub-id>/providers/Microsoft.ResourceHealth/events?api-version=2026-07-01" \
-  --query "value[?properties.eventType=='PlannedMaintenance']"
-```
+## See also
 
-
-```text title="Expected output"
-Output varies. See: https://learn.microsoft.com/en-us/rest/api/resourcehealth/events/list-by-subscription-id
-```
-
-## Root Cause Analysis (RCA) Reports
-
-After a service incident is resolved, Microsoft publishes a Post-Incident Review (PIR) / RCA document. Access it via the Service Health blade in the Azure portal under the specific incident, or subscribe to email notifications that include the PIR link when published.
-
-```bash
-# Get incident details from activity log
-az rest --method get \
-  --url "https://management.azure.com/subscriptions/<sub-id>/providers/Microsoft.ResourceHealth/events?api-version=2026-07-01" \
-  --query "value[?properties.eventType=='ServiceIssue']"
-```
-
-
-```text title="Expected output"
-Output varies. See: https://learn.microsoft.com/en-us/rest/api/resourcehealth/events/list-by-subscription-id
-```
+- [Azure Alerts](../alerts/index.md)
+- [Azure Backup and DR](../../backup-dr/index.md)

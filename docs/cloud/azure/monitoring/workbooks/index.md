@@ -1,129 +1,109 @@
 ---
 tags:
   - azure
-description: "Azure Monitor Workbooks are interactive, parameterised reports that combine text, queries, metrics, and visualisations in a single pane."
+  - monitoring
+description: "Azure workbooks: use the ready ones, build your own with parameters, share it, keep it in Git, and fix empty or broken tiles."
 ---
-# Workbooks
+# Azure Workbooks
 
 <div class="kb-summary">
-Azure Monitor Workbooks are interactive, parameterised reports that combine text, queries, metrics, and visualisations in a single pane.
+A workbook is a report that you can click through: text, tables and charts, with fields to choose the period or the server.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
 ```d2
-direction: down
+direction: right
 
-workbook_parameters: "Workbook Parameters" {shape: rectangle}
-custom_visualisations: "Custom Visualisations" {shape: rectangle}
-sharing_workbooks: "Sharing Workbooks" {shape: rectangle}
-exporting_and_version_control: "Exporting and Version Control" {shape: rectangle}
-builtin_workbook_gallery: "Built-in Workbook Gallery" {shape: rectangle}
-workbook_governance_tips: "Workbook Governance Tips" {shape: rectangle}
+p: "Fields:\nperiod, server"
+q1: "Table"
+q2: "Chart"
+d: "Logs, metrics,\nResource Graph"
 
-workbook_parameters -> custom_visualisations: uses
-custom_visualisations -> sharing_workbooks: uses
-sharing_workbooks -> exporting_and_version_control: uses
-exporting_and_version_control -> builtin_workbook_gallery: uses
-builtin_workbook_gallery -> workbook_governance_tips: uses
+p -> q1
+p -> q2
+d -> q1
+d -> q2
 ```
 
-## Workbook Parameters
+## Use what's there
 
-Parameters allow users to filter workbook data dynamically. Common parameter types include time range, subscription, resource group, resource, and free text.
+**Monitor** → **Workbooks** → **Public Templates**. Many are good enough:
 
-| Parameter Type    | Use Case                                          |
-|-------------------|---------------------------------------------------|
-| Time range        | Filter all queries to a selected time window      |
-| Resource group    | Scope queries to a specific resource group        |
-| Resource          | Select a specific resource to inspect             |
-| Drop-down         | Choose from a static or dynamic list of values    |
-| Text              | Free text input for dynamic KQL filters           |
-| Subscription      | Scope to a specific subscription                  |
+| Workbook | Shows |
+|---|---|
+| Virtual machines: performance | CPU, memory, disk of all VMs |
+| Log Analytics workspace: usage | What fills the workspace |
+| Advisor: Service Retirement | Which of your services end soon |
+| Advisor: Cost optimization | Where you waste money |
+| Key Vault, Storage insights | Load and errors |
 
-## Custom Visualisations
+## Workbook, dashboard or Grafana?
 
-Workbooks support multiple visualisation types within a single document:
+| | For |
+|---|---|
+| Workbook | Searching for causes, monthly reports, explaining |
+| [Dashboard](../dashboards/index.md) | A quick look, a screen on the wall |
+| Grafana | If your team knows it already. *Dashboards with Grafana* is in the portal at no extra cost |
 
-```kql
-// Example: VM CPU heatmap — paste into a Workbook query step
+## Build your own
+
+1. **Monitor** → **Workbooks** → **New**.
+2. **Add parameters**: one field `TimeRange` (*Time range picker*), one field `Workspace` (*Resource picker*), and one `Server` (*Drop down*) with this query:
+
+```kusto
+Heartbeat | distinct Computer | order by Computer asc
+```
+
+3. **Add query**, choose the workspace from the field `Workspace`, and as the time range the field `TimeRange`:
+
+```kusto
 Perf
-| where ObjectName == "Processor" and CounterName == "% Processor Time"
-| where TimeGenerated > {TimeRange:start}
-| summarize AvgCPU=avg(CounterValue) by Computer, bin(TimeGenerated, 1h)
+| where Computer == "{Server}"
+| where ObjectName == "Processor" or ObjectName == "Processor Information"
+| where CounterName == "% Processor Time" and InstanceName == "_Total"
+| summarize avg(CounterValue) by bin(TimeGenerated, {TimeRange:grain})
 | render timechart
 ```
 
-```kql
-// Table of VMs missing heartbeat
-Heartbeat
-| summarize LastHeartbeat=max(TimeGenerated) by Computer
-| where LastHeartbeat < ago(10m)
-| project Computer, LastHeartbeat, MinutesSinceHeartbeat=datetime_diff('minute', now(), LastHeartbeat)
-| order by MinutesSinceHeartbeat desc
-```
+4. **Add text** above it: what do I see, what's normal, what do I do if it isn't?
+5. **Save** in a resource group of the team.
 
-## Sharing Workbooks
+`{Server}` is replaced by what the user chose. If several can be chosen, write `| where Computer in ({Server})`.
 
-Workbooks are ARM resources stored in a resource group. Sharing is managed via RBAC.
+## Share
 
-```bash
-# Assign Reader to a workbook so a team can view it
-az role assignment create \
-  --assignee team-group@example.com \
-  --role Reader \
-  --scope /subscriptions/<sub-id>/resourceGroups/myRG/providers/microsoft.insights/workbooks/<workbook-guid>
+A workbook is a resource in Azure. The reader needs the role **Workbook Reader** for it **and** rights to read the data. If a colleague sees empty tiles, the second one is missing.
 
-# Make a workbook shared (visible to everyone with workspace access)
-az monitor app-insights workbook update \
-  --resource-group myRG \
-  --name <workbook-guid> \
-  --kind shared
-```
+## Keep it in Git
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ResourceNotFound: The Resource 'Microsoft.Insights/workbooks/<workbook-resource-id>' under resource group 'myRG' was not found.` | Confirm the workbook name/resource ID exists in the specified resource group using `az monitor app-insights workbook list --resource-group myRG --category workbook`. |
-
-## Exporting and Version Control
+Someone changes a workbook by mistake, and there's no undo. In the editor: **Advanced Editor** `</>` → **ARM Template** → save the file in Git. Then you can roll it out to other subscriptions too:
 
 ```bash
-# Export workbook definition for version control
-az monitor app-insights workbook show \
-  --resource-group myRG \
-  --name <workbook-guid> \
-  --can-fetch-content true \
-  --output json | jq -r '.serializedData' > workbook-export.json
-
-# Deploy workbook via Bicep/ARM (common in IaC pipelines)
-# The serializedData field contains the full JSON workbook definition
-az deployment group create \
-  --resource-group myRG \
-  --template-file workbook-deploy.bicep \
-  --parameters workbookDisplayName="VM Performance Overview"
+az deployment group what-if --resource-group <rg> --template-file workbook.json
+az deployment group create --resource-group <rg> --template-file workbook.json
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `The workbook resource '<workbook-resource-id>' could not be found in resource group 'myRG'.` | Verify the workbook exists with `az monitor app-insights workbook list --resource-group myRG --category workbook` and use the correct resource ID or name. |
-    | `jq: parse error: Cannot index string with string "properties"` | Ensure the `az monitor app-insights workbook show` command succeeds and returns valid JSON before piping to jq; add `--debug` to diagnose the API response. |
+IDs of workspaces are often fixed in the file. Replace them with parameters.
 
-## Built-in Workbook Gallery
+## Common problems
 
-| Category          | Notable Templates                                     |
-|-------------------|-------------------------------------------------------|
-| Virtual Machines  | VM Insights Performance, VM Health                    |
-| Networking        | Azure Firewall Workbook, NSG Flow Logs Analysis       |
-| Security          | Defender for Cloud Coverage, Security Alerts          |
-| Cost              | Azure Cost Optimization                               |
-| AKS               | Cluster Health, Node and Pod Usage                    |
-| Storage           | Storage Account Insights                              |
+| Problem | Cause | Solution |
+|---|---|---|
+| Tile is empty | No data in this period, or no right to read | Open the query with **Logs** and run it there |
+| "Query failed" with a field | Field has no value | Set a default value |
+| Very slow | Many queries over a long time | Shorter default period, tabs instead of one long page |
+| Shows other numbers than the portal | Different time zone or aggregation | Write both next to the chart |
+| Deleted | | For some time, you find it in the recycle bin: **Workbooks** → **Open recycle bin**. Otherwise from Git |
 
-## Workbook Governance Tips
+## Sources
 
-- Store workbook JSON in a Git repository for audit and rollback
-- Use the `shared` kind for team workbooks; `user` kind for personal drafts
-- Parameterise subscription and workspace inputs to make workbooks environment-agnostic
-- Tag workbooks with `owner` and `team` tags for lifecycle management
+- [Overview](https://learn.microsoft.com/azure/azure-monitor/visualize/workbooks-overview)
+- [Parameters](https://learn.microsoft.com/azure/azure-monitor/visualize/workbooks-parameters)
+- [Rights](https://learn.microsoft.com/azure/azure-monitor/visualize/workbooks-overview#access-control)
+- [Roll out with a file](https://learn.microsoft.com/azure/azure-monitor/visualize/workbooks-automate)
+
+## See also
+
+- [Log Analytics](../log-analytics/index.md)
+- [Dashboards](../dashboards/index.md)
