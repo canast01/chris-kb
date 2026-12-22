@@ -1,155 +1,120 @@
 ---
 tags:
   - aws
-description: "EKS reference covering Node Groups, Fargate Profiles, IAM OIDC Provider, Access Entries and Auth Mode, Add-ons and 1 more sections."
+description: "AWS CLI for EKS: connect kubectl, node groups, add-ons, access entries, Fargate, and rights for pods."
 ---
-# EKS
+# EKS with the AWS CLI
 
 <div class="kb-summary">
-EKS reference covering Node Groups, Fargate Profiles, IAM OIDC Provider, Access Entries and Auth Mode, Add-ons and 1 more sections.
+The AWS CLI manages the cluster, its nodes and its access. Everything inside the cluster is done with `kubectl`.
 
-*Applies to: AWS*
+*Applies to: AWS CLI v2 · Amazon EKS*
 </div>
 
 ```d2
-direction: down
+direction: right
 
-fargate_profiles: "Fargate Profiles" {shape: rectangle}
-iam_oidc_provider: "IAM OIDC Provider" {shape: rectangle}
-access_entries_and_auth_mode: "Access Entries and Auth Mode" {shape: rectangle}
-addons: "Add-ons" {shape: rectangle}
-pod_identity_associations: "Pod Identity Associations" {shape: rectangle}
+y: "You\nIAM role"
+e: "Access entry"
+c: "Cluster\ncontrol plane by AWS"
+n: "Node group\nyour EC2 servers"
+p: "Pods"
+r: "IAM role\nPod Identity"
 
-fargate_profiles -> iam_oidc_provider: uses
-iam_oidc_provider -> access_entries_and_auth_mode: uses
-access_entries_and_auth_mode -> addons: uses
-addons -> pod_identity_associations: uses
+y -> e -> c
+c -> n -> p
+p -> r: "gets rights"
 ```
 
-## Fargate Profiles
+## Connect
 
 ```bash
-# List Fargate profiles
-aws eks list-fargate-profiles --cluster-name <cluster>
-
-# Describe a profile
-aws eks describe-fargate-profile \
-  --cluster-name <cluster> \
-  --fargate-profile-name <profile>
-
-# Create a Fargate profile
-aws eks create-fargate-profile \
-  --cluster-name <cluster> \
-  --fargate-profile-name <profile> \
-  --pod-execution-role-arn arn:aws:iam::<account_id>:role/<FargatePodExecutionRole> \
-  --selectors namespace=<namespace>
+aws eks list-clusters
+aws eks update-kubeconfig --name <cluster> --alias <short-name>
+kubectl get nodes
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `An error occurred (InvalidParameterException) when calling the CreateFargateProfile operation: Fargate profile with name <profile> already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
+`You must be logged in to the server` means that your role has no access entry. See below.
 
-## IAM OIDC Provider
+## Status
 
 ```bash
-# Check if an OIDC provider is already associated
-aws eks describe-cluster --name <cluster> \
-  --query "cluster.identity.oidc.issuer" --output text
-
-# Associate an IAM OIDC provider with the cluster (requires eksctl)
-eksctl utils associate-iam-oidc-provider \
-  --cluster <cluster> \
-  --region <region> \
-  --approve
-
-# List existing OIDC providers in the account
-aws iam list-open-id-connect-providers
+aws eks describe-cluster --name <cluster> --query 'cluster.[status,version,platformVersion,health.issues,resourcesVpcConfig.endpointPublicAccess]'
+aws eks list-insights --cluster-name <cluster> --query 'insights[].[name,insightStatus.status]' --output table
 ```
 
-## Access Entries and Auth Mode
+If the API can be reached from the internet, limit it to your addresses with `publicAccessCidrs`.
+
+## Node groups
 
 ```bash
-# Get the current authentication mode
-aws eks describe-cluster --name <cluster> \
-  --query "cluster.accessConfig.authenticationMode" --output text
+aws eks list-nodegroups --cluster-name <cluster>
+aws eks describe-nodegroup --cluster-name <cluster> --nodegroup-name <group> --query 'nodegroup.[status,version,releaseVersion,scalingConfig,health.issues]'
+aws eks update-nodegroup-config --cluster-name <cluster> --nodegroup-name <group> --scaling-config minSize=2,maxSize=6,desiredSize=3
 
-# Update cluster to use API auth mode (enables access entries)
-aws eks update-cluster-config \
-  --name <cluster> \
-  --access-config authenticationMode=API_AND_CONFIG_MAP
+# New image with security updates, nodes are replaced one after the other
+aws eks update-nodegroup-version --cluster-name <cluster> --nodegroup-name <group>
+```
 
-# List access entries
+If the Cluster Autoscaler is running, it changes `desiredSize` itself.
+
+## Who may use the cluster?
+
+```bash
 aws eks list-access-entries --cluster-name <cluster>
-
-# Create an access entry for an IAM principal
-aws eks create-access-entry \
-  --cluster-name <cluster> \
-  --principal-arn arn:aws:iam::<account_id>:role/<RoleName>
-
-# Associate an access policy with an entry
-aws eks associate-access-policy \
-  --cluster-name <cluster> \
-  --principal-arn arn:aws:iam::<account_id>:role/<RoleName> \
-  --policy-arn arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy \
-  --access-scope type=cluster
+aws eks create-access-entry --cluster-name <cluster> --principal-arn <role-arn>
+aws eks associate-access-policy --cluster-name <cluster> --principal-arn <role-arn> \
+  --policy-arn arn:aws:eks::aws:cluster-access-policy/AmazonEKSViewPolicy --access-scope type=namespace,namespaces=shop
 ```
+
+Other policies are `AmazonEKSEditPolicy`, `AmazonEKSAdminPolicy` and `AmazonEKSClusterAdminPolicy`. The old way with the ConfigMap `aws-auth` is deprecated. A change from `API_AND_CONFIG_MAP` to `API` can't be undone.
 
 ## Add-ons
 
 ```bash
-# List available add-ons for a cluster version
-aws eks describe-addon-versions --kubernetes-version 1.34
-
-# List installed add-ons
 aws eks list-addons --cluster-name <cluster>
-
-# Describe an installed add-on
-aws eks describe-addon --cluster-name <cluster> --addon-name vpc-cni
-
-# Install an add-on
-aws eks create-addon \
-  --cluster-name <cluster> \
-  --addon-name coredns \
-  --resolve-conflicts OVERWRITE
-
-# Update an add-on to a specific version
-aws eks update-addon \
-  --cluster-name <cluster> \
-  --addon-name vpc-cni \
-  --addon-version v1.18.0-eksbuild.1 \
-  --resolve-conflicts OVERWRITE
-
-# Delete an add-on
-aws eks delete-addon --cluster-name <cluster> --addon-name coredns
+aws eks describe-addon --cluster-name <cluster> --addon-name vpc-cni --query 'addon.[status,addonVersion,health.issues]'
+aws eks describe-addon-versions --addon-name vpc-cni --kubernetes-version <version> --query 'addons[0].addonVersions[].[addonVersion,compatibilities[0].defaultVersion]' --output table
+aws eks update-addon --cluster-name <cluster> --addon-name vpc-cni --addon-version <addon-version> --resolve-conflicts PRESERVE
 ```
 
-## Pod Identity Associations
+`PRESERVE` keeps your own changes, and `OVERWRITE` replaces them.
+
+## Rights for pods
+
+See [Pods in EKS](../../security/authentication/index.md#pods-in-eks).
 
 ```bash
-# List pod identity associations for a cluster
-aws eks list-pod-identity-associations --cluster-name <cluster>
-
-# Describe a specific association
-aws eks describe-pod-identity-association \
-  --cluster-name <cluster> \
-  --association-id <association_id>
-
-# Create a pod identity association
-aws eks create-pod-identity-association \
-  --cluster-name <cluster> \
-  --namespace <namespace> \
-  --service-account <service_account_name> \
-  --role-arn arn:aws:iam::<account_id>:role/<RoleName>
-
-# Delete a pod identity association
-aws eks delete-pod-identity-association \
-  --cluster-name <cluster> \
-  --association-id <association_id>
+aws eks list-pod-identity-associations --cluster-name <cluster> --query 'associations[].[namespace,serviceAccount,associationId]' --output table
 ```
+
+## Fargate
+
+Pods without your own nodes. A profile decides which pods run there:
+
+```bash
+aws eks create-fargate-profile --cluster-name <cluster> --fargate-profile-name jobs \
+  --pod-execution-role-arn <role-arn> --subnets <private-subnet> --selectors namespace=jobs
+```
+
+DaemonSets and EBS volumes don't work on Fargate.
+
+## Errors
+
+| Problem | Cause |
+|---|---|
+| Nodes don't appear | Role of the nodes has no access, or the subnet has no way to the API and to ECR |
+| `NodeCreationFailure` | The same. Look at the system log of the EC2 server |
+| Pod stays in `ContainerCreating`, `failed to assign an IP address` | Subnet is full, or the limit of the server type |
+| Node group stays in `UPDATING` | A Pod Disruption Budget stops the replacement |
+
+## Sources
+
+- [aws eks](https://docs.aws.amazon.com/cli/latest/reference/eks/)
+- [Access entries](https://docs.aws.amazon.com/eks/latest/userguide/access-entries.html)
+- [Troubleshooting](https://docs.aws.amazon.com/eks/latest/userguide/troubleshooting.html)
 
 ## See also
 
-- [AWS CLI Reference](../index.md)
-- [AWS Compute](../../compute/index.md)
-- [AWS Networking](../../networking/index.md)
+- [Upgrade EKS](../../operations/install-upgrade/index.md#eks)
+- [Diagnostics](../../troubleshooting/diagnostics/index.md)

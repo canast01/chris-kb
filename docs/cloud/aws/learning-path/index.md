@@ -2,12 +2,12 @@
 tags:
   - aws
   - learning-path
-description: "Recommended reading order for AWS. Follow these stages in order to build a complete mental model before working with it in production."
+description: "Learn AWS in five steps: accounts and networks, first server, daily work, security, and troubleshooting, with something to try in each step."
 ---
-# AWS — Learning Path
+# AWS: Learning Path
 
 <div class="kb-summary">
-Recommended reading order for AWS. Follow these stages in order to build a complete mental model before working with it in production.
+Five steps, in the order in which the knowledge builds up. Do the exercise at the end of each step in a test account. Reading alone isn't enough.
 
 *Applies to: AWS*
 </div>
@@ -15,111 +15,65 @@ Recommended reading order for AWS. Follow these stages in order to build a compl
 ```d2
 direction: right
 
-S1: "Architecture" {shape: rectangle}
-S2: "Deploy" {shape: rectangle}
-S3: "Operations" {shape: rectangle}
-S4: "Security" {shape: rectangle}
-S5: "Troubleshoot" {shape: rectangle}
+a: "1. Basics\naccounts, Regions, rights"
+b: "2. First server\nand network"
+c: "3. Daily work\nalarms, backup, cost"
+d: "4. Security"
+e: "5. Find problems"
 
-S1 -> S2
-S2 -> S3
-S3 -> S4
-S4 -> S5
+a -> b -> c -> d -> e
 ```
-| Stage | Focus | Time investment |
-|-------|-------|----------------|
-| 1 — Architecture | Account model, VPC, IAM fundamentals | 4–6 h |
-| 2 — Deployment | IaC, AMI lifecycle, patching | 2–3 h |
-| 3 — Operations | CloudWatch, backups, runbooks | ongoing |
-| 4 — Security | IAM hardening, compliance, encryption | 3–4 h |
-| 5 — Troubleshooting | CloudTrail, Flow Logs, support | as needed |
 
----
+## Before you start
 
-## Stage 1 — Architecture
+Use an own account for learning, with MFA for the root user and a [budget](../cost/budgets/index.md) of a few dollars. Delete everything after each exercise. NAT gateways, load balancers and databases cost money every hour.
 
-**Goal**: Understand AWS's global infrastructure model, core service relationships, and how accounts, VPCs, and IAM interact before touching anything in the console.
+## Step 1: Basics
 
-**Read in this order**:
+Read [How it works](../architecture/how-it-works/index.md), [IAM policies](../identity/iam-policies/index.md) and [IAM roles](../identity/iam-roles/index.md).
 
-- [How It Works](../architecture/how-it-works/) — regions, AZs, edge locations, and the shared responsibility model; every service is a regional or global API endpoint called over TLS
-- [Design Standards](../architecture/design-standards/) — multi-account strategy via AWS Organizations, landing zone patterns (Control Tower), VPC CIDR allocation, and tagging conventions for cost attribution
-- [Integrations](../architecture/integrations/) — on-premises connectivity via Direct Connect and Site-to-Site VPN; IAM Identity Center (SSO) for federated access across all accounts
+- A Region has several zones. One zone can fail.
+- An explicit *Deny* always wins.
+- Roles give temporary rights, and are better than access keys.
 
-**Key concepts before moving on**:
+**Exercise:** create a role that can only read one bucket. Test that everything else is refused.
 
-- Every resource lives in a region and optionally an AZ; IAM, Route 53, and CloudFront are global services
-- IAM evaluates policies in default-deny — an explicit deny always wins regardless of any allow
-- VPC CIDR ranges cannot be changed after creation; get the address plan right the first time
-- SCPs in Organizations restrict what even account-level admin roles can do — they are a hard ceiling
+## Step 2: First server and network
 
-**Why first**: Every AWS decision — subnet sizing, IAM scope, cost — flows from account and network architecture. Get this wrong and everything else is harder to fix.
+Read [VPC](../networking/vpc/index.md), [Subnets](../networking/subnets/index.md), [Security groups](../networking/security-groups/index.md) and [EC2](../compute/ec2/index.md).
 
----
+- A subnet is public if its route table leads to an internet gateway.
+- The first address range of a VPC can't be changed later. You can only add more ranges.
+- Security groups remember connections. Network ACLs don't.
 
-## Stage 2 — Deployment
+**Exercise:** start a server in a private subnet, and log in with [Session Manager](../compute/systems-manager/index.md#log-in). Then build the same again with [CloudFormation](../cli-reference/cloudformation/index.md) or Terraform.
 
-**Goal**: Know how resources are provisioned and governed repeatably before managing any production workloads.
+## Step 3: Daily work
 
-**Read**:
+Read [Health checks](../operations/health-checks/index.md), [CloudWatch alarms](../monitoring/cloudwatch-alarms/index.md), [Backup plans](../backup/backup-plans/index.md) and [Cost Explorer](../cost/cost-explorer/index.md).
 
-- [Deploy](../deploy/) — CloudFormation, CDK, and AWS CLI provisioning patterns; StackSets for multi-account/multi-region deployment; Service Catalog for governed self-service
-- [Install & Upgrade](../operations/install-upgrade/) — AMI lifecycle via EC2 Image Builder, patch baselines in Systems Manager Patch Manager, and SSM Distributor for package distribution
+**Exercise:** create an alarm that really sends a mail. Then delete a file on your server, and [get it back from a snapshot](../operations/backup-restore/index.md#single-files-from-a-snapshot).
 
-**Deployment principles**:
+## Step 4: Security
 
-- Never click-create production resources — use IaC (CloudFormation or Terraform) from day one
-- Use CloudFormation change sets to preview all resource mutations before applying
-- Test patch baselines in non-production before enabling auto-approval in production accounts
-- Tag every resource at creation time; retrofitting tags to thousands of existing resources is painful
+Read [Authentication](../security/authentication/index.md), [Encryption](../security/encryption/index.md), [Hardening](../security/hardening/index.md) and [GuardDuty](../security/guardduty/index.md).
 
----
+**Exercise:** create GuardDuty test findings, and follow one of them until you know which resource is affected.
 
-## Stage 3 — Operations
+## Step 5: Find problems
 
-**Goal**: Run AWS environments confidently — monitoring costs, health, and platform state on every shift.
+Read [A connection fails](../networking/index.md#a-connection-fails), [Diagnostics](../troubleshooting/diagnostics/index.md) and [Common problems](../troubleshooting/common-issues/index.md).
 
-**Read in this order**:
+**Exercise:** ask a colleague to break something in your test network. Find it only with Reachability Analyzer, flow logs and CloudTrail.
 
-- [Health Checks](../operations/health-checks/) — run the routine first on every shift; CloudWatch dashboards, AWS Health events, alarm thresholds, and Trusted Advisor critical findings
-- [CLI Reference](../operations/cli-reference/) — `aws ec2`, `aws s3`, `aws iam`, `aws rds`, `aws cloudwatch`, `aws ssm` patterns; `--query` JMESPath filtering and `--output table` for readability
-- [Procedures](../operations/procedures/) — runbooks: EC2 instance recovery, EBS snapshot restore, account vending via Control Tower, RDS failover to read replica
-- [Backup & Restore](../operations/backup-restore/) — AWS Backup vaults, backup plan schedules and retention periods, cross-region copy jobs, and restore testing cadence
-- [Scripts](../operations/scripts/) — scripts for cost tag enforcement, stale resource cleanup, Security Hub finding suppression, and compliance report generation
+## You know enough when you can
 
-**Daily rhythm**: Health Checks first → review CloudWatch alarms → verify Backup job outcomes → check Cost Explorer for anomalous spend.
-
----
-
-## Stage 4 — Security
-
-**Goal**: Enforce least-privilege access and continuous compliance across all accounts and regions.
-
-**Read**:
-
-- [Access Control](../security/access-control/) — IAM identity-based and resource-based policies, permission boundaries, SCPs, and the multi-layer policy evaluation logic
-- [Authentication](../security/authentication/) — IAM Identity Center with external IdP federation (Entra ID, Okta), MFA enforcement via SCP, and role assumption patterns for cross-account access
-- [Encryption](../security/encryption/) — KMS key management (AWS-managed vs customer-managed), S3 default encryption, EBS encryption, and Secrets Manager vs Parameter Store
-- [Hardening](../security/hardening/) — Security Hub standards (CIS, AWS Foundational), GuardDuty findings triage, Inspector scan baselines, and Config rules for continuous drift detection
-
----
-
-## Stage 5 — Troubleshooting
-
-**Goal**: Diagnose failures quickly using AWS-native tooling without guessing across service boundaries.
-
-**Read**:
-
-- [Common Issues](../troubleshooting/common-issues/) — EC2 connectivity failures (security group vs NACL vs route table), S3 permission errors, RDS slow queries, IAM `AccessDenied` denial diagnosis
-- [Diagnostics](../troubleshooting/diagnostics/) — CloudTrail event lookup, VPC Flow Logs analysis, CloudWatch Logs Insights queries, and `aws iam simulate-principal-policy` for permission debugging
-- [Escalation](../troubleshooting/escalation/) — opening AWS Support cases (severity selection, required evidence), Trusted Advisor, Service Quotas increase requests, and TAM escalation path
-
-**Why last**: Troubleshooting makes most sense once you know the normal operating state and what correct AWS behaviour looks like across IAM, networking, and compute.
-
----
+- [ ] explain why a request is refused, although the policy allows it
+- [ ] build a network with two zones without a guide
+- [ ] restore a server and a database, and say how long it takes
+- [ ] say what costs the most in your account
 
 ## See also
 
-- [Aws — Deploy](../deploy/)
-- [Aws — Procedures](../operations/procedures/)
-- [Aws — Common Issues](../troubleshooting/common-issues/)
+- [Set up a new organization](../deploy/index.md)
+- [Design standards](../architecture/design-standards/index.md)

@@ -4,416 +4,145 @@ tags:
   - deployment
 search:
   boost: 1.5
+description: "Set up AWS from the beginning: management account, Control Tower or by hand, sign-in, logs, security services, network, and the first application account."
 ---
+# AWS: Set Up a New Organization
+
+<div class="kb-summary">
+The order for a new start: secure the root user, create accounts, set up sign-in, turn on logs and security services, and only then build networks and applications. **AWS Control Tower** does a large part of it for you.
+
+*Applies to: AWS Organizations · AWS Control Tower · IAM Identity Center · AWS CLI v2*
+</div>
 
 ```d2
 direction: right
 
-plan: "Plan" {shape: oval}
-prerequisites: "Prerequisites" {shape: rectangle}
-create_aws_organization_and_enable_a: "Create AWS Organization and Enable IAM Identity Center" {shape: rectangle}
-create_accounts_and_ous: "Create Accounts and OUs" {shape: rectangle}
-configure_cloudtrail_all_regions: "Configure CloudTrail (All Regions)" {shape: rectangle}
-configure_aws_config: "Configure AWS Config" {shape: rectangle}
-set_up_vpc_and_networking: "Set Up VPC and Networking" {shape: rectangle}
-validate: "Validate" {shape: oval}
+a: "1. Management account\nroot with MFA"
+b: "2. Organization\nand accounts"
+c: "3. Sign-in\nIdentity Center"
+d: "4. Logs"
+e: "5. Security\nservices"
+f: "6. Rules (SCP)"
+g: "7. Network"
+h: "8. First application"
 
-plan -> prerequisites
-prerequisites -> create_aws_organization_and_enable_a
-create_aws_organization_and_enable_a -> create_accounts_and_ous
-create_accounts_and_ous -> configure_cloudtrail_all_regions
-configure_cloudtrail_all_regions -> configure_aws_config
-configure_aws_config -> set_up_vpc_and_networking
-set_up_vpc_and_networking -> validate
+a -> b -> c -> d -> e -> f -> g -> h
 ```
 
 ## Before you begin
 
-- **Access:** admin credentials for the target system and any upstream dependencies (DNS, NTP, vCenter, directory services)
-- **Timing:** safe to run during a scheduled maintenance window; allow 1-2 hours for initial deployment
-- **Dependencies:** network connectivity verified; DNS resolvable; NTP configured; any licence keys available
-- **Logging:** record every IP address, hostname, and credential set assigned during this deployment
+- **Mail addresses**: each account needs its own. Use a group mailbox, such as `aws+log@example.com`, and not the address of one person.
+- **Phone number and payment**: belong to the company.
+- **Address ranges**: a plan that doesn't overlap with your data center. See [Plan addresses](../networking/vpc/index.md#plan-addresses).
+- **Regions**: decide which one or two you'll use.
+- **Names and tags**: [design standards](../architecture/design-standards/index.md).
 
----
+## Control Tower or by hand?
 
-# AWS — Account and Landing Zone Setup
+| | Control Tower | By hand, with Terraform |
+|---|---|---|
+| Accounts for logs and security | Created for you | You build them |
+| CloudTrail and Config for all | Included | You set them up |
+| New accounts | From a form or Terraform | Your own module |
+| Freedom | Its rules can't be changed freely | Everything is possible |
 
-This guide covers building a multi-account AWS Landing Zone from scratch: AWS Organizations, IAM Identity Center, CloudTrail, AWS Config, VPC networking, IAM roles, GuardDuty, and Security Hub.
+For a new organization, take Control Tower. The steps below show what has to be there in the end, whichever way you choose.
 
----
+## 1. Management account
 
-## Prerequisites
+1. Turn on MFA for the root user, with two devices in different places.
+2. Delete access keys of the root user, if there are any.
+3. Enter other contacts for billing, operations and **security**. AWS writes to them in an emergency.
+4. Set a [budget](../cost/budgets/index.md), so that a mistake is noticed early.
 
-| Requirement | Notes |
-|-------------|-------|
-| AWS management account | Root account; used only for org-level administration |
-| MFA on root | Enable before any other step |
-| Identity Provider | Azure AD, Okta, or another SAML 2.0 IdP for SSO (optional but recommended) |
-| Logging S3 bucket | Pre-create in a dedicated Log Archive account |
-| AWS CLI | Installed and configured with management account credentials |
+No systems run in this account, now or later.
 
-Before creating any accounts, define your OU structure on paper:
-
-![AWS — Account and Landing Zone Setup — Diagram](../../../assets/cloud-aws-deploy-diagram.svg)
-
----
-
-## Create AWS Organization and Enable IAM Identity Center
-
-**Create the organization from the management account:**
+## 2. Organization and accounts
 
 ```bash
 aws organizations create-organization --feature-set ALL
+ROOT=$(aws organizations list-roots --query 'Roots[0].Id' --output text)
+aws organizations create-organizational-unit --parent-id "$ROOT" --name Security
+
+aws organizations create-account --email aws+log@example.com --account-name log-archive --query CreateAccountStatus.Id --output text
+aws organizations describe-create-account-status --create-account-request-id <id> --query 'CreateAccountStatus.[State,AccountId,FailureReason]'
 ```
 
-**Enable all features** (required for SCPs):
-
-```bash
-aws organizations enable-all-features
-```
-
-**Enable IAM Identity Center (renamed from AWS SSO on July 26, 2022):**
-
-1. Console → IAM Identity Center → Enable.
-2. Choose your identity source:
-   - **Identity Center directory** — built-in, suitable for small environments.
-   - **External IdP (SAML 2.0)** — recommended for enterprise; connect Azure AD or Okta.
-3. Configure attribute mappings and provision groups from your IdP.
-
-Verify the organization:
-
-```bash
-aws organizations describe-organization
-aws organizations list-accounts
-```
-
----
-
-## Create Accounts and OUs
-
-**Create OUs:**
-
-```bash
-# Get the Root ID
-ROOT_ID=$(aws organizations list-roots --query 'Roots[0].Id' --output text)
-
-# Create top-level OUs
-aws organizations create-organizational-unit --parent-id $ROOT_ID --name Infrastructure
-aws organizations create-organizational-unit --parent-id $ROOT_ID --name Workloads
-aws organizations create-organizational-unit --parent-id $ROOT_ID --name Sandbox
-```
+| Unit (OU) | Accounts |
+|---|---|
+| Security | log-archive, security, backup |
+| Infrastructure | network, shared services |
+| Workloads | for each application one for production and one for tests |
+| Sandbox | for trying things out, with a small budget |
 
-**Create member accounts:**
+An account can't simply be deleted. It stays closed for 90 days. See [Account structure](../governance/account-structure/index.md).
 
-```bash
-aws organizations create-account \
-    --email log-archive@corp.com \
-    --account-name "Log Archive"
+## 3. Sign-in
 
-aws organizations create-account \
-    --email security-tooling@corp.com \
-    --account-name "Security Tooling"
+1. Turn on **IAM Identity Center** in the management account, in your main Region. Changing the Region later is a lot of work.
+2. Connect your directory (SAML and SCIM), and require MFA.
+3. Create permission sets, for example Administrator, Operator and ReadOnly.
+4. Give the management of it to another account (*delegated administrator*).
+5. Set up the [emergency access](../security/authentication/index.md#emergency-access), and test it.
 
-aws organizations create-account \
-    --email dev@corp.com \
-    --account-name "Development"
+## 4. Logs
 
-aws organizations create-account \
-    --email prod@corp.com \
-    --account-name "Production"
-```
+- One [trail for the whole organization](../monitoring/cloudtrail/index.md#set-up-a-trail), for all Regions, into a bucket in the log account
+- [AWS Config](../governance/aws-config/index.md) in all accounts, with a central view
+- Nobody can delete the logs: Object Lock on the bucket, and a rule (SCP)
 
-**Move accounts into OUs:**
+## 5. Security services
 
-```bash
-# Get account ID and OU ID, then move
-aws organizations move-account \
-    --account-id <account-id> \
-    --source-parent-id $ROOT_ID \
-    --destination-parent-id <ou-id>
-```
+Make the security account the *delegated administrator*, and turn on *auto-enable* for new accounts:
 
----
+- [GuardDuty](../security/guardduty/index.md#turn-it-on)
+- [Security Hub](../security/security-hub/index.md#turn-it-on)
+- [Inspector](../security/inspector/index.md)
+- [IAM Access Analyzer](../identity/permission-review/index.md)
 
-## Configure CloudTrail (All Regions)
+Set the [defaults for each account](../security/hardening/index.md#turn-on), such as encryption and the block for public access.
 
-Create an organisation-wide, multi-region trail that logs to the Log Archive account S3 bucket.
+## 6. Rules for all accounts
 
-**Create the S3 bucket in the Log Archive account (run as Log Archive account):**
+Begin with few [SCPs](../governance/service-control-policies/index.md), and test each one on the Sandbox first:
 
-```bash
-aws s3 mb s3://org-cloudtrail-logs-<account-id> --region us-east-1
-```
+- Nobody turns off CloudTrail, Config or GuardDuty
+- Nobody leaves the organization
+- Only approved Regions
 
-Apply a bucket policy that allows CloudTrail to write from the management account:
+## 7. Network
 
-```json
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Sid": "AWSCloudTrailAclCheck",
-      "Effect": "Allow",
-      "Principal": {"Service": "cloudtrail.amazonaws.com"},
-      "Action": "s3:GetBucketAcl",
-      "Resource": "arn:aws:s3:::org-cloudtrail-logs-<account-id>"
-    },
-    {
-      "Sid": "AWSCloudTrailWrite",
-      "Effect": "Allow",
-      "Principal": {"Service": "cloudtrail.amazonaws.com"},
-      "Action": "s3:PutObject",
-      "Resource": "arn:aws:s3:::org-cloudtrail-logs-<account-id>/AWSLogs/*"
-    }
-  ]
-}
-```
+1. In the network account: address plan with IPAM, Transit Gateway, and VPN or Direct Connect.
+2. In each application account: a [VPC](../networking/vpc/index.md) with private subnets in at least two zones.
+3. [Endpoints](../networking/vpc-endpoints/index.md) for S3, and for Systems Manager if there's no internet access.
+4. DNS between AWS and your data center with Route 53 Resolver.
 
-**Create the organisation trail (run as management account):**
+## 8. First application
 
-```bash
-aws cloudtrail create-trail \
-    --name org-trail \
-    --s3-bucket-name org-cloudtrail-logs-<account-id> \
-    --is-multi-region-trail \
-    --is-organization-trail \
-    --enable-log-file-validation
-
-aws cloudtrail start-logging --name org-trail
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `An error occurred (TrailAlreadyExists) when calling the CreateTrail operation: Trail already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-
-Verify:
-
-```bash
-aws cloudtrail get-trail-status --name org-trail
-```
-
-`IsLogging` should be `true`.
-
----
-
-## Configure AWS Config
-
-Enable AWS Config in each account and region to record configuration changes and evaluate compliance rules.
-
-```bash
-# Create Config delivery channel and recorder (per account, per region)
-aws configservice put-configuration-recorder \
-    --configuration-recorder name=default,roleARN=arn:aws:iam::<account-id>:role/AWSConfigRole
-
-aws configservice put-delivery-channel \
-    --delivery-channel name=default,s3BucketName=org-config-logs-<account-id>
-
-aws configservice start-configuration-recorder --configuration-recorder-name default
-```
-
-**Enable CIS benchmark conformance pack:**
-
-```bash
-aws configservice put-conformance-pack \
-    --conformance-pack-name CIS-AWS-Foundations \
-    --template-s3-uri s3://aws-configurules-us-east-1/packages/CIS_Top_20.yaml
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `An error occurred (ConformancePackAlreadyExistsException) when calling the PutConformancePack operation: Conformance pack with name CIS-AWS-Foundations already exists.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-
-Verify compliance status:
-
-```bash
-aws configservice describe-conformance-pack-compliance \
-    --conformance-pack-name CIS-AWS-Foundations
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `NoSuchConformancePackException` from `DescribeConformancePackCompliance` | Verify the conformance pack name matches exactly using `aws configservice describe-conformance-packs` and check the correct AWS region is configured. |
-    | Not-authorized error on `DescribeConformancePackCompliance` | Ensure your IAM user or role has the `config:DescribeConformancePackCompliance` permission attached via an appropriate policy. |
-
----
-
-## Set Up VPC and Networking
-
-Create a standard VPC with public and private subnets across two Availability Zones.
-
-```bash
-# Create VPC
-VPC_ID=$(aws ec2 create-vpc --cidr-block 10.0.0.0/16 \
-    --query 'Vpc.VpcId' --output text)
-aws ec2 modify-vpc-attribute --vpc-id $VPC_ID --enable-dns-hostnames
-
-# Create subnets
-aws ec2 create-subnet --vpc-id $VPC_ID --cidr-block 10.0.1.0/24 \
-    --availability-zone us-east-1a --tag-specifications 'ResourceType=subnet,Tags=[{Key=Name,Value=Public-1a}]'
-
-aws ec2 create-subnet --vpc-id $VPC_ID --cidr-block 10.0.2.0/24 \
-    --availability-zone us-east-1b --tag-specifications 'ResourceType=subnet,Tags=[{Key=Name,Value=Public-1b}]'
-
-aws ec2 create-subnet --vpc-id $VPC_ID --cidr-block 10.0.11.0/24 \
-    --availability-zone us-east-1a --tag-specifications 'ResourceType=subnet,Tags=[{Key=Name,Value=Private-1a}]'
-
-aws ec2 create-subnet --vpc-id $VPC_ID --cidr-block 10.0.12.0/24 \
-    --availability-zone us-east-1b --tag-specifications 'ResourceType=subnet,Tags=[{Key=Name,Value=Private-1b}]'
-
-# Internet Gateway
-IGW_ID=$(aws ec2 create-internet-gateway --query 'InternetGateway.InternetGatewayId' --output text)
-aws ec2 attach-internet-gateway --vpc-id $VPC_ID --internet-gateway-id $IGW_ID
-
-# NAT Gateway (requires Elastic IP)
-EIP_ALLOC=$(aws ec2 allocate-address --domain vpc --query 'AllocationId' --output text)
-aws ec2 create-nat-gateway --subnet-id <public-subnet-1a-id> --allocation-id $EIP_ALLOC
-```
-
----
-
-## Configure IAM Roles and SCPs
-
-**Create job-function IAM roles:**
-
-```bash
-aws iam create-role --role-name InfraAdmin \
-    --assume-role-policy-document file://trust-policy.json
-
-aws iam attach-role-policy --role-name InfraAdmin \
-    --policy-arn arn:aws:iam::aws:policy/AdministratorAccess
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `An error occurred (EntityAlreadyExists) when calling the CreateRole operation: Role with name InfraAdmin already exists.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-
-**Apply a Deny-region SCP to restrict to approved regions only:**
-
-```json
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Sid": "DenyNonApprovedRegions",
-      "Effect": "Deny",
-      "NotAction": [
-        "iam:*", "organizations:*", "support:*", "cloudfront:*"
-      ],
-      "Resource": "*",
-      "Condition": {
-        "StringNotEquals": {
-          "aws:RequestedRegion": ["us-east-1", "eu-west-1"]
-        }
-      }
-    }
-  ]
-}
-```
-
-```bash
-aws organizations create-policy \
-    --name DenyNonApprovedRegions \
-    --type SERVICE_CONTROL_POLICY \
-    --content file://deny-regions-scp.json
-
-aws organizations attach-policy \
-    --policy-id <policy-id> \
-    --target-id <workloads-ou-id>
-```
-
----
-
-## Enable GuardDuty
-
-Enable GuardDuty as an organisation-level service so all member accounts are automatically enrolled.
-
-```bash
-# Enable in management account (designate Security Tooling as delegated admin first)
-aws guardduty create-detector --enable --finding-publishing-frequency FIFTEEN_MINUTES
-
-# Designate delegated admin
-aws guardduty enable-organization-admin-account --admin-account-id <security-tooling-account-id>
-```
-
-Configure findings export to S3:
-
-```bash
-aws guardduty update-detector \
-    --detector-id <detector-id> \
-    --finding-publishing-frequency FIFTEEN_MINUTES
-```
-
-Verify:
-
-```bash
-aws guardduty list-detectors
-aws guardduty get-detector --detector-id <detector-id>
-```
-
-`Status` should be `ENABLED`.
-
----
-
-## Configure Security Hub
-
-Security Hub aggregates findings from GuardDuty, Config, Inspector, and third-party tools.
-
-```bash
-# Enable Security Hub
-aws securityhub enable-security-hub \
-    --enable-default-standards \
-    --control-finding-generator SECURITY_CONTROL
-
-# Verify enabled standards
-aws securityhub get-enabled-standards
-```
-
-
-```text title="Expected output"
-enable-security-hub returns an empty body on success (https://docs.aws.amazon.com/securityhub/1.0/APIReference/API_EnableSecurityHub.html).
-get-enabled-standards output varies; see https://awscli.amazonaws.com/v2/documentation/api/latest/reference/securityhub/get-enabled-standards.html
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `An error occurred (ResourceConflictException) when calling the EnableSecurityHub operation: Security Hub is already enabled in this account.` | Security Hub is already active; remove the enable command or use `get-enabled-standards` alone to verify current state. |
-
-Enable the CIS AWS Foundations standard explicitly if not auto-enabled:
-
-```bash
-aws securityhub batch-enable-standards \
-    --standards-subscription-requests \
-    StandardsArn=arn:aws:securityhub:::ruleset/cis-aws-foundations-benchmark/v/1.4.0
-```
-
-Review initial findings:
-
-```bash
-aws securityhub get-findings \
-    --filters '{"SeverityLabel":[{"Value":"CRITICAL","Comparison":"EQUALS"}]}' \
-    --query 'Findings[].{Title:Title,Severity:Severity.Label,AccountId:AwsAccountId}' \
-    --output table
-```
-
-Address all `CRITICAL` findings before workloads are deployed into the accounts.
-
----
+Start with something that isn't important. It shows whether sign-in, network, logs, backup and costs work before a critical system moves.
 
 ## Verify
 
-- Confirm the service or component is running and reachable
-- Check management UI for any errors or warnings
-- Run a basic functional test (login, read, write) to confirm end-to-end operation
+```bash
+aws organizations list-accounts --query 'Accounts[].[Name,Id,State]' --output table
+aws organizations list-aws-service-access-for-organization --query 'EnabledServicePrincipals[].ServicePrincipal'
+aws cloudtrail describe-trails --query 'trailList[].[Name,IsOrganizationTrail,IsMultiRegionTrail,S3BucketName]' --output table
+```
 
----
+- [ ] A person from a group can sign in, and only sees their accounts
+- [ ] Logs of a member account arrive in the log account
+- [ ] A test finding of GuardDuty reaches the right people
+- [ ] An action that an SCP forbids is really refused
+- [ ] A backup was restored
+- [ ] Emergency access works
+
+## Sources
+
+- [Organize your accounts](https://docs.aws.amazon.com/whitepapers/latest/organizing-your-aws-environment/organizing-your-aws-environment.html)
+- [Control Tower](https://docs.aws.amazon.com/controltower/latest/userguide/what-is-control-tower.html)
+- [Security reference architecture](https://docs.aws.amazon.com/prescriptive-guidance/latest/security-reference-architecture/welcome.html)
 
 ## See also
 
-- [Aws — Procedures](../operations/procedures/)
-- [Aws — Common Issues](../troubleshooting/common-issues/)
-- [Aws — How It Works](../architecture/how-it-works/)
+- [Organizations](../governance/aws-organizations/index.md)
+- [How it works](../architecture/how-it-works/index.md)

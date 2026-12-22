@@ -1,187 +1,116 @@
 ---
 tags:
   - aws
-description: "RDS reference covering Snapshots, Parameter Groups, Subnet Groups, Events and Event Subscriptions, Read Replicas and 2 more sections."
+description: "AWS CLI for RDS and Aurora: status, events, parameter groups, read replicas, failover, logs, and monitoring."
 ---
-# RDS
+# RDS with the AWS CLI
 
 <div class="kb-summary">
-RDS reference covering Snapshots, Parameter Groups, Subnet Groups, Events and Event Subscriptions, Read Replicas and 2 more sections.
+Commands with `db-instance` are for RDS, and those with `db-cluster` for Aurora. Always look for changes that are waiting before you use `--apply-immediately`.
 
-*Applies to: AWS*
+*Applies to: AWS CLI v2 · Amazon RDS · Amazon Aurora*
 </div>
 
 ```d2
-direction: down
+direction: right
 
-parameter_groups: "Parameter Groups" {shape: rectangle}
-subnet_groups: "Subnet Groups" {shape: rectangle}
-events_and_event_subscriptions: "Events and Event Subscriptions" {shape: rectangle}
-read_replicas: "Read Replicas" {shape: rectangle}
-aurora_clusters: "Aurora Clusters" {shape: rectangle}
-log_export_and_monitoring: "Log Export and Monitoring" {shape: rectangle}
+w: "Primary database"
+s: "Standby in another zone\nnot readable"
+r: "Read replica\na bit behind"
+b: "Snapshots"
 
-parameter_groups -> subnet_groups: uses
-subnet_groups -> events_and_event_subscriptions: uses
-events_and_event_subscriptions -> read_replicas: uses
-read_replicas -> aurora_clusters: uses
-aurora_clusters -> log_export_and_monitoring: uses
+w -> s: "Multi-AZ, immediately"
+w -> r: "later"
+w -> b: "every day"
+s -> w: "takes over"
 ```
 
-## Parameter Groups
+## Look
 
 ```bash
-# List all DB parameter groups
-aws rds describe-db-parameter-groups
-
-# Describe parameters inside a group
-aws rds describe-db-parameters --db-parameter-group-name <group_name>
-
-# Create a custom parameter group (e.g. for MySQL 8.0)
-aws rds create-db-parameter-group \
-  --db-parameter-group-name my-mysql80-params \
-  --db-parameter-group-family mysql8.0 \
-  --description "Custom MySQL 8.0 parameters"
-
-# Modify a parameter inside a group
-aws rds modify-db-parameter-group \
-  --db-parameter-group-name my-mysql80-params \
-  --parameters "ParameterName=max_connections,ParameterValue=500,ApplyMethod=immediate"
-
-# Apply a parameter group to an instance (takes effect at next maintenance window)
-aws rds modify-db-instance \
-  --db-instance-identifier <id> \
-  --db-parameter-group-name my-mysql80-params \
-  --apply-immediately
+aws rds describe-db-instances --query 'DBInstances[].[DBInstanceIdentifier,DBInstanceStatus,Engine,EngineVersion,DBInstanceClass,MultiAZ]' --output table
+aws rds describe-events --source-type db-instance --source-identifier <name> --duration 1440 --query 'Events[].[Date,Message]' --output table
+aws rds describe-pending-maintenance-actions
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `An error occurred (InvalidParameterValue) when calling the ModifyDBParameterGroup operation: The parameter max_connections cannot be modified because it is not modifiable` | Check if the parameter is modifiable by reviewing its properties in `describe-db-parameters` output; parameters with `IsModifiable: false` cannot be changed. |
+`--duration` is in minutes. Events are kept for 14 days.
 
-## Subnet Groups
+## Parameter groups
+
+The default group can't be changed. Create your own one for the right version:
 
 ```bash
-# List all DB subnet groups
-aws rds describe-db-subnet-groups
+aws rds create-db-parameter-group --db-parameter-group-name shop-pg17 --db-parameter-group-family postgres17 --description "Shop"
+aws rds modify-db-parameter-group --db-parameter-group-name shop-pg17 \
+  --parameters ParameterName=log_min_duration_statement,ParameterValue=1000,ApplyMethod=immediate
+aws rds describe-db-parameters --db-parameter-group-name shop-pg17 --source user --query 'Parameters[].[ParameterName,ParameterValue,ApplyType]' --output table
 
-# Describe a specific subnet group
-aws rds describe-db-subnet-groups --db-subnet-group-name <group_name>
-
-# Create a subnet group spanning two AZs
-aws rds create-db-subnet-group \
-  --db-subnet-group-name my-subnet-group \
-  --db-subnet-group-description "Multi-AZ subnet group" \
-  --subnet-ids subnet-aaa111 subnet-bbb222
+aws rds modify-db-instance --db-instance-identifier <name> --db-parameter-group-name shop-pg17
+aws rds describe-db-instances --db-instance-identifier <name> --query 'DBInstances[].DBParameterGroups'
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `An error occurred (InvalidParameterValue) when calling the CreateDBSubnetGroup operation: DB subnet group already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
+`static` parameters, and a **new group**, only work after a restart. Until then, the status is `pending-reboot`.
 
-## Events and Event Subscriptions
+## Subnet group
 
 ```bash
-# List recent RDS events (last 60 minutes)
-aws rds describe-events \
-  --duration 60
-
-# Filter events for a specific instance
-aws rds describe-events \
-  --source-identifier <id> \
-  --source-type db-instance \
-  --duration 1440
-
-# List existing event subscriptions
-aws rds describe-event-subscriptions
-
-# Create an SNS event subscription for instance failures
-aws rds create-event-subscription \
-  --subscription-name prod-failure-alerts \
-  --sns-topic-arn arn:aws:sns:<region>:<account_id>:<topic-name> \
-  --source-type db-instance \
-  --event-categories failure \
-  --enabled
+aws rds create-db-subnet-group --db-subnet-group-name shop-db --db-subnet-group-description "Private subnets" --subnet-ids <subnet-a> <subnet-b>
 ```
 
-## Read Replicas
+It needs subnets in at least two zones.
+
+## Read replica
 
 ```bash
-# Create a read replica in the same region
-aws rds create-db-instance-read-replica \
-  --db-instance-identifier <replica_id> \
-  --source-db-instance-identifier <source_id>
-
-# Create a cross-region read replica
-aws rds create-db-instance-read-replica \
-  --db-instance-identifier <replica_id> \
-  --source-db-instance-identifier arn:aws:rds:<source_region>:<account_id>:db:<source_id> \
-  --region <target_region>
-
-# Promote a read replica to a standalone instance
-aws rds promote-read-replica \
-  --db-instance-identifier <replica_id>
+aws rds create-db-instance-read-replica --db-instance-identifier shop-read --source-db-instance-identifier shop
 ```
 
-## Aurora Clusters
+For another Region, run it in the target Region, with the full ARN of the source and `--source-region`. `promote-read-replica` makes it an independent database. **You can't undo that.** Look at the metric `ReplicaLag` before.
+
+## Failover
 
 ```bash
-# List Aurora DB clusters
-aws rds describe-db-clusters
+# RDS with Multi-AZ: a restart with failover, as a test
+aws rds reboot-db-instance --db-instance-identifier <name> --force-failover
 
-# Describe a specific cluster
-aws rds describe-db-clusters --db-cluster-identifier <cluster_id>
-
-# Failover to a specific reader instance (promotes it to writer)
-aws rds failover-db-cluster \
-  --db-cluster-identifier <cluster_id> \
-  --target-db-instance-identifier <reader_instance_id>
-
-# Failover without specifying a target (Aurora picks automatically)
-aws rds failover-db-cluster --db-cluster-identifier <cluster_id>
-
-# Create a cluster snapshot
-aws rds create-db-cluster-snapshot \
-  --db-cluster-identifier <cluster_id> \
-  --db-cluster-snapshot-identifier <snap_name>
+# Aurora: a reader takes over
+aws rds failover-db-cluster --db-cluster-identifier <cluster> --target-db-instance-identifier <reader>
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `An error occurred (DBClusterSnapshotAlreadyExistsFault) when calling the CreateDBClusterSnapshot operation: <snap_name> already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
+All connections are cut. Do it in a maintenance window.
 
-## Log Export and Monitoring
+## Logs
 
 ```bash
-# List available log files for an instance
-aws rds describe-db-log-files --db-instance-identifier <id>
+aws rds describe-db-log-files --db-instance-identifier <name> --query 'sort_by(DescribeDBLogFiles,&LastWritten)[-5:].[LogFileName,Size]' --output table
+aws rds download-db-log-file-portion --db-instance-identifier <name> --log-file-name <file> --starting-token 0 --output text > db.log
 
-# Download the last 1 MB of the error log
-aws rds download-db-log-file-portion \
-  --db-instance-identifier <id> \
-  --log-file-name error/mysql-error.log \
-  --output text
-
-# Download the entire log file to full.txt (--starting-token 0 reads from the start)
-aws rds download-db-log-file-portion \
-  --db-instance-identifier <id> \
-  --log-file-name error/mysql-error.log \
-  --starting-token 0 \
-  --output text > full.txt
-
-# Enable enhanced monitoring (60-second granularity)
-aws rds modify-db-instance \
-  --db-instance-identifier <id> \
-  --monitoring-interval 60 \
-  --monitoring-role-arn arn:aws:iam::<account_id>:role/rds-monitoring-role \
-  --apply-immediately
+# Send them to CloudWatch, so they aren't lost
+aws rds modify-db-instance --db-instance-identifier <name> --cloudwatch-logs-export-configuration EnableLogTypes=postgresql
 ```
+
+## Messages about events
+
+```bash
+aws rds create-event-subscription --subscription-name db-problems --sns-topic-arn <topic-arn> \
+  --source-type db-instance --event-categories failure failover "low storage" --enabled
+```
+
+## Errors
+
+| Message | Meaning |
+|---|---|
+| `InvalidDBInstanceState` | Another change is still running |
+| `DBSubnetGroupDoesNotCoverEnoughAZs` | Subnets in only one zone |
+| `StorageQuotaExceeded`, `InstanceQuotaExceeded` | Quota of the account |
+| `InvalidParameterCombination` on a version | This upgrade isn't possible directly. See `describe-db-engine-versions` |
+
+## Sources
+
+- [aws rds](https://docs.aws.amazon.com/cli/latest/reference/rds/)
+- [Parameter groups](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithParamGroups.html)
 
 ## See also
 
-- [AWS CLI Reference](../index.md)
-- [AWS Storage](../../storage/index.md)
-- [AWS Operations](../../operations/index.md)
+- [Restore a database](../../operations/backup-restore/index.md#database)
+- [Upgrades](../../operations/install-upgrade/index.md#rds-and-aurora)

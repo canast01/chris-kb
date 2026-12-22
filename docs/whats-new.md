@@ -19,6 +19,12 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-22 — AWS operations and troubleshooting pages
+
+- 29 more [AWS](cloud/aws/index.md) pages are rewritten: [set up a new organization](cloud/aws/deploy/index.md), architecture, security, [operations](cloud/aws/operations/index.md), [troubleshooting](cloud/aws/troubleshooting/index.md), and the commands for RDS, EKS, Systems Manager and Lambda.
+- Serious mistakes are corrected. For example, a command for key rotation used the first key it found, and a script asked for access keys as parameters.
+- The support plans Developer, Business and Enterprise On-Ramp end on January 1, 2027. The [support page](cloud/aws/troubleshooting/escalation/index.md) shows the new ones.
+
 ### 2026-12-22 — AWS section rewritten
 
 - 80 [AWS](cloud/aws/index.md) pages are new. 60 of them were empty templates without any real content. They now explain each service in plain words, with a diagram, commands and help for typical problems.

@@ -4,336 +4,163 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
-description: "AWS diagnostic commands: confirm account and role identity with aws sts, query CloudTrail for recent API changes, use VPC Reachability Analyzer and Flow..."
+description: "Diagnose AWS problems step by step with the CLI: changes and errors in CloudTrail, network path, rights, EC2, RDS, Lambda and EKS."
 ---
-# AWS — Diagnostics
+# AWS: Diagnostics
 
 <div class="kb-summary">
-AWS diagnostic commands: confirm account and role identity with aws sts, query CloudTrail for recent API changes, use VPC Reachability Analyzer and Flow Logs to trace connectivity, simulate IAM policy decisions, check RDS and Lambda CloudWatch metrics, inspect EKS node and pod state, and detect CloudFormation stack drift.
+Work through the steps from the top. All commands on this page only read, except the two that are marked.
 
-*Applies to: AWS CLI v2 · all regions*
+*Applies to: AWS CLI v2 · Amazon EKS*
 </div>
 
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
-
 ```d2
-direction: down
+direction: right
 
-symptom: Identify Symptom {shape: diamond}
-step_1_confirm_identity_and_recent_c: "Step 1 — Confirm identity and recent changes" {shape: rectangle}
-step_2_diagnose_vpc_connectivity_wit: "Step 2 — Diagnose VPC connectivity with Flow Logs\nand Reacha" {shape: rectangle}
-step_3_diagnose_iam_access_denied_er: "Step 3 — Diagnose IAM access denied errors" {shape: rectangle}
-step_4_diagnose_ec2_instance_health: "Step 4 — Diagnose EC2 instance health" {shape: rectangle}
-step_5_diagnose_rds_performance_and_: "Step 5 — Diagnose RDS performance and connectivity" {shape: rectangle}
-step_6_diagnose_lambda_and_eks_failu: "Step 6 — Diagnose Lambda and EKS failures" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
+a: "1. Where am I?"
+b: "2. What was changed?"
+c: "3. Network"
+d: "4. Rights"
+e: "5. The service itself"
+f: "Cause"
 
-symptom -> step_1_confirm_identity_and_recent_c: investigate
-symptom -> step_2_diagnose_vpc_connectivity_wit: investigate
-symptom -> step_3_diagnose_iam_access_denied_er: investigate
-symptom -> step_4_diagnose_ec2_instance_health: investigate
-symptom -> step_5_diagnose_rds_performance_and_: investigate
-symptom -> step_6_diagnose_lambda_and_eks_failu: investigate
-step_1_confirm_identity_and_recent_c -> resolution
-step_2_diagnose_vpc_connectivity_wit -> resolution
-step_3_diagnose_iam_access_denied_er -> resolution
-step_4_diagnose_ec2_instance_health -> resolution
-step_5_diagnose_rds_performance_and_ -> resolution
-step_6_diagnose_lambda_and_eks_failu -> resolution
+a -> b -> c -> d -> e -> f
 ```
 
 ## Before you begin
 
-- **Access:** AWS CLI configured with the correct profile and region; confirm with `aws sts get-caller-identity`; IAM permissions to read CloudTrail, CloudWatch Logs, and VPC Reachability
-- **Gather first:** the specific error message (from the console, API response, or application log), the affected resource ARN or name, the AWS account and region, and the time the issue started
-- **Scope:** confirm whether the issue affects one resource, one service, one VPC, or multiple accounts (AWS Organizations)
+You need the exact message, the name of the resource, the account, the Region, and the time when it began.
 
----
-
-## Step 1 — Confirm identity and recent changes
+Set the time once. All commands below use it:
 
 ```bash
-# Confirm you are in the correct account and role
+# Linux
+START=$(date -u -d '2 hours ago' +%FT%TZ)
+# macOS
+START=$(date -u -v-2H +%FT%TZ)
+
+NOW=$(date -u +%FT%TZ)
+```
+
+## Step 1: Right account, right Region
+
+```bash
 aws sts get-caller-identity
-# Returns: UserId, Account, Arn — verify against expected account number and role
-
-# Check active CLI profile
 aws configure list
-
-# Search CloudTrail for recent management events (last 1 hour)
-aws cloudtrail lookup-events \
-  --max-items 50 \
-  --lookup-attributes AttributeKey=EventName,AttributeValue=DeleteSecurityGroup \
-  --query 'Events[*].[EventTime,Username,EventName,Resources[0].ResourceName]' \
-  --output table
-
-# Find events by resource ARN (e.g., who modified a specific S3 bucket)
-aws cloudtrail lookup-events \
-  --max-items 50 \
-  --lookup-attributes AttributeKey=ResourceName,AttributeValue=my-bucket \
-  --query 'Events[*].[EventTime,Username,EventName,ErrorCode]' \
-  --output table
-# Look for: ErrorCode = AccessDenied or DeleteBucket events
-
-# Last 1 hour of all error events in this region
-aws cloudtrail lookup-events \
-  --max-items 100 \
-  --start-time $(date -u -d "1 hour ago" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || \
-                date -u -v-1H +%Y-%m-%dT%H:%M:%SZ) \
-  --query 'Events[?ErrorCode!=null].[EventTime,Username,EventName,ErrorCode]' \
-  --output table
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `date: invalid date 'now'` | Replace `date -d "1 hour ago"` with `date -v-1H` on macOS, or use `date --date="1 hour ago"` on Linux systems. |
-
----
-
-## Step 2 — Diagnose VPC connectivity with Flow Logs and Reachability Analyzer
+## Step 2: Changes and errors
 
 ```bash
-# Find REJECT entries in VPC Flow Logs (identifies blocked traffic)
-aws logs filter-log-events \
-  --log-group-name /aws/vpc/flowlogs \
-  --filter-pattern '[version, account, eni, source, dest, srcport, destport, protocol, packets, bytes, start, end, action="REJECT", log_status]' \
-  --start-time $(($(date +%s) - 3600))000 \
-  --query 'events[*].message' --output text
-# Each line: source-ip destination-ip dest-port REJECT
-# Find the port being rejected; match to SG inbound rule
+# Everything that changed something
+aws cloudtrail lookup-events --start-time $START --lookup-attributes AttributeKey=ReadOnly,AttributeValue=false \
+  --query 'Events[].[EventTime,Username,EventName,Resources[0].ResourceName]' --output table
 
-# VPC Reachability Analyzer — trace path from EC2 to another resource
-aws ec2 create-network-insights-path \
-  --source i-0abc123def456 \
-  --destination sg-0def456abc123 \
-  --protocol TCP \
-  --destination-port 443 \
-  --query 'NetworkInsightsPath.NetworkInsightsPathId' --output text
-# Returns: path ID
-
-PATH_ID=nip-0abc123
-aws ec2 start-network-insights-analysis \
-  --network-insights-path-id $PATH_ID \
-  --query 'NetworkInsightsAnalysis.NetworkInsightsAnalysisId' --output text
-
-ANALYSIS_ID=nia-0def456
-# Poll until status = succeeded (usually < 60 seconds)
-aws ec2 describe-network-insights-analyses \
-  --network-insights-analysis-ids $ANALYSIS_ID \
-  --query 'NetworkInsightsAnalyses[0].[NetworkPathFound,Explanations]' \
-  --output json
-# NetworkPathFound: true = path exists; false = path blocked; Explanations shows why
+# Only calls with an error
+aws cloudtrail lookup-events --start-time $START --max-items 500 --query 'Events[].CloudTrailEvent' --output json |
+  jq -r '.[] | fromjson | select(.errorCode) | [.eventTime,.eventName,.errorCode,.userIdentity.arn] | @tsv'
 ```
 
----
+The error is inside the text of the event, so a filter on `ErrorCode` in `--query` always shows nothing. CloudTrail can be about 5 minutes late.
 
-## Step 3 — Diagnose IAM access denied errors
+## Step 3: Network
+
+1. [Test the whole path](../../cli-reference/vpc/index.md#test-the-whole-path) with Reachability Analyzer. It names the part that blocks.
+2. Look for `REJECT` in the flow logs:
 
 ```bash
-# Simulate whether a role can perform a specific action
-aws iam simulate-principal-policy \
-  --policy-source-arn "arn:aws:iam::<account-id>:role/MyRole" \
-  --action-names "s3:PutObject" \
-  --resource-arns "arn:aws:s3:::my-bucket/key" \
-  --query 'EvaluationResults[*].[EvalActionName,EvalDecision,MatchedStatements[*].SourcePolicyId]' \
-  --output table
-# EvalDecision: allowed = permitted; implicitDeny = no allow found; explicitDeny = Deny statement
-
-# Add context entries for condition-based policies (e.g., region, MFA)
-aws iam simulate-principal-policy \
-  --policy-source-arn "arn:aws:iam::<account>:role/MyRole" \
-  --action-names "s3:PutObject" \
-  --resource-arns "arn:aws:s3:::my-bucket/key" \
-  --context-entries \
-    'ContextKeyName=aws:RequestedRegion,ContextKeyValues=eu-west-1,ContextKeyType=string' \
-    'ContextKeyName=aws:MultiFactorAuthPresent,ContextKeyValues=true,ContextKeyType=bool' \
-  --query 'EvaluationResults[*].[EvalDecision,MatchedStatements[*].SourcePolicyId]' \
-  --output table
-
-# List all policies attached to a role
-aws iam list-attached-role-policies --role-name MyRole --output table
-aws iam list-role-policies --role-name MyRole   # Inline policies
-
-# View trust policy (which services/accounts can assume this role)
-aws iam get-role --role-name MyRole \
-  --query 'Role.AssumeRolePolicyDocument' | python3 -m json.tool
+aws logs filter-log-events --log-group-name <flow-log-group> --start-time $(( ($(date +%s) - 3600) * 1000 )) \
+  --filter-pattern '[version, account, eni, source, destination, srcport, destport, protocol, packets, bytes, start, end, action=REJECT, status]' \
+  --max-items 50 --query 'events[].message' --output text
 ```
 
----
+The pattern fits the default format of flow logs. More on [VPC Flow Logs](../../networking/vpc-flow-logs/index.md).
 
-## Step 4 — Diagnose EC2 instance health
+## Step 4: Rights
 
 ```bash
-# Check instance status checks (system = AWS infrastructure; instance = OS)
-aws ec2 describe-instance-status \
-  --instance-ids i-0abc123 \
-  --query 'InstanceStatuses[0].[InstanceState.Name,SystemStatus.Status,InstanceStatus.Status]' \
-  --output table
-# Expected: running, ok, ok
-# Problem: impaired = hardware or OS issue; initializing = just started
-
-# Get serial console output (useful if SSH is unavailable)
-aws ec2 get-console-output \
-  --instance-id i-0abc123 \
-  --output text | tail -50
-
-# Connect without SSH via SSM Session Manager (requires SSM agent installed)
-aws ssm start-session --target i-0abc123
-# Opens interactive shell session in the browser or via CLI
-
-# Check instance metadata from inside the instance
-curl -s http://169.254.169.254/latest/meta-data/instance-id
-curl -s http://169.254.169.254/latest/meta-data/local-ipv4
-
-# Describe the effective SG rules for an instance
-aws ec2 describe-security-groups \
-  --group-ids $(aws ec2 describe-instances --instance-ids i-0abc123 \
-    --query 'Reservations[0].Instances[0].SecurityGroups[*].GroupId' \
-    --output text) \
-  --query 'SecurityGroups[*].[GroupName,IpPermissions]' --output json
+aws iam simulate-principal-policy --policy-source-arn <role-arn> --action-names s3:PutObject \
+  --resource-arns 'arn:aws:s3:::<bucket>/test' --query 'EvaluationResults[].[EvalActionName,EvalDecision]' --output table
 ```
 
----
+`implicitDeny` means that a right is missing. `explicitDeny` means that a policy forbids it. The simulator doesn't see everything, for example not the policies of all resources. The message itself is more reliable. See [Access Denied](../../identity/iam-policies/index.md#access-denied).
 
-## Step 5 — Diagnose RDS performance and connectivity
+## Step 5: EC2
 
 ```bash
-# Check recent RDS events (failovers, restarts, storage full)
-aws rds describe-events \
-  --source-identifier prod-mysql \
-  --source-type db-instance \
-  --duration 60 \
-  --query 'Events[*].[Date,Message]' \
-  --output table
+aws ec2 describe-instance-status --instance-ids <instance-id> --include-all-instances \
+  --query 'InstanceStatuses[].[InstanceState.Name,SystemStatus.Status,InstanceStatus.Status]'
+aws ec2 get-console-output --instance-id <instance-id> --latest --output text | tail -50
+aws ssm start-session --target <instance-id>
+```
 
-# CloudWatch metrics: CPU, connections, free storage (last 1 hour)
-for METRIC in CPUUtilization DatabaseConnections FreeStorageSpace; do
-  echo "--- $METRIC ---"
-  aws cloudwatch get-metric-statistics \
-    --namespace AWS/RDS \
-    --metric-name $METRIC \
-    --dimensions Name=DBInstanceIdentifier,Value=prod-mysql \
-    --start-time $(date -u -d '1 hour ago' +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || \
-                  date -u -v-1H +%Y-%m-%dT%H:%M:%SZ) \
-    --end-time $(date -u +%Y-%m-%dT%H:%M:%SZ) \
-    --period 300 --statistics Average \
-    --query 'sort_by(Datapoints, &Timestamp)[-1].Average' --output text
+## Step 5: RDS
+
+```bash
+aws rds describe-db-instances --db-instance-identifier <name> \
+  --query 'DBInstances[].[DBInstanceStatus,Endpoint.Address,MultiAZ,AllocatedStorage,PendingModifiedValues]'
+aws rds describe-events --source-type db-instance --source-identifier <name> --duration 1440 --query 'Events[].[Date,Message]' --output table
+
+for M in CPUUtilization DatabaseConnections FreeStorageSpace FreeableMemory; do
+  echo "$M: $(aws cloudwatch get-metric-statistics --namespace AWS/RDS --metric-name $M --dimensions Name=DBInstanceIdentifier,Value=<name> \
+    --start-time $START --end-time $NOW --period 300 --statistics Average --query 'sort_by(Datapoints,&Timestamp)[-1].Average' --output text)"
 done
-
-# Slow query log (if enabled via parameter group)
-aws logs filter-log-events \
-  --log-group-name /aws/rds/instance/prod-mysql/slowquery \
-  --start-time $(($(date +%s) - 3600))000 \
-  --query 'events[*].message' --output text | head -50
 ```
 
----
+The two values for storage and memory are in bytes.
 
-## Step 6 — Diagnose Lambda and EKS failures
+## Step 5: Lambda
 
 ```bash
-# Lambda — recent error events
-aws logs filter-log-events \
-  --log-group-name /aws/lambda/my-function \
-  --filter-pattern "ERROR" \
-  --start-time $(($(date +%s) - 3600))000 \
-  --query 'events[*].message' --output text
+aws logs tail /aws/lambda/<function> --since 1h --filter-pattern '?ERROR ?"Task timed out" ?Exception'
+aws lambda get-function-configuration --function-name <function> --query '[Timeout,MemorySize,LastModified,VpcConfig.SubnetIds]'
+```
 
-# Lambda — invoke manually and capture response + logs
-aws lambda invoke \
-  --function-name my-function \
-  --payload '{"key":"value"}' \
-  --log-type Tail \
-  --query 'LogResult' --output text \
-  /tmp/lambda-output.json | base64 -d
-cat /tmp/lambda-output.json
+**This one runs the function for real**, with all effects, such as orders or mails. Only use it with a test event that the team knows:
 
-# Lambda — check throttling (concurrent execution limit hit)
-aws cloudwatch get-metric-statistics \
-  --namespace AWS/Lambda \
-  --metric-name Throttles \
-  --dimensions Name=FunctionName,Value=my-function \
-  --start-time $(date -u -d '1 hour ago' +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || \
-                date -u -v-1H +%Y-%m-%dT%H:%M:%SZ) \
-  --end-time $(date -u +%Y-%m-%dT%H:%M:%SZ) \
-  --period 300 --statistics Sum \
-  --query 'sort_by(Datapoints, &Timestamp)[-1].Sum' --output text
+```bash
+aws lambda invoke --function-name <function> --cli-binary-format raw-in-base64-out --payload file://test.json --log-type Tail \
+  --query LogResult --output text answer.json | base64 -d
+```
 
-# EKS — node and pod health
+## Step 5: EKS
+
+```bash
+aws eks describe-cluster --name <cluster> --query 'cluster.[status,version,health.issues]'
+aws eks list-nodegroups --cluster-name <cluster>
 kubectl get nodes -o wide
-kubectl describe node <node-name> | grep -A 20 "Conditions:"
-kubectl get pods -A --field-selector=status.phase!=Running,status.phase!=Succeeded
-
-# EKS — control plane audit logs
-aws logs filter-log-events \
-  --log-group-name /aws/eks/my-cluster/cluster \
-  --log-stream-name-prefix kube-apiserver-audit \
-  --start-time $(($(date +%s) - 3600))000 \
-  --query 'events[*].message' --output text | python3 -m json.tool | head -100
+kubectl get pods -A | grep -vE 'Running|Completed'
+kubectl get events -A --sort-by=.lastTimestamp | tail -30
 ```
 
----
+`Unauthorized` from `kubectl` means that your role has no access entry: `aws eks list-access-entries --cluster-name <cluster>`.
 
-## Step 7 — CloudFormation diagnostics and support case
+## Where are the logs?
 
-```bash
-# Show stack events (most recent first) — find the ROLLBACK trigger
-aws cloudformation describe-stack-events \
-  --stack-name my-stack \
-  --query 'sort_by(StackEvents, &Timestamp)[-20:].[LogicalResourceId,ResourceStatus,ResourceStatusReason,Timestamp]' \
-  --output table
-# Look for: ROLLBACK_IN_PROGRESS and the ResourceStatusReason in the same block
+| Source | Place |
+|---|---|
+| API calls | CloudTrail |
+| Lambda | `/aws/lambda/<function>` |
+| RDS | `/aws/rds/instance/<name>/…`, only if the export is on |
+| EKS control plane | `/aws/eks/<cluster>/cluster`, only if it's on |
+| Load balancer | S3, only if it's on |
+| Servers | CloudWatch agent, only if it's installed |
 
-# Detect drift (resources changed outside CloudFormation)
-DRIFT_TOKEN=$(aws cloudformation detect-stack-drift \
-  --stack-name my-stack \
-  --query 'StackDriftDetectionId' --output text)
-
-aws cloudformation describe-stack-drift-detection-status \
-  --stack-drift-detection-id $DRIFT_TOKEN \
-  --query '[StackDriftStatus,DriftedStackResourceCount]'
-
-aws cloudformation describe-stack-resource-drifts \
-  --stack-name my-stack \
-  --stack-resource-drift-status-filters MODIFIED DELETED \
-  --query 'StackResourceDrifts[*].[LogicalResourceId,ResourceType,StackResourceDriftStatus]' \
-  --output table
-
-# Open an AWS Support case (requires Business or Enterprise Support plan)
-aws support create-case \
-  --subject "VPC connectivity issue - instance unreachable" \
-  --service-code "virtual-private-cloud" \
-  --severity-code "urgent" \
-  --category-code "connectivity" \
-  --communication-body "Instance i-0abc123 unreachable since 14:30 UTC. Flow Logs show REJECT on port 443."
-```
-
----
-
-## Log locations
-
-| Source | Path / Command | What to look for |
-|---|---|---|
-| CloudTrail | `aws cloudtrail lookup-events` | Who changed what; API errors with ErrorCode |
-| VPC Flow Logs | `aws logs filter-log-events --log-group-name /aws/vpc/flowlogs` | REJECT entries = SG or NACL blocking traffic |
-| CloudWatch Logs | `aws logs filter-log-events --log-group-name /aws/lambda/name` | Application errors and Lambda cold starts |
-| EKS audit | `/aws/eks/cluster-name/cluster` log group | Kubernetes API audit events |
-| RDS slow query | `/aws/rds/instance/name/slowquery` log group | Queries exceeding the `long_query_time` threshold (MySQL) |
-| CloudFormation | `describe-stack-events` | ROLLBACK trigger, resource creation errors |
-
----
-
-## See also
-
-- [AWS — Common Issues](../common-issues/)
-- [AWS — Escalation](../escalation/)
+Turn these on **before** you need them.
 
 ## Verify resolution
 
-- `aws sts get-caller-identity` confirms the correct account and role
-- VPC Reachability Analyzer analysis shows `NetworkPathFound: true` for the previously failing path
-- `aws iam simulate-principal-policy` returns `allowed` for the previously denied action
-- CloudWatch metrics for the affected service (CPU, error rate, latency) return to baseline
-- The affected workload (EC2, RDS, Lambda, EKS pod) passes a functional smoke test
+- The command that failed before works now.
+- No new errors in step 2 since the change.
+- Metrics are back to normal.
+
+## Sources
+
+- [CloudTrail lookup](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events-cli.html)
+- [Reachability Analyzer](https://docs.aws.amazon.com/vpc/latest/reachability/what-is-reachability-analyzer.html)
+- [EKS troubleshooting](https://docs.aws.amazon.com/eks/latest/userguide/troubleshooting.html)
+
+## See also
+
+- [Common problems](../common-issues/index.md)
+- [Support case](../escalation/index.md)

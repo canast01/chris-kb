@@ -4,78 +4,100 @@ tags:
   - aws
   - cloud
   - known-issues
-description: "Catalog of known AWS bugs, error codes, and workarounds covering IAM, EC2, networking, and service limits."
+description: "What AWS error messages mean and what to do: access, credentials, quotas, throttling, EC2, networks and deleting resources."
 ---
-# AWS — Known Issues and Error Codes
+# AWS: Error Messages
 
 <div class="kb-summary">
-Catalog of known AWS bugs, error codes, and workarounds covering IAM, EC2, networking, and service limits.
+AWS messages are often short. These tables explain the most common ones. A message with `NotFound` usually means that you're in the wrong Region.
 
-*Applies to: AWS general services — EC2, VPC, IAM, S3, RDS*
+*Applies to: AWS · AWS CLI v2*
 </div>
-![AWS — Known Issues and Error Codes](../../../assets/cloud-aws-troubleshooting-known-issues.svg)
-
-
-
-
 
 ```d2
-direction: down
+direction: right
 
-symptom: Identify Symptom {shape: diamond}
-iam_and_permissions: "IAM and Permissions" {shape: rectangle}
-ec2: "EC2" {shape: rectangle}
-networking: "Networking" {shape: rectangle}
-service_limits: "Service Limits" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
+m: "Message"
+a: "AccessDenied,\nUnauthorizedOperation"
+c: "ExpiredToken,\nInvalidClientTokenId"
+q: "LimitExceeded,\nThrottling"
+n: "…NotFound"
+d: "DependencyViolation,\n…InUse"
 
-symptom -> iam_and_permissions: investigate
-symptom -> ec2: investigate
-symptom -> networking: investigate
-symptom -> service_limits: investigate
-iam_and_permissions -> resolution
-ec2 -> resolution
-networking -> resolution
-service_limits -> resolution
+m -> a: "rights"
+m -> c: "sign-in"
+m -> q: "quota"
+m -> n: "Region or account"
+m -> d: "still used"
 ```
 
 ## Before you begin
 
-- AWS errors appear in CloudTrail, CloudWatch Logs, and the EC2/RDS console.
-- Service limits (quotas) are the most common unexpected blocker — check `Service Quotas` in the console.
-- `aws sts get-caller-identity` verifies current credential identity.
+- Read the **whole** message. It often names the policy or the resource.
+- Write down the `RequestId`. AWS Support can find the call with it.
 
-## IAM and Permissions
+## Access and sign-in
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| `AccessDeniedException` despite correct role | All | SCP (Service Control Policy) at OU level denying action | Check SCPs: `aws organizations list-policies-for-target`; consult AWS Organizations admin | N/A |
-| `InvalidClientTokenId` | All | Access key not valid or region mismatch | Verify `AWS_ACCESS_KEY_ID`; check `AWS_DEFAULT_REGION` | N/A |
-| Assume role failing: `Not authorized to assume role` | All | Trust policy not including the caller principal | Update trust policy on target role to allow calling principal | N/A |
+| Problem | Cause | Solution |
+|---|---|---|
+| `with an explicit deny in a service control policy` | A central rule | Ask the platform team. More rights in IAM don't help |
+| `because no identity-based policy allows` | The right is missing | Add it to the role |
+| `not authorized to perform: sts:AssumeRole` | Trust policy of the target, or your own right | Both sides have to allow it |
+| `InvalidClientTokenId` | The key doesn't exist or is off. Or a new Region that isn't turned on in this account | Check the key, and turn on the Region |
+| `ExpiredToken` | The session is over | Sign in again. In programs, let the library renew the keys |
+| `SignatureDoesNotMatch` | Wrong secret, or a wrong clock | Check the time with `date -u` |
+| `Encoded authorization failure message` | EC2 hides the details | `aws sts decode-authorization-message --encoded-message <text> --query DecodedMessage --output text` |
 
-## EC2
+---
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| EC2 instance `Impaired` status | All | Underlying hardware issue on AWS host | Stop and start instance (not reboot) to migrate to healthy host | N/A |
-| `InsufficientInstanceCapacity` | All | Requested instance type not available in AZ | Try different AZ; use On-Demand capacity reservation; try different instance type | N/A |
-| Instance fails System Status Check | All | AWS hardware/hypervisor issue | Stop/start instance to migrate; if persistent: contact AWS support | N/A |
+## Quotas and speed
 
-## Networking
+| Problem | Cause | Solution |
+|---|---|---|
+| `VcpuLimitExceeded` | Too many vCPUs of this family | Ask for more in Service Quotas. That can take days |
+| `VpcLimitExceeded` | 5 VPCs per Region is the default | The same |
+| `AddressLimitExceeded` | 5 Elastic IP addresses is the default | Release unused ones, or ask for more |
+| `RequestLimitExceeded`, `Throttling` | Too many API calls | Fewer calls, with growing pauses. Often it's a script or a monitoring tool |
+| `InsufficientInstanceCapacity` | **Not** your quota. AWS has no free hardware | Other zone or type. For fixed needs, a Capacity Reservation |
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| Security group change not taking effect immediately | All | SG changes apply near-instantly but connection tracking keeps existing sessions | New connections get updated rules immediately; existing sessions use cached state | N/A |
-| `ENI limit reached` | All | Maximum network interfaces per instance type reached | Use fewer ENIs; upgrade to instance type with higher ENI limit | N/A |
+```bash
+aws service-quotas get-service-quota --service-code ec2 --quota-code L-1216C47A --query 'Quota.[QuotaName,Value]'
+aws service-quotas list-requested-service-quota-change-history --query 'RequestedQuotas[].[QuotaName,DesiredValue,Status]' --output table
+```
 
-## Service Limits
+The code in the example is for standard servers on demand (A, C, D, H, I, M, R, T, Z).
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| `LimitExceededException` | All | Default quota reached for service | Request quota increase via `Service Quotas` console | N/A |
-| VPC limit reached for region | All | Default 5 VPCs per region | Request VPC limit increase; or consolidate VPCs | N/A |
+---
+
+## EC2 and network
+
+| Problem | Cause | Solution |
+|---|---|---|
+| `Client.InternalError` at the start | Usually no right for the KMS key of the volume | [KMS](../security/kms/index.md#accessdenied) |
+| `Server.InternalError` | A problem at AWS | Start again, or in another zone |
+| `InsufficientFreeAddressesInSubnet` | The subnet is full | Other subnet, or remove old network interfaces |
+| `AttachmentLimitExceeded` | Too many network cards or volumes for this type | Larger type |
+| A changed security group doesn't cut a connection | Existing connections can stay open | Close it on the server, or use a network ACL |
+
+---
+
+## Deleting
+
+| Problem | Cause | Solution |
+|---|---|---|
+| `DependencyViolation` | Something still uses it | `aws ec2 describe-network-interfaces --filters Name=vpc-id,Values=<vpc-id>` shows what |
+| `ResourceInUseException` | The same, in other services | Remove the use first |
+| `BucketNotEmpty` | Files or **old versions** are still there | Do you still need them? If not, empty it with a lifecycle rule |
+| `OperationNotPermitted` with `disableApiTermination` | Protection against deletion | Find out why somebody turned it on |
+
+## Sources
+
+- [EC2 error codes](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/errors-overview.html)
+- [Access denied messages](https://docs.aws.amazon.com/IAM/latest/UserGuide/troubleshoot_access-denied.html)
+- [EC2 start problems](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/troubleshooting-launch.html)
+- [Service Quotas](https://docs.aws.amazon.com/servicequotas/latest/userguide/intro.html)
 
 ## See also
 
-- [AWS — Common Issues](../common-issues/)
-- [AWS EVS — Known Issues](../evs/troubleshooting/known-issues.md)
+- [Common problems](common-issues/index.md)
+- [Amazon EVS error messages](../evs/troubleshooting/known-issues.md)

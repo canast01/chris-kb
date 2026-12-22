@@ -2,181 +2,118 @@
 tags:
   - aws
   - operations
-description: "Backup & Restore reference covering EBS Snapshot — Manual, Restore EC2 from EBS Snapshot, RDS Restore, S3 — Restore a Deleted Object (Versioning), AWS..."
+description: "Restore in AWS step by step: a server from its image, a single file from a snapshot, an RDS database to a point in time, and deleted S3 files."
 ---
-# AWS — Backup & Restore
+# AWS: Backup and Restore
 
 <div class="kb-summary">
-Backup & Restore reference covering EBS Snapshot — Manual, Restore EC2 from EBS Snapshot, RDS Restore, S3 — Restore a Deleted Object (Versioning), AWS Backup — Restore Job and 1 more sections.
+Always restore **next to** the damaged system, never over it. Check the data, and only then switch over. How to plan backups is in the [Backup section](../../backup/index.md).
 
-*Applies to: AWS*
+*Applies to: Amazon EC2, EBS, RDS, S3 · AWS Backup · AWS CLI v2*
 </div>
 
----
+```d2
+direction: right
 
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
+s: "Stop writing\nto the old system"
+f: "Find the right time\nbefore the damage"
+r: "Restore\nas a new system"
+c: "Check the data"
+w: "Switch over\nname, load balancer"
 
-participant "Source\n(AWS)" as SRC
-participant "Backup Engine" as ENG
-participant "Target / Vault" as TGT
-
-SRC -> ENG: Restore EC2 from EBS Snapshot
-ENG -> TGT: Write
-TGT --> ENG: Confirmed
-ENG --> SRC: Done
-SRC -> ENG: RDS Restore
-ENG -> TGT: Write
-TGT --> ENG: Confirmed
-ENG --> SRC: Done
-SRC -> ENG: S3  Restore a Deleted Object (Versioning)
-ENG -> TGT: Write
-TGT --> ENG: Confirmed
-ENG --> SRC: Done
-SRC -> ENG: AWS Backup  Restore Job
-ENG -> TGT: Write
-TGT --> ENG: Confirmed
-ENG --> SRC: Done
-SRC -> ENG: Verify Backup Coverage
-ENG -> TGT: Write
-TGT --> ENG: Confirmed
-ENG --> SRC: Done
-
-@enduml
+s -> f -> r -> c -> w
 ```
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **When** did the damage happen? Choose a backup from before.
+- After an attack, first talk to the security team. The backup could contain the attacker's program too.
+- Write down the settings of the old system: security groups, role, parameter group and tags.
 
----
+## Which way?
 
-## Restore EC2 from EBS Snapshot
+| Lost | Way |
+|---|---|
+| Whole server | [Image or AWS Backup](#whole-server) |
+| Some files on a server | [Snapshot as a second disk](#single-files-from-a-snapshot) |
+| Rows or tables in a database | [Point in time, then copy the table](#database) |
+| File in S3 | [Version](#file-in-s3) |
+| File in FSx for Windows | *Previous Versions* in Windows Explorer |
 
-```bash
-# Step 1: Create volume from snapshot
-aws ec2 create-volume \
-  --snapshot-id snap-0abc123def456789 \
-  --availability-zone eu-west-1a \
-  --volume-type gp3 \
-  --tag-specifications 'ResourceType=volume,Tags=[{Key=Name,Value=restored-vol}]'
+## Whole server
 
-# Step 2: Stop target EC2 instance
-aws ec2 stop-instances --instance-ids i-0abc123def456789
-
-# Step 3: Detach existing root volume
-aws ec2 detach-volume --volume-id vol-<existing> --instance-id i-0abc123def456789
-
-# Step 4: Attach restored volume
-aws ec2 attach-volume \
-  --volume-id vol-<new> \
-  --instance-id i-0abc123def456789 \
-  --device /dev/xvda
-
-# Step 5: Start instance
-aws ec2 start-instances --instance-ids i-0abc123def456789
-```
-
----
-
-## RDS Restore
+With AWS Backup, use the console: **Backup vaults > recovery point > Restore**. It suggests the old settings. Choose the subnet, the security groups and the role. For the command line, first get the settings that the backup knows:
 
 ```bash
-# List available automated snapshots for an RDS instance
-aws rds describe-db-snapshots \
-  --db-instance-identifier prod-mysql \
-  --snapshot-type automated \
-  --query 'DBSnapshots[*].[DBSnapshotIdentifier,SnapshotCreateTime,Status]' \
-  --output table
-
-# Restore RDS from snapshot to a new instance
-aws rds restore-db-instance-from-db-snapshot \
-  --db-instance-identifier prod-mysql-restored \
-  --db-snapshot-identifier rds:prod-mysql-2026-05-15-02-30 \
-  --db-instance-class db.r6g.large \
-  --multi-az \
-  --no-publicly-accessible
-
-# Point-in-time restore (PITR)
-aws rds restore-db-instance-to-point-in-time \
-  --source-db-instance-identifier prod-mysql \
-  --target-db-instance-identifier prod-mysql-pitr \
-  --restore-time 2026-05-15T14:30:00Z
+aws backup list-recovery-points-by-resource --resource-arn <resource-arn> \
+  --query 'RecoveryPoints[].[CreationDate,Status,BackupVaultName,RecoveryPointArn]' --output table
+aws backup get-recovery-point-restore-metadata --backup-vault-name <vault> --recovery-point-arn <arn> --query RestoreMetadata > restore.json
+# Change restore.json (for example the subnet), then:
+aws backup start-restore-job --recovery-point-arn <arn> --iam-role-arn <restore-role-arn> --metadata file://restore.json
+aws backup describe-restore-job --restore-job-id <job-id> --query '[Status,StatusMessage,CreatedResourceArn]'
 ```
 
----
+The new server has another private address. A Windows server that belongs to a domain shouldn't run at the same time as the old one.
 
-## S3 — Restore a Deleted Object (Versioning)
+## Single files from a snapshot
+
+1. Create a volume from the snapshot, **in the zone of the server**. See [Snapshot and restore](../../cli-reference/ec2-storage/index.md#snapshot-and-restore).
+2. Attach it as an additional disk.
+3. Mount it so that nothing can be changed:
 
 ```bash
-# List versions of a deleted object
-aws s3api list-object-versions \
-  --bucket my-prod-bucket \
-  --prefix path/to/object.txt \
-  --query '{Versions:Versions[*].[VersionId,LastModified,IsLatest],DeleteMarkers:DeleteMarkers[*].[VersionId,LastModified]}'
-
-# Remove delete marker to restore object
-aws s3api delete-object \
-  --bucket my-prod-bucket \
-  --key path/to/object.txt \
-  --version-id <delete-marker-version-id>
-
-# Copy specific version to restore
-aws s3api copy-object \
-  --bucket my-prod-bucket \
-  --copy-source "my-prod-bucket/path/to/object.txt?versionId=<version-id>" \
-  --key path/to/object.txt
+lsblk -f
+sudo mkdir -p /mnt/restore
+sudo mount -o ro,nouuid /dev/nvme1n1p1 /mnt/restore     # XFS
+sudo mount -o ro,noload /dev/nvme1n1p1 /mnt/restore     # ext4
 ```
 
----
+`nouuid` is needed because the copy has the same ID as the original disk. The first access is slow, as the data comes from S3.
 
-## AWS Backup — Restore Job
+4. Copy the files, then unmount, detach and delete the volume.
+
+## Database
 
 ```bash
-# List recovery points for a resource
-aws backup list-recovery-points-by-resource \
-  --resource-arn arn:aws:ec2:eu-west-1:<account>:volume/vol-0abc123def456789 \
-  --query 'RecoveryPoints[*].[RecoveryPointArn,CreationDate,Status]' \
-  --output table
+# Until which time is it possible? About 5 minutes ago is normal
+aws rds describe-db-instances --db-instance-identifier shop --query 'DBInstances[].[LatestRestorableTime,BackupRetentionPeriod]'
 
-# Start restore job
-aws backup start-restore-job \
-  --recovery-point-arn arn:aws:ec2:eu-west-1:<account>:snapshot/snap-0abc123def456789 \
-  --iam-role-arn arn:aws:iam::<account>:role/AWSBackupDefaultServiceRole \
-  --resource-type EBS \
-  --metadata '{"availabilityZone":"eu-west-1a","volumeType":"gp3"}'
-
-# Check restore job status
-aws backup describe-restore-job --restore-job-id <job-id>
+aws rds restore-db-instance-to-point-in-time --source-db-instance-identifier shop --target-db-instance-identifier shop-restore \
+  --restore-time 2026-12-22T09:55:00Z --db-subnet-group-name <subnet-group> \
+  --vpc-security-group-ids <group-id> --db-parameter-group-name <parameter-group>
+aws rds wait db-instance-available --db-instance-identifier shop-restore
 ```
 
----
+- The time is in **UTC**.
+- It's always a **new** database with a new name. Without the last options, it gets default settings.
+- For a single table: export it from the restored database with `pg_dump -t` or `mysqldump`, and import it into the old one.
+- For everything: rename the old one to `shop-old`, and the new one to `shop`. Then programs don't need a new address.
 
-## Verify Backup Coverage
+Don't delete the old database. Its automatic backups can be deleted with it.
+
+## File in S3
+
+See [Bring back a deleted file](../../cli-reference/s3/index.md#bring-back-a-deleted-file). To get back an older version, copy it over the current one:
 
 ```bash
-# List all resources NOT protected by AWS Backup (requires Config)
-aws backup list-protected-resources \
-  --query 'Results[*].[ResourceType,ResourceArn]' \
-  --output table
-
-# Check backup job status for last 24h
-aws backup list-backup-jobs \
-  --by-state FAILED \
-  --by-created-after $(date -u -v-1d +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -d 'yesterday' +%Y-%m-%dT%H:%M:%SZ) \
-  --query 'BackupJobs[*].[ResourceArn,ResourceType,State,StatusMessage]' \
-  --output table
+aws s3api copy-object --bucket <bucket> --key reports/jan.csv --copy-source '<bucket>/reports/jan.csv?versionId=<version-id>'
 ```
 
----
+Without versioning and without a backup, a deleted file is gone.
+
+## Verify
+
+- The number of rows or files is right, and the newest entry has the expected time.
+- The application works with the restored system.
+- The restored system is in the backup plan and in monitoring.
+
+## Sources
+
+- [Restore with AWS Backup](https://docs.aws.amazon.com/aws-backup/latest/devguide/restoring-a-backup.html)
+- [Point in time for RDS](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIT.html)
+- [S3 versions](https://docs.aws.amazon.com/AmazonS3/latest/userguide/RestoringPreviousVersions.html)
 
 ## See also
 
-- [Aws — Procedures](../procedures/)
-- [Aws — Health Checks](../health-checks/)
-- [Aws — Common Issues](../../troubleshooting/common-issues/)
+- [Restore testing](../../backup/restore-testing/index.md)
+- [EBS snapshots](../../storage/ebs-snapshots/index.md)

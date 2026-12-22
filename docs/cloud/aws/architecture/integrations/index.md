@@ -1,162 +1,99 @@
 ---
 tags:
-  - architecture
   - aws
-description: "AWS integration patterns: Active Directory Connector, VPC peering and PrivateLink, API Gateway service mesh, EventBridge routing, and on-premises Direct..."
+  - architecture
+description: "Connect AWS with other systems: Active Directory, single sign-on, your data center, SIEM, GitHub Actions, Terraform state and ticket systems."
 ---
-# AWS — Integrations
+# AWS: Integrations
 
 <div class="kb-summary">
-AWS integration patterns: Active Directory Connector, VPC peering and PrivateLink, API Gateway service mesh, EventBridge routing, and on-premises Direct Connect.
+How AWS works together with the systems you already have. In all cases, use a role for a short time instead of a stored access key.
 
-*Applies to: AWS*
+*Applies to: AWS · Terraform 1.10 and later · GitHub Actions*
 </div>
 
----
-
-## S3 Object Lifecycle
-
 ```d2
-direction: down
+direction: right
 
-a: "S3 Standard" {shape: rectangle}
-b: "S3 Standard-IA" {shape: rectangle}
-c: "S3 Glacier Instant Retrieval" {shape: rectangle}
-e: "S3 Glacier Deep Archive" {shape: rectangle}
-x: "Deleted\nonly if you add an expiration rule" {shape: rectangle}
+ad: "Active Directory,\nEntra ID"
+dc: "Data center"
+gh: "GitHub Actions,\nTerraform"
+a: "AWS"
+si: "SIEM"
+tk: "Tickets, chat"
 
-a -> b: "after 30 days"
-b -> c: "after 90 days"
-c -> e: "after 180 days"
-e -> x: "after your retention period"
+ad -> a: "sign-in"
+dc <-> a: "VPN, Direct Connect"
+gh -> a: "OIDC, short-lived role"
+a -> si: "CloudTrail, findings"
+a -> tk: "EventBridge"
 ```
 
-**AD Connector** (proxy authentication to on-premises AD without replication):
-```bash
-aws ds connect-directory --name corp.local --short-name CORP --size Small \
-    --password <svc-account-pwd> \
-    --connect-settings VpcId=<vpc>,SubnetIds=<sub1>,<sub2>,CustomerDnsIps=<dc1-ip>,<dc2-ip>,CustomerUserName=svc_aws_connector
-```
+## Sign in with your directory
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `An error occurred (InvalidParameterException) when calling the ConnectDirectory operation: The password does not meet complexity requirements` | Ensure the service account password meets AWS AD Connector requirements (minimum 8 characters, uppercase, lowercase, number, and special character). |
-    | `An error occurred (InvalidParameterException) when calling the ConnectDirectory operation: The specified subnet is not available in the VPC` | Verify both subnets exist in the specified VPC and are in different availability zones. |
-    | `An error occurred (InvalidParameterException) when calling the ConnectDirectory operation: The specified DNS IP is not reachable` | Confirm the customer DNS IPs are reachable from the specified subnets and that security groups allow DNS traffic (port 53). |
+Connect **IAM Identity Center** to your identity provider with SAML and SCIM. SCIM copies users and groups, so a person who leaves loses access by itself. See [IAM](../../identity/iam/index.md).
 
-## IAM Identity Center (SSO)
+## Active Directory for servers
 
-```bash
-# List permission sets
-aws sso-admin list-permission-sets --instance-arn <sso-instance-arn>
+| Service | What it is | Use |
+|---|---|---|
+| AD Connector | Passes requests on to your own domain controllers. Stores nothing | WorkSpaces, joining servers to your domain |
+| AWS Managed Microsoft AD | Real domain controllers, operated by AWS | A domain in AWS, with a trust to yours |
+| Your own controllers on EC2 | Like in your data center | Full control |
 
-# List account assignments for a permission set
-aws sso-admin list-account-assignments --instance-arn <sso-arn> \
-    --account-id <account-id> --permission-set-arn <permission-set-arn>
-```
+**AD Connector** needs two subnets in different zones, a VPN or Direct Connect, and a service account with few rights. Create it in the console. On the command line, the password would be in the history of your shell. If the connection to your data center fails, sign-ins with AD Connector fail too.
 
-## CloudTrail to SIEM
+## Your data center
 
-Centralise CloudTrail logs to the log-archive account:
+| | Site-to-Site VPN | Direct Connect |
+|---|---|---|
+| Ready in | Hours | Weeks |
+| Path | Internet, encrypted | Own line, **not** encrypted by itself |
+| Speed | 1.25 Gbit/s per standard tunnel | 1 to 400 Gbit/s, less through partners |
 
-```bash
-# Verify CloudTrail is enabled in all regions
-aws cloudtrail describe-trails --include-shadow-trails
+Always set up both tunnels of a VPN, because AWS does maintenance on them one after the other. Use a VPN as the reserve for Direct Connect. For several VPCs, use a Transit Gateway.
 
-# Verify log delivery is healthy
-aws cloudtrail get-trail-status --name <trail-name> | jq '{LatestDeliveryTime, LatestDeliveryError}'
-```
+## Send logs to a SIEM
 
-Stream to Splunk/Elastic via Kinesis Firehose:
-1. Create Kinesis Data Firehose delivery stream to SIEM endpoint
-2. Configure CloudWatch Logs subscription filter → Kinesis Firehose
-3. Or use EventBridge → Lambda → SIEM API for enriched forwarding
+1. All accounts write [CloudTrail](../../monitoring/cloudtrail/index.md) logs into one bucket.
+2. The bucket sends a message to an SQS queue for each new file.
+3. The SIEM reads the queue with a role and loads the files.
 
-## AWS Backup
+Most products, such as Splunk and Elastic, support this. It's cheaper than streaming, and nothing is lost if the SIEM is off for some hours. Is the newest log old? Then check `get-trail-status`.
 
-```bash
-# List backup plans
-aws backup list-backup-plans
+## GitHub Actions
 
-# Create backup plan for EC2 and RDS
-aws backup create-backup-plan --backup-plan '{
-  "BackupPlanName": "prod-daily",
-  "Rules": [{
-    "RuleName": "Daily",
-    "TargetBackupVaultName": "prod-vault",
-    "ScheduleExpression": "cron(0 2 * * ? *)",
-    "DeleteAfterDays": 30
-  }]
-}'
+No keys are stored in GitHub. The trust policy has to name the repository **and** the branch or environment. With `repo:my-org/my-repo:*`, every branch and pull request of the repository could use the role. The complete example is in [IAM roles](../../identity/iam-roles/index.md#role-for-github-actions).
 
-# Enable cross-account backup (to log-archive account)
-aws backup put-backup-vault-access-policy --backup-vault-name prod-vault --policy file://vault-policy.json
-```
-
-## CloudFormation Stack Lifecycle
-
-```d2
-direction: down
-
-t: "Validate the template" {shape: rectangle}
-c: "CREATE_IN_PROGRESS" {shape: rectangle}
-cc: "CREATE_COMPLETE" {shape: rectangle}
-r: "ROLLBACK_COMPLETE\nDelete it before trying again" {shape: rectangle}
-u: "UPDATE_IN_PROGRESS\nReview the change set first" {shape: rectangle}
-uc: "UPDATE_COMPLETE" {shape: rectangle}
-ur: "UPDATE_ROLLBACK_COMPLETE\nBack to the last working version" {shape: rectangle}
-
-t -> c
-c -> cc: "worked"
-c -> r: "failed"
-cc -> u: "change"
-u -> uc: "worked"
-u -> ur: "failed"
-```
-
-## GitHub Actions + OIDC
-
-No static access keys — use OIDC federation:
-
-```yaml
-# .github/workflows/deploy.yml
-- uses: aws-actions/configure-aws-credentials@v4
-  with:
-    role-to-assume: arn:aws:iam::<account-id>:role/github-actions-deploy
-    aws-region: eu-west-1
-```
-
-IAM trust policy for the role:
-```json
-{
-  "Condition": {
-    "StringEquals": {
-      "token.actions.githubusercontent.com:sub": "repo:org/repo:ref:refs/heads/main"
-    }
-  }
-}
-```
-
-## Terraform Remote State
+## Terraform state
 
 ```hcl
-# backend.tf
 terraform {
   backend "s3" {
-    bucket         = "corp-terraform-state-prod"
-    key            = "prod/vpc/terraform.tfstate"
-    region         = "eu-west-1"
-    dynamodb_table = "corp-terraform-locks"
-    encrypt        = true
+    bucket       = "example-terraform-state"
+    key          = "prod/network/terraform.tfstate"
+    region       = "eu-west-1"
+    encrypt      = true
+    use_lockfile = true
   }
 }
 ```
 
-One state bucket per environment; versioning and MFA-delete enabled on state bucket.
+- `use_lockfile` stops two people from working at the same time. The old way with `dynamodb_table` is deprecated.
+- Turn on versioning for the bucket. It's the only way back if the state is damaged.
+- The state contains passwords in plain text. Only the automation should be able to read it.
 
----
+## Tickets and chat
+
+Send alarms and findings with [EventBridge](../../monitoring/eventbridge/index.md) to an SNS topic, or to Slack and Teams with *Amazon Q Developer in chat applications* (before: AWS Chatbot). Send only what somebody has to work on.
+
+## Sources
+
+- [AD Connector](https://docs.aws.amazon.com/directoryservice/latest/admin-guide/directory_ad_connector.html)
+- [Terraform S3 backend](https://developer.hashicorp.com/terraform/language/backend/s3)
+- [GitHub and AWS](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws)
 
 ## See also
 
-- [Aws — Design Standards](../design-standards/)
+- [Ports](../ports.md)
+- [Cross-account access](../../identity/cross-account-access/index.md)

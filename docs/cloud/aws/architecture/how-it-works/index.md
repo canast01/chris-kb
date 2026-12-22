@@ -1,88 +1,111 @@
 ---
 tags:
-  - architecture
   - aws
-description: "How It Works reference covering Overview, Account Structure, IAM Structure, High Availability, Disaster Recovery."
+  - architecture
+description: "How AWS is built, in plain words: Regions and zones, accounts, shared responsibility, high availability, and the ways to recover in another Region."
 ---
-# AWS — How It Works
+# AWS: How It Works
 
 <div class="kb-summary">
-How It Works reference covering Overview, Account Structure, IAM Structure, High Availability, Disaster Recovery.
+AWS consists of Regions, and each Region has several separate data center groups, the Availability Zones. If you put a system into two zones, it survives the failure of one. AWS doesn't do this for you in every service.
 
 *Applies to: AWS*
 </div>
 
-## Overview
-
-AWS is deployed as a multi-account organisation via AWS Organizations. All production workloads run in dedicated member accounts. A management account holds only SCPs and consolidated billing — no workloads. An audit account aggregates CloudTrail and Config findings; a log archive account stores centralised log retention.
-
-## Account Structure
-
 ```d2
-direction: right
+direction: down
 
-ORG: "AWS Organization\n(management account" {shape: rectangle}
-LOG: "Log Archive Account" {shape: rectangle}
-AUDIT: "Audit / Security Account" {shape: rectangle}
-PROD: "Production Account\n(workload VPC" {shape: rectangle}
-VPC: "VPC — 10.0.0.0/16" {shape: rectangle}
-PUB: "Public Subnets\nALB · NAT GW" {shape: rectangle}
-PRIV: "Private Subnets\nEC2 · RDS · EKS" {shape: rectangle}
-IGW: "Internet Gateway" {shape: rectangle}
-TGW: "Transit Gateway\nhub-and-spoke" {shape: rectangle}
-
-ORG -> LOG
-ORG -> AUDIT
-ORG -> PROD
-PROD -> VPC
-VPC -> PUB
-VPC -> PRIV
-PUB -> IGW
-PRIV -> TGW
+r: "Region, for example eu-west-1" {
+  v: "VPC: your network" {
+    a: "Zone a" {
+      w1: "Web server"
+      d1: "Database"
+    }
+    b: "Zone b" {
+      w2: "Web server"
+      d2: "Database copy"
+    }
+  }
+  lb: "Load balancer"
+  s: "S3: in all zones by itself"
+  lb -> v.a.w1
+  lb -> v.b.w2
+  v.a.d1 -> v.b.d2: "copies each change"
+}
+u: "Users"
+o: "Second Region\nbackup copies"
+u -> r.lb
+r.s -> o: "copy, if you set it up"
 ```
 
-- **Humans**: IAM Identity Center — no direct IAM users in member accounts
-- **Machines**: IAM Roles with instance profiles or OIDC federation
-- **Break-glass**: IAM user in management account with credentials in CyberArk
+## Where does a resource live?
 
-## High Availability
-
-- All stateful services deployed Multi-AZ: RDS, ElastiCache, EFS, ELB
-- EC2 in Auto Scaling Groups spanning ≥ 2 AZs
-- ALB with target group health checks — unhealthy instances replaced automatically
-
-## Disaster Recovery
-
-| Pattern | Services | RPO / RTO |
+| Level | Examples | What happens if a zone fails? |
 |---|---|---|
-| Cross-region S3 replication | S3 CRR | Near-zero RPO |
-| RDS automated backups | RDS to secondary region | < 1 hour RPO |
-| Route 53 health-check failover | Route 53 + secondary ALB | < 5 minutes RTO |
+| One zone | EC2 server, EBS volume, subnet, NAT gateway (zonal) | It's gone until the zone is back |
+| Region | S3, DynamoDB, load balancer, Lambda, VPC | Goes on |
+| Worldwide | IAM, Route 53, CloudFront | Goes on |
 
----
+A volume can't be attached to a server in another zone. To move it, make a [snapshot](../../storage/ebs-snapshots/index.md) first.
 
-## AWS Global Infrastructure
+## Accounts
 
----
+An account is the strongest wall in AWS. Use separate accounts for production, tests, logs and security, and manage them with Organizations. See [Account structure](../../governance/account-structure/index.md).
 
-## AWS Shared Responsibility Model
+## Who is responsible?
 
----
+| Service | AWS | You |
+|---|---|---|
+| EC2 | Building, hardware, virtualization | Operating system, patches, firewall, data, backups |
+| RDS | Also the operating system and database patches | Rights, network, settings, data, when to update |
+| S3, Lambda | Also the platform | Rights, encryption settings, your code and data |
 
-## AWS Well-Architected Framework — 6 Pillars
+You're **always** responsible for your data, for the rights and for the configuration.
 
----
+## Every action is an API call
 
-## AWS Cloud Adoption Framework — 6 Perspectives
+The console, the CLI and Terraform all call the same API. Each call is checked by [IAM](../../identity/iam-policies/index.md) and most are recorded in [CloudTrail](../../monitoring/cloudtrail/index.md). So you can always find out who changed something.
 
----
+## High availability
 
-## AWS Migration Strategies — 7 Rs
+- Servers: an [Auto Scaling group](../../compute/auto-scaling/index.md) over at least two zones, behind a load balancer
+- Databases: RDS with *Multi-AZ*
+- NAT gateways: a regional one, or one for each zone
+- Files: EFS (Regional) or FSx Multi-AZ
 
----
+Test it. Stop a server in one zone, and see whether users notice.
+
+## Recover in another Region
+
+| Way | How | Time to recover | Costs |
+|---|---|---|---|
+| Backup and restore | Only copies of the backups | Hours | Low |
+| Pilot light | Database is copied all the time, servers are off | Tens of minutes | Medium |
+| Warm standby | A small version is running | Minutes | High |
+| Active in both | Both Regions work | Almost none | Highest |
+
+Most systems need only the first way. High availability isn't a backup: a deletion is copied to the second zone at once. See [Recovery design](../../../../backup/dr-operations/dr-design/index.md).
+
+## Move applications to AWS
+
+| Way | Meaning |
+|---|---|
+| Retire | Turn it off |
+| Retain | Leave it where it is |
+| Rehost | Move the server as it is |
+| Relocate | Move the VMware platform, for example to [Amazon EVS](../../evs/index.md) |
+| Repurchase | Change to a SaaS product |
+| Replatform | Small changes, such as a database in RDS |
+| Refactor | Write it again for the cloud |
+
+## Sources
+
+- [Regions and zones](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-regions-availability-zones.html)
+- [Shared responsibility](https://aws.amazon.com/compliance/shared-responsibility-model/)
+- [Recovery in the cloud](https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html)
+- [Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html)
 
 ## See also
 
-- [Aws — Design Standards](../design-standards/)
-- [Aws — Integrations](../integrations/)
-- [Aws — Deploy](../../deploy/)
+- [Design standards](../design-standards/index.md)
+- [Ports](../ports.md)

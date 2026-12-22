@@ -2,177 +2,100 @@
 tags:
   - aws
   - security
+description: "Harden an AWS account step by step: what to check, how to check it, and how to turn it on without breaking anything."
 ---
-# AWS Security Hardening — CIS Baseline
+# AWS Hardening
 
-```bash
-# Check root account has no access keys
-aws iam get-account-summary \
-  --query 'SummaryMap.[AccountAccessKeysPresent,AccountMFAEnabled]'
-# Expected: AccountAccessKeysPresent=0, AccountMFAEnabled=1
+<div class="kb-summary">
+A list for a new or an old account. Check first, and then change one thing after the other. Some steps can stop systems that still use an old way.
 
-# MFA for root must be enabled via Console — cannot be set via CLI
-```
-
-```bash
-# Enable GuardDuty
-DETECTOR_ID=$(aws guardduty create-detector \
-  --enable \
-  --finding-publishing-frequency FIFTEEN_MINUTES \
-  --features '[
-    {"Name":"S3_DATA_EVENTS","Status":"ENABLED"},
-    {"Name":"EKS_AUDIT_LOGS","Status":"ENABLED"},
-    {"Name":"MALWARE_PROTECTION","Status":"ENABLED"},
-    {"Name":"RDS_LOGIN_EVENTS","Status":"ENABLED"},
-    {"Name":"LAMBDA_NETWORK_LOGS","Status":"ENABLED"}
-  ]' \
-  --query 'DetectorId' --output text)
-
-echo "Detector ID: $DETECTOR_ID"
-
-# Export findings to S3 (for SIEM)
-aws guardduty create-publishing-destination \
-  --detector-id $DETECTOR_ID \
-  --destination-type S3 \
-  --destination-properties \
-    DestinationArn=arn:aws:s3:::my-security-findings,KmsKeyArn=arn:aws:kms:eu-west-1:<account>:alias/guardduty-cmk
-```
-
-```bash
-# Enable Security Hub
-aws securityhub enable-security-hub \
-  --enable-default-standards \
-  --control-finding-generator SECURITY_CONTROL
-
-# Enable CIS AWS Foundations Benchmark
-aws securityhub batch-enable-standards \
-  --standards-subscription-requests \
-    StandardsArn=arn:aws:securityhub:::ruleset/cis-aws-foundations-benchmark/v/1.2.0
-
-# List failed controls
-aws securityhub get-findings \
-  --filters '{
-    "ComplianceStatus": [{"Value":"FAILED","Comparison":"EQUALS"}],
-    "WorkflowStatus": [{"Value":"NEW","Comparison":"EQUALS"}],
-    "SeverityLabel": [{"Value":"CRITICAL","Comparison":"EQUALS"}]
-  }' \
-  --query 'Findings[*].[Title,SeverityLabel,ProductName]' \
-  --output table
-```
-
-```bash
-# Create Config recorder
-aws configservice put-configuration-recorder \
-  --configuration-recorder '{
-    "name": "default",
-    "roleARN": "arn:aws:iam::<account>:role/AWSConfigRole",
-    "recordingGroup": {
-      "allSupported": true,
-      "includeGlobalResourceTypes": true
-    }
-  }'
-
-# Create delivery channel
-aws configservice put-delivery-channel \
-  --delivery-channel '{
-    "name": "default",
-    "s3BucketName": "my-config-bucket",
-    "configSnapshotDeliveryProperties": {
-      "deliveryFrequency": "TwentyFour_Hours"
-    }
-  }'
-
-aws configservice start-configuration-recorder --configuration-recorder-name default
-```
-
-```bash
-aws s3control put-public-access-block \
-  --account-id $(aws sts get-caller-identity --query Account --output text) \
-  --public-access-block-configuration \
-    BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
-
-# Verify
-aws s3control get-public-access-block \
-  --account-id $(aws sts get-caller-identity --query Account --output text)
-```
-
-```bash
-# Delete default VPC (if not in use — irreversible)
-DEFAULT_VPC=$(aws ec2 describe-vpcs \
-  --filters Name=isDefault,Values=true \
-  --query 'Vpcs[0].VpcId' --output text)
-
-# Before deleting, detach/delete IGW and subnets
-aws ec2 describe-internet-gateways \
-  --filters "Name=attachment.vpc-id,Values=$DEFAULT_VPC" \
-  --query 'InternetGateways[0].InternetGatewayId' --output text | \
-  xargs -I{} aws ec2 detach-internet-gateway --internet-gateway-id {} --vpc-id $DEFAULT_VPC
-# Then delete subnets, then VPC
-
-# Enable VPC Flow Logs
-aws ec2 create-flow-logs \
-  --resource-type VPC \
-  --resource-ids vpc-0abc123 \
-  --traffic-type ALL \
-  --log-destination-type cloud-watch-logs \
-  --log-group-name /aws/vpc/flowlogs \
-  --deliver-logs-permission-arn arn:aws:iam::<account>:role/VPCFlowLogsRole
-```
-```json
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Sid": "DenyUnapprovedRegions",
-      "Effect": "Deny",
-      "NotAction": [
-        "iam:*",
-        "organizations:*",
-        "support:*",
-        "budgets:*",
-        "account:*",
-        "sts:*",
-        "cloudfront:*",
-        "route53:*",
-        "waf::*"
-      ],
-      "Resource": "*",
-      "Condition": {
-        "StringNotEquals": {
-          "aws:RequestedRegion": ["eu-west-1","eu-central-1","us-east-1"]
-        }
-      }
-    }
-  ]
-}
-```
+*Applies to: AWS · AWS CLI v2*
+</div>
 
 ```d2
-direction: down
+direction: right
 
-network_controls: "Network Controls" {shape: rectangle}
-os_hardening: "OS Hardening" {shape: rectangle}
-application_security: "Application Security" {shape: rectangle}
-audit_monitoring: "Audit & Monitoring" {shape: rectangle}
+a: "Account\nroot, MFA, no old keys"
+l: "Logs\nCloudTrail, Config, flow logs"
+n: "Network\nno open ports, no default VPC"
+d: "Data\nencrypted, not public"
+w: "Watch\nGuardDuty, Security Hub"
 
-network_controls -> os_hardening: hardens
-os_hardening -> application_security: hardens
-application_security -> audit_monitoring: hardens
+a -> l -> n -> d -> w
 ```
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- Write down the current state, so you can go back.
+- Start with a test account.
+- In an organization, set these things centrally, and not in each account.
 
----
+## Check
 
----
+```bash
+# Root: MFA on, no access keys. Good is 1 and 0
+aws iam get-account-summary --query 'SummaryMap.[AccountMFAEnabled,AccountAccessKeysPresent]'
+
+# Trail for all Regions, with protected files
+aws cloudtrail describe-trails --query 'trailList[].[Name,IsMultiRegionTrail,LogFileValidationEnabled,IsOrganizationTrail]' --output table
+
+# Public access to S3 for the whole account
+aws s3control get-public-access-block --account-id <account-id>
+
+# For each Region
+aws ec2 get-ebs-encryption-by-default --query EbsEncryptionByDefault
+aws ec2 get-snapshot-block-public-access-state --query State
+aws ec2 get-instance-metadata-defaults
+aws guardduty list-detectors --query DetectorIds
+aws configservice describe-configuration-recorder-status --query 'ConfigurationRecordersStatus[].[name,recording,lastStatus]'
+```
+
+If an account belongs to an organization with *centralized root access*, the first number can be 0. That's fine if the root user has no password.
+
+## Turn on
+
+| What | How | Can it break something? |
+|---|---|---|
+| MFA for root and all people | [Authentication](../authentication/index.md) | No |
+| Remove old access keys | [Access keys](../../identity/access-keys/index.md) | **Yes**, deactivate first |
+| CloudTrail | [Set up a trail](../../monitoring/cloudtrail/index.md#set-up-a-trail) | No |
+| AWS Config | [AWS Config](../../governance/aws-config/index.md) | No, but watch the costs |
+| Block public access for S3 | [Access control](../access-control/index.md#no-public-access) | **Yes**, public websites |
+| Block public snapshots | `aws ec2 enable-snapshot-block-public-access --state block-all-sharing` | Rarely |
+| Encryption for EBS | [Encryption](../encryption/index.md#default-settings) | Rarely |
+| Only IMDSv2 | [Authentication](../authentication/index.md#servers-on-ec2) | **Yes**, old programs |
+| Close open ports | [Security groups](../../networking/security-groups/index.md#open-to-the-whole-internet) | **Yes**, check with flow logs |
+| GuardDuty | [GuardDuty](../guardduty/index.md#turn-it-on) | No |
+| Security Hub | [Security Hub](../security-hub/index.md#turn-it-on) | No |
+| Only approved Regions | [SCP](../../governance/service-control-policies/index.md#example-protect-the-log-and-stay-in-the-region) | **Yes**, worldwide services need an exception |
+
+## Default VPC
+
+Each Region has one, and servers there get a public address. Is it empty?
+
+```bash
+V=$(aws ec2 describe-vpcs --filters Name=is-default,Values=true --query 'Vpcs[0].VpcId' --output text); echo "$V"
+aws ec2 describe-network-interfaces --filters Name=vpc-id,Values="$V" --query 'NetworkInterfaces[].[NetworkInterfaceId,Description]' --output table
+```
+
+Only if the second list is empty, delete the VPC in the console. It removes the subnets and the gateway with it. If you need it again, use `aws ec2 create-default-vpc`.
+
+## Servers
+
+- Start from a [hardened image](../../compute/amis/index.md), for example with the CIS Benchmark.
+- [Patch](../../compute/patch-manager/index.md) every month, and check with [Inspector](../inspector/index.md).
+- Log in with [Session Manager](../../compute/systems-manager/index.md#log-in), not SSH.
+
+## Keep it that way
+
+Security Hub shows each day what has changed. Look at the result once a week, and put the most important rules into an SCP.
+
+## Sources
+
+- [Security best practices controls](https://docs.aws.amazon.com/securityhub/latest/userguide/fsbp-standard.html)
+- [CIS AWS Benchmark](https://docs.aws.amazon.com/securityhub/latest/userguide/cis-aws-foundations-benchmark.html)
 
 ## See also
 
-- [Aws — Authentication](../authentication/)
-- [Aws — Access Control](../access-control/)
-- [Aws — Encryption](../encryption/)
+- [AWS security](../index.md)
+- [Compliance review](../../governance/compliance-review/index.md)

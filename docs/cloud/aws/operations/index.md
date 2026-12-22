@@ -2,105 +2,63 @@
 tags:
   - aws
   - operations
-description: "Operations reference covering Change Readiness, Incident Triage, Maintenance Window, Post-Change Validation."
+description: "Run AWS day to day: what to do daily, weekly and monthly, and how to prepare, carry out and check a change."
 ---
-# AWS — Operations
+# AWS Operations
 
 <div class="kb-summary">
-Operations reference covering Change Readiness, Incident Triage, Maintenance Window, Post-Change Validation.
+A calendar for the regular work, and a short list for every change. Most of it can run by itself, so that people only look at what's wrong.
 
 *Applies to: AWS*
 </div>
 
-<div class="kb-grid kb-grid-3">
+```d2
+direction: right
 
-<a class="kb-card" href="procedures/">
-  <strong>Procedures</strong>
-  <span>Step-by-step operational procedures and runbooks.</span>
-</a>
+p: "Prepare\nbackup, way back, time"
+c: "Change\none thing at a time"
+v: "Check\nalarms, targets, users"
+d: "Done\nticket, Terraform"
+b: "Go back"
 
-<a class="kb-card" href="health-checks/">
-  <strong>Health Checks</strong>
-  <span>Proactive AWS health monitoring and validation routines.</span>
-</a>
+p -> c -> v
+v -> d: "good"
+v -> b: "bad"
+```
 
-<a class="kb-card" href="install-upgrade/">
-  <strong>Install & Upgrade</strong>
-  <span>AWS service deployment and version management procedures.</span>
-</a>
+## Calendar
 
-<a class="kb-card" href="backup-restore/">
-  <strong>Backup & Restore</strong>
-  <span>AWS Backup jobs, snapshot restore, and RDS recovery.</span>
-</a>
-
-<a class="kb-card" href="cli-reference/">
-  <strong>CLI Reference</strong>
-  <span>AWS CLI command reference for day-to-day operations.</span>
-</a>
-
-<a class="kb-card" href="scripts/">
-  <strong>Scripts</strong>
-  <span>Automation scripts for common operational tasks.</span>
-</a>
-
-  <a class="kb-card" href="faq/"><strong>FAQ</strong><span>Frequently asked questions, common issues, and quick answers for day-to-day operations.</span></a>
-</div>
-
-## Change Readiness
-
-- [ ] AMI snapshot or RDS snapshot taken and verified before change
-- [ ] IAM permission changes reviewed and least-privilege confirmed
-- [ ] VPC and security group changes peer-reviewed
-- [ ] CloudTrail is enabled in all relevant regions
-- [ ] Rollback plan documented and tested
-- [ ] Change window communicated to stakeholders
-- [ ] Target instances/services identified and `--limit` or ARN scope set
-
-| Item | Status | Notes |
-|---|---|---|
-| Pre-change snapshot | | AMI ID or RDS snapshot ID |
-| IAM review | | Reviewer name |
-| VPC/SG peer review | | PR or ticket reference |
-| Rollback plan | | Link to runbook |
-| Stakeholder notification | | Date/time sent |
-
-## Incident Triage
-
-- [ ] Check AWS Health Dashboard for active events affecting the region or service
-- [ ] Review CloudWatch alarms to identify the affected resource
-- [ ] Check service-specific logs (EC2 system log, RDS error log, ALB access log)
-- [ ] Review CloudTrail for recent changes in the 2 hours before the incident
-- [ ] Confirm VPC routing and security group rules have not changed unexpectedly
-- [ ] Check ELB target health and deregister unhealthy targets if needed
-- [ ] Engage AWS Support if the event is service-side
-
-| Question | Answer |
+| When | What |
 |---|---|
-| Is this an AWS service outage? | Check health.aws.amazon.com |
-| Which resource is affected? | EC2 / RDS / ELB / S3 / Other |
-| When did the issue start? | CloudTrail timestamp |
-| What changed recently? | CloudTrail last 2 hours |
-| Is a rollback possible? | Yes / No — snapshot available? |
+| Daily | [Health check](health-checks/index.md), failed [backups](../backup/backup-jobs/index.md), new findings with a high severity |
+| Weekly | [Cost anomalies](../cost/cost-anomaly-detection/index.md), [AWS Health](../monitoring/aws-health/index.md) for planned maintenance |
+| Monthly | [Patches](../compute/patch-manager/index.md), bill and [unused resources](../cost/index.md) |
+| Every three months | [Restore test](../backup/restore-testing/index.md), emergency access, versions that end soon |
+| Twice a year | [Permission review](../identity/permission-review/index.md), quotas |
 
-## Maintenance Window
+## Before a change
 
-1. Notify stakeholders of the planned maintenance window start time.
-2. Verify pre-change snapshot (AMI or RDS snapshot) exists and is complete.
-3. For EC2: stop the instance, perform maintenance, start and confirm instance status OK.
-4. For RDS: schedule the maintenance window in the RDS console or via CLI; monitor the event log.
-5. For ELB: enable connection draining before removing targets; wait for active connections to drain.
-6. Test Route 53 health check failover if DNS-based failover is configured.
-7. Confirm all CloudWatch alarms return to OK state after the change.
-8. Close the maintenance window and notify stakeholders.
+- [ ] Right account and Region
+- [ ] Snapshot or backup exists, and it's **finished**
+- [ ] The way back is written down, with the time it needs
+- [ ] The affected people know about it
+- [ ] The change is in Terraform or CloudFormation, not only in the console
+- [ ] Nobody else changes the same system
 
-## Post-Change Validation
+## After a change
 
-- [ ] All CloudWatch alarms are in OK state
-- [ ] EC2 instances report healthy instance and system status
-- [ ] RDS instances are in `available` state
-- [ ] ELB target groups show all targets as healthy
-- [ ] Application-level smoke test passes (login, key transaction, API call)
-- [ ] CloudTrail shows only expected operations from the maintenance window
-- [ ] No new AWS Health events opened for affected services
-- [ ] Cost Explorer shows no unexpected resource charge spikes from the change
+- [ ] No alarm is red
+- [ ] Targets behind the load balancer are healthy
+- [ ] A **user** has tested it
+- [ ] The snapshot has a date for its deletion
+- [ ] The ticket says what was done
+
+<div class="kb-grid kb-grid-3">
+<a class="kb-card" href="procedures/"><strong>Procedures</strong><span>Step by step: servers, disks, networks and alarms.</span></a>
+<a class="kb-card" href="health-checks/"><strong>Health checks</strong><span>The daily routine with commands.</span></a>
+<a class="kb-card" href="install-upgrade/"><strong>Upgrades</strong><span>EKS, Lambda, RDS and old systems.</span></a>
+<a class="kb-card" href="backup-restore/"><strong>Backup and restore</strong><span>Get back a server, database or file.</span></a>
+<a class="kb-card" href="cli-reference/"><strong>Daily commands</strong><span>The commands you need most often.</span></a>
+<a class="kb-card" href="scripts/"><strong>Scripts</strong><span>Daily report, old keys, all Regions.</span></a>
+<a class="kb-card" href="faq/"><strong>Questions</strong><span>Short answers.</span></a>
+</div>

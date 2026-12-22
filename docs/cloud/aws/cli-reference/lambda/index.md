@@ -1,184 +1,125 @@
 ---
 tags:
   - aws
-description: "Lambda reference covering Environment Variables, Event Source Mappings (SQS / Kinesis triggers), Layers, Versions and Aliases, Concurrency and 2 more..."
+description: "AWS CLI for Lambda: look at a function, update the code, versions and aliases, triggers, layers, concurrency, URLs and logs."
 ---
-# Lambda
+# Lambda with the AWS CLI
 
 <div class="kb-summary">
-Lambda reference covering Environment Variables, Event Source Mappings (SQS / Kinesis triggers), Layers, Versions and Aliases, Concurrency and 2 more sections.
+Publish a version before each change, and let an alias point to it. Then you can go back to the old version in one second.
 
-*Applies to: AWS*
+*Applies to: AWS CLI v2 · AWS Lambda*
 </div>
 
 ```d2
-direction: down
+direction: right
 
-event_source_mappings_sqs_kinesis_tr: "Event Source Mappings (SQS / Kinesis triggers)" {shape: rectangle}
-layers_node: "Layers" {shape: rectangle}
-versions_and_aliases: "Versions and Aliases" {shape: rectangle}
-concurrency: "Concurrency" {shape: rectangle}
-function_urls: "Function URLs" {shape: rectangle}
-logs: "Logs" {shape: rectangle}
+c: "Caller"
+a: "Alias prod"
+v7: "Version 7\nold"
+v8: "Version 8\nnew"
 
-event_source_mappings_sqs_kinesis_tr -> layers_node: uses
-layers_node -> versions_and_aliases: uses
-versions_and_aliases -> concurrency: uses
-concurrency -> function_urls: uses
-function_urls -> logs: uses
+c -> a
+a -> v7: "90 %"
+a -> v8: "10 %, then 100 %"
 ```
 
-## Event Source Mappings (SQS / Kinesis triggers)
+## Look
 
 ```bash
-# List all event source mappings for a function
-aws lambda list-event-source-mappings --function-name <name>
-
-# Create an SQS trigger
-aws lambda create-event-source-mapping \
-  --function-name <name> \
-  --event-source-arn arn:aws:sqs:<region>:<account_id>:<queue-name> \
-  --batch-size 10 \
-  --enabled
-
-# Create a Kinesis trigger
-aws lambda create-event-source-mapping \
-  --function-name <name> \
-  --event-source-arn arn:aws:kinesis:<region>:<account_id>:stream/<stream-name> \
-  --batch-size 100 \
-  --starting-position LATEST
-
-# Disable / enable an existing mapping
-aws lambda update-event-source-mapping \
-  --uuid <mapping-uuid> \
-  --enabled     # use --no-enabled to disable
-
-# Delete a mapping
-aws lambda delete-event-source-mapping --uuid <mapping-uuid>
+aws lambda list-functions --query 'Functions[].[FunctionName,Runtime,MemorySize,Timeout,LastModified]' --output table
+aws lambda get-function-configuration --function-name <function> --query '[State,LastUpdateStatus,Timeout,MemorySize,Role]'
+aws lambda get-policy --function-name <function> --query Policy --output text | jq .      # who may call it?
 ```
+
+`get-function-configuration` without `--query` also shows the environment variables. If there are passwords in them, move them to [Secrets Manager](../../security/secrets-manager/index.md).
+
+## Update the code
+
+```bash
+aws lambda update-function-code --function-name <function> --zip-file fileb://function.zip
+aws lambda wait function-updated-v2 --function-name <function>
+```
+
+## Versions and aliases
+
+```bash
+aws lambda publish-version --function-name <function> --query Version --output text
+aws lambda create-alias --function-name <function> --name prod --function-version 7
+
+# Give 10 % of the calls to the new version
+aws lambda update-alias --function-name <function> --name prod --function-version 7 --routing-config '{"AdditionalVersionWeights":{"8":0.1}}'
+
+# Everything to the new one
+aws lambda update-alias --function-name <function> --name prod --function-version 8 --routing-config '{"AdditionalVersionWeights":{}}'
+```
+
+To go back, set `--function-version 7` again. The callers have to use the alias, not the function without a version.
+
+## Triggers
+
+```bash
+aws lambda list-event-source-mappings --function-name <function> --query 'EventSourceMappings[].[UUID,State,EventSourceArn,LastProcessingResult]' --output table
+aws lambda create-event-source-mapping --function-name <function>:prod --event-source-arn <sqs-arn> --batch-size 10 \
+  --function-response-types ReportBatchItemFailures
+
+# Pause and go on
+aws lambda update-event-source-mapping --uuid <uuid> --no-enabled
+aws lambda update-event-source-mapping --uuid <uuid> --enabled
+```
+
+For SQS, the visibility timeout of the queue should be at least six times the timeout of the function. Otherwise messages are processed twice.
 
 ## Layers
 
 ```bash
-# List available layers (latest version of each)
-aws lambda list-layers
-
-# List versions of a specific layer
-aws lambda list-layer-versions --layer-name <layer-name>
-
-# Publish a new layer version from a zip
-aws lambda publish-layer-version \
-  --layer-name <layer-name> \
-  --description "My runtime deps" \
-  --zip-file fileb://layer.zip \
-  --compatible-runtimes python3.12
-
-# Grant another account permission to use a layer version
-aws lambda add-layer-version-permission \
-  --layer-name <layer-name> \
-  --version-number <version> \
-  --statement-id AllowAccount123 \
-  --action lambda:GetLayerVersion \
-  --principal <account_id>
-
-# Attach a layer to a function
-aws lambda update-function-configuration \
-  --function-name <name> \
-  --layers arn:aws:lambda:<region>:<account_id>:layer:<layer-name>:<version>
+aws lambda publish-layer-version --layer-name <layer> --zip-file fileb://layer.zip --compatible-runtimes python3.13 --query LayerVersionArn --output text
+aws lambda update-function-configuration --function-name <function> --layers <layer-arn-with-version>
 ```
 
-## Versions and Aliases
-
-```bash
-# Publish the current $LATEST code as a numbered version
-aws lambda publish-version --function-name <name>
-
-# List all published versions
-aws lambda list-versions-by-function --function-name <name>
-
-# Create an alias pointing to a specific version
-aws lambda create-alias \
-  --function-name <name> \
-  --name prod \
-  --function-version 7
-
-# Shift alias traffic between two versions (weighted routing)
-aws lambda update-alias \
-  --function-name <name> \
-  --name prod \
-  --function-version 8 \
-  --routing-config AdditionalVersionWeights={"7"=0.1}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `An error occurred (ResourceConflictException) when calling the CreateAlias operation: Cannot create Alias for this function. The Alias prod already exists.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
+`--layers` replaces the **whole** list. Name all layers that the function needs.
 
 ## Concurrency
 
 ```bash
-# Set reserved concurrency (hard cap; 0 throttles all invocations)
-aws lambda put-function-concurrency \
-  --function-name <name> \
-  --reserved-concurrent-executions 100
-
-# Configure provisioned concurrency for an alias or version
-aws lambda put-provisioned-concurrency-config \
-  --function-name <name> \
-  --qualifier prod \
-  --provisioned-concurrent-executions 10
-
-# Remove reserved concurrency
-aws lambda delete-function-concurrency --function-name <name>
+aws lambda get-account-settings --query 'AccountLimit.[ConcurrentExecutions,UnreservedConcurrentExecutions]'
+aws lambda put-function-concurrency --function-name <function> --reserved-concurrent-executions 50
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `An error occurred (ResourceNotFoundException) when calling the PutFunctionConcurrency operation: The resource you requested does not exist.` | Verify the function name exists in the current AWS region using `aws lambda list-functions`. |
+The number is a guarantee **and** a limit. `0` stops the function completely, which is useful in an emergency. `delete-function-concurrency` removes it again.
 
-## Function URLs
+## Function URL
 
 ```bash
-# Create a public function URL (no auth)
-aws lambda create-function-url-config \
-  --function-name <name> \
-  --auth-type NONE
-
-# Create a function URL restricted to IAM sigv4
-aws lambda create-function-url-config \
-  --function-name <name> \
-  --auth-type AWS_IAM
-
-# Get the URL for an existing config
-aws lambda get-function-url-config --function-name <name>
+aws lambda create-function-url-config --function-name <function> --auth-type AWS_IAM
+aws lambda list-function-url-configs --function-name <function> --query 'FunctionUrlConfigs[].[FunctionUrl,AuthType]'
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `An error occurred (ResourceConflictException) when calling the CreateFunctionUrlConfig operation: The resource already exists.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
+With `--auth-type NONE`, everybody on the internet can call the function. Then the code has to check the caller itself.
 
 ## Logs
 
 ```bash
-# Stream live logs
-aws logs tail /aws/lambda/<function_name> --follow
-
-# Filter recent log events by pattern (last 30 minutes)
-aws logs filter-log-events \
-  --log-group-name /aws/lambda/<function_name> \
-  --start-time $(date -d '-30 minutes' +%s000) \
-  --filter-pattern "ERROR"
-
-# Filter logs for a specific request ID
-aws logs filter-log-events \
-  --log-group-name /aws/lambda/<function_name> \
-  --filter-pattern "<request_id>"
+aws logs tail /aws/lambda/<function> --since 30m --follow
+aws logs tail /aws/lambda/<function> --since 1d --filter-pattern '"<request-id>"'
 ```
+
+## Errors
+
+| Message | Meaning |
+|---|---|
+| `ResourceConflictException` | A change is still running. Use the `wait` command |
+| `InvalidParameterValueException` with the runtime | The runtime is no longer supported |
+| `Invalid base64` with `invoke` | Add `--cli-binary-format raw-in-base64-out` |
+| `CodeStorageExceededException` | Too many old versions in the Region. Delete those that no alias uses |
+
+## Sources
+
+- [aws lambda](https://docs.aws.amazon.com/cli/latest/reference/lambda/)
+- [Aliases](https://docs.aws.amazon.com/lambda/latest/dg/configuration-aliases.html)
+- [SQS and Lambda](https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-configure.html)
 
 ## See also
 
-- [AWS CLI Reference](../index.md)
-- [AWS Compute](../../compute/index.md)
+- [Lambda](../../compute/lambda/index.md)
+- [Upgrade a runtime](../../operations/install-upgrade/index.md#lambda)

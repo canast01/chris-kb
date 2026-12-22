@@ -1,121 +1,139 @@
 ---
 tags:
   - aws
+  - architecture
   - cloud
   - networking
   - firewall
   - ports
   - security-groups
-description: "Firewall and security-group port reference for AWS infrastructure. Covers management access to EC2 instances, VPC-level security group design, AWS API..."
+description: "Ports for AWS: access to the API, Systems Manager, load balancers, databases, file systems, directory services, and VPN, with commands to test them."
 ---
-# AWS — Ports and Network Requirements
+# AWS: Ports and Network Requirements
 
 <div class="kb-summary">
-Firewall and security-group port reference for AWS infrastructure. Covers management access to EC2 instances, VPC-level security group design, AWS API access from on-premises automation tools, and common service ports. AWS uses security groups (stateful, instance-level) and Network ACLs (stateless, subnet-level) rather than traditional host firewalls.
+The AWS API needs only port 443 to the outside. Servers don't need an open port 22 or 3389 if you use Session Manager.
 
-*Applies to: AWS VPC, EC2, ELB, RDS, S3, IAM*
+*Applies to: AWS VPC, EC2, load balancers, RDS, EFS, FSx, Site-to-Site VPN*
 </div>
-![AWS — Ports and Network Requirements](../../../assets/cloud-aws-architecture-ports.svg)
 
-## Network Zones
+```d2
+direction: right
 
-![AWS — Ports and Network Requirements — Diagram](../../../assets/cloud-aws-architecture-ports-diagram.svg)
+i: "Internet"
+o: "Your office"
+l: "Load balancer"
+s: "Servers"
+d: "Database"
+e: "Endpoints\nssm, ssmmessages"
+
+i -> l: "443"
+l -> s: "port of the app"
+s -> d: "for example 5432"
+s -> e: "443"
+o -> s: "VPN: UDP 500, 4500, ESP"
+```
 
 ## Before you begin
 
-- AWS security groups are **stateful** — return traffic is automatically allowed; you only need to specify inbound/outbound rules for the initiating direction.
-- **Network ACLs** are stateless — both inbound and outbound rules must be specified; applies to entire subnets.
-- For EC2 management: use **Systems Manager (SSM) Session Manager** to eliminate inbound SSH/RDP exposure — requires only outbound 443 from the instance to `ssm.<region>.amazonaws.com`.
-- All AWS API calls (SDK, CLI, Terraform, Ansible) use HTTPS 443 to `*.amazonaws.com` or `*.aws.amazon.com`.
+- A **security group** knows connections. An answer is always allowed.
+- A **network ACL** doesn't. There you also have to allow the answers, on the ports 1024 to 65535.
+- Use a security group as the source instead of addresses wherever you can.
 
-## Outbound — On-Premises to AWS APIs
+## From your network to AWS
 
-| Port | Protocol | Source | Destination | Purpose |
-|---|---|---|---|---|
-| 443 | TCP | Admin workstations, automation servers | *.amazonaws.com | AWS API (EC2, S3, IAM, RDS, EKS, etc.) |
-| 443 | TCP | Admin workstations | *.aws.amazon.com | AWS Console and documentation |
-
-## EC2 Instance Management
-
-| Port | Protocol | Source | Purpose |
-|---|---|---|---|
-| 22 | TCP | Bastion host / VPN IPs | SSH — Linux instance access |
-| 3389 | TCP | Bastion host / VPN IPs | RDP — Windows instance access |
-| 443 | TCP | VPC endpoints / internet | SSM Session Manager — eliminates need for 22/3389 if SSM agent is installed |
-
-## Load Balancer (ALB / NLB) — Public-Facing
-
-| Port | Protocol | Source | Purpose |
-|---|---|---|---|
-| 443 | TCP | Internet / client IPs | HTTPS — production application traffic via ALB |
-| 80 | TCP | Internet / client IPs | HTTP — redirect to HTTPS or plain HTTP workloads |
-
-## RDS / Database
-
-| Port | Protocol | Source | Purpose |
-|---|---|---|---|
-| 5432 | TCP | Application security group | PostgreSQL (RDS) |
-| 3306 | TCP | Application security group | MySQL / MariaDB (RDS) |
-| 1433 | TCP | Application security group | SQL Server (RDS) |
-| 27017 | TCP | Application security group | DocumentDB (MongoDB-compatible) |
-
-## S3 — Endpoint Access
-
-| Method | Port | Destination | Purpose |
-|---|---|---|---|
-| Internet gateway | 443 | s3.<region>.amazonaws.com | S3 over internet |
-| VPC endpoint (gateway type) | No additional ports | Internal routing | S3 via VPC endpoint — preferred (no internet egress) |
-
-## SSM / EC2 Instance Connect (Outbound from Instance)
-
-| Port | Protocol | Source | Destination | Purpose |
-|---|---|---|---|---|
-| 443 | TCP | EC2 instance | ssm.<region>.amazonaws.com | SSM agent — Session Manager connectivity |
-| 443 | TCP | EC2 instance | ec2messages.<region>.amazonaws.com | EC2 Instance Connect |
-| 443 | TCP | EC2 instance | s3.<region>.amazonaws.com | SSM session logging to S3 |
-
-## Direct Connect / VPN — On-Premises to AWS
-
-| Port | Protocol | Notes |
+| Port | Target | Use |
 |---|---|---|
-| BGP 179 | TCP | Direct Connect BGP peering between DX router and VGW |
-| IKE 500, NAT-T 4500 | UDP | Site-to-Site VPN — IPsec tunnel establishment |
-| ESP | Protocol 50 | Site-to-Site VPN — encrypted tunnel traffic |
+| TCP 443 | `*.amazonaws.com`, `*.api.aws` | API, CLI, Terraform |
+| TCP 443 | `*.console.aws.amazon.com`, `*.signin.aws.amazon.com`, `*.awsapps.com` | Console and sign-in |
 
-## Firewall Zone Summary
+If your firewall works with addresses, use the official list [ip-ranges.json](https://docs.aws.amazon.com/vpc/latest/userguide/aws-ip-ranges.html). It changes often, so load it automatically.
 
-| From | To | Ports | Notes |
-|---|---|---|---|
-| Admin / automation | *.amazonaws.com | 443 | All AWS API calls |
-| Bastion / VPN users | EC2 Linux | 22 | SSH (or use SSM instead) |
-| Bastion / VPN users | EC2 Windows | 3389 | RDP (or use SSM instead) |
-| Internet clients | ALB | 443, 80 | Application traffic |
-| App security group | RDS security group | Per DB engine | Internal VPC traffic |
-| EC2 instances | ssm.region.amazonaws.com | 443 | SSM Session Manager egress |
+## Systems Manager
+
+Only **outgoing**, from the server:
+
+| Port | Target | Needed |
+|---|---|---|
+| TCP 443 | `ssm.<region>.amazonaws.com` | Always |
+| TCP 443 | `ssmmessages.<region>.amazonaws.com` | Always |
+| TCP 443 | `ec2messages.<region>.amazonaws.com` | Only for agents before 3.3.40.0. Doesn't exist in Regions from 2024 on |
+| TCP 443 | `s3.<region>.amazonaws.com` | Patches and logs |
+
+Without internet access, use [VPC endpoints](../networking/vpc-endpoints/index.md). Their security group has to allow 443 **from** the servers.
+
+## Login without Systems Manager
+
+| Port | Use | Allow from |
+|---|---|---|
+| TCP 22 | SSH | Only VPN or a jump server, never `0.0.0.0/0` |
+| TCP 3389 | Remote Desktop | The same |
+
+## Load balancers
+
+| From | To | Port |
+|---|---|---|
+| Internet | Load balancer | TCP 443, and 80 only to redirect |
+| Load balancer | Servers | Port of the app **and** of the health check |
+
+## Databases, cache and files
+
+| Service | Port |
+|---|---|
+| MySQL, MariaDB, Aurora MySQL | TCP 3306 |
+| PostgreSQL, Aurora PostgreSQL | TCP 5432 |
+| SQL Server | TCP 1433 |
+| Oracle | TCP 1521 |
+| DocumentDB | TCP 27017 |
+| ElastiCache (Valkey, Redis OSS) | TCP 6379 |
+| EFS | TCP 2049 |
+| FSx for Windows | TCP 445, for administration TCP 5985 |
+
+## AD Connector to your domain controllers
+
+| Port | Use |
+|---|---|
+| TCP and UDP 53 | DNS |
+| TCP and UDP 88 | Kerberos |
+| TCP and UDP 389 | LDAP |
+
+FSx for Windows and joining a domain need more ports, such as 445, 135, 464 and 49152 to 65535. See [Active Directory ports](../../../compute/windows-server/active-directory/index.md).
+
+## Site-to-Site VPN
+
+| Protocol | Use |
+|---|---|
+| UDP 500 | IKE |
+| IP protocol 50 (ESP) | Encrypted data |
+| UDP 4500 | If your device is behind NAT |
+| TCP 179 | BGP, **inside** the tunnel |
+
+Allow this for the outside addresses of **both** tunnels. BGP on Direct Connect also uses TCP 179.
 
 ## Verify
 
 ```bash
-# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
-# From on-premises — test AWS API connectivity
-curl -s -o /dev/null -w "%{http_code}" https://ec2.us-east-1.amazonaws.com/
+# From your network. Any HTTP number means that the way is open
+curl -s -o /dev/null -w "%{http_code}\n" --max-time 5 https://ec2.eu-west-1.amazonaws.com/
 
-# AWS CLI connectivity test
-aws sts get-caller-identity
+# On a server. The endpoint should have a private address if you use VPC endpoints
+dig +short ssm.eu-west-1.amazonaws.com
+nc -zv -w 3 <database-name> 5432
 
-# From EC2 Linux instance — test SSM connectivity
-curl -s -o /dev/null -w "%{http_code}" https://ssm.us-east-1.amazonaws.com/
-
-# Check security group rules for an instance
-aws ec2 describe-security-groups --group-ids <sg-id>
-
-# Verify VPC flow logs for traffic analysis
-aws ec2 describe-flow-logs --filter Name=resource-id,Values=<vpc-id>
+# Which rules does a security group have?
+aws ec2 describe-security-group-rules --filters Name=group-id,Values=<group-id> \
+  --query 'SecurityGroupRules[].[IsEgress,IpProtocol,FromPort,ToPort,CidrIpv4||ReferencedGroupInfo.GroupId]' --output table
 ```
+
+A **timeout** means that a firewall or a route is missing. **Connection refused** means that the way is open, but no program is listening.
+
+## Sources
+
+- [Systems Manager endpoints](https://docs.aws.amazon.com/systems-manager/latest/userguide/troubleshooting-ssm-agent.html)
+- [VPN firewall rules](https://docs.aws.amazon.com/vpn/latest/s2svpn/FirewallRules.html)
+- [AD Connector](https://docs.aws.amazon.com/directoryservice/latest/admin-guide/prereq_connector.html)
 
 ## See also
 
-- [AWS EVS — Ports](../evs/architecture/ports.md)
-- [AWS — Architecture](../how-it-works/)
-- [Terraform — Ports](../../../automation/terraform/architecture/ports.md)
-- [Ansible — Ports](../../../automation/ansible/architecture/ports.md)
+- [Security groups](../networking/security-groups/index.md)
+- [Amazon EVS ports](../evs/architecture/ports.md)

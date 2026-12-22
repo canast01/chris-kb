@@ -2,616 +2,193 @@
 tags:
   - aws
   - operations
+description: "AWS procedures step by step: start a server, add a disk, create a bucket, open a port, connect two networks, create alarms and images, change a server type."
 ---
-# AWS Operations — Procedures & Runbooks
+# AWS: Procedures
 
-```bash
-# List RDS instances
-aws rds describe-db-instances \
-  --query 'DBInstances[*].{ID:DBInstanceIdentifier,Engine:Engine,Class:DBInstanceClass,Status:DBInstanceStatus,AZ:AvailabilityZone,MultiAZ:MultiAZ,Endpoint:Endpoint.Address}' \
-  --output table
+<div class="kb-summary">
+The most common tasks with the AWS CLI. For systems that will stay, write the same settings in Terraform or CloudFormation. Commands are good for tests and for repairs.
 
-# Describe a specific instance
-aws rds describe-db-instances --db-instance-identifier <db-id>
-
-# Create a snapshot
-aws rds create-db-snapshot \
-  --db-instance-identifier <db-id> \
-  --db-snapshot-identifier <snap-name>
-
-# List snapshots
-aws rds describe-db-snapshots \
-  --db-instance-identifier <db-id> \
-  --query 'DBSnapshots[*].{ID:DBSnapshotIdentifier,Status:Status,Created:SnapshotCreateTime,Size:AllocatedStorage}' \
-  --output table
-
-# Reboot instance
-aws rds reboot-db-instance --db-instance-identifier <db-id>
-
-# Modify instance (example: enable Multi-AZ)
-aws rds modify-db-instance \
-  --db-instance-identifier <db-id> \
-  --multi-az \
-  --apply-immediately
-
-# Start / stop instance (for dev/test)
-aws rds stop-db-instance --db-instance-identifier <db-id>
-aws rds start-db-instance --db-instance-identifier <db-id>
-```
-
----
+*Applies to: AWS CLI v2*
+</div>
 
 ```d2
 direction: right
 
-launch_an_ec2_instance_aws_cli: "Launch an EC2 Instance (AWS CLI)" {shape: rectangle}
-create_and_attach_an_ebs_volume: "Create and Attach an EBS Volume" {shape: rectangle}
-create_an_s3_bucket_and_set_policy: "Create an S3 Bucket and Set Policy" {shape: rectangle}
-create_a_security_group_rule: "Create a Security Group Rule" {shape: rectangle}
-create_a_vpc_peering_connection: "Create a VPC Peering Connection" {shape: rectangle}
-configure_an_iam_role_and_policy: "Configure an IAM Role and Policy" {shape: rectangle}
+b: "Check the account,\nmake a backup"
+d: "Do it"
+v: "Verify"
+t: "Update Terraform\nand the ticket"
 
-launch_an_ec2_instance_aws_cli -> create_and_attach_an_ebs_volume
-create_and_attach_an_ebs_volume -> create_an_s3_bucket_and_set_policy
-create_an_s3_bucket_and_set_policy -> create_a_security_group_rule
-create_a_security_group_rule -> create_a_vpc_peering_connection
-create_a_vpc_peering_connection -> configure_an_iam_role_and_policy
+b -> d -> v -> t
 ```
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- `aws sts get-caller-identity` shows the right account, and the Region is right.
+- Tags that your [standard](../../governance/tagging-standards/index.md) needs are ready.
+- Most EC2 commands can be tested with `--dry-run`.
 
----
+## Start a new server
 
-## Launch an EC2 Instance (AWS CLI)
+Take the newest image from the public list of AWS, or your [own image](../../compute/amis/index.md):
 
 ```bash
-# Create a key pair (skip if reusing an existing one)
-aws ec2 create-key-pair \
-  --key-name my-keypair \
-  --query 'KeyMaterial' \
-  --output text > ~/.ssh/my-keypair.pem
-chmod 400 ~/.ssh/my-keypair.pem
+AMI=$(aws ssm get-parameter --name /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64 --query Parameter.Value --output text)
 
-# Launch instance
-aws ec2 run-instances \
-  --image-id ami-0abcdef1234567890 \
-  --instance-type t3.medium \
-  --key-name my-keypair \
-  --subnet-id subnet-0abc1234 \
-  --security-group-ids sg-0abc1234 \
-  --user-data file://userdata.sh \
-  --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=my-instance},{Key=Env,Value=prod}]' \
-  --query 'Instances[0].{ID:InstanceId,State:State.Name,IP:PrivateIpAddress}' \
-  --output table
+aws ec2 run-instances --image-id "$AMI" --instance-type t3.medium \
+  --subnet-id <private-subnet-id> --security-group-ids <group-id> \
+  --iam-instance-profile Name=<profile-with-ssm> --metadata-options HttpTokens=required \
+  --block-device-mappings 'DeviceName=/dev/xvda,Ebs={VolumeSize=30,VolumeType=gp3,Encrypted=true}' \
+  --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=web-01},{Key=owner,Value=team-shop}]' \
+  --query 'Instances[0].InstanceId' --output text
 
-# Wait for the instance to reach running state
-aws ec2 wait instance-running --instance-ids <instance-id>
-
-# Confirm status checks pass
-aws ec2 describe-instance-status \
-  --instance-ids <instance-id> \
-  --query 'InstanceStatuses[0].{System:SystemStatus.Status,Instance:InstanceStatus.Status}'
+aws ec2 wait instance-status-ok --instance-ids <instance-id>
+aws ssm start-session --target <instance-id>
 ```
 
-Parameters to confirm before running:
+You don't need a key pair, because the login works with Session Manager.
 
-| Parameter | Value |
-|---|---|
-| AMI ID | Region-specific; check `aws ec2 describe-images` or SSM Public Parameters |
-| Instance type | Match workload: t3 (burstable), m6i (general), c6i (compute), r6i (memory) |
-| Subnet | Determines AZ and VPC; use private subnet for non-public workloads |
-| Security group | Must allow required ingress (SSH/RDP) and application ports |
-| User data | Optional bootstrap script (install packages, configure app) |
+## Add a disk
 
----
-
-## Create and Attach an EBS Volume
+1. Create it **in the zone of the server**, and attach it:
 
 ```bash
-# Get the AZ of the target instance (volume must be in the same AZ)
-AZ=$(aws ec2 describe-instances \
-  --instance-ids <instance-id> \
-  --query 'Reservations[0].Instances[0].Placement.AvailabilityZone' \
-  --output text)
+AZ=$(aws ec2 describe-instances --instance-ids <instance-id> --query 'Reservations[0].Instances[0].Placement.AvailabilityZone' --output text)
+VOL=$(aws ec2 create-volume --availability-zone "$AZ" --size 100 --volume-type gp3 --encrypted --query VolumeId --output text)
+aws ec2 wait volume-available --volume-ids "$VOL"
+aws ec2 attach-volume --volume-id "$VOL" --instance-id <instance-id> --device /dev/sdf
+```
 
-# Create volume
-aws ec2 create-volume \
-  --availability-zone "$AZ" \
-  --size 100 \
-  --volume-type gp3 \
-  --iops 3000 \
-  --throughput 125 \
-  --encrypted \
-  --tag-specifications 'ResourceType=volume,Tags=[{Key=Name,Value=data-vol-01}]' \
-  --query '{VolumeId:VolumeId,State:State,Size:Size}' \
-  --output table
+2. On the server, find the new disk. The serial number is the ID of the volume without the hyphen:
 
-# Wait for volume to become available
-aws ec2 wait volume-available --volume-ids <volume-id>
+```bash
+lsblk -o NAME,SIZE,SERIAL,FSTYPE,MOUNTPOINT
+sudo file -s /dev/nvme1n1
+```
 
-# Attach volume to instance
-aws ec2 attach-volume \
-  --volume-id <volume-id> \
-  --instance-id <instance-id> \
-  --device /dev/sdf
+3. Only if the answer is `data`, the disk is empty. Then create the file system:
 
-# --- In-guest: mount the volume (SSH into the instance) ---
-# List block devices to confirm attachment
-lsblk
-
-# Format the volume (first time only — skip if restoring data)
-sudo mkfs -t xfs /dev/nvme1n1
-
-# Create mount point and mount
+```bash
+sudo mkfs.xfs /dev/nvme1n1
 sudo mkdir -p /data
-sudo mount /dev/nvme1n1 /data
-
-# Persist mount across reboots
-echo '/dev/nvme1n1 /data xfs defaults,nofail 0 2' | sudo tee -a /etc/fstab
+echo "UUID=$(sudo blkid -s UUID -o value /dev/nvme1n1) /data xfs defaults,nofail 0 2" | sudo tee -a /etc/fstab
+sudo systemctl daemon-reload && sudo mount -a && df -h /data
 ```
 
----
+!!! danger "`mkfs` deletes everything on the disk"
+    Check size and serial number first. `nofail` in `fstab` is important. Without it, the server doesn't start if the disk is missing.
 
-## Create an S3 Bucket and Set Policy
+## Create a bucket
 
 ```bash
-BUCKET=my-prod-bucket-20240601
-REGION=eu-west-1
-
-# Create bucket in $REGION (s3 mb takes the bucket Region from --region)
-aws s3 mb s3://$BUCKET --region $REGION
-
-# Enable versioning
-aws s3api put-bucket-versioning \
-  --bucket $BUCKET \
-  --versioning-configuration Status=Enabled
-
-# Enable default server-side encryption (SSE-S3)
-aws s3api put-bucket-encryption \
-  --bucket $BUCKET \
-  --server-side-encryption-configuration '{
-    "Rules": [{
-      "ApplyServerSideEncryptionByDefault": {
-        "SSEAlgorithm": "AES256"
-      },
-      "BucketKeyEnabled": true
-    }]
-  }'
-
-# Block all public access
-aws s3api put-public-access-block \
-  --bucket $BUCKET \
-  --public-access-block-configuration \
-    BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
-
-# Apply a resource-based bucket policy (example: restrict to specific IAM role)
-cat > /tmp/bucket-policy.json <<'EOF'
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Sid": "AllowRoleAccess",
-      "Effect": "Allow",
-      "Principal": {
-        "AWS": "arn:aws:iam::<account-id>:role/my-app-role"
-      },
-      "Action": ["s3:GetObject","s3:PutObject","s3:DeleteObject"],
-      "Resource": "arn:aws:s3:::my-prod-bucket-20240601/*"
-    },
-    {
-      "Sid": "DenyNonSSL",
-      "Effect": "Deny",
-      "Principal": "*",
-      "Action": "s3:*",
-      "Resource": [
-        "arn:aws:s3:::my-prod-bucket-20240601",
-        "arn:aws:s3:::my-prod-bucket-20240601/*"
-      ],
-      "Condition": {"Bool": {"aws:SecureTransport": "false"}}
-    }
-  ]
-}
-EOF
-
-aws s3api put-bucket-policy --bucket $BUCKET --policy file:///tmp/bucket-policy.json
-
-# Verify
-aws s3api get-bucket-versioning --bucket $BUCKET
-aws s3api get-bucket-encryption --bucket $BUCKET
+aws s3 mb s3://<bucket> --region eu-west-1
+aws s3api put-bucket-versioning --bucket <bucket> --versioning-configuration Status=Enabled
+aws s3api get-public-access-block --bucket <bucket>       # all four values should be true
 ```
 
----
+Encryption and the block for public access are on by default. Then add a [lifecycle rule](../../storage/s3-lifecycle/index.md#a-good-start-for-every-bucket), so old versions don't collect forever.
 
-## Create a Security Group Rule
+## Open a port
+
+Allow a **group** and not an address, wherever possible:
 
 ```bash
-# Authorize inbound (ingress) rule — allow HTTPS from anywhere
-aws ec2 authorize-security-group-ingress \
-  --group-id sg-0abc1234 \
-  --protocol tcp \
-  --port 443 \
-  --cidr 0.0.0.0/0
+aws ec2 authorize-security-group-ingress --group-id <group-of-the-database> \
+  --ip-permissions 'IpProtocol=tcp,FromPort=5432,ToPort=5432,UserIdGroupPairs=[{GroupId=<group-of-the-app>,Description=shop-app}]'
 
-# Authorize ingress from another security group (e.g., ALB → app servers)
-aws ec2 authorize-security-group-ingress \
-  --group-id sg-0app1234 \
-  --ip-permissions '[{
-    "IpProtocol": "tcp",
-    "FromPort": 8080,
-    "ToPort": 8080,
-    "UserIdGroupPairs": [{"GroupId": "sg-0alb1234"}]
-  }]'
-
-# Authorize outbound (egress) rule — allow DNS from instances
-aws ec2 authorize-security-group-egress \
-  --group-id sg-0abc1234 \
-  --protocol udp \
-  --port 53 \
-  --cidr 0.0.0.0/0
-
-# Revoke a rule (same syntax as authorize, different sub-command)
-aws ec2 revoke-security-group-ingress \
-  --group-id sg-0abc1234 \
-  --protocol tcp \
-  --port 22 \
-  --cidr 0.0.0.0/0
-
-# Verify current rules
-aws ec2 describe-security-groups \
-  --group-ids sg-0abc1234 \
-  --query 'SecurityGroups[0].{Name:GroupName,Ingress:IpPermissions,Egress:IpPermissionsEgress}'
+# Remove it again
+aws ec2 describe-security-group-rules --filters Name=group-id,Values=<group-id> --query 'SecurityGroupRules[].[SecurityGroupRuleId,FromPort,CidrIpv4,Description]' --output table
+aws ec2 revoke-security-group-ingress --group-id <group-id> --security-group-rule-ids <rule-id>
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `An error occurred (InvalidPermission.Duplicate) when calling the AuthorizeSecurityGroupIngress operation: The specified rule already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
+## Connect two VPCs
 
-Rule parameters:
-
-| Parameter | Notes |
-|---|---|
-| `--protocol` | `tcp`, `udp`, `icmp`, or `-1` (all) |
-| `--port` | Single port or range `8080-8090`; `-1` for all |
-| `--cidr` | IPv4 CIDR or use `--source-group` for SG-to-SG rules |
-
----
-
-## Create a VPC Peering Connection
+For two networks, use peering. For three or more, use a Transit Gateway. The address ranges can't overlap.
 
 ```bash
-# --- Step 1: Requester account creates the peering request ---
-aws ec2 create-vpc-peering-connection \
-  --vpc-id vpc-0requester \
-  --peer-vpc-id vpc-0accepter \
-  --peer-region eu-central-1 \
-  --peer-owner-id <accepter-account-id> \
-  --tag-specifications 'ResourceType=vpc-peering-connection,Tags=[{Key=Name,Value=peer-prod-to-dr}]'
+# In the first account
+PCX=$(aws ec2 create-vpc-peering-connection --vpc-id <vpc-1> --peer-vpc-id <vpc-2> --peer-owner-id <account-2> --peer-region eu-central-1 \
+  --query VpcPeeringConnection.VpcPeeringConnectionId --output text)
 
-# Note the PeeringConnectionId returned (pcx-0abc1234)
+# In the second account and Region
+aws ec2 accept-vpc-peering-connection --vpc-peering-connection-id <pcx-id> --region eu-central-1
 
-# --- Step 2: Accepter account accepts the request ---
-aws ec2 accept-vpc-peering-connection \
-  --vpc-peering-connection-id pcx-0abc1234
-
-# Wait for active state
-aws ec2 describe-vpc-peering-connections \
-  --vpc-peering-connection-ids pcx-0abc1234 \
-  --query 'VpcPeeringConnections[0].Status.Code'
-
-# --- Step 3: Update route tables on BOTH sides ---
-# Requester: add route pointing to accepter CIDR via the peering connection
-aws ec2 create-route \
-  --route-table-id rtb-0requester \
-  --destination-cidr-block 10.1.0.0/16 \
-  --vpc-peering-connection-id pcx-0abc1234
-
-# Accepter: add route pointing to requester CIDR via the peering connection
-aws ec2 create-route \
-  --route-table-id rtb-0accepter \
-  --destination-cidr-block 10.0.0.0/16 \
-  --vpc-peering-connection-id pcx-0abc1234
-
-# Verify connectivity from an EC2 instance in each VPC
-ping <peer-instance-private-ip>
+# On BOTH sides, in every route table that needs it
+aws ec2 create-route --route-table-id <route-table> --destination-cidr-block <range-of-the-other-side> --vpc-peering-connection-id <pcx-id>
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `An error occurred (RouteAlreadyExists) when calling the CreateRoute operation: The route identified by destination CIDR 10.1.0.0/16 already exists in route table rtb-0requester` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
+After that, allow the other range in the security groups on both sides. Peering doesn't pass anything on: if A is connected with B, and B with C, A still can't reach C.
 
-> Note: VPC peering does not support transitive routing. If VPC-A peers with VPC-B and VPC-B peers with VPC-C, VPC-A cannot reach VPC-C through VPC-B. Use AWS Transit Gateway for hub-and-spoke topologies.
+## Give a server a role
 
----
+See [Role for an EC2 server](../../identity/iam-roles/index.md#role-for-an-ec2-server).
 
-## Configure an IAM Role and Policy
+## Create an alarm
 
 ```bash
-# --- Step 1: Define the trust policy (who can assume this role) ---
-cat > /tmp/trust-policy.json <<'EOF'
-{
-  "Version": "2012-10-17",
-  "Statement": [{
-    "Effect": "Allow",
-    "Principal": {
-      "Service": "ec2.amazonaws.com"
-    },
-    "Action": "sts:AssumeRole"
-  }]
-}
-EOF
+TOPIC=$(aws sns create-topic --name ops-alerts --query TopicArn --output text)
+aws sns subscribe --topic-arn "$TOPIC" --protocol email --notification-endpoint ops@example.com   # confirm the mail!
 
-# --- Step 2: Create the role ---
-aws iam create-role \
-  --role-name MyAppRole \
-  --assume-role-policy-document file:///tmp/trust-policy.json \
-  --description "Role for application EC2 instances"
+aws cloudwatch put-metric-alarm --alarm-name shop-db-storage-low \
+  --namespace AWS/RDS --metric-name FreeStorageSpace --dimensions Name=DBInstanceIdentifier,Value=<database> \
+  --statistic Minimum --period 300 --evaluation-periods 2 --threshold 10737418240 --comparison-operator LessThanThreshold \
+  --treat-missing-data breaching --alarm-actions "$TOPIC" --ok-actions "$TOPIC"
 
-# --- Step 3: Attach a managed policy ---
-aws iam attach-role-policy \
-  --role-name MyAppRole \
-  --policy-arn arn:aws:iam::aws:policy/AmazonS3ReadOnlyAccess
-
-# --- Step 4: Optionally create and attach a custom inline policy ---
-cat > /tmp/custom-policy.json <<'EOF'
-{
-  "Version": "2012-10-17",
-  "Statement": [{
-    "Effect": "Allow",
-    "Action": ["s3:PutObject","s3:GetObject"],
-    "Resource": "arn:aws:s3:::my-prod-bucket/*"
-  }]
-}
-EOF
-
-aws iam put-role-policy \
-  --role-name MyAppRole \
-  --policy-name MyAppInlinePolicy \
-  --policy-document file:///tmp/custom-policy.json
-
-# --- Step 5: Create an instance profile and attach to EC2 ---
-aws iam create-instance-profile --instance-profile-name MyAppProfile
-aws iam add-role-to-instance-profile \
-  --instance-profile-name MyAppProfile \
-  --role-name MyAppRole
-
-# Attach to a running EC2 instance
-aws ec2 associate-iam-instance-profile \
-  --instance-id <instance-id> \
-  --iam-instance-profile Name=MyAppProfile
-
-# Verify
-aws iam get-role --role-name MyAppRole \
-  --query 'Role.{Name:RoleName,ARN:Arn,AssumeRolePolicyDocument:AssumeRolePolicyDocument}'
-aws iam list-attached-role-policies --role-name MyAppRole --output table
+aws cloudwatch set-alarm-state --alarm-name shop-db-storage-low --state-value ALARM --state-reason "Test"
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `An error occurred (EntityAlreadyExists) when calling the CreateRole operation: Role with name MyAppRole already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
+The threshold is 10 GiB in bytes. The last command tests whether the message arrives. More on [CloudWatch alarms](../../monitoring/cloudwatch-alarms/index.md).
 
-For Lambda, change the trust principal to `"Service": "lambda.amazonaws.com"` and skip the instance profile steps.
-
----
-
-## Set Up CloudWatch Alarms
+## Create an image
 
 ```bash
-# --- Create an SNS topic for notifications (if not already existing) ---
-aws sns create-topic --name ops-alerts
-aws sns subscribe \
-  --topic-arn arn:aws:sns:eu-west-1:<account>:ops-alerts \
-  --protocol email \
-  --notification-endpoint ops-team@example.com
-
-# --- CPU utilisation alarm on an EC2 instance ---
-aws cloudwatch put-metric-alarm \
-  --alarm-name "High-CPU-myinstance" \
-  --alarm-description "CPU > 80% for 5 minutes" \
-  --metric-name CPUUtilization \
-  --namespace AWS/EC2 \
-  --statistic Average \
-  --period 300 \
-  --threshold 80 \
-  --comparison-operator GreaterThanThreshold \
-  --evaluation-periods 2 \
-  --dimensions Name=InstanceId,Value=<instance-id> \
-  --alarm-actions arn:aws:sns:eu-west-1:<account>:ops-alerts \
-  --ok-actions arn:aws:sns:eu-west-1:<account>:ops-alerts \
-  --treat-missing-data notBreaching
-
-# --- RDS storage alarm ---
-aws cloudwatch put-metric-alarm \
-  --alarm-name "Low-RDS-Storage" \
-  --metric-name FreeStorageSpace \
-  --namespace AWS/RDS \
-  --statistic Minimum \
-  --period 300 \
-  --threshold 5368709120 \
-  --comparison-operator LessThanThreshold \
-  --evaluation-periods 1 \
-  --dimensions Name=DBInstanceIdentifier,Value=<db-id> \
-  --alarm-actions arn:aws:sns:eu-west-1:<account>:ops-alerts
-
-# Verify alarm state
-aws cloudwatch describe-alarms \
-  --alarm-names "High-CPU-myinstance" \
-  --query 'MetricAlarms[0].{State:StateValue,Reason:StateReason}'
+aws ec2 create-image --instance-id <instance-id> --name "web-$(date +%Y%m%d-%H%M)" --query ImageId --output text
+aws ec2 wait image-available --image-ids <image-id>
 ```
 
-Key parameters:
+**This restarts the server.** With `--no-reboot`, it goes on running, but files that are open may be incomplete in the image.
 
-| Parameter | Notes |
-|---|---|
-| `--period` | Seconds per data point: 60, 300, 3600 |
-| `--evaluation-periods` | How many periods must breach before alarm fires |
-| `--threshold` | Value in the metric's native unit (%, bytes, count, etc.) |
-| `--treat-missing-data` | `notBreaching` (safe), `breaching` (alert), `ignore`, `missing` |
+## Change the type of a server
 
----
+See [Change the type](../../cli-reference/ec2-instances/index.md#change-the-type). It needs a stop, so an automatic public address changes.
 
-## Create an AMI from a Running Instance
+## Turn on flow logs
 
 ```bash
-# Create the AMI (no-reboot avoids a brief instance outage but may produce a less consistent image)
-aws ec2 create-image \
-  --instance-id <instance-id> \
-  --name "my-instance-$(date +%Y%m%d-%H%M)" \
-  --description "Pre-patch baseline AMI" \
-  --no-reboot \
-  --query '{ImageId:ImageId}' \
-  --output table
-
-# Wait for the AMI to become available (can take several minutes)
-aws ec2 wait image-available --image-ids <ami-id>
-
-# Tag the AMI and its associated snapshots
-aws ec2 create-tags \
-  --resources <ami-id> \
-  --tags Key=Name,Value=my-instance-baseline \
-         Key=CreatedBy,Value=ops-runbook \
-         Key=Env,Value=prod
-
-# List your AMIs to confirm
-aws ec2 describe-images \
-  --owners self \
-  --query 'Images[*].{ID:ImageId,Name:Name,State:State,Created:CreationDate}' \
-  --output table
-
-# After a rollback or migration, launch from the AMI
-aws ec2 run-instances \
-  --image-id <ami-id> \
-  --instance-type <instance-type> \
-  --key-name <keypair> \
-  --subnet-id <subnet-id> \
-  --security-group-ids <sg-id>
+aws ec2 create-flow-logs --resource-type VPC --resource-ids <vpc-id> --traffic-type ALL \
+  --log-destination-type s3 --log-destination arn:aws:s3:::<log-bucket>/flow-logs/ \
+  --query '[FlowLogIds,Unsuccessful]'
 ```
 
-> No-reboot note: `--no-reboot` does not guarantee crash-consistent images for all workloads. For databases, quiesce writes or take a reboot-based AMI during a maintenance window.
+The command can report an error inside `Unsuccessful` and still end normally. See [VPC Flow Logs](../../networking/vpc-flow-logs/index.md).
 
----
-
-## Resize an EC2 Instance
+## Work on a database
 
 ```bash
-# --- Step 1: Stop the instance ---
-aws ec2 stop-instances --instance-ids <instance-id>
-aws ec2 wait instance-stopped --instance-ids <instance-id>
+aws rds create-db-snapshot --db-instance-identifier <database> --db-snapshot-identifier <database>-before-change
+aws rds wait db-snapshot-available --db-snapshot-identifier <database>-before-change
 
-# Confirm stopped state
-aws ec2 describe-instances \
-  --instance-ids <instance-id> \
-  --query 'Reservations[0].Instances[0].State.Name'
-
-# --- Step 2: Change the instance type ---
-aws ec2 modify-instance-attribute \
-  --instance-id <instance-id> \
-  --instance-type '{"Value":"m6i.xlarge"}'
-
-# Verify the attribute was updated
-aws ec2 describe-instances \
-  --instance-ids <instance-id> \
-  --query 'Reservations[0].Instances[0].InstanceType'
-
-# --- Step 3: Start the instance ---
-aws ec2 start-instances --instance-ids <instance-id>
-aws ec2 wait instance-running --instance-ids <instance-id>
-
-# Confirm instance is healthy
-aws ec2 describe-instance-status \
-  --instance-ids <instance-id> \
-  --query 'InstanceStatuses[0].{System:SystemStatus.Status,Instance:InstanceStatus.Status}'
+aws rds modify-db-instance --db-instance-identifier <database> --db-instance-class db.m7g.large --no-apply-immediately
+aws rds describe-db-instances --db-instance-identifier <database> --query 'DBInstances[].[PendingModifiedValues,PreferredMaintenanceWindow]'
 ```
 
-Constraints:
-
-| Consideration | Notes |
-|---|---|
-| Same family resize | Usually no additional validation needed |
-| Cross-family resize | Verify CPU flags (e.g., AVX-512); re-test application after resize |
-| Nitro vs. Xen | Switching from Xen-based types may require NVMe/ENA driver updates in the OS |
-| ENA/EFA | Check `--ena-support` is enabled if moving to a network-intensive type |
-
----
-
-## Configure VPC Flow Logs
-
-```bash
-# --- Option A: Flow logs to an S3 bucket ---
-# Create S3 bucket for flow logs (if not existing)
-aws s3 mb s3://my-vpc-flowlogs-<account-id> --region eu-west-1
-
-# Enable flow logs on the VPC
-aws ec2 create-flow-logs \
-  --resource-type VPC \
-  --resource-ids vpc-0abc1234 \
-  --traffic-type ALL \
-  --log-destination-type s3 \
-  --log-destination arn:aws:s3:::my-vpc-flowlogs-<account-id>/vpc/ \
-  --log-format '${version} ${account-id} ${interface-id} ${srcaddr} ${dstaddr} ${srcport} ${dstport} ${protocol} ${packets} ${bytes} ${start} ${end} ${action} ${log-status}'
-
-# --- Option B: Flow logs to CloudWatch Logs ---
-# IAM role for flow logs to write to CloudWatch
-aws iam create-role \
-  --role-name VPCFlowLogsRole \
-  --assume-role-policy-document '{
-    "Version":"2012-10-17",
-    "Statement":[{"Effect":"Allow","Principal":{"Service":"vpc-flow-logs.amazonaws.com"},"Action":"sts:AssumeRole"}]
-  }'
-
-aws iam put-role-policy \
-  --role-name VPCFlowLogsRole \
-  --policy-name FlowLogsCWPolicy \
-  --policy-document '{
-    "Version":"2012-10-17",
-    "Statement":[{"Effect":"Allow","Action":["logs:CreateLogGroup","logs:CreateLogStream","logs:PutLogEvents","logs:DescribeLogGroups","logs:DescribeLogStreams"],"Resource":"*"}]
-  }'
-
-# Create CW log group
-aws logs create-log-group --log-group-name /aws/vpc/flowlogs/vpc-0abc1234
-
-# Enable flow logs to CloudWatch
-aws ec2 create-flow-logs \
-  --resource-type VPC \
-  --resource-ids vpc-0abc1234 \
-  --traffic-type ALL \
-  --log-destination-type cloud-watch-logs \
-  --log-group-name /aws/vpc/flowlogs/vpc-0abc1234 \
-  --deliver-logs-permission-arn arn:aws:iam::<account-id>:role/VPCFlowLogsRole
-
-# Verify flow log is active
-aws ec2 describe-flow-logs \
-  --filter Name=resource-id,Values=vpc-0abc1234 \
-  --query 'FlowLogs[*].{ID:FlowLogId,Status:FlowLogStatus,Type:LogDestinationType,Destination:LogDestination}'
-```
-
-Traffic type options:
-
-| `--traffic-type` | What is captured |
-|---|---|
-| `ALL` | Accepted and rejected traffic |
-| `ACCEPT` | Only traffic allowed by security group and NACL rules |
-| `REJECT` | Only traffic denied by security group or NACL rules |
-
----
+With `--no-apply-immediately`, the change waits for the maintenance window. With `--apply-immediately`, **all** waiting changes are done now, also those that somebody else has planned. A new class means an interruption, which is short with Multi-AZ.
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- The status is right, and no alarm is red.
+- A user or another system has tested it.
+- `terraform plan` shows no difference.
 
----
+## Sources
+
+- [EC2 commands](https://docs.aws.amazon.com/cli/latest/reference/ec2/)
+- [Use a new volume](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-using-volumes.html)
+- [VPC peering](https://docs.aws.amazon.com/vpc/latest/peering/what-is-vpc-peering.html)
+- [Change an RDS database](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Overview.DBInstance.Modifying.html)
 
 ## See also
 
-- [Aws — Health Checks](../health-checks/)
-- [Aws — CLI Reference](../cli-reference/)
-- [Aws — Common Issues](../../troubleshooting/common-issues/)
+- [Backup and restore](../backup-restore/index.md)
+- [CLI reference](../../cli-reference/index.md)

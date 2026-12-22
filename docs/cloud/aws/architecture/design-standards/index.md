@@ -1,128 +1,101 @@
 ---
 tags:
-  - architecture
   - aws
-description: "AWS architecture design standards: multi-account landing zone layout, VPC CIDR allocation, transit gateway design, IAM boundary policies, and tagging..."
+  - architecture
+description: "A set of design standards for AWS that you can adapt: accounts, names, tags, networks, access, security and storage, and how each one is enforced."
 ---
-# AWS — Standards
+# AWS: Design Standards
 
 <div class="kb-summary">
-AWS architecture design standards: multi-account landing zone layout, VPC CIDR allocation, transit gateway design, IAM boundary policies, and tagging strategy.
+A standard only helps if something checks it. This page is an example that you can adapt. For each rule, it shows how to enforce it.
 
 *Applies to: AWS*
 </div>
 
----
-
 ```d2
-direction: down
+direction: right
 
-tagging_policy: "Tagging Policy" {shape: rectangle}
-naming_convention: "Naming Convention" {shape: rectangle}
-iam_policy_standards: "IAM Policy Standards" {shape: rectangle}
-s3_object_lifecycle: "S3 Object Lifecycle" {shape: rectangle}
-security_standards: "Security Standards" {shape: rectangle}
-approved_regions: "Approved Regions" {shape: rectangle}
+s: "Standard\nwritten down"
+t: "Terraform module\nright from the start"
+p: "Policy (SCP)\nforbids the worst"
+c: "AWS Config\nfinds the rest"
+f: "Ticket to the owner"
 
-tagging_policy -> naming_convention: hardens
-naming_convention -> iam_policy_standards: hardens
-iam_policy_standards -> s3_object_lifecycle: hardens
-s3_object_lifecycle -> security_standards: hardens
-security_standards -> approved_regions: hardens
+s -> t
+s -> p
+s -> c -> f
+f -> t: "improve the module"
 ```
 
-## Tagging Policy
+## Accounts and Regions
 
-All AWS resources must carry these mandatory tags (enforced via AWS Config + SCPs):
-
-| Tag Key | Example Value | Notes |
-|---|---|---|
-| `Environment` | `prod`, `staging`, `dev` | Lowercase; no abbreviations |
-| `Owner` | `infra-team` | Team name, not individual |
-| `CostCentre` | `CC-1234` | Finance cost centre code |
-| `Application` | `erp-frontend` | Application or service name |
-
-AWS Config rule `required-tags` flags non-compliant resources. SCP denies creation of EC2, RDS, S3 without tags.
-
-## Naming Convention
-
-Pattern: `<env>-<region>-<service>-<name>`
-
-| Resource | Example |
+| Rule | Enforced by |
 |---|---|
-| EC2 Instance | `prod-euw1-ec2-appserver-01` |
-| RDS Instance | `prod-euw1-rds-orders` |
-| S3 Bucket | `corp-prod-euw1-app-assets` |
-| VPC | `prod-euw1-vpc` |
-| Security Group | `prod-euw1-sg-alb-inbound` |
-| IAM Role | `prod-ec2-role-appserver` |
+| Production and tests are in separate accounts | [Account structure](../../governance/account-structure/index.md) |
+| No systems in the management account | Review |
+| Only approved Regions | [SCP](../../governance/service-control-policies/index.md#example-protect-the-log-and-stay-in-the-region) |
+| Nobody can turn off CloudTrail | SCP |
 
-Region abbreviations: `euw1` = eu-west-1, `use1` = us-east-1, `apse1` = ap-southeast-1.
+## Names
 
-## IAM Policy Standards
+A good name shows environment, Region, kind and purpose: `prod-euw1-sg-shop-web`.
 
-| Principle | Standard |
+- Lowercase letters, numbers and hyphens. That works in every service.
+- S3 bucket names are unique worldwide, and everybody can test whether one exists. Don't put secret project names or account numbers in it.
+- Names that are part of a certificate are public too.
+- Put things that can change, such as the owner, into [tags](../../governance/tagging-standards/index.md) and not into the name.
+
+## Networks
+
+| Rule | Reason |
 |---|---|
-| No long-lived access keys | Humans use IAM Identity Center (SSO); machines use IAM Roles |
-| Least privilege | All IAM policies scoped to minimum required actions and resources |
-| No wildcard `*` on actions | Exception: read-only roles; document justification |
-| SCP guardrails | Deny: root access without MFA, actions outside approved regions, disabling CloudTrail |
-| Permission boundary | Apply to all IAM roles created by automation |
+| Address ranges come from a central list, or from IPAM | Ranges that overlap can't be connected later |
+| At least two zones, better three | Failure of a zone |
+| Private subnets are larger than public ones | EKS and Lambda need many addresses |
+| A [regional NAT gateway](https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateways-regional.html), or one for each zone, in production | No dependency on one zone |
+| Endpoints for S3 and DynamoDB in every VPC | Free, and saves NAT costs |
+| Flow logs in every VPC | Needed for troubleshooting and after an attack |
 
-## S3 Object Lifecycle
+See [Plan addresses](../../networking/vpc/index.md#plan-addresses).
 
-```d2
-direction: down
+## Access
 
-a: "S3 Standard" {shape: rectangle}
-b: "S3 Standard-IA" {shape: rectangle}
-c: "S3 Glacier Instant Retrieval" {shape: rectangle}
-e: "S3 Glacier Deep Archive" {shape: rectangle}
-x: "Deleted\nonly if you add an expiration rule" {shape: rectangle}
-
-a -> b: "after 30 days"
-b -> c: "after 90 days"
-c -> e: "after 180 days"
-e -> x: "after your retention period"
-```
-
-## Security Standards
-
-| Control | Standard |
+| Rule | Enforced by |
 |---|---|
-| CloudTrail | All-region trail in all accounts; logs to centralised S3 in log-archive account |
-| Config | Enabled in all regions; conformance pack with CIS AWS Foundations Benchmark |
-| GuardDuty | Enabled in all accounts via Organizations; alert forwarded to Security Tooling account |
-| Security Hub | Enabled org-wide; aggregate to Security Tooling account |
-| VPC Flow Logs | Enabled on all VPCs; logs to S3 or CloudWatch |
-| Default VPC | Deleted from all regions on account creation |
+| People sign in with Identity Center and MFA | SCP that forbids creating IAM users |
+| Programs use [roles](../../identity/iam-roles/index.md), not keys | Config rule for old access keys |
+| Roles made by automation have a permissions boundary | Condition in the policy of the automation |
+| Rights are reviewed twice a year | [Permission review](../../identity/permission-review/index.md) |
 
-## Approved Regions
+## Security
 
-AWS resources may only be deployed in approved regions (enforced via SCP):
-- `eu-west-1` (Dublin) — primary
-- `eu-west-2` (London) — secondary
-- `us-east-1` — if required for global AWS services
-
-Deploying to other regions requires an exception approved by InfoSec.
-
-## VPC Architecture
-
-![VPC Architecture](../../../../assets/cloud-aws-architecture-design-standards-mermaid-svg.svg)
-
-## Network Standards
-
-| Setting | Standard |
+| Rule | Enforced by |
 |---|---|
-| VPC CIDR | /16 per account per region; no overlapping CIDRs across accounts |
-| Subnet sizing | /24 per AZ per tier |
-| NAT Gateway | One per AZ (not one per VPC) |
-| Security Groups | Stateful; deny all inbound by default; explicit allow rules only |
-| NACLs | Stateless; use as additional layer for subnet boundaries |
-| Flow Logs | Enabled on all VPCs; ALL traffic, not REJECT only |
+| Everything is encrypted | Default settings for EBS and S3, Config rules |
+| No public buckets | Block Public Access for the whole organization |
+| No ports for administration open to the internet | Security Hub control `EC2.19` |
+| GuardDuty and Security Hub in all accounts | Delegated administrator with *auto-enable* |
+| Servers use only IMDSv2 | Default setting of the account |
 
----
+## Storage and backup
+
+| Rule | Enforced by |
+|---|---|
+| Each bucket has a [lifecycle rule](../../storage/s3-lifecycle/index.md) that at least removes incomplete uploads | Terraform module |
+| Each production system has a tag that selects a [backup plan](../../backup/backup-plans/index.md) | Backup Audit Manager |
+| A copy of the backups is in another account | [Vault](../../backup/backup-vaults/index.md) with a lock |
+
+## Exceptions
+
+Write down who approved it, why, and until when. An exception without an end date becomes the new standard.
+
+## Sources
+
+- [Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html)
+- [Security reference architecture](https://docs.aws.amazon.com/prescriptive-guidance/latest/security-reference-architecture/welcome.html)
+- [Tagging](https://docs.aws.amazon.com/whitepapers/latest/tagging-best-practices/tagging-best-practices.html)
 
 ## See also
 
-- [Aws — Deploy](../../deploy/)
+- [How it works](../how-it-works/index.md)
+- [Compliance review](../../governance/compliance-review/index.md)

@@ -2,689 +2,155 @@
 tags:
   - aws
   - operations
+description: "Tested scripts for AWS: a daily report over several Regions, old access keys, and costs compared with the month before."
 ---
-# AWS Operations — Scripts & Automation
+# AWS: Scripts
 
-```bash
-#!/bin/bash
-set -euo pipefail
+<div class="kb-summary">
+Three small scripts that only read and never change anything. Use a role with the policy `ReadOnlyAccess`, and never write keys into a script.
 
-AWS_PROFILE="${AWS_PROFILE:-default}"
-AWS_REGION="${AWS_REGION:-us-east-1}"
-
-export AWS_PROFILE AWS_REGION
-
-BOLD="\033[1m"
-RED="\033[0;31m"
-YELLOW="\033[0;33m"
-GREEN="\033[0;32m"
-RESET="\033[0m"
-
-STOPPED_COUNT=0
-
-echo -e "${BOLD}=== AWS Account Health Check ===${RESET}"
-echo "Profile : ${AWS_PROFILE}"
-echo "Region  : ${AWS_REGION}"
-echo "Time    : $(date -u +"%Y-%m-%dT%H:%M:%SZ")"
-echo
-
-# --- Identity ---
-echo -e "${BOLD}--- Caller Identity ---${RESET}"
-aws sts get-caller-identity
-echo
-
-# --- EC2 Instances ---
-echo -e "${BOLD}--- EC2 Instances ---${RESET}"
-INSTANCE_TABLE=$(aws ec2 describe-instances \
-  --query 'Reservations[*].Instances[*].[InstanceId,State.Name,InstanceType,Tags[?Key==`Name`].Value|[0]]' \
-  --output table)
-echo "${INSTANCE_TABLE}"
-
-STOPPED_COUNT=$(aws ec2 describe-instances \
-  --filters "Name=instance-state-name,Values=stopped" \
-  --query 'length(Reservations[*].Instances[*])' \
-  --output text)
-
-if [[ "${STOPPED_COUNT}" -gt 0 ]]; then
-  echo -e "${RED}WARNING: ${STOPPED_COUNT} stopped instance(s) found.${RESET}"
-else
-  echo -e "${GREEN}All instances running.${RESET}"
-fi
-echo
-
-# --- RDS ---
-echo -e "${BOLD}--- RDS Instances ---${RESET}"
-aws rds describe-db-instances \
-  --query 'DBInstances[*].[DBInstanceIdentifier,DBInstanceStatus,Engine,DBInstanceClass]' \
-  --output table
-echo
-
-# --- Load Balancers ---
-echo -e "${BOLD}--- Load Balancers (ELBv2) ---${RESET}"
-aws elbv2 describe-load-balancers \
-  --query 'LoadBalancers[*].[LoadBalancerName,State.Code,Type,DNSName]' \
-  --output table
-echo
-
-# --- Exit code ---
-if [[ "${STOPPED_COUNT}" -gt 0 ]]; then
-  echo -e "${RED}Health check FAILED: stopped instances detected.${RESET}"
-  exit 1
-fi
-
-echo -e "${GREEN}Health check PASSED.${RESET}"
-```
-
-```bash
-#!/bin/bash
-set -euo pipefail
-
-AWS_PROFILE="${AWS_PROFILE:-default}"
-MONTHS_BACK="${MONTHS_BACK:-3}"
-
-export AWS_PROFILE
-
-BOLD="\033[1m"
-RED="\033[0;31m"
-YELLOW="\033[0;33m"
-GREEN="\033[0;32m"
-RESET="\033[0m"
-
-# Build date range: first day of (today - MONTHS_BACK) to today
-START_DATE=$(date -v "-${MONTHS_BACK}m" +"%Y-%m-01" 2>/dev/null || date -d "${MONTHS_BACK} months ago" +"%Y-%m-01")
-END_DATE=$(date +"%Y-%m-%d")
-
-echo -e "${BOLD}=== AWS Cost and Usage Report ===${RESET}"
-echo "Profile     : ${AWS_PROFILE}"
-echo "Period      : ${START_DATE} → ${END_DATE}"
-echo "Months back : ${MONTHS_BACK}"
-echo
-
-RAW_JSON=$(aws ce get-cost-and-usage \
-  --time-period "Start=${START_DATE},End=${END_DATE}" \
-  --granularity MONTHLY \
-  --metrics BlendedCost \
-  --group-by "Type=DIMENSION,Key=SERVICE" \
-  --output json)
-
-export RAW_JSON
-python3 - <<'PYEOF'
-import json, os
-from collections import defaultdict
-
-data = json.loads(os.environ["RAW_JSON"])
-
-service_months = defaultdict(dict)
-month_labels   = []
-
-for result in data["ResultsByTime"]:
-    start = result["TimePeriod"]["Start"][:7]
-    month_labels.append(start)
-    for group in result["Groups"]:
-        svc  = group["Keys"][0]
-        cost = float(group["Metrics"]["BlendedCost"]["Amount"])
-        service_months[svc][start] = cost
-
-months     = sorted(set(month_labels))
-prev_month = months[-2] if len(months) >= 2 else months[-1]
-curr_month = months[-1]
-
-ranked = sorted(service_months.items(), key=lambda x: x[1].get(curr_month, 0), reverse=True)
-top10  = ranked[:10]
-
-print(f"\n{'Service':<50} {prev_month:>12} {curr_month:>12} {'Change':>8}")
-print("-" * 86)
-
-for svc, mc in top10:
-    prev = mc.get(prev_month, 0)
-    curr = mc.get(curr_month, 0)
-    pct  = (curr - prev) / prev * 100 if prev > 0 else 0.0
-    flag = "  *** >20% INCREASE ***" if pct > 20 else ""
-    print(f"{svc:<50} ${prev:>11.2f} ${curr:>11.2f} {pct:>+7.1f}%{flag}")
-PYEOF
-```
-
-```bash
-cd ~/Desktop
-bash aws-cost-report.sh
-```
-```yaml
----
-# ec2_dr_failover.yml
-# Requires: amazon.aws, community.aws collections
-# ansible-galaxy collection install amazon.aws community.aws
-
-- name: EC2 DR Failover
-  hosts: localhost
-  connection: local
-  gather_facts: false
-
-  vars:
-    source_region:  "us-east-1"
-    dr_region:      "us-west-2"
-    source_ami_ids: []         # e.g. ["ami-0abc123", "ami-0def456"]
-    instance_type:  "t3.medium"
-    dr_subnet_id:   "subnet-xxxxxxxx"
-    dr_sg_ids:      []         # e.g. ["sg-xxxxxxxx"]
-    key_name:       "my-dr-key"
-    wait_timeout:   600
-
-  tasks:
-
-    - name: Get latest snapshot/AMI details from source region
-      amazon.aws.ec2_ami_info:
-        region:   "{{ source_region }}"
-        image_ids: "{{ source_ami_ids }}"
-      register: source_amis
-
-    - name: Copy each AMI to DR region
-      community.aws.ec2_ami_copy:
-        region:        "{{ dr_region }}"
-        source_region: "{{ source_region }}"
-        source_image_id: "{{ item.image_id }}"
-        name:          "DR-{{ item.name }}-{{ ansible_date_time.date }}"
-        wait:          true
-        wait_timeout:  "{{ wait_timeout }}"
-        tags:
-          Purpose:     "DR"
-          SourceAMI:   "{{ item.image_id }}"
-          CopiedDate:  "{{ ansible_date_time.iso8601 }}"
-      loop: "{{ source_amis.images }}"
-      register: dr_amis
-
-    - name: Launch EC2 instances in DR region
-      amazon.aws.ec2_instance:
-        region:        "{{ dr_region }}"
-        image_id:      "{{ item.image_id }}"
-        instance_type: "{{ instance_type }}"
-        subnet_id:     "{{ dr_subnet_id }}"
-        security_groups: "{{ dr_sg_ids }}"
-        key_name:      "{{ key_name }}"
-        wait:          true
-        wait_timeout:  "{{ wait_timeout }}"
-        state:         running
-        tags:
-          Name:        "DR-{{ item.name }}"
-          Role:        "dr-failover"
-          LaunchedBy:  "ansible-dr-playbook"
-      loop: "{{ dr_amis.results }}"
-      register: launched_instances
-
-    - name: Wait for instances to reach running state
-      amazon.aws.ec2_instance_info:
-        region:      "{{ dr_region }}"
-        instance_ids: "{{ item.instances | map(attribute='instance_id') | list }}"
-      loop: "{{ launched_instances.results }}"
-      register: instance_info
-      until: >
-        instance_info.instances | map(attribute='state.name') | list | difference(['running']) | length == 0
-      retries: 30
-      delay:   20
-
-    - name: Register with target groups (when target_group_arns is defined)
-      community.aws.elb_target:
-        region:          "{{ dr_region }}"
-        target_group_arn: "{{ item.1 }}"
-        target_id:       "{{ item.0.instance_id }}"
-        state:           present
-      loop: "{{ launched_instances.results
-               | map(attribute='instances') | flatten
-               | product(target_group_arns | default([]))
-               | list }}"
-      when: target_group_arns is defined and target_group_arns | length > 0
-
-    - name: Print DR failover summary
-      ansible.builtin.debug:
-        msg: >-
-          DR instance {{ item.instance_id }} launched in {{ dr_region }}
-          — private IP: {{ item.private_ip_address }}
-          — public IP: {{ item.public_ip_address | default('none') }}
-      loop: "{{ launched_instances.results | map(attribute='instances') | flatten }}"
-```
-```bash
-cd ~
-ansible-playbook ec2_dr_failover.yml
-```
-```python
-#!/usr/bin/env python3
-"""IAM Access Key Age Audit — flags stale, unused, and overdue-for-rotation keys."""
-
-import argparse
-import datetime
-import sys
-import boto3
-
-# Thresholds (days)
-UNUSED_THRESHOLD       = 90
-LAST_USED_THRESHOLD    = 60
-AGE_CRITICAL_THRESHOLD = 365
-
-NOW = datetime.datetime.now(datetime.timezone.utc)
-
-def key_age_days(create_date: datetime.datetime) -> int:
-    return (NOW - create_date).days
-
-def days_since_used(last_used: datetime.datetime | None) -> int | None:
-    if last_used is None:
-        return None
-    return (NOW - last_used).days
-
-def audit_keys(iam) -> list[dict]:
-    rows: list[dict] = []
-    paginator = iam.get_paginator("list_users")
-    for page in paginator.paginate():
-        for user in page["Users"]:
-            username = user["UserName"]
-            keys = iam.list_access_keys(UserName=username)["AccessKeyMetadata"]
-            for key in keys:
-                key_id     = key["AccessKeyId"]
-                status     = key["Status"]
-                created    = key["CreateDate"]
-                age        = key_age_days(created)
-
-                try:
-                    lu_data    = iam.get_access_key_last_used(AccessKeyId=key_id)["AccessKeyLastUsed"]
-                    last_used  = lu_data.get("LastUsedDate")
-                    last_svc   = lu_data.get("ServiceName", "")
-                    last_region= lu_data.get("Region", "")
-                except Exception:
-                    last_used  = None
-                    last_svc   = ""
-                    last_region= ""
-
-                d_since = days_since_used(last_used)
-
-                flags = []
-                if d_since is None and age > UNUSED_THRESHOLD:
-                    flags.append(f"NEVER_USED>{UNUSED_THRESHOLD}d")
-                if d_since is not None and d_since > LAST_USED_THRESHOLD and status == "Active":
-                    flags.append(f"LAST_USED>{LAST_USED_THRESHOLD}d")
-                if age > AGE_CRITICAL_THRESHOLD:
-                    flags.append(f"AGE>{AGE_CRITICAL_THRESHOLD}d")
-
-                rows.append({
-                    "User":       username,
-                    "KeyId":      key_id,
-                    "Status":     status,
-                    "AgeDays":    age,
-                    "LastUsedDays": d_since if d_since is not None else "never",
-                    "LastService": last_svc,
-                    "LastRegion":  last_region,
-                    "Flags":      "|".join(flags),
-                })
-
-    return sorted(rows, key=lambda r: r["AgeDays"], reverse=True)
-
-def deactivate_key(iam, username: str, key_id: str) -> None:
-    iam.update_access_key(UserName=username, AccessKeyId=key_id, Status="Inactive")
-    print(f"  Deactivated: {key_id} (user: {username})")
-
-def main() -> None:
-    parser = argparse.ArgumentParser(description="IAM Access Key Age Audit")
-    parser.add_argument("--deactivate", action="store_true",
-                        help="Interactively deactivate keys older than AGE_CRITICAL_THRESHOLD days")
-    parser.add_argument("--max-age", type=int, default=AGE_CRITICAL_THRESHOLD,
-                        help="Max key age in days before deactivation (used with --deactivate)")
-    args = parser.parse_args()
-
-    iam  = boto3.client("iam")
-    rows = audit_keys(iam)
-
-    print(f"\n{'User':<30} {'KeyId':<22} {'Status':<10} {'Age(d)':>7} {'LastUsed(d)':>12} {'Flags'}")
-    print("-" * 105)
-    for r in rows:
-        print(
-            f"{r['User']:<30} {r['KeyId']:<22} {r['Status']:<10} "
-            f"{r['AgeDays']:>7} {str(r['LastUsedDays']):>12}  {r['Flags']}"
-        )
-
-    flagged = [r for r in rows if r["Flags"]]
-    print(f"\nTotal keys : {len(rows)}")
-    print(f"Flagged    : {len(flagged)}")
-
-    if args.deactivate:
-        stale = [r for r in rows if r["AgeDays"] >= args.max_age and r["Status"] == "Active"]
-        if not stale:
-            print("\nNo keys old enough to deactivate.")
-            return
-        print(f"\nThe following {len(stale)} key(s) are >= {args.max_age} days old and Active:")
-        for r in stale:
-            print(f"  {r['User']} / {r['KeyId']}  ({r['AgeDays']} days)")
-        confirm = input("\nType YES to deactivate all listed keys: ")
-        if confirm.strip() == "YES":
-            for r in stale:
-                deactivate_key(iam, r["User"], r["KeyId"])
-        else:
-            print("Aborted.")
-
-if __name__ == "__main__":
-    main()
-```
-```bash
-cd C:\Users\YourName\Desktop
-pip install boto3
-python iam_key_audit.py
-```
-
-```bash
-python iam_key_audit.py --deactivate
-```
-
-```bash
-#!/bin/bash
-set -euo pipefail
-
-AWS_PROFILE="${AWS_PROFILE:-default}"
-AWS_REGION="${AWS_REGION:-us-east-1}"
-
-export AWS_PROFILE AWS_REGION
-
-BOLD="\033[1m"
-RED="\033[0;31m"
-GREEN="\033[0;32m"
-RESET="\033[0m"
-
-echo -e "${BOLD}=== CloudWatch Alarm Status ===${RESET}"
-echo "Profile : ${AWS_PROFILE}"
-echo "Region  : ${AWS_REGION}"
-echo
-
-ALL_JSON=$(aws cloudwatch describe-alarms --output json)
-export ALL_JSON
-
-python3 - <<'PYEOF'
-import json, os, sys
-
-data   = json.loads(os.environ["ALL_JSON"])
-alarms = data.get("MetricAlarms", []) + data.get("CompositeAlarms", [])
-
-counts = {}
-for a in alarms:
-    state = a.get("StateValue", "UNKNOWN")
-    counts[state] = counts.get(state, 0) + 1
-
-print(f"{'State':<20} {'Count':>6}")
-print("-" * 28)
-for state, cnt in counts.items():
-    print(f"{state:<20} {cnt:>6}")
-
-firing = [a for a in alarms if a.get("StateValue") == "ALARM"]
-if not firing:
-    print("\nNo alarms in ALARM state.")
-    sys.exit(0)
-
-print(f"\n{'AlarmName':<45} {'Namespace':<25} {'Metric':<30} {'Threshold':>10} {'Reason'}")
-print("-" * 140)
-for a in firing:
-    name      = a.get("AlarmName", "")[:44]
-    ns        = a.get("Namespace", "")[:24]
-    metric    = a.get("MetricName", "")[:29]
-    threshold = a.get("Threshold", "")
-    reason    = (a.get("StateReason") or "")[:80]
-    print(f"{name:<45} {ns:<25} {metric:<30} {str(threshold):>10}  {reason}")
-
-sys.exit(1)
-PYEOF
-```
-
-```bash
-cd ~/Desktop
-bash cloudwatch-check.sh
-```
-```yaml
----
-# aws_infra_health.yml
-# Requires: amazon.aws, community.aws collections
-# ansible-galaxy collection install amazon.aws community.aws
-
-- name: AWS Infrastructure Health Check
-  hosts: localhost
-  connection: local
-  gather_facts: true
-
-  vars:
-    aws_region:      "us-east-1"
-    environment_tag: "production"
-
-  tasks:
-
-    - name: Get EC2 instance facts for environment tag
-      amazon.aws.ec2_instance_info:
-        region: "{{ aws_region }}"
-        filters:
-          "tag:Environment": "{{ environment_tag }}"
-      register: ec2_facts
-
-    - name: Assert all EC2 instances are running
-      ansible.builtin.assert:
-        that: >
-          ec2_facts.instances | map(attribute='state.name') | list | difference(['running']) | length == 0
-        fail_msg: >-
-          Non-running EC2 instances detected:
-          {{ ec2_facts.instances | selectattr('state.name', '!=', 'running') | map(attribute='instance_id') | list }}
-        success_msg: "All {{ ec2_facts.instances | length }} EC2 instance(s) running."
-
-    - name: Get RDS instance facts
-      community.aws.rds_instance_info:
-        region: "{{ aws_region }}"
-      register: rds_facts
-
-    - name: Assert all RDS instances are available
-      ansible.builtin.assert:
-        that: >
-          rds_facts.instances | map(attribute='db_instance_status') | list | difference(['available']) | length == 0
-        fail_msg: "RDS instances not in 'available' state: {{ rds_facts.instances | map(attribute='db_instance_identifier') | list }}"
-        success_msg: "All {{ rds_facts.instances | length }} RDS instance(s) available."
-
-    - name: Get ELBv2 load balancer facts
-      community.aws.elb_application_lb_info:
-        region: "{{ aws_region }}"
-      register: elb_facts
-
-    - name: Assert all load balancers are active
-      ansible.builtin.assert:
-        that: >
-          elb_facts.load_balancers | map(attribute='state.code') | list | difference(['active']) | length == 0
-        fail_msg: "Load balancers not active: {{ elb_facts.load_balancers | map(attribute='load_balancer_name') | list }}"
-        success_msg: "All {{ elb_facts.load_balancers | length }} load balancer(s) active."
-
-    - name: Get S3 bucket replication config for tagged buckets
-      amazon.aws.s3_bucket_info:
-        region: "{{ aws_region }}"
-      register: s3_facts
-
-    - name: Report S3 buckets with replication enabled
-      ansible.builtin.debug:
-        msg: >-
-          Bucket {{ item.name }}: replication
-          {{ 'ENABLED' if item.replication | default({}) else 'DISABLED' }}
-      loop: "{{ s3_facts.buckets }}"
-
-    - name: Get Route 53 health check statuses
-      amazon.aws.route53_info:
-        query: health_check
-        health_check_method: status
-      register: r53_health
-
-    - name: Flag unhealthy Route 53 health checks
-      ansible.builtin.debug:
-        msg: "UNHEALTHY: {{ item.Id }}"
-      loop: "{{ r53_health.HealthChecks | default([]) }}"
-      when: item.HealthCheckConfig is defined
-
-    - name: Print health summary
-      ansible.builtin.debug:
-        msg:
-          - "===== AWS Infrastructure Health Summary ====="
-          - "Environment : {{ environment_tag }}"
-          - "Region      : {{ aws_region }}"
-          - "EC2 instances checked  : {{ ec2_facts.instances | length }}"
-          - "RDS instances checked  : {{ rds_facts.instances | length }}"
-          - "Load balancers checked : {{ elb_facts.load_balancers | length }}"
-          - "S3 buckets found       : {{ s3_facts.buckets | length }}"
-          - "Result: PASSED (assertions above would have failed otherwise)"
-```
-```bash
-cd ~
-ansible-playbook aws_infra_health.yml
-```
-```batch
-@echo off
-REM aws-health-check.bat
-REM Requires: AWS CLI for Windows (download from https://aws.amazon.com/cli/)
-REM Run "aws configure" first to set your credentials.
-
-set AWS_PROFILE=default
-set AWS_REGION=us-east-1
-set LB_NAME=my-load-balancer
-
-echo === AWS Account Health Check ===
-echo Profile : %AWS_PROFILE%
-echo Region  : %AWS_REGION%
-echo.
-
-echo --- Caller Identity ---
-aws sts get-caller-identity --output table
-echo.
-
-echo --- EC2 Instance Status ---
-aws ec2 describe-instance-status --output table
-echo.
-
-echo --- ELB Instance Health ---
-aws elb describe-instance-health --load-balancer-name %LB_NAME% --output table
-echo.
-
-echo --- CloudWatch Alarms in ALARM State ---
-aws cloudwatch describe-alarms --state-value ALARM --output table
-echo.
-
-echo --- RDS Instances ---
-aws rds describe-db-instances --query "DBInstances[*].{ID:DBInstanceIdentifier,Status:DBInstanceStatus}" --output table
-echo.
-
-echo Health check complete.
-pause
-```
-```bash
-cd C:\Users\YourName\Desktop
-aws-health-check.bat
-```
-```powershell
-# aws-s3-inventory.ps1
-# Requires: AWS Tools for PowerShell
-# Install with: Install-Module -Name AWS.Tools.S3 -Scope CurrentUser
-
-param(
-    [string]$AwsAccessKey = "YOUR_ACCESS_KEY",
-    [string]$AwsSecretKey = "YOUR_SECRET_KEY",
-    [string]$AwsRegion    = "us-east-1"
-)
-
-# Install module if not present
-if (-not (Get-Module -ListAvailable -Name AWS.Tools.S3)) {
-    Write-Host "Installing AWS.Tools.S3 module..." -ForegroundColor Yellow
-    Install-Module -Name AWS.Tools.S3 -Scope CurrentUser -Force
-}
-
-Import-Module AWS.Tools.S3
-
-# Set credentials
-Initialize-AWSDefaultConfiguration -AccessKey $AwsAccessKey -SecretKey $AwsSecretKey -Region $AwsRegion
-
-Write-Host "`n=== AWS S3 Bucket Inventory ===" -ForegroundColor Cyan
-Write-Host "Region : $AwsRegion"
-Write-Host "Time   : $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')`n"
-
-$buckets = Get-S3Bucket
-
-$results = foreach ($bucket in $buckets) {
-    $name = $bucket.BucketName
-
-    try {
-        $versioning = (Get-S3BucketVersioning -BucketName $name).Status
-        $versioningStatus = if ($versioning) { $versioning } else { "Disabled" }
-    } catch {
-        $versioningStatus = "Error"
-    }
-
-    try {
-        $logging = Get-S3BucketLogging -BucketName $name
-        $loggingEnabled = if ($logging.LoggingConfig.TargetBucketName) { "Yes" } else { "No" }
-    } catch {
-        $loggingEnabled = "Error"
-    }
-
-    try {
-        $encryption = Get-S3BucketEncryption -BucketName $name
-        $encryptionType = $encryption.ServerSideEncryptionConfiguration.Rules[0].ServerSideEncryptionByDefault.ServerSideEncryptionAlgorithm
-    } catch {
-        $encryptionType = "None"
-    }
-
-    $flags = @()
-    if ($versioningStatus -eq "Disabled") { $flags += "NO_VERSIONING" }
-    if ($loggingEnabled -eq "No")         { $flags += "NO_LOGGING" }
-    if ($encryptionType -eq "None")       { $flags += "NO_ENCRYPTION" }
-
-    [PSCustomObject]@{
-        BucketName  = $name
-        Versioning  = $versioningStatus
-        Logging     = $loggingEnabled
-        Encryption  = $encryptionType
-        Flags       = if ($flags) { $flags -join "|" } else { "OK" }
-    }
-}
-
-$results | Format-Table -AutoSize
-
-$flagged = $results | Where-Object { $_.Flags -ne "OK" }
-Write-Host "Total buckets : $($results.Count)"
-Write-Host "Flagged       : $($flagged.Count)"
-
-if ($flagged.Count -gt 0) {
-    Write-Host "`nBuckets needing attention:" -ForegroundColor Yellow
-    $flagged | ForEach-Object {
-        Write-Host "  $($_.BucketName) — $($_.Flags)" -ForegroundColor Yellow
-    }
-}
-```
-```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-```
-```bash
-cd C:\Users\YourName\Desktop
-.\aws-s3-inventory.ps1
-```
+*Applies to: AWS CLI v2 · bash · jq · Python 3 with boto3*
+</div>
 
 ```d2
-direction: down
+direction: right
 
-verify: "Verify" {shape: rectangle}
+s: "Schedule\nfor example each morning"
+r: "Role\nReadOnlyAccess"
+c: "Script"
+o: "0: all good"
+e: "1: mail or ticket"
 
+s -> c
+r -> c
+c -> o
+c -> e
 ```
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- `aws sts get-caller-identity` shows the right account.
+- Test each script by hand before you schedule it.
 
----
+## Daily report
 
----
+It checks several Regions, prints only problems, and ends with 1 if there's one. If a command fails, it counts as a problem too, so an expired session never looks like a good result.
+
+```bash
+#!/usr/bin/env bash
+# aws-daily.sh   Usage: REGIONS="eu-west-1 eu-central-1" ./aws-daily.sh
+set -uo pipefail
+export AWS_PAGER=""
+REGIONS=${REGIONS:-eu-west-1}
+bad=0
+
+check() {   # check "title" command...
+  local title=$1 out; shift
+  if ! out=$("$@" --output text 2>&1); then
+    echo "ERROR    $title: $out"; bad=1
+  elif [ -n "$out" ] && [ "$out" != "None" ]; then
+    echo "PROBLEM  $title"; echo "$out" | sed 's/^/         /'; bad=1
+  else
+    echo "ok       $title"
+  fi
+}
+
+aws sts get-caller-identity --query Arn --output text || exit 2
+
+for r in $REGIONS; do
+  echo "== $r"
+  check "alarms" aws cloudwatch describe-alarms --region "$r" --state-value ALARM --query 'MetricAlarms[].[AlarmName]'
+  check "servers" aws ec2 describe-instance-status --region "$r" \
+    --query 'InstanceStatuses[?InstanceStatus.Status==`impaired`||SystemStatus.Status==`impaired`].[InstanceId]'
+  check "databases" aws rds describe-db-instances --region "$r" \
+    --query 'DBInstances[?DBInstanceStatus!=`available`].[DBInstanceIdentifier,DBInstanceStatus]'
+  check "unattached volumes" aws ec2 describe-volumes --region "$r" --filters Name=status,Values=available --query 'Volumes[].[VolumeId,Size]'
+done
+exit $bad
+```
+
+A database that's stopped on purpose also appears. Add its name to the query if you don't want to see it.
+
+## Old access keys
+
+It lists active keys that are older than 90 days, with their last use:
+
+```python
+#!/usr/bin/env python3
+"""List active IAM access keys that are older than a number of days."""
+import sys
+from datetime import datetime, timezone
+
+import boto3
+
+limit = int(sys.argv[1]) if len(sys.argv) > 1 else 90
+iam = boto3.client("iam")
+now = datetime.now(timezone.utc)
+found = 0
+
+for page in iam.get_paginator("list_users").paginate():
+    for user in page["Users"]:
+        name = user["UserName"]
+        for key in iam.list_access_keys(UserName=name)["AccessKeyMetadata"]:
+            age = (now - key["CreateDate"]).days
+            if key["Status"] != "Active" or age <= limit:
+                continue
+            used = iam.get_access_key_last_used(AccessKeyId=key["AccessKeyId"])["AccessKeyLastUsed"]
+            last = used["LastUsedDate"].date() if "LastUsedDate" in used else "never"
+            print(f"{name:30} {key['AccessKeyId']}  {age:5} days  last used: {last}  {used['ServiceName']}")
+            found += 1
+
+sys.exit(1 if found else 0)
+```
+
+What to do with them is on the page [Access keys](../../identity/access-keys/index.md). Deactivate first, and delete later.
+
+## Costs compared with the month before
+
+A running month is always cheaper than a full one. So this compares the last two **complete** months:
+
+```bash
+#!/usr/bin/env bash
+# aws-cost-compare.sh
+set -euo pipefail
+read -r START MID END < <(python3 - <<'PY'
+from datetime import date, timedelta
+end = date.today().replace(day=1)
+mid = (end - timedelta(days=1)).replace(day=1)
+start = (mid - timedelta(days=1)).replace(day=1)
+print(start, mid, end)
+PY
+)
+echo "$START compared with $MID"
+aws ce get-cost-and-usage --time-period "Start=$START,End=$END" --granularity MONTHLY \
+  --metrics UnblendedCost --group-by Type=DIMENSION,Key=SERVICE --output json |
+jq -r '
+  [.ResultsByTime[] | [.Groups[] | {key: .Keys[0], value: (.Metrics.UnblendedCost.Amount | tonumber)}] | from_entries] as [$a, $b]
+  | (($a + $b) | keys[]) as $s
+  | {s: $s, a: ($a[$s] // 0), b: ($b[$s] // 0)}
+  | select((.b - .a | fabs) >= 10)
+  | [(.b - .a | round), (.a | round), (.b | round), .s] | @tsv' | sort -rn
+```
+
+The columns are difference, first month, second month and service. Differences below 10 aren't shown. Each call of the Cost Explorer API costs 0.01 dollar.
+
+## Run it by itself
+
+- On a server with a [role](../../identity/iam-roles/index.md#role-for-an-ec2-server), as a systemd timer.
+- For all accounts, start it once for each account with a [profile that takes on a role](../../identity/cross-account-access/index.md#use-it).
+- For real monitoring, use [CloudWatch alarms](../../monitoring/cloudwatch-alarms/index.md). A script that runs once a day is only an addition.
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- Run the report without a session. It has to end with 2, and not with "ok".
+- Stop a test server's application, so that an alarm becomes red. The report has to show it.
 
----
+## Sources
+
+- [boto3: IAM](https://docs.aws.amazon.com/boto3/latest/reference/services/iam.html)
+- [Cost Explorer API](https://docs.aws.amazon.com/cli/latest/reference/ce/get-cost-and-usage.html)
 
 ## See also
 
-- [Aws — Procedures](../procedures/)
-- [Aws — CLI Reference](../cli-reference/)
-- [Aws — Health Checks](../health-checks/)
+- [Health checks](../health-checks/index.md)
+- [Automation scripts](../../../../automation/index.md)
