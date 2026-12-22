@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSphere Cluster Services — DRS, HA, FT, and vCLS", "url": "https://chrisanastasiadis.com/virtualization/vmware/internals/cluster-services/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-06-29", "datePublished": "2026-06-04"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSphere Cluster Services — DRS, HA, FT, and vCLS", "url": "https://chrisanastasiadis.com/virtualization/vmware/internals/cluster-services/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-06-04"}</script>
   
 
   
@@ -8183,7 +8183,7 @@
 </tbody>
 </table>
 <blockquote>
-<p><strong>VCP-DCV Exam Note:</strong> HA and DRS are cluster-level settings configured on the cluster object in vCenter. FT is configured per VM. vCLS is automatic and cannot be completely disabled in vSphere 7.0+.</p>
+<p><strong>VCP-DCV Exam Note:</strong> HA and DRS are cluster-level settings configured on the cluster object in vCenter. FT is configured per VM. vCLS is on by default from vSphere 7.0 Update 1. An administrator can remove its VMs with retreat mode.</p>
 </blockquote>
 <hr />
 <h2 id="vsphere-ha">vSphere HA<a class="headerlink" href="#vsphere-ha" title="Permanent link">&para;</a></h2>
@@ -8319,7 +8319,7 @@
 <p><strong>Migration threshold</strong> — a slider from 1 (Conservative) to 5 (Aggressive):
 - Conservative → DRS only moves VMs when the imbalance is severe (large benefit)
 - Aggressive → DRS moves VMs for smaller improvements</p>
-<p><img alt="DRS Score and Migration Threshold diagram: Generate recommendation, Admin reviews and applies recommendation, vMotion VM automatically" src="kroki-generated-d49d598b-15f6-3a1f-a6ea-78208617aefa.svg" /></p>
+<p><img alt="DRS Score and Migration Threshold diagram: DRS runs every minute, vSphere 7 and later, Is a move worth it at this threshold?, Leave the VM where it is" src="kroki-generated-c6981525-da05-3a53-b62c-774e3041919d.svg" /></p>
 <h3 id="affinity-and-anti-affinity-rules">Affinity and Anti-Affinity Rules<a class="headerlink" href="#affinity-and-anti-affinity-rules" title="Permanent link">&para;</a></h3>
 <p><strong>VM-VM rules</strong> — define whether two VMs should run on the same host or different hosts:
 - "Keep together" (affinity) — useful for latency-sensitive VM pairs
@@ -8482,16 +8482,16 @@
 </table>
 <hr />
 <h2 id="vsphere-cluster-services-vcls">vSphere Cluster Services (vCLS)<a class="headerlink" href="#vsphere-cluster-services-vcls" title="Permanent link">&para;</a></h2>
-<p>vCLS was introduced in vSphere 7.0 Update 1 to decouple HA and DRS operation from vCenter availability. Before vCLS, if vCenter went offline, DRS stopped making placement decisions and HA could not perform new calculations — the cluster "coasted" on its last known state. vCLS solves this by running small agent VMs inside the cluster itself.</p>
+<p>vCLS was introduced in vSphere 7.0 Update 1 as a first step towards running cluster services without depending on vCenter. It runs small agent VMs inside the cluster. <strong>DRS still needs vCenter</strong>: while vCenter is offline, DRS doesn't balance the cluster. HA still restarts VMs after a host failure, because the HA agents on the hosts do that work, but you need vCenter to configure HA. See <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vcenter-and-host-management/vsphere-concepts-and-features-host-management/vsphere-cluster-services-vcls-host-management.html">vSphere Cluster Services</a>.</p>
 <h3 id="agent-vms">Agent VMs<a class="headerlink" href="#agent-vms" title="Permanent link">&para;</a></h3>
 <p>vCLS automatically deploys up to three small agent VMs per cluster (one per host, up to three). These VMs:
 - Run on the cluster's datastores (selected automatically or configured manually)
-- Provide the control plane services that DRS and HA need
+- Keep cluster services healthy; in vSphere 7 and 8, DRS doesn't run without them
 - Cannot be managed like normal VMs (they are system VMs)
 - Consume minimal resources (~1 vCPU, 128 MB RAM each)</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>vCenter (may be offline)
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>vCenter Server
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>         │
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>         │  Initial config only
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>         │  Runs DRS, deploys the vCLS VMs
 <a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>         ▼
 <a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>  ┌───────────────────────────────────────────────────────────────────────────────────────────────────────┐
 <a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>  │           vSphere Cluster            │
@@ -8502,17 +8502,17 @@
 <a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>  │  │ [vCLS-1] │ │ [vCLS-2] │ │      │  │
 <a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>  │  └──────────┘ └──────────┘ └──────┘  │
 <a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>  │                                      │
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>  │  vCLS agents maintain HA/DRS         │
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>  │  even when vCenter is unavailable    │
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>  │  vCLS VMs keep cluster services      │
+<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>  │  healthy. DRS still needs vCenter.   │
 <a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>  └───────────────────────────────────────────────────────────────────────────────────────────────────────┘
 </code></pre></div>
 <h3 id="retreat-mode">Retreat Mode<a class="headerlink" href="#retreat-mode" title="Permanent link">&para;</a></h3>
-<p>If vCLS agent VMs cannot run (e.g., all datastores are unavailable), vCLS enters <strong>retreat mode</strong>. In retreat mode:</p>
+<p>An administrator turns on <strong>retreat mode</strong> to remove the vCLS VMs from a cluster, for example before datastore maintenance. In vSphere 7 and 8, while retreat mode is on:</p>
 <ul>
-<li>DRS reverts to manual recommendations only (no automatic vMotions)</li>
+<li>DRS stops working on that cluster, so VMs don't move off a host by themselves when you put it in maintenance mode</li>
 <li>HA <strong>Optimal Placement</strong> (the enhanced placement logic that uses DRS) is disabled</li>
 <li>Basic HA restart functionality continues to work</li>
-<li>The cluster still functions but at reduced capability</li>
+<li>In vSphere 9.0 and later, DRS and HA no longer need vCLS, so retreat mode doesn't affect them. See <a href="https://knowledge.broadcom.com/external/article/316514/disable-vcls-on-a-cluster-via-retreat-mo.html">Broadcom KB 316514</a></li>
 </ul>
 <blockquote>
 <p><strong>VCP-DCV Exam Note:</strong> Retreat mode does NOT mean HA stops working. VMs still restart after host failures. What stops is DRS-driven optimisation and HA's use of DRS for initial placement (called "HA Optimal Placement"). The cluster degrades gracefully, it does not fail.</p>
@@ -8523,53 +8523,47 @@
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>  Cluster → Configure → vSphere Cluster Services → Datastores
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>  → Select allowed datastores for vCLS VMs
 </code></pre></div>
-<p>To temporarily disable vCLS (for troubleshooting only — not recommended in production):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a># Via vCenter MOB or PowerCLI — set the cluster's DAS config
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a># This is done via the cluster's advanced settings:
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a># das.ignoreRedundantNetWarning  ← unrelated
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a># vCLS disable is via cluster config UUID in ClusterConfigSpec
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a># Consult VMware KB 80565 for the supported procedure
-</code></pre></div>
+<p>To remove the vCLS VMs from a cluster, use retreat mode. Follow the steps for your version in <a href="https://knowledge.broadcom.com/external/article/316514/disable-vcls-on-a-cluster-via-retreat-mo.html">Broadcom KB 316514</a>.</p>
 <blockquote>
-<p><strong>VCP-DCV Exam Note:</strong> Disabling vCLS entirely is an advanced troubleshooting step supported only via the cluster's configuration UUID. On the exam, know that vCLS agent VMs are system-managed, cannot be deleted through normal means, and exist to maintain HA/DRS independence from vCenter.</p>
+<p><strong>VCP-DCV Exam Note:</strong> Know that vCLS VMs are managed by the system, that they are created again if you delete them, and that DRS in vSphere 7 and 8 depends on them.</p>
 </blockquote>
 <hr />
 <h2 id="resource-pools-detailed-reference">Resource Pools — Detailed Reference<a class="headerlink" href="#resource-pools-detailed-reference" title="Permanent link">&para;</a></h2>
 <h3 id="shares-explained">Shares Explained<a class="headerlink" href="#shares-explained" title="Permanent link">&para;</a></h3>
 <p>Shares only matter during contention. When the cluster has idle resources, all VMs get what they need regardless of shares. When resources are scarce:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Pool A: High shares (4000)   → gets 4000/(4000+2000+1000) = 57% of contested resources
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>Pool B: Normal shares (2000) → gets 2000/7000 = 29%
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>Pool C: Low shares (1000)    → gets 1000/7000 = 14%
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Pool A: High shares (4000)   → gets 4000/(4000+2000+1000) = 57% of contested resources
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>Pool B: Normal shares (2000) → gets 2000/7000 = 29%
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>Pool C: Low shares (1000)    → gets 1000/7000 = 14%
 </code></pre></div>
 <h3 id="sample-resource-pool-configuration">Sample Resource Pool Configuration<a class="headerlink" href="#sample-resource-pool-configuration" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Cluster: PROD-CLUSTER-01
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>  Resource Pool: PROD-CRITICAL
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>    Shares: High
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>    CPU Reservation: 20 GHz
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>    CPU Limit: Unlimited
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>    Mem Reservation: 64 GB
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>    Mem Limit: Unlimited
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>    Expandable: No
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>    ├── VM: DB-01 (8 vCPU, 32 GB)
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>    └── VM: APP-01 (4 vCPU, 16 GB)
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>  Resource Pool: PROD-STANDARD
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>    Shares: Normal
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>    CPU Reservation: 0
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>    CPU Limit: Unlimited
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>    Mem Reservation: 0
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>    Mem Limit: Unlimited
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>    Expandable: Yes
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>    └── VM: WEB-01 (2 vCPU, 4 GB)
-<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>
-<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a>  Resource Pool: DEV
-<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a>    Shares: Low
-<a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a>    CPU Reservation: 0
-<a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a>    CPU Limit: 8 GHz
-<a id="__codelineno-7-25" name="__codelineno-7-25" href="#__codelineno-7-25"></a>    Mem Reservation: 0
-<a id="__codelineno-7-26" name="__codelineno-7-26" href="#__codelineno-7-26"></a>    Mem Limit: 32 GB
-<a id="__codelineno-7-27" name="__codelineno-7-27" href="#__codelineno-7-27"></a>    Expandable: Yes
-<a id="__codelineno-7-28" name="__codelineno-7-28" href="#__codelineno-7-28"></a>    └── VM: DEV-01 (4 vCPU, 8 GB)
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Cluster: PROD-CLUSTER-01
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>  Resource Pool: PROD-CRITICAL
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>    Shares: High
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>    CPU Reservation: 20 GHz
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>    CPU Limit: Unlimited
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>    Mem Reservation: 64 GB
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>    Mem Limit: Unlimited
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>    Expandable: No
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>    ├── VM: DB-01 (8 vCPU, 32 GB)
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>    └── VM: APP-01 (4 vCPU, 16 GB)
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>  Resource Pool: PROD-STANDARD
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>    Shares: Normal
+<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>    CPU Reservation: 0
+<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>    CPU Limit: Unlimited
+<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>    Mem Reservation: 0
+<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>    Mem Limit: Unlimited
+<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>    Expandable: Yes
+<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a>    └── VM: WEB-01 (2 vCPU, 4 GB)
+<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a>
+<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a>  Resource Pool: DEV
+<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a>    Shares: Low
+<a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a>    CPU Reservation: 0
+<a id="__codelineno-6-24" name="__codelineno-6-24" href="#__codelineno-6-24"></a>    CPU Limit: 8 GHz
+<a id="__codelineno-6-25" name="__codelineno-6-25" href="#__codelineno-6-25"></a>    Mem Reservation: 0
+<a id="__codelineno-6-26" name="__codelineno-6-26" href="#__codelineno-6-26"></a>    Mem Limit: 32 GB
+<a id="__codelineno-6-27" name="__codelineno-6-27" href="#__codelineno-6-27"></a>    Expandable: Yes
+<a id="__codelineno-6-28" name="__codelineno-6-28" href="#__codelineno-6-28"></a>    └── VM: DEV-01 (4 vCPU, 8 GB)
 </code></pre></div>
 <blockquote>
 <p><strong>VCP-DCV Exam Note:</strong> An Expandable Reservation on a child pool means it can borrow from its parent pool's unreserved capacity when its own reservation is exhausted. Setting Expandable to "No" strictly caps the child pool at its own reservation. The root resource pool's reservation is the total cluster capacity.</p>
@@ -8630,8 +8624,8 @@
 </tr>
 <tr>
 <td>vCenter goes offline</td>
-<td>Continues (vCLS maintains)</td>
-<td>Continues (vCLS maintains)</td>
+<td>Still restarts VMs; you can't change its settings</td>
+<td>Stops until vCenter is back</td>
 <td>Continues independently</td>
 </tr>
 </tbody>
@@ -8659,7 +8653,7 @@
 </tr>
 <tr>
 <td>DRS run interval</td>
-<td>5 minutes</td>
+<td>1 minute (vSphere 7.0 and later)</td>
 <td>Fixed</td>
 </tr>
 <tr>
@@ -8716,7 +8710,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="June 29, 2026 00:16:04 UTC"><span class="timeago" datetime="2026-06-29T00:16:04+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="June 29, 2026 00:16:04 UTC">2026-06-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 07:36:18 UTC"><span class="timeago" datetime="2026-12-22T07:36:18+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 07:36:18 UTC">2026-12-22</span>
   </span>
 
     

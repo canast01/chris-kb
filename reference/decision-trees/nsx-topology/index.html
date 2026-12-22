@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NSX Topology Decision Tree", "url": "https://chrisanastasiadis.com/reference/decision-trees/nsx-topology/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Design your NSX topology: overlay vs VLAN transport, T0/T1 gateway placement, Edge cluster sizing, HA model, and north-south routing type.", "dateModified": "2026-07-13", "datePublished": "2026-06-18"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NSX Topology Decision Tree", "url": "https://chrisanastasiadis.com/reference/decision-trees/nsx-topology/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Design your NSX topology: overlay vs VLAN transport, T0/T1 gateway placement, Edge cluster sizing, HA model, and north-south routing type.", "dateModified": "2026-12-22", "datePublished": "2026-06-18"}</script>
   
 
   
@@ -6864,7 +6864,7 @@
 Design your NSX topology: overlay vs VLAN transport, T0/T1 gateway placement, Edge cluster sizing, HA model, and north-south routing type.
 </div>
 
-<p><img alt="NSX Topology Decision Tree diagram: Single T0 gateway Multiple T1s per workload zone, VRF-Lite on shared T0 One routing table per VRF" src="kroki-generated-550758d0-fc43-38d0-bb8f-a929032998c5.svg" /></p>
+<p><img alt="NSX Topology Decision Tree diagram: Do tenants need separate routing?, One Tier-0 Tier-1 for each zone, Must they also have separate Edge nodes?" src="kroki-generated-b6c1d25d-3c45-3b8d-ab7d-c317b7459e8f.svg" /></p>
 <h2 id="key-design-decisions">Key design decisions<a class="headerlink" href="#key-design-decisions" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -6890,22 +6890,22 @@ Design your NSX topology: overlay vs VLAN transport, T0/T1 gateway placement, Ed
 </tr>
 <tr>
 <td>Edge size</td>
-<td>VM (Small/Large)</td>
+<td>VM: Medium (under 2 Gbps), Large (2–10 Gbps), Extra Large (more, or Layer 7 services)</td>
 <td>Bare-metal</td>
-<td>&gt;25 Gbps → bare-metal</td>
+<td>Small is for proof of concept only</td>
 </tr>
 <tr>
 <td>T0 HA</td>
 <td>Active/Standby</td>
-<td>ECMP</td>
-<td>Stateful NAT → Active/Standby</td>
+<td>Active/Active (ECMP)</td>
+<td>Stateful NAT → Active/Standby, or stateful Active/Active</td>
 </tr>
 </tbody>
 </table>
 <h2 id="important-constraints">Important constraints<a class="headerlink" href="#important-constraints" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>ECMP</strong> requires BGP — you cannot use ECMP with static routes on a T0.</li>
-<li><strong>Stateful services</strong> (NAT, LB, VPN) <strong>pin to one Edge</strong> even in ECMP — service traffic uses only the active Edge for that service.</li>
+<li><strong>ECMP</strong> needs an active-active T0. It works with BGP <strong>and</strong> with static routes, up to 8 paths. See the <a href="https://nsx.techzone.vmware.com/resource/nsx-reference-design-guide">NSX Reference Design Guide</a>.</li>
+<li><strong>Stateful services</strong> normally run on one active Edge, so put them on an active-standby gateway. NSX 4.0.1.1 and later can also run some of them, such as NAT and firewall, on stateful active-active gateways.</li>
 <li><strong>Bare-metal Edge</strong> requires a dedicated physical server — cannot share with ESXi hypervisor workloads.</li>
 <li><strong>VRF-Lite</strong> on a T0 requires NSX 3.1+ and separate uplink interfaces per VRF.</li>
 <li>Minimum Edge cluster size for production: <strong>2 nodes</strong> (HA). For ECMP: <strong>2–8 nodes</strong>.</li>
@@ -6939,7 +6939,7 @@ Design your NSX topology: overlay vs VLAN transport, T0/T1 gateway placement, Ed
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 07:36:18 UTC"><span class="timeago" datetime="2026-12-22T07:36:18+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 07:36:18 UTC">2026-12-22</span>
   </span>
 
     

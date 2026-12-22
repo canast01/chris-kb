@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSAN Storage Policy Decision Tree", "url": "https://chrisanastasiadis.com/reference/decision-trees/vsan-policy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Choose the right vSAN storage policy: FTT level, RAID type (mirror vs erasure coding), encryption, and dedup/compression based on cluster size and...", "dateModified": "2026-07-13", "datePublished": "2026-06-18"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSAN Storage Policy Decision Tree", "url": "https://chrisanastasiadis.com/reference/decision-trees/vsan-policy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Choose the right vSAN storage policy: FTT level, RAID type (mirror vs erasure coding), encryption, and dedup/compression based on cluster size and...", "dateModified": "2026-12-22", "datePublished": "2026-06-18"}</script>
   
 
   
@@ -6864,7 +6864,7 @@
 Choose the right vSAN storage policy: FTT level, RAID type (mirror vs erasure coding), encryption, and dedup/compression based on cluster size and requirements.
 </div>
 
-<p><img alt="vSAN Storage Policy Decision Tree diagram: RAID-1 Mirror FTT=3 Minimum 7 hosts 4× storage overhead, RAID-5 Erasure Coding 4 hosts min · 1.33× overhead" src="kroki-generated-48395252-658b-3cf3-bfb0-a58586bfaa24.svg" /></p>
+<p><img alt="vSAN Storage Policy Decision Tree diagram: How many failures must it survive?, Architecture?, RAID-5 3 or more hosts, 4 or more hosts, all-flash?" src="kroki-generated-3512a260-1e8f-3bec-a854-c9838a1c6d7a.svg" /></p>
 <h2 id="quick-reference">Quick reference<a class="headerlink" href="#quick-reference" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -6886,10 +6886,17 @@ Choose the right vSAN storage policy: FTT level, RAID type (mirror vs erasure co
 </tr>
 <tr>
 <td>1</td>
-<td>RAID-5 EC</td>
+<td>RAID-5 EC (OSA)</td>
 <td>4</td>
 <td>1.33×</td>
-<td>Production, ≥4 nodes</td>
+<td>Production, ≥4 nodes, all-flash</td>
+</tr>
+<tr>
+<td>1</td>
+<td>RAID-5 EC (ESA)</td>
+<td>3</td>
+<td>1.5× (2+1), or 1.25× (4+1) with 6 or more hosts</td>
+<td>Production</td>
 </tr>
 <tr>
 <td>2</td>
@@ -6916,10 +6923,10 @@ Choose the right vSAN storage policy: FTT level, RAID type (mirror vs erasure co
 </table>
 <h2 id="key-rules">Key rules<a class="headerlink" href="#key-rules" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>FTT=1 + RAID-5</strong> requires exactly 4 hosts minimum (4+1 parity striping across 4 nodes).</li>
-<li><strong>FTT=2 + RAID-6</strong> requires exactly 6 hosts minimum.</li>
-<li><strong>D@RE (Data-at-Rest Encryption)</strong> on vSAN OSA is <strong>incompatible with dedup</strong> — enabling both will revert dedup to disabled.</li>
-<li><strong>vSAN ESA</strong> (8.x, NVMe-only) uses compression only — no traditional dedup; encryption is compatible.</li>
+<li><strong>FTT=1 + RAID-5</strong> needs at least 4 hosts on OSA (3 data + 1 parity). ESA can use 2 data + 1 parity, which needs at least 3 hosts.</li>
+<li><strong>FTT=2 + RAID-6</strong> needs at least 6 hosts (4 data + 2 parity).</li>
+<li><strong>Data-at-rest encryption</strong> on vSAN OSA <strong>works with deduplication and compression</strong>. vSAN deduplicates and compresses the data first, then encrypts it. See <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/vsan-deployment-administration-and-monitoring/administering-vmware-vsan/using-encryption-in-a-vsan-cluster-1/vsan-data-at-rest-encryption.html">vSAN Data-At-Rest Encryption</a>.</li>
+<li><strong>vSAN ESA</strong> 8.x has compression but no deduplication. Global deduplication is generally available from VCF 9.1, where it also works with data-at-rest encryption.</li>
 <li>Policies are applied per-VM or per-VMDK via SPBM in vCenter → Policies and Profiles.</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -6951,7 +6958,7 @@ Choose the right vSAN storage policy: FTT level, RAID type (mirror vs erasure co
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 07:36:18 UTC"><span class="timeago" datetime="2026-12-22T07:36:18+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 07:36:18 UTC">2026-12-22</span>
   </span>
 
     

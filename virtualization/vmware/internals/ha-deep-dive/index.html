@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "HA Deep Dive", "url": "https://chrisanastasiadis.com/virtualization/vmware/internals/ha-deep-dive/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "vSphere HA uses slot-based or percentage-based admission control to guarantee capacity for VM restarts after host failure. Restart priority, network...", "dateModified": "2026-07-13", "datePublished": "2026-06-12"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "HA Deep Dive", "url": "https://chrisanastasiadis.com/virtualization/vmware/internals/ha-deep-dive/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "vSphere HA uses slot-based or percentage-based admission control to guarantee capacity for VM restarts after host failure. Restart priority, network...", "dateModified": "2026-12-22", "datePublished": "2026-06-12"}</script>
   
 
   
@@ -8149,7 +8149,7 @@ vSphere HA uses slot-based or percentage-based admission control to guarantee ca
 *Applies to: vSphere 7.x / 8.x*
 </div>
 
-<p><img alt="HA Deep Dive diagram" src="kroki-generated-e8710b91-2515-3d42-8d4c-f5eeed7c1fd5.svg" /></p>
+<p><img alt="HA Deep Dive diagram: Primary host stops getting network heartbeats from a host, Does the host answer pings or datastore heartbeats?, Host has failed" src="kroki-generated-070fe1f3-8472-34a4-a498-afc3f985dc1e.svg" /></p>
 <h2 id="slot-based-admission-control">Slot-Based Admission Control<a class="headerlink" href="#slot-based-admission-control" title="Permanent link">&para;</a></h2>
 <p>A <strong>slot</strong> is the atomic unit of capacity reserved per potential host failure. HA calculates slot size from the highest reservations in the cluster.</p>
 <p><strong>Slot size formula:</strong></p>
@@ -8302,7 +8302,7 @@ VM-VM restart dependencies can be configured via <strong>VM Overrides → VM Dep
 </tr>
 </tbody>
 </table>
-<p>HA uses <strong>datastore heartbeats</strong> as a secondary isolation detection mechanism. If a host loses management network but can still write to a heartbeat datastore, it is considered isolated (not failed). HA waits to restart VMs until isolation is confirmed via both network and datastore heartbeat loss.</p>
+<p>HA uses <strong>datastore heartbeats</strong> as a secondary isolation detection mechanism. If a host loses the management network but still writes to a heartbeat datastore, the primary host treats it as isolated or partitioned, not failed, and keeps watching its VMs. If network heartbeats, pings and datastore heartbeats have all stopped, the host has failed and its VMs are restarted. See <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-0/vsphere-availability/creating-and-using-vsphere-ha-clusters/how-vsphere-ha-works/host-failure-types-and-detection.html">Host Failure Types</a>.</p>
 <h2 id="apd-vs-pdl">APD vs PDL<a class="headerlink" href="#apd-vs-pdl" title="Permanent link">&para;</a></h2>
 <p>Storage path loss has two distinct states with different HA behaviors:</p>
 <table>
@@ -8356,8 +8356,8 @@ VM-VM restart dependencies can be configured via <strong>VM Overrides → VM Dep
 </tr>
 <tr>
 <td>Network partition</td>
-<td>Cluster splits into two groups, each with majority</td>
-<td>Dominant partition manages VMs; minority awaits</td>
+<td>Management network splits the hosts into groups that can't reach each other</td>
+<td>Each partition has its own primary host; there is no majority vote. Fix the partition quickly, because <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-availability/creating-and-using-vsphere-ha-clusters/how-vsphere-ha-works/network-partitions.html">VM protection is reduced</a></td>
 </tr>
 <tr>
 <td>VM failure</td>
@@ -8410,7 +8410,7 @@ VM-VM restart dependencies can be configured via <strong>VM Overrides → VM Dep
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 07:36:18 UTC"><span class="timeago" datetime="2026-12-22T07:36:18+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 07:36:18 UTC">2026-12-22</span>
   </span>
 
     
