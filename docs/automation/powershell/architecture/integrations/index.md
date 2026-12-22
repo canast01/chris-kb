@@ -15,33 +15,29 @@ Integrations reference covering PowerCLI VM Management Flow, Windows.
 ## PowerCLI VM Management Flow
 
 ```d2
-direction: right
+direction: down
 
-connectVC: "Connect-VIServer\n(vCenter" {shape: rectangle}
-getVM: "Get-VM\n(filter by name / state" {shape: rectangle}
-vmAction: "vmAction" {shape: rectangle}
-powerOn: "Start-VM" {shape: rectangle}
-powerOff: "Stop-VM" {shape: rectangle}
-snapshot: "New-Snapshot\n(pre-patch" {shape: rectangle}
-configure: "Set-VM\n(CPU / Memory" {shape: rectangle}
-revert: "Set-VM -Snapshot\n(revert" {shape: rectangle}
-removeSnap: "Remove-Snapshot\n(post-patch" {shape: rectangle}
-migrateDS: "Move-VM -Datastore\n(Storage vMotion" {shape: rectangle}
-disconnect: "Disconnect-VIServer" {shape: rectangle}
+c: "Connect-VIServer" {shape: rectangle}
+g: "Get-VM\nCheck the list is what you expect" {shape: rectangle}
+q: "What do you\nneed to do?" {shape: diamond}
+pw: "Start-VM or\nShutdown-VMGuest" {shape: rectangle}
+s: "New-Snapshot\nbefore a change" {shape: rectangle}
+cf: "Set-VM\nCPU or memory" {shape: rectangle}
+m: "Move-VM\nhost or datastore" {shape: rectangle}
+r: "Remove-Snapshot once the\nchange is confirmed good" {shape: rectangle}
+x: "Disconnect-VIServer" {shape: rectangle}
 
-connectVC -> getVM
-getVM -> vmAction
-vmAction -> powerOn
-vmAction -> powerOff
-vmAction -> snapshot
-vmAction -> configure
-snapshot -> revert
-snapshot -> removeSnap
-vmAction -> migrateDS
-powerOn -> disconnect
-powerOff -> disconnect
-configure -> disconnect
-migrateDS -> disconnect
+c -> g
+g -> q
+q -> pw: "power"
+q -> s: "snapshot"
+q -> cf: "settings"
+q -> m: "move"
+s -> r
+pw -> x
+r -> x
+cf -> x
+m -> x
 ```
 
 ### Snapshots

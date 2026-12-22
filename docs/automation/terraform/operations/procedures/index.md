@@ -24,25 +24,25 @@ Terraform operational procedures — standard apply workflow, plan and apply str
 ## Standard Apply Workflow
 
 ```d2
-direction: right
+direction: down
 
-writeCode: "Write / Edit\nHCL code" {shape: rectangle}
-fmt: "terraform fmt\n-recursive" {shape: rectangle}
-validate: "terraform validate" {shape: rectangle}
-plan: "terraform plan\n-out=tfplan" {shape: oval}
-reviewPlan: "Review Plan\n(human / PR approval" {shape: rectangle}
-apply: "terraform apply tfplan" {shape: rectangle}
-postPlan: "Post-apply plan\n(zero changes expected" {shape: rectangle}
-stateBackup: "State backed up\nin remote backend" {shape: rectangle}
+w: "Edit the code" {shape: rectangle}
+f: "terraform fmt\nterraform validate" {shape: rectangle}
+p: "terraform plan\n-out=tfplan" {shape: rectangle}
+q: "Is the plan\napproved?" {shape: diamond}
+a: "terraform apply tfplan" {shape: rectangle}
+z: "Does a new plan show\nno changes?" {shape: diamond}
+ok: "Done" {shape: rectangle}
+x: "Find out why\nbefore going on" {shape: rectangle}
 
-writeCode -> fmt
-fmt -> validate
-validate -> plan
-plan -> reviewPlan
-reviewPlan -> apply
-reviewPlan -> writeCode
-apply -> postPlan
-apply -> stateBackup
+w -> f
+f -> p
+p -> q: "review"
+q -> w: "No"
+q -> a: "Yes"
+a -> z
+z -> ok: "Yes"
+z -> x: "No"
 ```
 
 Use `-target` sparingly — it creates drift between the plan and real state if overused.

@@ -26,24 +26,24 @@ Ansible automation scripts: wrapper scripts for playbook execution, dynamic inve
 ## Secret Rotation Workflow
 
 ```d2
-direction: right
+direction: down
 
-trigger: "Trigger\n(manual / schedule" {shape: rectangle}
-backup: "Backup current\nvault file" {shape: rectangle}
-generate: "Generate new\npassword (openssl" {shape: rectangle}
-encrypt: "ansible-vault\nencrypt_string" {shape: rectangle}
-updateVars: "Update\ndb_secrets.yml" {shape: rectangle}
-runPlaybook: "Run push-db-secret.yml\n(ansible-playbook" {shape: rectangle}
-success: "Success:\nRotation complete" {shape: rectangle}
-rollback: "Rollback:\nRestore backup" {shape: rectangle}
+a: "Back up the\nencrypted file" {shape: rectangle}
+b: "Generate a new password" {shape: rectangle}
+c: "Encrypt it with\nansible-vault" {shape: rectangle}
+e: "Run the playbook that\nchanges the password" {shape: rectangle}
+q: "Does the new password\nwork everywhere?" {shape: diamond}
+ok: "Rotation complete" {shape: rectangle}
+r: "Stop. Find out which password\neach system now accepts" {shape: rectangle}
+f: "Make the file and the\nsystems match again" {shape: rectangle}
 
-trigger -> backup
-backup -> generate
-generate -> encrypt
-encrypt -> updateVars
-updateVars -> runPlaybook
-runPlaybook -> success
-runPlaybook -> rollback
+a -> b
+b -> c
+c -> e
+e -> q: "test it"
+q -> ok: "Yes"
+q -> r: "No"
+r -> f
 ```
 
 **What you should see**

@@ -12,34 +12,31 @@ Restoration in the IRE follows a staged process: identify the latest clean backu
 ## Restore Workflow
 
 ```d2
-direction: right
+direction: down
 
-A: "Declare IRE activation" {shape: rectangle}
-B: "Identify recovery point\nRTO / RPO target" {shape: rectangle}
-C: "Retrieve backup from immutable store\nto IRE staging" {shape: rectangle}
-D: "Restore VM images / data\nto IRE compute" {shape: rectangle}
-E: "Malware scan in clean room" {shape: rectangle}
-F: "F" {shape: rectangle}
-G: "Quarantine\nSelect earlier recovery point" {shape: rectangle}
-H: "Business validation\nApp team testing" {shape: rectangle}
-I: "I" {shape: rectangle}
-J: "Investigate data issues\nSelect earlier point if needed" {shape: rectangle}
-K: "DR lead sign-off" {shape: rectangle}
-L: "Reintroduce to production\nIRE isolation maintained until complete" {shape: rectangle}
-M: "IRE stand-down" {shape: rectangle}
+a: "IRE activation declared" {shape: rectangle}
+b: "Choose a recovery point" {shape: rectangle}
+c: "Restore it to the\nisolated environment" {shape: rectangle}
+s: "Malware scan\nclean?" {shape: diamond}
+x: "Quarantine it\nChoose an earlier point" {shape: rectangle}
+v: "Do the application\nteams approve?" {shape: diamond}
+g: "Does the DR lead\nsign off?" {shape: diamond}
+h: "Stop and settle\nthe open issues" {shape: rectangle}
+p: "Return to production\nKeep isolation until complete" {shape: rectangle}
+z: "Stand down" {shape: rectangle}
 
-A -> B
-B -> C
-C -> D
-D -> E
-F -> G
-G -> B
-F -> H
-I -> J
-J -> B
-I -> K
-K -> L
-L -> M
+a -> b
+b -> c
+c -> s
+s -> x: "No, or not sure"
+x -> b
+s -> v: "Yes"
+v -> x: "No"
+v -> g: "Yes"
+g -> h: "No"
+h -> g
+g -> p: "Yes"
+p -> z
 ```
 
 ### Database Restore

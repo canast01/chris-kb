@@ -17,42 +17,28 @@ Terraform is a declarative infrastructure-as-code tool that manages resources ac
 ## High-Level Architecture
 
 ```d2
-direction: right
+direction: down
 
-DEV: "Developer / CI Pipeline" {shape: rectangle}
-CLI: "Terraform CLI" {shape: rectangle}
-PLAN: "terraform plan\nGenerate execution plan" {shape: rectangle}
-APPLY: "terraform apply\nMutate infrastructure" {shape: rectangle}
-INIT: "INIT" {shape: rectangle}
-PR: "Provider Registry\nregistry.terraform.io" {shape: rectangle}
-MR: "Module Registry\nprivate or public" {shape: rectangle}
-STATE: "State Backend\nS3 / GCS / Azure Blob\n/ HCP Terraform" {shape: rectangle}
-P1: "AWS Provider\nterraform-provider-aws" {shape: rectangle}
-P2: "Azure Provider\nterraform-provider-azurerm" {shape: rectangle}
-P3: "vSphere Provider\nterraform-provider-vsphere" {shape: rectangle}
-P4: "Other Providers" {shape: rectangle}
-AWS: "AWS APIs" {shape: rectangle}
-AZ: "Azure ARM APIs" {shape: rectangle}
-VS: "vSphere REST / SOAP APIs" {shape: rectangle}
-OTHER: "Other Cloud/SaaS APIs" {shape: rectangle}
-LOCK: "State Lock\nS3 lock file / Azure blob lease\n/ native backend lock" {shape: rectangle}
+u: "Developer or pipeline" {shape: rectangle}
+c: "Terraform CLI" {shape: rectangle}
+i: "terraform init" {shape: rectangle}
+reg: "Registry\nproviders and modules" {shape: rectangle}
+p: "terraform plan\nshows the changes" {shape: rectangle}
+a: "terraform apply\nmakes the changes" {shape: rectangle}
+s: "State backend\nwith locking" {shape: cylinder}
+pr: "Providers\nAWS, Azure, vSphere" {shape: rectangle}
+api: "Platform APIs" {shape: rectangle}
 
-DEV -> CLI
-CLI -> PLAN
-CLI -> APPLY
-INIT -> PR
-INIT -> MR
-PLAN -> STATE
-APPLY -> STATE
-PLAN -> P1
-PLAN -> P2
-PLAN -> P3
-PLAN -> P4
-P1 -> AWS
-P2 -> AZ
-P3 -> VS
-P4 -> OTHER
-STATE -> LOCK
+u -> c
+c -> i: "1"
+i -> reg: "downloads"
+c -> p: "2"
+c -> a: "3"
+p -> s: "reads"
+a -> s: "updates"
+p -> pr
+a -> pr
+pr -> api
 ```
 
 ---

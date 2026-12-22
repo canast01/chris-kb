@@ -26,24 +26,20 @@ PowerShell access control: execution policy enforcement, JEA (Just Enough Admini
 ## PowerShell Access Control Architecture
 
 ```d2
-direction: right
+direction: down
 
-user: "User / Script\n(caller" {shape: rectangle}
-execPolicy: "Execution Policy\n(RemoteSigned / AllSigned" {shape: rectangle}
-jea: "JEA Endpoint\n(Register-PSSessionConfiguration" {shape: rectangle}
-sessionConfig: "Session Configuration\n(.pssc — restricted" {shape: rectangle}
-roleCapability: "Role Capability File\n(.psrc — allowed cmdlets" {shape: rectangle}
-adGroup: "AD Group Membership\n(RBAC check in code" {shape: rectangle}
-svcAccount: "Service Account\n(least privilege" {shape: rectangle}
-transcript: "Start-Transcript\n(audit log" {shape: rectangle}
+u: "User" {shape: rectangle}
+e: "JEA endpoint on the server" {shape: rectangle}
+s: "Session configuration (.pssc)\nwhich groups get which role" {shape: rectangle}
+r: "Role capability (.psrc)\nwhich commands are allowed" {shape: rectangle}
+v: "Commands run as a virtual\nor group managed account" {shape: rectangle}
+t: "Transcript\nrecord of what was run" {shape: rectangle}
 
-user -> execPolicy
-execPolicy -> jea
-jea -> sessionConfig
-sessionConfig -> roleCapability
-user -> adGroup
-adGroup -> svcAccount
-svcAccount -> transcript
+u -> e: "Enter-PSSession"
+e -> s
+s -> r
+r -> v
+v -> t
 ```
 
 ## Least Privilege Reference

@@ -87,33 +87,31 @@ Roles provide a structured, reusable packaging format bundling tasks, handlers, 
 ## Execution Flow
 
 ```d2
-direction: right
+direction: down
 
-A: "ansible-playbook site.yml -i inventory/" {shape: rectangle}
-B: "Parse Inventory\nResolve hosts and groups" {shape: rectangle}
-C: "Load Variables\ngroup_vars host_vars extra_vars" {shape: rectangle}
-D: "Gather Facts\nsetup module on each host" {shape: rectangle}
-E: "Execute Play 1\nhosts: webservers" {shape: rectangle}
-F: "Task: Install nginx" {shape: rectangle}
-G: "G" {shape: rectangle}
-H: "Notify handler: restart nginx" {shape: rectangle}
-I: "Task: Deploy config file" {shape: rectangle}
-J: "Task: Ensure service running" {shape: rectangle}
-K: "Run notified handlers once" {shape: rectangle}
-L: "Execute Play 2\nhosts: databases" {shape: rectangle}
-M: "Playbook complete" {shape: rectangle}
+a: "ansible-playbook\nsite.yml" {shape: rectangle}
+b: "Read the inventory\nand variables" {shape: rectangle}
+c: "Start a play\nGather facts from its hosts" {shape: rectangle}
+t: "Run the next task\non the hosts" {shape: rectangle}
+g: "Did it change\nanything?" {shape: diamond}
+n: "Notify the handler" {shape: rectangle}
+m: "More\ntasks?" {shape: diamond}
+h: "Run notified handlers\nonce each" {shape: rectangle}
+p: "More\nplays?" {shape: diamond}
+z: "Show the recap" {shape: rectangle}
 
-A -> B
-B -> C
-C -> D
-D -> E
-E -> F
-G -> H
-G -> I
-I -> J
-J -> K
-K -> L
-L -> M
+a -> b
+b -> c
+c -> t
+t -> g
+g -> n: "Yes"
+g -> m: "No"
+n -> m
+m -> t: "Yes"
+m -> h: "No"
+h -> p
+p -> c: "Yes"
+p -> z: "No"
 ```
 
 ---

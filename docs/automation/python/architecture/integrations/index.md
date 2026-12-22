@@ -15,25 +15,22 @@ Python automation integrations: REST API call patterns, retry-with-backoff wrapp
 ## API Call and Retry Flow
 
 ```d2
-direction: right
+direction: down
 
-buildReq: "Build Request\n(URL + headers + body" {shape: rectangle}
-sendReq: "Send HTTP Request\n(requests.get/post" {shape: rectangle}
-checkStatus: "Check Response\nStatus Code" {shape: rectangle}
-parseBody: "Parse JSON\nBody" {shape: rectangle}
-returnData: "Return Data\nto Caller" {shape: rectangle}
-checkRetry: "Retry attempt\n< max_retries?" {shape: rectangle}
-backoff: "Exponential Backoff\n(backoff_factor" {shape: rectangle}
-raiseAlert: "Raise Exception\n/ Alert" {shape: rectangle}
+a: "Send the request\nwith a timeout" {shape: rectangle}
+q: "Result?" {shape: diamond}
+ok: "Read the JSON\nReturn the data" {shape: rectangle}
+r: "Safe to repeat, and\nretries left?" {shape: diamond}
+b: "Wait, longer each time" {shape: rectangle}
+e: "Raise an error\nand alert" {shape: rectangle}
 
-buildReq -> sendReq
-sendReq -> checkStatus
-checkStatus -> parseBody
-parseBody -> returnData
-checkStatus -> checkRetry
-checkRetry -> backoff
-backoff -> sendReq
-checkRetry -> raiseAlert
+a -> q
+q -> ok: "2xx"
+q -> r: "429, 5xx or timeout"
+q -> e: "other 4xx"
+r -> b: "Yes"
+b -> a: "try again"
+r -> e: "No"
 ```
 
 ### Pagination

@@ -17,18 +17,18 @@ AWS integration patterns: Active Directory Connector, VPC peering and PrivateLin
 ## S3 Object Lifecycle
 
 ```d2
-direction: right
+direction: down
 
-upload: "Object Upload\nS3 Standard" {shape: rectangle}
-ia: "S3 Standard-IA\nafter 30 days" {shape: rectangle}
-glacier: "S3 Glacier\nafter 90 days" {shape: rectangle}
-deepArchive: "S3 Glacier Deep Archive\nafter 180 days (optional" {shape: rectangle}
-expire: "Expiration\ndelete after retention period" {shape: rectangle}
+a: "S3 Standard" {shape: rectangle}
+b: "S3 Standard-IA" {shape: rectangle}
+c: "S3 Glacier Instant Retrieval" {shape: rectangle}
+e: "S3 Glacier Deep Archive" {shape: rectangle}
+x: "Deleted\nonly if you add an expiration rule" {shape: rectangle}
 
-upload -> ia
-ia -> glacier
-glacier -> deepArchive
-deepArchive -> expire
+a -> b: "after 30 days"
+b -> c: "after 90 days"
+c -> e: "after 180 days"
+e -> x: "after your retention period"
 ```
 
 **AD Connector** (proxy authentication to on-premises AD without replication):
@@ -208,24 +208,22 @@ aws backup put-backup-vault-access-policy --backup-vault-name prod-vault --polic
 ## CloudFormation Stack Lifecycle
 
 ```d2
-direction: right
+direction: down
 
-template: "Template\nJSON / YAML" {shape: rectangle}
-validate: "Validate\naws cloudformation validate-template" {shape: rectangle}
-createStack: "CREATE_IN_PROGRESS\nresource provisioning" {shape: rectangle}
-complete: "CREATE_COMPLETE\nstack outputs available" {shape: rectangle}
-update: "UPDATE_IN_PROGRESS\nchange set execution" {shape: rectangle}
-rollback: "ROLLBACK_IN_PROGRESS\nfailure detected" {shape: rectangle}
-deleteStack: "DELETE_IN_PROGRESS\nresource teardown" {shape: rectangle}
+t: "Validate the template" {shape: rectangle}
+c: "CREATE_IN_PROGRESS" {shape: rectangle}
+cc: "CREATE_COMPLETE" {shape: rectangle}
+r: "ROLLBACK_COMPLETE\nDelete it before trying again" {shape: rectangle}
+u: "UPDATE_IN_PROGRESS\nReview the change set first" {shape: rectangle}
+uc: "UPDATE_COMPLETE" {shape: rectangle}
+ur: "UPDATE_ROLLBACK_COMPLETE\nBack to the last working version" {shape: rectangle}
 
-template -> validate
-validate -> createStack
-createStack -> complete
-complete -> update
-update -> complete
-createStack -> rollback
-update -> rollback
-complete -> deleteStack
+t -> c
+c -> cc: "worked"
+c -> r: "failed"
+cc -> u: "change"
+u -> uc: "worked"
+u -> ur: "failed"
 ```
 
 ## GitHub Actions + OIDC

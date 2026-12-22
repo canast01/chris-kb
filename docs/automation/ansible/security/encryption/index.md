@@ -41,23 +41,21 @@ sensitive_task_output -> encryption_standards_summary: hardens
 Ansible Vault encrypts sensitive data at rest using AES256 (AES-CTR with an HMAC-SHA256 integrity check). Encrypted content lives alongside plaintext YAML in the same repository — safely committed to Git.
 
 ```d2
-direction: right
+direction: down
 
-plainSecret: "Plaintext Secret\n(password / API key" {shape: rectangle}
-vaultEncrypt: "ansible-vault\nencrypt_string" {shape: rectangle}
-vcKeyFile: "Vault Password File\n(~/.vault_pass" {shape: rectangle}
-vaultFile: "vault.yml\n(encrypted at rest" {shape: rectangle}
-mainYml: "group_vars/all/main.yml\n(references vault_ vars" {shape: rectangle}
-playbook: "Playbook\n(uses db_password" {shape: rectangle}
-managedHost: "Managed Host" {shape: rectangle}
+s: "Secret in plain text" {shape: rectangle}
+e: "ansible-vault\nencrypt_string" {shape: rectangle}
+f: "Encrypted variable file\nsafe to keep in Git" {shape: rectangle}
+k: "Vault password\nnever in Git" {shape: rectangle}
+p: "Playbook run\ndecrypts in memory" {shape: rectangle}
+h: "Managed hosts" {shape: rectangle}
 
-plainSecret -> vaultEncrypt
-vcKeyFile -> vaultEncrypt
-vaultEncrypt -> vaultFile
-vaultFile -> mainYml
-mainYml -> playbook
-vcKeyFile -> playbook
-playbook -> managedHost
+s -> e
+k -> e
+e -> f
+f -> p
+k -> p
+p -> h: "SSH"
 ```
 
 ### Recommended Layout

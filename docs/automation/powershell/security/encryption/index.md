@@ -35,24 +35,21 @@ powershell_encryption_and_secure_com -> encryption_reference: hardens
 ## PowerShell Encryption and Secure Communication
 
 ```d2
-direction: right
+direction: down
 
-plainText: "Plaintext Password\n/ API Key" {shape: rectangle}
-secureString: "SecureString\n(in-memory, encrypted" {shape: rectangle}
-dpapi: "ConvertFrom-SecureString\n(DPAPI encrypted string" {shape: rectangle}
-diskFile: "Encrypted file\n(api-key.txt" {shape: rectangle}
-clixml: "Export-Clixml\n(PSCredential .xml" {shape: rectangle}
-winrmHTTPS: "WinRM HTTPS\n(port 5986" {shape: rectangle}
-remoteSession: "Remote PSSession\n(encrypted channel" {shape: rectangle}
+p: "Password typed at a prompt\nGet-Credential" {shape: rectangle}
+c: "PSCredential\nholds a SecureString" {shape: rectangle}
+x: "Export-Clixml\nencrypted on Windows only" {shape: rectangle}
+i: "Import-Clixml\nsame user, same computer" {shape: rectangle}
+s: "New-PSSession -UseSSL\nWinRM HTTPS, port 5986" {shape: rectangle}
+r: "Remote computer" {shape: rectangle}
 
-plainText -> secureString
-secureString -> dpapi
-dpapi -> diskFile
-diskFile -> secureString
-secureString -> clixml
-clixml -> secureString
-secureString -> winrmHTTPS
-winrmHTTPS -> remoteSession
+p -> c
+c -> x: "save"
+x -> i: "load"
+i -> c
+c -> s: "use"
+s -> r
 ```
 
 ## Encryption Reference

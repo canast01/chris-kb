@@ -28,43 +28,28 @@ Use this page for practical Terraform scripts, field-tested commands, known issu
 ## Multi-Workspace Deploy Pipeline
 
 ```d2
-direction: right
+direction: down
 
-trigger: "Trigger\n(TF_DIR + workspaces" {shape: rectangle}
-selectDev: "Select workspace:\ndev" {shape: rectangle}
-initDev: "terraform init\n-reconfigure" {shape: rectangle}
-planDev: "terraform plan\n-detailed-exitcode" {shape: rectangle}
-approvalDev: "approvalDev" {shape: rectangle}
-applyDev: "terraform apply" {shape: rectangle}
-selectStaging: "Select workspace:\nstaging" {shape: rectangle}
-abort: "ABORT:\nAlert + stop" {shape: rectangle}
-planStaging: "terraform plan" {shape: rectangle}
-approvalStaging: "approvalStaging" {shape: rectangle}
-applyStaging: "terraform apply" {shape: rectangle}
-selectProd: "Select workspace:\nprod" {shape: rectangle}
-planProd: "terraform plan" {shape: rectangle}
-approvalProd: "approvalProd" {shape: rectangle}
-applyProd: "terraform apply" {shape: rectangle}
-done: "All workspaces\ndeployed" {shape: rectangle}
+i: "terraform init" {shape: rectangle}
+s: "Select the next workspace\ndev, then staging, then prod" {shape: rectangle}
+p: "terraform plan\nsave the plan file" {shape: rectangle}
+q: "Is this plan\napproved?" {shape: diamond}
+a: "Apply the saved plan" {shape: rectangle}
+ok: "Did it work, and is the\nworkspace healthy?" {shape: diamond}
+m: "More\nworkspaces?" {shape: diamond}
+z: "All workspaces deployed" {shape: rectangle}
+x: "Stop and alert\nDo not go on to the next one" {shape: rectangle}
 
-trigger -> selectDev
-selectDev -> initDev
-initDev -> planDev
-planDev -> approvalDev
-approvalDev -> applyDev
-approvalDev -> approvalDev
-applyDev -> selectStaging
-applyDev -> abort
-selectStaging -> planStaging
-planStaging -> approvalStaging
-approvalStaging -> applyStaging
-applyStaging -> selectProd
-applyStaging -> abort
-selectProd -> planProd
-planProd -> approvalProd
-approvalProd -> applyProd
-applyProd -> done
-applyProd -> abort
+i -> s
+s -> p
+p -> q
+q -> a: "Yes"
+q -> x: "No"
+a -> ok
+ok -> m: "Yes"
+ok -> x: "No"
+m -> s: "Yes"
+m -> z: "No"
 ```
 
 **What you should see**

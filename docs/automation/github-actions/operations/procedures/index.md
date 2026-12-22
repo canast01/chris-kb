@@ -26,23 +26,22 @@ GitHub Actions procedures: creating workflows, configuring environments, managin
 ## Workflows
 
 ```d2
-direction: right
+direction: down
 
-trigger: "Trigger Event\npush / pull_request\nschedule / workflow_dispatch" {shape: rectangle}
-runner: "Runner\nubuntu-24.04\nself-hosted" {shape: rectangle}
-jobA: "Job: build\nCheckout → Install → Test → Build" {shape: rectangle}
-jobB: "Job: test\nmatrix: OS × Python version" {shape: rectangle}
-artifacts: "Artifacts\ndist/ packages\ntest reports" {shape: rectangle}
-jobC: "Job: publish\nneeds: build\nenvironment: pypi" {shape: rectangle}
-deploy: "Deploy\n./deploy.sh\nor OIDC cloud publish" {shape: rectangle}
+t: "Trigger\npush, pull request,\nschedule or manual" {shape: rectangle}
+b: "Job: build" {shape: rectangle}
+x: "Job: test\nmatrix of versions" {shape: rectangle}
+a: "Artifacts\npackages, reports" {shape: rectangle}
+p: "Job: publish\nneeds build and test" {shape: rectangle}
+d: "Deploy\nOIDC sign-in where possible" {shape: rectangle}
 
-trigger -> runner
-runner -> jobA
-runner -> jobB
-jobA -> artifacts
-artifacts -> jobC
-jobB -> jobC
-jobC -> deploy
+t -> b
+t -> x
+b -> a: "uploads"
+a -> p: "downloads"
+b -> p: "passed"
+x -> p: "all versions passed"
+p -> d
 ```
 
 ```yaml

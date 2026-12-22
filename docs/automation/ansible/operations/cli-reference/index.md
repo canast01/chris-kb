@@ -32,30 +32,20 @@ Ansible is an agentless automation tool — it connects to remote hosts over SSH
 ```d2
 direction: right
 
-controlNode: "Control Node\n(ansible + python" {shape: rectangle}
-inventoryFile: "Inventory\n(INI / YAML / Dynamic" {shape: rectangle}
-vaultSecrets: "Vault Secrets\n(ansible-vault" {shape: rectangle}
-galaxyRoles: "Galaxy Roles\n& Collections" {shape: rectangle}
-groupWeb: "Group: webservers\nweb01, web02" {shape: rectangle}
-groupDB: "Group: dbservers\ndb01, db02" {shape: rectangle}
-groupNet: "Group: network_devices\nrouter01" {shape: rectangle}
-web01: "web01" {shape: rectangle}
-web02: "web02" {shape: rectangle}
-db01: "db01" {shape: rectangle}
-db02: "db02" {shape: rectangle}
-router01: "router01" {shape: rectangle}
+c: "Control node\nAnsible installed" {shape: rectangle}
+i: "Inventory\nINI, YAML or dynamic" {shape: rectangle}
+v: "Encrypted variables\nansible-vault" {shape: rectangle}
+g: "Roles and collections\nansible-galaxy" {shape: rectangle}
+w: "Group: webservers\nweb01, web02" {shape: rectangle}
+db: "Group: dbservers\ndb01, db02" {shape: rectangle}
+n: "Group: network_devices\nrouter01" {shape: rectangle}
 
-controlNode -> inventoryFile
-controlNode -> vaultSecrets
-controlNode -> galaxyRoles
-inventoryFile -> groupWeb
-inventoryFile -> groupDB
-inventoryFile -> groupNet
-groupWeb -> web01
-groupWeb -> web02
-groupDB -> db01
-groupDB -> db02
-groupNet -> router01
+c -> i: "reads"
+c -> v: "decrypts"
+c -> g: "uses"
+i -> w
+i -> db
+i -> n
 ```
 
 ---

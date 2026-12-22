@@ -23,17 +23,20 @@ Isolation eliminates these lateral movement paths.
 ## Network Isolation Architecture
 
 ```d2
-direction: right
+direction: down
 
-JUMP: "Jump Host\n(IRE management access\nMFA required" {shape: rectangle}
-FW: "Perimeter Firewall\n(default deny from PROD" {shape: rectangle}
-IRE: "Isolated Recovery Environment\n(dedicated VLANs / VNet" {shape: rectangle}
-STORE: "Immutable Backup Copy\n(air-gapped or vault-locked" {shape: rectangle}
-PROD: "Production Environment\n(potentially compromised" {shape: rectangle}
+a: "Recovery team" {shape: rectangle}
+j: "Jump host\nMFA required" {shape: rectangle}
+f: "Firewall\nblocks everything by default" {shape: rectangle}
+i: "Isolated recovery environment" {shape: rectangle}
+s: "Immutable backup copy" {shape: cylinder}
+p: "Production\nmay be compromised" {shape: rectangle}
 
-JUMP -> FW
-FW -> IRE
-STORE -> IRE
+a -> j
+j -> f
+f -> i: "approved access only"
+s -> i: "restore"
+p -> f: "blocked"
 ```
 
 ## Isolation Verification Checklist

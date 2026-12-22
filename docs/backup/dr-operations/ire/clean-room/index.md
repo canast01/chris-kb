@@ -21,23 +21,24 @@ The clean room is where analysis occurs. Data and systems are treated as suspect
 ## Clean Room Architecture
 
 ```d2
-direction: right
+direction: down
 
-BACKUP: "Immutable Backup Copy" {shape: rectangle}
-RESTORE: "Restore to\nIRE Staging" {shape: rectangle}
-SCAN: "Malware Scan\n(offline AV + forensics" {shape: rectangle}
-CLEANROOM: "Clean Room\n(validated data" {shape: rectangle}
-QUARANTINE: "Quarantine\n(investigate + remediate" {shape: rectangle}
-VALIDATE: "Business Validation\n(app team testing" {shape: rectangle}
-REINTRODUCE: "Reintroduce to Production" {shape: rectangle}
+b: "Immutable backup copy" {shape: cylinder}
+r: "Restore to isolated staging" {shape: rectangle}
+s: "Malware and forensic\nscan clean?" {shape: diamond}
+x: "Quarantine it\nTry an earlier copy" {shape: rectangle}
+c: "Clean room" {shape: rectangle}
+v: "Do the application\nteams approve?" {shape: diamond}
+p: "Return to production" {shape: rectangle}
 
-BACKUP -> RESTORE
-RESTORE -> SCAN
-SCAN -> CLEANROOM
-SCAN -> QUARANTINE
-CLEANROOM -> VALIDATE
-VALIDATE -> REINTRODUCE
-VALIDATE -> RESTORE
+b -> r
+r -> s
+s -> x: "No, or not sure"
+x -> b
+s -> c: "Yes"
+c -> v: "test"
+v -> p: "Yes"
+v -> x: "No"
 ```
 
 ## Common Issues

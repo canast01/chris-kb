@@ -72,18 +72,18 @@ Region abbreviations: `euw1` = eu-west-1, `use1` = us-east-1, `apse1` = ap-south
 ## S3 Object Lifecycle
 
 ```d2
-direction: right
+direction: down
 
-standard: "S3 Standard\nFrequent access\n(day 0" {shape: rectangle}
-ia: "S3 Standard-IA\nInfrequent access\n(day 30+" {shape: rectangle}
-glacier: "S3 Glacier\nInstant Retrieval\n(day 90+" {shape: rectangle}
-deepArchive: "S3 Glacier\nDeep Archive\n(day 180+" {shape: rectangle}
-expire: "Object Expired\nDeleted by lifecycle rule" {shape: rectangle}
+a: "S3 Standard" {shape: rectangle}
+b: "S3 Standard-IA" {shape: rectangle}
+c: "S3 Glacier Instant Retrieval" {shape: rectangle}
+e: "S3 Glacier Deep Archive" {shape: rectangle}
+x: "Deleted\nonly if you add an expiration rule" {shape: rectangle}
 
-standard -> ia
-ia -> glacier
-glacier -> deepArchive
-deepArchive -> expire
+a -> b: "after 30 days"
+b -> c: "after 90 days"
+c -> e: "after 180 days"
+e -> x: "after your retention period"
 ```
 
 ## Security Standards

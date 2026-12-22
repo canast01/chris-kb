@@ -28,23 +28,21 @@ Use this page for practical Python scripts, field-tested commands, known issues,
 ## Windows Python Environment Setup Flow
 
 ```d2
-direction: right
+direction: down
 
-checkPython: "Check Python 3\ninstalled in PATH" {shape: rectangle}
-createVenv: "Create venv\n(python -m venv" {shape: rectangle}
-installPython: "Install Python 3\nfrom python.org" {shape: rectangle}
-activateVenv: "Activate venv\n(Scripts\\activate" {shape: rectangle}
-installPkgs: "Install packages\n(pip install" {shape: rectangle}
-runScript: "Run Python Script\n(python script.py" {shape: rectangle}
-deactivate: "Deactivate venv" {shape: rectangle}
+q: "Is Python 3\ninstalled?" {shape: diamond}
+i: "Install it from\npython.org" {shape: rectangle}
+v: "Create a virtual environment\npython -m venv" {shape: rectangle}
+a: "Activate it" {shape: rectangle}
+p: "Install packages\npip install" {shape: rectangle}
+r: "Run the script" {shape: rectangle}
 
-checkPython -> createVenv
-checkPython -> installPython
-installPython -> createVenv
-createVenv -> activateVenv
-activateVenv -> installPkgs
-installPkgs -> runScript
-runScript -> deactivate
+q -> i: "No"
+q -> v: "Yes"
+i -> v
+v -> a
+a -> p
+p -> r
 ```
 
 The flow above shows the manual steps; the commands are in [CLI Reference — Windows-Specific](../cli-reference/#windows-specific).

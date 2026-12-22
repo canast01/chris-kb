@@ -84,24 +84,20 @@ Ansible operational procedures: deploying playbooks, managing inventory sources,
 ## Ansible Tower / AWX Job Launch Sequence
 
 ```d2
-direction: right
+direction: down
 
-operator: "Operator\n(User / API / Schedule" {shape: rectangle}
-jobTemplate: "Job Template\n(playbook + inventory + creds" {shape: rectangle}
-awxQueue: "AWX/Tower\nJob Queue" {shape: rectangle}
-awxExecutor: "AWX Executor\n(container/fork" {shape: rectangle}
-inventorySource: "Inventory Source\n(dynamic sync" {shape: rectangle}
-vaultCreds: "Vault / Machine\nCredentials" {shape: rectangle}
-managed: "Managed Hosts\n(SSH" {shape: rectangle}
-jobHistory: "Job History\n& Artifacts" {shape: rectangle}
+o: "User, API or schedule" {shape: rectangle}
+j: "Job template\nplaybook, inventory, credentials" {shape: rectangle}
+q: "Job queue" {shape: rectangle}
+e: "Execution environment\nruns ansible-playbook" {shape: rectangle}
+m: "Managed hosts" {shape: rectangle}
+h: "Job history and output" {shape: rectangle}
 
-operator -> jobTemplate
-jobTemplate -> awxQueue
-awxQueue -> awxExecutor
-awxExecutor -> inventorySource
-awxExecutor -> vaultCreds
-awxExecutor -> managed
-awxExecutor -> jobHistory
+o -> j: "launches"
+j -> q
+q -> e
+e -> m: "SSH or WinRM"
+e -> h: "saves results"
 ```
 
 ### Tags
